@@ -1,8 +1,9 @@
 The Secretariat’s Deliverables prototype reads the 2027 numerical and narrative
 deliverables CSV exports from the sibling Programme Budget Data checkout.
-Refresh it from this repository with:
+With parsed 2027 fascicles available, refresh both exports and the snapshot from this repository:
 
 ```bash
+(cd ../programme-budget-data && python3 -m pipeline.extract.deliverables 2027)
 python3 python/14-import_secretariat_deliverables.py
 ```
 
@@ -26,12 +27,16 @@ coherent export. Its manifest must match the Results snapshot; the importer
 checks the outline and objective datasets against the manifest checksums and
 records those source fingerprints beside the deliverables CSV hashes.
 
+The importer copies the upstream `standardized_subcategory` field to
+`standardizedSubcategory` on every card. The source hierarchy and narrative text
+retain the printed wording. Grouping uses the standardized label within its
+original category and keeps quantitative units distinct.
+
 Each numerical card represents a leaf row in its source table and keeps its
 individual year/measure observations. Parent totals that contain those leaves
 are excluded to avoid displaying overlapping totals and components together.
-Cards and unlike units are never summed. The 2027 budget commonly provides
-2025 actual and planned values, plus 2026 and 2027 plans. The selected year is
-explicit; a planned value is labelled as planned. Narrative deliverables belong
+The page groups lines by category, subcategory, numbered programme and source subprogramme. Lines without a named subprogramme retain their printed programme-wide or entity-wide scope. Programme numbers and titles come from the budget section in the Results snapshot. Sections that have no numbered programme appear under “No numbered programme”. Cards identify the reporting office. Each card’s information button opens its source document link, table reference and notes. Numerical subcategories with a shared explicit unit show sums of the matching leaf observations for each year and measure, with reporting coverage. Missing values are excluded. Subcategory and programme headings with a shared unit show 2025 achieved / targeted quantities. Opening a subcategory reveals the programme titles and cards together. The 2027 budget commonly provides
+2025 actual and planned values, plus 2026 and 2027 plans. Charts show all three plans together in grey, with the 2025 actual alongside its plan in UN blue. Narrative deliverables belong
 to the budget edition and are not presented as annual measured achievements.
 
 Entity joins use source names or unique ownership of the source document in the

@@ -128,7 +128,8 @@ def hierarchy_context(row, entity, table_contexts, component_names, sections):
             raise ValueError(f"Missing or ambiguous component title: {row['symbol']} Table {row['table_id']}")
         component = next(iter(names))
     section = sections[row["section"]]
-    return {"budgetSection": {"id": f"section:{row['section']}", "number": row["section"], "name": section["title"]},
+    return {"budgetSection": {"id": f"section:{row['section']}", "number": row["section"], "name": section["title"],
+                              "programme": section.get("programme")},
             **({"subprogramme": programme} if programme else {}),
             "component": component, "componentNumber": component_number,
             "sourceUnitPath": path}
@@ -148,7 +149,11 @@ def main(source, results_export=None):
             by_symbol.setdefault(section["symbol"], {})[entity["id"]] = entity
     files = [source / "data/processed/ppb2027/extracted" / name for name in ["deliverables.csv", "deliverables_narrative.csv"]]
     input_bytes = [path.read_bytes() for path in files]
-    quantified, narratives = [list(csv.DictReader(io.StringIO(content.decode("utf-8")))) for content in input_bytes]
+    readers = [csv.DictReader(io.StringIO(content.decode("utf-8"))) for content in input_bytes]
+    for path, reader in zip(files, readers):
+        if "standardized_subcategory" not in (reader.fieldnames or []):
+            raise ValueError(f"{path.name} lacks standardized_subcategory. Regenerate the programme-budget-data deliverables export.")
+    quantified, narratives = map(list, readers)
     grouped = {}
     for row in quantified:
         grouped.setdefault((row["table_uid"], row["row_seq"]), []).append(row)
@@ -189,6 +194,7 @@ def main(source, results_export=None):
                         "unit": row.get("unit", ""), "entity": {"id": entity["id"], "name": entity["name"], "code": entity["code"]},
                         "priority": entity["mainPriority"] or "Other budget units", "programme": programme_label,
                         "sourceLevel": row["level"], **context, "detailsAvailable": details_available,
+                        "standardizedSubcategory": row["standardized_subcategory"] or None,
                         "category": row["category_label"], "categoryCode": row["category_code"], "hierarchy": row["hierarchy_path"],
                         "table": row["table_id"], "symbol": row["symbol"], "observations": observations,
                         "source": "https://documents.un.org/api/symbol/access?" + urlencode({"s": row["symbol"], "l": "en", "t": "pdf"}),

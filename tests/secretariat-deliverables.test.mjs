@@ -97,6 +97,12 @@ test("deliverables use canonical budget sections and explicit source hierarchy",
   for (const item of data.records) {
     const sectionNumber = /\(Sect\.\s*([0-9]+[A-Z]?)\)/.exec(item.symbol)?.[1];
     assert.equal(item.budgetSection.number, sectionNumber, item.id);
+    assert.deepEqual(
+      item.budgetSection.programme,
+      budgetSections.find((section) => section.section === sectionNumber)
+        ?.programme ?? null,
+      item.id,
+    );
     assert.equal(item.budgetSection.id, `section:${sectionNumber}`, item.id);
     assert.equal(
       item.budgetSection.name,
@@ -172,5 +178,28 @@ test("historical UN-Habitat deliverables retain original owners and omit unavail
           item.subprogramme.name,
         ),
     ),
+  );
+});
+
+test("uses upstream subcategories while retaining printed variants and categories", () => {
+  const narrative = data.records.find((row) =>
+    row.description.startsWith("Dat abases and substantive digital materials:"),
+  );
+  assert.equal(narrative.categoryCode, "D");
+  assert.equal(
+    narrative.standardizedSubcategory,
+    "Databases and substantive digital materials",
+  );
+  const missions = data.records.filter((row) =>
+    row.hierarchy.includes("monitoring and investigating missions"),
+  );
+  assert.ok(missions.length > 0);
+  for (const row of missions)
+    assert.equal(
+      row.standardizedSubcategory,
+      "Fact-finding, monitoring and investigation missions (number of missions)",
+    );
+  assert.ok(
+    data.records.every((row) => Object.hasOwn(row, "standardizedSubcategory")),
   );
 });

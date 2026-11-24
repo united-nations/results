@@ -133,22 +133,34 @@ test("deliverables share pagination anchoring and clear stale expansion after fi
   page,
 }) => {
   const region = await deliverables(page);
-  const area = await openArea(page, development);
-  const leaf = area
+  await region
+    .locator("h2 button")
+    .filter({ hasText: "B. Generation and transfer of knowledge" })
+    .click();
+  const summary = region.getByRole("button", {
+    name: "Seminars, workshops and training events (number of days)",
+    exact: true,
+  });
+  await summary.click();
+  const programme = region
+    .locator("h4")
+    .filter({ hasText: "Trade and development" })
+    .first();
+  const leaf = programme
+    .locator("xpath=ancestor::section[1]")
     .locator('section[data-leaf="true"]')
     .filter({
-      has: page.getByRole("button", { name: /^Show \d+ more$/ }),
-    })
-    .first();
+      has: page.locator("h5").filter({ hasText: "Investment and enterprise" }),
+    });
   const grid = leaf.locator("ul[data-secretariat-cards]");
   const more = leaf.getByRole("button", { name: /^Show \d+ more$/ });
-  await expect(grid.locator(":scope > li")).toHaveCount(6);
-  const title = await leaf.locator("article h4").first().innerText();
+  await expect(grid.locator(":scope > li")).toHaveCount(8);
+  const title = await leaf.locator("article h6").first().innerText();
   await more.scrollIntoViewIfNeeded();
   const increment = Number((await more.innerText()).match(/\d+/)![0]);
   const top = (await grid.locator(":scope > li").first().boundingBox())!.y;
   await more.click();
-  await expect(grid.locator(":scope > li")).toHaveCount(6 + increment);
+  await expect(grid.locator(":scope > li")).toHaveCount(8 + increment);
   await expect
     .poll(async () =>
       Math.abs(
@@ -157,46 +169,33 @@ test("deliverables share pagination anchoring and clear stale expansion after fi
     )
     .toBeLessThan(3);
   await leaf.getByRole("button", { name: "Show fewer", exact: true }).click();
-  await expect(grid.locator(":scope > li")).toHaveCount(6);
-  const heading = leaf.locator(":scope > :is(h4,h5,h6)");
-  await expect(heading).toBeFocused();
-  const offset = await leaf.evaluate((section) =>
-    Number.parseFloat(getComputedStyle(section).scrollMarginTop),
-  );
-  await expectAligned(heading, offset);
+  await expect(grid.locator(":scope > li")).toHaveCount(8);
   await more.click();
   await region.getByRole("searchbox").fill(title);
-  await expect(region.locator('section[data-expanded="true"]')).toHaveCount(0);
-  await region
-    .getByRole("button", { name: /^Expand / })
-    .first()
-    .click();
   await expect(
     region.getByRole("button", { name: "Show fewer", exact: true }),
   ).toHaveCount(0);
 });
 
-test("historical deliverables keep mandate fallback but omit unavailable subprogramme details", async ({
+test("historical programme names remain searchable in the category view", async ({
   page,
 }) => {
   const region = await deliverables(page);
-  const title =
-    "Reduced spatial inequality and poverty in communities across the urban-rural continuum";
-  await region.getByRole("searchbox").fill(title);
   await region
-    .getByRole("button", { name: /^Expand / })
+    .getByRole("searchbox")
+    .fill(
+      "Reduced spatial inequality and poverty in communities across the urban-rural continuum",
+    );
+  for (const selector of ["h2 button", "h3 button"])
+    await region.locator(selector).first().click();
+  await region
+    .locator("article")
     .first()
+    .getByRole("button", { name: "Source information" })
     .click();
-  const heading = region
-    .locator('[data-kind="subprogramme"] > :is(h4,h5)')
-    .filter({ hasText: title });
-  await expect(heading).toBeVisible();
-  await expect(heading.getByRole("button", { name: /^Details:/ })).toHaveCount(
-    0,
-  );
   await expect(
-    heading.getByRole("link", { name: /^Mandates/ }),
-  ).toHaveAttribute("href", /section=15/);
+    page.getByRole("dialog", { name: "Source information" }).getByRole("link"),
+  ).toHaveAttribute("href", /documents.un.org/);
 });
 
 test("long headings leave reading room on small screens and regain stickiness when space returns", async ({

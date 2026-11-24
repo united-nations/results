@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@un-eosg/ui/components/button";
 import { typography } from "@un-eosg/ui/typography";
 import { OverviewGroupHeading } from "@/components/SecretariatHierarchy";
@@ -36,7 +37,7 @@ import {
 import type { SecretariatDisplayRecord } from "@/lib/secretariat-display";
 import styles from "./ResultsOverview.module.css";
 
-const pageSize = 6;
+const pageSize = 8;
 
 function siteHeaderHeight() {
   return (
@@ -81,7 +82,7 @@ const ResultsViewport = createContext({
   priorityHeight: 64,
 });
 
-function ResultsAccordion({
+export function ResultsAccordion({
   items,
   level,
   defaultOpen = true,
@@ -221,21 +222,28 @@ type SectionResultGroup<T> = {
 
 const ResultsStickyOffset = createContext(0);
 
-function ResultsHierarchySection({
+export function ResultsHierarchySection({
   title,
+  toggleLabel,
   level,
   kind,
   leaf = false,
+  expandable = false,
   actions,
   children,
 }: {
   title: string;
+  toggleLabel?: string;
   level: 3 | 4 | 5 | 6;
   kind: "section" | "category" | "subprogramme" | "component";
   leaf?: boolean;
+  expandable?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+  const visible = !expandable || open;
+  const contentId = useId();
   const parentOffset = useContext(ResultsStickyOffset);
   const viewport = useContext(ResultsViewport);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -246,6 +254,7 @@ function ResultsHierarchySection({
   );
   // Keep room to read cards beneath the sticky stack, including on small screens.
   const sticky =
+    visible &&
     stickyCandidate &&
     (viewport.height === 0 ||
       viewport.headerHeight +
@@ -270,7 +279,9 @@ function ResultsHierarchySection({
         [...cards].some(
           (card) => Math.abs(card.getBoundingClientRect().top - firstTop) > 2,
         );
-      setStickyCandidate(!leaf && (kind === "section" || multipleRows));
+      setStickyCandidate(
+        (!leaf || expandable) && (kind === "section" || multipleRows),
+      );
     };
     const observer = new ResizeObserver(measure);
     observer.observe(headingElement);
@@ -282,7 +293,7 @@ function ResultsHierarchySection({
       observer.disconnect();
       mutations.disconnect();
     };
-  }, [kind, leaf]);
+  }, [kind, leaf, expandable, visible]);
   const Heading = `h${level}` as "h3" | "h4" | "h5" | "h6";
   const headingTypography =
     kind === "section"
@@ -311,7 +322,24 @@ function ResultsHierarchySection({
           zIndex: 20 - level,
         }}
       >
-        <span>{title}</span>
+        {expandable ? (
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center gap-2 text-start"
+            aria-label={toggleLabel}
+            aria-expanded={open}
+            aria-controls={contentId}
+            onClick={() => setOpen((previous) => !previous)}
+          >
+            <ChevronRight
+              aria-hidden="true"
+              className={`size-4 shrink-0 ${open ? "rotate-90" : ""}`}
+            />
+            {title}
+          </button>
+        ) : (
+          <span>{title}</span>
+        )}
         {actions && (
           <span className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
             {actions}
@@ -321,8 +349,13 @@ function ResultsHierarchySection({
       <ResultsStickyOffset.Provider
         value={parentOffset + (sticky ? height : 0)}
       >
-        <div ref={content} className={styles.hierarchyContent}>
-          {children}
+        <div
+          ref={content}
+          id={contentId}
+          hidden={!visible}
+          className={styles.hierarchyContent}
+        >
+          {visible && children}
         </div>
       </ResultsStickyOffset.Provider>
     </section>
@@ -554,7 +587,7 @@ function SubprogrammeDisplay<T extends SecretariatDisplayRecord>({
   );
 }
 
-function SecretariatCardGrid<T extends SecretariatDisplayRecord>({
+export function SecretariatCardGrid<T extends SecretariatDisplayRecord>({
   records,
   label,
   renderItem,
