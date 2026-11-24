@@ -16,15 +16,16 @@ import { groupEntities } from "@/lib/entity-presentation";
 import { typography } from "@un-eosg/ui/typography";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Button } from "@un-eosg/ui/components/button";
-import { ResultViewToggle } from "@/components/ResultViewToggle";
 import {
-  AnimatedResultsContent,
   HierarchyPreview,
   OverviewEntityHeading,
   OverviewGroupHeading,
   resultTypography,
 } from "@/components/SecretariatHierarchy";
 import { ResultCard, ResultCardContent } from "@/components/ResultCard";
+import { SecretariatDisplay } from "@/components/SecretariatDisplay";
+import type { SecretariatMandates } from "@/lib/secretariat-mandates";
+import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   priorityAreaColors,
   priorityAreaAnchor,
@@ -139,7 +140,6 @@ function ResultTile({
           readable ? (
             <ResultCard
               resultTitle={result.title}
-              thumbnail={result.thumbnail}
               color={resultColor(result)}
               metadata={{
                 entity: result.reference.context.entity,
@@ -181,7 +181,6 @@ function ResultTile({
                   >
                     <ResultCardContent
                       title={result.title}
-                      thumbnail={result.thumbnail}
                       metadata={{
                         entity: result.reference.context.entity,
                         beneficiaries: result.beneficiaries,
@@ -206,6 +205,8 @@ type ResultsOverviewProps = {
   subprogrammeObjectives: Record<string, string>;
   initialGrouping?: "priority" | "beneficiary";
   filterOptions: ExplorerOptions;
+  budget?: SecretariatBudget;
+  mandates?: SecretariatMandates;
 };
 
 export function ResultsOverview(props: ResultsOverviewProps) {
@@ -214,7 +215,7 @@ export function ResultsOverview(props: ResultsOverviewProps) {
   );
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState(emptyExplorerFilters);
-  const [readable, setReadable] = useState(true);
+  const readable = true;
   const deferredQuery = useDeferredValue(query);
   const filtered = useMemo(
     () => filterExplorerResults(props.results, filters, deferredQuery),
@@ -264,9 +265,7 @@ export function ResultsOverview(props: ResultsOverviewProps) {
         count={filtered.length}
         grouping={grouping}
         onGroupingChange={setGrouping}
-      >
-        <ResultViewToggle readable={readable} onChange={setReadable} />
-      </ResultsExplorerControls>
+      />
       {filtered.length === 0 ? (
         <div className="py-12">
           <p className={typography.prose} role="status">
@@ -287,12 +286,14 @@ export function ResultsOverview(props: ResultsOverviewProps) {
           edition={props.edition}
           readable={readable}
         />
-      ) : readable ? (
+      ) : grouping === "priority" || readable ? (
         <ReadableResultsOverview
           key={viewKey}
           {...props}
           results={results}
           beneficiaryMode={grouping === "beneficiary"}
+          readable={readable}
+          budgetResults={props.results}
         />
       ) : (
         <ResultsOverviewContent
@@ -414,30 +415,22 @@ function ResultPreviewRow({
 function ReadableResultsOverview({
   results,
   edition,
-  entityObjectives,
-  subprogrammeObjectives,
   beneficiaryMode,
-}: ResultsOverviewProps & { beneficiaryMode: boolean }) {
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
-  const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
+  readable = true,
+  budget,
+  budgetResults,
+  mandates,
+}: ResultsOverviewProps & {
+  beneficiaryMode: boolean;
+  readable?: boolean;
+  budgetResults?: OverviewResult[];
+}) {
   const detailFocus = useCurrentOverviewFocus();
-  const overviewId = useId();
-  const focusedGroup = detailFocus
-    ? (detailFocus.groupId ??
-      selectedGroup ??
-      (detailFocus.kind === "priority"
-        ? detailFocus.priority
-        : results.find(
-            (result) => result.reference.entity === detailFocus.entityId,
-          )?.priority) ??
-      null)
-    : selectedGroup;
   const matches = (result: OverviewResult) => {
     if (!detailFocus || detailFocus.kind === "priority") return true;
     if (detailFocus.entityId !== result.reference.entity) return false;
     if (
       detailFocus.kind === "result" &&
-      detailFocus.resultId &&
       results.some((item) => item.id === detailFocus.resultId)
     )
       return result.id === detailFocus.resultId;
@@ -448,237 +441,35 @@ function ReadableResultsOverview({
   };
   return (
     <div
-      className={`${styles.groups} mt-5`}
-      aria-label="All Secretariat results"
-      data-animate-layout=""
+      className="mt-5"
+      aria-label={
+        beneficiaryMode
+          ? "Secretariat results by beneficiary"
+          : "Secretariat results by priority area"
+      }
     >
-      {[...Map.groupBy(results, (result) => result.priority)].map(
-        ([group, entries], index) => {
-          const expanded = selectedGroup === group;
-          const muted = Boolean(focusedGroup && focusedGroup !== group);
-          const focusedEntity =
-            detailFocus?.kind === "priority"
-              ? null
-              : (detailFocus?.entityId ?? (expanded ? selectedEntity : null));
-          const contentId = `${overviewId}-readable-${index}`;
-          const entityGroups = groupEntities(
-            beneficiaryMode ? "" : group,
-            [...Map.groupBy(entries, (result) => result.reference.entity)].map(
-              ([id, items]) => ({
-                id,
-                name: items[0].reference.context.entity.name,
-                results: items,
-              }),
-            ),
-          );
-          const ordered = entityGroups.flatMap((cluster) =>
-            cluster.entities.flatMap((entity) => entity.results),
-          );
-          const explore = () => {
-            setSelectedEntity(null);
-            setSelectedGroup(group);
-          };
-          return (
-            <section
-              key={group}
-              id={beneficiaryMode ? undefined : priorityAreaAnchor(group)}
-              className={styles.group}
-              data-priority-area={group}
-              data-expanded={expanded}
-              data-muted={muted}
-              data-focused={focusedGroup === group}
-              data-context={Boolean(expanded && focusedEntity && !muted)}
-              inert={muted}
-              aria-labelledby={`${contentId}-heading`}
-              style={
-                {
-                  "--tile-color": resultColor(entries[0]),
-                } as CSSProperties
-              }
-            >
-              <OverviewGroupHeading
-                title={group}
-                expanded={expanded}
-                contentId={contentId}
-                headingId={`${contentId}-heading`}
-                onToggle={() => {
-                  setSelectedEntity(null);
-                  setSelectedGroup(expanded ? null : group);
-                }}
-              >
-                {expanded && !beneficiaryMode && (
-                  <PriorityAreaSidebar priority={group} />
-                )}
-              </OverviewGroupHeading>
-              <div id={contentId}>
-                <AnimatedResultsContent
-                  transitionKey={expanded ? "entities" : "preview"}
-                >
-                  {!expanded ? (
-                    <ResultPreviewRow
-                      results={ordered}
-                      edition={edition}
-                      label={group}
-                      onExplore={explore}
-                      exploreTargetId={contentId}
-                      matches={matches}
-                    />
-                  ) : (
-                    <div className="space-y-5">
-                      {entityGroups.map((cluster) => (
-                        <section
-                          key={cluster.key}
-                          data-entity-cluster={
-                            cluster.label ? cluster.key : undefined
-                          }
-                          className="space-y-3"
-                        >
-                          {cluster.label && (
-                            <h3 className={typography.sectionTitle}>
-                              {cluster.label}
-                            </h3>
-                          )}
-                          {cluster.entities.map((entity) => {
-                            const entityExpanded = selectedEntity === entity.id;
-                            const identity =
-                              entity.results[0].reference.context.entity;
-                            const entityContentId = `${contentId}-${entity.id}`;
-                            const entityMuted = Boolean(
-                              focusedEntity && focusedEntity !== entity.id,
-                            );
-                            return (
-                              <section
-                                key={entity.id}
-                                data-entity-id={entity.id}
-                                data-entity-expanded={entityExpanded}
-                                inert={entityMuted}
-                                className={styles.readableEntity}
-                                data-muted={entityMuted}
-                                data-focused={focusedEntity === entity.id}
-                              >
-                                <OverviewEntityHeading
-                                  title={identity.name}
-                                  code={identity.code}
-                                  expanded={entityExpanded}
-                                  level={cluster.label ? 4 : 3}
-                                  contentId={entityContentId}
-                                  onToggle={() =>
-                                    setSelectedEntity(
-                                      entityExpanded ? null : entity.id,
-                                    )
-                                  }
-                                />
-                                <div id={entityContentId} className="px-2 pb-2">
-                                  <AnimatedResultsContent
-                                    transitionKey={
-                                      entityExpanded
-                                        ? "subprogrammes"
-                                        : "preview"
-                                    }
-                                  >
-                                    {!entityExpanded ? (
-                                      <ResultPreviewRow
-                                        results={entity.results}
-                                        edition={edition}
-                                        label={identity.name}
-                                        onExplore={() =>
-                                          setSelectedEntity(entity.id)
-                                        }
-                                        exploreTargetId={entityContentId}
-                                        matches={matches}
-                                      />
-                                    ) : (
-                                      <div className="space-y-5">
-                                        <p className={typography.body}>
-                                          {entityObjectives[entity.id]}{" "}
-                                          <BudgetOverviewSidebar
-                                            entityId={entity.id}
-                                            title={identity.name}
-                                            label={
-                                              beneficiaryMode
-                                                ? "View all results for this entity."
-                                                : undefined
-                                            }
-                                          />
-                                        </p>
-                                        {[
-                                          ...Map.groupBy(
-                                            entity.results,
-                                            (result) =>
-                                              result.reference.context
-                                                .subprogramme?.id ?? "entity",
-                                          ),
-                                        ].map(([programmeId, items]) => {
-                                          const programme =
-                                            items[0].reference.context
-                                              .subprogramme;
-                                          const title = programme
-                                            ? `Subprogramme ${programme.number} · ${programme.name}`
-                                            : "Entity results";
-                                          return (
-                                            <section key={programmeId}>
-                                              <h4
-                                                aria-level={
-                                                  cluster.label ? 5 : 4
-                                                }
-                                                className={
-                                                  resultTypography.subprogramme
-                                                }
-                                              >
-                                                {title}
-                                              </h4>
-                                              {programme && (
-                                                <p
-                                                  className={`${typography.body} mt-1.5`}
-                                                >
-                                                  {
-                                                    subprogrammeObjectives[
-                                                      `${entity.id}:${programmeId}`
-                                                    ]
-                                                  }{" "}
-                                                  <BudgetOverviewSidebar
-                                                    entityId={entity.id}
-                                                    title={title}
-                                                    subprogrammeId={programmeId}
-                                                    label={
-                                                      beneficiaryMode
-                                                        ? "View all results for this subprogramme."
-                                                        : undefined
-                                                    }
-                                                  />
-                                                </p>
-                                              )}
-                                              <ResultPreviewRow
-                                                results={items}
-                                                edition={edition}
-                                                label={title}
-                                                matches={matches}
-                                                highlightedId={
-                                                  detailFocus?.kind === "result"
-                                                    ? detailFocus.resultId
-                                                    : undefined
-                                                }
-                                              />
-                                            </section>
-                                          );
-                                        })}
-                                      </div>
-                                    )}
-                                  </AnimatedResultsContent>
-                                </div>
-                              </section>
-                            );
-                          })}
-                        </section>
-                      ))}
-                    </div>
-                  )}
-                </AnimatedResultsContent>
-              </div>
-            </section>
-          );
-        },
-      )}
+      <SecretariatDisplay
+        records={results}
+        allRecords={budgetResults}
+        label="Results"
+        budget={beneficiaryMode ? undefined : budget}
+        mandates={mandates}
+        renderItem={(result) => (
+          <ResultTile
+            key={result.id}
+            result={{ ...result, groupColor: "var(--muted-foreground)" }}
+            edition={edition}
+            readable={readable}
+            previewWidth={280}
+            contentRef={ignoreContentRef}
+            muted={!matches(result)}
+            highlighted={
+              detailFocus?.kind === "result" &&
+              detailFocus.resultId === result.id
+            }
+          />
+        )}
+      />
     </div>
   );
 }

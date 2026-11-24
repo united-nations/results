@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./ResultsExplorerControls.module.css";
-import { ResultGroupingSelect } from "@/components/ResultGroupingSelect";
+import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { BudgetStructureFilter } from "@/components/BudgetStructureFilter";
 import {
   useId,
@@ -155,7 +155,15 @@ export function ResultsExplorerControls({
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           Filters{selectedCount ? ` (${selectedCount})` : ""}
         </Button>
-        <ResultGroupingSelect value={grouping} onChange={onGroupingChange} />
+        <SegmentedControl
+          label="Group results by"
+          value={grouping}
+          onValueChange={onGroupingChange}
+          options={[
+            { value: "priority", label: "By priority area" },
+            { value: "beneficiary", label: "By beneficiary" },
+          ]}
+        />
         {children}
       </div>
       <div

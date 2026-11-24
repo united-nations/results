@@ -1,17 +1,17 @@
-// Matches open.UN.org's secretariatGroupings priorityAreaColor identities
-// and secretariat-taxonomies ordering, including its drug-control override.
+// Uses the report's priority-area order and open.UN.org's
+// secretariatGroupings priorityAreaColor identities.
 export const priorityAreaColors: Record<string, string> = {
-  "Maintenance of international peace and security": "var(--color-un-blue)",
-  "Effective functioning of the organization": "var(--color-faded-jade)",
   "Promotion of sustained economic growth and sustainable development":
     "var(--color-camouflage-green)",
-  "Promotion of international justice and law": "#9b8b7a",
+  "Maintenance of international peace and security": "var(--color-un-blue)",
+  "Development of Africa": "var(--color-trout)",
   "Promotion and protection of human rights": "var(--color-au-chico)",
   "Effective coordination of humanitarian assistance efforts":
     "var(--color-smoky)",
+  "Promotion of international justice and law": "#9b8b7a",
   Disarmament: "var(--color-shuttle-gray)",
-  "Development of Africa": "var(--color-trout)",
   "Drug control, crime prevention and combating terrorism": "#9a6b2f",
+  "Effective functioning of the organization": "var(--color-faded-jade)",
 };
 
 export function priorityAreaAnchor(name: string) {

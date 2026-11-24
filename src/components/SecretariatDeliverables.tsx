@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Button } from "@un-eosg/ui/components/button";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { SearchInput } from "@un-eosg/ui/components/search-input";
@@ -12,15 +12,10 @@ import {
 } from "@un-eosg/ui/components/financial-panel-parts";
 import { typography } from "@un-eosg/ui/typography";
 import { usePublicJson } from "@/hooks/usePublicJson";
-import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
-import {
-  AnimatedResultsContent,
-  HierarchyPreview,
-  OverviewEntityHeading,
-  OverviewGroupHeading,
-} from "@/components/SecretariatHierarchy";
-import styles from "./ResultsOverview.module.css";
+import { SecretariatDisplay } from "@/components/SecretariatDisplay";
+import type { SecretariatBudget } from "@/lib/secretariat-budget";
+import type { SecretariatMandates } from "@/lib/secretariat-mandates";
 
 type Observation = {
   year: number;
@@ -38,6 +33,10 @@ type Deliverable = {
   entity: { id: string; name: string; code: string | null };
   priority: string;
   programme: string;
+  budgetSection: { id: string; number: string; name: string };
+  subprogramme?: { id: string; name: string };
+  component?: string | null;
+  detailsAvailable?: boolean;
   category: string;
   categoryCode: string;
   hierarchy: string;
@@ -68,10 +67,6 @@ function DeliverableCard({ item, year }: { item: Deliverable; year: number }) {
     <article
       tabIndex={-1}
       className="flex h-full min-h-52 min-w-0 flex-col rounded-[5px] border bg-background p-3"
-      style={{
-        borderColor:
-          "color-mix(in srgb, var(--tile-color) 55%, var(--background))",
-      }}
     >
       {item.kind === "numeric" ? (
         <>
@@ -98,7 +93,11 @@ function DeliverableCard({ item, year }: { item: Deliverable; year: number }) {
           </h4>
           <div className="mt-4 space-y-2">
             {[
-              { label: "Delivered", entry: actual, color: "var(--tile-color)" },
+              {
+                label: "Delivered",
+                entry: actual,
+                color: "var(--color-un-blue)",
+              },
               {
                 label: "Planned",
                 entry: planned,
@@ -181,48 +180,23 @@ function DeliverableCard({ item, year }: { item: Deliverable; year: number }) {
   );
 }
 
-function DeliverableRow({
-  items,
-  year,
-  onExplore,
-  label = "Deliverables",
-  exploreTargetId,
+export function SecretariatDeliverables({
+  budget,
+  mandates,
 }: {
-  items: Deliverable[];
-  year: number;
-  onExplore?: () => void;
-  label?: string;
-  exploreTargetId?: string;
+  budget?: SecretariatBudget;
+  mandates?: SecretariatMandates;
 }) {
-  return (
-    <HierarchyPreview
-      items={items}
-      label={label}
-      itemLabel="deliverables"
-      onExplore={onExplore}
-      exploreTargetId={exploreTargetId}
-      focusItemSelector="li > article"
-      renderItem={(item) => (
-        <li key={item.id} className="min-w-0">
-          <DeliverableCard item={item} year={year} />
-        </li>
-      )}
-    />
-  );
-}
-
-export function SecretariatDeliverables() {
   const { data, failed, retry } = usePublicJson<Snapshot>(
     "/data/secretariat-deliverables-2027.json",
   );
-  const hierarchyId = useId();
   const [year, setYear] = useState("2025");
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [categories, setCategories] = useState<string[]>([]);
-  const [grouping, setGrouping] = useState("priority");
-  const [priority, setPriority] = useState<string | null>(null);
-  const [entity, setEntity] = useState<string | null>(null);
+  const [grouping, setGrouping] = useState<"priority" | "entity" | "none">(
+    "priority",
+  );
   if (!data)
     return (
       <div className="py-8">
@@ -235,12 +209,22 @@ export function SecretariatDeliverables() {
       </div>
     );
   const terms = searchTerms(query);
-  const matching = data.records.filter(
+  const records = data.records.map((item) => ({
+    ...item,
+    scopeAvailable: item.attribution !== "source-unit",
+    detailsAvailable:
+      item.attribution !== "source-unit" && item.detailsAvailable !== false,
+    reference: {
+      entity: item.entity.id,
+      context: { entity: item.entity, subprogramme: item.subprogramme },
+    },
+  }));
+  const matching = records.filter(
     (item) =>
       (type === "all" || item.kind === type) &&
       terms.every((term) =>
         normalizeSearchText(
-          `${item.title} ${item.entity.name} ${item.entity.code} ${item.programme} ${item.priority} ${item.category} ${item.unit}`,
+          `${item.title} ${item.entity.name} ${item.entity.code} ${item.programme} ${item.component ?? ""} ${item.budgetSection.name} ${item.priority} ${item.category} ${item.unit}`,
         ).includes(term),
       ),
   );
@@ -265,74 +249,8 @@ export function SecretariatDeliverables() {
       ),
     ),
   ].sort();
-  const entityGroups = (records: Deliverable[]) => [
-    ...Map.groupBy(records, (item) => item.entity.id),
-  ];
-  const renderEntities = (records: Deliverable[]) =>
-    entityGroups(records).map(([id, entries]) => {
-      const open = entity === id;
-      const contentId = `${hierarchyId}-entity-${id}`;
-      return (
-        <section
-          key={id}
-          data-entity-id={id}
-          data-entity-expanded={open}
-          className={styles.readableEntity}
-          data-focused={open}
-          data-muted={Boolean(entity && !open)}
-        >
-          <OverviewEntityHeading
-            title={entries[0].entity.name}
-            code={entries[0].entity.code}
-            expanded={open}
-            contentId={contentId}
-            onToggle={() => setEntity(open ? null : id)}
-          />
-          <div id={contentId} className="px-2 pb-2">
-            <AnimatedResultsContent
-              transitionKey={open ? "subprogrammes" : "preview"}
-            >
-              {!open ? (
-                <DeliverableRow
-                  items={entries}
-                  year={Number(year)}
-                  label={entries[0].entity.name}
-                  exploreTargetId={contentId}
-                  onExplore={() => setEntity(id)}
-                />
-              ) : (
-                <div className="mt-4 space-y-5">
-                  {[...Map.groupBy(entries, (item) => item.programme)].map(
-                    ([programme, deliverables]) => (
-                      <section key={programme}>
-                        <h3 className={typography.subTitle}>{programme}</h3>
-                        <DeliverableRow
-                          items={deliverables}
-                          year={Number(year)}
-                          label={programme}
-                        />
-                      </section>
-                    ),
-                  )}
-                </div>
-              )}
-            </AnimatedResultsContent>
-          </div>
-        </section>
-      );
-    });
-  const priorities = Object.keys(priorityAreaColors);
-  const groups = [...Map.groupBy(items, (item) => item.priority)].sort(
-    ([a], [b]) =>
-      (priorities.indexOf(a) < 0 ? 999 : priorities.indexOf(a)) -
-      (priorities.indexOf(b) < 0 ? 999 : priorities.indexOf(b)),
-  );
   return (
     <section aria-label="Secretariat deliverables">
-      <p className={`${typography.body} mt-2`}>
-        What the Secretariat delivers: documents, meetings, publications,
-        projects and other outputs.
-      </p>
       <div className="my-5 flex flex-wrap items-center justify-between gap-4">
         <div className="w-full sm:w-80">
           <SearchInput
@@ -340,28 +258,16 @@ export function SecretariatDeliverables() {
             aria-label="Search deliverables"
             placeholder="Search deliverables or entities…"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPriority(null);
-              setEntity(null);
-            }}
+            onChange={(event) => setQuery(event.target.value)}
             showClear
-            onClear={() => {
-              setQuery("");
-              setPriority(null);
-              setEntity(null);
-            }}
+            onClear={() => setQuery("")}
           />
         </div>
         <FilterPopover
           label="Deliverable category"
           options={categoryOptions}
           selected={categories}
-          onChange={(values) => {
-            setCategories(values);
-            setPriority(null);
-            setEntity(null);
-          }}
+          onChange={setCategories}
           className={`border-border bg-secondary text-foreground hover:bg-secondary/80 any-pointer-coarse:min-h-11 ${categories.length ? "bg-muted" : ""}`}
         />
         <FinancialPanelPeriodSelector
@@ -378,11 +284,7 @@ export function SecretariatDeliverables() {
         <SegmentedControl
           label="Deliverable type"
           value={type}
-          onValueChange={(value) => {
-            setType(value);
-            setPriority(null);
-            setEntity(null);
-          }}
+          onValueChange={setType}
           options={[
             { value: "all", label: "All deliverables" },
             { value: "numeric", label: "Numerical" },
@@ -392,11 +294,9 @@ export function SecretariatDeliverables() {
         <SegmentedControl
           label="Group deliverables"
           value={grouping}
-          onValueChange={(value) => {
-            setGrouping(value);
-            setPriority(null);
-            setEntity(null);
-          }}
+          onValueChange={(value) =>
+            setGrouping(value as "priority" | "entity" | "none")
+          }
           options={[
             { value: "priority", label: "By priority area" },
             { value: "entity", label: "By entity" },
@@ -408,90 +308,23 @@ export function SecretariatDeliverables() {
         className={`${typography.caption} mb-4 text-muted-foreground`}
         role="status"
       >
-        {items.length} deliverables · {data.edition} programme budget ·
-        Numerical cards show the selected year; narrative text covers the budget
-        edition.
+        {items.length} deliverables
       </p>
-      <div className={styles.groups} data-animate-layout="">
-        {grouping === "priority" ? (
-          groups.map(([name, entries], index) => {
-            const open = priority === name;
-            const contentId = `${hierarchyId}-priority-${index}`;
-            return (
-              <section
-                key={name}
-                className={styles.group}
-                data-expanded={open}
-                data-focused={open}
-                data-muted={Boolean(priority && !open)}
-                data-context={Boolean(open && entity)}
-                style={
-                  {
-                    "--tile-color":
-                      priorityAreaColors[name] ?? "var(--color-dusty-gray)",
-                  } as CSSProperties
-                }
-              >
-                <OverviewGroupHeading
-                  title={name}
-                  expanded={open}
-                  contentId={contentId}
-                  headingId={`${contentId}-heading`}
-                  onToggle={() => {
-                    setPriority(open ? null : name);
-                    setEntity(null);
-                  }}
-                />
-                <div id={contentId}>
-                  <AnimatedResultsContent
-                    transitionKey={open ? "entities" : "preview"}
-                  >
-                    {!open ? (
-                      <DeliverableRow
-                        items={entries}
-                        year={Number(year)}
-                        label={name}
-                        exploreTargetId={contentId}
-                        onExplore={() => {
-                          setPriority(name);
-                          setEntity(null);
-                        }}
-                      />
-                    ) : (
-                      <div className="mt-4 space-y-3">
-                        {renderEntities(entries)}
-                      </div>
-                    )}
-                  </AnimatedResultsContent>
-                </div>
-              </section>
-            );
-          })
-        ) : grouping === "entity" ? (
-          entityGroups(items).map(([id, records]) => (
-            <div
-              key={id}
-              style={
-                {
-                  "--tile-color":
-                    priorityAreaColors[records[0].priority] ??
-                    "var(--color-dusty-gray)",
-                } as CSSProperties
-              }
-            >
-              {renderEntities(records)}
-            </div>
-          ))
-        ) : (
-          <div
-            style={
-              { "--tile-color": "var(--muted-foreground)" } as CSSProperties
-            }
-          >
-            <DeliverableRow items={items} year={Number(year)} />
-          </div>
+      <SecretariatDisplay
+        key={JSON.stringify([grouping, query, type, categories])}
+        records={items}
+        allRecords={records}
+        label="Deliverables"
+        grouping={grouping}
+        budget={budget}
+        mandates={mandates}
+        focusItemSelector="article"
+        renderItem={(item) => (
+          <li key={item.id} className="min-w-0">
+            <DeliverableCard item={item} year={Number(year)} />
+          </li>
         )}
-      </div>
+      />
       {!items.length && (
         <p className={`${typography.body} py-8`}>
           No deliverables match these filters.

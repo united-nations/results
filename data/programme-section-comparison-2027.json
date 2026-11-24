@@ -1,0 +1,1267 @@
+{
+  "edition": 2027,
+  "sources": {
+    "results": {
+      "file": "data/ppb-2027.json",
+      "sha256": "ed9d2c67f82537d06788252ccca515482b765fed2c55412ea826d522a4b7aca6"
+    },
+    "finance": {
+      "file": "public/data/budget-ppb-proposed-2027.json",
+      "sha256": "9c0a47b6eeac2e9a839926c271788155f36b6b82ddecb33acc0e7c7d6432e2b5",
+      "release": "https://github.com/united-nations/programme-budget-data/releases/tag/financial-data-v1.8"
+    },
+    "reference": {
+      "file": "apps/portal/public/data/reference.json",
+      "sha256": "bc93780e37caf5380dc898b741957720686f9de656357aae087b70af6eb0b125"
+    }
+  },
+  "programmes": [
+    {
+      "number": 1,
+      "title": "General Assembly and Economic and Social Council affairs and conference management",
+      "sections": [
+        "2"
+      ],
+      "entities": [
+        "Department for General Assembly and Conference Management"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Political affairs",
+      "sections": [
+        "3"
+      ],
+      "entities": [
+        "Analytical Support and Sanctions Monitoring Team pursuant to resolutions 1526 (2004) and 2253 (2015) concerning Islamic State in Iraq and the Levant (Da’esh), Al-Qaida and the Taliban and associated individuals and entities",
+        "Analytical Support and Sanctions Monitoring Team pursuant to resolutions 1526 (2004) and 2253 (2015) concerning Islamic State in Iraq and the Levant (ISIL) (Da’esh), Al-Qaida and the Taliban and associated individuals and entities",
+        "Counter-Terrorism Committee Executive Directorate",
+        "Department of Political and Peacebuilding Affairs",
+        "Focal Point for De-listing",
+        "Group of Experts on the Democratic Republic of the Congo",
+        "Implementation of Security Council resolution 2231 (2015)",
+        "Office of Counter-Terrorism",
+        "Office of the Ombudsperson established pursuant to Security Council resolution 1904 (2009)",
+        "Office of the Personal Envoy of the Secretary-General for the Sudan",
+        "Office of the Special Adviser to the Secretary-General on Cyprus",
+        "Office of the Special Adviser to the Secretary-General on the Prevention of Genocide",
+        "Office of the Special Envoy of the Secretary-General for Burundi",
+        "Office of the Special Envoy of the Secretary-General for Syria",
+        "Office of the Special Envoy of the Secretary-General for Yemen",
+        "Office of the Special Envoy of the Secretary-General for the Great Lakes Region",
+        "Office of the Special Envoy of the Secretary-General for the Horn of Africa",
+        "Office of the Special Envoy of the Secretary-General for the implementation of Security Council resolution 1559 (2004)",
+        "Office of the Special Envoy of the Secretary-General on Myanmar",
+        "Office of the United Nations Representative to the Geneva International Discussions",
+        "Office of the United Nations Special Coordinator for Lebanon",
+        "Office of the United Nations Special Coordinator for the Middle East Peace Process",
+        "Panel of Experts on Haiti",
+        "Panel of Experts on Libya",
+        "Panel of Experts on Mali",
+        "Panel of Experts on South Sudan",
+        "Panel of Experts on Yemen",
+        "Panel of Experts on the Islamic Republic of Iran",
+        "Panel of Experts on the Sudan",
+        "Panel of Experts pursuant to resolution 2713 (2023)",
+        "Panel of Experts pursuant to resolution 2745 (2024)",
+        "Personal Envoy of the Secretary-General for Western Sahara",
+        "Senior Representative for the implementation of Security Council resolution 2792 (2025)",
+        "Support to the Security Council Committee established pursuant to resolution 1540 (2004) on the non-proliferation of all weapons of mass destruction",
+        "Support to the Security Council Committee established pursuant to resolution 1718 (2006)",
+        "United Nations Assistance Mission for Iraq",
+        "United Nations Assistance Mission in Afghanistan",
+        "United Nations Integrated Office in Haiti",
+        "United Nations Integrated Peacebuilding Office in Guinea-Bissau",
+        "United Nations Investigative Team to Promote Accountability for Crimes Committed by Da’esh/Islamic State in Iraq and the Levant",
+        "United Nations Mission to Support the Hudaydah Agreement",
+        "United Nations Office for West Africa and the Sahel",
+        "United Nations Office to the African Union",
+        "United Nations Regional Centre for Preventive Diplomacy for Central Asia",
+        "United Nations Regional Office for Central Africa",
+        "United Nations Register of Damage Caused by the Construction of the Wall in the Occupied Palestinian Territory",
+        "United Nations Support Mission in Libya",
+        "United Nations Support for the Cameroon-Nigeria Mixed Commission",
+        "United Nations Transitional Assistance Mission in Somalia",
+        "United Nations Verification Mission in Colombia"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Disarmament",
+      "sections": [
+        "4"
+      ],
+      "entities": [
+        "Office for Disarmament Affairs"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Peacekeeping operations",
+      "sections": [
+        "5"
+      ],
+      "entities": [
+        "Department of Peace Operations",
+        "United Nations Military Observer Group in India and Pakistan",
+        "United Nations Truce Supervision Organization"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Peaceful uses of outer space",
+      "sections": [
+        "6"
+      ],
+      "entities": [
+        "Office for Outer Space Affairs"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Legal affairs",
+      "sections": [
+        "8"
+      ],
+      "entities": [
+        "Independent Investigative Mechanism for Myanmar",
+        "International, Impartial and Independent Mechanism to Assist in the Investigation and Prosecution of Persons Responsible for the Most Serious Crimes under International Law Committed in the Syrian Arab Republic since March 2011",
+        "Office of Legal Affairs"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Economic and social affairs",
+      "sections": [
+        "9"
+      ],
+      "entities": [
+        "Department of Economic and Social Affairs"
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Least developed countries, landlocked developing countries and small island developing States",
+      "sections": [
+        "10"
+      ],
+      "entities": [
+        "Least developed countries, landlocked developing countries and small island developing States",
+        "Office of the High Representative for the Least Developed Countries, Landlocked Developing Countries and Small Island Developing States"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "United Nations system support for the African Union’s Agenda 2063: The Africa We Want – strategic partnership for progress towards implementation – Commitment to the subsequent implementation plans of Agenda 2063",
+      "sections": [
+        "11"
+      ],
+      "entities": [
+        "Office of the Special Adviser on Africa"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Trade and development",
+      "sections": [
+        "12",
+        "13"
+      ],
+      "entities": [
+        "International Trade Centre",
+        "United Nations Conference on Trade and Development"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Environment",
+      "sections": [
+        "14"
+      ],
+      "entities": [
+        "United Nations Environment Programme"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Human settlements",
+      "sections": [
+        "15"
+      ],
+      "entities": [
+        "United Nations Human Settlements Programme"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "International drug control, crime and terrorism prevention and criminal justice",
+      "sections": [
+        "16"
+      ],
+      "entities": [
+        "United Nations Office on Drugs and Crime"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Gender equality and the empowerment of women",
+      "sections": [
+        "17"
+      ],
+      "entities": [
+        "United Nations Entity for Gender Equality and the Empowerment of Women"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Economic and social development in Africa",
+      "sections": [
+        "18"
+      ],
+      "entities": [
+        "Economic Commission for Africa",
+        "Regional Commissions New York Office"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Economic and social development in Asia and the Pacific",
+      "sections": [
+        "19"
+      ],
+      "entities": [
+        "Economic and Social Commission for Asia and the Pacific"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Economic development in Europe",
+      "sections": [
+        "20"
+      ],
+      "entities": [
+        "Economic Commission for Europe"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Economic and social development in Latin America and the Caribbean",
+      "sections": [
+        "21"
+      ],
+      "entities": [
+        "Economic Commission for Latin America and the Caribbean"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Economic and social development in Western Asia",
+      "sections": [
+        "22"
+      ],
+      "entities": [
+        "Economic and Social Commission for Western Asia"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Human rights",
+      "sections": [
+        "24"
+      ],
+      "entities": [
+        "Committee on Missing Persons in Cyprus",
+        "Independent Institution on Missing Persons in the Syrian Arab Republic",
+        "Independent Investigative Mechanism for Afghanistan",
+        "Office of the United Nations High Commissioner for Human Rights"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "International protection, durable solutions and assistance to refugees",
+      "sections": [
+        "25"
+      ],
+      "entities": [
+        "Office of the United Nations High Commissioner for Refugees"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Palestine refugees",
+      "sections": [
+        "26"
+      ],
+      "entities": [
+        "United Nations Relief and Works Agency for Palestine Refugees in the Near East"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "Humanitarian assistance",
+      "sections": [
+        "27"
+      ],
+      "entities": [
+        "Office for the Coordination of Humanitarian Affairs",
+        "United Nations Office for Disaster Risk Reduction"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "Global communications",
+      "sections": [
+        "28"
+      ],
+      "entities": [
+        "Department of Global Communications"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "Management and support services",
+      "sections": [
+        "29A",
+        "29B",
+        "29C",
+        "29D",
+        "29E",
+        "29F"
+      ],
+      "entities": [
+        "Department of Management Strategy, Policy and Compliance",
+        "Department of Operational Support",
+        "Office of Information and Communications Technology",
+        "United Nations Office at Geneva",
+        "United Nations Office at Nairobi",
+        "United Nations Office at Vienna"
+      ]
+    },
+    {
+      "number": 26,
+      "title": "Internal oversight",
+      "sections": [
+        "30"
+      ],
+      "entities": [
+        "Office of Internal Oversight Services"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "Jointly financed activities",
+      "sections": [
+        "31"
+      ],
+      "entities": [
+        "International Civil Service Commission",
+        "Joint Inspection Unit",
+        "United Nations System Chief Executives Board for Coordination"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "Safety and security",
+      "sections": [
+        "34"
+      ],
+      "entities": [
+        "Department of Safety and Security"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "section": "1",
+      "title": "Overall policymaking, direction and coordination",
+      "part": "Overall policymaking, direction and coordination",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Advisory Committee on Administrative and Budgetary Questions (including its secretariat)",
+        "Board of Auditors (including its secretariat)",
+        "Committee for Programme and Coordination",
+        "Committee on Contributions",
+        "Ethics Office",
+        "Executive Office of the Secretary-General",
+        "General Assembly",
+        "Independent Audit Advisory Committee",
+        "Investigation into the conditions and circumstances resulting in the tragic death of Dag Hammarskjöld and of the members of the party accompanying him",
+        "Office for Digital and Emerging Technologies",
+        "Office of Administration of Justice",
+        "Office of Data Protection and Privacy",
+        "Office of the Director-General, United Nations Office at Geneva",
+        "Office of the Director-General, United Nations Office at Nairobi",
+        "Office of the Director-General, United Nations Office at Vienna",
+        "Office of the Special Representative of the Secretary-General for Children and Armed Conflict",
+        "Office of the Special Representative of the Secretary-General on Sexual Violence in Conflict",
+        "Office of the Special Representative of the Secretary-General on Violence against Children",
+        "Office of the United Nations Ombudsman and Mediation Services",
+        "Office of the United Nations Special Coordinator on Improving the United Nations Response to Sexual Exploitation and Abuse",
+        "Office of the Victims’ Rights Advocate",
+        "Resident coordinator system",
+        "Secretariat of the United Nations Staff Pension Committee (including reimbursement from the United Nations for services provided by the United Nations Joint Staff Pension Fund)",
+        "United Nations Alliance of Civilizations",
+        "United Nations Sustainable Development Group System-wide Evaluation Office",
+        "United Nations Youth Office"
+      ],
+      "resultEntities": [
+        "Ethics Office",
+        "Office of Administration of Justice",
+        "Office for Digital and Emerging Technologies",
+        "Office of Data Protection and Privacy",
+        "Office of the United Nations Ombudsman and Mediation Services",
+        "Office of the United Nations Special Coordinator on Improving the United Nations Response to Sexual Exploitation and Abuse",
+        "Office of the Special Representative of the Secretary-General for Children and Armed Conflict",
+        "Office of the Special Representative of the Secretary-General on Sexual Violence in Conflict",
+        "Office of the Special Representative of the Secretary-General on Violence against Children",
+        "Resident coordinator system",
+        "United Nations Sustainable Development Group System-wide Evaluation Office",
+        "United Nations Alliance of Civilizations",
+        "United Nations Youth Office"
+      ],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "2",
+      "title": "General Assembly and Economic and Social Council affairs and conference management",
+      "part": "Overall policymaking, direction and coordination",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 1,
+        "title": "General Assembly and Economic and Social Council affairs and conference management"
+      },
+      "entities": [
+        "Department for General Assembly and Conference Management"
+      ],
+      "resultEntities": [
+        "Department for General Assembly and Conference Management"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "3",
+      "title": "Political affairs",
+      "part": "Political affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 2,
+        "title": "Political affairs"
+      },
+      "entities": [
+        "Analytical Support and Sanctions Monitoring Team pursuant to resolutions 1526 (2004) and 2253 (2015) concerning Islamic State in Iraq and the Levant (Da’esh), Al-Qaida and the Taliban and associated individuals and entities",
+        "Analytical Support and Sanctions Monitoring Team pursuant to resolutions 1526 (2004) and 2253 (2015) concerning Islamic State in Iraq and the Levant (ISIL) (Da’esh), Al-Qaida and the Taliban and associated individuals and entities",
+        "Counter-Terrorism Committee Executive Directorate",
+        "Department of Political and Peacebuilding Affairs",
+        "Focal Point for De-listing",
+        "Group of Experts on the Democratic Republic of the Congo",
+        "Implementation of Security Council resolution 2231 (2015)",
+        "Office of Counter-Terrorism",
+        "Office of the Ombudsperson established pursuant to Security Council resolution 1904 (2009)",
+        "Office of the Personal Envoy of the Secretary-General for the Sudan",
+        "Office of the Special Adviser to the Secretary-General on Cyprus",
+        "Office of the Special Adviser to the Secretary-General on the Prevention of Genocide",
+        "Office of the Special Envoy of the Secretary-General for Burundi",
+        "Office of the Special Envoy of the Secretary-General for Syria",
+        "Office of the Special Envoy of the Secretary-General for Yemen",
+        "Office of the Special Envoy of the Secretary-General for the Great Lakes Region",
+        "Office of the Special Envoy of the Secretary-General for the Horn of Africa",
+        "Office of the Special Envoy of the Secretary-General for the implementation of Security Council resolution 1559 (2004)",
+        "Office of the Special Envoy of the Secretary-General on Myanmar",
+        "Office of the United Nations Representative to the Geneva International Discussions",
+        "Office of the United Nations Special Coordinator for Lebanon",
+        "Office of the United Nations Special Coordinator for the Middle East Peace Process",
+        "Panel of Experts on Haiti",
+        "Panel of Experts on Libya",
+        "Panel of Experts on Mali",
+        "Panel of Experts on South Sudan",
+        "Panel of Experts on Yemen",
+        "Panel of Experts on the Islamic Republic of Iran",
+        "Panel of Experts on the Sudan",
+        "Panel of Experts pursuant to resolution 2713 (2023)",
+        "Panel of Experts pursuant to resolution 2745 (2024)",
+        "Personal Envoy of the Secretary-General for Western Sahara",
+        "Senior Representative for the implementation of Security Council resolution 2792 (2025)",
+        "Support to the Security Council Committee established pursuant to resolution 1540 (2004) on the non-proliferation of all weapons of mass destruction",
+        "Support to the Security Council Committee established pursuant to resolution 1718 (2006)",
+        "United Nations Assistance Mission for Iraq",
+        "United Nations Assistance Mission in Afghanistan",
+        "United Nations Integrated Office in Haiti",
+        "United Nations Integrated Peacebuilding Office in Guinea-Bissau",
+        "United Nations Investigative Team to Promote Accountability for Crimes Committed by Da’esh/Islamic State in Iraq and the Levant",
+        "United Nations Mission to Support the Hudaydah Agreement",
+        "United Nations Office for West Africa and the Sahel",
+        "United Nations Office to the African Union",
+        "United Nations Regional Centre for Preventive Diplomacy for Central Asia",
+        "United Nations Regional Office for Central Africa",
+        "United Nations Register of Damage Caused by the Construction of the Wall in the Occupied Palestinian Territory",
+        "United Nations Support Mission in Libya",
+        "United Nations Support for the Cameroon-Nigeria Mixed Commission",
+        "United Nations Transitional Assistance Mission in Somalia",
+        "United Nations Verification Mission in Colombia"
+      ],
+      "resultEntities": [
+        "Analytical Support and Sanctions Monitoring Team pursuant to resolutions 1526 (2004) and 2253 (2015) concerning Islamic State in Iraq and the Levant (Da’esh), Al-Qaida and the Taliban and associated individuals and entities",
+        "United Nations Integrated Office in Haiti",
+        "United Nations Support for the Cameroon-Nigeria Mixed Commission",
+        "Counter-Terrorism Committee Executive Directorate",
+        "Department of Political and Peacebuilding Affairs",
+        "Focal Point for De-listing",
+        "Group of Experts on the Democratic Republic of the Congo",
+        "Office of the Special Adviser to the Secretary-General on Cyprus",
+        "Office of Counter-Terrorism",
+        "Office of the Special Envoy of the Secretary-General for Syria",
+        "Office of the Ombudsperson established pursuant to Security Council resolution 1904 (2009)",
+        "Office of the Special Envoy of the Secretary-General for the Great Lakes Region",
+        "Office of the Special Envoy of the Secretary-General for the Horn of Africa",
+        "Office of the Special Envoy of the Secretary-General on Myanmar",
+        "Office of the Special Envoy of the Secretary-General for the implementation of Security Council resolution 1559 (2004)",
+        "Office of the Special Envoy of the Secretary-General for Yemen",
+        "Office of the Personal Envoy of the Secretary-General for the Sudan",
+        "Personal Envoy of the Secretary-General for Western Sahara",
+        "Panel of Experts pursuant to resolution 2745 (2024)",
+        "Support to the Security Council Committee established pursuant to resolution 1718 (2006)",
+        "Panel of Experts on Haiti",
+        "Panel of Experts on the Islamic Republic of Iran",
+        "Panel of Experts on Libya",
+        "Panel of Experts on South Sudan",
+        "Panel of Experts pursuant to resolution 2713 (2023)",
+        "Panel of Experts on the Sudan",
+        "Panel of Experts on Yemen",
+        "Office of the Special Adviser to the Secretary-General on the Prevention of Genocide",
+        "Support to the Security Council Committee established pursuant to resolution 1540 (2004) on the non-proliferation of all weapons of mass destruction",
+        "Senior Representative for the implementation of Security Council resolution 2792 (2025)",
+        "United Nations Assistance Mission in Afghanistan",
+        "United Nations Office to the African Union",
+        "United Nations Regional Office for Central Africa",
+        "United Nations Office for West Africa and the Sahel",
+        "United Nations Regional Centre for Preventive Diplomacy for Central Asia",
+        "Office of the United Nations Representative to the Geneva International Discussions",
+        "United Nations Register of Damage Caused by the Construction of the Wall in the Occupied Palestinian Territory",
+        "Office of the United Nations Special Coordinator for the Middle East Peace Process",
+        "Office of the United Nations Special Coordinator for Lebanon",
+        "United Nations Support Mission in Libya",
+        "United Nations Verification Mission in Colombia"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "4",
+      "title": "Disarmament",
+      "part": "Political affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 3,
+        "title": "Disarmament"
+      },
+      "entities": [
+        "Office for Disarmament Affairs"
+      ],
+      "resultEntities": [
+        "Office for Disarmament Affairs"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "5",
+      "title": "Peacekeeping operations",
+      "part": "Political affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 4,
+        "title": "Peacekeeping operations"
+      },
+      "entities": [
+        "Department of Peace Operations",
+        "United Nations Military Observer Group in India and Pakistan",
+        "United Nations Truce Supervision Organization"
+      ],
+      "resultEntities": [
+        "Department of Peace Operations",
+        "United Nations Military Observer Group in India and Pakistan",
+        "United Nations Truce Supervision Organization"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "6",
+      "title": "Peaceful uses of outer space",
+      "part": "Political affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 5,
+        "title": "Peaceful uses of outer space"
+      },
+      "entities": [
+        "Office for Outer Space Affairs"
+      ],
+      "resultEntities": [
+        "Office for Outer Space Affairs"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "7",
+      "title": "International Court of Justice",
+      "part": "International justice and law",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "International Court of Justice"
+      ],
+      "resultEntities": [
+        "International Court of Justice"
+      ],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "8",
+      "title": "Legal affairs",
+      "part": "International justice and law",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 6,
+        "title": "Legal affairs"
+      },
+      "entities": [
+        "Independent Investigative Mechanism for Myanmar",
+        "International, Impartial and Independent Mechanism to Assist in the Investigation and Prosecution of Persons Responsible for the Most Serious Crimes under International Law Committed in the Syrian Arab Republic since March 2011",
+        "Office of Legal Affairs"
+      ],
+      "resultEntities": [
+        "International, Impartial and Independent Mechanism to Assist in the Investigation and Prosecution of Persons Responsible for the Most Serious Crimes under International Law Committed in the Syrian Arab Republic since March 2011",
+        "Independent Investigative Mechanism for Myanmar",
+        "Office of Legal Affairs"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "9",
+      "title": "Economic and social affairs",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 7,
+        "title": "Economic and social affairs"
+      },
+      "entities": [
+        "Department of Economic and Social Affairs"
+      ],
+      "resultEntities": [
+        "Department of Economic and Social Affairs"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "10",
+      "title": "Least developed countries, landlocked developing countries and small island developing States",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 8,
+        "title": "Least developed countries, landlocked developing countries and small island developing States"
+      },
+      "entities": [
+        "Least developed countries, landlocked developing countries and small island developing States",
+        "Office of the High Representative for the Least Developed Countries, Landlocked Developing Countries and Small Island Developing States"
+      ],
+      "resultEntities": [
+        "Office of the High Representative for the Least Developed Countries, Landlocked Developing Countries and Small Island Developing States"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "11",
+      "title": "United Nations system support for the African Union’s Agenda 2063: The Africa We Want",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 9,
+        "title": "United Nations system support for the African Union’s Agenda 2063: The Africa We Want – strategic partnership for progress towards implementation – Commitment to the subsequent implementation plans of Agenda 2063"
+      },
+      "entities": [
+        "Office of the Special Adviser on Africa"
+      ],
+      "resultEntities": [
+        "Office of the Special Adviser on Africa"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "12",
+      "title": "Trade and development",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 10,
+        "title": "Trade and development"
+      },
+      "entities": [
+        "United Nations Conference on Trade and Development"
+      ],
+      "resultEntities": [
+        "United Nations Conference on Trade and Development"
+      ],
+      "relationship": "Programme spans 12, 13"
+    },
+    {
+      "section": "13",
+      "title": "International Trade Centre",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 10,
+        "title": "Trade and development"
+      },
+      "entities": [
+        "International Trade Centre"
+      ],
+      "resultEntities": [
+        "International Trade Centre"
+      ],
+      "relationship": "Programme spans 12, 13"
+    },
+    {
+      "section": "14",
+      "title": "Environment",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 11,
+        "title": "Environment"
+      },
+      "entities": [
+        "United Nations Environment Programme"
+      ],
+      "resultEntities": [
+        "United Nations Environment Programme"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "15",
+      "title": "Human settlements",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 12,
+        "title": "Human settlements"
+      },
+      "entities": [
+        "United Nations Human Settlements Programme"
+      ],
+      "resultEntities": [
+        "United Nations Human Settlements Programme"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "16",
+      "title": "International drug control, crime and terrorism prevention and criminal justice",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 13,
+        "title": "International drug control, crime and terrorism prevention and criminal justice"
+      },
+      "entities": [
+        "United Nations Office on Drugs and Crime"
+      ],
+      "resultEntities": [
+        "United Nations Office on Drugs and Crime"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "17",
+      "title": "UN-Women",
+      "part": "International cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 14,
+        "title": "Gender equality and the empowerment of women"
+      },
+      "entities": [
+        "United Nations Entity for Gender Equality and the Empowerment of Women"
+      ],
+      "resultEntities": [
+        "United Nations Entity for Gender Equality and the Empowerment of Women"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "18",
+      "title": "Economic and social development in Africa",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 15,
+        "title": "Economic and social development in Africa"
+      },
+      "entities": [
+        "Economic Commission for Africa",
+        "Regional Commissions New York Office"
+      ],
+      "resultEntities": [
+        "Economic Commission for Africa"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "19",
+      "title": "Economic and social development in Asia and the Pacific",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 16,
+        "title": "Economic and social development in Asia and the Pacific"
+      },
+      "entities": [
+        "Economic and Social Commission for Asia and the Pacific"
+      ],
+      "resultEntities": [
+        "Economic and Social Commission for Asia and the Pacific"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "20",
+      "title": "Economic development in Europe",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 17,
+        "title": "Economic development in Europe"
+      },
+      "entities": [
+        "Economic Commission for Europe"
+      ],
+      "resultEntities": [
+        "Economic Commission for Europe"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "21",
+      "title": "Economic and social development in Latin America and the Caribbean",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 18,
+        "title": "Economic and social development in Latin America and the Caribbean"
+      },
+      "entities": [
+        "Economic Commission for Latin America and the Caribbean"
+      ],
+      "resultEntities": [
+        "Economic Commission for Latin America and the Caribbean"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "22",
+      "title": "Economic and social development in Western Asia",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 19,
+        "title": "Economic and social development in Western Asia"
+      },
+      "entities": [
+        "Economic and Social Commission for Western Asia"
+      ],
+      "resultEntities": [
+        "Economic and Social Commission for Western Asia"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "23",
+      "title": "Regular programme of technical cooperation",
+      "part": "Regional cooperation for development",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Department of Economic and Social Affairs",
+        "Economic Commission for Africa",
+        "Economic Commission for Europe",
+        "Economic Commission for Latin America and the Caribbean",
+        "Economic and Social Commission for Asia and the Pacific",
+        "Economic and Social Commission for Western Asia",
+        "Regional and subregional advisory services",
+        "Sectoral advisory services"
+      ],
+      "resultEntities": [
+        "Regional and subregional advisory services",
+        "Sectoral advisory services"
+      ],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "24",
+      "title": "Human rights",
+      "part": "Human rights and humanitarian affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 20,
+        "title": "Human rights"
+      },
+      "entities": [
+        "Committee on Missing Persons in Cyprus",
+        "Independent Institution on Missing Persons in the Syrian Arab Republic",
+        "Independent Investigative Mechanism for Afghanistan",
+        "Office of the United Nations High Commissioner for Human Rights"
+      ],
+      "resultEntities": [
+        "Independent Investigative Mechanism for Afghanistan",
+        "Independent Institution on Missing Persons in the Syrian Arab Republic",
+        "Office of the United Nations High Commissioner for Human Rights"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "25",
+      "title": "International protection, durable solutions and assistance to refugees",
+      "part": "Human rights and humanitarian affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 21,
+        "title": "International protection, durable solutions and assistance to refugees"
+      },
+      "entities": [
+        "Office of the United Nations High Commissioner for Refugees"
+      ],
+      "resultEntities": [
+        "Office of the United Nations High Commissioner for Refugees"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "26",
+      "title": "Palestine refugees",
+      "part": "Human rights and humanitarian affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 22,
+        "title": "Palestine refugees"
+      },
+      "entities": [
+        "United Nations Relief and Works Agency for Palestine Refugees in the Near East"
+      ],
+      "resultEntities": [
+        "United Nations Relief and Works Agency for Palestine Refugees in the Near East"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "27",
+      "title": "Humanitarian assistance",
+      "part": "Human rights and humanitarian affairs",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 23,
+        "title": "Humanitarian assistance"
+      },
+      "entities": [
+        "Office for the Coordination of Humanitarian Affairs",
+        "United Nations Office for Disaster Risk Reduction"
+      ],
+      "resultEntities": [
+        "Office for the Coordination of Humanitarian Affairs",
+        "United Nations Office for Disaster Risk Reduction"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "28",
+      "title": "Global communications",
+      "part": "Global communications",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 24,
+        "title": "Global communications"
+      },
+      "entities": [
+        "Department of Global Communications"
+      ],
+      "resultEntities": [
+        "Department of Global Communications"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "29",
+      "title": "Management and support services",
+      "part": "Common support services",
+      "rollup": true,
+      "children": [
+        "29A",
+        "29B",
+        "29C",
+        "29D",
+        "29E",
+        "29F"
+      ],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "Department of Management Strategy, Policy and Compliance",
+        "Department of Operational Support",
+        "Office of Information and Communications Technology",
+        "United Nations Office at Geneva",
+        "United Nations Office at Nairobi",
+        "United Nations Office at Vienna"
+      ],
+      "resultEntities": [],
+      "relationship": "Non-additive parent of 29A–29F"
+    },
+    {
+      "section": "29A",
+      "title": "Department of Management Strategy, Policy and Compliance",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "Department of Management Strategy, Policy and Compliance"
+      ],
+      "resultEntities": [
+        "Department of Management Strategy, Policy and Compliance"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "29B",
+      "title": "Department of Operational Support",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "Department of Operational Support"
+      ],
+      "resultEntities": [
+        "Department of Operational Support"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "29C",
+      "title": "Office of Information and Communications Technology",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "Office of Information and Communications Technology"
+      ],
+      "resultEntities": [
+        "Office of Information and Communications Technology"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "29D",
+      "title": "Administration, Nairobi",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "United Nations Office at Nairobi"
+      ],
+      "resultEntities": [
+        "United Nations Office at Nairobi"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "29E",
+      "title": "Administration, Geneva",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "United Nations Office at Geneva"
+      ],
+      "resultEntities": [
+        "United Nations Office at Geneva"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "29F",
+      "title": "Administration, Vienna",
+      "part": "Common support services",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 25,
+        "title": "Management and support services"
+      },
+      "entities": [
+        "United Nations Office at Vienna"
+      ],
+      "resultEntities": [
+        "United Nations Office at Vienna"
+      ],
+      "relationship": "Programme spans 29A, 29B, 29C, 29D, 29E, 29F"
+    },
+    {
+      "section": "30",
+      "title": "Internal oversight",
+      "part": "Internal oversight",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 26,
+        "title": "Internal oversight"
+      },
+      "entities": [
+        "Office of Internal Oversight Services"
+      ],
+      "resultEntities": [
+        "Office of Internal Oversight Services"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "31",
+      "title": "Jointly financed administrative activities",
+      "part": "Jointly financed administrative activities and special expenses",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 27,
+        "title": "Jointly financed activities"
+      },
+      "entities": [
+        "International Civil Service Commission",
+        "Joint Inspection Unit",
+        "United Nations System Chief Executives Board for Coordination"
+      ],
+      "resultEntities": [
+        "United Nations System Chief Executives Board for Coordination",
+        "International Civil Service Commission",
+        "Joint Inspection Unit"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "32",
+      "title": "Special expenses",
+      "part": "Jointly financed administrative activities and special expenses",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Department of Management Strategy, Policy and Compliance"
+      ],
+      "resultEntities": [],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "33",
+      "title": "Construction, alteration, improvement and major maintenance",
+      "part": "Capital expenditures",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Department of Operational Support"
+      ],
+      "resultEntities": [],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "34",
+      "title": "Safety and security",
+      "part": "Safety and security",
+      "rollup": false,
+      "children": [],
+      "programme": {
+        "number": 28,
+        "title": "Safety and security"
+      },
+      "entities": [
+        "Department of Safety and Security"
+      ],
+      "resultEntities": [
+        "Department of Safety and Security"
+      ],
+      "relationship": "One programme ↔ one section"
+    },
+    {
+      "section": "35",
+      "title": "Development Account",
+      "part": "Development Account",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Development Account"
+      ],
+      "resultEntities": [],
+      "relationship": "No numbered programme"
+    },
+    {
+      "section": "36",
+      "title": "Staff assessment",
+      "part": "Staff assessment",
+      "rollup": false,
+      "children": [],
+      "programme": null,
+      "entities": [
+        "Department of Management Strategy, Policy and Compliance"
+      ],
+      "resultEntities": [],
+      "relationship": "No numbered programme"
+    }
+  ]
+}

@@ -194,23 +194,110 @@ test("refreshed result figures have explicit titles and source-bound extraction 
   }
 });
 
-test("historical performance annex subprogrammes retain their printed page anchors", () => {
-  for (const [entityId, programmeId, page] of [
-    ["oda", "4-sp-4", 30],
-    ["oda", "4-sp-5", 31],
-    ["un-habitat", "15-sp-3", 30],
-    ["un-habitat", "15-sp-4", 32],
+test("renamed historical subprogrammes retain their own names, results and page anchors", () => {
+  for (const [entityId, currentId, historicalId, name, page] of [
+    [
+      "oda",
+      "4-sp-4",
+      "4-sp-4-information-and-outreach",
+      "Information and outreach",
+      30,
+    ],
+    [
+      "un-habitat",
+      "15-sp-3",
+      "15-sp-3-strengthened-climate-action-and-improved-urban-environment",
+      "Strengthened climate action and improved urban environment",
+      30,
+    ],
+    [
+      "un-habitat",
+      "15-sp-4",
+      "15-sp-4-effective-urban-crisis-prevention-and-response",
+      "Effective urban crisis prevention and response",
+      32,
+    ],
   ]) {
     const entity = entities.find((entity) => entity.id === entityId);
-    const programme = entity?.subprogrammes.find(
-      (programme) => programme.id === programmeId,
+    const current = entity.subprogrammes.find(
+      (programme) => programme.id === currentId,
     );
-    assert.ok(programme, `${entityId}: ${programmeId}`);
+    const historical = entity.subprogrammes.find(
+      (programme) => programme.id === historicalId,
+    );
+    assert.ok(current, `${entityId}: current ${currentId}`);
+    assert.ok(historical, `${entityId}: historical ${historicalId}`);
+    assert.equal(historical.name, name);
+    assert.equal(historical.number, current.number);
+    assert.notEqual(historical.name, current.name);
     assert.ok(
-      programme.sections.some((section) =>
+      historical.sections.every((section) =>
         section.source.endsWith(`#page=${page}`),
       ),
-      `${entityId}: ${programmeId} historical page ${page}`,
+    );
+    const historicalResults = historical.sections.flatMap(
+      (section) => section.performance,
+    );
+    assert.equal(historicalResults.length, 2);
+    assert.equal(
+      historical.sections.flatMap((section) => section.planned).length,
+      0,
+    );
+    const currentTitles = new Set(
+      current.sections
+        .flatMap((section) => [...section.performance, ...section.planned])
+        .map((result) => result.title),
+    );
+    assert.ok(
+      historicalResults.every((result) => !currentTitles.has(result.title)),
+      historicalId,
     );
   }
+  const regionalDisarmament = entities
+    .find((entity) => entity.id === "oda")
+    .subprogrammes.find((programme) => programme.id === "4-sp-5");
+  assert.equal(regionalDisarmament.name, "Regional disarmament");
+  assert.ok(
+    regionalDisarmament.sections.some((section) =>
+      section.source.endsWith("#page=31"),
+    ),
+  );
+});
+
+test("the additional ODA fellowship performance result is retained alongside three plans", () => {
+  const programme = entities
+    .find((entity) => entity.id === "oda")
+    .subprogrammes.find((programme) => programme.id === "4-sp-1");
+  const performance = programme.sections.flatMap(
+    (section) => section.performance,
+  );
+  const planned = programme.sections.flatMap((section) => section.planned);
+  assert.equal(performance.length, 2);
+  assert.equal(planned.length, 3);
+  assert.ok(
+    performance.some((result) =>
+      result.title.includes(
+        "United Nations Disarmament Fellowship, Training and Advisory Services Programme",
+      ),
+    ),
+  );
+});
+
+test("technical cooperation retains eleven named advisory areas and all thirty results", () => {
+  let total = 0;
+  for (const [id, count] of [
+    ["sectoral-advisory-services", 6],
+    ["regional-and-subregional-advisory-services", 5],
+  ]) {
+    const entity = entities.find((entity) => entity.id === id);
+    const components = entity.overview.filter((section) => section.component);
+    assert.equal(components.length, count, id);
+    for (const section of components) {
+      assert.ok(section.component.length > 10);
+      const results = [...section.performance, ...section.planned];
+      assert.ok(results.length >= 2 && results.length <= 4, section.component);
+      total += results.length;
+    }
+  }
+  assert.equal(total, 30);
 });

@@ -7,6 +7,10 @@ export type ExplorerResult = {
   reference: BudgetResultReference;
   title: string;
   organization: string;
+  component?: string;
+  programme?: { id: string; name: string };
+  budgetSection?: { id: string; number: string; name: string };
+  budgetPart?: { number: string; title: string; order: number };
   priority: string;
   beneficiaries: string[];
   groupColor?: string;

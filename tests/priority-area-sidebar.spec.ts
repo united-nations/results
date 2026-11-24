@@ -16,21 +16,30 @@ const report = JSON.parse(
   }[];
 };
 
-test("all nine priority sidebars retain official text, edition, sources and area focus", async ({
+test("all nine priority sidebars retain official text, edition, sources and nested focus return", async ({
   page,
 }) => {
   test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto("/");
   for (const area of report.areas) {
-    const group = page
-      .locator("section[data-priority-area]")
-      .filter({ has: page.locator("h2").filter({ hasText: area.priority }) });
-    await group
-      .getByRole("button", { name: `Expand ${area.priority}`, exact: true })
-      .click();
-    const learnMore = group.getByRole("button", {
-      name: `Learn more. ${area.priority}`,
+    await page.goto("/");
+    const toggle = page.getByRole("button", {
+      name: `Expand ${area.priority}`,
+      exact: true,
+    });
+    const group = page.locator("section[data-expanded]").filter({
+      has: page.locator("h2").filter({ hasText: area.priority }),
+    });
+    await toggle.click();
+    const resultTrigger = group
+      .locator("ul[data-secretariat-cards] > li")
+      .first()
+      .getByRole("button");
+    await resultTrigger.click();
+    const result = page.getByRole("dialog");
+    const context = result.getByRole("navigation", { name: "Result context" });
+    const learnMore = context.getByRole("button", {
+      name: `Priority area: ${area.priority}`,
       exact: true,
     });
     await learnMore.click();
@@ -52,21 +61,20 @@ test("all nine priority sidebars retain official text, edition, sources and area
     await expect(
       sidebar.getByRole("link", { name: /^View annual report 2025/ }),
     ).toHaveAttribute("href", `${report.inspectedCopy}#page=${area.pdfPage}`);
-    await expect(group).toHaveAttribute("data-focused", "true");
-    await expect(group.locator('li[data-muted="true"]')).toHaveCount(0);
-    await expect(
-      page.locator('section[data-priority-area][data-muted="true"]'),
-    ).toHaveCount(
-      (await page.locator("section[data-priority-area]").count()) - 1,
-    );
     await sidebar
       .getByRole("button", { name: "Close priority area", exact: true })
       .click();
     await expect(learnMore).toBeFocused();
     await expect(group).toHaveAttribute("data-expanded", "true");
-    await group
-      .getByRole("button", { name: `Collapse ${area.priority}`, exact: true })
+    await expect(page.getByRole("dialog")).toHaveCount(1);
+    await result
+      .getByRole("button", { name: "Close result", exact: true })
       .click();
+    await expect(resultTrigger).toBeFocused();
+    await expect(group.locator("h2 button")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   }
 });
 

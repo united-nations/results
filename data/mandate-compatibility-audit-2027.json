@@ -1,0 +1,94 @@
+{
+  "edition": 2027,
+  "productionVerified": false,
+  "scope": "Local PPB legislative hyperlink targets versus local registry resolved citation rows. Different grains: source blocks/links, citations and distinct documents must not be counted interchangeably.",
+  "inputs": [
+    {
+      "file": "apps/portal/public/data/ppb/legislative_mandates/2027.json",
+      "sha256": "7a93dd2476aef31107df515825a0491463932dc4b5f798b067aac164f53dbcd4"
+    },
+    {
+      "file": "data/processed/ppb2027/all_mandates_resolved.csv",
+      "sha256": "67cbabd0d17fec6dc958a74a2e09dff599d69e0a981c7b881d51cca7fde03f6e"
+    }
+  ],
+  "counts": {
+    "ppb_blocks": 891,
+    "ppb_official_document_hyperlinks": 2726,
+    "ppb_distinct_linked_symbols": 1645,
+    "registry_legislative_citations": 3538,
+    "registry_distinct_legislative_symbols": 2427,
+    "shared_distinct_legislative_symbols": 1638,
+    "ppb_symbols_outside_registry_legislative_list": 7,
+    "registry_legislative_symbols_without_ppb_hyperlink": 789,
+    "ppb_symbols_absent_from_entire_local_registry_export": 4,
+    "registry_citation_parts": {
+      "Legislative mandates": 3538,
+      "Mandates and background": 499
+    }
+  },
+  "outside_legislative_scope": [
+    {
+      "symbol": "A/RES/54/244",
+      "registry_parts": ["Mandates and background"]
+    },
+    {
+      "symbol": "A/RES/64/263",
+      "registry_parts": ["Mandates and background"]
+    },
+    {
+      "symbol": "A/RES/65/289",
+      "registry_parts": []
+    },
+    {
+      "symbol": "A/RES/67/226",
+      "registry_parts": []
+    },
+    {
+      "symbol": "A/RES/69/253",
+      "registry_parts": ["Mandates and background"]
+    },
+    {
+      "symbol": "A/RES/74/257",
+      "registry_parts": []
+    },
+    {
+      "symbol": "A/RES/75/240",
+      "registry_parts": []
+    }
+  ],
+  "missing_link_examples": [
+    "A/HRC/PRST/1/1",
+    "A/HRC/PRST/15/2",
+    "A/HRC/PRST/18/2",
+    "A/HRC/PRST/19/1",
+    "A/HRC/PRST/20/1",
+    "A/HRC/PRST/29/1",
+    "A/HRC/PRST/8/1",
+    "A/HRC/PRST/9/2",
+    "A/HRC/RES/11/11",
+    "A/HRC/RES/20/2",
+    "A/HRC/RES/24/4",
+    "A/HRC/RES/4/6",
+    "A/HRC/RES/5/1",
+    "A/HRC/RES/5/2",
+    "A/HRC/RES/6/1",
+    "A/HRC/RES/6/11",
+    "A/HRC/RES/6/13",
+    "A/HRC/RES/6/17",
+    "A/HRC/RES/6/30",
+    "A/HRC/RES/7/24",
+    "A/HRC/RES/8/2",
+    "A/HRC/RES/9/8",
+    "A/HRC/RES/9/9",
+    "A/RES/32/197",
+    "A/RES/36/151"
+  ],
+  "recommendation": {
+    "authority": "Use mandates.un.org's public API and returned canonical URLs for displayed symbols, counts and links; do not derive registry counts from raw PPB hyperlinks.",
+    "scope": "Resolve ppb2027, stream ppb, section, entity and subprogramme with the registry's /api/v1/programmes rows. Preserve its budget_location row ID and every ancestor.",
+    "counts": "Use /api/v1/documents pagination.total for the exact cycle/location scope with group=0. Count distinct documents, not citation rows or hyperlink occurrences. Decide explicitly whether foundational citations are included.",
+    "links": "Use returned document pageUrl or the registry's own budget-location URL serialization.",
+    "limitation": "The production API was inaccessible in this environment; local export comparisons do not establish the current live totals or the existence of every live detail page."
+  }
+}

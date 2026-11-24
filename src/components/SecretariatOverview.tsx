@@ -15,6 +15,8 @@ import {
 } from "@/lib/result-explorer";
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import { taggedEntities } from "@/lib/tagged-budget-results";
+import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
+import secretariatMandates from "../../data/secretariat-mandates-2027.json";
 import {
   type BudgetContent,
   budgetEntities,
@@ -123,6 +125,35 @@ export function SecretariatOverview({
 
         title: formatBudgetHeading(reference.title),
         organization,
+        component: location.component
+          ? formatBudgetHeading(location.component)
+          : undefined,
+        budgetSection: {
+          id: `section:${location.section}`,
+          number: location.section,
+          name: formatBudgetHeading(
+            section?.title ?? `Section ${location.section}`,
+          ),
+        },
+        budgetPart: section
+          ? {
+              number: section.part.number,
+              title: formatBudgetHeading(section.part.title),
+              order: budgetSections.findIndex(
+                (entry) => entry.part.number === section.part.number,
+              ),
+            }
+          : undefined,
+        programme: section
+          ? {
+              id: section.programme
+                ? `programme:${section.programme.number}`
+                : `section:${section.section}`,
+              name: formatBudgetHeading(
+                section.programme?.title ?? section.title,
+              ),
+            }
+          : undefined,
         thumbnail: resultThumbnail(result, budgetEdition),
         priority: entityPriorities.get(reference.entity) ?? "Other",
       };
@@ -232,12 +263,17 @@ export function SecretariatOverview({
 
   return (
     <SecretariatPage>
-      <SecretariatContent>
+      <SecretariatContent
+        budget={secretariatBudget}
+        mandates={secretariatMandates}
+      >
         <ResultsOverview
           results={results}
           filterOptions={options}
           initialGrouping={initialGrouping}
           edition={budgetEdition}
+          budget={secretariatBudget}
+          mandates={secretariatMandates}
           entityObjectives={Object.fromEntries(
             budgetEntities.map((entity) => [
               entity.id,

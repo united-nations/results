@@ -34,6 +34,111 @@
   border-color: color-mix(in srgb, var(--tile-color) 75%, var(--background));
 }
 
+.accordion {
+  gap: 0;
+  border: 1px solid var(--border);
+  overflow-anchor: none;
+}
+
+.accordion > .group {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+  overflow: visible;
+  transition: none;
+}
+
+.accordion > .group + .group {
+  border-top: 1px solid var(--border);
+}
+
+.accordion .groupHeading {
+  display: block;
+  min-height: 64px;
+  padding: 0;
+  background: var(--muted);
+}
+
+.accordion > .group[data-expanded="true"] > .groupHeading {
+  position: sticky;
+  top: var(--site-header-height, 0px);
+  z-index: 20;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.hierarchySection {
+  min-width: 0;
+}
+
+.hierarchyHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 10px 0;
+  background: var(--background);
+}
+
+.hierarchyHeading > span:first-child {
+  flex: 1 1 16rem;
+}
+
+.hierarchyHeading[data-sticky="true"] {
+  position: sticky;
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.hierarchySection[data-kind="section"] > .hierarchyHeading {
+  border-bottom: 1px solid var(--border);
+  padding-block: 12px;
+}
+
+.hierarchySection[data-kind="component"] > .hierarchyHeading {
+  color: var(--muted-foreground);
+}
+
+.hierarchyContent {
+  margin-block-start: 12px;
+}
+
+.hierarchySection:not([data-kind="section"]):not([data-leaf="true"]) {
+  border-inline-start: 1px solid var(--border);
+  padding-inline-start: clamp(8px, 2vw, 16px);
+}
+
+.accordionTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  min-height: 64px;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 0;
+  color: var(--foreground);
+  white-space: normal;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.accordionTrigger > .priorityTitle {
+  flex: 1;
+}
+
+.accordionTrigger:hover {
+  background: var(--accent);
+}
+
+.accordionPanel {
+  padding: 20px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+
 /* Soften the parent surface, never its opacity: the selected child stays vivid. */
 .group[data-context="true"] {
   background: color-mix(in srgb, var(--tile-color) 9%, var(--background));
@@ -336,6 +441,23 @@
 .readableGrid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 }
+
+.accordion .readableGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 767px) {
+  .accordion .readableGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .accordion .readableGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .previewGrid {
   display: grid;
   gap: 12px;

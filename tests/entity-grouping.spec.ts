@@ -1,134 +1,72 @@
 import { test, expect } from "./static-preview";
 
-test("priority sidebars and expanded overview share entity groups and ordering", async ({
+test("political mission category headings retain separate named mission groups", async ({
   page,
 }) => {
   await page.goto("/");
   await page
-    .getByRole("radio", { name: "Compact tiles", exact: true })
-    .locator("..")
+    .getByRole("button", {
+      name: "Expand Maintenance of international peace and security",
+      exact: true,
+    })
     .click();
-  const priority = "Maintenance of international peace and security";
-  const group = page.locator(`section[data-priority-area="${priority}"]`);
-  await group
-    .getByRole("button", { name: `Expand ${priority}`, exact: true })
-    .click();
-  const entities = group.locator("[data-entity-expanded]");
-  await expect(entities.first()).toHaveAttribute("data-entity-id", "dppa");
-  await expect(entities.nth(1)).toHaveAttribute("data-entity-id", "dpo");
-  const ids = await entities.evaluateAll((elements) =>
-    elements.map((el) => el.getAttribute("data-entity-id")),
-  );
-  const labels = await group.locator("[data-entity-cluster]").allTextContents();
-  expect(labels).toContain(
-    "Special political missions · Sanctions monitoring and other mechanisms",
-  );
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expect
-      .poll(async () =>
-        group.evaluate((el) =>
-          [...el.querySelectorAll<HTMLElement>("[data-entity-cluster]")].every(
-            (title) => {
-              const next = [
-                ...el.querySelectorAll<HTMLElement>("[data-entity-expanded]"),
-              ].find(
-                (entity) =>
-                  entity.getBoundingClientRect().top >
-                  title.getBoundingClientRect().top,
-              );
-              return (
-                next &&
-                next.getBoundingClientRect().top >=
-                  title.getBoundingClientRect().bottom + 8
-              );
-            },
-          ),
-        ),
-      )
-      .toBe(true);
-  }
-  await group
-    .getByRole("button", { name: `Learn more. ${priority}`, exact: true })
-    .click();
-  const sidebar = page.getByRole("dialog");
-  const region = sidebar.getByRole("region", {
-    name: "Entities in this priority area",
+  const political = page.locator('section[data-kind="section"]').filter({
+    has: page.getByRole("heading", { level: 3, name: /^Political affairs/ }),
   });
-  await expect(region.locator("li[data-entity-id]").first()).toHaveAttribute(
-    "data-entity-id",
-    "dppa",
-  );
-  const sidebarIds = await region
-    .locator("li[data-entity-id]")
-    .evaluateAll((elements) =>
-      elements.map((el) => el.getAttribute("data-entity-id")),
-    );
-  expect(sidebarIds.filter((id) => ids.includes(id))).toEqual(ids);
-  expect(await region.locator("h3").allTextContents()).toEqual(labels);
-  await region.locator('[data-entity-id="dppa"]').getByRole("button").click();
+  const categories = political.locator('section[data-kind="category"]');
+  await expect(categories).toHaveCount(3);
+  for (const title of [
+    "Special political missions · Envoys and advisers",
+    "Special political missions · Sanctions monitoring and other mechanisms",
+    "Special political missions · Regional offices and other missions",
+  ]) {
+    const category = categories.filter({
+      has: page.getByRole("heading", { name: title, exact: true }),
+    });
+    await expect(category).toBeVisible();
+    expect(
+      await category.locator('section[data-kind="subprogramme"]').count(),
+    ).toBeGreaterThan(1);
+  }
+  const iran = political.getByRole("button", {
+    name: "Details: Panel of Experts on the Islamic Republic of Iran",
+    exact: true,
+  });
+  await iran.click();
   await expect(
-    page.getByRole("dialog").getByRole("heading", {
-      name: "Department of Political and Peacebuilding Affairs",
+    page.getByRole("dialog", {
+      name: "Panel of Experts on the Islamic Republic of Iran",
       exact: true,
     }),
   ).toBeVisible();
 });
 
-test("Ethics Office is standalone before the offices group in both views", async ({
+test("a regional commission keeps its eight subprogrammes instead of a merged card group", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await page
-    .getByRole("radio", { name: "Compact tiles", exact: true })
-    .locator("..")
+    .getByRole("button", {
+      name: "Expand Promotion of sustained economic growth and sustainable development",
+      exact: true,
+    })
     .click();
-  const priority = "Effective functioning of the organization";
-  const group = page.locator(`section[data-priority-area="${priority}"]`);
-  await group
-    .getByRole("button", { name: `Expand ${priority}`, exact: true })
-    .click();
-  const ethics = group.locator('[data-entity-expanded][data-entity-id="eo"]');
-  const offices = group.locator('[data-entity-cluster="offices-away"]');
-  await expect
-    .poll(
-      async () =>
-        (await ethics.boundingBox())!.y + (await ethics.boundingBox())!.height <
-        (await offices.boundingBox())!.y,
-    )
-    .toBe(true);
-  const ids = await group
-    .locator("[data-entity-expanded]")
-    .evaluateAll((elements) =>
-      elements.map((el) => el.getAttribute("data-entity-id")),
-    );
-  expect(ids.indexOf("eo")).toBeLessThan(ids.indexOf("unog"));
-  expect(
-    await offices.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  ).toBeGreaterThan(
-    await ethics
-      .getByText("Ethics Office", { exact: false })
-      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
-  );
-  await group
-    .getByRole("button", { name: `Learn more. ${priority}`, exact: true })
-    .click();
-  const region = page
-    .getByRole("dialog")
-    .getByRole("region", { name: "Entities in this priority area" });
+  const europe = page.locator('section[data-kind="section"]').filter({
+    has: page.getByRole("heading", {
+      level: 3,
+      name: /^Economic development in Europe/,
+    }),
+  });
   await expect(
-    region.locator('[data-entity-cluster="individuals"] [data-entity-id="eo"]'),
+    europe.getByRole("heading", { name: "Regional commissions", exact: true }),
   ).toBeVisible();
-  await expect(
-    region.locator(
-      '[data-entity-cluster="offices-away"] [data-entity-id="eo"]',
-    ),
-  ).toHaveCount(0);
-  const sidebarIds = await region
-    .locator("li[data-entity-id]")
-    .evaluateAll((elements) =>
-      elements.map((el) => el.getAttribute("data-entity-id")),
-    );
-  expect(sidebarIds.filter((id) => ids.includes(id))).toEqual(ids);
+  const subprogrammes = europe.locator('section[data-kind="subprogramme"]');
+  await expect(subprogrammes).toHaveCount(8);
+  await expect(europe.locator("li[data-readable]")).toHaveCount(32);
+  for (const programme of await subprogrammes.all()) {
+    await expect(programme.locator("li[data-readable]")).toHaveCount(4);
+    await expect(
+      programme.getByRole("button", { name: /^Details:/ }),
+    ).toHaveCount(1);
+  }
 });

@@ -271,7 +271,10 @@ test.describe("touch navigation and search", () => {
     page,
   }) => {
     await page.goto("/");
-    const firstGroup = page.locator("section[data-priority-area]").first();
+    const firstGroup = page
+      .locator("section[data-expanded]")
+      .filter({ has: page.locator("h2") })
+      .first();
     await firstGroup.getByRole("button", { name: /^Expand/ }).tap();
     await expect(firstGroup).toHaveAttribute("data-expanded", "true");
     await page.getByRole("button", { name: "Open navigation menu" }).tap();
@@ -280,7 +283,12 @@ test.describe("touch navigation and search", () => {
 
     await page.getByRole("tab", { name: "Country teams", exact: true }).tap();
     await page.getByRole("button", { name: "Choose a country or area" }).tap();
-    await page.getByRole("searchbox").fill("Papua New Guinea");
+    await page
+      .getByRole("searchbox", {
+        name: "Search countries or areas",
+        exact: true,
+      })
+      .fill("Papua New Guinea");
     await page
       .getByRole("button", { name: "Papua New Guinea", exact: true })
       .tap();
@@ -309,9 +317,17 @@ test.describe("touch navigation and search", () => {
     );
     await page.getByRole("option", { name: /^Search results for/ }).tap();
     await expect(search).not.toBeFocused();
+    const priority = page.getByRole("button", {
+      name: "Expand Effective functioning of the organization",
+      exact: true,
+    });
+    await priority.tap();
     const tile = page.locator("li[data-readable]");
     await expect(tile).toHaveCount(1);
-    await expect(tile).toHaveCSS("height", "36px");
+    await expect(tile).toHaveAttribute("data-readable", "true");
+    expect(
+      (await tile.getByRole("button").boundingBox())!.height,
+    ).toBeGreaterThanOrEqual(44);
     await tile.getByRole("button").tap();
     const result = page.getByRole("dialog", {
       name: /More reliable and stable connectivity/,

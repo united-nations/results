@@ -6,7 +6,8 @@ import { test } from "node:test";
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url));
 const data = JSON.parse(read("public/data/secretariat-deliverables-2027.json"));
 const evidence = JSON.parse(read("data/secretariat-deliverables-sources.json"));
-const entities = JSON.parse(read("data/ppb-2027.json")).entities;
+const snapshot = JSON.parse(read("data/ppb-2027.json"));
+const { entities, budgetSections } = snapshot;
 
 test("deliverable observations preserve source scopes, periods, missingness and document links", () => {
   assert.equal(
@@ -62,21 +63,21 @@ test("deliverable observations preserve source scopes, periods, missingness and 
 
 test("human-rights attribution and component distinctions survive the deliverables export", () => {
   const humanRights = data.records.filter(
-    (item) =>
-      item.symbol === "A/81/6 (Sect. 24)" &&
-      item.programme.startsWith("Subprogramme"),
+    (item) => item.symbol === "A/81/6 (Sect. 24)" && item.subprogramme,
   );
   assert.ok(humanRights.length > 100);
   assert.ok(humanRights.every((item) => item.entity.id === "ohchr"));
   const components = data.records.filter(
     (item) => item.sourceLevel === "component",
   );
-  assert.ok(components.length > 0);
+  assert.equal(components.length, 314);
   assert.ok(
     components.every(
       (item) =>
         item.component &&
-        item.programme.includes(`Component ${item.component}`),
+        item.componentNumber &&
+        !/^Component\s+\d+[.]?$/i.test(item.component) &&
+        item.programme === item.subprogramme.name,
     ),
   );
   assert.ok(
@@ -84,6 +85,92 @@ test("human-rights attribution and component distinctions survive the deliverabl
       (item) =>
         item.sourceLevel === "programme" &&
         item.programme === "Programme-wide deliverables",
+    ),
+  );
+});
+
+test("deliverables use canonical budget sections and explicit source hierarchy", () => {
+  assert.equal(
+    evidence.hierarchySource.manifestSha256,
+    snapshot.hashes.results_export_manifest,
+  );
+  for (const item of data.records) {
+    const sectionNumber = /\(Sect\.\s*([0-9]+[A-Z]?)\)/.exec(item.symbol)?.[1];
+    assert.equal(item.budgetSection.number, sectionNumber, item.id);
+    assert.equal(item.budgetSection.id, `section:${sectionNumber}`, item.id);
+    assert.equal(
+      item.budgetSection.name,
+      budgetSections.find((section) => section.section === sectionNumber).title,
+      item.id,
+    );
+    assert.ok(item.sourceUnitPath, item.id);
+    if (item.subprogramme)
+      assert.equal(item.programme, item.subprogramme.name, item.id);
+    const entity = entities.find((entity) => entity.id === item.entity.id);
+    const expectedDetails =
+      !!entity &&
+      (!item.subprogramme ||
+        entity.subprogrammes.some(
+          (programme) => programme.id === item.subprogramme.id,
+        ));
+    assert.equal(item.detailsAvailable, expectedDetails, item.id);
+  }
+});
+
+test("ESCAP component deliverables retain their subprogramme and descriptive regional owners", () => {
+  const components = data.records.filter(
+    (item) => item.entity.id === "escap" && item.component,
+  );
+  assert.equal(components.length, 50);
+  assert.ok(
+    components.every(
+      (item) =>
+        item.subprogramme.id === "19-sp-8" &&
+        item.subprogramme.name === "Subregional activities for development",
+    ),
+  );
+  assert.deepEqual(
+    [...new Set(components.map((item) => item.component))].sort(),
+    [
+      "Subregional activities for development in East and North-East Asia",
+      "Subregional activities for development in North and Central Asia",
+      "Subregional activities for development in South and South-West Asia",
+      "Subregional activities for development in South-East Asia",
+      "Subregional activities for development in the Pacific",
+    ].sort(),
+  );
+});
+
+test("historical UN-Habitat deliverables retain original owners and omit unavailable Details", () => {
+  const historical = data.records.filter(
+    (item) =>
+      item.entity.id === "un-habitat" &&
+      [
+        "15-sp-1-reduced-spatial-inequality-and-poverty-in-communities-across-the-urban-rural-continuum",
+        "15-sp-2-enhanced-shared-prosperity-of-cities-and-regions",
+      ].includes(item.subprogramme?.id),
+  );
+  assert.equal(historical.length, 12);
+  assert.ok(
+    historical.every(
+      (item) =>
+        item.detailsAvailable === false &&
+        item.sourceUnitPath.includes(item.subprogramme.name),
+    ),
+  );
+  const current = data.records.filter(
+    (item) =>
+      item.entity.id === "un-habitat" &&
+      ["15-sp-1", "15-sp-2"].includes(item.subprogramme?.id),
+  );
+  assert.ok(current.length > 0);
+  assert.ok(
+    current.every(
+      (item) =>
+        item.detailsAvailable &&
+        !/Reduced spatial inequality|Enhanced shared prosperity/.test(
+          item.subprogramme.name,
+        ),
     ),
   );
 });

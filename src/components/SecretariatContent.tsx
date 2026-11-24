@@ -3,8 +3,18 @@
 import { useState, type ReactNode } from "react";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { SecretariatDeliverables } from "@/components/SecretariatDeliverables";
+import type { SecretariatBudget } from "@/lib/secretariat-budget";
+import type { SecretariatMandates } from "@/lib/secretariat-mandates";
 
-export function SecretariatContent({ children }: { children: ReactNode }) {
+export function SecretariatContent({
+  children,
+  budget,
+  mandates,
+}: {
+  children: ReactNode;
+  budget?: SecretariatBudget;
+  mandates?: SecretariatMandates;
+}) {
   const [view, setView] = useState("results");
   return (
     <>
@@ -19,7 +29,11 @@ export function SecretariatContent({ children }: { children: ReactNode }) {
           ]}
         />
       </div>
-      {view === "results" ? children : <SecretariatDeliverables />}
+      {view === "results" ? (
+        children
+      ) : (
+        <SecretariatDeliverables budget={budget} mandates={mandates} />
+      )}
     </>
   );
 }

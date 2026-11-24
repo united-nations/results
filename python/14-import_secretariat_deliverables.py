@@ -36,10 +36,112 @@ def select_entity(row, candidates):
     return None
 
 
-def main(source):
+def read_hierarchy_export(directory, snapshot):
+    """Use the same hash-bound source context as the Results snapshot."""
+    manifest_bytes = (directory / "manifest.json").read_bytes()
+    manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
+    if manifest_sha != snapshot["hashes"]["results_export_manifest"]:
+        raise ValueError("Deliverables hierarchy and Results use different source exports")
+    manifest = json.loads(manifest_bytes)
+    outputs = {item["path"]: item["sha256"] for item in manifest["outputs"]}
+    inputs = []
+
+    def dataset(name):
+        relative = f"portal-data/ppb/{name}/2027.json"
+        content = (directory / relative).read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        if outputs.get(relative) != digest:
+            raise ValueError(f"Source hierarchy checksum mismatch: {name}")
+        inputs.append({"path": relative, "sha256": digest})
+        data = json.loads(content)
+        return [
+            {key: data["dict"][key][value] if kind == "dict" and value is not None else value
+             for key, kind, value in zip(data["columns"], data["types"], values)}
+            for values in data["rows"]
+        ]
+
+    outline = dataset("document_outline")
+    objectives = dataset("results_objectives")
+    table_contexts = {}
+    for row in outline:
+        if row["node_kind"] not in {"heading", "table_caption"}:
+            continue
+        match = re.match(r"^Table\s+([^\s:]+)", row["text"] or "", re.I)
+        if match:
+            table_contexts.setdefault((row["symbol"], match[1]), set()).add(row["unit_path"] or "")
+    component_names = {}
+    for entity in snapshot["entities"]:
+        for programme in entity["subprogrammes"]:
+            for section in programme["sections"]:
+                name = section.get("component")
+                if not name:
+                    continue
+                numbers = {str(row["unit_no"]) for row in objectives
+                           if row["symbol"] == section["symbol"] and row["unit_type"] == "component"
+                           and normalize(row["unit_name"] or "") == normalize(name)}
+                for number in numbers:
+                    component_names.setdefault((entity["id"], programme["id"], number), set()).add(name)
+    return table_contexts, component_names, {"manifestSha256": manifest_sha, "inputs": inputs}
+
+
+def hierarchy_context(row, entity, table_contexts, component_names, sections):
+    paths = table_contexts.get((row["symbol"], row["table_id"]), set())
+    if len(paths) > 1:
+        raise ValueError(f"Ambiguous table hierarchy: {row['symbol']} Table {row['table_id']}")
+    path = next(iter(paths), "")
+    source_programme = None
+    source_component = None
+    for label in path.split(" > "):
+        match = re.match(r"^Subprogramme\s+(\d+)\s*[–—.:-]\s*(.+)$", label, re.I)
+        if match:
+            source_programme = (match[1], match[2])
+        match = re.match(r"^Component\s+(\d+)\s*[–—.:-]\s*(.+)$", label, re.I)
+        if match:
+            source_component = (match[1], match[2])
+    number = source_programme[0] if source_programme else row["subprogramme_no"]
+    programme = None
+    if number:
+        candidates = [p for p in entity["subprogrammes"] if str(p["number"]) == number]
+        printed_name = source_programme[1] if source_programme else row["subprogramme_label"].strip()
+        if re.fullmatch(r"component\s+\d+[.]?", printed_name, re.I):
+            printed_name = ""
+        matches = [p for p in candidates if normalize(p["name"]) == normalize(printed_name)]
+        if len(matches) == 1:
+            programme = {"id": matches[0]["id"], "name": matches[0]["name"]}
+        elif not printed_name and len(candidates) == 1:
+            programme = {"id": candidates[0]["id"], "name": candidates[0]["name"]}
+        elif printed_name:
+            # Some historical annexes contain deliverables but no result stories.
+            # Keep their printed names separate from a differently named current
+            # subprogramme with the same number, using the Results ID convention.
+            identifier = f"{row['section'].lower()}-sp-{number}"
+            if candidates:
+                identifier += "-" + re.sub(r"[^a-z0-9]+", "-", printed_name.casefold()).strip("-")
+            programme = {"id": identifier, "name": printed_name}
+        else:
+            raise ValueError(f"Missing descriptive subprogramme: {row['symbol']} Table {row['table_id']}")
+    component_number = source_component[0] if source_component else row["component_no"] or None
+    component = source_component[1] if source_component else None
+    if component_number and not component:
+        names = component_names.get((entity["id"], programme["id"] if programme else None, component_number), set())
+        if len(names) != 1:
+            raise ValueError(f"Missing or ambiguous component title: {row['symbol']} Table {row['table_id']}")
+        component = next(iter(names))
+    section = sections[row["section"]]
+    return {"budgetSection": {"id": f"section:{row['section']}", "number": row["section"], "name": section["title"]},
+            **({"subprogramme": programme} if programme else {}),
+            "component": component, "componentNumber": component_number,
+            "sourceUnitPath": path}
+
+
+def main(source, results_export=None):
     mapping_bytes = (ROOT / "data/ppb-2027.json").read_bytes()
     snapshot = json.loads(mapping_bytes)
+    results_export = results_export or source / "data/processed/ppb2027/results-export-advisory-components"
+    table_contexts, component_names, hierarchy_evidence = read_hierarchy_export(results_export, snapshot)
+    sections = {section["section"]: section for section in snapshot["budgetSections"]}
     entities = snapshot["entities"]
+    canonical_entity_ids = {entity["id"] for entity in entities}
     by_symbol = {}
     for entity in entities:
         for section in entity["overview"] + [s for p in entity["subprogrammes"] for s in p["sections"]]:
@@ -64,14 +166,14 @@ def main(source):
             identifier = "source-" + hashlib.sha256(f"{row['symbol']}:{name}".encode()).hexdigest()[:12]
             entity = {"id": identifier, "name": name, "code": None, "mainPriority": "Other budget units", "subprogrammes": []}
             unresolved[identifier] = {"name": name, "symbol": row["symbol"]}
-        programme = next((p for p in entity["subprogrammes"] if str(p["number"]) == row["subprogramme_no"]), None)
-        programme_name = programme["name"] if programme else row["subprogramme_label"].strip()
-        programme_label = f"Subprogramme {row['subprogramme_no']}" if row["subprogramme_no"] else "Programme-wide deliverables" if row["level"] == "programme" else "Entity-wide deliverables"
-        if programme_name:
-            programme_label += f" · {programme_name}"
-        if row["component_no"]:
-            component = f"Component {row['component_no']}"
-            programme_label = f"{programme_label} · {component}" if row["subprogramme_no"] else component
+        context = hierarchy_context(row, entity, table_contexts, component_names, sections)
+        details_available = entity["id"] in canonical_entity_ids and (
+            not context.get("subprogramme") or any(
+                programme["id"] == context["subprogramme"]["id"]
+                for programme in entity["subprogrammes"]
+            )
+        )
+        programme_label = context["subprogramme"]["name"] if context.get("subprogramme") else "Programme-wide deliverables" if row["level"] == "programme" else "Entity-wide deliverables"
         observations = []
         for value in values:
             number = float(value["value_num"]) if value["value_num"] else None
@@ -86,7 +188,7 @@ def main(source):
         records.append({"id": identifier, "kind": kind, "title": title, "description": row.get("text", ""),
                         "unit": row.get("unit", ""), "entity": {"id": entity["id"], "name": entity["name"], "code": entity["code"]},
                         "priority": entity["mainPriority"] or "Other budget units", "programme": programme_label,
-                        "sourceLevel": row["level"], "component": row["component_no"] or None,
+                        "sourceLevel": row["level"], **context, "detailsAvailable": details_available,
                         "category": row["category_label"], "categoryCode": row["category_code"], "hierarchy": row["hierarchy_path"],
                         "table": row["table_id"], "symbol": row["symbol"], "observations": observations,
                         "source": "https://documents.un.org/api/symbol/access?" + urlencode({"s": row["symbol"], "l": "en", "t": "pdf"}),
@@ -102,6 +204,7 @@ def main(source):
     evidence = {"edition": 2027, "retrievedAt": output["retrievedAt"], "sourceRevision": revision,
                 "inputs": [{"path": str(path.relative_to(source)), "sha256": hashlib.sha256(content).hexdigest()} for path, content in zip(files, input_bytes)],
                 "mappingSnapshotSha256": hashlib.sha256(mapping_bytes).hexdigest(),
+                "hierarchySource": {"path": str(results_export), **hierarchy_evidence},
                 "numericLeaves": sum(r["kind"] == "numeric" for r in records), "narrativeLeaves": len(narratives),
                 "unmatchedSourceUnits": list(unresolved.values()), "basis": "Leaf rows only. No aggregation of subtotals and their components; unmatched units retain their printed identity."}
     (ROOT / "data/secretariat-deliverables-sources.json").write_text(json.dumps(evidence, indent=2) + "\n")
@@ -111,4 +214,6 @@ def main(source):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=ROOT.parent / "programme-budget-data")
-    main(parser.parse_args().source)
+    parser.add_argument("--results-export", type=Path)
+    args = parser.parse_args()
+    main(args.source, args.results_export)

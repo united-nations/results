@@ -2,7 +2,7 @@
 
 # UN Results
 
-- **UN Secretariat:** Explore programme-budget results as a grid grouped by priority area or beneficiary, or as an ungrouped grid. Expand groups into entities and subprogrammes, preview results, and open official objectives, strategies and full result content in sidebars. The locations map remains available at `/locations/`.
+- **UN Secretariat:** Explore programme-budget results by priority area or beneficiary. Priority areas open one at a time; sticky budget-section headings group subprogramme cards with progressive disclosure. Open official objectives, strategies and full result content in sidebars. The locations map remains available at `/locations/`.
 - **UN System:** Explore UN country results frameworks and browse 46 reporting entities by their largest SDG expenditure allocation or by Open UN's System Chart grouping at `/system/` (also `/un-system/`). The directory prototype includes sample impact statements, strategic plan and results framework links, and inactive annual report placeholders.
 
 ## Run locally
@@ -18,6 +18,56 @@ Open [localhost:3000](http://localhost:3000). For local site or analytics
 settings, copy `.env.example` to `.env.local`.
 
 ## Refresh the data
+
+Secretariat amounts use Open UN's **2025 programme-budget expenditure**, including
+regular budget (RB), other assessed (OA) and extrabudgetary (XB), from
+`public/data/budget-ppb-expenditure-2025.json` in the Open checkout. Refresh the
+local snapshot with `node scripts/prepare-secretariat-budget.mjs ../open`; it writes
+`data/secretariat-expenditure-2025.json` and records the source digest and release.
+Priority and section headings have no money total. Section headings show names
+without numbers. Money is shown on lower-level group headings and counted once per financial allocation,
+regardless of card count. Missing funding rows remain unreported, and partially
+reported groups are marked. Printed CHF expenditure is retained as CHF, matching
+Open's currency formatting; visualization-only FX amounts are not presented as
+reported dollars. Fixed-width blue amount links use the shared `Tooltip`,
+`FinancialTooltip`, funding definitions and `formatBudget` from `@un-eosg/ui`.
+Filtering cards does not change expenditure. Amounts link to
+`open.un-two-zero.org` with an external-link arrow. Subprogramme links
+use Open's supported node hash. Results are grouped by individual budget sections
+beneath priority areas, so sections 12 and 13 and the six 29A–29F subsections each
+have their own heading. Open does not currently restore the year, measure or
+funding selection from URLs: select Expenditure, 2025 and RB/OA/XB there to match
+the displayed figures. The Secretariat Results view uses readable cards only.
+Mandate, expenditure and Details actions share compact blue boxes. Details opens
+the matching entity/subprogramme sidebar; sections and groups spanning several
+entities provide a sidebar listing their corresponding entity overviews.
+
+Lower-level entity and subprogramme headings show counts from the live Mandate Registry
+`https://mandates.un.org/api/v1/programmes` response, snapshotted in
+`data/secretariat-mandates-2027.json`. Refresh with
+`node scripts/prepare-secretariat-mandates.mjs`; `--input <response.json>` supports
+a separately downloaded API response. The importer verifies the budget cycle and
+retains the retrieval time, source hash, canonical scope labels and row IDs.
+Counts are distinct cited documents at the registry location, including its
+subtree, and do not change with Results filters. Links use `section`, canonical
+`subprogramme` and entity values with `ppb_version=ppb2027`. Mandate boxes link
+directly to the registry without a tooltip. Groups combining several registry
+locations and unmatched source headings link to the containing section without
+an aggregate count; overlapping document counts are never summed.
+Section headings show only their name and Details action, without mandate counts
+or expenditure. Action boxes use dark-blue arrow circles: external links point
+up-right, and Details points right into its sidebar.
+
+The earlier local compatibility check remains reproducible with
+`python scripts/audit-mandate-links.py ../programme-budget-data ../mandates` and
+writes `data/mandate-compatibility-audit-2027.json`. Raw PPB hyperlinks are not
+equivalent to the registry's resolved citation/document data and are not used for
+the displayed counts.
+
+The complete programme/section/entity comparison is in
+`docs/references/programme-section-comparison-2027.html` (with a CSV alongside it
+and structured data in `data/programme-section-comparison-2027.json`). Recreate
+it with `node scripts/compare-programmes-sections.mjs ../open ../programme-budget-data`.
 
 The entity directory uses `data/system-entities.json`, a local 2025 snapshot of
 Open UN's CEB SDG expenditure, entity expenditure totals and organization
@@ -148,9 +198,9 @@ total. Results without imported beneficiary tags remain in an Unclassified group
 Search and filters apply before grouping. Search matches result content, entity and
 subprogramme names, priority areas, beneficiaries and location names. Priority area, beneficiary,
 location and budget-structure filters combine with OR within each filter and AND
-across filters. Global coverage is separate from country tags. The ungrouped view
-shows each matching result once, using neutral compact tiles or readable cards. Switching
-grouping preserves search and filters. The budget filter follows the part, section,
+across filters. Global coverage is separate from country tags. The toolbar toggles
+between priority-area and beneficiary grouping and preserves search and filters.
+Both views use readable cards. The budget filter follows the part, section,
 entity, subprogramme and component hierarchy; selecting a parent includes its
 descendant results.
 
@@ -177,6 +227,36 @@ assignments or budget results.
 Entity and subprogramme overview text uses the objectives and strategies in the
 programme budget snapshot. Keep this official source text intact when refreshing
 the export; do not add separately written entity summaries.
+
+Subprogramme numbers can recur in historical performance annexes with different
+names. The importer preserves those as distinct groups, with a name suffix on
+their IDs, so historical results do not inherit a different current subprogramme's
+expenditure or mandate mapping. Section 23's named advisory areas are imported as
+components beneath its sectoral and regional advisory-service groups.
+Combined generic component headings retain their separately printed descriptive
+title; subprogramme headings recover the full printed programme name rather than
+displaying a component label or an invented shortened title.
+
+The current advisory-component snapshot was imported from
+`../programme-budget-data/data/processed/ppb2027/results-export-advisory-components`.
+Its producer revision is `27a9144` (scoped commits made in an isolated
+clone). The extractor fixes are also committed in Programme Budget Data.
+The exact producer commits are preserved in the checked-in
+`data/programme-budget-extraction-source.bundle`, independently of temporary
+checkouts. Import that revision into the adjacent source repository with
+`git -C ../programme-budget-data fetch ../results/data/programme-budget-extraction-source.bundle HEAD:refs/heads/codex/results-extraction-producer`.
+The coherent source export is retained outside `/tmp` at the path above, with
+another copy of that source bundle beside it. Use the verified export for reimports
+until a new source export includes the advisory-component fix:
+
+```bash
+results_export=../programme-budget-data/data/processed/ppb2027/results-export-advisory-components
+node scripts/import-programme-budget.mjs \
+  "$results_export/portal-data" \
+  "$results_export/entity-overlay-2027.json" \
+  ../open/public/data/secretariat-overview-2025.json \
+  "$results_export/chart-annotations-2027.json"
+```
 
 With the Programme Budget Data and Open UN checkouts alongside this one, prepare
 the 2027 results export in Programme Budget Data from committed extraction code:

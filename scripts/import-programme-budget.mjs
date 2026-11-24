@@ -109,6 +109,10 @@ const plainHeading = (text) =>
     .replace(/^(?:[IVXLCDM]+|\d+)[.)]\s+|^\([a-z]\)\s+/i, "")
     .replace(/^(?:Subprogramme|Component)\s+\d+\s*[-–—.:]\s*/i, "")
     .replace(
+      /\s*[-–—]\s*A\.\s*Programmatic activities delivered through the regular programme of technical cooperation$/i,
+      "",
+    )
+    .replace(
       /\s*[-–—]\s*(?:Objective|Regular budget resources|Strategy and external factors for \d+)$/i,
       "",
     );
@@ -382,6 +386,25 @@ for (const item of identity.relationships) {
   }
 }
 function ownerOf(row) {
+  if (String(row.section) === "23" && row.unit_type === "component") {
+    const headings =
+      headingFor.get(`${row.symbol}|${nameKey(row.unit_name)}`) ?? [];
+    const parents = new Set(
+      headings.flatMap((heading) =>
+        clean(heading.unit_path)
+          .split(" > ")
+          .map(plainHeading)
+          .filter((name) =>
+            [
+              "Sectoral advisory services",
+              "Regional and subregional advisory services",
+            ].includes(name),
+          ),
+      ),
+    );
+    assert.equal(parents.size, 1, `Ambiguous advisory owner: ${row.unit_name}`);
+    return { canonicalName: [...parents][0] };
+  }
   const named = entityLabels.get(`${row.section}|${nameKey(row.unit_name)}`);
   if (named) return named;
   const wholeSection = ownerBySection.get(row.section);
@@ -465,9 +488,37 @@ function getEntity(identity) {
   return item;
 }
 function getSubprogramme(entity, row, number, name) {
-  const id = `${String(row.section).toLowerCase()}-sp-${number}`;
-  if (row.section === "16" && number === 9 && name === "Component 1") {
-    name = "Provision of secretariat services and substantive support";
+  let id = `${String(row.section).toLowerCase()}-sp-${number}`;
+  if (/^Component\s+\d+[.]?$/i.test(name)) {
+    const descriptions = new Set(
+      (outlineBySymbol.get(row.symbol) ?? [])
+        .filter((heading) => heading.node_kind === "heading")
+        .map((heading) => subprogrammeHeading(heading.text))
+        .filter(
+          (programme) =>
+            programme?.number === number &&
+            !/^Component\s+\d+[.]?$/i.test(programme.name),
+        )
+        .map((programme) => programme.name),
+    );
+    assert.equal(
+      descriptions.size,
+      1,
+      `Missing or ambiguous descriptive subprogramme title: ${row.symbol}, ${number}`,
+    );
+    name = [...descriptions][0];
+  }
+  const current = entity.subprogrammes.get(id);
+  // Historical performance annexes can use an earlier programme structure.
+  // Equal numbers with different names must not inherit the current programme's
+  // results, expenditure allocation or mandate scope.
+  if (
+    current &&
+    nameKey(current.name) !== nameKey(name) &&
+    current.name !== "Component 1" &&
+    name !== "Component 1"
+  ) {
+    id = `${id}-${slug(name)}`;
   }
   const item = entity.subprogrammes.get(id) ?? {
     id,

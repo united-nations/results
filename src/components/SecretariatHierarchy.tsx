@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowDown, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowDown, ChevronDown, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@un-eosg/ui/components/button";
 import { typography } from "@un-eosg/ui/typography";
 import styles from "./ResultsOverview.module.css";
@@ -46,6 +46,8 @@ export function OverviewGroupHeading({
   headingId,
   headingRef,
   disabled = false,
+  accordion = false,
+  headingLevel = 2,
   children,
 }: {
   title: string;
@@ -55,8 +57,37 @@ export function OverviewGroupHeading({
   headingId: string;
   headingRef?: (element: HTMLHeadingElement | null) => void;
   disabled?: boolean;
+  accordion?: boolean;
+  headingLevel?: 2 | 3 | 4;
   children?: ReactNode;
 }) {
+  if (accordion) {
+    const Heading =
+      headingLevel === 3 ? "h3" : headingLevel === 4 ? "h4" : "h2";
+    return (
+      <Heading id={headingId} className={styles.groupHeading} ref={headingRef}>
+        <Button
+          variant="ghost"
+          className={styles.accordionTrigger}
+          disabled={disabled}
+          aria-label={`${expanded ? "Collapse" : "Expand"} ${title}`}
+          aria-expanded={expanded}
+          aria-controls={contentId}
+          onClick={onToggle}
+        >
+          <span
+            className={`${styles.priorityTitle} ${typography.sectionTitle}`}
+          >
+            {title}
+          </span>
+          <ChevronDown
+            className={`size-5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </Button>
+      </Heading>
+    );
+  }
   return (
     <h2 id={headingId} className={styles.groupHeading} ref={headingRef}>
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
