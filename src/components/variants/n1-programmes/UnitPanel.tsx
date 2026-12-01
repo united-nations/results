@@ -24,6 +24,15 @@ export function kindYear(kind: string | undefined, edition: number) {
   return kind === "performance" ? `${edition - 2}` : `${edition}`;
 }
 
+/** The year of the money box, written out as the other views do. */
+export function MoneyYear({ edition }: { edition: number }) {
+  return (
+    <span className={`${typography.caption} whitespace-nowrap`}>
+      in {edition - 2}
+    </span>
+  );
+}
+
 /** The open state of a programme row: goal, money, mandates, all results. */
 export function UnitPanel({
   entry,
@@ -71,6 +80,7 @@ export function UnitPanel({
           href={budgetLink.href}
           destination={budgetLink.label}
         />
+        <MoneyYear edition={edition} />
         {mandateHref && (
           <SecretariatMandateCount
             fluid
@@ -88,7 +98,7 @@ export function UnitPanel({
           trigger={
             <Button
               variant="ghost"
-              className={secretariatActionBoxFluid}
+              className={`${secretariatActionBoxFluid} focus-visible:outline-solid`}
               aria-label={`Details: ${title}`}
             >
               <span className="min-w-0 flex-1 text-start">Details</span>

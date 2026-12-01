@@ -7,7 +7,7 @@ import {
   type ProgrammeUnit,
 } from "../shared/units";
 
-export type Lens = "topic" | "beneficiary" | "budget" | "entity";
+export type Lens = "topic" | "beneficiary" | "place" | "budget" | "entity";
 export type KindFilter = "all" | "performance" | "planned";
 
 /** A unit inside a group, with the results that belong to that group. */
@@ -22,11 +22,20 @@ export type UnitGroup = {
   members: Member[];
   /** Budget lens: all results of the section, for its money. */
   sectionResults?: ExplorerResult[];
+  /** Full official name, shown on hover. */
+  official?: string;
   /** Entity lens: the entity has one unit, so the row repeats no name. */
   single?: boolean;
 };
 
-export const noBeneficiary = "No beneficiary group";
+export const noBeneficiary = "No beneficiary tag";
+
+/** Display label of a beneficiary tag. */
+export function beneficiaryLabel(tag: string) {
+  return tag === "Enabling" ? "Enabling work" : tag;
+}
+
+const regionOrder = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
 
 const numeric = (value: string | undefined) =>
   Number.parseInt(value ?? "", 10) || Number.MAX_SAFE_INTEGER;
@@ -86,8 +95,12 @@ export function groupUnits(
     ];
     return order.map((label) => ({
       key: `beneficiary:${label}`,
-      heading: label,
-      index: { key: label, label, title: label },
+      heading: beneficiaryLabel(label),
+      index: {
+        key: label,
+        label: beneficiaryLabel(label),
+        title: beneficiaryLabel(label),
+      },
       members: sorted.flatMap((unit) => {
         const pool = unit.results.filter((result) =>
           tags(result).includes(label),
@@ -95,6 +108,53 @@ export function groupUnits(
         return pool.length ? [{ unit, pool }] : [];
       }),
     }));
+  }
+  if (lens === "place") {
+    const regions = (result: ExplorerResult) => {
+      if (result.locations === "global") return ["Global coverage"];
+      if (!result.locations?.length) return ["No location tags"];
+      return [
+        ...new Set(
+          result.locations.map(
+            (code) => context.countryRegions[code]?.region ?? "Other places",
+          ),
+        ),
+      ];
+    };
+    const order = [
+      "Global coverage",
+      ...regionOrder,
+      "Other places",
+      "No location tags",
+    ];
+    const places = (pool: ExplorerResult[]) =>
+      new Set(
+        pool.flatMap((result) =>
+          Array.isArray(result.locations) ? result.locations : [],
+        ),
+      ).size;
+    return order.flatMap((label) => {
+      const members = sorted
+        .flatMap((unit) => {
+          const pool = unit.results.filter((result) =>
+            regions(result).includes(label),
+          );
+          return pool.length ? [{ unit, pool, count: places(pool) }] : [];
+        })
+        // Units that name few places say most about the region.
+        .sort((a, b) => a.count - b.count)
+        .map(({ unit, pool }) => ({ unit, pool }));
+      return members.length
+        ? [
+            {
+              key: `place:${label}`,
+              heading: label,
+              index: { key: label, label, title: label },
+              members,
+            },
+          ]
+        : [];
+    });
   }
   if (lens === "budget") {
     return [...Map.groupBy(sorted, (unit) => unit.section?.id ?? "none")].map(
@@ -131,7 +191,11 @@ export function groupUnits(
     const letter = label.charAt(0).toUpperCase();
     return {
       key,
-      heading: label === entity.name ? entity.name : `${label} · ${entity.name}`,
+      heading:
+        label === entity.name
+          ? shortEntityName(entity.name)
+          : `${label} · ${shortEntityName(entity.name)}`,
+      official: entity.name,
       index: { key: letter, label: letter, title: letter },
       members: members
         .toSorted((a, b) => (a.number ?? 0) - (b.number ?? 0))
@@ -217,7 +281,7 @@ export function parseQuery(query: string, index: StructureIndex): Query {
     } else if (index.entities.has(word[1])) {
       const entity = index.entities.get(word[1])!;
       keys.add(`entity:${entity.id}`);
-      labels.push(`${entity.label} · ${entity.name}`);
+      labels.push(`${entity.label} · ${shortEntityName(entity.name)}`);
       rest = rest.slice(word[0].length);
     } else {
       return { kind: "text", terms: searchTerms(query) };
@@ -226,10 +290,7 @@ export function parseQuery(query: string, index: StructureIndex): Query {
   return {
     kind: "structured",
     keys,
-    label:
-      labels.length > 1
-        ? labels.map((label) => label.split(" · ")[0]).join(", ")
-        : labels[0],
+    label: labels.join(", "),
   };
 }
 
@@ -255,7 +316,9 @@ export function matchResults(
     const some = tags.find(([, text]) => terms.some((term) => text.includes(term)));
     matches.set(
       result.id,
-      full ? { score: 2, tag: full[0] } : { score: 1, tag: some?.[0] },
+      full
+        ? { score: 2, tag: beneficiaryLabel(full[0]) }
+        : { score: 1, tag: some && beneficiaryLabel(some[0]) },
     );
   }
   return matches;

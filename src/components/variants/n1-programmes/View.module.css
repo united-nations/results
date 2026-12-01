@@ -195,9 +195,12 @@
   }
 }
 
+/* Narrow screens: lens and kind on separate rows, each fully visible. */
 @media (max-width: 767px) {
   .controls {
-    mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
-    padding-inline-end: 2rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    overflow-x: visible;
   }
 }

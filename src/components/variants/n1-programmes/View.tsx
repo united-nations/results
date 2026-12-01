@@ -41,7 +41,7 @@ import {
   type Lens,
   type VisibleUnit,
 } from "./programme-index";
-import { kindYear, UnitPanel } from "./UnitPanel";
+import { kindYear, MoneyYear, UnitPanel } from "./UnitPanel";
 import styles from "./View.module.css";
 
 /** Rows per group before "Show all", so the first screens show several groups. */
@@ -50,6 +50,7 @@ const previewRows = 6;
 const lensOptions = [
   { value: "topic", label: "Topic" },
   { value: "beneficiary", label: "Beneficiary" },
+  { value: "place", label: "Place" },
   { value: "budget", label: "Budget" },
   { value: "entity", label: "Entity" },
 ] as const;
@@ -346,7 +347,7 @@ export default function View(props: VariantProps) {
           </p>
           <Button
             variant="link"
-            className="mt-2 px-0"
+            className="mt-2 px-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => {
               setQuery("");
               setKind("all");
@@ -382,9 +383,10 @@ export default function View(props: VariantProps) {
                 tabIndex={-1}
                 className="min-w-0 flex-1 truncate focus:outline-none"
                 title={
-                  group.caption
+                  group.official ??
+                  (group.caption
                     ? `${group.heading} · ${group.caption}`
-                    : group.heading
+                    : group.heading)
                 }
               >
                 <span className={typography.subTitle}>
@@ -402,6 +404,7 @@ export default function View(props: VariantProps) {
                 <SectionMoney
                   budget={budget}
                   results={group.sectionResults}
+                  edition={edition}
                 />
               )}
             </div>
@@ -423,7 +426,7 @@ export default function View(props: VariantProps) {
             {!searching && group.entries.length > previewRows && (
               <Button
                 variant="link"
-                className="mt-1 px-2 text-un-blue-text"
+                className="mt-1 px-2 text-un-blue-text focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                 onClick={(event) => {
                   if (all) {
                     const section = event.currentTarget.closest("section");
@@ -454,9 +457,11 @@ export default function View(props: VariantProps) {
 function SectionMoney({
   budget,
   results,
+  edition,
 }: {
   budget: SecretariatBudget;
   results: ExplorerResult[];
+  edition: number;
 }) {
   const money = useMemo(
     () => resultGroupBudget(budget, results),
@@ -464,15 +469,18 @@ function SectionMoney({
   );
   const link = openBudgetLink(budget, money.nodeIds);
   return (
-    <SecretariatBudgetAmount
-      fluid
-      amount={money.amount}
-      partial={money.partial}
-      values={money.values}
-      chf={money.chf}
-      href={link.href}
-      destination={link.label}
-    />
+    <span className="flex shrink-0 items-center gap-2">
+      <SecretariatBudgetAmount
+        fluid
+        amount={money.amount}
+        partial={money.partial}
+        values={money.values}
+        chf={money.chf}
+        href={link.href}
+        destination={link.label}
+      />
+      <MoneyYear edition={edition} />
+    </span>
   );
 }
 
@@ -533,27 +541,40 @@ const UnitRow = memo(function UnitRow({
           </span>
         )}
         <span className={`${styles.headline} flex min-w-0 items-baseline gap-3`}>
-          <span
-            className={`${typography.body} ${styles.clampTitle} min-w-0 flex-1 text-foreground`}
-            title={title}
-          >
-            <Highlight text={title} terms={terms} />
-            {hideName && reason && (
-              <span className={typography.caption}> · matches: {reason}</span>
-            )}
-          </span>
-          <span
-            className={`${typography.caption} shrink-0 tabular-nums`}
-            title={resultKindLabel(headline, edition)}
-          >
-            {kindYear(headline.kind, edition)}
-          </span>
+          {open ? (
+            // The open list below holds the headline; do not show it twice.
+            <span className={`${typography.meta} min-w-0 flex-1`}>
+              {results.length} {results.length === 1 ? "result" : "results"}
+              {matching > 0 && ` · ${matching} matching`}
+            </span>
+          ) : (
+            <>
+              <span
+                className={`${typography.body} ${styles.clampTitle} min-w-0 flex-1 text-foreground`}
+                title={title}
+              >
+                <Highlight text={title} terms={terms} />
+                {hideName && reason && (
+                  <span className={typography.caption}>
+                    {" "}
+                    · matches: {reason}
+                  </span>
+                )}
+              </span>
+              <span
+                className={`${typography.caption} shrink-0 tabular-nums`}
+                title={resultKindLabel(headline, edition)}
+              >
+                {kindYear(headline.kind, edition)}
+              </span>
+            </>
+          )}
         </span>
         <span
           className={`${styles.more} flex items-center justify-end gap-2`}
         >
           <span className={`${typography.caption} whitespace-nowrap`}>
-            {count}
+            {open ? "" : count}
           </span>
           <ChevronDown
             aria-hidden="true"
