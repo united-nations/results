@@ -11,12 +11,15 @@ export function SiteChrome({
   navigation,
   homeHref,
   activeHref,
+  topBar,
 }: {
   children: React.ReactNode;
   account?: React.ReactNode;
   navigation?: readonly { href: string; label: string }[];
   homeHref?: string;
   activeHref?: string;
+  /** Tooling shown above the site header, outside the page (prototypes). */
+  topBar?: React.ReactNode;
 }) {
   return (
     <>
@@ -26,6 +29,7 @@ export function SiteChrome({
       >
         Skip to main content
       </a>
+      {topBar}
       <SiteHeader
         navigation={navigation}
         homeHref={homeHref}

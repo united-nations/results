@@ -8,12 +8,14 @@ import { SecretariatContent } from "@/components/SecretariatContent";
 export function SecretariatPage({
   children,
   activeView = "results",
+  topBar,
 }: {
   children: ReactNode;
   activeView?: "results" | "deliverables";
+  topBar?: ReactNode;
 }) {
   return (
-    <SiteShell activeHref="/secretariat">
+    <SiteShell activeHref="/secretariat" topBar={topBar}>
       <h1 className={typography.pageTitle}>UN Secretariat</h1>
       <p className={`${typography.lead} mt-3 leading-relaxed`}>
         Explore reported results and planned deliverables across the

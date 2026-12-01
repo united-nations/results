@@ -1,5 +1,8 @@
 import { SecretariatPage } from "@/components/SecretariatPage";
-import { VariantSwitcher } from "@/components/variants/VariantSwitcher";
+import {
+  ResultsPrototypeBar,
+  VariantSwitcher,
+} from "@/components/variants/VariantSwitcher";
 import { loadVariantData } from "@/components/variants/server-data";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { m49CountryRegions } from "@/lib/m49-regions";
@@ -247,7 +250,7 @@ export function SecretariatOverview() {
   };
 
   return (
-    <SecretariatPage>
+    <SecretariatPage topBar={<ResultsPrototypeBar />}>
       <VariantSwitcher
         results={results}
         filterOptions={options}
