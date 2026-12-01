@@ -3,7 +3,10 @@ import { FinancialTooltip } from "@un-eosg/ui/components/financial-tooltip";
 import { Tooltip } from "@un-eosg/ui/components/tooltip";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import { typography } from "@un-eosg/ui/typography";
-import { secretariatActionBox } from "@/lib/secretariat-action-box";
+import {
+  secretariatActionBox,
+  secretariatActionBoxFluid,
+} from "@/lib/secretariat-action-box";
 import { SecretariatActionArrow } from "@/components/SecretariatActionArrow";
 import {
   budgetFundingSources,
@@ -19,6 +22,7 @@ export function SecretariatBudgetAmount({
   href,
   destination,
   partial = false,
+  fluid = false,
 }: {
   amount: number | null;
   values?: BudgetFundingValues;
@@ -26,11 +30,13 @@ export function SecretariatBudgetAmount({
   href: string;
   destination: string;
   partial?: boolean;
+  /** Grow with the text instead of truncating at a fixed width. */
+  fluid?: boolean;
 }) {
   if (amount === null)
     return (
       <span
-        className={`${secretariatActionBox} justify-end text-right text-muted-foreground`}
+        className={`${fluid ? secretariatActionBoxFluid : secretariatActionBox} justify-end text-right text-muted-foreground`}
       >
         Not reported
       </span>
@@ -74,9 +80,11 @@ export function SecretariatBudgetAmount({
       <ExternalLink
         href={href}
         aria-label={description}
-        className={secretariatActionBox}
+        className={fluid ? secretariatActionBoxFluid : secretariatActionBox}
       >
-        <span className="min-w-0 flex-1 truncate text-right">
+        <span
+          className={`min-w-0 flex-1 text-right ${fluid ? "whitespace-nowrap" : "truncate"}`}
+        >
           {formatted}
           {partial && <span className={typography.caption}> (partial)</span>}
         </span>

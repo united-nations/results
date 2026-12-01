@@ -48,8 +48,13 @@ export type EntityContext = {
   mainPriority: string | null;
 };
 
+export type CountryRegion = { region: string; subregion: string };
+
 export type SecretariatContext = {
   priorities: PriorityContext[];
+  /** UN M49 region and subregion by ISO2 code of the result location tags.
+   * Codes without an M49 entry are absent. */
+  countryRegions: Record<string, CountryRegion>;
   entities: Record<string, EntityContext>;
   units: Record<string, ProgrammeUnitContext>;
 };
@@ -91,7 +96,9 @@ function strategyLead(text: string | undefined) {
     : withoutList;
 }
 
-export function buildSecretariatContext(): SecretariatContext {
+export function buildSecretariatContext(
+  countryRegions: Record<string, CountryRegion> = {},
+): SecretariatContext {
   const priorities = Object.keys(priorityAreaColors).map((name) => {
     const area = priorityAreaReport.areas.find(
       (entry) => entry.priority === name,
@@ -136,7 +143,7 @@ export function buildSecretariatContext(): SecretariatContext {
       };
     }
   }
-  return { priorities, entities, units };
+  return { priorities, entities, units, countryRegions };
 }
 
 /** Key of the programme unit that carries a result's money and mandates. */

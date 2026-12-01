@@ -2,6 +2,7 @@ import { SecretariatPage } from "@/components/SecretariatPage";
 import { VariantSwitcher } from "@/components/variants/VariantSwitcher";
 import { loadVariantData } from "@/components/variants/server-data";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
+import { m49CountryRegions } from "@/lib/m49-regions";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { formatBudgetHeading } from "@/lib/budget-text";
@@ -253,7 +254,7 @@ export function SecretariatOverview() {
         edition={budgetEdition}
         budget={secretariatBudget}
         mandates={secretariatMandates}
-        context={buildSecretariatContext()}
+        context={buildSecretariatContext(m49CountryRegions())}
         data={loadVariantData()}
       />
     </SecretariatPage>

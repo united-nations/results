@@ -1,0 +1,23 @@
+// Server only (reads files at build time).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import m49 from "../../data/m49-subregions.json";
+import type { CountryRegion } from "./secretariat-context";
+
+/** ISO2 → M49 region, through the ISO2/ISO3 pairs of the tracked world map. */
+export function m49CountryRegions(): Record<string, CountryRegion> {
+  const map = JSON.parse(
+    readFileSync(join(process.cwd(), "public/data/world-map.geojson"), "utf8"),
+  ) as { features: { properties: { ISO2?: string; ISO3?: string } }[] };
+  const byIso3 = new Map<string, CountryRegion>();
+  for (const [subregion, entry] of Object.entries(m49.subregions)) {
+    for (const code of entry.countries)
+      byIso3.set(code, { region: entry.region, subregion });
+  }
+  const regions: Record<string, CountryRegion> = {};
+  for (const { properties } of map.features) {
+    const region = properties.ISO3 && byIso3.get(properties.ISO3);
+    if (properties.ISO2 && region) regions[properties.ISO2] = region;
+  }
+  return regions;
+}
