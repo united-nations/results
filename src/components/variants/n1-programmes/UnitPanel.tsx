@@ -5,40 +5,40 @@ import { Button } from "@un-eosg/ui/components/button";
 import { typography } from "@un-eosg/ui/typography";
 import { BudgetOverviewSidebar } from "@/components/BudgetOverviewSidebar";
 import { BudgetResultPreview } from "@/components/BudgetResultPreview";
-import { ResultCard } from "@/components/ResultCard";
 import { SecretariatActionArrow } from "@/components/SecretariatActionArrow";
 import { SecretariatBudgetAmount } from "@/components/SecretariatBudgetAmount";
 import { SecretariatMandateCount } from "@/components/SecretariatMandateCount";
 import { formatBudgetHeading } from "@/lib/budget-text";
-import type { ExplorerResult } from "@/lib/result-explorer";
-import { secretariatActionBox } from "@/lib/secretariat-action-box";
-import {
-  openBudgetLink,
-  type SecretariatBudget,
-} from "@/lib/secretariat-budget";
+import { secretariatActionBoxFluid } from "@/lib/secretariat-action-box";
+import { openBudgetLink, type SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   sectionMandatesHref,
   type SecretariatMandates,
 } from "@/lib/secretariat-mandates";
-import { unitFunding } from "../shared/units";
-import type { VisibleUnit } from "./programme-index";
+import { resultKindLabel, unitFunding } from "../shared/units";
+import { Highlight } from "./Highlight";
+import { unitName, type VisibleUnit } from "./programme-index";
 import styles from "./View.module.css";
 
-/** The open state of a programme row: goal, all results, money, mandates. */
+export function kindYear(kind: string | undefined, edition: number) {
+  return kind === "performance" ? `${edition - 2}` : `${edition}`;
+}
+
+/** The open state of a programme row: goal, money, mandates, all results. */
 export function UnitPanel({
   entry,
   edition,
   budget,
   mandates,
-  searching,
+  terms,
 }: {
   entry: VisibleUnit;
   edition: number;
   budget: SecretariatBudget;
   mandates: SecretariatMandates;
-  searching: boolean;
+  terms: string[];
 }) {
-  const { unit, results, matching } = entry;
+  const { unit, results } = entry;
   // Money and mandates always belong to the whole unit, whatever is filtered.
   const funding = useMemo(
     () => unitFunding(budget, mandates, unit.results),
@@ -48,23 +48,11 @@ export function UnitPanel({
   const mandateHref = unit.section
     ? sectionMandatesHref(mandates, unit.section.number)
     : undefined;
-  const parts: { label: string; results: ExplorerResult[] }[] =
-    searching && matching
-      ? [
-          { label: "Matching results", results: results.slice(0, matching) },
-          { label: "Other results", results: results.slice(matching) },
-        ]
-      : [
-          {
-            label: `Achieved in ${edition - 2}`,
-            results: results.filter((result) => result.kind === "performance"),
-          },
-          {
-            label: `Planned for ${edition}`,
-            results: results.filter((result) => result.kind !== "performance"),
-          },
-        ];
-  const title = formatBudgetHeading(unit.name);
+  // A scope without mandates keeps its link but shows no "0".
+  const empty =
+    funding.mandates.scopes.length === 1 &&
+    funding.mandates.scopes[0].count === 0;
+  const title = formatBudgetHeading(unitName(unit));
   return (
     <div>
       {unit.objective && (
@@ -73,52 +61,24 @@ export function UnitPanel({
           {unit.objective}
         </p>
       )}
-      {parts
-        .filter((part) => part.results.length)
-        .map((part) => (
-          <div key={part.label} className="mt-4">
-            <h3 className={typography.caption}>{part.label}</h3>
-            <ul className={styles.cards}>
-              {part.results.map((result) => (
-                <li key={result.id} className="min-w-0">
-                  <BudgetResultPreview
-                    summary={result.reference}
-                    focusGroup={result.priority}
-                    edition={edition}
-                    trigger={
-                      <ResultCard
-                        resultTitle={result.title}
-                        thumbnail={result.thumbnail}
-                        color="var(--muted-foreground)"
-                        metadata={{
-                          beneficiaries: result.beneficiaries,
-                          locations: result.locations,
-                        }}
-                      />
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      <div
-        className={`${styles.actions} mt-4 flex flex-wrap items-center gap-2`}
-      >
-        {budgetLink && (
-          <SecretariatBudgetAmount
-            amount={funding.money.amount}
-            partial={funding.money.partial}
-            values={funding.money.values}
-            chf={funding.money.chf}
-            href={budgetLink.href}
-            destination={budgetLink.label}
-          />
-        )}
+      <div className={`${unit.objective ? "mt-2" : ""} flex flex-wrap items-center gap-2`}>
+        <SecretariatBudgetAmount
+          fluid
+          amount={funding.money.amount}
+          partial={funding.money.partial}
+          values={funding.money.values}
+          chf={funding.money.chf}
+          href={budgetLink.href}
+          destination={budgetLink.label}
+        />
         {mandateHref && (
           <SecretariatMandateCount
-            {...funding.mandates}
-            fallbackHref={mandateHref}
+            fluid
+            scopes={funding.mandates.scopes}
+            unmatched={funding.mandates.unmatched || empty}
+            fallbackHref={
+              empty ? funding.mandates.scopes[0].href : mandateHref
+            }
           />
         )}
         <BudgetOverviewSidebar
@@ -128,7 +88,7 @@ export function UnitPanel({
           trigger={
             <Button
               variant="ghost"
-              className={secretariatActionBox}
+              className={secretariatActionBoxFluid}
               aria-label={`Details: ${title}`}
             >
               <span className="min-w-0 flex-1 text-start">Details</span>
@@ -137,6 +97,36 @@ export function UnitPanel({
           }
         />
       </div>
+      <ul className="mt-3" aria-label={`Results of ${title}`}>
+        {results.map((result) => {
+          const resultTitle = formatBudgetHeading(result.title);
+          return (
+            <li key={result.id}>
+              <BudgetResultPreview
+                summary={result.reference}
+                focusGroup={result.priority}
+                edition={edition}
+                trigger={
+                  <button type="button" className={styles.resultRow}>
+                    <span
+                      className={`${typography.body} ${styles.clampTitle} min-w-0 flex-1 text-foreground`}
+                      title={resultTitle}
+                    >
+                      <Highlight text={resultTitle} terms={terms} />
+                    </span>
+                    <span
+                      className={`${typography.caption} shrink-0 tabular-nums`}
+                      title={resultKindLabel(result, edition)}
+                    >
+                      {kindYear(result.kind, edition)}
+                    </span>
+                  </button>
+                }
+              />
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

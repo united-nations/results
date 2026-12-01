@@ -15,44 +15,69 @@ import { Button } from "@un-eosg/ui/components/button";
 import { SearchInput } from "@un-eosg/ui/components/search-input";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { typography } from "@un-eosg/ui/typography";
-import { normalizeSearchText, searchTerms } from "@/lib/search-text";
+import { SecretariatBudgetAmount } from "@/components/SecretariatBudgetAmount";
 import { formatBudgetHeading } from "@/lib/budget-text";
+import type { ExplorerResult } from "@/lib/result-explorer";
+import {
+  openBudgetLink,
+  resultGroupBudget,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
+import { normalizeSearchText } from "@/lib/search-text";
 import type { VariantProps } from "../types";
 import { buildProgrammeUnits, resultKindLabel } from "../shared/units";
+import { Highlight } from "./Highlight";
 import {
   groupUnits,
+  matchResults,
+  noBeneficiary,
+  parseQuery,
+  structureIndex,
   unitCaption,
+  unitName,
   unitSearchText,
-  visibleUnits,
+  visibleEntry,
+  type KindFilter,
   type Lens,
   type VisibleUnit,
 } from "./programme-index";
-import { UnitPanel } from "./UnitPanel";
+import { kindYear, UnitPanel } from "./UnitPanel";
 import styles from "./View.module.css";
 
-/** Rows per group before "Show all", so the first screen shows several groups. */
-const previewRows = 4;
+/** Rows per group before "Show all", so the first screens show several groups. */
+const previewRows = 6;
 
 const lensOptions = [
   { value: "topic", label: "Topic" },
+  { value: "beneficiary", label: "Beneficiary" },
   { value: "budget", label: "Budget" },
   { value: "entity", label: "Entity" },
 ] as const;
 
 export default function View(props: VariantProps) {
-  const { results, context, edition, budget, mandates } = props;
+  const { results, context, edition, budget, mandates, filterOptions } = props;
   const [lens, setLens] = useState<Lens>("topic");
   const [query, setQuery] = useState("");
-  const [achievedOnly, setAchievedOnly] = useState(false);
+  const [kind, setKind] = useState<KindFilter>("all");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const deferredQuery = useDeferredValue(query);
-  const terms = useMemo(() => searchTerms(deferredQuery), [deferredQuery]);
-  const searching = terms.length > 0;
 
   const units = useMemo(
     () => buildProgrammeUnits(results, context),
     [results, context],
+  );
+  const structure = useMemo(
+    () => structureIndex(results, context),
+    [results, context],
+  );
+  const parsed = useMemo(
+    () => parseQuery(deferredQuery, structure),
+    [deferredQuery, structure],
+  );
+  const terms = useMemo(
+    () => (parsed.kind === "text" ? parsed.terms : []),
+    [parsed],
   );
   const unitText = useMemo(
     () => new Map(units.map((unit) => [unit.key, unitSearchText(unit)])),
@@ -65,29 +90,52 @@ export default function View(props: VariantProps) {
       ),
     [results],
   );
-  const groups = useMemo(
-    () => groupUnits(units, lens, context),
-    [units, lens, context],
+  const matches = useMemo(
+    () => matchResults(results, terms, titleText),
+    [results, terms, titleText],
   );
-  const visible = useMemo(
+  const beneficiaryOrder = useMemo(
     () =>
-      new Map(
-        visibleUnits(units, terms, achievedOnly, unitText, titleText).map(
-          (entry) => [entry.unit.key, entry],
-        ),
+      filterOptions.beneficiary.map((option) =>
+        option.label === "Unclassified"
+          ? noBeneficiary
+          : formatBudgetHeading(option.label),
       ),
-    [units, terms, achievedOnly, unitText, titleText],
+    [filterOptions],
+  );
+  const groups = useMemo(
+    () => groupUnits(units, lens, context, beneficiaryOrder),
+    [units, lens, context, beneficiaryOrder],
   );
   const shownGroups = useMemo(
     () =>
       groups.flatMap((group) => {
-        const entries = group.units.flatMap((unit) => {
-          const entry = visible.get(unit.key);
+        const entries = group.members.flatMap((member) => {
+          const entry = visibleEntry(
+            group.key,
+            member,
+            parsed,
+            kind,
+            matches,
+            unitText.get(member.unit.key)!,
+          );
           return entry ? [entry] : [];
         });
+        // While searching, the clearest matches come first.
+        if (parsed.kind === "text")
+          entries.sort((a, b) => b.score - a.score);
         return entries.length ? [{ ...group, entries }] : [];
       }),
-    [groups, visible],
+    [groups, parsed, kind, matches, unitText],
+  );
+  const programmeCount = useMemo(
+    () =>
+      new Set(
+        shownGroups.flatMap((group) =>
+          group.entries.map((entry) => entry.unit.key),
+        ),
+      ).size,
+    [shownGroups],
   );
   const indexEntries = useMemo(() => {
     const seen = new Set<string>();
@@ -97,13 +145,31 @@ export default function View(props: VariantProps) {
       return [{ ...group.index, groupKey: group.key }];
     });
   }, [shownGroups]);
+  const searching = parsed.kind !== "none";
+
+  // The sticky headings sit under the sticky bar, whatever its height.
+  const list = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = bar.current;
+    const root = list.current;
+    if (!element || !root) return;
+    const update = () =>
+      root.style.setProperty(
+        "--n1-bar-height",
+        `${element.getBoundingClientRect().height}px`,
+      );
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   // Keep the clicked row where it was on screen when rows above it close.
-  const list = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ key: string; top: number } | null>(null);
   const rowElement = (key: string) =>
     list.current?.querySelector<HTMLElement>(
-      `[data-unit-key="${CSS.escape(key)}"]`,
+      `[data-row-key="${CSS.escape(key)}"]`,
     );
   const toggle = useCallback((key: string) => {
     const element = rowElement(key);
@@ -125,17 +191,17 @@ export default function View(props: VariantProps) {
 
   // The jump index follows the scroll position.
   const [activeIndex, setActiveIndex] = useState<string | null>(null);
+  const jumpedAt = useRef(0);
   const indexScroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const root = list.current;
-      if (!root) return;
-      const offset =
-        root
-          .querySelector<HTMLElement>("[data-jump-index]")
-          ?.getBoundingClientRect().bottom ?? 0;
+      // A jump sets the active entry itself; the last groups cannot reach
+      // the top, so the scroll position would name an earlier one.
+      if (!root || performance.now() - jumpedAt.current < 500) return;
+      const offset = bar.current?.getBoundingClientRect().bottom ?? 0;
       let current: string | null = null;
       for (const section of root.querySelectorAll<HTMLElement>(
         "[data-index-key]",
@@ -167,15 +233,20 @@ export default function View(props: VariantProps) {
     const left = link.offsetLeft - scroller.offsetLeft;
     if (
       left < scroller.scrollLeft ||
-      left + link.offsetWidth > scroller.scrollLeft + scroller.clientWidth
+      left + link.offsetWidth > scroller.scrollLeft + scroller.clientWidth - 40
     )
       scroller.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
   }, [activeIndex]);
 
-  const jump = (groupKey: string) => {
+  const jump = (
+    entry: { key: string; groupKey: string },
+    timeStamp: number,
+  ) => {
     const section = list.current?.querySelector<HTMLElement>(
-      `[data-group-key="${CSS.escape(groupKey)}"]`,
+      `[data-group-key="${CSS.escape(entry.groupKey)}"]`,
     );
+    jumpedAt.current = timeStamp;
+    setActiveIndex(entry.key);
     section?.scrollIntoView({ block: "start" });
     section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   };
@@ -186,267 +257,304 @@ export default function View(props: VariantProps) {
     setExpanded(new Set());
   };
 
+  const status =
+    parsed.kind === "structured"
+      ? `Showing ${parsed.label}`
+      : parsed.kind === "text" && programmeCount
+        ? `${programmeCount} ${programmeCount === 1 ? "programme matches" : "programmes match"} “${deferredQuery.trim()}”`
+        : "";
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-64 flex-1">
-          <SearchInput
-            variant="border-bottom"
-            aria-label="Search programmes and results"
-            placeholder="Search programmes and results"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            showClear
-            onClear={() => setQuery("")}
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <SegmentedControl
-            label="Group programmes by"
-            options={lensOptions}
-            value={lens}
-            onValueChange={changeLens}
-          />
-          <SegmentedControl
-            label="Results to show"
-            options={[
-              { value: "all", label: "All results" },
-              { value: "achieved", label: `Achieved in ${edition - 2}` },
-            ]}
-            value={achievedOnly ? "achieved" : "all"}
-            onValueChange={(value) => setAchievedOnly(value === "achieved")}
-          />
-        </div>
-      </div>
-      <p
-        className={`${typography.caption} mt-1 min-h-4 px-2`}
-        aria-live="polite"
-      >
-        {searching &&
-          (visible.size
-            ? `${visible.size} ${visible.size === 1 ? "programme" : "programmes"} match “${deferredQuery.trim()}”`
-            : "")}
-      </p>
-
-      <div ref={list} className={styles.list}>
-        {indexEntries.length > 1 && (
-          <nav
-            aria-label="Jump to group"
-            data-jump-index
-            className={styles.index}
-          >
-            <div ref={indexScroller} className={styles.indexScroller}>
-              {indexEntries.map((entry) => (
-                <button
-                  key={entry.key}
-                  type="button"
-                  data-index-entry={entry.key}
-                  title={entry.title}
-                  onClick={() => jump(entry.groupKey)}
-                  aria-current={activeIndex === entry.key ? "true" : undefined}
-                  className={`${typography.caption} max-w-56 shrink-0 truncate rounded-sm py-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${
-                    activeIndex === entry.key
-                      ? "font-medium text-foreground"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  {entry.label}
-                </button>
-              ))}
-            </div>
-          </nav>
-        )}
-
-        {shownGroups.length === 0 && (
-          <div className="py-8">
-            <p className={typography.body}>
-              No programmes match “{deferredQuery.trim()}”
-              {achievedOnly ? ` among results achieved in ${edition - 2}` : ""}.
-            </p>
-            <Button
-              variant="link"
-              className="mt-2 px-0"
-              onClick={() => {
-                setQuery("");
-                setAchievedOnly(false);
-              }}
-            >
-              Show all programmes
-            </Button>
+    <div ref={list} className={styles.list}>
+      <div ref={bar} className={styles.bar}>
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+          <div className="min-w-0 md:flex-1">
+            <SearchInput
+              variant="border-bottom"
+              aria-label="Search programmes and results"
+              placeholder="Search programmes and results"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              showClear
+              onClear={() => setQuery("")}
+            />
           </div>
-        )}
-
-        {shownGroups.map((group) => {
-          const all = searching || expanded.has(group.key);
-          const open = group.entries.findIndex(
-            (entry) => entry.unit.key === openKey,
-          );
-          const limit = all
-            ? group.entries.length
-            : Math.max(previewRows, open + 1);
-          const headingId = `n1-group-${group.key}`;
-          return (
-            <section
-              key={`${lens}:${group.key}`}
-              aria-labelledby={headingId}
-              data-group-key={group.key}
-              data-index-key={group.index.key}
-              className={`${styles.group} mt-4 first-of-type:mt-0`}
-            >
-              <div className={`${styles.groupHeading} px-2 pt-4 pb-2`}>
-                <h2
-                  id={headingId}
-                  tabIndex={-1}
-                  className="truncate focus:outline-none"
-                  title={
-                    group.caption
-                      ? `${group.heading} · ${group.caption}`
-                      : group.heading
-                  }
-                >
-                  <span className={typography.subTitle}>
-                    {formatBudgetHeading(group.heading)}
-                  </span>
-                  {group.caption && (
-                    <span
-                      className={`${typography.caption} block truncate font-normal md:ms-3 md:inline`}
-                    >
-                      {group.caption}
-                    </span>
-                  )}
-                </h2>
-              </div>
-              <ul>
-                {group.entries.slice(0, limit).map((entry) => (
-                  <UnitRow
-                    key={entry.unit.key}
-                    entry={entry}
-                    lens={lens}
-                    edition={edition}
-                    open={entry.unit.key === openKey}
-                    searching={searching}
-                    onToggle={toggle}
-                    budget={budget}
-                    mandates={mandates}
-                  />
-                ))}
-              </ul>
-              {!searching && group.entries.length > previewRows && (
-                <Button
-                  variant="link"
-                  className="mt-1 px-2 text-un-blue-text"
-                  onClick={(event) => {
-                    if (all) {
-                      const section = event.currentTarget.closest("section");
-                      // Collapsing a long group: return to its heading.
-                      if (section && section.getBoundingClientRect().top < 0)
-                        section.scrollIntoView({ block: "start" });
-                    }
-                    setExpanded((current) => {
-                      const next = new Set(current);
-                      if (all) next.delete(group.key);
-                      else next.add(group.key);
-                      return next;
-                    });
-                  }}
-                >
-                  {all
-                    ? "Show fewer"
-                    : `Show all ${group.entries.length} programmes`}
-                </Button>
-              )}
-            </section>
-          );
-        })}
+          <div className={styles.controls}>
+            <SegmentedControl
+              label="Group programmes by"
+              options={lensOptions}
+              value={lens}
+              onValueChange={changeLens}
+            />
+            <SegmentedControl
+              label="Results to show"
+              options={[
+                { value: "all", label: "All" },
+                { value: "performance", label: `Achieved (${edition - 2})` },
+                { value: "planned", label: `Planned (${edition})` },
+              ]}
+              value={kind}
+              onValueChange={(value) => setKind(value as KindFilter)}
+            />
+          </div>
+        </div>
+        <nav aria-label="Jump to group">
+          <div ref={indexScroller} className={styles.indexScroller}>
+            {indexEntries.map((entry) => (
+              <button
+                key={entry.key}
+                type="button"
+                data-index-entry={entry.key}
+                title={entry.title}
+                onClick={(event) => jump(entry, event.timeStamp)}
+                aria-current={activeIndex === entry.key ? "true" : undefined}
+                className={`${typography.caption} max-w-56 shrink-0 truncate rounded-sm py-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${
+                  activeIndex === entry.key
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground"
+                }`}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+        </nav>
       </div>
+
+      {(status || lens === "beneficiary") && (
+        <p className={`${typography.caption} mt-2 px-2`} aria-live="polite">
+          {[
+            status,
+            lens === "beneficiary" &&
+              "A programme appears under each group its results serve.",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
+
+      {shownGroups.length === 0 && (
+        <div className="px-2 py-8">
+          <p className={typography.body}>
+            No programmes match “{deferredQuery.trim()}”
+            {kind === "performance"
+              ? ` among results achieved in ${edition - 2}`
+              : kind === "planned"
+                ? ` among results planned for ${edition}`
+                : ""}
+            .
+          </p>
+          <Button
+            variant="link"
+            className="mt-2 px-0"
+            onClick={() => {
+              setQuery("");
+              setKind("all");
+            }}
+          >
+            Show all programmes
+          </Button>
+        </div>
+      )}
+
+      {shownGroups.map((group) => {
+        const all = searching || expanded.has(group.key);
+        const open = group.entries.findIndex(
+          (entry) => entry.rowKey === openKey,
+        );
+        const limit = all
+          ? group.entries.length
+          : Math.max(previewRows, open + 1);
+        const headingId = `n1-group-${group.key}`;
+        return (
+          <section
+            key={`${lens}:${group.key}`}
+            aria-labelledby={headingId}
+            data-group-key={group.key}
+            data-index-key={group.index.key}
+            className={`${styles.group} mt-4`}
+          >
+            <div
+              className={`${styles.groupHeading} flex items-center gap-4 px-2 pt-4 pb-2`}
+            >
+              <h2
+                id={headingId}
+                tabIndex={-1}
+                className="min-w-0 flex-1 truncate focus:outline-none"
+                title={
+                  group.caption
+                    ? `${group.heading} · ${group.caption}`
+                    : group.heading
+                }
+              >
+                <span className={typography.subTitle}>
+                  {formatBudgetHeading(group.heading)}
+                </span>
+                {group.caption && (
+                  <span
+                    className={`${typography.caption} block truncate font-normal md:ms-3 md:inline`}
+                  >
+                    {group.caption}
+                  </span>
+                )}
+              </h2>
+              {group.sectionResults && (
+                <SectionMoney
+                  budget={budget}
+                  results={group.sectionResults}
+                />
+              )}
+            </div>
+            <ul>
+              {group.entries.slice(0, limit).map((entry) => (
+                <UnitRow
+                  key={entry.rowKey}
+                  entry={entry}
+                  edition={edition}
+                  open={entry.rowKey === openKey}
+                  hideName={Boolean(group.single)}
+                  terms={terms}
+                  onToggle={toggle}
+                  budget={budget}
+                  mandates={mandates}
+                />
+              ))}
+            </ul>
+            {!searching && group.entries.length > previewRows && (
+              <Button
+                variant="link"
+                className="mt-1 px-2 text-un-blue-text"
+                onClick={(event) => {
+                  if (all) {
+                    const section = event.currentTarget.closest("section");
+                    // Collapsing a long group: return to its heading.
+                    if (section && section.getBoundingClientRect().top < 0)
+                      section.scrollIntoView({ block: "start" });
+                  }
+                  setExpanded((current) => {
+                    const next = new Set(current);
+                    if (all) next.delete(group.key);
+                    else next.add(group.key);
+                    return next;
+                  });
+                }}
+              >
+                {all
+                  ? "Show fewer"
+                  : `Show all ${group.entries.length} programmes`}
+              </Button>
+            )}
+          </section>
+        );
+      })}
     </div>
+  );
+}
+
+function SectionMoney({
+  budget,
+  results,
+}: {
+  budget: SecretariatBudget;
+  results: ExplorerResult[];
+}) {
+  const money = useMemo(
+    () => resultGroupBudget(budget, results),
+    [budget, results],
+  );
+  const link = openBudgetLink(budget, money.nodeIds);
+  return (
+    <SecretariatBudgetAmount
+      fluid
+      amount={money.amount}
+      partial={money.partial}
+      values={money.values}
+      chf={money.chf}
+      href={link.href}
+      destination={link.label}
+    />
   );
 }
 
 const UnitRow = memo(function UnitRow({
   entry,
-  lens,
   edition,
   open,
-  searching,
+  hideName,
+  terms,
   onToggle,
   budget,
   mandates,
 }: {
   entry: VisibleUnit;
-  lens: Lens;
   edition: number;
   open: boolean;
-  searching: boolean;
+  hideName: boolean;
+  terms: string[];
   onToggle: (key: string) => void;
   budget: VariantProps["budget"];
   mandates: VariantProps["mandates"];
 }) {
-  const { unit, results, headline, matching } = entry;
-  const panelId = `n1-unit-${unit.key}`;
-  const caption = unitCaption(unit, lens);
-  const name = formatBudgetHeading(unit.name);
+  const { unit, results, headline, matching, reason, rowKey } = entry;
+  const panelId = `n1-row-${rowKey}`;
+  const caption = unitCaption(unit);
+  const name = formatBudgetHeading(unitName(unit));
+  const official = unit.subprogrammeId
+    ? `${formatBudgetHeading(unit.name)} · ${unit.entity.name}`
+    : unit.entity.name;
   const title = formatBudgetHeading(headline.title);
-  const others = results.length - 1;
-  const kind = resultKindLabel(headline, edition);
-  const more =
-    searching && matching > 1
-      ? { count: matching - 1, word: "matching" }
-      : others > 0
-        ? { count: others, word: "more" }
-        : null;
+  const count =
+    matching > 1
+      ? `${matching - 1} more matching`
+      : results.length > 1
+        ? `${results.length - 1} more ${results.length === 2 ? "result" : "results"}`
+        : "";
   return (
-    <li className={styles.row} data-unit-key={unit.key}>
+    <li className={styles.row} data-row-key={rowKey}>
       <button
         type="button"
-        className={styles.rowButton}
+        className={`${styles.rowButton} ${hideName ? styles.noName : ""}`}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => onToggle(unit.key)}
+        aria-label={hideName ? `${name}: ${title}` : undefined}
+        onClick={() => onToggle(rowKey)}
       >
-        <span className={styles.name}>
+        {!hideName && (
+          <span className={styles.name} title={official}>
+            <span
+              className={`${typography.body} line-clamp-2 font-medium text-foreground`}
+            >
+              <Highlight text={name} terms={terms} />
+            </span>
+            <span className={`${typography.caption} block truncate`}>
+              <Highlight text={caption} terms={terms} />
+              {reason && ` · matches: ${reason}`}
+            </span>
+          </span>
+        )}
+        <span className={`${styles.headline} flex min-w-0 items-baseline gap-3`}>
           <span
-            className={`${typography.body} block truncate font-medium text-foreground`}
-            title={name}
+            className={`${typography.body} ${styles.clampTitle} min-w-0 flex-1 text-foreground`}
+            title={title}
           >
-            {name}
+            <Highlight text={title} terms={terms} />
+            {hideName && reason && (
+              <span className={typography.caption}> · matches: {reason}</span>
+            )}
           </span>
           <span
-            className={`${typography.caption} block truncate`}
-            title={caption}
+            className={`${typography.caption} shrink-0 tabular-nums`}
+            title={resultKindLabel(headline, edition)}
           >
-            <span className="md:hidden">
-              {kind}
-              {caption ? " · " : ""}
-            </span>
-            {caption}
+            {kindYear(headline.kind, edition)}
           </span>
         </span>
         <span
-          className={`${styles.headline} flex min-w-0 items-baseline gap-2`}
+          className={`${styles.more} flex items-center justify-end gap-2`}
         >
-          <span
-            className={`${typography.caption} hidden w-25 shrink-0 md:inline`}
-          >
-            {kind}
+          <span className={`${typography.caption} whitespace-nowrap`}>
+            {count}
           </span>
-          <span
-            className={`${typography.body} min-w-0 truncate text-foreground`}
-            title={title}
-          >
-            {title}
-          </span>
-        </span>
-        <span className={`${styles.more} flex items-center justify-end gap-2`}>
-          {more && (
-            <span
-              className={`${typography.caption} whitespace-nowrap`}
-              aria-label={`${more.count} ${more.word}`}
-            >
-              +{more.count}
-              <span className="hidden md:inline"> {more.word}</span>
-            </span>
-          )}
           <ChevronDown
             aria-hidden="true"
             className={`${styles.chevron} size-4 shrink-0 text-muted-foreground`}
@@ -465,7 +573,7 @@ const UnitRow = memo(function UnitRow({
             edition={edition}
             budget={budget}
             mandates={mandates}
-            searching={searching}
+            terms={terms}
           />
         </div>
       )}
