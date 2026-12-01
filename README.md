@@ -28,6 +28,10 @@ filter as the achievements controls; the modal's Show results button returns
 to the page. The overview has no country dropdown or global-coverage control.
 **What we achieve** retains search, filters, grouping controls and result cards.
 
+A prototype switcher above the results (`?view=<id>`) shows the main earlier
+versions of this page and four new concepts on the same data. See
+[Secretariat results concepts](docs/secretariat-results-concepts.md).
+
 Each subtab has its own URL:
 
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.

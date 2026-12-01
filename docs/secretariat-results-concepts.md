@@ -42,3 +42,29 @@ labels on a unit, not levels the reader must open.
 | Two-pane explorer (`n2-explorer`) | A tree with four readings (topic, beneficiary, budget, entity) beside a reading pane with the results of the selection.                    | Delegates       | The tree stays visible                                        | The reading pane                                       |
 | Chapters (`n3-chapters`)          | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them.          | Curious readers | Nine chapter cards at the top                                 | Featured results in each chapter                       |
 | Results index (`n4-index`)        | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both            | Outline with counts                                           | About 25 results per screen                            |
+
+## Earlier versions
+
+The past views are restorations of the main historical stages, found in the
+git history and the Codex sessions of this project. They use the current data
+and the current sidebars; their own components are copies of the old code.
+
+| View                                | Date   | Source commit | What it was                                                                                                                              |
+| ----------------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Directory (`v1-directory`)          | 16 Nov | `ac809b6`     | Priority-area expanders (annual-report headlines) listing entities with one-line descriptions; sub-groups for Peace and Security.        |
+| Lens tabs (`v2-tabs`)               | 17 Nov | `cdb8b01`     | Sub-tabs for entities and priority areas, beneficiaries and locations (map); result search; budget-structure filter.                     |
+| Zoomable tiles (`v3-zoom`)          | 20 Nov | `b623225`     | All results as tiles coloured by priority area; zoom into priority area, entity and subprogramme; grouping and compact/readable toggles. |
+| Priority accordion (`v4-accordion`) | 24 Nov | `93e4d4b`     | One priority area open at a time; sections and subprogrammes as sticky headings with money, mandates and details.                        |
+| All sections open (`current`)       | 1 Dec  | `54a48a9`     | Overview lists and minimap above one long hierarchy of budget sections. The default view.                                                |
+
+## Shared data for the views
+
+- `src/lib/secretariat-context.ts`: priority-area goals from the 2025 annual
+  report, objective and strategy of each programme unit, plain short names of
+  priority areas.
+- `src/lib/m49-regions.ts`: UN M49 region and subregion per location code
+  (`data/m49-subregions.json`, copied from the Open UN repository), through the
+  ISO2/ISO3 pairs of `public/data/world-map.geojson`. Taiwan and Kosovo take
+  the region of China and Serbia, as UN statistics include them there.
+- `src/components/variants/shared/units.ts`: programme units, headline order
+  (achieved results with a measure first), and rule-based short office names.
