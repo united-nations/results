@@ -88,76 +88,114 @@ function ForWhom({
   );
 }
 
-function ChapterLinks({
+/** One row of chapter links, fixed under the reader bar once the reader has
+ * passed the chapter cards. Scrolls sideways when the names do not fit. */
+export function ChapterNav({
   chapters,
   current,
   onJump,
+  visible,
 }: {
   chapters: Chapter[];
   current: string | null;
   onJump: (id: string) => void;
+  visible: boolean;
 }) {
   const list = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
   useEffect(() => {
-    // Scroll only the list (narrow screens), never the page.
+    const element = list.current;
+    if (!element) return;
+    const update = () => {
+      const start = Math.abs(element.scrollLeft);
+      setEdges({
+        start: start > 1,
+        end: start + element.clientWidth < element.scrollWidth - 1,
+      });
+    };
+    update();
+    element.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      element.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    // Scroll only the list, never the page.
     const element = list.current;
     const item = element?.querySelector<HTMLElement>(
       `[data-target="${current}"]`,
     );
-    if (!element || !item || element.scrollWidth <= element.clientWidth) return;
+    if (!visible || !element || !item) return;
     const box = element.getBoundingClientRect();
     const target = item.getBoundingClientRect();
-    if (target.left < box.left + 32)
+    const margin = 48;
+    if (target.left < box.left + margin)
       element.scrollBy({
-        left: target.left - box.left - 32,
+        left: target.left - box.left - margin,
         behavior: "smooth",
       });
-    else if (target.right > box.right - 32)
+    else if (target.right > box.right - margin)
       element.scrollBy({
-        left: target.right - box.right + 32,
+        left: target.right - box.right + margin,
         behavior: "smooth",
       });
-  }, [current]);
+  }, [current, visible]);
+  const mask = `linear-gradient(to right, ${edges.start ? "transparent" : "black"}, black 3rem, black calc(100% - 3rem), ${edges.end ? "transparent" : "black"})`;
   return (
-    <nav aria-label="Chapters">
-      <ul
-        ref={list}
-        className="flex [scrollbar-width:none] gap-x-4 overflow-x-auto lg:flex-wrap lg:overflow-visible"
-      >
-        {chapters.map((chapter) => {
-          const active = chapter.id === current;
-          return (
-            <li key={chapter.id} className="flex shrink-0">
-              <a
-                href={`#${chapter.id}`}
-                data-target={chapter.id}
-                aria-current={active ? "location" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onJump(chapter.id);
-                }}
-                className={`${typography.body} flex items-center border-b-2 py-1 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
-                  active
-                    ? "border-un-blue text-un-blue-text"
-                    : "border-transparent text-foreground hover:text-un-blue-text"
-                }`}
-              >
-                {chapter.shortName}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    <nav
+      aria-label="Chapters"
+      aria-hidden={!visible}
+      inert={!visible}
+      className={`fixed inset-x-0 z-20 h-10 border-b bg-background transition duration-200 ${
+        visible
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none -translate-y-2 opacity-0"
+      }`}
+      style={{
+        top: "calc(var(--site-header-height, 0px) + var(--reader-bar-height, 0px))",
+      }}
+    >
+      <div className="mx-auto h-full max-w-6xl px-4 sm:px-8 lg:px-16">
+        <ul
+          ref={list}
+          style={{ maskImage: mask, WebkitMaskImage: mask }}
+          className="flex h-full [scrollbar-width:none] items-stretch gap-x-5 overflow-x-auto"
+        >
+          {chapters.map((chapter) => {
+            const active = chapter.id === current;
+            return (
+              <li key={chapter.id} className="flex shrink-0">
+                <a
+                  href={`#${chapter.id}`}
+                  data-target={chapter.id}
+                  aria-current={active ? "location" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onJump(chapter.id);
+                  }}
+                  className={`${typography.body} flex items-center border-b-2 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
+                    active
+                      ? "border-un-blue text-un-blue-text"
+                      : "border-transparent text-foreground hover:text-un-blue-text"
+                  }`}
+                >
+                  {chapter.shortName}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }
 
-/** Search, "for whom" and the chapter links: one bar that stays in view. */
+/** Search and "for whom": one bar that stays in view. */
 export function ReaderBar({
   ref,
-  chapters,
-  current,
-  onJump,
   filter,
   onFilter,
   beneficiaries,
@@ -167,9 +205,6 @@ export function ReaderBar({
   areas,
 }: {
   ref: Ref<HTMLDivElement>;
-  chapters: Chapter[];
-  current: string | null;
-  onJump: (id: string) => void;
   filter: ReaderFilter;
   onFilter: (filter: ReaderFilter) => void;
   beneficiaries: BeneficiaryCount[];
@@ -181,7 +216,7 @@ export function ReaderBar({
   return (
     <div
       ref={ref}
-      className="sticky z-30 -mx-4 border-b bg-background/95 px-4 pt-2 backdrop-blur-sm sm:mx-0 sm:px-0"
+      className="sticky z-30 -mx-4 border-b bg-background px-4 pt-2 pb-2 sm:mx-0 sm:px-0"
       style={{ top: "var(--site-header-height, 0px)" }}
     >
       <div role="search" className="flex items-center gap-3 sm:gap-6">
@@ -227,9 +262,6 @@ export function ReaderBar({
           </button>
         </p>
       )}
-      <div className="mt-1">
-        <ChapterLinks chapters={chapters} current={current} onJump={onJump} />
-      </div>
     </div>
   );
 }

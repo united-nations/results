@@ -10,11 +10,12 @@ import {
   type CSSProperties,
 } from "react";
 import { typography } from "@un-eosg/ui/typography";
+import { unclassified } from "@/lib/result-explorer";
 import type { VariantProps } from "../types";
 import { buildChapters, type Chapter as ChapterData } from "./chapters";
 import { Chapter } from "./Chapter";
 import type { ChaptersData } from "./data";
-import { ReaderBar } from "./ReaderBar";
+import { ChapterNav, ReaderBar } from "./ReaderBar";
 import {
   emptyReaderFilter,
   entityCodeIndex,
@@ -144,9 +145,13 @@ export default function View(props: VariantProps) {
   );
   const beneficiaryCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const result of results)
-      for (const value of new Set(result.beneficiaries))
+    for (const result of results) {
+      const values = result.beneficiaries.length
+        ? new Set(result.beneficiaries)
+        : [unclassified];
+      for (const value of values)
         counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
     return [...counts]
       .map(([value, count]) => ({ value, count }))
       .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
@@ -166,6 +171,23 @@ export default function View(props: VariantProps) {
     if (!element) return;
     const observer = new ResizeObserver(() =>
       setBarHeight(element.getBoundingClientRect().height),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  // The chapter links appear once the reader has passed the chapter cards.
+  const cards = useRef<HTMLElement>(null);
+  const [navVisible, setNavVisible] = useState(false);
+  useEffect(() => {
+    const element = cards.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setNavVisible(
+          !entry.isIntersecting && entry.boundingClientRect.top < 0,
+        ),
+      { rootMargin: "-160px 0px 0px 0px" },
     );
     observer.observe(element);
     return () => observer.disconnect();
@@ -201,7 +223,11 @@ export default function View(props: VariantProps) {
           "--site-header-height",
         ),
       ) || 0;
-    const top = element.getBoundingClientRect().top + window.scrollY - header;
+    const top =
+      element.getBoundingClientRect().top +
+      window.scrollY -
+      header -
+      (bar.current?.offsetHeight ?? 0);
     if (window.scrollY <= top) return;
     const chapter = reading.current
       ? document.getElementById(reading.current)
@@ -221,7 +247,10 @@ export default function View(props: VariantProps) {
           ),
         ) || 0;
       const offset =
-        header + (bar.current?.offsetHeight ?? 0) + window.innerHeight * 0.25;
+        header +
+        (bar.current?.offsetHeight ?? 0) +
+        40 +
+        window.innerHeight * 0.2;
       let found: string | null = null;
       for (const section of document.querySelectorAll<HTMLElement>(
         "[data-chapter]",
@@ -245,8 +274,38 @@ export default function View(props: VariantProps) {
   }, []);
 
   return (
-    <div style={{ "--chapter-nav-height": `${barHeight}px` } as CSSProperties}>
-      <section aria-labelledby="chapters-heading" className="pb-8">
+    <div
+      style={
+        {
+          "--reader-bar-height": `${barHeight}px`,
+          // Reader bar plus the one-row chapter links (h-10).
+          "--chapter-nav-height": `${barHeight + 40}px`,
+        } as CSSProperties
+      }
+    >
+      <ReaderBar
+        ref={bar}
+        filter={filter}
+        onFilter={setFilter}
+        beneficiaries={beneficiaryCounts}
+        structured={structured}
+        active={active}
+        total={total}
+        areas={
+          [...matches.values()].filter((match) => match.results.length).length
+        }
+      />
+      <ChapterNav
+        chapters={chapters}
+        current={current}
+        onJump={jump}
+        visible={navVisible}
+      />
+      <section
+        ref={cards}
+        aria-labelledby="chapters-heading"
+        className="pt-8 pb-8"
+      >
         <h2 id="chapters-heading" className={typography.sectionTitle}>
           {chapters.length === 9 ? "Nine areas of work" : "Areas of work"}
         </h2>
@@ -264,21 +323,6 @@ export default function View(props: VariantProps) {
         </ul>
       </section>
       <div ref={anchor} aria-hidden="true" />
-      <ReaderBar
-        ref={bar}
-        chapters={chapters}
-        current={current}
-        onJump={jump}
-        filter={filter}
-        onFilter={setFilter}
-        beneficiaries={beneficiaryCounts}
-        structured={structured}
-        active={active}
-        total={total}
-        areas={
-          [...matches.values()].filter((match) => match.results.length).length
-        }
-      />
       {chapters.map((chapter) => (
         <Chapter
           key={chapter.id}

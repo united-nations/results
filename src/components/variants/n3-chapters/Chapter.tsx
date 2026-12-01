@@ -87,22 +87,30 @@ function useUnitFunding(
 
 function UnitActions({
   unit,
+  edition,
   budget,
   mandates,
-}: { unit: ProgrammeUnit } & Pick<Shared, "budget" | "mandates">) {
+}: { unit: ProgrammeUnit } & Shared) {
   const funding = useUnitFunding(unit, budget, mandates);
   return (
-    <span className="flex shrink-0 gap-2">
-      {funding.link && (
-        <SecretariatBudgetAmount
-          fluid
-          amount={funding.money.amount}
-          partial={funding.money.partial}
-          values={funding.money.values}
-          chf={funding.money.chf}
-          href={funding.link.href}
-          destination={funding.link.label}
-        />
+    <span className="flex shrink-0 flex-wrap items-center gap-2">
+      {funding.money.amount === 0 ? (
+        // A reported zero: honest, but not a link that looks like money.
+        <span className={`${typography.caption} px-2 tabular-nums`}>
+          $0 in {edition - 2}
+        </span>
+      ) : (
+        funding.link && (
+          <SecretariatBudgetAmount
+            fluid
+            amount={funding.money.amount}
+            partial={funding.money.partial}
+            values={funding.money.values}
+            chf={funding.money.chf}
+            href={funding.link.href}
+            destination={funding.link.label}
+          />
+        )
       )}
       {funding.mandateHref && (
         <SecretariatMandateCount
@@ -150,7 +158,13 @@ function ProgrammeRow({
       <span
         className={`${typography.caption} flex shrink-0 flex-col items-end gap-0.5 pt-0.5 sm:flex-row sm:gap-3`}
       >
-        {funding.link && amount !== null && (
+        {amount === null ? (
+          <span className="whitespace-nowrap">Not reported</span>
+        ) : amount === 0 || !funding.link ? (
+          <span className="whitespace-nowrap tabular-nums">
+            {formatExpenditure(amount, funding.money.chf)} in {edition - 2}
+          </span>
+        ) : (
           <ExternalLink
             href={funding.link.href}
             title={`2025 expenditure. Open UN: ${funding.link.label}`}
@@ -191,10 +205,10 @@ function AllResults({
         return (
           <section key={unit.key} aria-label={name}>
             <header
-              className="sticky z-10 flex items-center gap-4 border-b bg-background py-2"
+              className="sticky z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-background py-2"
               style={{ top: stickyTop }}
             >
-              <h4 className="min-w-0 flex-1">
+              <h4 className="min-w-0 flex-1 basis-full sm:basis-0">
                 <UnitSidebar
                   unit={unit}
                   className={`${typography.subTitle} block max-w-full truncate rounded-sm text-start hover:underline hover:underline-offset-4 ${focusRing}`}
@@ -208,9 +222,12 @@ function AllResults({
                   )}
                 </UnitSidebar>
               </h4>
-              <span className="hidden sm:flex">
-                <UnitActions unit={unit} budget={budget} mandates={mandates} />
-              </span>
+              <UnitActions
+                unit={unit}
+                edition={edition}
+                budget={budget}
+                mandates={mandates}
+              />
             </header>
             <ul className="mt-3 grid grid-cols-1 gap-3 sm:auto-rows-fr sm:grid-cols-2 lg:grid-cols-3">
               {results.map((result) => (
@@ -228,6 +245,48 @@ function AllResults({
         );
       })}
     </div>
+  );
+}
+
+/** With a search or filter, a chapter with this many matches or fewer shows
+ * them all at once. */
+const openLimit = 12;
+
+function BeneficiaryButton({
+  value,
+  count,
+  active,
+  onChange,
+}: {
+  value: string;
+  count: number;
+  active: boolean;
+  onChange: (value: string | null) => void;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => onChange(active ? null : value)}
+        className={`${typography.body} rounded-sm text-start underline-offset-4 hover:underline ${focusRing} ${
+          active ? "text-un-blue-text underline" : "text-foreground"
+        }`}
+      >
+        {beneficiaryLabel(value)}{" "}
+        <span className={active ? "" : "text-muted-foreground"}>{count}</span>
+      </button>
+      {active && (
+        <button
+          type="button"
+          aria-label={`Clear ${beneficiaryLabel(value)}`}
+          onClick={() => onChange(null)}
+          className={`inline-flex size-5 items-center justify-center rounded-sm text-un-blue-text hover:bg-un-blue/10 ${focusRing}`}
+        >
+          <X aria-hidden="true" className="size-3.5" />
+        </button>
+      )}
+    </span>
   );
 }
 
@@ -295,9 +354,14 @@ export function Chapter({
         {chapter.shortName}
       </h2>
       {goal && (
-        <div className="mt-5 max-w-[70ch]">
-          <p className={typography.prose}>{goal}</p>
-          {data && (
+        <div className={`max-w-[70ch] ${filtered ? "mt-2" : "mt-5"}`}>
+          <p
+            className={`${typography.prose} ${filtered ? "line-clamp-1" : ""}`}
+            title={filtered ? goal : undefined}
+          >
+            {goal}
+          </p>
+          {data && !filtered && (
             <ExternalLink
               href={page ? `${data.source}#page=${page}` : data.source}
               className={`${typography.caption} mt-2 inline-block rounded-sm hover:underline hover:underline-offset-4 ${focusRing}`}
@@ -308,49 +372,66 @@ export function Chapter({
         </div>
       )}
 
-      {chapter.beneficiaries.length > 0 && (
+      {filtered &&
+        beneficiary &&
+        chapter.beneficiaries.some(({ value }) => value === beneficiary) && (
+          <p className={`${typography.body} mt-4 flex items-center gap-2`}>
+            <span className="text-muted-foreground">For</span>
+            <BeneficiaryButton
+              value={beneficiary}
+              count={
+                chapter.beneficiaries.find(
+                  ({ value }) => value === beneficiary,
+                )!.count
+              }
+              active
+              onChange={onBeneficiary}
+            />
+          </p>
+        )}
+
+      {!filtered && chapter.beneficiaries.length > 0 && (
         <div className="mt-8">
           <h3 className={typography.subTitle}>Who it serves</h3>
           <ul
-            className="-ms-1.5 mt-2 flex flex-wrap gap-x-1 gap-y-1"
+            className="mt-2 flex flex-wrap gap-x-4 gap-y-1"
             aria-label="Show results for one group, in all areas"
           >
-            {chapter.beneficiaries.map(({ value, count }) => {
-              const active = value === beneficiary;
-              return (
-                <li key={value}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onBeneficiary(active ? null : value)}
-                    className={`${typography.body} inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-start underline-offset-4 hover:underline ${focusRing} ${
-                      active
-                        ? "bg-un-blue/10 text-un-blue-text"
-                        : "text-foreground"
-                    }`}
-                  >
-                    {beneficiaryLabel(value)}
-                    <span
-                      className={
-                        active ? "text-un-blue-text" : "text-muted-foreground"
-                      }
-                    >
-                      {count}
-                    </span>
-                    {active && (
-                      <X aria-hidden="true" className="size-3.5 shrink-0" />
-                    )}
-                  </button>
-                </li>
-              );
-            })}
+            {chapter.beneficiaries.map(({ value, count }) => (
+              <li key={value}>
+                <BeneficiaryButton
+                  value={value}
+                  count={count}
+                  active={value === beneficiary}
+                  onChange={onBeneficiary}
+                />
+              </li>
+            ))}
           </ul>
         </div>
       )}
 
-      {results.length > 0 && (
-        <div className="mt-10">
-          <h3 className={typography.subTitle}>What was achieved</h3>
+      {filtered && results.length > 0 && results.length <= openLimit && (
+        <div className="mt-6">
+          <h3 className={typography.subTitle}>
+            {results.length} matching{" "}
+            {results.length === 1 ? "result" : "results"}
+          </h3>
+          <AllResults
+            units={match.units}
+            matched={matched}
+            edition={edition}
+            budget={budget}
+            mandates={mandates}
+          />
+        </div>
+      )}
+
+      {results.length > 0 && !(filtered && results.length <= openLimit) && (
+        <div className={filtered ? "mt-6" : "mt-10"}>
+          <h3 className={typography.subTitle}>
+            {filtered ? "Matching results" : "What was achieved"}
+          </h3>
           <ul className="mt-4 grid grid-cols-1 gap-4 md:auto-rows-fr md:grid-cols-2">
             {featured.map((result, index) => (
               // Two featured results on narrow screens, four on wide ones.
@@ -378,7 +459,9 @@ export function Chapter({
               >
                 {showAll
                   ? "Show fewer results"
-                  : `See all ${results.length} results in this area`}
+                  : filtered
+                    ? `See all ${results.length} matching results`
+                    : `See all ${results.length} results in this area`}
                 <ChevronDown
                   aria-hidden="true"
                   className={`size-4 transition-transform duration-200 ${showAll ? "rotate-180" : ""}`}

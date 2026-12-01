@@ -1,4 +1,4 @@
-import type { ExplorerResult } from "@/lib/result-explorer";
+import { unclassified, type ExplorerResult } from "@/lib/result-explorer";
 import {
   programmeUnitKey,
   type PriorityContext,
@@ -24,6 +24,7 @@ export type Chapter = PriorityContext & {
 
 /** Plain wording of a beneficiary tag for readers outside the UN. */
 export function beneficiaryLabel(value: string) {
+  if (value === unclassified) return "No beneficiary tag";
   return value === "Enabling" ? "Enabling work" : value;
 }
 

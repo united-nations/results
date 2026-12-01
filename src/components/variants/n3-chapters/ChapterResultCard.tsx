@@ -67,7 +67,8 @@ export function ChapterResultCard({
           className={styles.card}
           style={
             {
-              "--tile-color": result.groupColor ?? "var(--primary)",
+              // Neutral, like the other new views: no colour coding (C5).
+              "--tile-color": "var(--muted-foreground)",
             } as CSSProperties
           }
         >
