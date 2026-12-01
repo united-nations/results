@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { typography } from "@un-eosg/ui/typography";
 import {
@@ -8,9 +9,17 @@ import {
   filterExplorerResults,
   type ExplorerResult,
 } from "@/lib/result-explorer";
+import { formatBudget } from "@un-eosg/ui/format-budget";
+import { formatExpenditure, resultGroupBudget } from "@/lib/secretariat-budget";
+import type { SecretariatContext } from "@/lib/secretariat-context";
 import { searchTerms } from "@/lib/search-text";
 import type { VariantProps } from "../types";
-import { buildProgrammeUnits, type ProgrammeUnit } from "../shared/units";
+import {
+  buildProgrammeUnits,
+  entityLabel,
+  shortEntityName,
+  type ProgrammeUnit,
+} from "../shared/units";
 import { Navigator, type SearchState } from "./Navigator";
 import {
   NodePane,
@@ -21,13 +30,63 @@ import {
 import {
   ancestors,
   buildReading,
+  readings,
   walk,
   type KindFilter,
   type Reading,
   type TreeNode,
 } from "./tree";
 
-const readings: Reading[] = ["topics", "beneficiaries", "budget", "entities"];
+/** Reads a query as budget structure where it fits: entity acronyms (several
+ * mean "any of them"), "section 3", "part II". */
+function structuredQuery(
+  query: string,
+  results: ExplorerResult[],
+  context: SecretariatContext,
+) {
+  const text = query.trim();
+  if (!text) return null;
+  const exists = (key: string) =>
+    results.find((result) => result.budgetKeys.includes(key));
+  const section = text.match(/^section\s+(\d+[a-z]?)$/i);
+  if (section) {
+    const key = `section:${section[1].toUpperCase()}`;
+    const result = exists(key);
+    return result
+      ? {
+          keys: new Set([key]),
+          label: `Section ${result.budgetSection?.number} · ${result.budgetSection?.name}`,
+        }
+      : null;
+  }
+  const part = text.match(/^part\s+([ivx]+)$/i);
+  if (part) {
+    const key = `part:${part[1].toUpperCase()}`;
+    const result = exists(key);
+    return result
+      ? {
+          keys: new Set([key]),
+          label: `Part ${result.budgetPart?.number} · ${result.budgetPart?.title}`,
+        }
+      : null;
+  }
+  const codes = new Map(
+    Object.values(context.entities)
+      .filter((entity) => entity.code)
+      .map((entity) => [entity.code!.toLowerCase(), entity]),
+  );
+  const tokens = text.split(/[\s,]+/).filter(Boolean);
+  const entities = tokens.map((token) => codes.get(token.toLowerCase()));
+  if (!entities.every(Boolean)) return null;
+  const found = entities.filter((entity) => exists(`entity:${entity!.id}`));
+  if (!found.length) return null;
+  return {
+    keys: new Set(found.map((entity) => `entity:${entity!.id}`)),
+    label: found
+      .map((entity) => `${entityLabel(entity!)} · ${shortEntityName(entity!.name)}`)
+      .join("; "),
+  };
+}
 
 function siteHeaderHeight() {
   return (
@@ -41,6 +100,13 @@ function siteHeaderHeight() {
 
 export default function View(props: VariantProps) {
   const { results, context } = props;
+  const locationNames = useMemo(
+    () =>
+      Object.fromEntries(
+        props.filterOptions.location.map((option) => [option.value, option.label]),
+      ),
+    [props.filterOptions],
+  );
   const units = useMemo(
     () => buildProgrammeUnits(results, context),
     [results, context],
@@ -48,15 +114,54 @@ export default function View(props: VariantProps) {
   const trees = useMemo(
     () =>
       Object.fromEntries(
-        readings.map((entry) => [entry, buildReading(entry, units, context)]),
+        readings.map((entry) => [
+          entry,
+          buildReading(entry, units, context, locationNames),
+        ]),
       ) as Record<Reading, TreeNode[]>,
-    [units, context],
+    [units, context, locationNames],
   );
   const tree = (entry: Reading) => trees[entry];
 
-  const [reading, setReading] = useState<Reading>("topics");
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  // The selection lives in the URL (?reading=…&node=…) so it can be shared.
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [initial] = useState(() => {
+    const requested = params.get("reading") as Reading | null;
+    const first = requested && readings.includes(requested) ? requested : "topic";
+    const path = params.get("node");
+    const node = path
+      ? [...walk(trees[first])].find((entry) => entry.path === path)
+      : undefined;
+    return {
+      reading: first,
+      path: node?.path ?? null,
+      expanded: new Set(
+        node
+          ? [...ancestors(node), ...(node.children.length ? [node] : [])].map(
+              (entry) => entry.path,
+            )
+          : [],
+      ),
+    };
+  });
+  const [reading, setReading] = useState<Reading>(initial.reading);
+  const [selectedPath, setSelectedPath] = useState<string | null>(
+    initial.path,
+  );
+  const [expanded, setExpanded] = useState<Set<string>>(initial.expanded);
+  const writeUrl = useCallback(
+    (nextReading: Reading, path: string | null) => {
+      const next = new URLSearchParams(params);
+      if (nextReading === "topic" && !path) next.delete("reading");
+      else next.set("reading", nextReading);
+      if (path) next.set("node", path);
+      else next.delete("node");
+      router.replace(`${pathname}?${next}`, { scroll: false });
+    },
+    [params, pathname, router],
+  );
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<KindFilter>("all");
   const [browseOpen, setBrowseOpen] = useState(false);
@@ -69,26 +174,43 @@ export default function View(props: VariantProps) {
   );
   const selected = selectedPath ? (byPath.get(selectedPath) ?? null) : null;
 
-  const terms = useMemo(() => searchTerms(query), [query]);
+  const structured = useMemo(
+    () => structuredQuery(query, results, context),
+    [query, results, context],
+  );
+  // A structured query matches no names: it keeps what contains its results.
+  const terms = useMemo(
+    () => (structured ? [] : searchTerms(query)),
+    [query, structured],
+  );
   const matchedResults = useMemo(
     () =>
-      terms.length
+      structured
         ? new Set(
-            filterExplorerResults(results, emptyExplorerFilters, query).map(
-              (result) => result.id,
-            ),
+            results
+              .filter((result) =>
+                result.budgetKeys.some((key) => structured.keys.has(key)),
+              )
+              .map((result) => result.id),
           )
-        : null,
-    [results, query, terms],
+        : terms.length
+          ? new Set(
+              filterExplorerResults(results, emptyExplorerFilters, query).map(
+                (result) => result.id,
+              ),
+            )
+          : null,
+    [results, query, terms, structured],
   );
   const search = useMemo<SearchState & { labels: Set<string> }>(() => {
     const keep = new Set<string>();
     const open = new Set<string>();
     const labels = new Set<string>();
-    if (!terms.length || !matchedResults)
-      return { active: false, keep, open, labels };
+    if (!matchedResults) return { active: false, keep, open, labels };
     const visit = (node: TreeNode, inherited: boolean): boolean => {
-      const self = terms.every((term) => node.searchText.includes(term));
+      const self =
+        terms.length > 0 &&
+        terms.every((term) => node.searchText.includes(term));
       if (self) labels.add(node.path);
       let below = false;
       for (const child of node.children)
@@ -135,6 +257,23 @@ export default function View(props: VariantProps) {
     [restrictFor, kind],
   );
 
+  // Budget reading: 2025 expenditure on section and entity rows.
+  const moneyOf = useCallback(
+    (node: TreeNode) => {
+      if (reading !== "budget" || (node.kind !== "section" && node.kind !== "entity"))
+        return null;
+      const money = resultGroupBudget(props.budget, node.results);
+      if (money.amount === null) return null;
+      return {
+        short: money.chf
+          ? formatExpenditure(money.amount, money.chf)
+          : formatBudget(money.amount),
+        full: formatExpenditure(money.amount, money.chf),
+      };
+    },
+    [reading, props.budget],
+  );
+
   const revealPane = useCallback(() => {
     requestAnimationFrame(() => {
       const pane = paneRef.current;
@@ -153,6 +292,7 @@ export default function View(props: VariantProps) {
     (path: string | null) => {
       setSelectedPath(path);
       setBrowseOpen(false);
+      writeUrl(reading, path);
       if (path) {
         const node = byPath.get(path);
         if (node)
@@ -165,7 +305,7 @@ export default function View(props: VariantProps) {
       }
       revealPane();
     },
-    [byPath, revealPane],
+    [byPath, revealPane, writeUrl, reading],
   );
 
   const changeReading = (next: Reading) => {
@@ -178,6 +318,7 @@ export default function View(props: VariantProps) {
       : undefined;
     setReading(next);
     setSelectedPath(target?.path ?? null);
+    writeUrl(next, target?.path ?? null);
     if (target)
       setExpanded((current) => {
         const nextSet = new Set(current);
@@ -241,6 +382,8 @@ export default function View(props: VariantProps) {
       onQueryChange={changeQuery}
       search={search}
       countOf={countOf}
+      moneyOf={moneyOf}
+      searchNote={structured ? `Showing ${structured.label}` : null}
     />
   );
 

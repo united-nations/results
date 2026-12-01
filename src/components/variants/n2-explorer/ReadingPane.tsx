@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@un-eosg/ui/components/button";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
@@ -32,6 +32,8 @@ import {
 import { readingOptions } from "./Navigator";
 import {
   ancestors,
+  locationCount,
+  unitLabel,
   type KindFilter,
   type Reading,
   type TreeNode,
@@ -63,9 +65,9 @@ function KindControl({
       value={kind}
       onValueChange={(value) => onKindChange(value as KindFilter)}
       options={[
-        { value: "performance", label: `Achieved in ${edition - 2}` },
-        { value: "planned", label: `Planned for ${edition}` },
         { value: "all", label: "All" },
+        { value: "performance", label: `Achieved (${edition - 2})` },
+        { value: "planned", label: `Planned (${edition})` },
       ]}
     />
   );
@@ -89,20 +91,36 @@ function Funding({
   const { money, mandates: scopes } = unitFunding(budget, mandates, results);
   const link = openBudgetLink(budget, money.nodeIds);
   const section = results[0]?.budgetSection?.number;
+  // A single scope with no counted mandates still links, as "Mandates".
+  const empty =
+    scopes.scopes.length === 1 && !scopes.unmatched && !scopes.scopes[0].count;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <SecretariatBudgetAmount
-        amount={money.amount}
-        partial={money.partial}
-        values={money.values}
-        chf={money.chf}
-        href={link.href}
-        destination={link.label}
-      />
+      {money.amount === null ? (
+        <span className={`${typography.caption} px-2`}>
+          Expenditure not reported
+        </span>
+      ) : (
+        <SecretariatBudgetAmount
+          amount={money.amount}
+          partial={money.partial}
+          values={money.values}
+          chf={money.chf}
+          href={link.href}
+          destination={link.label}
+          fluid
+        />
+      )}
       {section && (
         <SecretariatMandateCount
-          {...scopes}
-          fallbackHref={sectionMandatesHref(mandates, section)}
+          scopes={scopes.scopes}
+          unmatched={scopes.unmatched || empty}
+          fallbackHref={
+            empty
+              ? scopes.scopes[0].href
+              : sectionMandatesHref(mandates, section)
+          }
+          fluid
         />
       )}
       {details && (
@@ -123,9 +141,13 @@ function ResultGrid({
   edition: number;
 }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       {results.map((result) => (
-        <li key={result.id} className="min-w-0">
+        <li
+          key={result.id}
+          // Dense cards: at most three title lines (full title on hover).
+          className="min-w-0 [&_button>span]:gap-2 [&_button>span]:p-3 [&_button>span>span:first-child]:line-clamp-3"
+        >
           <BudgetResultPreview
             summary={result.reference}
             edition={edition}
@@ -135,10 +157,8 @@ function ResultGrid({
                 resultTitle={result.title}
                 thumbnail={result.thumbnail}
                 color="var(--muted-foreground)"
-                metadata={{
-                  beneficiaries: result.beneficiaries,
-                  locations: result.locations,
-                }}
+                metadata={{ locations: result.locations }}
+                title={result.title}
                 aria-label={`${result.organization}: ${result.title}`}
               />
             }
@@ -170,6 +190,7 @@ function UnitGroups({
   findUnitPath: (unit: ProgrammeUnit) => string | null;
 }) {
   const [shown, setShown] = useState(unitPage);
+  const byPlace = node.kind === "place" || node.parent?.kind === "place";
   const groups = useMemo(() => {
     const kindMatch = matchesKind(shared.kind);
     return node.units.flatMap((unit) => {
@@ -179,9 +200,13 @@ function UnitGroups({
           kindMatch(result) &&
           (!restrict || restrict(result)),
       );
-      return results.length ? [{ unit, results }] : [];
+      if (!results.length) return [];
+      // In a place, results about fewer places come first.
+      if (byPlace)
+        results.sort((a, b) => locationCount(a) - locationCount(b));
+      return [{ unit, results }];
     });
-  }, [node, restrict, shared.kind]);
+  }, [node, restrict, shared.kind, byPlace]);
 
   if (!groups.length)
     return (
@@ -191,7 +216,7 @@ function UnitGroups({
         {shared.kind !== "all" && (
           <button
             type="button"
-            className="text-un-blue-text underline underline-offset-4"
+            className="rounded-sm text-un-blue-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
             onClick={() => shared.onKindChange("all")}
           >
             Show all results
@@ -202,7 +227,7 @@ function UnitGroups({
 
   if (node.kind === "unit")
     return (
-      <div className="pt-4">
+      <div className="pt-2">
         <ResultGrid results={groups[0].results} edition={shared.edition} />
       </div>
     );
@@ -214,9 +239,9 @@ function UnitGroups({
       {visible.map(({ unit, results }) => {
         const path = findUnitPath(unit);
         return (
-          <section key={unit.key} aria-label={unit.name} className="pb-6">
+          <section key={unit.key} aria-label={unit.name} className="pb-4">
             <div
-              className="sticky z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-background py-2"
+              className="sticky z-10 flex flex-wrap items-center gap-x-4 gap-y-1 bg-background pt-2 pb-1.5"
               style={{ top: "var(--site-header-height, 0px)" }}
             >
               <h3 className="flex min-w-48 flex-1 items-baseline gap-2">
@@ -227,14 +252,14 @@ function UnitGroups({
                     title={unit.name}
                     className={`${typography.body} min-w-0 truncate text-start font-medium text-foreground hover:text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue`}
                   >
-                    {unit.name}
+                    {unitLabel(unit)}
                   </button>
                 ) : (
                   <span
                     title={unit.name}
                     className={`${typography.body} min-w-0 truncate font-medium`}
                   >
-                    {unit.name}
+                    {unitLabel(unit)}
                   </span>
                 )}
                 <span className={`${typography.caption} shrink-0`}>
@@ -249,7 +274,7 @@ function UnitGroups({
                 details={false}
               />
             </div>
-            <div className="pt-3">
+            <div>
               <ResultGrid results={results} edition={shared.edition} />
             </div>
           </section>
@@ -340,6 +365,7 @@ export function NodePane({
       : node.kind === "priority"
         ? node.label
         : node.title;
+  const totalCount = node.counts[shared.kind];
   const shownCount = node.results.filter(
     (result) =>
       matchesKind(shared.kind)(result) && (!restrict || restrict(result)),
@@ -355,7 +381,7 @@ export function NodePane({
               <button
                 type="button"
                 onClick={() => shared.onSelect(null)}
-                className="text-un-blue-text hover:underline hover:underline-offset-4"
+                className="rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
               >
                 Overview
               </button>
@@ -373,7 +399,7 @@ export function NodePane({
                   type="button"
                   onClick={() => shared.onSelect(ancestor.path)}
                   title={ancestor.title}
-                  className="max-w-64 truncate text-un-blue-text hover:underline hover:underline-offset-4"
+                  className="max-w-64 truncate rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
                 >
                   {ancestor.label}
                 </button>
@@ -409,7 +435,7 @@ export function NodePane({
             edition={shared.edition}
           />
         </div>
-        {restrict && (
+        {restrict && shownCount < totalCount && (
           <p className={typography.meta}>
             {shownCount} {shownCount === 1 ? "result matches" : "results match"}{" "}
             “{query}”
@@ -428,10 +454,11 @@ export function NodePane({
 }
 
 const overviewTitles: Record<Reading, string> = {
-  topics: "Priority areas",
-  beneficiaries: "Beneficiaries",
+  topic: "Priority areas",
+  beneficiary: "Beneficiaries",
+  place: "Places",
   budget: "Parts of the programme budget",
-  entities: "Entities",
+  entity: "Entities",
 };
 
 export function OverviewPane({
@@ -469,15 +496,9 @@ export function OverviewPane({
         examples.push(result);
         if (examples.length === 2) break;
       }
-      const color =
-        node.kind === "priority"
-          ? shared.context.priorities.find(
-              (entry) => entry.name === node.priority,
-            )?.color
-          : undefined;
-      return { node, results, units: units.size, examples, color };
+      return { node, results, units: units.size, examples };
     });
-  }, [nodes, restrictFor, shared.kind, shared.context]);
+  }, [nodes, restrictFor, shared.kind]);
   return (
     <section aria-label="Overview">
       <header className="flex flex-wrap items-center justify-between gap-3 pb-3">
@@ -489,7 +510,7 @@ export function OverviewPane({
         />
       </header>
       <ul className="divide-y divide-border border-y border-border">
-        {rows.map(({ node, results, units, examples, color }) => (
+        {rows.map(({ node, results, units, examples }) => (
           <li key={node.path}>
             <button
               type="button"
@@ -499,40 +520,33 @@ export function OverviewPane({
             >
               <span className="min-w-0">
                 <span
-                  className={`${typography.body} flex items-center gap-2 font-medium text-foreground group-hover:text-un-blue-text`}
+                  className={`${typography.body} block truncate font-medium text-foreground group-hover:text-un-blue-text`}
                 >
-                  {color && (
-                    <span
-                      aria-hidden
-                      className="size-2 shrink-0 rounded-full bg-(--dot)"
-                      style={{ "--dot": color } as CSSProperties}
-                    />
-                  )}
-                  <span className="truncate">{node.label}</span>
+                  {node.label}
                 </span>
                 {(node.caption ??
                   (node.title !== node.label ? node.title : null)) && (
                   <span
-                    className={`${typography.caption} block truncate ${color ? "ps-4" : ""}`}
+                    className={`${typography.caption} block truncate`}
                     title={node.caption ?? node.title}
                   >
                     {node.caption ?? node.title}
                   </span>
                 )}
                 <span
-                  className={`${typography.caption} block tabular-nums ${color ? "ps-4" : ""}`}
+                  className={`${typography.caption} block tabular-nums`}
                 >
                   {units} {units === 1 ? "programme" : "programmes"} ·{" "}
                   {results.length} {results.length === 1 ? "result" : "results"}
                 </span>
               </span>
               <span
-                className={`min-w-0 space-y-1 pt-0.5 ${color ? "ps-4 lg:ps-0" : ""}`}
+                className="min-w-0 space-y-1 pt-0.5"
               >
                 {examples.map((result) => (
                   <span
                     key={result.id}
-                    className={`${typography.body} block truncate text-foreground`}
+                    className={`${typography.body} line-clamp-2 text-foreground md:line-clamp-1`}
                     title={result.title}
                   >
                     {result.title}

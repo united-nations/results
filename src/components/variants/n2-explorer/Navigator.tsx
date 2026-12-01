@@ -9,14 +9,19 @@ import type { Reading, TreeNode } from "./tree";
 
 export const readingOptions = [
   {
-    value: "topics",
-    label: "Topics",
+    value: "topic",
+    label: "Topic",
     description: "Priority areas and their programmes",
   },
   {
-    value: "beneficiaries",
-    label: "Beneficiaries",
+    value: "beneficiary",
+    label: "Beneficiary",
     description: "Who the results serve",
+  },
+  {
+    value: "place",
+    label: "Place",
+    description: "Regions, subregions and countries named in the results",
   },
   {
     value: "budget",
@@ -25,8 +30,8 @@ export const readingOptions = [
       "Parts, sections, entities and subprogrammes of the programme budget",
   },
   {
-    value: "entities",
-    label: "Entities",
+    value: "entity",
+    label: "Entity",
     description: "Departments and offices from A to Z",
   },
 ] as const satisfies readonly {
@@ -55,6 +60,10 @@ type NavigatorProps = {
   search: SearchState;
   /** Results of a node under the current filters. */
   countOf: (node: TreeNode) => number;
+  /** 2025 expenditure of a row, as { short, full } text, where shown. */
+  moneyOf: (node: TreeNode) => { short: string; full: string } | null;
+  /** A quiet line under the search, e.g. "Showing Section 3 · Political affairs". */
+  searchNote: string | null;
 };
 
 export function Navigator(props: NavigatorProps) {
@@ -95,11 +104,14 @@ export function Navigator(props: NavigatorProps) {
       .filter(
         (node) => !props.search.active || props.search.keep.has(node.path),
       )
-      .map((node) => {
+      .map((node) => ({ node, count: props.countOf(node) }))
+      // A kind filter hides rows without results (but never the selection).
+      .filter(({ node, count }) => count > 0 || node.path === selectedPath)
+      .map(({ node, count }) => {
         const open = isOpen(node);
         const selected = node.path === selectedPath;
         const hasChildren = node.children.length > 0;
-        const count = props.countOf(node);
+        const money = props.moneyOf(node);
         return (
           <li key={node.path}>
             <div
@@ -107,7 +119,7 @@ export function Navigator(props: NavigatorProps) {
               className={`flex items-center rounded-sm transition-colors ${
                 selected
                   ? "bg-un-blue/10 text-un-blue-text"
-                  : `${count ? "text-foreground" : "text-muted-foreground"} hover:bg-secondary`
+                  : "text-foreground hover:bg-secondary"
               }`}
             >
               <button
@@ -135,6 +147,17 @@ export function Navigator(props: NavigatorProps) {
                   </span>
                 )}
               </button>
+              {money && (
+                <span
+                  className={`${typography.caption} me-3 shrink-0 tabular-nums ${
+                    selected ? "text-un-blue-text" : ""
+                  }`}
+                  title={`${money.full}: 2025 expenditure`}
+                >
+                  <span aria-hidden>{money.short}</span>
+                  <span className="sr-only">{money.full} in 2025</span>
+                </span>
+              )}
               <span
                 className={`${typography.caption} shrink-0 tabular-nums ${
                   selected ? "text-un-blue-text" : ""
@@ -198,6 +221,11 @@ export function Navigator(props: NavigatorProps) {
           showClear
           onClear={() => props.onQueryChange("")}
         />
+        {props.searchNote && (
+          <p className={`${typography.caption} truncate px-2`} title={props.searchNote}>
+            {props.searchNote}
+          </p>
+        )}
       </div>
       <div
         ref={treeRef}

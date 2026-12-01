@@ -2,15 +2,27 @@ import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import { normalizeSearchText } from "@/lib/search-text";
-import { entityLabel, type ProgrammeUnit } from "../shared/units";
+import {
+  entityLabel,
+  shortEntityName,
+  type ProgrammeUnit,
+} from "../shared/units";
 
-export type Reading = "topics" | "beneficiaries" | "budget" | "entities";
+export type Reading = "topic" | "beneficiary" | "place" | "budget" | "entity";
+export const readings: Reading[] = [
+  "topic",
+  "beneficiary",
+  "place",
+  "budget",
+  "entity",
+];
 export type KindFilter = "all" | "performance" | "planned";
 
 export type NodeKind =
   | "priority"
   | "beneficiary-group"
   | "beneficiary"
+  | "place"
   | "part"
   | "section"
   | "entity"
@@ -85,6 +97,40 @@ function finish(drafts: Draft[], parent?: TreeNode): TreeNode[] {
 
 const unitId = (unit: ProgrammeUnit) => `unit:${unit.key}`;
 
+/** Subprogramme name, or the short name of an entity without subprogrammes. */
+export function unitLabel(unit: ProgrammeUnit) {
+  return unit.subprogrammeId ? unit.name : shortEntityName(unit.entity.name);
+}
+
+/** Units with the most matching results first, then by name. With `spread`,
+ * units whose matching results name fewer places come first. */
+function sortUnits(
+  units: ProgrammeUnit[],
+  filter?: (result: ExplorerResult) => boolean,
+  spread?: (result: ExplorerResult) => number,
+) {
+  return units
+    .map((unit) => {
+      const matching = filter ? unit.results.filter(filter) : unit.results;
+      return {
+        unit,
+        count: matching.length,
+        spread: spread
+          ? Math.min(...matching.map(spread), Number.POSITIVE_INFINITY)
+          : 0,
+        label: unitLabel(unit),
+      };
+    })
+    .filter((entry) => entry.count > 0)
+    .sort(
+      (a, b) =>
+        a.spread - b.spread ||
+        b.count - a.count ||
+        a.label.localeCompare(b.label, "en", { sensitivity: "base" }),
+    )
+    .map((entry) => entry.unit);
+}
+
 function unitDraft(
   unit: ProgrammeUnit,
   options: {
@@ -93,18 +139,17 @@ function unitDraft(
     filter?: Draft["filter"];
   } = {},
 ): Draft {
-  const code = entityLabel(unit.entity);
   return {
     id: unitId(unit),
     aliases: unit.subprogrammeId
       ? [unitId(unit)]
       : [unitId(unit), `entity:${unit.entity.id}`],
     kind: "unit",
-    label: options.label ?? unit.name,
+    label: options.label ?? unitLabel(unit),
     caption:
       options.caption === null
         ? undefined
-        : (options.caption ?? (code !== unit.name ? code : undefined)),
+        : (options.caption ?? unit.entity.code ?? undefined),
     title: unit.name,
     units: [unit],
     filter: options.filter,
@@ -127,7 +172,8 @@ function entityDraft(units: ProgrammeUnit[], sectionNumber?: string): Draft {
       : [`entity:${entity.id}`],
     kind: "entity",
     label,
-    caption: label !== entity.name ? entity.name : undefined,
+    caption:
+      label !== entity.name ? shortEntityName(entity.name) : undefined,
     title: entity.name,
     units: ordered,
     entityId: entity.id,
@@ -155,7 +201,9 @@ function byEntityLabel(a: ProgrammeUnit[], b: ProgrammeUnit[]) {
 
 function topics(units: ProgrammeUnit[], context: SecretariatContext): Draft[] {
   return context.priorities.flatMap((priority) => {
-    const members = units.filter((unit) => unit.priority === priority.name);
+    const members = sortUnits(
+      units.filter((unit) => unit.priority === priority.name),
+    );
     if (!members.length) return [];
     return [
       {
@@ -194,7 +242,7 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
     filter: (result: ExplorerResult) => boolean,
     label: string,
   ): Draft => {
-    const members = units.filter((unit) => unit.results.some(filter));
+    const members = sortUnits(units, filter);
     return {
       id: `beneficiary:${value}`,
       aliases: [`beneficiary:${value}`],
@@ -219,7 +267,7 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
         kind: "beneficiary-group",
         label: "Member States",
         title: "Member States",
-        units: units.filter((unit) => unit.results.some(isMemberState)),
+        units: sortUnits(units, isMemberState),
         filter: isMemberState,
         children: regions.map((region) =>
           group(
@@ -291,19 +339,121 @@ function entities(units: ProgrammeUnit[]): Draft[] {
     .map((members) => entityDraft(members));
 }
 
+export const locationCount = (result: ExplorerResult) =>
+  Array.isArray(result.locations) ? result.locations.length : 1000;
+
+function places(
+  units: ProgrammeUnit[],
+  context: SecretariatContext,
+  locationNames: Record<string, string>,
+): Draft[] {
+  const name = (code: string) => locationNames[code] ?? code;
+  const byName = (a: string, b: string) =>
+    name(a).localeCompare(name(b), "en", { sensitivity: "base" });
+  const regions = new Map<string, Map<string, Set<string>>>();
+  const other = new Set<string>();
+  for (const unit of units)
+    for (const result of unit.results) {
+      if (!Array.isArray(result.locations)) continue;
+      for (const code of result.locations) {
+        const entry = context.countryRegions[code];
+        if (!entry) {
+          other.add(code);
+          continue;
+        }
+        const subregions = regions.get(entry.region) ?? new Map();
+        regions.set(entry.region, subregions);
+        const codes = subregions.get(entry.subregion) ?? new Set<string>();
+        subregions.set(entry.subregion, codes);
+        codes.add(code);
+      }
+    }
+  const inCodes = (codes: Set<string>) => (result: ExplorerResult) =>
+    Array.isArray(result.locations) &&
+    result.locations.some((code) => codes.has(code));
+  const place = (
+    id: string,
+    label: string,
+    filter: (result: ExplorerResult) => boolean,
+    children?: Draft[],
+  ): Draft => {
+    const members = sortUnits(units, filter, locationCount);
+    return {
+      id,
+      aliases: [id],
+      kind: "place",
+      label,
+      title: label,
+      units: members,
+      filter,
+      children:
+        children ?? members.map((unit) => unitDraft(unit, { filter })),
+    };
+  };
+  const country = (code: string) =>
+    place(`place:${code}`, name(code), inCodes(new Set([code])));
+  const drafts: Draft[] = [];
+  drafts.push(
+    place("place:global", "Global", (result) => result.locations === "global"),
+  );
+  for (const [region, subregions] of [...regions].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
+    const all = new Set([...subregions.values()].flatMap((codes) => [...codes]));
+    drafts.push(
+      place(
+        `place:region:${region}`,
+        region,
+        inCodes(all),
+        [...subregions]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([subregion, codes]) =>
+            place(
+              `place:subregion:${subregion}`,
+              subregion,
+              inCodes(codes),
+              [...codes].sort(byName).map(country),
+            ),
+          ),
+      ),
+    );
+  }
+  if (other.size)
+    drafts.push(
+      place(
+        "place:other",
+        "Other countries and territories",
+        inCodes(other),
+        [...other].sort(byName).map(country),
+      ),
+    );
+  drafts.push(
+    place(
+      "place:none",
+      "No location tags",
+      (result) =>
+        result.locations !== "global" && !result.locations?.length,
+    ),
+  );
+  return drafts.filter((draft) => draft.units.length);
+}
+
 export function buildReading(
   reading: Reading,
   units: ProgrammeUnit[],
   context: SecretariatContext,
+  locationNames: Record<string, string>,
 ): TreeNode[] {
   const drafts =
-    reading === "topics"
+    reading === "topic"
       ? topics(units, context)
-      : reading === "beneficiaries"
+      : reading === "beneficiary"
         ? beneficiaries(units)
-        : reading === "budget"
-          ? budget(units)
-          : entities(units);
+        : reading === "place"
+          ? places(units, context, locationNames)
+          : reading === "budget"
+            ? budget(units)
+            : entities(units);
   return finish(drafts);
 }
 

@@ -19,5 +19,13 @@ export function m49CountryRegions(): Record<string, CountryRegion> {
     const region = properties.ISO3 && byIso3.get(properties.ISO3);
     if (properties.ISO2 && region) regions[properties.ISO2] = region;
   }
+  // M49 has no own rows for these two; UN statistics include them under
+  // China (Taiwan Province of China) and Serbia (Kosovo, UNSCR 1244).
+  for (const [code, parent] of [
+    ["TW", "CN"],
+    ["XK", "RS"],
+  ] as const) {
+    if (!regions[code] && regions[parent]) regions[code] = regions[parent];
+  }
   return regions;
 }
