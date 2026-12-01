@@ -1,5 +1,6 @@
 import type { ExplorerOptions, ExplorerResult } from "@/lib/result-explorer";
-import { unclassified } from "@/lib/result-explorer";
+import { globalLocation, unclassified } from "@/lib/result-explorer";
+import { normalizeSearchText } from "@/lib/search-text";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import {
   buildProgrammeUnits,
@@ -8,8 +9,17 @@ import {
 } from "../shared/units";
 
 export const otherTopicLabel = "Other (no main priority area)";
+export const noBeneficiaryLabel = "No beneficiary tag";
+export const regionOrder = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
 
-export type GroupBy = "topic" | "beneficiary" | "budget" | "entity";
+/** Display name of a beneficiary tag. */
+export function beneficiaryLabel(value: string) {
+  if (value === unclassified) return noBeneficiaryLabel;
+  if (value === "Enabling") return "Enabling work";
+  return value;
+}
+
+export type GroupBy = "topic" | "beneficiary" | "place" | "budget" | "entity";
 
 export type IndexUnit = {
   key: string;
@@ -71,12 +81,37 @@ function locationCount(result: ExplorerResult) {
     : Number.POSITIVE_INFINITY;
 }
 
+export type GroupOptions = {
+  /** A place is chosen: results specific to few places come first. */
+  placeFirst?: boolean;
+  /** Free search text: units whose name or entity starts with it come first. */
+  query?: string;
+};
+
 function units(
   results: ExplorerResult[],
   context: SecretariatContext,
-  placeFirst: boolean,
+  { placeFirst = false, query = "" }: GroupOptions,
 ): IndexUnit[] {
-  return buildProgrammeUnits(results, context).map((unit) => ({
+  const phrase = normalizeSearchText(query).trim();
+  const matchesName = (unit: ReturnType<typeof buildProgrammeUnits>[number]) =>
+    phrase.length > 0 &&
+    [
+      unit.name,
+      shortEntityName(unit.name),
+      unit.entity.name,
+      unit.entity.code ?? "",
+    ]
+      .map((name) => normalizeSearchText(name))
+      .some((name) => name.startsWith(phrase));
+  const built = buildProgrammeUnits(results, context);
+  const ordered = phrase
+    ? [
+        ...built.filter((unit) => matchesName(unit)),
+        ...built.filter((unit) => !matchesName(unit)),
+      ]
+    : built;
+  return ordered.map((unit) => ({
     key: unit.key,
     name: unit.subprogrammeId ? unit.name : shortEntityName(unit.name),
     fullName: unit.name,
@@ -95,7 +130,7 @@ export function buildGroups(
   groupBy: GroupBy,
   context: SecretariatContext,
   options: ExplorerOptions,
-  placeFirst = false,
+  groupOptions: GroupOptions = {},
 ): IndexGroup[] {
   const make = (
     key: string,
@@ -105,7 +140,7 @@ export function buildGroups(
     key,
     domId: domId(groupBy, key),
     count: members.length,
-    units: units(members, context, placeFirst),
+    units: units(members, context, groupOptions),
     ...fields,
   });
 
@@ -135,9 +170,34 @@ export function buildGroups(
           : result.beneficiaries.includes(option.value),
       );
       if (!members.length) return [];
-      const label =
-        option.value === unclassified ? "No beneficiary tags" : option.label;
+      const label = beneficiaryLabel(option.value);
       return [make(option.value, members, { label, outlineLabel: label })];
+    });
+  }
+
+  if (groupBy === "place") {
+    const touches = (result: ExplorerResult, key: string) => {
+      if (key === globalLocation) return result.locations === "global";
+      if (key === unclassified)
+        return result.locations !== "global" && !result.locations?.length;
+      return (
+        Array.isArray(result.locations) &&
+        result.locations.some(
+          (code) => context.countryRegions[code]?.region === key,
+        )
+      );
+    };
+    const keys = [globalLocation, ...regionOrder, unclassified];
+    return keys.flatMap((key) => {
+      const members = results.filter((result) => touches(result, key));
+      if (!members.length) return [];
+      const label =
+        key === globalLocation
+          ? "Global coverage"
+          : key === unclassified
+            ? "No location tags"
+            : key;
+      return [make(key, members, { label, outlineLabel: label })];
     });
   }
 

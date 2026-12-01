@@ -31,7 +31,10 @@ import type { VariantProps } from "../types";
 import { entityLabel, shortEntityName } from "../shared/units";
 import {
   buildGroups,
+  beneficiaryLabel,
+  noBeneficiaryLabel,
   otherTopicLabel,
+  regionOrder,
   type GroupBy,
   type IndexGroup,
 } from "./grouping";
@@ -61,13 +64,13 @@ const noChoices: Choices = {
   offices: [],
 };
 const memberStates = "__member-states";
-const regionOrder = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
 /** Height of the sticky bar under the site header (summary or "Jump to"). */
 const barHeight = 44;
 
 const groupByOptions = [
   { value: "topic", label: "Topic" },
   { value: "beneficiary", label: "Beneficiary" },
+  { value: "place", label: "Place" },
   { value: "budget", label: "Budget" },
   { value: "entity", label: "Entity" },
 ] as const;
@@ -159,7 +162,9 @@ export default function View({
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [query, setQuery] = useState("");
   const [groupBy, setGroupBy] = useState<GroupBy>("topic");
-  const autoEntity = useRef(false);
+  /** Lenses switched to automatically (by choosing entities, or by searching
+   * a budget section or part), with the lens to return to. */
+  const autoLens = useRef<Partial<Record<GroupBy, GroupBy>>>({});
   const deferredQuery = useDeferredValue(query);
   const deferredChoices = useDeferredValue(choices);
   const achievedYear = edition - 2;
@@ -322,8 +327,12 @@ export default function View({
 
   const placeChosen = Boolean(deferredChoices.where);
   const groups = useMemo(
-    () => buildGroups(filtered, groupBy, context, filterOptions, placeChosen),
-    [filtered, groupBy, context, filterOptions, placeChosen],
+    () =>
+      buildGroups(filtered, groupBy, context, filterOptions, {
+        placeFirst: placeChosen,
+        query: structured.text,
+      }),
+    [filtered, groupBy, context, filterOptions, placeChosen, structured.text],
   );
 
   const money = useCallback(
@@ -404,17 +413,34 @@ export default function View({
   const set = (key: Exclude<Dimension, "offices">) => (value: string | null) =>
     setChoices((current) => ({ ...current, [key]: value }));
 
+  /** Switches to `lens` when its condition turns on, and back to the
+   * previous lens when it turns off, unless the reader chose a lens since. */
+  const followLens = (lens: GroupBy, was: boolean, now: boolean) => {
+    const auto = autoLens.current;
+    if (now && !was && groupBy !== lens && !(lens in auto)) {
+      auto[lens] = groupBy;
+      setGroupBy(lens);
+      setActiveKey(null);
+    } else if (!now && was && lens in auto) {
+      const previous = auto[lens]!;
+      delete auto[lens];
+      if (groupBy === lens) {
+        setGroupBy(previous);
+        setActiveKey(null);
+      }
+    }
+  };
+  const budgetQuery = (text: string) =>
+    [...parseQuery(text, lookup).keys].some(
+      (key) => key.startsWith("section:") || key.startsWith("part:"),
+    );
+  const changeQuery = (text: string) => {
+    followLens("budget", budgetQuery(query), budgetQuery(text));
+    setQuery(text);
+  };
   const setOffices = (next: string[]) => {
     setChoices((current) => ({ ...current, offices: next }));
-    if (next.length && !choices.offices.length && groupBy !== "entity") {
-      autoEntity.current = true;
-      setGroupBy("entity");
-      setActiveKey(null);
-    } else if (!next.length && autoEntity.current) {
-      autoEntity.current = false;
-      setGroupBy("topic");
-      setActiveKey(null);
-    }
+    followLens("entity", choices.offices.length > 0, next.length > 0);
   };
   const toggleOffice = (value: string | null) =>
     setOffices(
@@ -425,8 +451,20 @@ export default function View({
           : [...choices.offices, value],
     );
   const clearAll = () => {
-    setChoices({ ...noChoices, offices: choices.offices });
-    setOffices([]);
+    // Return to the lens the reader had before any automatic switch.
+    const auto = autoLens.current;
+    let lens = groupBy;
+    while (auto[lens] && auto[lens] !== lens) {
+      const previous: GroupBy = auto[lens]!;
+      delete auto[lens];
+      lens = previous;
+    }
+    autoLens.current = {};
+    if (lens !== groupBy) {
+      setGroupBy(lens);
+      setActiveKey(null);
+    }
+    setChoices(noChoices);
     setQuery("");
   };
 
@@ -486,7 +524,7 @@ export default function View({
     } else
       whoOptions.push({
         value: option.value,
-        label: option.value === unclassified ? "Not tagged" : option.label,
+        label: beneficiaryLabel(option.value),
         count,
       });
   }
@@ -564,10 +602,12 @@ export default function View({
     options.find((entry) => entry.value === value)?.label ?? options[0].label;
   const whoLabel = (value: string | null) =>
     value === unclassified
-      ? "no tagged group"
-      : memberStateValues.includes(value ?? "")
-        ? value!
-        : label(whoOptions, value);
+      ? noBeneficiaryLabel.toLowerCase()
+      : value === "Enabling"
+        ? beneficiaryLabel(value)
+        : memberStateValues.includes(value ?? "")
+          ? value!
+          : label(whoOptions, value);
   const placeLabel = (value: string) => label(whereOptions, value);
   const whereDisplay = (value: string | null) =>
     !value
@@ -754,7 +794,7 @@ export default function View({
   };
 
   const changeGroupBy = (value: string) => {
-    autoEntity.current = false;
+    autoLens.current = {};
     setGroupBy(value as GroupBy);
     setActiveKey(null);
     const list = listRef.current;
@@ -788,83 +828,84 @@ export default function View({
     >
       {/* The question */}
       <div ref={questionRef}>
-        <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-end">
-          <p className={cn(typography.lead, "min-w-0 flex-1 leading-loose")}>
-            Show{" "}
-            <InlineChoice
-              name="Results"
-              display={label(kindOptions, choices.kind)}
-              options={kindOptions}
-              selected={choices.kind}
-              onSelect={(value) => set("kind")(value as Kind | null)}
-            />{" "}
-            about{" "}
-            <InlineChoice
-              name="Topic"
-              display={label(topicOptions, choices.topic)}
-              options={topicOptions}
-              selected={choices.topic}
-              onSelect={set("topic")}
-              wide
-            />{" "}
-            for{" "}
-            <InlineChoice
-              name="Beneficiaries"
-              display={whoLabel(choices.who)}
-              options={whoOptions}
-              selected={choices.who}
-              onSelect={set("who")}
-              wide
-            />{" "}
-            <InlineChoice
-              name="Place"
-              display={whereDisplay(choices.where)}
-              options={whereOptions}
-              selected={choices.where}
-              onSelect={set("where")}
-              searchable
-            />{" "}
-            by{" "}
-            <InlineChoice
-              name="Offices"
-              display={officeDisplay}
-              options={officeOptions}
-              selected={choices.offices}
-              onSelect={toggleOffice}
-              searchable
-              multiple
-              wide
-            />
-          </p>
-          <div className="w-full lg:mb-1.5 lg:w-64">
+        <p className={cn(typography.lead, "leading-loose")}>
+          Show{" "}
+          <InlineChoice
+            name="Result kind"
+            display={label(kindOptions, choices.kind)}
+            options={kindOptions}
+            selected={choices.kind}
+            onSelect={(value) => set("kind")(value as Kind | null)}
+          />{" "}
+          about{" "}
+          <InlineChoice
+            name="Topic"
+            display={label(topicOptions, choices.topic)}
+            options={topicOptions}
+            selected={choices.topic}
+            onSelect={set("topic")}
+            wide
+          />{" "}
+          for{" "}
+          <InlineChoice
+            name="Beneficiary"
+            display={whoLabel(choices.who)}
+            options={whoOptions}
+            selected={choices.who}
+            onSelect={set("who")}
+            wide
+          />{" "}
+          <InlineChoice
+            name="Place"
+            display={whereDisplay(choices.where)}
+            options={whereOptions}
+            selected={choices.where}
+            onSelect={set("where")}
+            searchable
+          />{" "}
+          by{" "}
+          <InlineChoice
+            name="Entity"
+            display={officeDisplay}
+            options={officeOptions}
+            selected={choices.offices}
+            onSelect={toggleOffice}
+            searchable
+            multiple
+            wide
+          />
+        </p>
+        {/* Search on its own line, so the wrapping sentence moves nothing. */}
+        <div className="mt-3 flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="w-full max-w-md">
             <SearchInput
               variant="border-bottom"
               aria-label="Search results"
-              placeholder="or search words"
+              placeholder="or search words, an acronym or a budget section"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
               showClear
-              onClear={() => setQuery("")}
+              onClear={() => changeQuery("")}
             />
           </div>
+          <p
+            className={cn(
+              typography.meta,
+              "flex flex-wrap items-center gap-x-3 gap-y-1 sm:mb-2 sm:justify-end",
+            )}
+            aria-live="polite"
+          >
+            <span className="tabular-nums">{resultsText}</span>
+            {structured.labels.length > 0 && (
+              <span>Showing {structured.labels.join(", ")}</span>
+            )}
+            {anythingSet && (
+              <button type="button" onClick={clearAll} className={linkButton}>
+                Clear
+              </button>
+            )}
+          </p>
         </div>
-        <p
-          className={cn(
-            typography.meta,
-            "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1",
-          )}
-          aria-live="polite"
-        >
-          <span className="tabular-nums">{resultsText}</span>
-          {structured.labels.length > 0 && (
-            <span>Showing {structured.labels.join(", ")}</span>
-          )}
-          {anythingSet && (
-            <button type="button" onClick={clearAll} className={linkButton}>
-              Clear
-            </button>
-          )}
-        </p>
       </div>
 
       <div className="mt-4 lg:hidden">{groupByControl}</div>
@@ -936,7 +977,7 @@ export default function View({
         )}
       </div>
 
-      <div className="mt-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-4 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
         {/* Desktop outline */}
         <aside className="hidden lg:block">
           <div
@@ -966,6 +1007,11 @@ export default function View({
               {groupBy === "beneficiary" && groups.length > 0 && (
                 <p className={cn(typography.caption, "mt-3")}>
                   Results for several groups appear under each of them.
+                </p>
+              )}
+              {groupBy === "place" && groups.length > 0 && (
+                <p className={cn(typography.caption, "mt-3")}>
+                  Results in several regions appear under each of them.
                 </p>
               )}
             </nav>

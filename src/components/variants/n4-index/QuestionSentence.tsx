@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, ChevronDown } from "lucide-react";
 import {
   Popover,
@@ -44,6 +45,21 @@ function onListKeyDown(event: KeyboardEvent<HTMLElement>) {
   items[next].focus();
 }
 
+const narrowQuery = "(max-width: 767.98px)";
+
+/** True below the md breakpoint, where choices open as a full-width sheet. */
+function useNarrow() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(narrowQuery);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(narrowQuery).matches,
+    () => false,
+  );
+}
+
 export function InlineChoice({
   name,
   display,
@@ -54,7 +70,7 @@ export function InlineChoice({
   wide = false,
   multiple = false,
 }: {
-  /** Accessible name of the choice, e.g. "Topic". */
+  /** Heading and accessible name of the choice, e.g. "Topic". */
   name: string;
   display: string;
   options: ChoiceOption[];
@@ -69,6 +85,7 @@ export function InlineChoice({
 }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
+  const narrow = useNarrow();
   const terms = normalizeSearchText(term).trim();
   const visible = terms
     ? options.filter(
@@ -87,6 +104,17 @@ export function InlineChoice({
         if (!next) setTerm("");
       }}
     >
+      {narrow && (
+        // On narrow screens the list opens as a sheet across the viewport,
+        // just below the site header, instead of next to the trigger.
+        <PopoverPrimitive.Anchor asChild>
+          <span
+            aria-hidden
+            className="pointer-events-none fixed inset-x-4 block h-0"
+            style={{ top: "calc(var(--site-header-height, 0px) + 0.5rem)" }}
+          />
+        </PopoverPrimitive.Anchor>
+      )}
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -105,10 +133,17 @@ export function InlineChoice({
       <PopoverContent
         side="bottom"
         align="start"
-        avoidCollisions={false}
+        sideOffset={narrow ? 0 : 4}
+        avoidCollisions={!narrow}
+        collisionPadding={16}
         className={cn(
-          "p-1 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-          wide ? "w-96" : "w-80",
+          "flex flex-col overflow-hidden p-1 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          narrow
+            ? "max-h-[70vh] w-(--radix-popper-anchor-width) max-w-none"
+            : cn(
+                "max-h-[min(30rem,var(--radix-popover-content-available-height))]",
+                wide ? "w-96" : "w-80",
+              ),
         )}
         onOpenAutoFocus={(event) => {
           if (searchable) return;
@@ -120,8 +155,11 @@ export function InlineChoice({
           )?.focus();
         }}
       >
+        <div className={cn(typography.eyebrow, "shrink-0 px-2 pt-2 pb-1")}>
+          {name}
+        </div>
         {searchable && (
-          <div className="p-1 pb-2">
+          <div className="shrink-0 p-1 pb-2">
             <SearchInput
               aria-label={`Search ${name.toLowerCase()}`}
               placeholder="Search"
@@ -145,7 +183,7 @@ export function InlineChoice({
           role="listbox"
           aria-label={name}
           aria-multiselectable={multiple || undefined}
-          className={cn(searchable && "max-h-80 overflow-y-auto")}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
           onKeyDown={onListKeyDown}
         >
           {visible.map((option) => {
@@ -154,6 +192,9 @@ export function InlineChoice({
                 ? selected.length === 0
                 : selected.includes(option.value)
               : option.value === selected;
+            const full = option.secondary
+              ? `${option.label} · ${option.secondary}`
+              : option.label;
             return (
               <div key={option.value ?? "__any"}>
                 {option.section && !terms && (
@@ -170,42 +211,67 @@ export function InlineChoice({
                   type="button"
                   role="option"
                   aria-selected={isSelected}
+                  title={narrow ? full : undefined}
                   onClick={() => {
                     onSelect(option.value);
                     if (!multiple || option.value === null) setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-start hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    "flex w-full gap-2 rounded-sm px-2 py-1.5 text-start hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                    narrow ? "items-center" : "items-start",
                     option.indent && !terms && "ps-6",
                   )}
                 >
                   <Check
                     aria-hidden
                     className={cn(
-                      "mt-0.5 size-4 shrink-0 text-un-blue-text",
+                      "size-4 shrink-0 text-un-blue-text",
+                      !narrow && "mt-0.5",
                       !isSelected && "invisible",
                     )}
                   />
-                  <span className="min-w-0 flex-1">
+                  {narrow ? (
+                    // One line per option on narrow screens.
                     <span
                       className={cn(
                         typography.body,
-                        "block",
+                        // Not "truncate": globals.css unwraps that class inside
+                        // multi-select lists on narrow screens.
+                        "min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap",
                         option.count === 0 && "text-muted-foreground",
                       )}
                     >
                       {option.label}
+                      {option.secondary && (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          {option.secondary}
+                        </span>
+                      )}
                     </span>
-                    {option.secondary && (
-                      <span className={cn(typography.caption, "block")}>
-                        {option.secondary}
+                  ) : (
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          typography.body,
+                          "block",
+                          option.count === 0 && "text-muted-foreground",
+                        )}
+                      >
+                        {option.label}
                       </span>
-                    )}
-                  </span>
+                      {option.secondary && (
+                        <span className={cn(typography.caption, "block")}>
+                          {option.secondary}
+                        </span>
+                      )}
+                    </span>
+                  )}
                   <span
                     className={cn(
                       typography.caption,
-                      "mt-0.5 shrink-0 tabular-nums",
+                      "shrink-0 tabular-nums",
+                      !narrow && "mt-0.5",
                     )}
                   >
                     {option.count.toLocaleString("en")}
