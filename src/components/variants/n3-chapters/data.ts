@@ -1,4 +1,21 @@
-/** Server-computed data for this view. Return null when none is needed. */
-export function loadData(): unknown {
-  return null;
+import { priorityAreaReport } from "@/lib/priority-area-context";
+
+export type ChaptersData = {
+  reportTitle: string;
+  reportYear: number;
+  source: string;
+  /** Page of each priority area's chapter in the annual report PDF. */
+  pages: Record<string, number>;
+};
+
+/** Source of the "Our goals" text: the Secretary-General's annual report. */
+export function loadData(): ChaptersData {
+  return {
+    reportTitle: priorityAreaReport.reportTitle,
+    reportYear: priorityAreaReport.reportYear,
+    source: priorityAreaReport.source,
+    pages: Object.fromEntries(
+      priorityAreaReport.areas.map((area) => [area.priority, area.pdfPage]),
+    ),
+  };
 }
