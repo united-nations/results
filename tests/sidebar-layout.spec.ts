@@ -77,61 +77,40 @@ test("result context reflows and the full sidebar scrolls beneath its sticky hea
   await expect(page.locator("html")).toHaveCSS("scrollbar-gutter", "stable");
 });
 
-test("readable result cards remain accessible across viewport sizes and grouping lenses", async ({
+test("readable result cards remain accessible across viewport sizes", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/secretariat/results/");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(
     "More reliable and stable connectivity for delegates and staff",
   );
   await search.press("Escape");
-  const widths = new Map<number, number>();
-  for (const lens of [
-    {
-      label: "By priority area",
-      area: "Effective functioning of the organization",
-    },
-    { label: "By beneficiary", area: "Enabling" },
-  ]) {
-    await page
-      .getByRole("radio", { name: lens.label, exact: true })
-      .locator("..")
+  const card = page.locator("ul[data-secretariat-cards] > li");
+  await expect(card).toHaveCount(1);
+  const trigger = card.getByRole("button");
+  for (const width of [1920, 1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = (await trigger.boundingBox())!;
+    expect(bounds.width).toBeGreaterThan(150);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("navigation", { name: "Result context" }),
+    ).toBeVisible();
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await dialog
+      .getByRole("button", { name: "Close result", exact: true })
       .click();
-    const toggle = page.getByRole("button", {
-      name: new RegExp(`^(Expand|Collapse) ${lens.area}$`),
-    });
-    if ((await toggle.getAttribute("aria-expanded")) !== "true")
-      await toggle.click();
-    const card = page.locator("ul[data-secretariat-cards] > li");
-    await expect(card).toHaveCount(1);
-    const trigger = card.getByRole("button");
-    for (const width of [1920, 1280, 390]) {
-      await page.setViewportSize({ width, height: 900 });
-      const bounds = (await trigger.boundingBox())!;
-      expect(bounds.width).toBeGreaterThan(150);
-      expect(bounds.height).toBeGreaterThanOrEqual(44);
-      if (widths.has(width))
-        expect(bounds.width).toBeCloseTo(widths.get(width)!, 0);
-      else widths.set(width, bounds.width);
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      ).toBe(true);
-      await trigger.click();
-      const dialog = page.getByRole("dialog");
-      await expect(
-        dialog.getByRole("navigation", { name: "Result context" }),
-      ).toBeVisible();
-      expect(
-        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
-      ).toBe(true);
-      await dialog
-        .getByRole("button", { name: "Close result", exact: true })
-        .click();
-      await expect(trigger).toBeFocused();
-    }
+    await expect(trigger).toBeFocused();
   }
 });
 

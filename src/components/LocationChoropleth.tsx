@@ -42,11 +42,19 @@ export function LocationChoropleth({
   hasGlobal,
   getAreaName,
   onSelect,
+  compact = false,
+  selectedCodes = [],
+  preview = false,
+  previewHeight = 160,
 }: {
   coverage: ReadonlyMap<string, LocationCoverage>;
   hasGlobal: boolean;
   getAreaName: (code: string) => string;
   onSelect: (code: string) => void;
+  compact?: boolean;
+  selectedCodes?: readonly string[];
+  preview?: boolean;
+  previewHeight?: number;
 }) {
   const { height, scale } = useViewportMapLayout();
   const [worldMap, setWorldMap] = useState<WorldMap>();
@@ -115,31 +123,36 @@ export function LocationChoropleth({
       className="result-location-map relative w-full bg-background"
     >
       <ul
+        hidden={preview}
         aria-label="Most specific results by location"
         className={`${typography.caption} flex flex-wrap gap-x-4 gap-y-2`}
       >
-        {Object.values(coverageStyles).map(({ label, color }) => (
-          <li className="flex items-center gap-2" key={label}>
-            <span
-              aria-hidden
-              className="size-3 shrink-0 rounded-sm border border-border"
-              style={{ backgroundColor: color }}
-            />
-            {label}
-          </li>
-        ))}
+        {Object.entries(coverageStyles)
+          .filter(([kind]) => hasGlobal || kind !== "global-only")
+          .map(([, { label, color }]) => (
+            <li className="flex items-center gap-2" key={label}>
+              <span
+                aria-hidden
+                className="size-3 shrink-0 rounded-sm border border-border"
+                style={{ backgroundColor: color }}
+              />
+              {label}
+            </li>
+          ))}
       </ul>
-      <MapInteraction>
+      <MapPreviewInteraction preview={preview}>
         <ChoroplethMap
           data={chartData}
           mapData={map}
           mapProperty="featureId"
           ariaLabel="Map of countries and areas with Secretariat results"
-          height={height}
+          height={
+            preview ? previewHeight : compact ? Math.min(height, 540) : height
+          }
           mapProjection="equalEarth"
-          scale={scale}
+          scale={preview || compact ? 1 : scale}
           centerPoint={[0, 6]}
-          zoomInteraction="button"
+          zoomInteraction={preview ? "noZoom" : "button"}
           mapBorderWidth={0.5}
           mapBorderColor="var(--color-background)"
           mapNoDataColor="var(--color-muted)"
@@ -151,6 +164,10 @@ export function LocationChoropleth({
           showColorScale={false}
           footNote=""
           resetSelectionOnDoubleClick={false}
+          highlightedIds={map.features
+            .filter(({ properties }) => selectedCodes.includes(properties.ISO2))
+            .map(({ properties }) => properties.featureId)}
+          dimmedOpacity={0.3}
           tooltip={(point: CoverageDatum) => (
             <span className={typography.body}>
               {point.data.name} · {coverageStyles[point.x].label}
@@ -167,7 +184,17 @@ export function LocationChoropleth({
             },
           }}
         />
-      </MapInteraction>
+      </MapPreviewInteraction>
     </div>
   );
+}
+
+function MapPreviewInteraction({
+  preview,
+  children,
+}: {
+  preview: boolean;
+  children: React.ReactNode;
+}) {
+  return preview ? children : <MapInteraction>{children}</MapInteraction>;
 }

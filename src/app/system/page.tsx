@@ -1,1 +1,1 @@
-export { default, metadata } from "../un-system/page";
+export { default, metadata } from "./organizations/page";

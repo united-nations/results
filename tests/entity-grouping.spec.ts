@@ -3,13 +3,7 @@ import { test, expect } from "./static-preview";
 test("political mission category headings retain separate named mission groups", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", {
-      name: "Expand Maintenance of international peace and security",
-      exact: true,
-    })
-    .click();
+  await page.goto("/secretariat/results/");
   const political = page.locator('section[data-kind="section"]').filter({
     has: page.getByRole("heading", { level: 3, name: /^Political affairs/ }),
   });
@@ -44,13 +38,7 @@ test("political mission category headings retain separate named mission groups",
 test("a regional commission keeps its eight subprogrammes instead of a merged card group", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", {
-      name: "Expand Promotion of sustained economic growth and sustainable development",
-      exact: true,
-    })
-    .click();
+  await page.goto("/secretariat/results/");
   const europe = page.locator('section[data-kind="section"]').filter({
     has: page.getByRole("heading", {
       level: 3,
@@ -59,7 +47,7 @@ test("a regional commission keeps its eight subprogrammes instead of a merged ca
   });
   await expect(
     europe.getByRole("heading", { name: "Regional commissions", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   const subprogrammes = europe.locator('section[data-kind="subprogramme"]');
   await expect(subprogrammes).toHaveCount(8);
   await expect(europe.locator("li[data-readable]")).toHaveCount(32);
@@ -68,5 +56,49 @@ test("a regional commission keeps its eight subprogrammes instead of a merged ca
     await expect(
       programme.getByRole("button", { name: /^Details:/ }),
     ).toHaveCount(1);
+  }
+});
+
+test("commission and duty station sections omit collective headings and retain their subprogrammes", async ({
+  page,
+}) => {
+  await page.goto("/secretariat/results/");
+  for (const { sections } of [
+    {
+      sections: [
+        ["Economic development in Europe", 8],
+        [
+          "Economic and social development in Latin America and the Caribbean",
+          13,
+        ],
+        ["Economic and social development in Asia and the Pacific", 9],
+        ["Economic and social development in Western Asia", 6],
+      ] as const,
+    },
+    {
+      sections: [
+        ["Administration, Geneva", 5],
+        ["Administration, Nairobi", 4],
+        ["Administration, Vienna", 4],
+      ] as const,
+    },
+  ]) {
+    for (const [title, count] of sections) {
+      const section = page.locator('section[data-kind="section"]').filter({
+        has: page.locator("h3").filter({ hasText: title }),
+      });
+      await expect(
+        section.locator('section[data-kind="category"]'),
+      ).toHaveCount(0);
+      await expect(
+        section.locator('section[data-kind="subprogramme"]'),
+      ).toHaveCount(count);
+      await expect(
+        section.locator('section[data-kind="subprogramme"] > h4'),
+      ).toHaveCount(count);
+      await expect(
+        section.getByRole("button", { name: `Details: ${title}`, exact: true }),
+      ).toBeVisible();
+    }
   }
 });

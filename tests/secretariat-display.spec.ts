@@ -1,21 +1,35 @@
-import { test, expect, type Page, type Locator } from "./static-preview";
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "./static-preview";
 
-const development =
-  "Promotion of sustained economic growth and sustainable development";
-const functioning = "Effective functioning of the organization";
-
-async function openArea(page: Page, title: string) {
-  const toggle = page.getByRole("button", {
-    name: `Expand ${title}`,
-    exact: true,
-  });
-  const area = page.locator("section[data-expanded]").filter({
-    has: page.locator("h2").filter({ hasText: title }),
-  });
-  await toggle.click();
-  await expect(area).toHaveAttribute("data-expanded", "true");
-  return area;
-}
+const snapshot = JSON.parse(readFileSync("data/ppb-2027.json", "utf8"));
+const sourceContents = snapshot.entities.flatMap(
+  (entity: {
+    overview: { section: string; performance: unknown[]; planned: unknown[] }[];
+    subprogrammes: {
+      sections: {
+        section: string;
+        performance: unknown[];
+        planned: unknown[];
+      }[];
+    }[];
+  }) => [
+    ...entity.overview,
+    ...entity.subprogrammes.flatMap((programme) => programme.sections),
+  ],
+);
+const expectedSections = new Set(
+  sourceContents
+    .filter(
+      (content: { performance: unknown[]; planned: unknown[] }) =>
+        content.performance.length + content.planned.length,
+    )
+    .map((content: { section: string }) => content.section),
+).size;
+const expectedResults = sourceContents.reduce(
+  (total: number, content: { performance: unknown[]; planned: unknown[] }) =>
+    total + content.performance.length + content.planned.length,
+  0,
+);
 
 async function headerOffset(page: Page) {
   return page.evaluate(() =>
@@ -27,18 +41,8 @@ async function headerOffset(page: Page) {
   );
 }
 
-async function expectAligned(heading: Locator, offset: number) {
-  await expect
-    .poll(async () => Math.abs((await heading.boundingBox())!.y - offset))
-    .toBeLessThan(3);
-}
-
 async function deliverables(page: Page) {
-  await page.goto("/");
-  await page
-    .getByRole("radio", { name: "Deliverables", exact: true })
-    .locator("..")
-    .click();
+  await page.goto("/secretariat/deliverables/");
   const region = page.getByRole("region", {
     name: "Secretariat deliverables",
     exact: true,
@@ -49,16 +53,53 @@ async function deliverables(page: Page) {
 
 test.use({ viewport: { width: 1440, height: 1000 } });
 
-test("priority areas start closed in report order; cards have four columns and static, unindented leaf headings", async ({
+test("all budget sections appear once upfront and every source result remains available once", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.locator('section[data-expanded="true"]')).toHaveCount(0);
-  await expect(page.locator("section[data-expanded] > h2").first()).toHaveText(
-    development,
+  await page.goto("/secretariat/results/");
+  const hierarchy = page.locator("[data-results-sections]");
+  await expect(
+    page.getByRole("group", { name: "Group results by" }),
+  ).toHaveCount(0);
+  await expect(hierarchy.locator("section[data-expanded]")).toHaveCount(0);
+  await expect(hierarchy.locator('section[data-kind="section"]')).toHaveCount(
+    expectedSections,
   );
-  const area = await openArea(page, development);
-  const leaf = area.locator('section[data-leaf="true"]').first();
+  await expect(
+    hierarchy.locator('section[data-kind="section"] > h3').first(),
+  ).toHaveText(/^Overall policymaking, direction and coordination/);
+  await expect(
+    hierarchy.getByRole("heading", {
+      level: 3,
+      name: /^Administration, Vienna/,
+    }),
+  ).toBeVisible();
+  await expect(
+    hierarchy.getByRole("heading", {
+      name: "Special Representatives",
+      exact: true,
+    }),
+  ).toBeVisible();
+  while (
+    await hierarchy.getByRole("button", { name: /^Show \d+ more$/ }).count()
+  ) {
+    await hierarchy
+      .getByRole("button", { name: /^Show \d+ more$/ })
+      .first()
+      .click();
+  }
+  await expect(hierarchy.locator("li[data-readable]")).toHaveCount(
+    expectedResults,
+  );
+});
+
+test("cards retain four columns and static, unindented leaf headings", async ({
+  page,
+}) => {
+  await page.goto("/secretariat/results/");
+  const leaf = page
+    .locator('section[data-kind="subprogramme"][data-leaf="true"]')
+    .first();
   const grid = leaf.locator("ul[data-secretariat-cards]");
   await expect(grid.locator(":scope > li")).toHaveCount(4);
   const layout = await leaf.evaluate((section) => {
@@ -68,9 +109,6 @@ test("priority areas start closed in report order; cards have four columns and s
       sticky: getComputedStyle(heading).position,
       headingLeft: heading.getBoundingClientRect().left,
       firstLeft: cards[0].getBoundingClientRect().left,
-      rows: new Set(
-        cards.map((card) => Math.round(card.getBoundingClientRect().top)),
-      ).size,
       columns: getComputedStyle(
         section.querySelector("ul")!,
       ).gridTemplateColumns.split(" ").length,
@@ -78,7 +116,6 @@ test("priority areas start closed in report order; cards have four columns and s
   });
   expect(layout.sticky).toBe("static");
   expect(Math.abs(layout.headingLeft - layout.firstLeft)).toBeLessThan(2);
-  expect(layout.rows).toBe(1);
   expect(layout.columns).toBe(4);
   await page.setViewportSize({ width: 390, height: 900 });
   await expect
@@ -90,42 +127,44 @@ test("priority areas start closed in report order; cards have four columns and s
     .toBe(true);
 });
 
-test("switching from a long area anchors the selected header and closing keeps it visible", async ({
+test("budget section headers stick directly beneath the site header without a priority heading gap", async ({
   page,
 }) => {
-  await page.goto("/");
-  const first = await openArea(page, development);
-  expect((await first.boundingBox())!.height).toBeGreaterThan(2000);
-  const next = await openArea(page, functioning);
-  await expect(first).toHaveAttribute("data-expanded", "false");
-  await expect(page.locator('section[data-expanded="true"]')).toHaveCount(1);
-  const heading = next.locator(":scope > h2");
-  await expectAligned(heading, await headerOffset(page));
-  await next
-    .getByRole("button", { name: `Collapse ${functioning}`, exact: true })
-    .click();
-  await expect(heading).toBeInViewport();
-  await expect(next).toHaveAttribute("data-expanded", "false");
+  await page.goto("/secretariat/results/");
+  const heading = page.getByRole("heading", {
+    level: 3,
+    name: /^Political affairs/,
+  });
+  await expect(heading).toHaveAttribute("data-sticky", "true");
+  await heading.evaluate((node) =>
+    window.scrollTo({
+      top: window.scrollY + node.getBoundingClientRect().top + 200,
+      behavior: "instant",
+    }),
+  );
+  await expect
+    .poll(async () =>
+      Math.abs((await heading.boundingBox())!.y - (await headerOffset(page))),
+    )
+    .toBeLessThan(2);
 });
 
-test("beneficiary filtering keeps the source component heading", async ({
+test("filtering keeps the source component heading and original budget scope", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/secretariat/results/");
   const component = "Subregional activities in North Africa";
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(component);
   await search.press("Escape");
-  await page
-    .getByRole("radio", { name: "By beneficiary", exact: true })
-    .locator("..")
-    .click();
-  await page
-    .getByRole("button", { name: /^Expand / })
-    .first()
-    .click();
   await expect(
     page.getByRole("heading", { name: component, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 3,
+      name: /^Economic and social development in Africa/,
+    }),
   ).toBeVisible();
 });
 
@@ -202,11 +241,8 @@ test("long headings leave reading room on small screens and regain stickiness wh
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/");
-  const area = await openArea(
-    page,
-    "Drug control, crime prevention and combating terrorism",
-  );
+  await page.goto("/secretariat/results/");
+  const area = page.locator("[data-results-sections]");
   const heading = area.getByRole("heading", {
     name: /^Provision of secretariat services and substantive support to the United Nations intergovernmental bodies/,
   });

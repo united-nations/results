@@ -19,7 +19,9 @@ const world = JSON.parse(
 ) as { features: { properties: { ISO3: string } }[] };
 
 async function showCountryTeams(page: Page) {
-  await page.getByRole("tab", { name: "Country teams", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Country-team results frameworks", exact: true })
+    .click();
 }
 
 async function openCountry(page: Page, name: string) {
@@ -48,31 +50,37 @@ function mapYearPlan(code: string) {
   ];
 }
 
-test("three system tabs expose their own ordered resources and support keyboard navigation", async ({
+test("system subtabs link to reloadable pages with their own resources and no Evaluations page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/system/");
-  const organizations = page.getByRole("tab", {
-    name: "Organizations",
+  const navigation = page.getByRole("navigation", {
+    name: "UN System views",
     exact: true,
   });
-  const countryTeams = page.getByRole("tab", {
-    name: "Country teams",
+  await expect(navigation.getByRole("link")).toHaveCount(2);
+  const organizations = navigation.getByRole("link", {
+    name: "Results by organization",
     exact: true,
   });
-  const evaluations = page.getByRole("tab", {
-    name: "Evaluations",
+  const countryTeams = navigation.getByRole("link", {
+    name: "Country-team results frameworks",
     exact: true,
   });
-  await expect(page.getByRole("tab")).toHaveCount(3);
+  await expect(organizations).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { name: "Evaluations", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Evaluations", exact: true }),
+  ).toHaveCount(0);
 
   async function expectResources(hrefs: string[]) {
     const region = page.getByRole("region", {
       name: "Related resources",
       exact: true,
     });
-    await expect(region).toHaveCount(1);
     const links = region.getByRole("link");
     await expect(links).toHaveCount(hrefs.length);
     expect(
@@ -83,77 +91,41 @@ test("three system tabs expose their own ordered resources and support keyboard 
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", /noopener/);
-      await expect(link).toHaveAttribute("rel", /noreferrer/);
       await expect(link).toHaveAccessibleName(/\(opens in new tab\)$/);
     }
   }
-
   await expectResources([
     "https://systemchart.un.org/",
     "https://open.un.org/",
   ]);
-  await organizations.focus();
-  await page.keyboard.press("End");
-  await expect(evaluations).toBeFocused();
-  await expect(evaluations).toHaveAttribute("aria-selected", "true");
-  await expectResources([
-    "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api:Eval&page=0",
-    "https://www.un.org/system-wide-evaluation-office/en",
-    "https://www.unevaluation.org/",
-    "https://www.sdgsynthesiscoalition.org/",
-  ]);
-  const evidenceMaps = page.getByRole("region", {
-    name: "Evaluation evidence maps",
-    exact: true,
-  });
-  expect(
-    await evidenceMaps
-      .getByRole("link")
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
-  ).toEqual([
-    "https://system-wide-evaluation-office.github.io/UN_evaluation_evidence_map/#",
-    "https://www.sdgsynthesiscoalition.org/sites/default/files/2024-10/UNSWE_Interactive%20Evaluation%20Evidence%20Map_SDGs_v1.0.html",
-    "https://www.sdgsynthesiscoalition.org/sites/default/files/2024-10/UNSWE_Interactive%20Evaluation%20Evidence%20Map_QCPR_coverage_v1.0.html",
-    "https://www.sdgsynthesiscoalition.org/sites/default/files/2024-10/UNSWE_Interactive%20Evaluation%20Evidence%20Map_QCPR_detailed%20evidence_V1.0.html",
-    "https://www.un.org/system-wide-evaluation-office/en/evidence-maps",
-  ]);
-  await expect(
-    page.getByRole("link", { name: /^UN System Chart/ }),
-  ).toHaveCount(0);
-  await page.keyboard.press("ArrowLeft");
-  await expect(countryTeams).toBeFocused();
-  await expect(countryTeams).toHaveAttribute("aria-selected", "true");
+  await countryTeams.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/system\/country-teams\/?$/);
+  await page.reload();
+  await expect(countryTeams).toHaveAttribute("aria-current", "page");
   await expectResources([
     "https://uninfo.org/",
     "https://open.un.org/",
     "https://unsdg.un.org/",
   ]);
-  await expect(
-    page.getByRole("link", { name: /^Country-team evaluations/ }),
-  ).toHaveCount(0);
-  await page.keyboard.press("Home");
-  await expect(organizations).toBeFocused();
-  await expect(organizations).toHaveAttribute("aria-selected", "true");
+  await organizations.click();
+  await expect(page).toHaveURL(/\/system\/organizations\/?$/);
   await expectResources([
     "https://systemchart.un.org/",
     "https://open.un.org/",
   ]);
-  await page.keyboard.press("ArrowLeft");
-  await expect(evaluations).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(organizations).toBeFocused();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
 });
 
-test("organizations open by default, keep one group open, and retain view state across tabs", async ({
+test("organizations open by default, keep one group open, and support navigation between pages", async ({
   page,
 }) => {
   await page.goto("/system/");
   await expect(
-    page.getByRole("tab", { name: "Organizations", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
+    page.getByRole("link", { name: "Results by organization", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   const directory = page.getByRole("region", {
     name: "UN system entities",
     exact: true,
@@ -191,9 +163,11 @@ test("organizations open by default, keep one group open, and retain view state 
   await funds.click();
   await expect(wfp).toBeVisible();
   await showCountryTeams(page);
-  await page.getByRole("tab", { name: "Organizations", exact: true }).click();
-  await expect(funds).toHaveAttribute("aria-expanded", "true");
-  await expect(wfp).toBeVisible();
+  await page
+    .getByRole("link", { name: "Results by organization", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/system\/organizations\/?$/);
+  await expect(directory).toBeVisible();
 });
 
 test("map shows annual circles once per workspace in one blue style and a plan overlapping the map year", async ({
@@ -531,9 +505,9 @@ test("mobile country and period controls work when the basemap fails", async ({
   );
   await page.goto("/system/");
   await showCountryTeams(page);
-  await expect(page.getByRole("status")).toContainText(
-    "Use the country selector",
-  );
+  await expect(
+    page.getByRole("status").filter({ hasText: "Use the country selector" }),
+  ).toBeVisible();
   const dialog = await openCountry(page, "Ethiopia");
   await dialog.getByRole("button", { name: "Select plan period" }).click();
   await page

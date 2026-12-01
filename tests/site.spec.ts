@@ -179,7 +179,7 @@ test("shared location results are grouped by entity with their own coverage", as
 test("Secretariat related resources retain their order and announce external tabs", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/secretariat/results/");
   const resources = page.getByRole("region", {
     name: "Related resources",
     exact: true,
@@ -201,9 +201,9 @@ test("Secretariat related resources retain their order and announce external tab
 test("public pages share navigation, branded footer and keyboard skip link", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/secretariat/results/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "UN Secretariat Results" }),
+    page.getByRole("heading", { level: 1, name: "UN Secretariat" }),
   ).toBeVisible();
   const header = page.getByRole("banner");
   await expect(
@@ -270,18 +270,18 @@ test.describe("touch navigation and search", () => {
   test("browse, search and open the current mobile views by tapping", async ({
     page,
   }) => {
-    await page.goto("/");
-    const firstGroup = page
-      .locator("section[data-expanded]")
-      .filter({ has: page.locator("h2") })
-      .first();
-    await firstGroup.getByRole("button", { name: /^Expand/ }).tap();
-    await expect(firstGroup).toHaveAttribute("data-expanded", "true");
+    await page.goto("/secretariat/results/");
+    await expect(page.locator("li[data-readable]").first()).toBeVisible();
     await page.getByRole("button", { name: "Open navigation menu" }).tap();
     await page.getByRole("menuitem", { name: "UN System", exact: true }).tap();
-    await expect(page).toHaveURL(/\/un-system\/?$/);
+    await expect(page).toHaveURL(/\/system\/?$/);
 
-    await page.getByRole("tab", { name: "Country teams", exact: true }).tap();
+    await page
+      .getByRole("link", {
+        name: "Country-team results frameworks",
+        exact: true,
+      })
+      .tap();
     await page.getByRole("button", { name: "Choose a country or area" }).tap();
     await page
       .getByRole("searchbox", {
@@ -317,11 +317,6 @@ test.describe("touch navigation and search", () => {
     );
     await page.getByRole("option", { name: /^Search results for/ }).tap();
     await expect(search).not.toBeFocused();
-    const priority = page.getByRole("button", {
-      name: "Expand Effective functioning of the organization",
-      exact: true,
-    });
-    await priority.tap();
     const tile = page.locator("li[data-readable]");
     await expect(tile).toHaveCount(1);
     await expect(tile).toHaveAttribute("data-readable", "true");

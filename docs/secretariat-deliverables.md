@@ -8,13 +8,14 @@ python3 python/14-import_secretariat_deliverables.py
 ```
 
 The public snapshot is `public/data/secretariat-deliverables-2027.json`.
-Results and Deliverables use `SecretariatDisplay.tsx` for the accordion,
+Results and Deliverables use `SecretariatDisplay.tsx` for their shared
 section/subprogramme/component headings, sticky header stack and paginated
 four-column desktop card grid. Leaf headings remain static and unindented;
 inner sticky headings yield when the viewport would otherwise have less than
-160 pixels of reading space. Opening another area anchors its header beneath
-the site header; Show more preserves position and Show fewer returns to its
-group heading.
+160 pixels of reading space. Results show all budget sections upfront with
+headings directly beneath the site header; Deliverables retain their category
+accordion and anchor a newly opened category beneath the site header. Show more
+preserves position and Show fewer returns to its group heading.
 
 Input hashes, the source revision and unmatched source-unit names are retained
 in `data/secretariat-deliverables-sources.json`. This uses the existing

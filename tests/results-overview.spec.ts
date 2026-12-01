@@ -1,16 +1,10 @@
 import { test, expect } from "./static-preview";
 import { openOictResult } from "./open-result";
 
-const development =
-  "Promotion of sustained economic growth and sustainable development";
-
 test("section Details supports subprogramme and nested result navigation with focus return", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: `Expand ${development}`, exact: true })
-    .click();
+  await page.goto("/secretariat/results/");
   const details = page.getByRole("button", {
     name: "Details: Economic and social affairs",
     exact: true,
@@ -93,13 +87,7 @@ test("nested priority context preserves the source result and returns focus", as
 test("duplicate mission result titles still highlight exactly the selected result", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", {
-      name: "Expand Maintenance of international peace and security",
-      exact: true,
-    })
-    .click();
+  await page.goto("/secretariat/results/");
   await page
     .getByRole("button", {
       name: "Details: Panel of Experts on the Islamic Republic of Iran",

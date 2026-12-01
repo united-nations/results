@@ -22,15 +22,15 @@ test("all nine priority sidebars retain official text, edition, sources and nest
   test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 1100 });
   for (const area of report.areas) {
-    await page.goto("/");
-    const toggle = page.getByRole("button", {
-      name: `Expand ${area.priority}`,
+    await page.goto("/secretariat/results/");
+    const filter = page
+      .getByRole("region", { name: "What we do", exact: true })
+      .getByRole("button", { name: area.priority, exact: true });
+    await filter.click();
+    const group = page.getByRole("region", {
+      name: "What we achieve",
       exact: true,
     });
-    const group = page.locator("section[data-expanded]").filter({
-      has: page.locator("h2").filter({ hasText: area.priority }),
-    });
-    await toggle.click();
     const resultTrigger = group
       .locator("ul[data-secretariat-cards] > li")
       .first()
@@ -65,16 +65,13 @@ test("all nine priority sidebars retain official text, edition, sources and nest
       .getByRole("button", { name: "Close priority area", exact: true })
       .click();
     await expect(learnMore).toBeFocused();
-    await expect(group).toHaveAttribute("data-expanded", "true");
     await expect(page.getByRole("dialog")).toHaveCount(1);
     await result
       .getByRole("button", { name: "Close result", exact: true })
       .click();
     await expect(resultTrigger).toBeFocused();
-    await expect(group.locator("h2 button")).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expect(filter).toHaveAttribute("aria-pressed", "true");
+    await expect(resultTrigger).toBeVisible();
   }
 });
 

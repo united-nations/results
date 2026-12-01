@@ -23,6 +23,11 @@
   --input: var(--color-neutral-control);
   --ring: var(--color-un-blue);
   --radius: 0.5rem;
+  --hierarchy-debug-color: color-mix(
+    in srgb,
+    var(--color-un-red) 65%,
+    var(--color-un-purple)
+  );
 }
 @theme inline {
   --font-sans: var(--font-roboto), Roboto, Arial, sans-serif;
@@ -44,6 +49,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-hierarchy-debug: var(--hierarchy-debug-color);
 }
 @layer base {
   * {

@@ -12,11 +12,8 @@ const snapshot = JSON.parse(
 );
 
 async function showDeliverables(page: Page) {
-  await page.goto("/");
-  await page
-    .getByRole("radio", { name: "Deliverables", exact: true })
-    .locator("..")
-    .click();
+  await page.goto("/secretariat/results/");
+  await page.getByRole("link", { name: "Deliverables", exact: true }).click();
   const section = page.getByRole("region", {
     name: "Secretariat deliverables",
     exact: true,

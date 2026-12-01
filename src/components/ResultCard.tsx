@@ -1,5 +1,6 @@
 import type { ComponentProps, CSSProperties } from "react";
 import { typography } from "@un-eosg/ui/typography";
+import { HierarchyCategoryLabel } from "@/components/HierarchyCategoryLabel";
 import { ResultThumbnail } from "@/components/ResultThumbnail";
 import type { ResultThumbnailData } from "@/lib/result-thumbnail";
 import { formatBudgetHeading } from "@/lib/budget-text";
@@ -39,6 +40,7 @@ export function ResultCardContent({
         className={`${typography.body} font-normal break-words text-foreground`}
       >
         {formatBudgetHeading(title)}
+        <HierarchyCategoryLabel category="Result" />
       </span>
       {(thumbnail || hasMetadata) && (
         <span className={styles.footer}>

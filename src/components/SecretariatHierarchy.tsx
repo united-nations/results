@@ -10,6 +10,10 @@ import {
 import { ArrowDown, ChevronDown, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@un-eosg/ui/components/button";
 import { typography } from "@un-eosg/ui/typography";
+import {
+  HierarchyCategoryLabel,
+  type HierarchyCategory,
+} from "@/components/HierarchyCategoryLabel";
 import styles from "./ResultsOverview.module.css";
 
 export const resultTypography = {
@@ -48,6 +52,7 @@ export function OverviewGroupHeading({
   disabled = false,
   accordion = false,
   headingLevel = 2,
+  category,
   children,
 }: {
   title: string;
@@ -59,6 +64,7 @@ export function OverviewGroupHeading({
   disabled?: boolean;
   accordion?: boolean;
   headingLevel?: 2 | 3 | 4;
+  category?: HierarchyCategory;
   children?: ReactNode;
 }) {
   if (accordion) {
@@ -79,6 +85,7 @@ export function OverviewGroupHeading({
             className={`${styles.priorityTitle} ${typography.sectionTitle}`}
           >
             {title}
+            {category && <HierarchyCategoryLabel category={category} />}
           </span>
           <ChevronDown
             className={`size-5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -95,6 +102,7 @@ export function OverviewGroupHeading({
           className={`${styles.priorityTitle} ${expanded ? resultTypography.priorityExpanded : resultTypography.priority}`}
         >
           {title}
+          {category && <HierarchyCategoryLabel category={category} />}
         </span>
         {children}
       </span>

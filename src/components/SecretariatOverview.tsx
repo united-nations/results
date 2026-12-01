@@ -1,9 +1,8 @@
 import { SecretariatPage } from "@/components/SecretariatPage";
-import { SecretariatContent } from "@/components/SecretariatContent";
 import { ResultsOverview } from "@/components/ResultsOverview";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
-import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
+import { formatBudgetHeading } from "@/lib/budget-text";
 import { resultThumbnail } from "@/lib/result-thumbnail";
 import locations from "../../data/result-locations.json";
 import { normalizeSearchText } from "@/lib/search-text";
@@ -18,31 +17,12 @@ import { taggedEntities } from "@/lib/tagged-budget-results";
 import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
 import secretariatMandates from "../../data/secretariat-mandates-2027.json";
 import {
-  type BudgetContent,
   budgetEntities,
   budgetSections,
   budgetEdition,
 } from "@/lib/programme-budget";
 
-function objectiveSummary(sections: BudgetContent[]) {
-  return formatBudgetText([
-    ...new Set(sections.flatMap((section) => section.objectives)),
-  ])
-    .map((block) =>
-      block.kind === "list"
-        ? block.items
-            .map((item) => [item.text, ...item.children].join(" "))
-            .join(" ")
-        : block.text,
-    )
-    .join(" ");
-}
-
-export function SecretariatOverview({
-  initialGrouping = "priority",
-}: {
-  initialGrouping?: "priority" | "beneficiary";
-}) {
+export function SecretariatOverview() {
   const tagsByResult = new Map(
     taggedEntities.flatMap((entity) =>
       entity.results.map((result) => [result.id, result] as const),
@@ -131,6 +111,7 @@ export function SecretariatOverview({
         budgetSection: {
           id: `section:${location.section}`,
           number: location.section,
+          programme: section?.programme ?? null,
           name: formatBudgetHeading(
             section?.title ?? `Section ${location.section}`,
           ),
@@ -263,33 +244,13 @@ export function SecretariatOverview({
 
   return (
     <SecretariatPage>
-      <SecretariatContent
+      <ResultsOverview
+        results={results}
+        filterOptions={options}
+        edition={budgetEdition}
         budget={secretariatBudget}
         mandates={secretariatMandates}
-      >
-        <ResultsOverview
-          results={results}
-          filterOptions={options}
-          initialGrouping={initialGrouping}
-          edition={budgetEdition}
-          budget={secretariatBudget}
-          mandates={secretariatMandates}
-          entityObjectives={Object.fromEntries(
-            budgetEntities.map((entity) => [
-              entity.id,
-              objectiveSummary(entity.overview),
-            ]),
-          )}
-          subprogrammeObjectives={Object.fromEntries(
-            budgetEntities.flatMap((entity) =>
-              entity.subprogrammes.map((programme) => [
-                `${entity.id}:${programme.id}`,
-                objectiveSummary(programme.sections),
-              ]),
-            ),
-          )}
-        />
-      </SecretariatContent>
+      />
     </SecretariatPage>
   );
 }

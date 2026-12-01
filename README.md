@@ -2,8 +2,38 @@
 
 # UN Results
 
-- **UN Secretariat:** Explore programme-budget results by priority area or beneficiary. Priority areas open one at a time; sticky budget-section headings group subprogramme cards with progressive disclosure. Open official objectives, strategies and full result content in sidebars. The locations map remains available at `/locations/`.
+- **UN Secretariat:** Explore programme-budget results in one hierarchy with all budget sections visible upfront. Priority-area, beneficiary and location filters narrow the results; sticky section headings group subprogramme and entity cards with progressive disclosure. Open official objectives, strategies and full result content in sidebars. The locations map remains available at `/locations/`.
 - **UN System:** Explore UN country results frameworks and browse 46 reporting entities by their largest SDG expenditure allocation or by Open UN's System Chart grouping at `/system/` (also `/un-system/`). The directory prototype includes sample impact statements, strategic plan and results framework links, and inactive annual report placeholders.
+
+The homepage at `/` follows Open UN’s two-column directory, with Secretariat
+first and System second. Four linked cards use static SVG previews computed at
+build time from the existing snapshots: results by priority area, deliverable
+record counts by category (not sums of unlike quantities), organization counts
+by System Chart group, and UN INFO country-framework coverage. The previews do
+not load a chart library or fetch source datasets in the browser.
+
+The Secretariat Results page starts with three compact columns: priority-area
+and beneficiary filter lists, and a minimap. List items are compact, unboxed links without counts; Other and Unclassified are omitted. Items stay on one line;
+hover or focus reveals complete labels. Member State beneficiary groups sit in an expandable group.
+The overview layout toggle switches between those lists and a second version
+with two wide stacked bars on the left and the minimap aligned on the right.
+Both versions share the same achievement filters. Segments reveal full labels
+on hover/focus and filter on selection. The Member States segment expands into
+its constituent beneficiary groups, with a back control. Bar widths use result
+tag frequencies; beneficiary tags can overlap, so they are not shares of a
+distinct-results total.
+The minimap opens a modal for country selection and zooming. Only the expanded
+map shows the boundary disclaimer. Country selection sets the same location
+filter as the achievements controls; the modal's Show results button returns
+to the page. The overview has no country dropdown or global-coverage control.
+**What we achieve** retains search, filters, grouping controls and result cards.
+
+Each subtab has its own URL:
+
+- `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
+- `/secretariat/deliverables/` — numerical and narrative deliverables.
+- `/system/organizations/` — results by organization; `/system/` and the legacy `/un-system/` open this view.
+- `/system/country-teams/` — country-team results frameworks and reported indicators.
 
 ## Run locally
 
@@ -16,6 +46,12 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). For local site or analytics
 settings, copy `.env.example` to `.env.local`.
+
+For pink category labels after Secretariat hierarchy titles, run
+`NEXT_PUBLIC_DEBUG_HIERARCHY=true pnpm dev` or enable that flag in `.env.local`
+and restart. It defaults to off and is fixed at build time for static deployments.
+See [Secretariat hierarchy](docs/secretariat-hierarchy.md) for the display rules
+and the reproducible audit of results outside subprogrammes.
 
 ## Refresh the data
 
@@ -34,8 +70,8 @@ reported dollars. Fixed-width blue amount links use the shared `Tooltip`,
 Filtering cards does not change expenditure. Amounts link to
 `open.un-two-zero.org` with an external-link arrow. Subprogramme links
 use Open's supported node hash. Results are grouped by individual budget sections
-beneath priority areas, so sections 12 and 13 and the six 29A–29F subsections each
-have their own heading. Open does not currently restore the year, measure or
+in budget-section order, so sections 12 and 13 and the six 29A–29F subsections each
+have their own heading. Sections spanning several priorities appear only once. Open does not currently restore the year, measure or
 funding selection from URLs: select Expenditure, 2025 and RB/OA/XB there to match
 the displayed figures. The Secretariat Results view uses readable cards only.
 Mandate, expenditure and Details actions share compact blue boxes. Details opens
@@ -97,16 +133,18 @@ from Open UN's CEB Standard II export, and assigns each entity to its largest
 function allocation. Refresh that snapshot from the local Open UN checkout with
 `node scripts/prepare-system-functions.mjs ../open 2025`.
 
-The System page opens on **Organizations**; **Country teams** contains the map
-and scope note, and **Evaluations** links to independent evaluation resources.
-Switching tabs preserves each view's controls. Related-resource cards follow
-Open UN's layout: Secretariat links to the Mandate Registry and Open UN;
-organizations link to the System Chart and Open UN; country teams link to UN
-INFO, Open UN and UNSDG. Evaluation resources link to the System-Wide Evaluation
-Office, United Nations Evaluation Group and Global SDG Synthesis Coalition.
-The Evaluations tab also includes the UNSDG document library filtered to
-country-team evaluations and four evidence-map cards covering countries, SDGs,
-QCPR priorities and detailed QCPR evidence, with a link to the SWEO overview.
+The System section opens on **Results by organization**; **Country-team results
+frameworks** contains the map and scope note. Subtabs are route links, so direct
+links, reloads and browser history select the matching page. Related-resource
+cards follow Open UN’s layout: Secretariat links to the Mandate Registry and
+Open UN; organizations link to the System Chart and Open UN; country teams link
+to UN INFO, Open UN and UNSDG.
+
+The standalone Evaluations view is disabled: it has no public route, navigation
+item or mounted component. Its implementation in
+`src/components/SystemEvaluations.tsx` and supporting resources/data remain
+available for future use. Evaluation links within country-framework sidebars
+remain part of those frameworks.
 Country-framework sidebars list all available verified
 reports, grouped by the country's latest framework and previous periods, with
 cover-preview placeholders. Financial period selection does not hide reports.
@@ -187,26 +225,28 @@ two-digit goal number). Copied organization logos live in
 `public/images/system-entities/`.
 
 The site builds from `data/ppb-2027.json`. Page content comes from the 2027
-proposed programme budget exports. Priority grouping assigns each entity to its
+proposed programme budget exports. Priority filtering assigns each entity to its
 largest spending priority in Open UN's 2025 financial reporting, summed across
 funding sources.
 
-Beneficiary grouping uses `data/oict-result-tags-2027.json`. A result with two
-beneficiaries appears in both groups; group counts must not be summed as a unique
-total. Results without imported beneficiary tags remain in an Unclassified group.
+Beneficiary filtering uses `data/oict-result-tags-2027.json`. The overview bars
+count a result under each of its beneficiaries; those counts must not be summed
+as a unique total. The achievements hierarchy displays each matching result
+once. Results without imported beneficiary tags remain available through the
+Unclassified beneficiary filter.
 
-Search and filters apply before grouping. Search matches result content, entity and
+Search and filters narrow the single budget-section hierarchy. Search matches result content, entity and
 subprogramme names, priority areas, beneficiaries and location names. Priority area, beneficiary,
 location and budget-structure filters combine with OR within each filter and AND
-across filters. Global coverage is separate from country tags. The toolbar toggles
-between priority-area and beneficiary grouping and preserves search and filters.
-Both views use readable cards. The budget filter follows the part, section,
+across filters. Global coverage is separate from country tags. All matching
+budget sections are visible upfront, with no priority-area or beneficiary view
+switch. Results use readable cards. The budget filter follows the part, section,
 entity, subprogramme and component hierarchy; selecting a parent includes its
 descendant results.
 
 Search suggestions offer matching categories alongside a free-text option. Enter
 keeps free-text search unless a suggestion is highlighted with the arrow keys.
-Selecting a category adds that filter, clears the query and preserves grouping.
+Selecting a category adds that filter, clears the query and keeps the budget-section hierarchy.
 Removable filter chips remain visible when the filter panel is collapsed.
 
 Result sidebars show entity, subprogramme and priority-area context cards, related results from
@@ -219,8 +259,8 @@ extracted text, printed page numbers, PDF spread pages, source URLs and inspecte
 PDF hash are stored in `data/priority-area-introductions-2025.json`. PDF line breaks
 are normalized to spaces; the source wording and section headings are retained.
 The sidebars identify the report edition and link to the inspected UN-hosted PDF.
-Priority-area context cards open the same sidebar as the overview Learn more links,
-preserving the current grouping and returning to the source result when closed.
+Priority-area context cards open the official annual-report sidebar, preserving
+filters and returning to the source result when closed.
 These passages provide annual-report context and do not change financial priority
 assignments or budget results.
 

@@ -71,6 +71,13 @@
   min-width: 0;
 }
 
+.sectionList {
+  --priority-heading-height: 0px;
+  padding: 20px 16px;
+  border: 1px solid var(--border);
+  overflow-anchor: none;
+}
+
 .hierarchyHeading {
   display: flex;
   flex-wrap: wrap;

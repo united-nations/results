@@ -1,7 +1,6 @@
 "use client";
 
 import styles from "./ResultsExplorerControls.module.css";
-import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { BudgetStructureFilter } from "@/components/BudgetStructureFilter";
 import {
   useId,
@@ -44,8 +43,6 @@ export function ResultsExplorerControls({
   onFiltersChange,
   onClear,
   count,
-  grouping,
-  onGroupingChange,
   children,
 }: {
   results: ExplorerResult[];
@@ -56,8 +53,6 @@ export function ResultsExplorerControls({
   onFiltersChange: (filters: ExplorerFilters) => void;
   onClear: () => void;
   count: number;
-  grouping: string;
-  onGroupingChange: (grouping: string) => void;
   children?: ReactNode;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -111,7 +106,7 @@ export function ResultsExplorerControls({
     observer.observe(toggle);
     measure();
     return () => observer.disconnect();
-  }, [filtersOpen, grouping, active, selectedCount]);
+  }, [filtersOpen, active, selectedCount]);
   return (
     <div ref={controlsRef} data-explorer-controls className="mt-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -155,15 +150,6 @@ export function ResultsExplorerControls({
           <SlidersHorizontal className="size-4" aria-hidden="true" />
           Filters{selectedCount ? ` (${selectedCount})` : ""}
         </Button>
-        <SegmentedControl
-          label="Group results by"
-          value={grouping}
-          onValueChange={onGroupingChange}
-          options={[
-            { value: "priority", label: "By priority area" },
-            { value: "beneficiary", label: "By beneficiary" },
-          ]}
-        />
         {children}
       </div>
       <div

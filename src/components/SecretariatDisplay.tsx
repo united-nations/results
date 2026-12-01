@@ -21,6 +21,10 @@ import {
 } from "@/components/SecretariatDetailsSidebar";
 import { groupEntities } from "@/lib/entity-presentation";
 import {
+  HierarchyCategoryLabel,
+  type HierarchyCategory,
+} from "@/components/HierarchyCategoryLabel";
+import {
   priorityAreaColors,
   priorityAreaAnchor,
 } from "@/lib/priority-area-colors";
@@ -34,7 +38,10 @@ import {
   sectionMandatesHref,
   type SecretariatMandates,
 } from "@/lib/secretariat-mandates";
-import type { SecretariatDisplayRecord } from "@/lib/secretariat-display";
+import {
+  budgetSectionCategory,
+  type SecretariatDisplayRecord,
+} from "@/lib/secretariat-display";
 import styles from "./ResultsOverview.module.css";
 
 const pageSize = 8;
@@ -65,7 +72,6 @@ type DisplayProps<T extends SecretariatDisplayRecord> = {
   label: string;
   renderItem: (item: T) => ReactNode;
   focusItemSelector?: string;
-  grouping?: "priority" | "entity" | "none";
   budget?: SecretariatBudget;
   mandates?: SecretariatMandates;
 };
@@ -79,16 +85,18 @@ type ResultsAccordionItem = {
 const ResultsViewport = createContext({
   height: 0,
   headerHeight: 0,
-  priorityHeight: 64,
+  priorityHeight: 0,
 });
 
 export function ResultsAccordion({
   items,
   level,
+  category,
   defaultOpen = true,
 }: {
   items: ResultsAccordionItem[];
   level: 2 | 3 | 4;
+  category: HierarchyCategory;
   defaultOpen?: boolean;
 }) {
   const [selected, setSelected] = useState<string | null>(
@@ -180,6 +188,7 @@ export function ResultsAccordion({
                 accordion
                 headingLevel={level}
                 title={item.title}
+                category={category}
                 expanded={expanded}
                 contentId={contentId}
                 headingId={`${contentId}-heading`}
@@ -216,6 +225,7 @@ export function ResultsAccordion({
 type SectionResultGroup<T> = {
   id: string;
   title: string;
+  category: "Subprogramme" | "Entity";
   cluster?: { id: string; title: string };
   results: T[];
 };
@@ -227,6 +237,13 @@ export function ResultsHierarchySection({
   toggleLabel,
   level,
   kind,
+  category = kind === "section"
+    ? "Budget section / not a programme"
+    : kind === "category"
+      ? "Entity group"
+      : kind === "subprogramme"
+        ? "Subprogramme"
+        : "Component",
   leaf = false,
   expandable = false,
   actions,
@@ -236,6 +253,7 @@ export function ResultsHierarchySection({
   toggleLabel?: string;
   level: 3 | 4 | 5 | 6;
   kind: "section" | "category" | "subprogramme" | "component";
+  category?: HierarchyCategory;
   leaf?: boolean;
   expandable?: boolean;
   actions?: ReactNode;
@@ -335,10 +353,16 @@ export function ResultsHierarchySection({
               aria-hidden="true"
               className={`size-4 shrink-0 ${open ? "rotate-90" : ""}`}
             />
-            {title}
+            <span>
+              {title}
+              <HierarchyCategoryLabel category={category} />
+            </span>
           </button>
         ) : (
-          <span>{title}</span>
+          <span>
+            {title}
+            <HierarchyCategoryLabel category={category} />
+          </span>
         )}
         {actions && (
           <span className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
@@ -366,16 +390,18 @@ function sectionResultGroups<T extends SecretariatDisplayRecord>(
   results: T[],
 ): SectionResultGroup<T>[] {
   if (!results.length) return [];
-  const clusters = groupEntities(
-    results[0].priority,
-    [...Map.groupBy(results, (result) => result.reference.entity)].map(
-      ([entityId, entries]) => ({
-        id: entityId,
-        name: entries[0].reference.context.entity.name,
-        results: entries,
-      }),
-    ),
-  );
+  const entities = [
+    ...Map.groupBy(results, (result) => result.reference.entity),
+  ].map(([entityId, entries]) => ({
+    id: entityId,
+    name: entries[0].reference.context.entity.name,
+    results: entries,
+  }));
+  // A budget section can contain entities assigned to different priorities.
+  // Retain every priority's editorial groups within the combined section.
+  const clusters = [
+    ...Map.groupBy(entities, (entity) => entity.results[0].priority),
+  ].flatMap(([priority, members]) => groupEntities(priority, members));
   return clusters.flatMap((cluster) =>
     cluster.entities.flatMap((entity) =>
       [
@@ -386,9 +412,17 @@ function sectionResultGroups<T extends SecretariatDisplayRecord>(
       ].map(([id, entries]) => ({
         id: `${entity.id}:${id}`,
         title: entries[0].reference.context.subprogramme?.name ?? entity.name,
-        cluster: cluster.label
-          ? { id: cluster.key, title: cluster.label }
-          : undefined,
+        category: entries[0].reference.context.subprogramme
+          ? ("Subprogramme" as const)
+          : ("Entity" as const),
+        // These collective labels help entity lists, but add no distinction
+        // beneath each commission's or duty station's own budget section.
+        cluster:
+          cluster.label &&
+          cluster.key !== "regional-commissions" &&
+          cluster.key !== "offices-away"
+            ? { id: cluster.key, title: cluster.label }
+            : undefined,
         results: entries,
       })),
     ),
@@ -478,6 +512,7 @@ function SectionDisplay<T extends SecretariatDisplayRecord>(
             title={title}
             level={3}
             kind="section"
+            category={budgetSectionCategory(records[0].budgetSection)}
             actions={
               <SecretariatDetailsSidebar
                 title={title}
@@ -570,6 +605,7 @@ function SubprogrammeDisplay<T extends SecretariatDisplayRecord>({
       title={group.title}
       level={level}
       kind="subprogramme"
+      category={group.category}
       leaf={!hasComponents}
       actions={
         <DisplayActions
@@ -671,46 +707,43 @@ export function SecretariatCardGrid<T extends SecretariatDisplayRecord>({
   );
 }
 
-/** One hierarchy, sticky-header stack and paginated card layout for both views. */
+/** All matching budget sections, with no priority/beneficiary accordion. */
 export function SecretariatDisplay<T extends SecretariatDisplayRecord>(
   props: DisplayProps<T>,
 ) {
-  if (props.grouping === "none")
-    return (
-      <div className={`${styles.accordion} p-4`}>
-        <SecretariatCardGrid {...props} />
-      </div>
-    );
-  const priorities = Object.keys(priorityAreaColors);
-  const groups =
-    props.grouping === "entity"
-      ? [...Map.groupBy(props.records, (item) => item.reference.entity)]
-          .map(([id, entries]) => ({
-            id,
-            title: entries[0].reference.context.entity.name,
-            entries,
-          }))
-          .sort((a, b) => a.title.localeCompare(b.title))
-      : [...Map.groupBy(props.records, (item) => item.priority)]
-          .sort(
-            ([a], [b]) =>
-              (priorities.indexOf(a) < 0
-                ? priorities.length
-                : priorities.indexOf(a)) -
-              (priorities.indexOf(b) < 0
-                ? priorities.length
-                : priorities.indexOf(b)),
-          )
-          .map(([title, entries]) => ({ id: title, title, entries }));
+  const [viewport, setViewport] = useState({
+    height: 0,
+    headerHeight: 0,
+    priorityHeight: 0,
+  });
+  useLayoutEffect(() => {
+    const header = document.querySelector("header");
+    const measure = () => {
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      const headerHeight =
+        header?.getBoundingClientRect().height ?? siteHeaderHeight();
+      setViewport((previous) =>
+        previous.height === height && previous.headerHeight === headerHeight
+          ? previous
+          : { ...previous, height, headerHeight },
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    if (header) observer.observe(header);
+    window.addEventListener("resize", measure);
+    window.visualViewport?.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, []);
   return (
-    <ResultsAccordion
-      level={2}
-      defaultOpen={false}
-      items={groups.map(({ id, title, entries }) => ({
-        id,
-        title,
-        content: <SectionDisplay {...props} records={entries} />,
-      }))}
-    />
+    <ResultsViewport.Provider value={viewport}>
+      <div className={styles.sectionList} data-results-sections>
+        <SectionDisplay {...props} />
+      </div>
+    </ResultsViewport.Provider>
   );
 }

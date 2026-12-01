@@ -9,7 +9,12 @@ export type ExplorerResult = {
   organization: string;
   component?: string;
   programme?: { id: string; name: string };
-  budgetSection?: { id: string; number: string; name: string };
+  budgetSection?: {
+    id: string;
+    number: string;
+    name: string;
+    programme?: { number: number; title: string } | null;
+  };
   budgetPart?: { number: string; title: string; order: number };
   priority: string;
   beneficiaries: string[];

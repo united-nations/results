@@ -16,6 +16,7 @@ import { SearchInput } from "@un-eosg/ui/components/search-input";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { FilterPopover } from "@un-eosg/ui/components/filter-popover";
 import { typography } from "@un-eosg/ui/typography";
+import { HierarchyCategoryLabel } from "@/components/HierarchyCategoryLabel";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import {
@@ -231,6 +232,7 @@ function Subcategory({
       title={title}
       toggleLabel={comparable ? heading : undefined}
       kind="section"
+      category="Deliverable subcategory"
       level={3}
       expandable
       actions={
@@ -261,6 +263,7 @@ function DeliverableCard({ item }: { item: Deliverable }) {
             className={`${typography.body} font-normal break-words text-foreground`}
           >
             {item.title}
+            <HierarchyCategoryLabel category="Deliverable" />
           </h6>
         )}
         <div className={cardStyles.footer}>
@@ -526,6 +529,7 @@ export function SecretariatDeliverables({
       <ResultsAccordion
         key={JSON.stringify([query, type, categories])}
         level={2}
+        category="Deliverable category"
         defaultOpen={false}
         items={[...Map.groupBy(items, (row) => row.categoryCode)]
           .sort(([a], [b]) => a.localeCompare(b))
@@ -556,6 +560,9 @@ export function SecretariatDeliverables({
                               }
                               level={4}
                               kind="category"
+                              category={
+                                programme ? "Programme" : "Unnumbered sections"
+                              }
                               actions={
                                 entries[0].kind === "numeric" &&
                                 entries[0].unit &&
@@ -580,6 +587,14 @@ export function SecretariatDeliverables({
                                     }
                                     level={5}
                                     kind="subprogramme"
+                                    category={
+                                      lines[0].subprogramme
+                                        ? "Subprogramme"
+                                        : lines[0].programme ===
+                                            "Programme-wide deliverables"
+                                          ? "Programme-wide scope"
+                                          : "Entity-wide scope"
+                                    }
                                     leaf
                                     actions={
                                       lines[0].kind === "numeric" &&

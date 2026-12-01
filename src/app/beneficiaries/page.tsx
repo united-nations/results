@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SecretariatOverview } from "@/components/SecretariatOverview";
 
 export const metadata: Metadata = {
-  title: "Secretariat Results by Beneficiary",
+  title: "UN Secretariat Results",
 };
 
 export default function Beneficiaries() {
-  return <SecretariatOverview initialGrouping="beneficiary" />;
+  return <SecretariatOverview />;
 }

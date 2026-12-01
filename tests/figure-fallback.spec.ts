@@ -4,7 +4,7 @@ async function openResult(
   page: import("@playwright/test").Page,
   title: string,
 ) {
-  await page.goto("/");
+  await page.goto("/secretariat/results/");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(title);
   await search.press("Escape");
