@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { typography } from "@un-eosg/ui/typography";
 import {
@@ -22,6 +22,7 @@ import {
 } from "../shared/units";
 import { Navigator, type SearchState } from "./Navigator";
 import {
+  NoMatches,
   NodePane,
   OverviewPane,
   readingLabel,
@@ -31,6 +32,7 @@ import {
   ancestors,
   buildReading,
   readings,
+  resultsNode,
   walk,
   type KindFilter,
   type Reading,
@@ -83,8 +85,11 @@ function structuredQuery(
   return {
     keys: new Set(found.map((entity) => `entity:${entity!.id}`)),
     label: found
-      .map((entity) => `${entityLabel(entity!)} · ${shortEntityName(entity!.name)}`)
-      .join("; "),
+      .map(
+        (entity) =>
+          `${entityLabel(entity!)} · ${shortEntityName(entity!.name)}`,
+      )
+      .join(", "),
   };
 }
 
@@ -98,12 +103,35 @@ function siteHeaderHeight() {
   );
 }
 
+const kinds: KindFilter[] = ["all", "performance", "planned"];
+
+/** Changes URL parameters. A `push` makes a history entry, so Back returns
+ * to the previous node; a `replace` (kind filter, typing) does not. The
+ * native History API is integrated with the Next.js router (useSearchParams
+ * follows it) and avoids a server round trip for each click. */
+function setUrl(
+  changes: Record<string, string | null>,
+  mode: "push" | "replace",
+) {
+  const next = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+  }
+  const url = `${window.location.pathname}?${next}`;
+  if (mode === "push") window.history.pushState(null, "", url);
+  else window.history.replaceState(null, "", url);
+}
+
 export default function View(props: VariantProps) {
   const { results, context } = props;
   const locationNames = useMemo(
     () =>
       Object.fromEntries(
-        props.filterOptions.location.map((option) => [option.value, option.label]),
+        props.filterOptions.location.map((option) => [
+          option.value,
+          option.label,
+        ]),
       ),
     [props.filterOptions],
   );
@@ -121,58 +149,39 @@ export default function View(props: VariantProps) {
       ) as Record<Reading, TreeNode[]>,
     [units, context, locationNames],
   );
-  const tree = (entry: Reading) => trees[entry];
 
-  // The selection lives in the URL (?reading=…&node=…) so it can be shared.
+  // Reading, node and kind come from the URL, so Back and Forward work and a
+  // selection can be shared (?reading=…&node=…&kind=…&q=…).
   const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [initial] = useState(() => {
-    const requested = params.get("reading") as Reading | null;
-    const first = requested && readings.includes(requested) ? requested : "topic";
-    const path = params.get("node");
-    const node = path
-      ? [...walk(trees[first])].find((entry) => entry.path === path)
-      : undefined;
-    return {
-      reading: first,
-      path: node?.path ?? null,
-      expanded: new Set(
-        node
-          ? [...ancestors(node), ...(node.children.length ? [node] : [])].map(
-              (entry) => entry.path,
-            )
-          : [],
-      ),
-    };
-  });
-  const [reading, setReading] = useState<Reading>(initial.reading);
-  const [selectedPath, setSelectedPath] = useState<string | null>(
-    initial.path,
-  );
-  const [expanded, setExpanded] = useState<Set<string>>(initial.expanded);
-  const writeUrl = useCallback(
-    (nextReading: Reading, path: string | null) => {
-      const next = new URLSearchParams(params);
-      if (nextReading === "topic" && !path) next.delete("reading");
-      else next.set("reading", nextReading);
-      if (path) next.set("node", path);
-      else next.delete("node");
-      router.replace(`${pathname}?${next}`, { scroll: false });
-    },
-    [params, pathname, router],
-  );
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<KindFilter>("all");
-  const [browseOpen, setBrowseOpen] = useState(false);
-  const paneRef = useRef<HTMLDivElement>(null);
-
-  const nodes = tree(reading);
+  const requestedReading = params.get("reading") as Reading | null;
+  const reading =
+    requestedReading && readings.includes(requestedReading)
+      ? requestedReading
+      : "topic";
+  const requestedKind = params.get("kind") as KindFilter | null;
+  const kind =
+    requestedKind && kinds.includes(requestedKind) ? requestedKind : "all";
+  const nodes = trees[reading];
   const byPath = useMemo(
     () => new Map([...walk(nodes)].map((node) => [node.path, node])),
     [nodes],
   );
+  const selectedPath = params.get("node");
   const selected = selectedPath ? (byPath.get(selectedPath) ?? null) : null;
+
+  // The search box keeps its own text while typing; Back/Forward restore it.
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  useEffect(() => {
+    const restore = () =>
+      setQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const paneRef = useRef<HTMLDivElement>(null);
 
   const structured = useMemo(
     () => structuredQuery(query, results, context),
@@ -202,7 +211,7 @@ export default function View(props: VariantProps) {
           : null,
     [results, query, terms, structured],
   );
-  const search = useMemo<SearchState & { labels: Set<string> }>(() => {
+  const search = useMemo<SearchState>(() => {
     const keep = new Set<string>();
     const open = new Set<string>();
     const labels = new Set<string>();
@@ -257,10 +266,28 @@ export default function View(props: VariantProps) {
     [restrictFor, kind],
   );
 
+  // A search without a selection (or whose matches lie outside it) shows
+  // all matching results, grouped by programme like a node.
+  const selectionHasMatches =
+    !!selected && (!restrict || selected.results.some(restrict));
+  const searchNode = useMemo(() => {
+    if (!matchedResults || !matchedResults.size) return null;
+    return resultsNode(
+      units,
+      (result) => matchedResults.has(result.id),
+      structured ? structured.label : `Results for “${query.trim()}”`,
+    );
+  }, [units, matchedResults, structured, query]);
+  const noMatches =
+    !!matchedResults && !matchedResults.size && !search.labels.size;
+
   // Budget reading: 2025 expenditure on section and entity rows.
   const moneyOf = useCallback(
     (node: TreeNode) => {
-      if (reading !== "budget" || (node.kind !== "section" && node.kind !== "entity"))
+      if (
+        reading !== "budget" ||
+        (node.kind !== "section" && node.kind !== "entity")
+      )
         return null;
       const money = resultGroupBudget(props.budget, node.results);
       if (money.amount === null) return null;
@@ -273,6 +300,31 @@ export default function View(props: VariantProps) {
     },
     [reading, props.budget],
   );
+
+  const openPaths = useMemo(() => {
+    const open = new Set<string>();
+    if (selected) {
+      for (const ancestor of ancestors(selected)) open.add(ancestor.path);
+      if (selected.children.length) open.add(selected.path);
+    }
+    return open;
+  }, [selected]);
+  const isOpen = (node: TreeNode) =>
+    !collapsed.has(node.path) &&
+    (expanded.has(node.path) ||
+      openPaths.has(node.path) ||
+      search.open.has(node.path));
+  const toggle = (node: TreeNode) => {
+    const open = isOpen(node);
+    const without = (set: Set<string>) => {
+      const next = new Set(set);
+      next.delete(node.path);
+      return next;
+    };
+    const plus = (set: Set<string>) => new Set(set).add(node.path);
+    setExpanded(open ? without : plus);
+    setCollapsed(open ? plus : without);
+  };
 
   const revealPane = useCallback(() => {
     requestAnimationFrame(() => {
@@ -290,58 +342,46 @@ export default function View(props: VariantProps) {
 
   const select = useCallback(
     (path: string | null) => {
-      setSelectedPath(path);
       setBrowseOpen(false);
-      writeUrl(reading, path);
       if (path) {
         const node = byPath.get(path);
+        // Reopen anything the reader closed on the way to the node.
         if (node)
-          setExpanded((current) => {
+          setCollapsed((current) => {
             const next = new Set(current);
-            for (const ancestor of ancestors(node)) next.add(ancestor.path);
-            if (node.children.length) next.add(node.path);
+            for (const entry of [node, ...ancestors(node)])
+              next.delete(entry.path);
             return next;
           });
       }
+      if (path !== selectedPath)
+        setUrl(
+          { reading: reading === "topic" ? null : reading, node: path },
+          "push",
+        );
       revealPane();
     },
-    [byPath, revealPane, writeUrl, reading],
+    [byPath, revealPane, reading, selectedPath],
   );
 
   const changeReading = (next: Reading) => {
     if (next === reading) return;
     const aliases = new Set(selected?.aliases ?? []);
     const target = selected
-      ? [...walk(tree(next))].find((node) =>
+      ? [...walk(trees[next])].find((node) =>
           node.aliases.some((alias) => aliases.has(alias)),
         )
       : undefined;
-    setReading(next);
-    setSelectedPath(target?.path ?? null);
-    writeUrl(next, target?.path ?? null);
-    if (target)
-      setExpanded((current) => {
-        const nextSet = new Set(current);
-        for (const ancestor of ancestors(target)) nextSet.add(ancestor.path);
-        return nextSet;
-      });
+    setUrl(
+      { reading: next === "topic" ? null : next, node: target?.path ?? null },
+      "push",
+    );
   };
-
-  const toggle = useCallback((key: string) => {
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  }, []);
 
   const changeQuery = (value: string) => {
     setQuery(value);
-    // Forget which search-opened nodes the reader closed.
-    setExpanded(
-      (current) => new Set([...current].filter((key) => !key.startsWith("-"))),
-    );
+    setCollapsed(new Set());
+    setUrl({ q: value.trim() ? value : null }, "replace");
   };
 
   /** Path of a programme unit in the current reading, preferring the
@@ -365,27 +405,14 @@ export default function View(props: VariantProps) {
     mandates: props.mandates,
     context,
     kind,
-    onKindChange: setKind,
+    onKindChange: (next) =>
+      setUrl({ kind: next === "all" ? null : next }, "replace"),
     onSelect: select,
   };
 
-  const navigator = (
-    <Navigator
-      reading={reading}
-      onReadingChange={changeReading}
-      nodes={nodes}
-      selectedPath={selectedPath}
-      onSelect={select}
-      expanded={expanded}
-      onToggle={toggle}
-      query={query}
-      onQueryChange={changeQuery}
-      search={search}
-      countOf={countOf}
-      moneyOf={moneyOf}
-      searchNote={structured ? `Showing ${structured.label}` : null}
-    />
-  );
+  const clearQuery = () => changeQuery("");
+  const paneNode =
+    selected && (selectionHasMatches || !searchNode) ? selected : searchNode;
 
   return (
     <div className="md:grid md:grid-cols-[19rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-8">
@@ -415,26 +442,39 @@ export default function View(props: VariantProps) {
         aria-label="Browse the Secretariat"
         className={`${browseOpen ? "flex" : "hidden"} mb-6 max-h-[70dvh] flex-col border-b border-border pb-2 md:sticky md:top-(--site-header-height) md:mb-0 md:flex md:h-[calc(100dvh-var(--site-header-height,0px))] md:max-h-none md:self-start md:border-0 md:pt-2 md:pb-0`}
       >
-        {navigator}
+        <Navigator
+          reading={reading}
+          onReadingChange={changeReading}
+          nodes={nodes}
+          selectedPath={selected?.path ?? null}
+          onSelect={select}
+          isOpen={isOpen}
+          onToggle={toggle}
+          query={query}
+          onQueryChange={changeQuery}
+          search={search}
+          countOf={countOf}
+          moneyOf={moneyOf}
+          searchNote={structured ? `Showing ${structured.label}` : null}
+        />
       </aside>
       <div ref={paneRef} className="min-w-0 md:pt-2">
-        {selected ? (
+        {noMatches ? (
+          <NoMatches query={query.trim()} onClear={clearQuery} />
+        ) : paneNode ? (
           <NodePane
-            key={selected.path}
-            node={selected}
-            restrict={restrict}
+            key={paneNode.path}
+            node={paneNode}
+            restrict={paneNode === selected ? restrict : null}
             query={query}
             shared={shared}
             findUnitPath={findUnitPath}
+            onClearQuery={clearQuery}
           />
         ) : (
           <OverviewPane
             reading={reading}
-            nodes={
-              search.active
-                ? nodes.filter((node) => search.keep.has(node.path))
-                : nodes
-            }
+            nodes={nodes}
             restrictFor={restrictFor}
             shared={shared}
           />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { SearchInput } from "@un-eosg/ui/components/search-input";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
@@ -42,8 +42,12 @@ export const readingOptions = [
 
 export type SearchState = {
   active: boolean;
+  /** Paths that stay visible during a search. */
   keep: Set<string>;
+  /** Paths opened because a match lies below them. */
   open: Set<string>;
+  /** Paths whose own name matches. */
+  labels: Set<string>;
 };
 
 type NavigatorProps = {
@@ -52,9 +56,8 @@ type NavigatorProps = {
   nodes: TreeNode[];
   selectedPath: string | null;
   onSelect: (path: string) => void;
-  expanded: Set<string>;
-  /** Toggles a key in `expanded`; "-path" closes a node opened by search. */
-  onToggle: (key: string) => void;
+  isOpen: (node: TreeNode) => boolean;
+  onToggle: (node: TreeNode) => void;
   query: string;
   onQueryChange: (query: string) => void;
   search: SearchState;
@@ -92,14 +95,10 @@ export function Navigator(props: NavigatorProps) {
       });
   }, [selectedPath, props.reading]);
 
-  const isOpen = (node: TreeNode) =>
-    props.search.active
-      ? props.search.open.has(node.path)
-        ? !props.expanded.has(`-${node.path}`)
-        : props.expanded.has(node.path)
-      : props.expanded.has(node.path);
+  const hasChildrenOpen = (node: TreeNode) =>
+    node.children.length > 0 && props.isOpen(node);
 
-  const renderNodes = (nodes: TreeNode[]) =>
+  const renderNodes = (nodes: TreeNode[]): ReactNode[] =>
     nodes
       .filter(
         (node) => !props.search.active || props.search.keep.has(node.path),
@@ -108,7 +107,7 @@ export function Navigator(props: NavigatorProps) {
       // A kind filter hides rows without results (but never the selection).
       .filter(({ node, count }) => count > 0 || node.path === selectedPath)
       .map(({ node, count }) => {
-        const open = isOpen(node);
+        const open = hasChildrenOpen(node);
         const selected = node.path === selectedPath;
         const hasChildren = node.children.length > 0;
         const money = props.moneyOf(node);
@@ -139,9 +138,12 @@ export function Navigator(props: NavigatorProps) {
                 <span className="min-w-0 shrink truncate">{node.label}</span>
                 {node.caption && (
                   <span
-                    className={`${typography.caption} min-w-0 flex-1 truncate font-normal ${
-                      selected ? "text-un-blue-text/80" : ""
-                    }`}
+                    className={`${typography.caption} font-normal ${
+                      // A unit's caption is its entity acronym: never squeeze it.
+                      node.kind === "unit"
+                        ? "shrink-0"
+                        : "min-w-0 flex-1 truncate"
+                    } ${selected ? "text-un-blue-text/80" : ""}`}
                   >
                     {node.caption}
                   </span>
@@ -171,13 +173,7 @@ export function Navigator(props: NavigatorProps) {
                   type="button"
                   aria-expanded={open}
                   aria-label={`${open ? "Collapse" : "Expand"} ${node.label}`}
-                  onClick={() =>
-                    props.onToggle(
-                      props.search.active && props.search.open.has(node.path)
-                        ? `-${node.path}`
-                        : node.path,
-                    )
-                  }
+                  onClick={() => props.onToggle(node)}
                   className="ms-1 inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
                 >
                   <ChevronRight
@@ -222,7 +218,10 @@ export function Navigator(props: NavigatorProps) {
           onClear={() => props.onQueryChange("")}
         />
         {props.searchNote && (
-          <p className={`${typography.caption} truncate px-2`} title={props.searchNote}>
+          <p
+            className={`${typography.caption} truncate px-2`}
+            title={props.searchNote}
+          >
             {props.searchNote}
           </p>
         )}
@@ -236,9 +235,7 @@ export function Navigator(props: NavigatorProps) {
             {visible}
           </ul>
         ) : (
-          <p className={`${typography.meta} px-2 py-3`}>
-            Nothing matches “{props.query}”.
-          </p>
+          <p className={`${typography.meta} px-2 py-3`}>No matches</p>
         )}
       </div>
     </div>

@@ -10,7 +10,10 @@ import { SecretariatBudgetAmount } from "@/components/SecretariatBudgetAmount";
 import { SecretariatMandateCount } from "@/components/SecretariatMandateCount";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { secretariatActionBoxFluid } from "@/lib/secretariat-action-box";
-import { openBudgetLink, type SecretariatBudget } from "@/lib/secretariat-budget";
+import {
+  openBudgetLink,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
 import {
   sectionMandatesHref,
   type SecretariatMandates,
@@ -70,7 +73,9 @@ export function UnitPanel({
           {unit.objective}
         </p>
       )}
-      <div className={`${unit.objective ? "mt-2" : ""} flex flex-wrap items-center gap-2`}>
+      <div
+        className={`${unit.objective ? "mt-2" : ""} flex flex-wrap items-center gap-2`}
+      >
         <SecretariatBudgetAmount
           fluid
           amount={funding.money.amount}
@@ -86,9 +91,7 @@ export function UnitPanel({
             fluid
             scopes={funding.mandates.scopes}
             unmatched={funding.mandates.unmatched || empty}
-            fallbackHref={
-              empty ? funding.mandates.scopes[0].href : mandateHref
-            }
+            fallbackHref={empty ? funding.mandates.scopes[0].href : mandateHref}
           />
         )}
         <BudgetOverviewSidebar

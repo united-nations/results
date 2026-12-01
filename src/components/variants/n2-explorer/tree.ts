@@ -23,6 +23,7 @@ export type NodeKind =
   | "beneficiary-group"
   | "beneficiary"
   | "place"
+  | "search"
   | "part"
   | "section"
   | "entity"
@@ -149,7 +150,10 @@ function unitDraft(
     caption:
       options.caption === null
         ? undefined
-        : (options.caption ?? unit.entity.code ?? undefined),
+        : (options.caption ??
+          (unit.entity.code && unit.entity.code !== unitLabel(unit)
+            ? unit.entity.code
+            : undefined)),
     title: unit.name,
     units: [unit],
     filter: options.filter,
@@ -172,8 +176,7 @@ function entityDraft(units: ProgrammeUnit[], sectionNumber?: string): Draft {
       : [`entity:${entity.id}`],
     kind: "entity",
     label,
-    caption:
-      label !== entity.name ? shortEntityName(entity.name) : undefined,
+    caption: label !== entity.name ? shortEntityName(entity.name) : undefined,
     title: entity.name,
     units: ordered,
     entityId: entity.id,
@@ -248,7 +251,7 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
       aliases: [`beneficiary:${value}`],
       kind: "beneficiary",
       label,
-      title: value,
+      title: value === "Enabling" ? "Enabling work" : value,
       units: members,
       filter,
       children: members.map((unit) => unitDraft(unit, { filter })),
@@ -280,14 +283,16 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
       continue;
     }
     drafts.push(
-      group(value, (result) => result.beneficiaries.includes(value), value),
+      group(
+        value,
+        (result) => result.beneficiaries.includes(value),
+        value === "Enabling" ? "Enabling work" : value,
+      ),
     );
   }
   const untagged = (result: ExplorerResult) => !result.beneficiaries.length;
   if (units.some((unit) => unit.results.some(untagged)))
-    drafts.push(
-      group("No beneficiary tagged", untagged, "No beneficiary tagged"),
-    );
+    drafts.push(group("No beneficiary tag", untagged, "No beneficiary tag"));
   return drafts;
 }
 
@@ -386,8 +391,7 @@ function places(
       title: label,
       units: members,
       filter,
-      children:
-        children ?? members.map((unit) => unitDraft(unit, { filter })),
+      children: children ?? members.map((unit) => unitDraft(unit, { filter })),
     };
   };
   const country = (code: string) =>
@@ -399,7 +403,9 @@ function places(
   for (const [region, subregions] of [...regions].sort(([a], [b]) =>
     a.localeCompare(b),
   )) {
-    const all = new Set([...subregions.values()].flatMap((codes) => [...codes]));
+    const all = new Set(
+      [...subregions.values()].flatMap((codes) => [...codes]),
+    );
     drafts.push(
       place(
         `place:region:${region}`,
@@ -431,8 +437,7 @@ function places(
     place(
       "place:none",
       "No location tags",
-      (result) =>
-        result.locations !== "global" && !result.locations?.length,
+      (result) => result.locations !== "global" && !result.locations?.length,
     ),
   );
   return drafts.filter((draft) => draft.units.length);
@@ -455,6 +460,25 @@ export function buildReading(
             ? budget(units)
             : entities(units);
   return finish(drafts);
+}
+
+/** A node outside the tree: the results that match a search. */
+export function resultsNode(
+  units: ProgrammeUnit[],
+  filter: (result: ExplorerResult) => boolean,
+  title: string,
+): TreeNode {
+  return finish([
+    {
+      id: "search",
+      aliases: [],
+      kind: "search",
+      label: title,
+      title,
+      units: sortUnits(units, filter),
+      filter,
+    },
+  ])[0];
 }
 
 export function* walk(nodes: TreeNode[]): Generator<TreeNode> {

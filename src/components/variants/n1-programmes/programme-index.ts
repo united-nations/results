@@ -84,13 +84,19 @@ export function groupUnits(
   if (lens === "beneficiary") {
     const tags = (result: ExplorerResult) =>
       result.beneficiaries.length ? result.beneficiaries : [noBeneficiary];
-    const present = new Set(sorted.flatMap((unit) => unit.results.flatMap(tags)));
+    const present = new Set(
+      sorted.flatMap((unit) => unit.results.flatMap(tags)),
+    );
     const order = [
       ...beneficiaryOrder.filter((label) => present.has(label)),
       ...[...present]
         .filter((label) => !beneficiaryOrder.includes(label))
         .sort((a, b) =>
-          a === noBeneficiary ? 1 : b === noBeneficiary ? -1 : a.localeCompare(b),
+          a === noBeneficiary
+            ? 1
+            : b === noBeneficiary
+              ? -1
+              : a.localeCompare(b),
         ),
     ];
     return order.map((label) => ({
@@ -235,7 +241,10 @@ export function structureIndex(
   results: ExplorerResult[],
   context: SecretariatContext,
 ): StructureIndex {
-  const entities = new Map<string, { id: string; label: string; name: string }>();
+  const entities = new Map<
+    string,
+    { id: string; label: string; name: string }
+  >();
   for (const entity of Object.values(context.entities))
     if (entity.code)
       entities.set(entity.code.toLowerCase(), {
@@ -252,7 +261,10 @@ export function structureIndex(
         result.budgetSection.name,
       );
     if (result.budgetPart)
-      parts.set(result.budgetPart.number.toLowerCase(), result.budgetPart.title);
+      parts.set(
+        result.budgetPart.number.toLowerCase(),
+        result.budgetPart.title,
+      );
   }
   return { entities, sections, parts };
 }
@@ -311,9 +323,14 @@ export function matchResults(
       matches.set(result.id, { score: 3 });
       continue;
     }
-    const tags = result.beneficiaries.map((tag) => [tag, normalizeSearchText(tag)]);
+    const tags = result.beneficiaries.map((tag) => [
+      tag,
+      normalizeSearchText(tag),
+    ]);
     const full = tags.find(([, text]) => all(text));
-    const some = tags.find(([, text]) => terms.some((term) => text.includes(term)));
+    const some = tags.find(([, text]) =>
+      terms.some((term) => text.includes(term)),
+    );
     matches.set(
       result.id,
       full
@@ -382,7 +399,8 @@ export function visibleEntry(
       ? { rowKey, unit, results, matching: 0, headline: results[0], score: 0 }
       : null;
   }
-  const all = (text: string) => query.terms.every((term) => text.includes(term));
+  const all = (text: string) =>
+    query.terms.every((term) => text.includes(term));
   const nameMatch = all(unitText.name);
   const entityMatch = all(unitText.entity);
   const ranked = pool

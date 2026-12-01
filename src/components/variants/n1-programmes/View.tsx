@@ -123,8 +123,7 @@ export default function View(props: VariantProps) {
           return entry ? [entry] : [];
         });
         // While searching, the clearest matches come first.
-        if (parsed.kind === "text")
-          entries.sort((a, b) => b.score - a.score);
+        if (parsed.kind === "text") entries.sort((a, b) => b.score - a.score);
         return entries.length ? [{ ...group, entries }] : [];
       }),
     [groups, parsed, kind, matches, unitText],
@@ -347,7 +346,7 @@ export default function View(props: VariantProps) {
           </p>
           <Button
             variant="link"
-            className="mt-2 px-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-2 px-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
             onClick={() => {
               setQuery("");
               setKind("all");
@@ -426,7 +425,7 @@ export default function View(props: VariantProps) {
             {!searching && group.entries.length > previewRows && (
               <Button
                 variant="link"
-                className="mt-1 px-2 text-un-blue-text focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="mt-1 px-2 text-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                 onClick={(event) => {
                   if (all) {
                     const section = event.currentTarget.closest("section");
@@ -540,7 +539,9 @@ const UnitRow = memo(function UnitRow({
             </span>
           </span>
         )}
-        <span className={`${styles.headline} flex min-w-0 items-baseline gap-3`}>
+        <span
+          className={`${styles.headline} flex min-w-0 items-baseline gap-3`}
+        >
           {open ? (
             // The open list below holds the headline; do not show it twice.
             <span className={`${typography.meta} min-w-0 flex-1`}>
@@ -570,9 +571,7 @@ const UnitRow = memo(function UnitRow({
             </>
           )}
         </span>
-        <span
-          className={`${styles.more} flex items-center justify-end gap-2`}
-        >
+        <span className={`${styles.more} flex items-center justify-end gap-2`}>
           <span className={`${typography.caption} whitespace-nowrap`}>
             {open ? "" : count}
           </span>

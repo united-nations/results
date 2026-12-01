@@ -6,7 +6,8 @@ import { Button } from "@un-eosg/ui/components/button";
 import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
 import { typography } from "@un-eosg/ui/typography";
 import { BudgetResultPreview } from "@/components/BudgetResultPreview";
-import { ResultCard } from "@/components/ResultCard";
+import { ResultThumbnail } from "@/components/ResultThumbnail";
+import { displayLocationCodes } from "@/lib/result-location-coverage";
 import { SecretariatBudgetAmount } from "@/components/SecretariatBudgetAmount";
 import { SecretariatMandateCount } from "@/components/SecretariatMandateCount";
 import {
@@ -80,6 +81,7 @@ function Funding({
   mandates,
   details,
   includeSubprogrammes = true,
+  entityLevel = false,
 }: {
   results: ExplorerResult[];
   title: string;
@@ -87,13 +89,19 @@ function Funding({
   mandates: SecretariatMandates;
   details: boolean;
   includeSubprogrammes?: boolean;
+  /** An entity with several subprogramme scopes: show no mandates box. */
+  entityLevel?: boolean;
 }) {
-  const { money, mandates: scopes } = unitFunding(budget, mandates, results);
-  const link = openBudgetLink(budget, money.nodeIds);
+  const { money, mandates: found } = unitFunding(budget, mandates, results);
   const section = results[0]?.budgetSection?.number;
+  // Subprogramme scopes can share mandates, so their counts cannot be added.
+  // At entity level the subprogramme headers below carry the exact counts.
+  const scopes: typeof found | null =
+    entityLevel && found.scopes.length > 1 ? null : found;
+  const link = openBudgetLink(budget, money.nodeIds);
   // A single scope with no counted mandates still links, as "Mandates".
   const empty =
-    scopes.scopes.length === 1 && !scopes.unmatched && !scopes.scopes[0].count;
+    scopes?.scopes.length === 1 && !scopes.unmatched && !scopes.scopes[0].count;
   return (
     <div className="flex flex-wrap items-center gap-2">
       {money.amount === null ? (
@@ -111,7 +119,7 @@ function Funding({
           fluid
         />
       )}
-      {section && (
+      {section && scopes && (
         <SecretariatMandateCount
           scopes={scopes.scopes}
           unmatched={scopes.unmatched || empty}
@@ -133,6 +141,57 @@ function Funding({
   );
 }
 
+function locationLabel(result: ExplorerResult) {
+  if (result.locations === "global") return "Global reach";
+  const count = Array.isArray(result.locations)
+    ? new Set(displayLocationCodes(result.locations)).size
+    : 0;
+  return count ? `${count} ${count === 1 ? "location" : "locations"}` : "";
+}
+
+/** A card on wide screens, a compact two-line row on narrow ones. */
+function ResultItem({
+  result,
+  edition,
+}: {
+  result: ExplorerResult;
+  edition: number;
+}) {
+  const where = locationLabel(result);
+  return (
+    <BudgetResultPreview
+      summary={result.reference}
+      edition={edition}
+      focusGroup={result.priority}
+      trigger={
+        <button
+          type="button"
+          title={result.title}
+          aria-label={`${result.organization}: ${result.title}`}
+          className="flex h-full w-full flex-col gap-2 border-b border-border py-2.5 text-start transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue md:rounded md:border md:p-3 md:hover:border-muted-foreground md:focus-visible:outline-offset-2"
+        >
+          <span className={`${typography.body} line-clamp-2 text-foreground`}>
+            {result.title}
+          </span>
+          {(result.thumbnail || where) && (
+            <span className="mt-auto hidden items-end justify-between gap-3 md:flex">
+              <span className={`${typography.caption} shrink-0`}>{where}</span>
+              {result.thumbnail && (
+                <span
+                  aria-hidden
+                  className="block h-8 w-28 min-w-0 shrink [--tile-color:var(--muted-foreground)] [&_svg]:m-0 [&_svg]:block [&_svg]:h-8 [&_svg]:w-full"
+                >
+                  <ResultThumbnail data={result.thumbnail} />
+                </span>
+              )}
+            </span>
+          )}
+        </button>
+      }
+    />
+  );
+}
+
 function ResultGrid({
   results,
   edition,
@@ -141,28 +200,10 @@ function ResultGrid({
   edition: number;
 }) {
   return (
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="border-t border-border md:grid md:grid-cols-2 md:gap-2 md:border-0 xl:grid-cols-3">
       {results.map((result) => (
-        <li
-          key={result.id}
-          // Dense cards: at most three title lines (full title on hover).
-          className="min-w-0 [&_button>span]:gap-2 [&_button>span]:p-3 [&_button>span>span:first-child]:line-clamp-3"
-        >
-          <BudgetResultPreview
-            summary={result.reference}
-            edition={edition}
-            focusGroup={result.priority}
-            trigger={
-              <ResultCard
-                resultTitle={result.title}
-                thumbnail={result.thumbnail}
-                color="var(--muted-foreground)"
-                metadata={{ locations: result.locations }}
-                title={result.title}
-                aria-label={`${result.organization}: ${result.title}`}
-              />
-            }
-          />
+        <li key={result.id} className="min-w-0">
+          <ResultItem result={result} edition={edition} />
         </li>
       ))}
     </ul>
@@ -170,8 +211,9 @@ function ResultGrid({
 }
 
 function unitMeta(unit: ProgrammeUnit) {
+  const code = entityLabel(unit.entity);
   return [
-    entityLabel(unit.entity),
+    code !== unitLabel(unit) ? code : null,
     unit.subprogrammeId && unit.number ? `Subprogramme ${unit.number}` : null,
   ]
     .filter(Boolean)
@@ -202,8 +244,7 @@ function UnitGroups({
       );
       if (!results.length) return [];
       // In a place, results about fewer places come first.
-      if (byPlace)
-        results.sort((a, b) => locationCount(a) - locationCount(b));
+      if (byPlace) results.sort((a, b) => locationCount(a) - locationCount(b));
       return [{ unit, results }];
     });
   }, [node, restrict, shared.kind, byPlace]);
@@ -337,6 +378,10 @@ function nodeMeta(node: TreeNode) {
       return node.parent?.title ?? null;
     case "beneficiary":
       return node.parent ? node.title : null;
+    case "search": {
+      const units = node.units.length;
+      return `${node.results.length} ${node.results.length === 1 ? "result" : "results"} in ${units} ${units === 1 ? "programme" : "programmes"}`;
+    }
     default:
       return null;
   }
@@ -348,12 +393,14 @@ export function NodePane({
   query,
   shared,
   findUnitPath,
+  onClearQuery,
 }: {
   node: TreeNode;
   restrict: ((result: ExplorerResult) => boolean) | null;
   query: string;
   shared: Shared;
   findUnitPath: (unit: ProgrammeUnit) => string | null;
+  onClearQuery: () => void;
 }) {
   const paragraph = nodeContext(node, shared.context);
   const meta = nodeMeta(node);
@@ -373,40 +420,50 @@ export function NodePane({
   return (
     <article aria-label={title}>
       <header className="space-y-3 pb-4">
-        <nav aria-label="Breadcrumb">
-          <ol
-            className={`${typography.caption} flex flex-wrap items-center gap-x-1`}
+        {node.kind === "search" ? (
+          <button
+            type="button"
+            onClick={onClearQuery}
+            className={`${typography.caption} rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue`}
           >
-            <li>
-              <button
-                type="button"
-                onClick={() => shared.onSelect(null)}
-                className="rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
-              >
-                Overview
-              </button>
-            </li>
-            {ancestors(node).map((ancestor) => (
-              <li
-                key={ancestor.path}
-                className="flex min-w-0 items-center gap-x-1"
-              >
-                <ChevronRight
-                  aria-hidden
-                  className="size-3 shrink-0 rtl:-scale-x-100"
-                />
+            Clear search
+          </button>
+        ) : (
+          <nav aria-label="Breadcrumb">
+            <ol
+              className={`${typography.caption} flex flex-wrap items-center gap-x-1`}
+            >
+              <li>
                 <button
                   type="button"
-                  onClick={() => shared.onSelect(ancestor.path)}
-                  title={ancestor.title}
-                  className="max-w-64 truncate rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+                  onClick={() => shared.onSelect(null)}
+                  className="rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
                 >
-                  {ancestor.label}
+                  Overview
                 </button>
               </li>
-            ))}
-          </ol>
-        </nav>
+              {ancestors(node).map((ancestor) => (
+                <li
+                  key={ancestor.path}
+                  className="flex min-w-0 items-center gap-x-1"
+                >
+                  <ChevronRight
+                    aria-hidden
+                    className="size-3 shrink-0 rtl:-scale-x-100"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => shared.onSelect(ancestor.path)}
+                    title={ancestor.title}
+                    className="max-w-64 truncate rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+                  >
+                    {ancestor.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
         <div>
           <h2 className={typography.sectionTitle}>{title}</h2>
           {meta && <p className={`${typography.meta} mt-1`}>{meta}</p>}
@@ -425,6 +482,7 @@ export function NodePane({
               mandates={shared.mandates}
               details
               includeSubprogrammes={node.kind !== "section"}
+              entityLevel={node.kind === "entity"}
             />
           ) : (
             <span />
@@ -450,6 +508,23 @@ export function NodePane({
         findUnitPath={findUnitPath}
       />
     </article>
+  );
+}
+
+export function NoMatches({
+  query,
+  onClear,
+}: {
+  query: string;
+  onClear: () => void;
+}) {
+  return (
+    <div className="space-y-3 py-6">
+      <p className={typography.body}>No results match “{query}”.</p>
+      <Button variant="outline" size="sm" onClick={onClear}>
+        Clear
+      </Button>
+    </div>
   );
 }
 
@@ -512,15 +587,15 @@ export function OverviewPane({
       <ul className="divide-y divide-border border-y border-border">
         {rows.map(({ node, results, units, examples }) => (
           <li key={node.path}>
-            <button
-              type="button"
-              onClick={() => shared.onSelect(node.path)}
-              disabled={!results.length}
-              className="group grid w-full gap-x-6 gap-y-1 px-2 py-3 text-start transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue disabled:cursor-default disabled:opacity-60 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]"
-            >
-              <span className="min-w-0">
+            <div className="grid gap-x-6 gap-y-1 px-2 py-3 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
+              <button
+                type="button"
+                onClick={() => shared.onSelect(node.path)}
+                disabled={!results.length}
+                className="group min-w-0 rounded-sm text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue disabled:cursor-default disabled:opacity-60"
+              >
                 <span
-                  className={`${typography.body} block truncate font-medium text-foreground group-hover:text-un-blue-text`}
+                  className={`${typography.body} block truncate font-medium text-foreground group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4`}
                 >
                   {node.label}
                 </span>
@@ -533,27 +608,32 @@ export function OverviewPane({
                     {node.caption ?? node.title}
                   </span>
                 )}
-                <span
-                  className={`${typography.caption} block tabular-nums`}
-                >
+                <span className={`${typography.caption} block tabular-nums`}>
                   {units} {units === 1 ? "programme" : "programmes"} ·{" "}
                   {results.length} {results.length === 1 ? "result" : "results"}
                 </span>
-              </span>
-              <span
-                className="min-w-0 space-y-1 pt-0.5"
-              >
+              </button>
+              <ul className="min-w-0 space-y-1 pt-0.5">
                 {examples.map((result) => (
-                  <span
-                    key={result.id}
-                    className={`${typography.body} line-clamp-2 text-foreground md:line-clamp-1`}
-                    title={result.title}
-                  >
-                    {result.title}
-                  </span>
+                  <li key={result.id} className="min-w-0">
+                    <BudgetResultPreview
+                      summary={result.reference}
+                      edition={shared.edition}
+                      focusGroup={result.priority}
+                      trigger={
+                        <button
+                          type="button"
+                          title={result.title}
+                          className={`${typography.body} line-clamp-2 w-full rounded-sm text-start text-foreground hover:text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue md:line-clamp-1`}
+                        >
+                          {result.title}
+                        </button>
+                      }
+                    />
+                  </li>
                 ))}
-              </span>
-            </button>
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
