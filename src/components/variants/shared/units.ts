@@ -86,3 +86,16 @@ export function resultKindLabel(result: ExplorerResult, edition: number) {
 export function entityLabel(entity: { code?: string | null; name: string }) {
   return entity.code && entity.code !== entity.name ? entity.code : entity.name;
 }
+
+/** Readable short form of a long office name, made by rule (no new data):
+ * "Office of the Special Envoy of the Secretary-General for Yemen" →
+ * "Special Envoy for Yemen". Names without such phrases stay unchanged. */
+export function shortEntityName(name: string) {
+  const short = name
+    .replace(/^(?:Office of the |Support to the )/i, "")
+    .replace(/\s+(?:of|to) the Secretary-General(?=\s|$)/i, "")
+    .replace(/^United Nations (?!Office\b)(?=\S)/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return short ? short[0].toUpperCase() + short.slice(1) : name;
+}
