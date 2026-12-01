@@ -1,11 +1,11 @@
 "use client";
 
+// "Directory" stage (16 Nov), restored from commit ac809b6.
 import type { VariantProps } from "../types";
+import type { DirectoryData } from "./data";
+import { PriorityDirectory } from "./PriorityDirectory";
 
-export default function View(props: VariantProps) {
-  return (
-    <p className="py-12 text-sm text-muted-foreground">
-      This view is not built yet ({props.results.length} results available).
-    </p>
-  );
+export default function View({ data }: VariantProps) {
+  const { groups } = data as DirectoryData;
+  return <PriorityDirectory groups={groups} />;
 }
