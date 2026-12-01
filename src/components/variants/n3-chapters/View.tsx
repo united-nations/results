@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -9,15 +11,21 @@ import {
 } from "react";
 import { typography } from "@un-eosg/ui/typography";
 import type { VariantProps } from "../types";
-import {
-  beneficiaryLabel,
-  buildChapters,
-  type Chapter as ChapterData,
-} from "./chapters";
+import { buildChapters, type Chapter as ChapterData } from "./chapters";
 import { Chapter } from "./Chapter";
 import type { ChaptersData } from "./data";
+import { ReaderBar } from "./ReaderBar";
+import {
+  emptyReaderFilter,
+  entityCodeIndex,
+  matchResults,
+  parseStructuredQuery,
+  unitMatchesText,
+  type ReaderFilter,
+} from "./search";
 
-const navHeight = "3rem";
+/** General groups that say little about whom a chapter serves. */
+const generalGroups = new Set(["International community", "Enabling"]);
 
 function scrollToChapter(id: string) {
   const element = document.getElementById(id);
@@ -30,30 +38,47 @@ function scrollToChapter(id: string) {
   history.replaceState(null, "", `#${id}`);
 }
 
-function ChapterCard({ chapter }: { chapter: ChapterData }) {
+export type ChapterMatch = {
+  results: ChapterData["results"];
+  units: ChapterData["units"];
+};
+
+function ChapterCard({
+  chapter,
+  match,
+  filtered,
+  onJump,
+}: {
+  chapter: ChapterData;
+  match: ChapterMatch;
+  filtered: boolean;
+  onJump: (id: string) => void;
+}) {
   const top = chapter.beneficiaries
+    .filter(({ value }) => !generalGroups.has(value))
     .slice(0, 2)
-    .map(({ value }) => beneficiaryLabel(value));
+    .map(({ value }) => value);
+  const empty = filtered && !match.results.length && !match.units.length;
+  const programmes = match.units.length;
+  const results = match.results.length;
   return (
     <a
       href={`#${chapter.id}`}
       onClick={(event) => {
         event.preventDefault();
-        scrollToChapter(chapter.id);
+        onJump(chapter.id);
       }}
-      className="group block h-full border-t-[3px] pt-3 pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      style={{ borderTopColor: chapter.color }}
+      className="group block h-full rounded-sm border-t pt-3 pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <span
-        className={`${typography.subTitle} block group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4`}
+        className={`${typography.subTitle} block group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4 ${empty ? "text-muted-foreground" : ""}`}
       >
         {chapter.shortName}
       </span>
       <span className={`${typography.meta} mt-1 block`}>
-        {chapter.units.length}{" "}
-        {chapter.units.length === 1 ? "programme" : "programmes"} ·{" "}
-        {chapter.results.length}{" "}
-        {chapter.results.length === 1 ? "result" : "results"}
+        {empty
+          ? "No matching results"
+          : `${programmes} ${programmes === 1 ? "programme" : "programmes"} · ${results} ${results === 1 ? "result" : "results"}${filtered ? " match" : ""}`}
       </span>
       {top.length > 0 && (
         <span
@@ -67,148 +92,144 @@ function ChapterCard({ chapter }: { chapter: ChapterData }) {
   );
 }
 
-function ChapterNav({
-  chapters,
-  visible,
-  active,
-}: {
-  chapters: ChapterData[];
-  visible: boolean;
-  active: string | null;
-}) {
-  const list = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    if (!visible || !active) return;
-    // Scroll only the list, never the page, so a running smooth scroll to a
-    // chapter is not interrupted.
-    const element = list.current;
-    const item = element?.querySelector<HTMLElement>(
-      `[data-target="${active}"]`,
-    );
-    if (!element || !item) return;
-    const box = element.getBoundingClientRect();
-    const target = item.getBoundingClientRect();
-    const margin = 48;
-    if (target.left < box.left + margin)
-      element.scrollBy({
-        left: target.left - box.left - margin,
-        behavior: "smooth",
-      });
-    else if (target.right > box.right - margin)
-      element.scrollBy({
-        left: target.right - box.right + margin,
-        behavior: "smooth",
-      });
-  }, [active, visible]);
-  // Fade the edge where more chapters are hidden, so the reader can see that
-  // the list scrolls.
-  const [edges, setEdges] = useState({ start: false, end: false });
-  useEffect(() => {
-    const element = list.current;
-    if (!element) return;
-    const update = () => {
-      const start = Math.abs(element.scrollLeft);
-      setEdges({
-        start: start > 1,
-        end: start + element.clientWidth < element.scrollWidth - 1,
-      });
-    };
-    update();
-    element.addEventListener("scroll", update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => {
-      element.removeEventListener("scroll", update);
-      observer.disconnect();
-    };
-  }, []);
-  const mask = `linear-gradient(to right, ${edges.start ? "transparent" : "black"}, black 3rem, black calc(100% - 3rem), ${edges.end ? "transparent" : "black"})`;
-  return (
-    <nav
-      aria-label="Chapters"
-      aria-hidden={!visible}
-      inert={!visible}
-      className={`fixed inset-x-0 z-30 border-b bg-background/95 backdrop-blur-sm transition duration-200 ${
-        visible
-          ? "translate-y-0 opacity-100"
-          : "pointer-events-none -translate-y-2 opacity-0"
-      }`}
-      style={{ top: "var(--site-header-height, 0px)", height: navHeight }}
-    >
-      <div className="mx-auto h-full max-w-6xl px-4 sm:px-8 lg:px-16">
-        <ul
-          ref={list}
-          style={{ maskImage: mask, WebkitMaskImage: mask }}
-          className="flex h-full [scrollbar-width:none] items-stretch gap-5 overflow-x-auto"
-        >
-          {chapters.map((chapter) => {
-            const current = chapter.id === active;
-            return (
-              <li key={chapter.id} className="flex shrink-0">
-                <a
-                  href={`#${chapter.id}`}
-                  data-target={chapter.id}
-                  aria-current={current ? "location" : undefined}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    scrollToChapter(chapter.id);
-                  }}
-                  className={`${typography.body} flex items-center border-b-2 whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${
-                    current
-                      ? "border-un-blue text-un-blue-text"
-                      : "border-transparent text-foreground hover:text-un-blue-text"
-                  }`}
-                >
-                  {chapter.shortName}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
-  );
-}
-
 export default function View(props: VariantProps) {
-  const { results, context, edition, budget, mandates } = props;
+  const { results, context, edition, budget, mandates, filterOptions } = props;
   const data = (props.data as ChaptersData | undefined) ?? null;
   const chapters = useMemo(
     () => buildChapters(results, context),
     [results, context],
   );
-  const grid = useRef<HTMLElement>(null);
-  const [navVisible, setNavVisible] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const codes = useMemo(() => entityCodeIndex(context), [context]);
 
+  const [filter, setFilter] = useState<ReaderFilter>(emptyReaderFilter);
+  const deferred = useDeferredValue(filter);
+  const structured = useMemo(
+    () => parseStructuredQuery(deferred.query, codes, filterOptions),
+    [deferred.query, codes, filterOptions],
+  );
+  const active = Boolean(deferred.query.trim() || deferred.beneficiary);
+  const matches = useMemo(() => {
+    const matched = new Set(
+      matchResults(results, deferred, structured).map((result) => result.id),
+    );
+    const byName =
+      !structured && !deferred.beneficiary && deferred.query.trim()
+        ? deferred.query
+        : "";
+    return new Map<string, ChapterMatch>(
+      chapters.map((chapter) => [
+        chapter.id,
+        active
+          ? {
+              results: chapter.results.filter((result) =>
+                matched.has(result.id),
+              ),
+              units: chapter.units.filter(
+                (unit) =>
+                  unit.results.some((result) => matched.has(result.id)) ||
+                  (byName !== "" && unitMatchesText(unit, byName)),
+              ),
+            }
+          : { results: chapter.results, units: chapter.units },
+      ]),
+    );
+  }, [chapters, results, deferred, structured, active]);
+  const total = useMemo(
+    () =>
+      [...matches.values()].reduce(
+        (sum, match) => sum + match.results.length,
+        0,
+      ),
+    [matches],
+  );
+  const beneficiaryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const result of results)
+      for (const value of new Set(result.beneficiaries))
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+    return [...counts]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+  }, [results]);
+
+  const setBeneficiary = useCallback(
+    (beneficiary: string | null) =>
+      setFilter((current) => ({ ...current, beneficiary })),
+    [],
+  );
+
+  // The reader bar's height drives scroll offsets and sticky unit headers.
+  const bar = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(0);
   useEffect(() => {
-    const element = grid.current;
+    const element = bar.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setNavVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    const observer = new ResizeObserver(() =>
+      setBarHeight(element.getBoundingClientRect().height),
     );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
+  const [current, setCurrent] = useState<string | null>(null);
+  const jumping = useRef<number | null>(null);
+  const jump = useCallback((id: string) => {
+    setCurrent(id);
+    // Keep the clicked chapter active while the smooth scroll runs.
+    if (jumping.current) window.clearTimeout(jumping.current);
+    jumping.current = window.setTimeout(() => (jumping.current = null), 900);
+    scrollToChapter(id);
+  }, []);
+  // When the filter changes while the reader is inside the chapters, keep
+  // the chapter they were reading in view (the chapters above it may have
+  // collapsed).
+  const anchor = useRef<HTMLDivElement>(null);
+  const filterKey = `${deferred.query}\u0000${deferred.beneficiary ?? ""}`;
+  const previousKey = useRef(filterKey);
+  const reading = useRef(current);
+  useEffect(() => {
+    reading.current = current;
+  }, [current]);
+  useEffect(() => {
+    if (previousKey.current === filterKey) return;
+    previousKey.current = filterKey;
+    const element = anchor.current;
+    if (!element) return;
+    const header =
+      Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--site-header-height",
+        ),
+      ) || 0;
+    const top = element.getBoundingClientRect().top + window.scrollY - header;
+    if (window.scrollY <= top) return;
+    const chapter = reading.current
+      ? document.getElementById(reading.current)
+      : null;
+    if (chapter && !chapter.hasAttribute("data-empty"))
+      chapter.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top, behavior: "instant" });
+  }, [filterKey]);
+
   useEffect(() => {
     const update = () => {
-      const offset =
-        (Number.parseFloat(
+      if (jumping.current) return;
+      const header =
+        Number.parseFloat(
           getComputedStyle(document.documentElement).getPropertyValue(
             "--site-header-height",
           ),
-        ) || 0) +
-        window.innerHeight * 0.3;
-      let current: string | null = null;
+        ) || 0;
+      const offset =
+        header + (bar.current?.offsetHeight ?? 0) + window.innerHeight * 0.25;
+      let found: string | null = null;
       for (const section of document.querySelectorAll<HTMLElement>(
         "[data-chapter]",
       )) {
-        if (section.getBoundingClientRect().top <= offset + 1)
-          current = section.id;
+        if (section.getBoundingClientRect().top <= offset) found = section.id;
         else break;
       }
-      setActive(current);
+      setCurrent(found);
     };
     let frame = 0;
     const onScroll = () => {
@@ -224,24 +245,48 @@ export default function View(props: VariantProps) {
   }, []);
 
   return (
-    <div style={{ "--chapter-nav-height": navHeight } as CSSProperties}>
-      <ChapterNav chapters={chapters} visible={navVisible} active={active} />
-      <section ref={grid} aria-labelledby="chapters-heading" className="pb-10">
+    <div style={{ "--chapter-nav-height": `${barHeight}px` } as CSSProperties}>
+      <section aria-labelledby="chapters-heading" className="pb-8">
         <h2 id="chapters-heading" className={typography.sectionTitle}>
           {chapters.length === 9 ? "Nine areas of work" : "Areas of work"}
         </h2>
-        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
           {chapters.map((chapter) => (
             <li key={chapter.id}>
-              <ChapterCard chapter={chapter} />
+              <ChapterCard
+                chapter={chapter}
+                match={matches.get(chapter.id)!}
+                filtered={active}
+                onJump={jump}
+              />
             </li>
           ))}
         </ul>
       </section>
+      <div ref={anchor} aria-hidden="true" />
+      <ReaderBar
+        ref={bar}
+        chapters={chapters}
+        current={current}
+        onJump={jump}
+        filter={filter}
+        onFilter={setFilter}
+        beneficiaries={beneficiaryCounts}
+        structured={structured}
+        active={active}
+        total={total}
+        areas={
+          [...matches.values()].filter((match) => match.results.length).length
+        }
+      />
       {chapters.map((chapter) => (
         <Chapter
           key={chapter.id}
           chapter={chapter}
+          match={matches.get(chapter.id)!}
+          filtered={active}
+          beneficiary={filter.beneficiary}
+          onBeneficiary={setBeneficiary}
           data={data}
           edition={edition}
           budget={budget}

@@ -1,29 +1,42 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, X } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { typography } from "@un-eosg/ui/typography";
 import { BudgetOverviewSidebar } from "@/components/BudgetOverviewSidebar";
 import { SecretariatBudgetAmount } from "@/components/SecretariatBudgetAmount";
 import { SecretariatMandateCount } from "@/components/SecretariatMandateCount";
-import { openBudgetLink } from "@/lib/secretariat-budget";
+import { formatExpenditure, openBudgetLink } from "@/lib/secretariat-budget";
 import { sectionMandatesHref } from "@/lib/secretariat-mandates";
 import type { VariantProps } from "../types";
-import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
+import {
+  entityLabel,
+  shortEntityName,
+  unitFunding,
+  type ProgrammeUnit,
+} from "../shared/units";
 import {
   beneficiaryLabel,
   featuredResults,
-  hasBeneficiary,
   type Chapter as ChapterData,
 } from "./chapters";
 import { ChapterResultCard } from "./ChapterResultCard";
 import type { ChaptersData } from "./data";
+import type { ChapterMatch } from "./View";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 const stickyTop =
   "calc(var(--site-header-height, 0px) + var(--chapter-nav-height, 0px))";
+
+/** Name for lists: the subprogramme name, or a short office name. */
+export function unitDisplayName(unit: ProgrammeUnit) {
+  return unit.subprogrammeId ? unit.name : shortEntityName(unit.name);
+}
 
 function UnitSidebar({
   unit,
@@ -32,7 +45,7 @@ function UnitSidebar({
 }: {
   unit: ProgrammeUnit;
   className: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <BudgetOverviewSidebar
@@ -48,54 +61,135 @@ function UnitSidebar({
   );
 }
 
+/** Money and mandates of a programme unit (2025 expenditure). */
+function useUnitFunding(
+  unit: ProgrammeUnit,
+  budget: Shared["budget"],
+  mandates: Shared["mandates"],
+) {
+  return useMemo(() => {
+    const funding = unitFunding(budget, mandates, unit.results);
+    const link = openBudgetLink(budget, funding.money.nodeIds);
+    const section = unit.section?.number;
+    const fallback = section ? sectionMandatesHref(mandates, section) : null;
+    const { scopes, unmatched } = funding.mandates;
+    const single = scopes.length === 1 && !unmatched ? scopes[0] : null;
+    return {
+      money: funding.money,
+      link,
+      mandateHref: single?.href ?? fallback,
+      mandateCount: single && single.count > 0 ? single.count : null,
+      mandateScopes: scopes,
+      mandateUnmatched: unmatched,
+    };
+  }, [unit, budget, mandates]);
+}
+
 function UnitActions({
   unit,
   budget,
   mandates,
 }: { unit: ProgrammeUnit } & Pick<Shared, "budget" | "mandates">) {
-  const { money, mandates: unitMandates } = unitFunding(
-    budget,
-    mandates,
-    unit.results,
-  );
-  const link = openBudgetLink(budget, money.nodeIds);
-  const section = unit.section?.number;
-  const mandateHref = section ? sectionMandatesHref(mandates, section) : null;
+  const funding = useUnitFunding(unit, budget, mandates);
   return (
     <span className="flex shrink-0 gap-2">
-      {mandateHref && (
-        <SecretariatMandateCount {...unitMandates} fallbackHref={mandateHref} />
-      )}
-      {link && (
+      {funding.link && (
         <SecretariatBudgetAmount
-          amount={money.amount}
-          partial={money.partial}
-          values={money.values}
-          chf={money.chf}
-          href={link.href}
-          destination={link.label}
+          fluid
+          amount={funding.money.amount}
+          partial={funding.money.partial}
+          values={funding.money.values}
+          chf={funding.money.chf}
+          href={funding.link.href}
+          destination={funding.link.label}
+        />
+      )}
+      {funding.mandateHref && (
+        <SecretariatMandateCount
+          fluid
+          scopes={funding.mandateScopes}
+          // A scope without counted mandates reads "Mandates", not "0 mandates".
+          unmatched={funding.mandateUnmatched || funding.mandateCount === null}
+          fallbackHref={funding.mandateHref}
         />
       )}
     </span>
   );
 }
 
-function AllResults({
-  units,
-  selected,
+function ProgrammeRow({
+  unit,
   edition,
   budget,
   mandates,
-}: { units: ProgrammeUnit[]; selected: string | null } & Shared) {
+}: { unit: ProgrammeUnit } & Shared) {
+  const funding = useUnitFunding(unit, budget, mandates);
+  const name = unitDisplayName(unit);
+  const acronym = entityLabel(unit.entity);
+  const amount = funding.money.amount;
+  return (
+    <li className="flex min-w-0 items-start gap-4 border-b py-2">
+      <UnitSidebar
+        unit={unit}
+        className={`group min-w-0 flex-1 rounded-sm text-start ${focusRing}`}
+      >
+        <span
+          className={`${typography.body} line-clamp-2 text-foreground group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4`}
+          title={
+            unit.subprogrammeId
+              ? `${unit.name} · ${unit.entity.name}`
+              : unit.name
+          }
+        >
+          {acronym !== name && (
+            <span className="text-muted-foreground">{acronym} </span>
+          )}
+          {name}
+        </span>
+      </UnitSidebar>
+      <span
+        className={`${typography.caption} flex shrink-0 flex-col items-end gap-0.5 pt-0.5 sm:flex-row sm:gap-3`}
+      >
+        {funding.link && amount !== null && (
+          <ExternalLink
+            href={funding.link.href}
+            title={`2025 expenditure. Open UN: ${funding.link.label}`}
+            className={`rounded-sm whitespace-nowrap tabular-nums hover:text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+          >
+            {formatExpenditure(amount, funding.money.chf)} in {edition - 2}
+          </ExternalLink>
+        )}
+        {funding.mandateHref && (
+          <ExternalLink
+            href={funding.mandateHref}
+            className={`rounded-sm whitespace-nowrap hover:text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+          >
+            {funding.mandateCount === null
+              ? "Mandates"
+              : `${funding.mandateCount} ${funding.mandateCount === 1 ? "mandate" : "mandates"}`}
+          </ExternalLink>
+        )}
+      </span>
+    </li>
+  );
+}
+
+function AllResults({
+  units,
+  matched,
+  edition,
+  budget,
+  mandates,
+}: { units: ProgrammeUnit[]; matched: Set<string> } & Shared) {
   return (
     <div className="mt-6 space-y-8">
       {units.map((unit) => {
-        const results = unit.results.filter((result) =>
-          hasBeneficiary(result, selected),
-        );
+        const results = unit.results.filter((result) => matched.has(result.id));
         if (!results.length) return null;
+        const name = unitDisplayName(unit);
+        const acronym = entityLabel(unit.entity);
         return (
-          <section key={unit.key} aria-label={unit.name}>
+          <section key={unit.key} aria-label={name}>
             <header
               className="sticky z-10 flex items-center gap-4 border-b bg-background py-2"
               style={{ top: stickyTop }}
@@ -103,13 +197,13 @@ function AllResults({
               <h4 className="min-w-0 flex-1">
                 <UnitSidebar
                   unit={unit}
-                  className={`${typography.subTitle} block max-w-full truncate text-start hover:underline hover:underline-offset-4`}
+                  className={`${typography.subTitle} block max-w-full truncate rounded-sm text-start hover:underline hover:underline-offset-4 ${focusRing}`}
                 >
-                  <span title={unit.name}>{unit.name}</span>
-                  {unit.subprogrammeId && (
+                  <span title={unit.name}>{name}</span>
+                  {acronym !== name && (
                     <span className="font-normal text-muted-foreground">
                       {" · "}
-                      {entityLabel(unit.entity)}
+                      {acronym}
                     </span>
                   )}
                 </UnitSidebar>
@@ -139,40 +233,60 @@ function AllResults({
 
 export function Chapter({
   chapter,
+  match,
+  filtered,
+  beneficiary,
+  onBeneficiary,
   data,
   edition,
   budget,
   mandates,
-}: { chapter: ChapterData; data: ChaptersData | null } & Shared) {
-  const [selected, setSelected] = useState<string | null>(null);
+}: {
+  chapter: ChapterData;
+  match: ChapterMatch;
+  filtered: boolean;
+  beneficiary: string | null;
+  onBeneficiary: (value: string | null) => void;
+  data: ChaptersData | null;
+} & Shared) {
   const [showAll, setShowAll] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const results = useMemo(
-    () => chapter.results.filter((result) => hasBeneficiary(result, selected)),
-    [chapter.results, selected],
+  const results = match.results;
+  const matched = useMemo(
+    () => new Set(results.map((result) => result.id)),
+    [results],
   );
   const featured = useMemo(() => featuredResults(results), [results]);
-  const units = useMemo(
-    () =>
-      chapter.units.filter((unit) =>
-        unit.results.some((result) => hasBeneficiary(result, selected)),
-      ),
-    [chapter.units, selected],
-  );
   const goal = chapter.goals[0];
   const page = data?.pages[chapter.name];
   const headingId = `${chapter.id}-heading`;
+  const sectionProps = {
+    id: chapter.id,
+    "data-chapter": true,
+    style: {
+      // The page already pads scrolling by the site header height.
+      scrollMarginTop: "calc(var(--chapter-nav-height, 0px) + 0.5rem)",
+    },
+  };
+
+  if (filtered && !results.length && !match.units.length)
+    return (
+      <section
+        {...sectionProps}
+        data-empty
+        aria-label={chapter.shortName}
+        className={`${typography.meta} border-t py-4`}
+      >
+        No matching results in{" "}
+        <span className="text-foreground">{chapter.shortName}</span>
+      </section>
+    );
+
   return (
     <section
-      id={chapter.id}
+      {...sectionProps}
       aria-labelledby={headingId}
-      data-chapter
       className="border-t pt-10 pb-6"
-      style={{
-        scrollMarginTop:
-          // The page already pads scrolling by the site header height.
-          "calc(var(--chapter-nav-height, 0px) + 0.5rem)",
-      }}
     >
       <p className={`${typography.eyebrow} text-muted-foreground`}>
         {chapter.name}
@@ -186,7 +300,7 @@ export function Chapter({
           {data && (
             <ExternalLink
               href={page ? `${data.source}#page=${page}` : data.source}
-              className={`${typography.caption} mt-2 inline-block hover:underline hover:underline-offset-4`}
+              className={`${typography.caption} mt-2 inline-block rounded-sm hover:underline hover:underline-offset-4 ${focusRing}`}
             >
               Annual report {data.reportYear}
             </ExternalLink>
@@ -198,24 +312,24 @@ export function Chapter({
         <div className="mt-8">
           <h3 className={typography.subTitle}>Who it serves</h3>
           <ul
-            className="mt-2 flex flex-wrap gap-x-4 gap-y-1"
-            aria-label={`Show results of ${chapter.shortName} for one group`}
+            className="-ms-1.5 mt-2 flex flex-wrap gap-x-1 gap-y-1"
+            aria-label="Show results for one group, in all areas"
           >
             {chapter.beneficiaries.map(({ value, count }) => {
-              const active = value === selected;
+              const active = value === beneficiary;
               return (
                 <li key={value}>
                   <button
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setSelected(active ? null : value)}
-                    className={`${typography.body} rounded-sm text-start underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                    onClick={() => onBeneficiary(active ? null : value)}
+                    className={`${typography.body} inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-start underline-offset-4 hover:underline ${focusRing} ${
                       active
-                        ? "text-un-blue-text underline decoration-2"
+                        ? "bg-un-blue/10 text-un-blue-text"
                         : "text-foreground"
                     }`}
                   >
-                    {beneficiaryLabel(value)}{" "}
+                    {beneficiaryLabel(value)}
                     <span
                       className={
                         active ? "text-un-blue-text" : "text-muted-foreground"
@@ -223,6 +337,9 @@ export function Chapter({
                     >
                       {count}
                     </span>
+                    {active && (
+                      <X aria-hidden="true" className="size-3.5 shrink-0" />
+                    )}
                   </button>
                 </li>
               );
@@ -231,96 +348,95 @@ export function Chapter({
         </div>
       )}
 
-      <div className="mt-10">
-        <h3 className={typography.subTitle}>What was achieved</h3>
-        <ul className="mt-4 grid grid-cols-1 gap-4 md:auto-rows-fr md:grid-cols-2">
-          {featured.map((result) => (
-            <li key={result.id}>
-              <ChapterResultCard
-                result={result}
-                unit={chapter.unitOf.get(result.id)}
-                edition={edition}
-              />
-            </li>
-          ))}
-        </ul>
-        {results.length > featured.length && (
-          <div className="mt-4">
-            <button
-              ref={toggle}
-              type="button"
-              aria-expanded={showAll}
-              data-see-all
-              onClick={() => setShowAll((open) => !open)}
-              className={`${typography.body} inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
-            >
-              {showAll
-                ? "Show fewer results"
-                : `See all ${results.length} results in this area`}
-              <ChevronDown
-                aria-hidden="true"
-                className={`size-4 transition-transform duration-200 ${showAll ? "rotate-180" : ""}`}
-              />
-            </button>
-            {showAll && (
-              <AllResults
-                units={units}
-                selected={selected}
+      {results.length > 0 && (
+        <div className="mt-10">
+          <h3 className={typography.subTitle}>What was achieved</h3>
+          <ul className="mt-4 grid grid-cols-1 gap-4 md:auto-rows-fr md:grid-cols-2">
+            {featured.map((result, index) => (
+              // Two featured results on narrow screens, four on wide ones.
+              <li
+                key={result.id}
+                className={index >= 2 ? "hidden md:block" : ""}
+              >
+                <ChapterResultCard
+                  result={result}
+                  unit={chapter.unitOf.get(result.id)}
+                  edition={edition}
+                />
+              </li>
+            ))}
+          </ul>
+          {results.length > 2 && (
+            <div className="mt-4">
+              <button
+                ref={toggle}
+                type="button"
+                aria-expanded={showAll}
+                data-see-all
+                onClick={() => setShowAll((open) => !open)}
+                className={`${typography.body} inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing} ${results.length <= featured.length ? "md:hidden" : ""}`}
+              >
+                {showAll
+                  ? "Show fewer results"
+                  : `See all ${results.length} results in this area`}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-4 transition-transform duration-200 ${showAll ? "rotate-180" : ""}`}
+                />
+              </button>
+              {showAll && (
+                <>
+                  <AllResults
+                    units={match.units}
+                    matched={matched}
+                    edition={edition}
+                    budget={budget}
+                    mandates={mandates}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAll(false);
+                      requestAnimationFrame(() =>
+                        toggle.current?.scrollIntoView({ block: "center" }),
+                      );
+                    }}
+                    className={`${typography.body} mt-6 inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+                  >
+                    Show fewer results
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="size-4 rotate-180"
+                    />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {match.units.length > 0 && (
+        <div className="mt-10">
+          <h3 className={typography.subTitle}>
+            The programmes behind this work
+          </h3>
+          <ul
+            data-programmes
+            className="mt-3 grid grid-cols-1 gap-x-8 md:grid-cols-2"
+          >
+            {match.units.map((unit) => (
+              <ProgrammeRow
+                key={unit.key}
+                unit={unit}
                 edition={edition}
                 budget={budget}
                 mandates={mandates}
               />
-            )}
-            {showAll && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAll(false);
-                  requestAnimationFrame(() =>
-                    toggle.current?.scrollIntoView({ block: "center" }),
-                  );
-                }}
-                className={`${typography.body} mt-6 inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
-              >
-                Show fewer results
-                <ChevronDown aria-hidden="true" className="size-4 rotate-180" />
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-10">
-        <h3 className={typography.subTitle}>The programmes behind this work</h3>
-        <ul
-          data-programmes
-          className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {units.map((unit) => (
-            <li key={unit.key} className="min-w-0 border-b">
-              <UnitSidebar
-                unit={unit}
-                className="group flex w-full min-w-0 items-baseline gap-2 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <span
-                  className={`${typography.body} min-w-0 flex-1 truncate text-foreground group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4`}
-                  title={unit.name}
-                >
-                  {unit.name}
-                </span>
-                {unit.subprogrammeId && (
-                  <span
-                    className={`${typography.caption} max-w-[40%] shrink-0 truncate`}
-                    title={unit.entity.name}
-                  >
-                    {entityLabel(unit.entity)}
-                  </span>
-                )}
-              </UnitSidebar>
-            </li>
-          ))}
-        </ul>
-      </div>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

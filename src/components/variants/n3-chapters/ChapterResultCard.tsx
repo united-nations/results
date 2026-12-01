@@ -12,6 +12,7 @@ import { displayLocationCodes } from "@/lib/result-location-coverage";
 import {
   entityLabel,
   resultKindLabel,
+  shortEntityName,
   type ProgrammeUnit,
 } from "../shared/units";
 
@@ -38,10 +39,16 @@ export function ChapterResultCard({
 }) {
   const title = formatBudgetHeading(result.title);
   const entity = result.reference.context.entity;
-  const programme = unit
+  // C4: short programme or office name, always followed by the acronym.
+  const name = unit
     ? unit.subprogrammeId
-      ? `${unit.name} · ${entityLabel(entity)}`
-      : unit.name
+      ? unit.name
+      : shortEntityName(unit.name)
+    : shortEntityName(entity.name);
+  const acronym = entityLabel(entity);
+  const programme = acronym === name ? name : `${name} · ${acronym}`;
+  const programmeTitle = unit?.subprogrammeId
+    ? `${unit.name} · ${entity.name}`
     : entity.name;
   const facts = [
     resultKindLabel(result, edition),
@@ -79,7 +86,7 @@ export function ChapterResultCard({
               )}
               <span className={`${typography.caption} ${styles.metadata}`}>
                 {showProgramme && (
-                  <span className="block truncate" title={programme}>
+                  <span className="block truncate" title={programmeTitle}>
                     {programme}
                   </span>
                 )}
