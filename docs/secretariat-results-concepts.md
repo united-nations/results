@@ -68,3 +68,35 @@ and the current sidebars; their own components are copies of the old code.
   the region of China and Serbia, as UN statistics include them there.
 - `src/components/variants/shared/units.ts`: programme units, headline order
   (achieved results with a measure first), and rule-based short office names.
+
+## Priority-area photos
+
+`public/images/priority-areas/` holds the chapter-opener photo of each priority
+area from the Secretary-General's annual report 2025. They are the embedded
+images of the PDF (no text overlay), scaled down for the web. Caption, place,
+date, credit and PDF page are in `data/priority-area-photos-2025.json`; the PDF
+is the copy whose SHA-256 is recorded in
+`data/priority-area-introductions-2025.json`. Replace them with originals from
+UN Photo later. The 2026 report could not be downloaded automatically
+(un.org answers 403; the A/81/1 document has no photos).
+
+The Chapters view and the priority-area side panel show the photos.
+
+# Secretariat deliverables: prototype views
+
+The deliverables page has its own switcher. The current view (24 Nov,
+categories and subcategories) is the only earlier version.
+
+- 3,899 deliverables (3,059 numerical, 840 narrative) of 64 offices, in five
+  categories with standardized subcategories and units.
+- Numerical lines have 2025 planned and actual values and 2026 and 2027 plans.
+- Quantities are added only within one standardized subcategory and unit.
+  A 2025 delivery rate uses only lines that report both the plan and the
+  actual (`src/components/deliverable-variants/shared/data.ts`).
+
+| View                           | Idea                                                                                  | Main audience   |
+| ------------------------------ | ------------------------------------------------------------------------------------- | --------------- |
+| In numbers (`d1-numbers`)      | One figure per output type in plain words, each with the offices that deliver it.     | Curious readers |
+| Output matrix (`d2-matrix`)    | Offices against output types: volume, or share of the 2025 plan delivered.            | Delegates       |
+| Office profiles (`d3-offices`) | One sentence per office on what it delivered in 2025, with all lines in a side panel. | Both            |
+| Delivery check (`d4-delivery`) | Planned against delivered for each numerical line, largest differences first.         | Delegates       |
