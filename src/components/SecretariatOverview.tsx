@@ -1,5 +1,7 @@
 import { SecretariatPage } from "@/components/SecretariatPage";
-import { ResultsOverview } from "@/components/ResultsOverview";
+import { VariantSwitcher } from "@/components/variants/VariantSwitcher";
+import { loadVariantData } from "@/components/variants/server-data";
+import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { formatBudgetHeading } from "@/lib/budget-text";
@@ -37,7 +39,7 @@ export function SecretariatOverview() {
   );
   const results = [...indexedBudgetResults.values()]
     .flat()
-    .map(({ reference, organization, result, location }) => {
+    .map(({ reference, organization, result, location, kind }) => {
       const tag = tagsByResult.get(reference.id);
       const beneficiaries = tag?.beneficiaries.map(formatBudgetHeading) ?? [];
       const section = sectionsById.get(location.section);
@@ -65,6 +67,7 @@ export function SecretariatOverview() {
       return {
         id: reference.id,
         reference,
+        kind,
         beneficiaries,
         locations: codes,
         budgetKeys,
@@ -244,12 +247,14 @@ export function SecretariatOverview() {
 
   return (
     <SecretariatPage>
-      <ResultsOverview
+      <VariantSwitcher
         results={results}
         filterOptions={options}
         edition={budgetEdition}
         budget={secretariatBudget}
         mandates={secretariatMandates}
+        context={buildSecretariatContext()}
+        data={loadVariantData()}
       />
     </SecretariatPage>
   );

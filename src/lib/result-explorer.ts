@@ -17,6 +17,8 @@ export type ExplorerResult = {
   };
   budgetPart?: { number: string; title: string; order: number };
   priority: string;
+  /** "performance": achieved in the last reported year; "planned": planned. */
+  kind?: "performance" | "planned";
   beneficiaries: string[];
   groupColor?: string;
   thumbnail?: ResultThumbnailData;
