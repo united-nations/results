@@ -19,8 +19,10 @@ import {
 } from "@/components/OverviewFocus";
 import {
   priorityAreaIntroduction,
+  priorityAreaPhoto,
   priorityAreaReport,
 } from "@/lib/priority-area-context";
+import { PriorityAreaPhoto } from "@/components/PriorityAreaPhoto";
 
 function PriorityEntities({ priority }: { priority: string }) {
   const { data, failed, retry } = usePublicJson<
@@ -99,6 +101,7 @@ export function PriorityAreaSidebar({
   const parentFocus = useCurrentOverviewFocus();
   const [focusGroup, setFocusGroup] = useState<string>();
   const introduction = priorityAreaIntroduction(priority);
+  const photo = priorityAreaPhoto(priority);
   useOverviewFocus({ kind: "priority", priority, groupId: focusGroup }, open);
   if (!introduction) return null;
   const pages = [
@@ -133,6 +136,13 @@ export function PriorityAreaSidebar({
         closeLabel="Close priority area"
         onClose={() => setOpen(false)}
       >
+        {photo && (
+          <PriorityAreaPhoto
+            photo={photo}
+            aspect="aspect-[16/9]"
+            sizes="(min-width: 1024px) 48rem, 100vw"
+          />
+        )}
         {introduction.sections.map((section) => (
           <section key={section.heading} className="space-y-3">
             <h2 className={typography.sectionTitle}>{section.heading}</h2>

@@ -1,7 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import Image from "next/image";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ChevronRight, X } from "lucide-react";
+import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
+import { SidecarContent } from "@/components/SidecarContent";
+import { withBasePath } from "@/lib/paths";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { typography } from "@un-eosg/ui/typography";
 import { BudgetOverviewSidebar } from "@/components/BudgetOverviewSidebar";
@@ -22,7 +27,7 @@ import {
   type Chapter as ChapterData,
 } from "./chapters";
 import { ChapterResultCard } from "./ChapterResultCard";
-import type { ChaptersData } from "./data";
+import type { ChapterPhoto, ChaptersData } from "./data";
 import type { ChapterMatch } from "./View";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
@@ -194,10 +199,23 @@ function AllResults({
   edition,
   budget,
   mandates,
-}: { units: ProgrammeUnit[]; matched: Set<string> } & Shared) {
+  sticky = true,
+  pageSize,
+}: {
+  units: ProgrammeUnit[];
+  matched: Set<string>;
+  sticky?: boolean;
+  /** Programmes per page; all at once when absent. */
+  pageSize?: number;
+} & Shared) {
+  const withMatches = units.filter((unit) =>
+    unit.results.some((result) => matched.has(result.id)),
+  );
+  const [shown, setShown] = useState(pageSize ?? withMatches.length);
+  const remaining = withMatches.length - shown;
   return (
     <div className="mt-6 space-y-8">
-      {units.map((unit) => {
+      {withMatches.slice(0, shown).map((unit) => {
         const results = unit.results.filter((result) => matched.has(result.id));
         if (!results.length) return null;
         const name = unitDisplayName(unit);
@@ -205,8 +223,8 @@ function AllResults({
         return (
           <section key={unit.key} aria-label={name}>
             <header
-              className="sticky z-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-background py-2"
-              style={{ top: stickyTop }}
+              className={`${sticky ? "sticky z-10" : ""} flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-background py-2`}
+              style={sticky ? { top: stickyTop } : undefined}
             >
               <h4 className="min-w-0 flex-1 basis-full sm:basis-0">
                 <UnitSidebar
@@ -244,6 +262,17 @@ function AllResults({
           </section>
         );
       })}
+      {pageSize !== undefined && remaining > 0 && (
+        <button
+          type="button"
+          onClick={() => setShown((count) => count + pageSize)}
+          className={`${typography.body} inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+        >
+          {remaining <= pageSize
+            ? `Show the last ${remaining} ${remaining === 1 ? "programme" : "programmes"}`
+            : `Show ${pageSize} more programmes (${remaining} left)`}
+        </button>
+      )}
     </div>
   );
 }
@@ -290,6 +319,111 @@ function BeneficiaryButton({
   );
 }
 
+/** Programmes shown in the chapter before "All N programmes". */
+const programmePreview = 8;
+
+type PanelTab = "results" | "programmes";
+
+/** Everything of one chapter, in a side panel, so the page stays short. */
+function ChapterPanel({
+  chapter,
+  units,
+  matched,
+  resultCount,
+  filtered,
+  tab,
+  onTab,
+  onClose,
+  edition,
+  budget,
+  mandates,
+}: {
+  chapter: ChapterData;
+  units: ProgrammeUnit[];
+  matched: Set<string>;
+  resultCount: number;
+  filtered: boolean;
+  tab: PanelTab | null;
+  onTab: (tab: PanelTab) => void;
+  onClose: () => void;
+} & Shared) {
+  return (
+    <Dialog.Root
+      open={tab !== null}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      {tab !== null && (
+        <SidecarContent
+          title={chapter.shortName}
+          eyebrow={chapter.name}
+          closeLabel="Close"
+          onClose={onClose}
+          headerMetadata={
+            <SegmentedControl
+              label="Show"
+              value={tab}
+              onValueChange={(value) => onTab(value as PanelTab)}
+              options={[
+                {
+                  value: "results",
+                  label: `${filtered ? "Matching results" : "Results"} (${resultCount})`,
+                },
+                { value: "programmes", label: `Programmes (${units.length})` },
+              ]}
+            />
+          }
+        >
+          {tab === "results" ? (
+            <AllResults
+              units={units}
+              matched={matched}
+              edition={edition}
+              budget={budget}
+              mandates={mandates}
+              sticky={false}
+              pageSize={10}
+            />
+          ) : (
+            <ul className="grid grid-cols-1">
+              {units.map((unit) => (
+                <ProgrammeRow
+                  key={unit.key}
+                  unit={unit}
+                  edition={edition}
+                  budget={budget}
+                  mandates={mandates}
+                />
+              ))}
+            </ul>
+          )}
+        </SidecarContent>
+      )}
+    </Dialog.Root>
+  );
+}
+
+function ChapterPhotoFigure({ photo }: { photo: ChapterPhoto }) {
+  return (
+    <figure className="mt-6">
+      <div className="aspect-[21/9] overflow-hidden rounded-sm bg-secondary">
+        <Image
+          src={withBasePath(photo.src)}
+          alt={photo.caption}
+          width={photo.width}
+          height={photo.height}
+          sizes="(min-width: 1152px) 72rem, 100vw"
+          className="size-full object-cover"
+        />
+      </div>
+      <figcaption className={`${typography.caption} mt-2 max-w-[70ch]`}>
+        {photo.caption}
+        {photo.placeAndDate ? ` (${photo.placeAndDate})` : ""}{" "}
+        <span className="whitespace-nowrap">{photo.credit}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function Chapter({
   chapter,
   match,
@@ -308,14 +442,25 @@ export function Chapter({
   onBeneficiary: (value: string | null) => void;
   data: ChaptersData | null;
 } & Shared) {
-  const [showAll, setShowAll] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<PanelTab | null>(null);
   const results = match.results;
   const matched = useMemo(
     () => new Set(results.map((result) => result.id)),
     [results],
   );
   const featured = useMemo(() => featuredResults(results), [results]);
+  // Largest programmes first: 2025 expenditure, then number of results.
+  const rankedUnits = useMemo(() => {
+    const amount = (unit: ProgrammeUnit) =>
+      unitFunding(budget, mandates, unit.results).money.amount ?? -1;
+    return match.units.toSorted(
+      (a, b) =>
+        amount(b) - amount(a) ||
+        b.results.length - a.results.length ||
+        a.name.localeCompare(b.name),
+    );
+  }, [match.units, budget, mandates]);
+  const photo = data?.photos[chapter.name];
   const goal = chapter.goals[0];
   const page = data?.pages[chapter.name];
   const headingId = `${chapter.id}-heading`;
@@ -353,6 +498,7 @@ export function Chapter({
       <h2 id={headingId} className={`${typography.sectionTitle} mt-1`}>
         {chapter.shortName}
       </h2>
+      {photo && !filtered && <ChapterPhotoFigure photo={photo} />}
       {goal && (
         <div className={`max-w-[70ch] ${filtered ? "mt-2" : "mt-5"}`}>
           <p
@@ -448,53 +594,17 @@ export function Chapter({
             ))}
           </ul>
           {results.length > 2 && (
-            <div className="mt-4">
-              <button
-                ref={toggle}
-                type="button"
-                aria-expanded={showAll}
-                data-see-all
-                onClick={() => setShowAll((open) => !open)}
-                className={`${typography.body} inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing} ${results.length <= featured.length ? "md:hidden" : ""}`}
-              >
-                {showAll
-                  ? "Show fewer results"
-                  : filtered
-                    ? `See all ${results.length} matching results`
-                    : `See all ${results.length} results in this area`}
-                <ChevronDown
-                  aria-hidden="true"
-                  className={`size-4 transition-transform duration-200 ${showAll ? "rotate-180" : ""}`}
-                />
-              </button>
-              {showAll && (
-                <>
-                  <AllResults
-                    units={match.units}
-                    matched={matched}
-                    edition={edition}
-                    budget={budget}
-                    mandates={mandates}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAll(false);
-                      requestAnimationFrame(() =>
-                        toggle.current?.scrollIntoView({ block: "center" }),
-                      );
-                    }}
-                    className={`${typography.body} mt-6 inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
-                  >
-                    Show fewer results
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="size-4 rotate-180"
-                    />
-                  </button>
-                </>
-              )}
-            </div>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("results")}
+              className={`${typography.body} mt-4 inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing} ${results.length <= featured.length ? "md:hidden" : ""}`}
+            >
+              {filtered
+                ? `See all ${results.length} matching results`
+                : `See all ${results.length} results in this area`}
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </button>
           )}
         </div>
       )}
@@ -504,11 +614,16 @@ export function Chapter({
           <h3 className={typography.subTitle}>
             The programmes behind this work
           </h3>
+          {rankedUnits.length > programmePreview && (
+            <p className={`${typography.meta} mt-1`}>
+              The {programmePreview} largest by 2025 expenditure
+            </p>
+          )}
           <ul
             data-programmes
             className="mt-3 grid grid-cols-1 gap-x-8 md:grid-cols-2"
           >
-            {match.units.map((unit) => (
+            {rankedUnits.slice(0, programmePreview).map((unit) => (
               <ProgrammeRow
                 key={unit.key}
                 unit={unit}
@@ -518,8 +633,32 @@ export function Chapter({
               />
             ))}
           </ul>
+          {rankedUnits.length > programmePreview && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("programmes")}
+              className={`${typography.body} mt-4 inline-flex items-center gap-1 rounded-sm text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+            >
+              All {rankedUnits.length} programmes
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </button>
+          )}
         </div>
       )}
+      <ChapterPanel
+        chapter={chapter}
+        units={rankedUnits}
+        matched={matched}
+        resultCount={results.length}
+        filtered={filtered}
+        tab={panel}
+        onTab={setPanel}
+        onClose={() => setPanel(null)}
+        edition={edition}
+        budget={budget}
+        mandates={mandates}
+      />
     </section>
   );
 }

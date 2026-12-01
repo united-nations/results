@@ -14,7 +14,9 @@ import { unclassified } from "@/lib/result-explorer";
 import type { VariantProps } from "../types";
 import { buildChapters, type Chapter as ChapterData } from "./chapters";
 import { Chapter } from "./Chapter";
-import type { ChaptersData } from "./data";
+import Image from "next/image";
+import { withBasePath } from "@/lib/paths";
+import type { ChapterPhoto, ChaptersData } from "./data";
 import { ChapterNav, ReaderBar } from "./ReaderBar";
 import {
   emptyReaderFilter,
@@ -49,14 +51,30 @@ function ChapterCard({
   match,
   filtered,
   onJump,
+  photo,
+  overall,
 }: {
   chapter: ChapterData;
   match: ChapterMatch;
   filtered: boolean;
   onJump: (id: string) => void;
+  photo?: ChapterPhoto;
+  overall: { shares: Map<string, number> };
 }) {
+  // Groups this area serves more than the Secretariat does on average
+  // (share of tags here ÷ share of tags overall), from at least 3 results.
+  const tagged = chapter.beneficiaries.reduce(
+    (sum, { count }) => sum + count,
+    0,
+  );
   const top = chapter.beneficiaries
-    .filter(({ value }) => !generalGroups.has(value))
+    .filter(({ value, count }) => !generalGroups.has(value) && count >= 3)
+    .map(({ value, count }) => ({
+      value,
+      lift: count / tagged / (overall.shares.get(value) ?? 1),
+    }))
+    .filter(({ lift }) => lift >= 1.3)
+    .sort((a, b) => b.lift - a.lift)
     .slice(0, 2)
     .map(({ value }) => value);
   const empty = filtered && !match.results.length && !match.units.length;
@@ -69,8 +87,22 @@ function ChapterCard({
         event.preventDefault();
         onJump(chapter.id);
       }}
-      className="group block h-full rounded-sm border-t pt-3 pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group block h-full rounded-sm pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
+      {photo ? (
+        <span className="mb-3 block aspect-[16/9] overflow-hidden rounded-sm bg-secondary">
+          <Image
+            src={withBasePath(photo.src)}
+            alt=""
+            width={photo.width}
+            height={photo.height}
+            sizes="(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
+            className={`size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] ${empty ? "opacity-40 grayscale" : ""}`}
+          />
+        </span>
+      ) : (
+        <span className="mb-3 block border-t" />
+      )}
       <span
         className={`${typography.subTitle} block group-hover:text-un-blue-text group-hover:underline group-hover:underline-offset-4 ${empty ? "text-muted-foreground" : ""}`}
       >
@@ -84,9 +116,9 @@ function ChapterCard({
       {top.length > 0 && (
         <span
           className={`${typography.meta} mt-1 block truncate`}
-          title={`Mostly for: ${top.join(" · ")}`}
+          title={`Notably for: ${top.join(" · ")}`}
         >
-          Mostly for: {top.join(" · ")}
+          Notably for: {top.join(" · ")}
         </span>
       )}
     </a>
@@ -101,6 +133,18 @@ export default function View(props: VariantProps) {
     [results, context],
   );
   const codes = useMemo(() => entityCodeIndex(context), [context]);
+  const overall = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const chapter of chapters)
+      for (const { value, count } of chapter.beneficiaries)
+        counts.set(value, (counts.get(value) ?? 0) + count);
+    const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+    return {
+      shares: new Map(
+        [...counts].map(([value, count]) => [value, count / (total || 1)]),
+      ),
+    };
+  }, [chapters]);
 
   const [filter, setFilter] = useState<ReaderFilter>(emptyReaderFilter);
   const deferred = useDeferredValue(filter);
@@ -309,7 +353,7 @@ export default function View(props: VariantProps) {
         <h2 id="chapters-heading" className={typography.sectionTitle}>
           {chapters.length === 9 ? "Nine areas of work" : "Areas of work"}
         </h2>
-        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
           {chapters.map((chapter) => (
             <li key={chapter.id}>
               <ChapterCard
@@ -317,6 +361,8 @@ export default function View(props: VariantProps) {
                 match={matches.get(chapter.id)!}
                 filtered={active}
                 onJump={jump}
+                photo={data?.photos[chapter.name]}
+                overall={overall}
               />
             </li>
           ))}
