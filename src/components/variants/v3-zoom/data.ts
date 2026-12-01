@@ -1,7 +1,4 @@
-import {
-  type BudgetContent,
-  budgetEntities,
-} from "@/lib/programme-budget";
+import { type BudgetContent, budgetEntities } from "@/lib/programme-budget";
 import { formatBudgetText } from "@/lib/budget-text";
 
 // Same summary as the old SecretariatOverview (commit b623225): the

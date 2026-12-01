@@ -12,7 +12,10 @@ import { SecretariatMandateCount } from "@/components/SecretariatMandateCount";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { secretariatActionBox } from "@/lib/secretariat-action-box";
-import { openBudgetLink, type SecretariatBudget } from "@/lib/secretariat-budget";
+import {
+  openBudgetLink,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
 import {
   sectionMandatesHref,
   type SecretariatMandates,
@@ -99,7 +102,9 @@ export function UnitPanel({
             </ul>
           </div>
         ))}
-      <div className={`${styles.actions} mt-4 flex flex-wrap items-center gap-2`}>
+      <div
+        className={`${styles.actions} mt-4 flex flex-wrap items-center gap-2`}
+      >
         {budgetLink && (
           <SecretariatBudgetAmount
             amount={funding.money.amount}

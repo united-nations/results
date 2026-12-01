@@ -149,22 +149,20 @@ function buildDirectory(): PriorityGroup[] {
 
 function componentNodes(contents: BudgetContent[], scope: BudgetScope) {
   const names = new Set(contents.flatMap(({ component }) => component ?? []));
-  return [...names].map(
-    (component): BudgetHierarchyNode => ({
-      id: JSON.stringify([
-        ...scope.sections,
-        scope.entity,
-        scope.subprogrammeId,
-        component,
-      ]),
-      label: /^Component\b/i.test(component)
-        ? component
-        : `Component · ${component}`,
-      entityIds: scope.entity ? [scope.entity] : [],
-      scope: { ...scope, component },
-      children: [],
-    }),
-  );
+  return [...names].map((component): BudgetHierarchyNode => ({
+    id: JSON.stringify([
+      ...scope.sections,
+      scope.entity,
+      scope.subprogrammeId,
+      component,
+    ]),
+    label: /^Component\b/i.test(component)
+      ? component
+      : `Component · ${component}`,
+    entityIds: scope.entity ? [scope.entity] : [],
+    scope: { ...scope, component },
+    children: [],
+  }));
 }
 
 function entitiesInSection(section: string): BudgetHierarchyNode[] {
@@ -243,5 +241,8 @@ function buildBudgetHierarchy(): BudgetHierarchyNode[] {
 
 /** Server-computed data for this view. */
 export function loadData(): V2Data {
-  return { directory: buildDirectory(), budgetHierarchy: buildBudgetHierarchy() };
+  return {
+    directory: buildDirectory(),
+    budgetHierarchy: buildBudgetHierarchy(),
+  };
 }

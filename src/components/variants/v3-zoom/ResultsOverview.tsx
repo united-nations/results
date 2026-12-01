@@ -25,10 +25,7 @@ import {
   resultTypography,
 } from "./SecretariatHierarchy";
 import { ResultCard, ResultCardContent } from "./ResultCard";
-import {
-  priorityAreaColors,
-  priorityAreaAnchor,
-} from "./priority-area-colors";
+import { priorityAreaColors, priorityAreaAnchor } from "./priority-area-colors";
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import styles from "./ResultsOverview.module.css";
 import { BudgetResultPreview } from "@/components/BudgetResultPreview";

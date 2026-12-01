@@ -4,7 +4,10 @@ import type {
   SecretariatContext,
 } from "@/lib/secretariat-context";
 import { programmeUnitKey } from "@/lib/secretariat-context";
-import { resultGroupBudget, type SecretariatBudget } from "@/lib/secretariat-budget";
+import {
+  resultGroupBudget,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
 import {
   resultGroupMandates,
   type SecretariatMandates,

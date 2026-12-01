@@ -18,7 +18,12 @@ const tabs = [
   { href: "#locations", label: "Locations" },
 ];
 
-export default function View({ results, edition, context, data }: VariantProps) {
+export default function View({
+  results,
+  edition,
+  context,
+  data,
+}: VariantProps) {
   const { directory, budgetHierarchy } = data as V2Data;
   const [active, setActive] = useState(tabs[0].href);
   const top = useRef<HTMLDivElement>(null);

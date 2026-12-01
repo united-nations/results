@@ -15,7 +15,10 @@ import {
 } from "@/components/SecretariatDetailsSidebar";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { openBudgetLink, type SecretariatBudget } from "@/lib/secretariat-budget";
+import {
+  openBudgetLink,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
 import {
   sectionMandatesHref,
   type SecretariatMandates,
@@ -27,7 +30,12 @@ import {
   type ProgrammeUnit,
 } from "../shared/units";
 import { readingOptions } from "./Navigator";
-import { ancestors, type KindFilter, type Reading, type TreeNode } from "./tree";
+import {
+  ancestors,
+  type KindFilter,
+  type Reading,
+  type TreeNode,
+} from "./tree";
 
 const unitPage = 12;
 
@@ -254,9 +262,7 @@ function UnitGroups({
             onClick={() => setShown((count) => count + unitPage)}
           >
             Show {Math.min(unitPage, remaining)} more programmes
-            <span className={typography.caption}>
-              {remaining} not shown
-            </span>
+            <span className={typography.caption}>{remaining} not shown</span>
           </Button>
         </div>
       )}
@@ -355,8 +361,14 @@ export function NodePane({
               </button>
             </li>
             {ancestors(node).map((ancestor) => (
-              <li key={ancestor.path} className="flex min-w-0 items-center gap-x-1">
-                <ChevronRight aria-hidden className="size-3 shrink-0 rtl:-scale-x-100" />
+              <li
+                key={ancestor.path}
+                className="flex min-w-0 items-center gap-x-1"
+              >
+                <ChevronRight
+                  aria-hidden
+                  className="size-3 shrink-0 rtl:-scale-x-100"
+                />
                 <button
                   type="button"
                   onClick={() => shared.onSelect(ancestor.path)}
@@ -430,9 +442,7 @@ export function OverviewPane({
 }: {
   reading: Reading;
   nodes: TreeNode[];
-  restrictFor: (
-    node: TreeNode,
-  ) => ((result: ExplorerResult) => boolean) | null;
+  restrictFor: (node: TreeNode) => ((result: ExplorerResult) => boolean) | null;
   shared: Shared;
 }) {
   const rows = useMemo(() => {
@@ -442,7 +452,14 @@ export function OverviewPane({
       const results = node.results.filter(
         (result) => kindMatch(result) && (!only || only(result)),
       );
-      const units = new Set(results.map((result) => result.reference.entity + ":" + (result.reference.context.subprogramme?.id ?? "entity")));
+      const units = new Set(
+        results.map(
+          (result) =>
+            result.reference.entity +
+            ":" +
+            (result.reference.context.subprogramme?.id ?? "entity"),
+        ),
+      );
       const examples: ExplorerResult[] = [];
       const seen = new Set<string>();
       for (const result of headlineOrder(results)) {
@@ -454,8 +471,9 @@ export function OverviewPane({
       }
       const color =
         node.kind === "priority"
-          ? shared.context.priorities.find((entry) => entry.name === node.priority)
-              ?.color
+          ? shared.context.priorities.find(
+              (entry) => entry.name === node.priority,
+            )?.color
           : undefined;
       return { node, results, units: units.size, examples, color };
     });
@@ -492,7 +510,8 @@ export function OverviewPane({
                   )}
                   <span className="truncate">{node.label}</span>
                 </span>
-                {(node.caption ?? (node.title !== node.label ? node.title : null)) && (
+                {(node.caption ??
+                  (node.title !== node.label ? node.title : null)) && (
                   <span
                     className={`${typography.caption} block truncate ${color ? "ps-4" : ""}`}
                     title={node.caption ?? node.title}
@@ -507,7 +526,9 @@ export function OverviewPane({
                   {results.length} {results.length === 1 ? "result" : "results"}
                 </span>
               </span>
-              <span className={`min-w-0 space-y-1 pt-0.5 ${color ? "ps-4 lg:ps-0" : ""}`}>
+              <span
+                className={`min-w-0 space-y-1 pt-0.5 ${color ? "ps-4 lg:ps-0" : ""}`}
+              >
                 {examples.map((result) => (
                   <span
                     key={result.id}

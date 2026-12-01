@@ -8,11 +8,32 @@ import { typography } from "@un-eosg/ui/typography";
 import type { Reading, TreeNode } from "./tree";
 
 export const readingOptions = [
-  { value: "topics", label: "Topics", description: "Priority areas and their programmes" },
-  { value: "beneficiaries", label: "Beneficiaries", description: "Who the results serve" },
-  { value: "budget", label: "Budget", description: "Parts, sections, entities and subprogrammes of the programme budget" },
-  { value: "entities", label: "Entities", description: "Departments and offices from A to Z" },
-] as const satisfies readonly { value: Reading; label: string; description: string }[];
+  {
+    value: "topics",
+    label: "Topics",
+    description: "Priority areas and their programmes",
+  },
+  {
+    value: "beneficiaries",
+    label: "Beneficiaries",
+    description: "Who the results serve",
+  },
+  {
+    value: "budget",
+    label: "Budget",
+    description:
+      "Parts, sections, entities and subprogrammes of the programme budget",
+  },
+  {
+    value: "entities",
+    label: "Entities",
+    description: "Departments and offices from A to Z",
+  },
+] as const satisfies readonly {
+  value: Reading;
+  label: string;
+  description: string;
+}[];
 
 export type SearchState = {
   active: boolean;
@@ -52,7 +73,10 @@ export function Navigator(props: NavigatorProps) {
     const top = row.offsetTop - container.offsetTop;
     if (top < container.scrollTop + 8)
       container.scrollTo({ top: Math.max(0, top - 40), behavior: "smooth" });
-    else if (top + row.offsetHeight > container.scrollTop + container.clientHeight - 8)
+    else if (
+      top + row.offsetHeight >
+      container.scrollTop + container.clientHeight - 8
+    )
       container.scrollTo({
         top: top - container.clientHeight + row.offsetHeight + 40,
         behavior: "smooth",
@@ -68,7 +92,9 @@ export function Navigator(props: NavigatorProps) {
 
   const renderNodes = (nodes: TreeNode[]) =>
     nodes
-      .filter((node) => !props.search.active || props.search.keep.has(node.path))
+      .filter(
+        (node) => !props.search.active || props.search.keep.has(node.path),
+      )
       .map((node) => {
         const open = isOpen(node);
         const selected = node.path === selectedPath;
@@ -143,7 +169,7 @@ export function Navigator(props: NavigatorProps) {
               )}
             </div>
             {hasChildren && open && (
-              <ul className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150">
+              <ul className="motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in-0">
                 {renderNodes(node.children)}
               </ul>
             )}

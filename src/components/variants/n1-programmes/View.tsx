@@ -119,7 +119,8 @@ export default function View(props: VariantProps) {
     const element = rowElement(pending.key);
     if (!element) return;
     const shift = element.getBoundingClientRect().top - pending.top;
-    if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+    if (Math.abs(shift) > 1)
+      window.scrollBy({ top: shift, behavior: "instant" });
   }, [openKey]);
 
   // The jump index follows the scroll position.
@@ -132,8 +133,9 @@ export default function View(props: VariantProps) {
       const root = list.current;
       if (!root) return;
       const offset =
-        root.querySelector<HTMLElement>("[data-jump-index]")?.getBoundingClientRect()
-          .bottom ?? 0;
+        root
+          .querySelector<HTMLElement>("[data-jump-index]")
+          ?.getBoundingClientRect().bottom ?? 0;
       let current: string | null = null;
       for (const section of root.querySelectorAll<HTMLElement>(
         "[data-index-key]",
@@ -216,7 +218,10 @@ export default function View(props: VariantProps) {
           />
         </div>
       </div>
-      <p className={`${typography.caption} mt-1 min-h-4 px-2`} aria-live="polite">
+      <p
+        className={`${typography.caption} mt-1 min-h-4 px-2`}
+        aria-live="polite"
+      >
         {searching &&
           (visible.size
             ? `${visible.size} ${visible.size === 1 ? "programme" : "programmes"} match “${deferredQuery.trim()}”`
@@ -417,8 +422,12 @@ const UnitRow = memo(function UnitRow({
             {caption}
           </span>
         </span>
-        <span className={`${styles.headline} flex min-w-0 items-baseline gap-2`}>
-          <span className={`${typography.caption} hidden w-25 shrink-0 md:inline`}>
+        <span
+          className={`${styles.headline} flex min-w-0 items-baseline gap-2`}
+        >
+          <span
+            className={`${typography.caption} hidden w-25 shrink-0 md:inline`}
+          >
             {kind}
           </span>
           <span
@@ -428,9 +437,7 @@ const UnitRow = memo(function UnitRow({
             {title}
           </span>
         </span>
-        <span
-          className={`${styles.more} flex items-center justify-end gap-2`}
-        >
+        <span className={`${styles.more} flex items-center justify-end gap-2`}>
           {more && (
             <span
               className={`${typography.caption} whitespace-nowrap`}
@@ -447,7 +454,12 @@ const UnitRow = memo(function UnitRow({
         </span>
       </button>
       {open && (
-        <div id={panelId} role="region" aria-label={name} className={styles.panel}>
+        <div
+          id={panelId}
+          role="region"
+          aria-label={name}
+          className={styles.panel}
+        >
           <UnitPanel
             entry={entry}
             edition={edition}

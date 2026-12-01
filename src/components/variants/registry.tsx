@@ -11,8 +11,9 @@ function loading() {
   );
 }
 
-const view = (load: () => Promise<{ default: React.ComponentType<VariantProps> }>) =>
-  dynamic(load, { loading });
+const view = (
+  load: () => Promise<{ default: React.ComponentType<VariantProps> }>,
+) => dynamic(load, { loading });
 
 /** Order in the switcher. "current" is the default view. */
 export const variants: VariantDefinition[] = [

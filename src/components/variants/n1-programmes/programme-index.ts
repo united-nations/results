@@ -83,16 +83,17 @@ export function groupUnits(
       },
     }));
   }
-  const byEntity = [
-    ...Map.groupBy(sorted, (unit) => unit.entity.id),
-  ].sort(([, a], [, b]) => a[0].entity.name.localeCompare(b[0].entity.name));
+  const byEntity = [...Map.groupBy(sorted, (unit) => unit.entity.id)].sort(
+    ([, a], [, b]) => a[0].entity.name.localeCompare(b[0].entity.name),
+  );
   return byEntity.map(([key, members]) => {
     const { entity } = members[0];
     const letter = entity.name.charAt(0).toUpperCase();
     return {
       key,
       heading: entity.name,
-      caption: entity.code && entity.code !== entity.name ? entity.code : undefined,
+      caption:
+        entity.code && entity.code !== entity.name ? entity.code : undefined,
       index: { key: letter, label: letter, title: letter },
       units: members.toSorted((a, b) => (a.number ?? 0) - (b.number ?? 0)),
     };

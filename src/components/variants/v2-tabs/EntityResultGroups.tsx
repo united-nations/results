@@ -54,7 +54,9 @@ export function EntityResultGroups({
           >
             {entity.code && (
               <>
-                <span className="me-1 text-un-blue-text">{entity.code}</span>{" "}
+                <span className="me-1 text-un-blue-text">
+                  {entity.code}
+                </span>{" "}
               </>
             )}
             {entity.name !== entity.code && entity.name}

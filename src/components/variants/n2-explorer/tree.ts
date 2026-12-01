@@ -51,7 +51,8 @@ type Draft = Omit<
 
 function countKinds(results: ExplorerResult[]) {
   let performance = 0;
-  for (const result of results) if (result.kind === "performance") performance++;
+  for (const result of results)
+    if (result.kind === "performance") performance++;
   return {
     all: results.length,
     performance,
@@ -117,9 +118,7 @@ function unitDraft(
 function entityDraft(units: ProgrammeUnit[], sectionNumber?: string): Draft {
   const entity = units[0].entity;
   const label = entityLabel(entity);
-  const ordered = [...units].sort(
-    (a, b) => (a.number ?? 0) - (b.number ?? 0),
-  );
+  const ordered = [...units].sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
   const only = ordered.length === 1 && !ordered[0].subprogrammeId;
   return {
     id: `entity:${entity.id}`,
@@ -180,7 +179,9 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
     name.toLowerCase(),
   );
   const values = [
-    ...new Set(units.flatMap((unit) => unit.results.flatMap((r) => r.beneficiaries))),
+    ...new Set(
+      units.flatMap((unit) => unit.results.flatMap((r) => r.beneficiaries)),
+    ),
   ].sort((a, b) => {
     const rank = (value: string) => {
       const index = order.indexOf(value.toLowerCase());
@@ -236,7 +237,9 @@ function beneficiaries(units: ProgrammeUnit[]): Draft[] {
   }
   const untagged = (result: ExplorerResult) => !result.beneficiaries.length;
   if (units.some((unit) => unit.results.some(untagged)))
-    drafts.push(group("No beneficiary tagged", untagged, "No beneficiary tagged"));
+    drafts.push(
+      group("No beneficiary tagged", untagged, "No beneficiary tagged"),
+    );
   return drafts;
 }
 
@@ -265,7 +268,9 @@ function budget(units: ProgrammeUnit[]): Draft[] {
           id: `section:${sectionNumber}`,
           aliases: [`section:${sectionNumber}`],
           kind: "section" as const,
-          label: section ? `${section.number} · ${section.name}` : sectionNumber,
+          label: section
+            ? `${section.number} · ${section.name}`
+            : sectionNumber,
           title: section
             ? `Section ${section.number}. ${section.name}`
             : sectionNumber,

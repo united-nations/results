@@ -36,9 +36,9 @@ labels on a unit, not levels the reader must open.
 
 ## New concepts
 
-| View | Idea | Main audience | Big picture | Small picture |
-| --- | --- | --- | --- | --- |
-| Programme index (`n1-programmes`) | Each programme unit is one row with one headline result. A row opens in place to show all its results, its goal, money and mandates. | Both | All 234 units in one list, grouped by topic, budget or entity | A real result on every row; all results one click away |
-| Two-pane explorer (`n2-explorer`) | A tree with four readings (topic, beneficiary, budget, entity) beside a reading pane with the results of the selection. | Delegates | The tree stays visible | The reading pane |
-| Chapters (`n3-chapters`) | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them. | Curious readers | Nine chapter cards at the top | Featured results in each chapter |
-| Results index (`n4-index`) | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both | Outline with counts | About 25 results per screen |
+| View                              | Idea                                                                                                                                       | Main audience   | Big picture                                                   | Small picture                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| Programme index (`n1-programmes`) | Each programme unit is one row with one headline result. A row opens in place to show all its results, its goal, money and mandates.       | Both            | All 234 units in one list, grouped by topic, budget or entity | A real result on every row; all results one click away |
+| Two-pane explorer (`n2-explorer`) | A tree with four readings (topic, beneficiary, budget, entity) beside a reading pane with the results of the selection.                    | Delegates       | The tree stays visible                                        | The reading pane                                       |
+| Chapters (`n3-chapters`)          | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them.          | Curious readers | Nine chapter cards at the top                                 | Featured results in each chapter                       |
+| Results index (`n4-index`)        | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both            | Outline with counts                                           | About 25 results per screen                            |

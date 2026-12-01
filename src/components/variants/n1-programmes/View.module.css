@@ -20,11 +20,7 @@
   padding-inline: 0.5rem;
   overflow-x: auto;
   scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    black calc(100% - 2.5rem),
-    transparent
-  );
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
 }
 
 .indexScroller::-webkit-scrollbar {

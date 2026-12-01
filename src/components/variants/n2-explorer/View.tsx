@@ -110,7 +110,11 @@ export default function View(props: VariantProps) {
   const restrictFor = useCallback(
     (node: TreeNode) => {
       if (!matchedResults) return null;
-      if ([node, ...ancestors(node)].some((entry) => search.labels.has(entry.path)))
+      if (
+        [node, ...ancestors(node)].some((entry) =>
+          search.labels.has(entry.path),
+        )
+      )
         return null;
       return (result: ExplorerResult) => matchedResults.has(result.id);
     },
@@ -205,8 +209,10 @@ export default function View(props: VariantProps) {
     (unit: ProgrammeUnit) => {
       const id = `unit:${unit.key}`;
       const scope = selected ? [selected] : nodes;
-      for (const node of walk(scope)) if (node.aliases.includes(id)) return node.path;
-      for (const node of walk(nodes)) if (node.aliases.includes(id)) return node.path;
+      for (const node of walk(scope))
+        if (node.aliases.includes(id)) return node.path;
+      for (const node of walk(nodes))
+        if (node.aliases.includes(id)) return node.path;
       return null;
     },
     [selected, nodes],

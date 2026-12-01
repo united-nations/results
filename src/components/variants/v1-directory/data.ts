@@ -1,9 +1,6 @@
 // Restored from commit ac809b6 (src/app/page.tsx and
 // src/lib/entity-descriptions.ts). Runs on the server at build time.
-import {
-  type BudgetEntity,
-  budgetEntities,
-} from "@/lib/programme-budget";
+import { type BudgetEntity, budgetEntities } from "@/lib/programme-budget";
 import source from "./entity-descriptions-2027.json";
 
 type EntityDescription = {
