@@ -18,11 +18,8 @@ import {
   emptyExplorerFilters,
   filterExplorerResults,
   globalLocation,
-  resultFacetValues,
   unclassified,
-  type ExplorerFilters,
   type ExplorerResult,
-  type FilterDimension,
 } from "@/lib/result-explorer";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { openBudgetLink, resultGroupBudget } from "@/lib/secretariat-budget";
@@ -31,9 +28,20 @@ import {
   sectionMandatesHref,
 } from "@/lib/secretariat-mandates";
 import type { VariantProps } from "../types";
-import { buildGroups, type GroupBy, type IndexGroup } from "./grouping";
+import { entityLabel, shortEntityName } from "../shared/units";
+import {
+  buildGroups,
+  otherTopicLabel,
+  type GroupBy,
+  type IndexGroup,
+} from "./grouping";
 import { InlineChoice, type ChoiceOption } from "./QuestionSentence";
-import { ResultsIndexList, UnitFundingContext } from "./ResultsIndexList";
+import {
+  GroupMoneyContext,
+  PlaceNamesContext,
+  ResultsIndexList,
+  UnitFundingContext,
+} from "./ResultsIndexList";
 import type { UnitFunding } from "./CompactFunding";
 
 type Kind = "performance" | "planned";
@@ -42,9 +50,20 @@ type Choices = {
   topic: string | null;
   who: string | null;
   where: string | null;
+  offices: string[];
 };
-const noChoices: Choices = { kind: null, topic: null, who: null, where: null };
+type Dimension = keyof Choices;
+const noChoices: Choices = {
+  kind: null,
+  topic: null,
+  who: null,
+  where: null,
+  offices: [],
+};
 const memberStates = "__member-states";
+const regionOrder = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
+/** Height of the sticky bar under the site header (summary or "Jump to"). */
+const barHeight = 44;
 
 const groupByOptions = [
   { value: "topic", label: "Topic" },
@@ -60,6 +79,75 @@ function headerHeight() {
   return Number.parseFloat(value) || 0;
 }
 
+type Lookup = {
+  entities: Map<string, { id: string; code: string }>;
+  sections: Map<string, string>;
+  parts: Map<string, string>;
+};
+
+/** Reads entity acronyms ("dppa"), "section 3" and "part II" in the query as
+ * structure; the rest stays full text. Structured parts combine with OR. */
+function parseQuery(query: string, lookup: Lookup) {
+  const keys: string[] = [];
+  const labels: string[] = [];
+  let text = query.replace(
+    /\bsection\s+(\d+[a-z]?)\b/gi,
+    (match, number: string) => {
+      const name = lookup.sections.get(number.toLowerCase());
+      if (!name) return match;
+      keys.push(`section:${number.toLowerCase()}`);
+      labels.push(`Section ${number.toUpperCase()} · ${name}`);
+      return " ";
+    },
+  );
+  text = text.replace(
+    /\bpart\s+([ivxlcdm]+|\d+)\b/gi,
+    (match, number: string) => {
+      const title = lookup.parts.get(number.toLowerCase());
+      if (!title) return match;
+      keys.push(`part:${number.toLowerCase()}`);
+      labels.push(`Part ${number.toUpperCase()} · ${title}`);
+      return " ";
+    },
+  );
+  const rest: string[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const entity = lookup.entities.get(word.toLowerCase());
+    if (entity) {
+      keys.push(`entity:${entity.id}`.toLowerCase());
+      labels.push(entity.code);
+    } else rest.push(word);
+  }
+  return { keys: new Set(keys), labels, text: rest.join(" ") };
+}
+
+function placeKeys(
+  result: ExplorerResult,
+  regions: VariantProps["context"]["countryRegions"],
+) {
+  const keys = new Set<string>();
+  if (result.locations === "global") keys.add(globalLocation);
+  else if (!result.locations?.length) keys.add(unclassified);
+  else
+    for (const code of result.locations) {
+      keys.add(code);
+      const region = regions[code];
+      if (region) {
+        keys.add(`region:${region.region}`);
+        keys.add(`subregion:${region.subregion}`);
+      }
+    }
+  return keys;
+}
+
+const tally = (values: Iterable<string>[]) => {
+  const map = new Map<string, number>();
+  for (const list of values)
+    for (const value of new Set(list))
+      map.set(value, (map.get(value) ?? 0) + 1);
+  return map;
+};
+
 export default function View({
   results,
   filterOptions,
@@ -71,8 +159,10 @@ export default function View({
   const [choices, setChoices] = useState<Choices>(noChoices);
   const [query, setQuery] = useState("");
   const [groupBy, setGroupBy] = useState<GroupBy>("topic");
+  const autoEntity = useRef(false);
   const deferredQuery = useDeferredValue(query);
   const deferredChoices = useDeferredValue(choices);
+  const achievedYear = edition - 2;
 
   const memberStateValues = useMemo(
     () =>
@@ -82,84 +172,182 @@ export default function View({
     [filterOptions],
   );
 
-  const filters = useMemo((): ExplorerFilters => {
-    const { topic, who, where } = deferredChoices;
-    return {
-      ...emptyExplorerFilters,
-      priority: topic ? [topic] : [],
-      beneficiary: who === memberStates ? memberStateValues : who ? [who] : [],
-      location: where ? [where] : [],
-    };
-  }, [deferredChoices, memberStateValues]);
+  const places = useMemo(
+    () =>
+      new Map(
+        results.map((result) => [
+          result.id,
+          placeKeys(result, context.countryRegions),
+        ]),
+      ),
+    [results, context.countryRegions],
+  );
 
-  const kindMatches = useCallback(
-    (result: ExplorerResult) =>
-      !deferredChoices.kind || result.kind === deferredChoices.kind,
-    [deferredChoices.kind],
+  const entities = useMemo(() => {
+    const map = new Map<string, { id: string; code: string; name: string }>();
+    for (const result of results) {
+      const entity = result.reference.context.entity;
+      if (!map.has(entity.id))
+        map.set(entity.id, {
+          id: entity.id,
+          code: entityLabel(entity),
+          name: entity.name,
+        });
+    }
+    return [...map.values()].sort((a, b) => a.code.localeCompare(b.code));
+  }, [results]);
+
+  const lookup = useMemo((): Lookup => {
+    const sections = new Map<string, string>();
+    const parts = new Map<string, string>();
+    for (const result of results) {
+      if (result.budgetSection)
+        sections.set(
+          result.budgetSection.number.toLowerCase(),
+          result.budgetSection.name,
+        );
+      if (result.budgetPart)
+        parts.set(
+          result.budgetPart.number.toLowerCase(),
+          result.budgetPart.title,
+        );
+    }
+    return {
+      entities: new Map(
+        entities
+          .filter((entity) => entity.code !== entity.name)
+          .map((entity) => [entity.code.toLowerCase(), entity]),
+      ),
+      sections,
+      parts,
+    };
+  }, [results, entities]);
+
+  const structured = useMemo(
+    () => parseQuery(deferredQuery, lookup),
+    [deferredQuery, lookup],
+  );
+
+  const searched = useMemo(() => {
+    const rows = filterExplorerResults(
+      results,
+      emptyExplorerFilters,
+      structured.text,
+    );
+    return structured.keys.size
+      ? rows.filter((row) =>
+          row.budgetKeys.some((key) => structured.keys.has(key.toLowerCase())),
+        )
+      : rows;
+  }, [results, structured]);
+
+  const matches = useCallback(
+    (result: ExplorerResult, current: Choices, omit?: Dimension) => {
+      const { kind, topic, who, where, offices } = current;
+      if (omit !== "kind" && kind && result.kind !== kind) return false;
+      if (omit !== "topic" && topic && result.priority !== topic) return false;
+      if (omit !== "who" && who) {
+        const tags = result.beneficiaries;
+        const ok =
+          who === memberStates
+            ? tags.some((tag) => memberStateValues.includes(tag))
+            : who === unclassified
+              ? !tags.length
+              : tags.includes(who);
+        if (!ok) return false;
+      }
+      if (omit !== "where" && where && !places.get(result.id)?.has(where))
+        return false;
+      if (
+        omit !== "offices" &&
+        offices.length &&
+        !offices.includes(result.reference.entity)
+      )
+        return false;
+      return true;
+    },
+    [memberStateValues, places],
   );
 
   const filtered = useMemo(
-    () =>
-      filterExplorerResults(results, filters, deferredQuery).filter(
-        kindMatches,
-      ),
-    [results, filters, deferredQuery, kindMatches],
+    () => searched.filter((result) => matches(result, deferredChoices)),
+    [searched, matches, deferredChoices],
   );
 
   // Counts of each choice with the other choices applied.
   const counts = useMemo(() => {
-    const without = (dimension: FilterDimension) =>
-      filterExplorerResults(results, filters, deferredQuery, dimension).filter(
-        kindMatches,
-      );
-    const tally = (dimension: FilterDimension) => {
-      const rows = without(dimension);
-      const map = new Map<string, number>();
-      for (const result of rows)
-        for (const value of new Set(resultFacetValues(result, dimension)))
-          map.set(value, (map.get(value) ?? 0) + 1);
-      return { total: rows.length, map, rows };
-    };
-    const kindRows = filterExplorerResults(results, filters, deferredQuery);
-    const beneficiary = tally("beneficiary");
+    const without = (dimension: Dimension) =>
+      searched.filter((result) => matches(result, deferredChoices, dimension));
+    const kindRows = without("kind");
+    const topicRows = without("topic");
+    const whoRows = without("who");
+    const whereRows = without("where");
+    const officeRows = without("offices");
     return {
       kind: {
         total: kindRows.length,
-        performance: kindRows.filter((row) => row.kind === "performance")
-          .length,
-        planned: kindRows.filter((row) => row.kind === "planned").length,
+        map: tally(kindRows.map((row) => [row.kind ?? ""])),
       },
-      priority: tally("priority"),
-      beneficiary: {
-        ...beneficiary,
-        memberStates: beneficiary.rows.filter((row) =>
-          row.beneficiaries.some((value) => memberStateValues.includes(value)),
-        ).length,
+      topic: {
+        total: topicRows.length,
+        map: tally(topicRows.map((row) => [row.priority])),
       },
-      location: tally("location"),
+      who: {
+        total: whoRows.length,
+        map: tally(
+          whoRows.map((row) =>
+            row.beneficiaries.length
+              ? [
+                  ...row.beneficiaries,
+                  ...(row.beneficiaries.some((tag) =>
+                    memberStateValues.includes(tag),
+                  )
+                    ? [memberStates]
+                    : []),
+                ]
+              : [unclassified],
+          ),
+        ),
+      },
+      where: {
+        total: whereRows.length,
+        map: tally(whereRows.map((row) => places.get(row.id) ?? [])),
+      },
+      offices: {
+        total: officeRows.length,
+        map: tally(officeRows.map((row) => [row.reference.entity])),
+      },
     };
-  }, [results, filters, deferredQuery, kindMatches, memberStateValues]);
+  }, [searched, matches, deferredChoices, memberStateValues, places]);
 
+  const placeChosen = Boolean(deferredChoices.where);
   const groups = useMemo(
-    () => buildGroups(filtered, groupBy, context, filterOptions),
-    [filtered, groupBy, context, filterOptions],
+    () => buildGroups(filtered, groupBy, context, filterOptions, placeChosen),
+    [filtered, groupBy, context, filterOptions, placeChosen],
+  );
+
+  const money = useCallback(
+    (rows: ExplorerResult[]): UnitFunding["money"] => {
+      const allocation = resultGroupBudget(budget, rows);
+      const link = openBudgetLink(budget, allocation.nodeIds);
+      return {
+        amount: allocation.amount,
+        partial: allocation.partial,
+        values: allocation.values,
+        chf: allocation.chf,
+        href: link.href,
+        destination: link.label,
+      };
+    },
+    [budget],
   );
 
   const funding = useMemo(() => {
     const map = new Map<string, UnitFunding>();
     for (const [key, unitResults] of Map.groupBy(results, programmeUnitKey)) {
-      const money = resultGroupBudget(budget, unitResults);
-      const link = openBudgetLink(budget, money.nodeIds);
       const section = unitResults[0].budgetSection?.number;
       map.set(key, {
-        money: {
-          amount: money.amount,
-          partial: money.partial,
-          values: money.values,
-          chf: money.chf,
-          href: link.href,
-          destination: link.label,
-        },
+        money: money(unitResults),
         mandates: {
           ...resultGroupMandates(mandates, unitResults),
           href: section ? sectionMandatesHref(mandates, section) : undefined,
@@ -167,34 +355,102 @@ export default function View({
       });
     }
     return map;
-  }, [results, budget, mandates]);
+  }, [results, mandates, money]);
 
-  // ---- Choice lists -------------------------------------------------------
-  const set = (key: keyof Choices) => (value: string | null) =>
+  // Money of whole budget sections and entities, for their group headings.
+  const sectionMoney = useMemo(
+    () =>
+      new Map(
+        [
+          ...Map.groupBy(
+            results,
+            (result) => result.budgetSection?.number ?? "",
+          ),
+        ].map(([number, rows]) => [`section-${number}`, money(rows)]),
+      ),
+    [results, money],
+  );
+  const entityMoney = useMemo(
+    () =>
+      new Map(
+        [...Map.groupBy(results, (result) => result.reference.entity)].map(
+          ([id, rows]) => [id, money(rows)],
+        ),
+      ),
+    [results, money],
+  );
+  const groupMoney =
+    groupBy === "budget"
+      ? sectionMoney
+      : groupBy === "entity"
+        ? entityMoney
+        : noMoney;
+
+  const locationNames = useMemo(
+    () =>
+      new Map(
+        filterOptions.location.map((option) => [option.value, option.label]),
+      ),
+    [filterOptions],
+  );
+  const placeNames =
+    deferredChoices.where &&
+    deferredChoices.where !== globalLocation &&
+    deferredChoices.where !== unclassified
+      ? locationNames
+      : null;
+
+  // ---- Choices --------------------------------------------------------------
+  const set = (key: Exclude<Dimension, "offices">) => (value: string | null) =>
     setChoices((current) => ({ ...current, [key]: value }));
 
-  const achievedYear = edition - 2;
+  const setOffices = (next: string[]) => {
+    setChoices((current) => ({ ...current, offices: next }));
+    if (next.length && !choices.offices.length && groupBy !== "entity") {
+      autoEntity.current = true;
+      setGroupBy("entity");
+      setActiveKey(null);
+    } else if (!next.length && autoEntity.current) {
+      autoEntity.current = false;
+      setGroupBy("topic");
+      setActiveKey(null);
+    }
+  };
+  const toggleOffice = (value: string | null) =>
+    setOffices(
+      value === null
+        ? []
+        : choices.offices.includes(value)
+          ? choices.offices.filter((entry) => entry !== value)
+          : [...choices.offices, value],
+    );
+  const clearAll = () => {
+    setChoices({ ...noChoices, offices: choices.offices });
+    setOffices([]);
+    setQuery("");
+  };
+
   const kindOptions: ChoiceOption[] = [
     { value: null, label: "all results", count: counts.kind.total },
     {
       value: "performance",
       label: `achieved results (${achievedYear})`,
-      count: counts.kind.performance,
+      count: counts.kind.map.get("performance") ?? 0,
     },
     {
       value: "planned",
       label: `planned results (${edition})`,
-      count: counts.kind.planned,
+      count: counts.kind.map.get("planned") ?? 0,
     },
   ];
   const topicOptions: ChoiceOption[] = [
-    { value: null, label: "any topic", count: counts.priority.total },
+    { value: null, label: "any topic", count: counts.topic.total },
     ...context.priorities.map((priority) => ({
       value: priority.name,
       label: priority.shortName,
       secondary:
         priority.shortName !== priority.name ? priority.name : undefined,
-      count: counts.priority.map.get(priority.name) ?? 0,
+      count: counts.topic.map.get(priority.name) ?? 0,
     })),
     ...filterOptions.priority
       .filter(
@@ -205,25 +461,22 @@ export default function View({
       )
       .map((option) => ({
         value: option.value,
-        label: option.label,
-        count: counts.priority.map.get(option.value) ?? 0,
+        label: otherTopicLabel,
+        count: counts.topic.map.get(option.value) ?? 0,
       })),
   ];
   const whoOptions: ChoiceOption[] = [
-    { value: null, label: "anyone", count: counts.beneficiary.total },
+    { value: null, label: "anyone", count: counts.who.total },
   ];
-  let memberStatesAdded = false;
   for (const option of filterOptions.beneficiary) {
-    const count = counts.beneficiary.map.get(option.value) ?? 0;
+    const count = counts.who.map.get(option.value) ?? 0;
     if (memberStateValues.includes(option.value)) {
-      if (!memberStatesAdded) {
+      if (option.value === memberStateValues[0])
         whoOptions.push({
           value: memberStates,
           label: "Member States",
-          count: counts.beneficiary.memberStates,
+          count: counts.who.map.get(memberStates) ?? 0,
         });
-        memberStatesAdded = true;
-      }
       whoOptions.push({
         value: option.value,
         label: option.label.replace(/^Member States /, ""),
@@ -237,15 +490,45 @@ export default function View({
         count,
       });
   }
+
+  const regionTree = useMemo(() => {
+    const tree = new Map<string, Set<string>>();
+    for (const option of filterOptions.location) {
+      const region = context.countryRegions[option.value];
+      if (!region) continue;
+      if (!tree.has(region.region)) tree.set(region.region, new Set());
+      tree.get(region.region)!.add(region.subregion);
+    }
+    return regionOrder
+      .filter((region) => tree.has(region))
+      .map((region) => ({
+        region,
+        subregions: [...tree.get(region)!].sort((a, b) => a.localeCompare(b)),
+      }));
+  }, [filterOptions, context.countryRegions]);
+
+  const placeCount = (value: string) => counts.where.map.get(value) ?? 0;
   const whereOptions: ChoiceOption[] = [
-    { value: null, label: "anywhere", count: counts.location.total },
-    ...filterOptions.location
-      .filter((option) => option.value === globalLocation)
-      .map((option) => ({
-        value: option.value,
-        label: option.label,
-        count: counts.location.map.get(option.value) ?? 0,
+    { value: null, label: "anywhere", count: counts.where.total },
+    {
+      value: globalLocation,
+      label: "Global coverage",
+      count: placeCount(globalLocation),
+    },
+    ...regionTree.flatMap(({ region, subregions }, index) => [
+      {
+        value: `region:${region}`,
+        label: region,
+        section: index === 0 ? "Regions" : undefined,
+        count: placeCount(`region:${region}`),
+      },
+      ...subregions.map((subregion) => ({
+        value: `subregion:${subregion}`,
+        label: subregion,
+        indent: true,
+        count: placeCount(`subregion:${subregion}`),
       })),
+    ]),
     ...filterOptions.location
       .filter(
         (option) =>
@@ -255,49 +538,118 @@ export default function View({
         value: option.value,
         label: option.label,
         section: index === 0 ? "Countries and territories" : undefined,
-        count: counts.location.map.get(option.value) ?? 0,
+        count: placeCount(option.value),
       })),
-    ...filterOptions.location
-      .filter((option) => option.value === unclassified)
-      .map((option) => ({
-        value: option.value,
-        label: option.label,
-        section: " ",
-        count: counts.location.map.get(option.value) ?? 0,
-      })),
+    {
+      value: unclassified,
+      label: "No location tags",
+      section: "Other",
+      count: placeCount(unclassified),
+    },
   ];
-  const display = (options: ChoiceOption[], value: string | null) => {
-    const option = options.find((entry) => entry.value === value);
-    if (!option) return options[0].label;
-    if (value === memberStates) return "Member States";
-    if (memberStateValues.includes(value ?? "")) return value!;
-    if (value === globalLocation) return "global coverage";
-    if (value === unclassified)
-      return options === whereOptions
-        ? "no tagged location"
-        : "no tagged group";
-    return option.label;
-  };
+  const officeOptions: ChoiceOption[] = [
+    { value: null, label: "any office", count: counts.offices.total },
+    ...entities.map((entity) => {
+      const short = shortEntityName(entity.name);
+      return {
+        value: entity.id,
+        label: entity.code,
+        secondary: entity.code !== short ? short : undefined,
+        count: counts.offices.map.get(entity.id) ?? 0,
+      };
+    }),
+  ];
+
+  const label = (options: ChoiceOption[], value: string | null) =>
+    options.find((entry) => entry.value === value)?.label ?? options[0].label;
+  const whoLabel = (value: string | null) =>
+    value === unclassified
+      ? "no tagged group"
+      : memberStateValues.includes(value ?? "")
+        ? value!
+        : label(whoOptions, value);
+  const placeLabel = (value: string) => label(whereOptions, value);
+  const whereDisplay = (value: string | null) =>
+    !value
+      ? "anywhere"
+      : value === globalLocation
+        ? "with global coverage"
+        : value === unclassified
+          ? "without location tags"
+          : `in ${placeLabel(value)}`;
+  const officeCodes = choices.offices.map(
+    (id) => entities.find((entity) => entity.id === id)?.code ?? id,
+  );
+  const officeDisplay = !officeCodes.length
+    ? "any office"
+    : officeCodes.length <= 3
+      ? officeCodes.join(", ")
+      : `${officeCodes.length} offices`;
 
   const anythingSet =
-    Object.values(choices).some(Boolean) || query.trim().length > 0;
+    Boolean(choices.kind || choices.topic || choices.who || choices.where) ||
+    choices.offices.length > 0 ||
+    query.trim().length > 0;
 
-  // ---- Outline, scroll spy and jumps --------------------------------------
+  const summary = [
+    choices.kind === "performance"
+      ? `Achieved results (${achievedYear})`
+      : choices.kind === "planned"
+        ? `Planned results (${edition})`
+        : "All results",
+    choices.topic && label(topicOptions, choices.topic),
+    choices.who && whoLabel(choices.who),
+    choices.where &&
+      (choices.where === globalLocation
+        ? "Global coverage"
+        : choices.where === unclassified
+          ? "No location tags"
+          : placeLabel(choices.where)),
+    officeCodes.length > 0 && officeCodes.join(", "),
+    ...structured.labels.map((entry) => entry.split(" · ")[0]),
+    structured.text && `“${structured.text}”`,
+  ].filter(Boolean);
+
+  // ---- Sticky bar, outline, scroll spy and jumps ----------------------------
+  const questionRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const jumpRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const outlineRef = useRef<HTMLUListElement>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [scrolledPast, setScrolledPast] = useState(false);
   const active =
     groups.find((group) => group.key === activeKey)?.key ??
     groups[0]?.key ??
     null;
 
   const stickyOffset = useCallback(
-    () =>
-      headerHeight() +
-      (jumpRef.current?.offsetParent ? jumpRef.current.offsetHeight : 0),
+    () => headerHeight() + (barRef.current?.offsetHeight ?? 0),
     [],
   );
+
+  // Show the summary bar once the question has scrolled out of view.
+  useEffect(() => {
+    const element = questionRef.current;
+    if (!element) return;
+    let observer: IntersectionObserver | undefined;
+    const setup = () => {
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        ([entry]) =>
+          setScrolledPast(
+            !entry.isIntersecting && entry.boundingClientRect.top < 0,
+          ),
+        { rootMargin: `-${Math.round(headerHeight())}px 0px 0px 0px` },
+      );
+      observer.observe(element);
+    };
+    setup();
+    window.addEventListener("resize", setup);
+    return () => {
+      window.removeEventListener("resize", setup);
+      observer?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const root = listRef.current;
@@ -345,6 +697,9 @@ export default function View({
       list.scrollTo({ top: Math.max(top - list.clientHeight / 3, 0) });
   }, [active]);
 
+  const smoothScroll = () =>
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const jump = useCallback(
     (key: string) => {
       const group = groups.find((entry) => entry.key === key);
@@ -360,9 +715,7 @@ export default function View({
           ?.focus({ preventScroll: true });
       };
       setActiveKey(key);
-      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)")
-        .matches;
-      if (!smooth || Math.abs(target() - window.scrollY) < 2) {
+      if (!smoothScroll() || Math.abs(target() - window.scrollY) < 2) {
         window.scrollTo({ top: target() });
         requestAnimationFrame(finish);
         return;
@@ -382,7 +735,26 @@ export default function View({
     [groups, stickyOffset],
   );
 
+  const editQuestion = () => {
+    const element = questionRef.current;
+    if (!element) return;
+    window.scrollTo({
+      top: Math.max(
+        element.getBoundingClientRect().top +
+          window.scrollY -
+          headerHeight() -
+          24,
+        0,
+      ),
+      behavior: smoothScroll() ? "smooth" : "auto",
+    });
+    element
+      .querySelector<HTMLElement>("button")
+      ?.focus({ preventScroll: true });
+  };
+
   const changeGroupBy = (value: string) => {
+    autoEntity.current = false;
     setGroupBy(value as GroupBy);
     setActiveKey(null);
     const list = listRef.current;
@@ -391,8 +763,8 @@ export default function View({
     if (top < 0) window.scrollTo({ top: window.scrollY + top });
   };
 
-  const maxCount = Math.max(...groups.map((group) => group.count), 1);
   const total = filtered.length;
+  const resultsText = `${total.toLocaleString("en")} ${total === 1 ? "result" : "results"}`;
 
   const groupByControl = (
     <SegmentedControl
@@ -402,111 +774,190 @@ export default function View({
       onValueChange={changeGroupBy}
     />
   );
+  const linkButton =
+    "rounded-sm text-un-blue-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   return (
     <div
-      className="pb-24 [--n4-jump-height:44px] lg:[--n4-jump-height:0px]"
+      className="pb-24"
       style={
         {
-          "--n4-sticky-top":
-            "calc(var(--site-header-height, 0px) + var(--n4-jump-height))",
+          "--n4-sticky-top": `calc(var(--site-header-height, 0px) + ${barHeight}px)`,
         } as CSSProperties
       }
     >
       {/* The question */}
-      <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-end">
-        <p className={cn(typography.lead, "min-w-0 flex-1 leading-loose")}>
-          Show{" "}
-          <InlineChoice
-            name="Results"
-            display={display(kindOptions, choices.kind)}
-            options={kindOptions}
-            selected={choices.kind}
-            onSelect={(value) => set("kind")(value as Kind | null)}
-          />{" "}
-          about{" "}
-          <InlineChoice
-            name="Topic"
-            display={display(topicOptions, choices.topic)}
-            options={topicOptions}
-            selected={choices.topic}
-            onSelect={set("topic")}
-            wide
-          />{" "}
-          for{" "}
-          <InlineChoice
-            name="Beneficiaries"
-            display={display(whoOptions, choices.who)}
-            options={whoOptions}
-            selected={choices.who}
-            onSelect={set("who")}
-            wide
-          />{" "}
-          in{" "}
-          <InlineChoice
-            name="Location"
-            display={display(whereOptions, choices.where)}
-            options={whereOptions}
-            selected={choices.where}
-            onSelect={set("where")}
-            searchable
-          />
-        </p>
-        <div className="w-full lg:mb-1.5 lg:w-64">
-          <SearchInput
-            variant="border-bottom"
-            aria-label="Search results"
-            placeholder="or search words"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            showClear
-            onClear={() => setQuery("")}
-          />
+      <div ref={questionRef}>
+        <div className="flex flex-col gap-x-10 gap-y-4 lg:flex-row lg:items-end">
+          <p className={cn(typography.lead, "min-w-0 flex-1 leading-loose")}>
+            Show{" "}
+            <InlineChoice
+              name="Results"
+              display={label(kindOptions, choices.kind)}
+              options={kindOptions}
+              selected={choices.kind}
+              onSelect={(value) => set("kind")(value as Kind | null)}
+            />{" "}
+            about{" "}
+            <InlineChoice
+              name="Topic"
+              display={label(topicOptions, choices.topic)}
+              options={topicOptions}
+              selected={choices.topic}
+              onSelect={set("topic")}
+              wide
+            />{" "}
+            for{" "}
+            <InlineChoice
+              name="Beneficiaries"
+              display={whoLabel(choices.who)}
+              options={whoOptions}
+              selected={choices.who}
+              onSelect={set("who")}
+              wide
+            />{" "}
+            <InlineChoice
+              name="Place"
+              display={whereDisplay(choices.where)}
+              options={whereOptions}
+              selected={choices.where}
+              onSelect={set("where")}
+              searchable
+            />{" "}
+            by{" "}
+            <InlineChoice
+              name="Offices"
+              display={officeDisplay}
+              options={officeOptions}
+              selected={choices.offices}
+              onSelect={toggleOffice}
+              searchable
+              multiple
+              wide
+            />
+          </p>
+          <div className="w-full lg:mb-1.5 lg:w-64">
+            <SearchInput
+              variant="border-bottom"
+              aria-label="Search results"
+              placeholder="or search words"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              showClear
+              onClear={() => setQuery("")}
+            />
+          </div>
         </div>
+        <p
+          className={cn(
+            typography.meta,
+            "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1",
+          )}
+          aria-live="polite"
+        >
+          <span className="tabular-nums">{resultsText}</span>
+          {structured.labels.length > 0 && (
+            <span>Showing {structured.labels.join(", ")}</span>
+          )}
+          {anythingSet && (
+            <button type="button" onClick={clearAll} className={linkButton}>
+              Clear
+            </button>
+          )}
+        </p>
       </div>
-      <p
-        className={cn(typography.meta, "mt-2 flex items-center gap-3")}
-        aria-live="polite"
+
+      <div className="mt-4 lg:hidden">{groupByControl}</div>
+
+      {/* Sticky bar: summary with "Edit" (desktop), "Jump to" (mobile) */}
+      <div
+        ref={barRef}
+        className={cn(
+          "sticky z-30 -mx-4 mt-2 flex items-center gap-4 border-b bg-background px-4 lg:mx-0 lg:-mb-8 lg:px-0",
+          // On wide screens the empty bar lies over the list's top margin.
+          !scrolledPast &&
+            "lg:pointer-events-none lg:border-transparent lg:bg-transparent",
+        )}
+        style={{ top: "var(--site-header-height, 0px)", height: barHeight }}
       >
-        <span className="tabular-nums">
-          {total.toLocaleString("en")} {total === 1 ? "result" : "results"}
-        </span>
-        {anythingSet && (
+        <div
+          className={cn(
+            typography.meta,
+            "hidden min-w-0 flex-1 items-center gap-3 lg:flex",
+            !scrolledPast && "invisible",
+          )}
+          aria-hidden={!scrolledPast}
+        >
+          <span className="min-w-0 truncate text-foreground">
+            {summary.join(" · ")}
+          </span>
+          <span className="shrink-0 tabular-nums">— {resultsText}</span>
           <button
             type="button"
-            onClick={() => {
-              setChoices(noChoices);
-              setQuery("");
-            }}
-            className="rounded-sm text-un-blue-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            onClick={editQuestion}
+            tabIndex={scrolledPast ? undefined : -1}
+            className={cn(linkButton, "shrink-0")}
           >
-            Clear
+            Edit
+          </button>
+        </div>
+        <label className="relative flex min-w-0 flex-1 items-center lg:hidden">
+          <span className="sr-only">Jump to a group</span>
+          <select
+            value=""
+            onChange={(event) => jump(event.target.value)}
+            className={cn(
+              typography.body,
+              "h-9 w-full min-w-0 appearance-none truncate rounded-sm bg-transparent pe-7 text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+            )}
+          >
+            <option value="" disabled hidden>
+              Jump to…
+            </option>
+            {groups.map((group) => (
+              <option key={group.domId} value={group.key}>
+                {group.outlineLabel} ({group.count})
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute end-1 size-4 text-muted-foreground"
+          />
+        </label>
+        {scrolledPast && (
+          <button
+            type="button"
+            onClick={editQuestion}
+            className={cn(linkButton, typography.meta, "shrink-0 lg:hidden")}
+          >
+            Edit question
           </button>
         )}
-      </p>
+      </div>
 
-      <div className="mt-8 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-4 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
         {/* Desktop outline */}
         <aside className="hidden lg:block">
           <div
             className="sticky space-y-4"
-            style={{ top: "calc(var(--site-header-height, 0px) + 1rem)" }}
+            style={{
+              top: `calc(var(--site-header-height, 0px) + ${barHeight}px + 1rem)`,
+            }}
           >
             {groupByControl}
             <nav aria-label="Outline">
               <ul
                 ref={outlineRef}
-                className="relative -mx-2 overflow-y-auto overscroll-contain"
+                className="relative -mx-1 overflow-y-auto overscroll-contain"
                 style={{
-                  maxHeight:
-                    "calc(100dvh - var(--site-header-height, 0px) - 8rem)",
+                  maxHeight: `calc(100dvh - var(--site-header-height, 0px) - ${barHeight}px - 8rem)`,
                 }}
               >
                 {groups.map((group) => (
                   <OutlineItem
                     key={group.domId}
                     group={group}
-                    max={maxCount}
                     active={group.key === active}
                     onJump={jump}
                   />
@@ -521,75 +972,40 @@ export default function View({
           </div>
         </aside>
 
-        <div className="min-w-0">
-          {/* Mobile: grouping and a sticky "Jump to" select */}
-          <div className="mb-3 lg:hidden">{groupByControl}</div>
-          <div
-            ref={jumpRef}
-            className="sticky z-30 -mx-4 flex h-11 items-center border-b bg-background px-4 lg:hidden"
-            style={{ top: "var(--site-header-height, 0px)" }}
-          >
-            <label className="relative flex min-w-0 flex-1 items-center">
-              <span className="sr-only">Jump to</span>
-              <select
-                value={active ?? ""}
-                onChange={(event) => jump(event.target.value)}
-                className={cn(
-                  typography.body,
-                  "h-9 w-full min-w-0 appearance-none truncate rounded-sm bg-transparent pe-7 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-                )}
+        <div ref={listRef} className="min-w-0">
+          <UnitFundingContext value={funding}>
+            <GroupMoneyContext value={groupMoney}>
+              <PlaceNamesContext value={placeNames}>
+                <ResultsIndexList groups={groups} edition={edition} />
+              </PlaceNamesContext>
+            </GroupMoneyContext>
+          </UnitFundingContext>
+          {groups.length === 0 && (
+            <p className={cn(typography.meta, "py-12")}>
+              No results match.{" "}
+              <button
+                type="button"
+                onClick={clearAll}
+                className={cn(linkButton, "underline")}
               >
-                {groups.map((group) => (
-                  <option key={group.domId} value={group.key}>
-                    {group.outlineLabel} ({group.count})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden
-                className="pointer-events-none absolute end-1 size-4 text-muted-foreground"
-              />
-            </label>
-          </div>
-
-          <div ref={listRef}>
-            <UnitFundingContext value={funding}>
-              <ResultsIndexList
-                groups={groups}
-                edition={edition}
-                showEntity={groupBy !== "entity"}
-              />
-            </UnitFundingContext>
-            {groups.length === 0 && (
-              <p className={cn(typography.meta, "py-12")}>
-                No results match.{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChoices(noChoices);
-                    setQuery("");
-                  }}
-                  className="text-un-blue-text underline underline-offset-4"
-                >
-                  Clear the question
-                </button>
-              </p>
-            )}
-          </div>
+                Clear the question
+              </button>
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
+const noMoney = new Map<string, UnitFunding["money"]>();
+
 function OutlineItem({
   group,
-  max,
   active,
   onJump,
 }: {
   group: IndexGroup;
-  max: number;
   active: boolean;
   onJump: (key: string) => void;
 }) {
@@ -599,36 +1015,32 @@ function OutlineItem({
         type="button"
         aria-current={active ? "location" : undefined}
         title={
-          group.secondary ? `${group.label} · ${group.secondary}` : group.label
+          group.title ??
+          (group.secondary
+            ? `${group.label} · ${group.secondary}`
+            : group.label)
         }
         onClick={() => onJump(group.key)}
-        className={cn(
-          "block w-full rounded-sm px-2 py-1.5 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          active && "bg-muted",
-        )}
+        className="flex w-full items-baseline gap-2 rounded-sm px-1 py-1.5 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
-        <span className="flex items-baseline gap-2">
-          <span
-            className={cn(
-              typography.body,
-              "min-w-0 flex-1 truncate leading-snug",
-              active ? "font-medium text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {group.outlineLabel}
-          </span>
-          <span className={cn(typography.caption, "shrink-0 tabular-nums")}>
-            {group.count.toLocaleString("en")}
-          </span>
-        </span>
         <span
-          aria-hidden
           className={cn(
-            "mt-1 block h-0.5 rounded-full",
-            active ? "bg-un-blue" : "bg-muted-foreground/30",
+            typography.body,
+            "min-w-0 flex-1 truncate leading-snug hover:underline hover:underline-offset-4",
+            active ? "font-medium text-un-blue-text" : "text-foreground",
           )}
-          style={{ width: `${Math.max((group.count / max) * 100, 2)}%` }}
-        />
+        >
+          {group.outlineLabel}
+          {group.outlineSecondary && (
+            <span className="font-normal text-muted-foreground">
+              {" "}
+              {group.outlineSecondary}
+            </span>
+          )}
+        </span>
+        <span className={cn(typography.caption, "shrink-0 tabular-nums")}>
+          {group.count.toLocaleString("en")}
+        </span>
       </button>
     </li>
   );

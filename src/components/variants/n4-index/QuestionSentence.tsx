@@ -52,15 +52,20 @@ export function InlineChoice({
   onSelect,
   searchable = false,
   wide = false,
+  multiple = false,
 }: {
   /** Accessible name of the choice, e.g. "Topic". */
   name: string;
   display: string;
   options: ChoiceOption[];
-  selected: string | null;
+  /** One value, or several when `multiple`. */
+  selected: string | null | string[];
+  /** With `multiple`, called with the toggled value (null clears). */
   onSelect: (value: string | null) => void;
   searchable?: boolean;
   wide?: boolean;
+  /** Several values may be chosen; the popover stays open. */
+  multiple?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
@@ -69,7 +74,9 @@ export function InlineChoice({
     ? options.filter(
         (option) =>
           option.value !== null &&
-          normalizeSearchText(option.label).includes(terms),
+          normalizeSearchText(
+            `${option.label} ${option.secondary ?? ""}`,
+          ).includes(terms),
       )
     : options;
   return (
@@ -96,7 +103,9 @@ export function InlineChoice({
         </button>
       </PopoverTrigger>
       <PopoverContent
+        side="bottom"
         align="start"
+        avoidCollisions={false}
         className={cn(
           "p-1 data-[state=open]:animate-in data-[state=open]:fade-in-0",
           wide ? "w-96" : "w-80",
@@ -135,11 +144,16 @@ export function InlineChoice({
         <div
           role="listbox"
           aria-label={name}
+          aria-multiselectable={multiple || undefined}
           className={cn(searchable && "max-h-80 overflow-y-auto")}
           onKeyDown={onListKeyDown}
         >
           {visible.map((option) => {
-            const isSelected = option.value === selected;
+            const isSelected = Array.isArray(selected)
+              ? option.value === null
+                ? selected.length === 0
+                : selected.includes(option.value)
+              : option.value === selected;
             return (
               <div key={option.value ?? "__any"}>
                 {option.section && !terms && (
@@ -158,7 +172,7 @@ export function InlineChoice({
                   aria-selected={isSelected}
                   onClick={() => {
                     onSelect(option.value);
-                    setOpen(false);
+                    if (!multiple || option.value === null) setOpen(false);
                   }}
                   className={cn(
                     "flex w-full items-start gap-2 rounded-sm px-2 py-1.5 text-start hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",

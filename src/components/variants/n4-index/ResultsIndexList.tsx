@@ -19,12 +19,15 @@ import {
   estimateGroupHeight,
   groupGap,
   groupHeaderHeight,
-  rowHeight,
   unitHeaderHeight,
   type IndexGroup,
   type IndexUnit,
 } from "./grouping";
-import { CompactFunding, type UnitFunding } from "./CompactFunding";
+import {
+  CompactFunding,
+  CompactMoney,
+  type UnitFunding,
+} from "./CompactFunding";
 
 /** Money and mandates of every programme unit, keyed by unit key. They do
  * not depend on the filters: a unit's money is the unit's money. */
@@ -32,7 +35,33 @@ export const UnitFundingContext = createContext<Map<string, UnitFunding>>(
   new Map(),
 );
 
+/** Money of the group headings (budget sections, entities), by group key. */
+export const GroupMoneyContext = createContext<
+  Map<string, UnitFunding["money"]>
+>(new Map());
+
+/** Location names by code while a place is chosen; null otherwise. Rows
+ * then show where they apply. */
+export const PlaceNamesContext = createContext<Map<string, string> | null>(
+  null,
+);
+
 const stickyTop = "var(--n4-sticky-top)";
+
+const fewPlaces = 5;
+
+function placeNote(result: ExplorerResult, names: Map<string, string>) {
+  // Only results specific to a few places get a note; the rest stay calm.
+  if (
+    !Array.isArray(result.locations) ||
+    !result.locations.length ||
+    result.locations.length > fewPlaces
+  )
+    return;
+  if (result.locations.length === 1)
+    return names.get(result.locations[0]) ?? result.locations[0];
+  return `${result.locations.length} locations`;
+}
 
 const Row = memo(function Row({
   result,
@@ -41,6 +70,8 @@ const Row = memo(function Row({
   result: ExplorerResult;
   edition: number;
 }) {
+  const names = useContext(PlaceNamesContext);
+  const place = names ? placeNote(result, names) : undefined;
   const achieved = result.kind === "performance";
   const kindLabel = achieved
     ? `Achieved in ${edition - 2}`
@@ -53,18 +84,27 @@ const Row = memo(function Row({
         trigger={
           <button
             type="button"
-            title={`${result.title} (${kindLabel})`}
-            style={{ height: rowHeight }}
-            className="flex w-full items-center gap-4 rounded-sm px-2 ps-4 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:ps-5"
+            title={`${result.title} (${kindLabel}${place ? ` · ${place}` : ""})`}
+            className="flex min-h-8.5 w-full items-center gap-4 rounded-sm px-2 py-1.5 ps-4 text-start hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:ps-5 md:h-8.5 md:py-0"
           >
             <span
               className={cn(
                 typography.body,
-                "min-w-0 flex-1 truncate leading-normal text-foreground",
+                "line-clamp-2 min-w-0 flex-1 leading-normal text-foreground md:block md:truncate",
               )}
             >
               {result.title}
             </span>
+            {place && (
+              <span
+                className={cn(
+                  typography.caption,
+                  "hidden max-w-40 shrink-0 truncate sm:block",
+                )}
+              >
+                {place}
+              </span>
+            )}
             <span
               className={cn(
                 typography.caption,
@@ -85,11 +125,9 @@ const Row = memo(function Row({
 const UnitBlock = memo(function UnitBlock({
   unit,
   edition,
-  showEntity,
 }: {
   unit: IndexUnit;
   edition: number;
-  showEntity: boolean;
 }) {
   const funding = useContext(UnitFundingContext).get(unit.key);
   return (
@@ -105,11 +143,11 @@ const UnitBlock = memo(function UnitBlock({
           <BudgetOverviewSidebar
             entityId={unit.entityId}
             subprogrammeId={unit.subprogrammeId}
-            title={unit.name}
+            title={unit.fullName}
             trigger={
               <button
                 type="button"
-                title={unit.name}
+                title={unit.fullName}
                 className={cn(
                   typography.body,
                   "min-w-0 truncate rounded-sm text-start font-medium text-foreground hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -119,11 +157,9 @@ const UnitBlock = memo(function UnitBlock({
               </button>
             }
           />
-          {showEntity && (
-            <span className={cn(typography.caption, "shrink-0")}>
-              {unit.entityCode}
-            </span>
-          )}
+          <span className={cn(typography.caption, "shrink-0")}>
+            {unit.entityCode}
+          </span>
         </h4>
         {funding && <CompactFunding funding={funding} />}
       </div>
@@ -138,14 +174,10 @@ const UnitBlock = memo(function UnitBlock({
 
 function GroupHeading({ group }: { group: IndexGroup }) {
   const title = (
-    <span className="flex min-w-0 flex-1 items-baseline gap-2">
-      {group.color && (
-        <span
-          aria-hidden
-          className="size-2 shrink-0 -translate-y-px self-center rounded-full"
-          style={{ background: group.color }}
-        />
-      )}
+    <span
+      className="flex min-w-0 flex-1 items-baseline gap-2"
+      title={group.title}
+    >
       <span className={cn(typography.subTitle, "min-w-0 truncate")}>
         {group.label}
       </span>
@@ -192,14 +224,13 @@ function GroupHeading({ group }: { group: IndexGroup }) {
 const Group = memo(function Group({
   group,
   edition,
-  showEntity,
   eager,
 }: {
   group: IndexGroup;
   edition: number;
-  showEntity: boolean;
   eager: boolean;
 }) {
+  const money = useContext(GroupMoneyContext).get(group.key);
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(eager);
   useEffect(() => {
@@ -235,19 +266,18 @@ const Group = memo(function Group({
         style={{ top: stickyTop, height: groupHeaderHeight }}
       >
         <GroupHeading group={group} />
-        <span className={cn(typography.caption, "shrink-0 tabular-nums")}>
-          {group.count.toLocaleString("en")}
+        <span className="flex shrink-0 items-center gap-4">
+          {money && <CompactMoney money={money} />}
+          <span className={cn(typography.caption, "tabular-nums")}>
+            {group.count.toLocaleString("en")}{" "}
+            {group.count === 1 ? "result" : "results"}
+          </span>
         </span>
       </h3>
       {near ? (
         <div>
           {group.units.map((unit) => (
-            <UnitBlock
-              key={unit.key}
-              unit={unit}
-              edition={edition}
-              showEntity={showEntity}
-            />
+            <UnitBlock key={unit.key} unit={unit} edition={edition} />
           ))}
         </div>
       ) : (
@@ -263,11 +293,9 @@ const Group = memo(function Group({
 export function ResultsIndexList({
   groups,
   edition,
-  showEntity,
 }: {
   groups: IndexGroup[];
   edition: number;
-  showEntity: boolean;
 }) {
   return (
     <div>
@@ -276,7 +304,6 @@ export function ResultsIndexList({
           key={group.domId}
           group={group}
           edition={edition}
-          showEntity={showEntity}
           eager={index < 2}
         />
       ))}

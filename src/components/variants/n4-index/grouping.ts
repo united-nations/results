@@ -1,13 +1,21 @@
 import type { ExplorerOptions, ExplorerResult } from "@/lib/result-explorer";
 import { unclassified } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { buildProgrammeUnits, entityLabel } from "../shared/units";
+import {
+  buildProgrammeUnits,
+  entityLabel,
+  shortEntityName,
+} from "../shared/units";
+
+export const otherTopicLabel = "Other (no main priority area)";
 
 export type GroupBy = "topic" | "beneficiary" | "budget" | "entity";
 
 export type IndexUnit = {
   key: string;
   name: string;
+  /** Official name, for hover. */
+  fullName: string;
   entityId: string;
   entityCode: string;
   subprogrammeId?: string;
@@ -23,7 +31,10 @@ export type IndexGroup = {
   secondary?: string;
   /** Short label for the outline. */
   outlineLabel: string;
-  color?: string;
+  /** Muted text after the outline label. */
+  outlineSecondary?: string;
+  /** Full name on hover. */
+  title?: string;
   /** Opens a context sidebar from the group heading. */
   sidebar?:
     | { kind: "priority"; priority: string }
@@ -37,6 +48,7 @@ export type IndexGroup = {
 export const groupHeaderHeight = 44;
 export const unitHeaderHeight = 40;
 export const unitGap = 8;
+/** Equals the min-h-8.5 / md:h-8.5 classes of a result row. */
 export const rowHeight = 34;
 export const groupGap = 16;
 
@@ -52,17 +64,29 @@ export function estimateGroupHeight(group: IndexGroup) {
 const domId = (groupBy: GroupBy, key: string) =>
   `n4-${groupBy}-${key.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
 
+/** Number of location tags; global and untagged results count as many. */
+function locationCount(result: ExplorerResult) {
+  return Array.isArray(result.locations) && result.locations.length
+    ? result.locations.length
+    : Number.POSITIVE_INFINITY;
+}
+
 function units(
   results: ExplorerResult[],
   context: SecretariatContext,
+  placeFirst: boolean,
 ): IndexUnit[] {
   return buildProgrammeUnits(results, context).map((unit) => ({
     key: unit.key,
-    name: unit.name,
+    name: unit.subprogrammeId ? unit.name : shortEntityName(unit.name),
+    fullName: unit.name,
     entityId: unit.entity.id,
     entityCode: entityLabel(unit.entity),
     subprogrammeId: unit.subprogrammeId,
-    results: unit.results,
+    // With a place chosen, results specific to few places come first.
+    results: placeFirst
+      ? unit.results.toSorted((a, b) => locationCount(a) - locationCount(b))
+      : unit.results,
   }));
 }
 
@@ -71,6 +95,7 @@ export function buildGroups(
   groupBy: GroupBy,
   context: SecretariatContext,
   options: ExplorerOptions,
+  placeFirst = false,
 ): IndexGroup[] {
   const make = (
     key: string,
@@ -80,7 +105,7 @@ export function buildGroups(
     key,
     domId: domId(groupBy, key),
     count: members.length,
-    units: units(members, context),
+    units: units(members, context, placeFirst),
     ...fields,
   });
 
@@ -94,10 +119,9 @@ export function buildGroups(
     return keys.map((name) => {
       const priority = context.priorities.find((entry) => entry.name === name);
       return make(name, byPriority.get(name)!, {
-        label: priority?.shortName ?? name,
-        outlineLabel: priority?.shortName ?? name,
+        label: priority?.shortName ?? otherTopicLabel,
+        outlineLabel: priority?.shortName ?? otherTopicLabel,
         secondary: priority && priority.shortName !== name ? name : undefined,
-        color: priority?.color,
         sidebar: priority ? { kind: "priority", priority: name } : undefined,
       });
     });
@@ -141,12 +165,15 @@ export function buildGroups(
     .map(([id, members]) => {
       const entity = members[0].reference.context.entity;
       const code = entityLabel(entity);
+      const short = shortEntityName(entity.name);
       return make(id, members, {
-        label: code,
-        secondary: code !== entity.name ? entity.name : undefined,
+        label: short,
+        secondary: code !== entity.name ? code : undefined,
         outlineLabel: code,
+        outlineSecondary: code !== entity.name ? short : undefined,
+        title: entity.name,
         sidebar: { kind: "entity" as const, entityId: id, title: entity.name },
       });
     })
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => a.outlineLabel.localeCompare(b.outlineLabel));
 }
