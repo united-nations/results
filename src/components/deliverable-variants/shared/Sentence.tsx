@@ -51,25 +51,27 @@ const Blank = forwardRef<
       type="button"
       {...props}
       className={cn(
-        "group/blank inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 align-middle text-[15px] font-medium transition-colors duration-150",
+        "group/blank inline-flex h-8 max-w-[22rem] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
         set
           ? "border-transparent bg-un-blue-tint-50 text-un-blue-shade hover:bg-un-blue-tint data-[state=open]:bg-un-blue-tint"
-          : "border-un-black/12 bg-white text-foreground hover:border-un-blue/40 data-[state=open]:border-un-blue/50",
+          : "border-un-black/10 bg-white text-foreground hover:border-un-blue/40 hover:bg-un-blue-surface data-[state=open]:border-un-blue/50 data-[state=open]:bg-un-blue-surface",
         className,
       )}
     >
       {color && set && (
         <span
           aria-hidden
-          className="size-2.5 shrink-0 rounded-full"
+          className="size-2 shrink-0 rounded-full"
           style={{ background: color }}
         />
       )}
-      <span className="min-w-0 text-start leading-tight">{text}</span>
+      <span className="min-w-0 truncate" title={text}>
+        {text}
+      </span>
       <ChevronDown
         aria-hidden
-        className="size-4 shrink-0 opacity-60 transition-transform duration-200 group-data-[state=open]/blank:rotate-180 motion-reduce:transition-none"
+        className="size-3.5 shrink-0 opacity-60 transition-transform duration-200 group-data-[state=open]/blank:rotate-180 motion-reduce:transition-none"
       />
     </button>
   );
@@ -169,20 +171,67 @@ export function SearchPill({
   );
 }
 
-/** The compact sentence bar of the deliverables views: "Outputs of [any
- * type] by [any office] about [any topic]" as chips, with the count, a
- * search field and a reset. No count until the lines are loaded. */
+/** Search as the last chip of the bar; the field opens in a popover. */
+function SearchChip({
+  filter,
+  placeholder,
+}: {
+  filter: DeliverableFilter;
+  placeholder: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const query = filter.state.query.trim();
+  return (
+    <SentencePopover
+      open={open}
+      onOpenChange={setOpen}
+      label="Search"
+      width="22rem"
+      focusSelector="input"
+      trigger={
+        <Blank
+          text={query ? `“${query}”` : "Search"}
+          set={Boolean(query)}
+          aria-label={query ? `Search: ${query}` : "Search"}
+        />
+      }
+    >
+      <PopoverHeading>Search</PopoverHeading>
+      <form
+        className="px-4 pb-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setOpen(false);
+        }}
+      >
+        <SearchPill
+          value={filter.state.query}
+          onChange={(value) => filter.set({ query: value })}
+          placeholder={placeholder}
+          label="Search outputs"
+          className="max-w-none"
+        />
+      </form>
+    </SentencePopover>
+  );
+}
+
+/** The filter bar of the deliverables views, in the form of the results
+ * views' compact bar: white, one hairline, "Outputs of [any type] by [any
+ * office] about [any topic] [Search]" as chips, the count and Reset at the
+ * end, then an optional view control. No count until the lines are loaded
+ * and the URL is read. Below 1024px the chips wrap onto more rows.
+ */
 export function DeliverableSentence({
   filter,
   blanks = ["kind", "type", "office", "area"],
   lead,
   count,
   noun,
-  searchPlaceholder = "Search words or an acronym",
+  searchPlaceholder = "Words or an acronym",
   aside,
   className,
 }: {
-  /** The bar is always the compact form (C4); kept for the call sites. */
   variant?: "compact";
   filter: DeliverableFilter;
   blanks?: BlankId[];
@@ -191,65 +240,61 @@ export function DeliverableSentence({
   count: number;
   noun: [string, string];
   searchPlaceholder?: string;
-  /** Something at the end of the bar (a toggle). */
+  /** A view control at the end of the bar (PillToggle or SortMenu). */
   aside?: ReactNode;
   className?: string;
 }) {
   return (
     <div
+      role="group"
+      aria-label="Filter outputs"
       className={cn(
-        "flex flex-col gap-3 rounded-[var(--radius-band,1.5rem)] bg-[var(--surface-warm,#f7f5f1)] p-3 sm:p-4",
+        "flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-un-black/10 bg-white px-2 py-1.5 md:ps-3",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-[15px]">
-        <p
-          className="me-2 flex min-w-[6.5rem] items-baseline gap-1.5"
-          role="status"
-        >
-          {filter.ready ? (
-            <>
-              <AnimatedNumber
-                value={count}
-                className="text-[1.5rem] leading-none font-bold tracking-tight"
-              />
-              <span className="text-muted-foreground">
-                {count === 1 ? noun[0] : noun[1]}
-              </span>
-            </>
-          ) : (
-            <span className="text-muted-foreground">Loading…</span>
-          )}
-        </p>
+      <div className="flex min-w-0 basis-full flex-wrap items-center gap-1.5 py-1 text-[13px] lg:flex-1 lg:basis-0 lg:[scrollbar-width:none] lg:flex-nowrap lg:overflow-x-auto lg:[mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] lg:[&::-webkit-scrollbar]:hidden">
         {blanks.map((id, index) => (
-          <span key={id} className="inline-flex items-center gap-2">
-            <span className="text-muted-foreground">
+          <span key={id} className="inline-flex shrink-0 items-center gap-1.5">
+            <span className="whitespace-nowrap text-muted-foreground">
               {index === 0 && lead ? lead : blankWords[id]}
             </span>
             <SentenceBlank id={id} filter={filter} />
           </span>
         ))}
+        <SearchChip filter={filter} placeholder={searchPlaceholder} />
+        <span aria-hidden className="hidden w-4 shrink-0 lg:block" />
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <SearchPill
-          value={filter.state.query}
-          onChange={(query) => filter.set({ query })}
-          placeholder={searchPlaceholder}
-          label="Search"
-          className="sm:w-[18rem]"
-        />
+      <div className="flex shrink-0 items-center gap-1 ps-1 lg:border-s lg:border-un-black/10 lg:ps-3">
+        <p
+          role="status"
+          className="text-sm whitespace-nowrap text-muted-foreground"
+        >
+          {filter.ready ? (
+            <>
+              <AnimatedNumber
+                value={count}
+                className="font-semibold text-foreground"
+              />{" "}
+              {count === 1 ? noun[0] : noun[1]}
+            </>
+          ) : (
+            "Loading…"
+          )}
+        </p>
         {filter.active && (
           <button
             type="button"
             onClick={filter.reset}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
+            aria-label="Reset the filter"
+            title="Reset"
+            className="grid size-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
           >
             <RotateCcw aria-hidden className="size-3.5" />
-            Reset
           </button>
         )}
-        {aside && <div className="sm:ms-auto">{aside}</div>}
       </div>
+      {aside && <div className="ms-auto shrink-0">{aside}</div>}
     </div>
   );
 }

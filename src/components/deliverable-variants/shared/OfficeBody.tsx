@@ -8,7 +8,7 @@ import { BudgetOverviewSidebar } from "@/components/BudgetOverviewSidebar";
 import {
   formatMoneyOn,
   moneySplit,
-  officeLine,
+  officeTotal,
 } from "@/components/variants/shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -74,7 +74,7 @@ function MoneyLine({
   first: Deliverable;
 }) {
   if (!isOffice(first.entity)) return null;
-  const money = officeLine(budget, first.entity.id);
+  const money = officeTotal(budget, first.entity.id);
   const text = formatMoneyOn(money);
   if (!money || !text) return null;
   const split = moneySplit(money);

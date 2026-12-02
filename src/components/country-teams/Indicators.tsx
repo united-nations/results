@@ -12,7 +12,7 @@ import {
   type CountryResultsData,
   type ResultFramework,
 } from "@/lib/uninfo-results";
-import { indicatorTitle, stripLevel } from "./data";
+import { indicatorTitle, stripLevel, unName } from "./data";
 import {
   cellValue,
   describeIndicator,
@@ -243,7 +243,7 @@ function GoalTag({ goal }: { goal?: number }) {
   if (!goal)
     return (
       <span className="text-xs font-medium text-muted-foreground">
-        No SDG link
+        Not linked to a Goal
       </span>
     );
   return (
@@ -867,87 +867,97 @@ export function CountryIndicators({
   };
   const country =
     framework.countries.length > 1
-      ? framework.label.split(" ·")[0]
-      : framework.label;
+      ? unName(framework.label.split(" ·")[0])
+      : unName(framework.label);
 
   return (
     <section aria-labelledby="indicators-title">
-      <Eyebrow>Indicator results · UN INFO</Eyebrow>
-      <SectionTitle as="h3" id="indicators-title" className="mt-2">
-        What changed
-      </SectionTitle>
-      <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-        {views.length} indicators in the{" "}
-        {framework.countries.length > 1 ? `shared ${country}` : `${country}`}{" "}
-        plan.{" "}
-        {anyResult
-          ? "Each card shows the latest result of a completed year against the target set for that same year."
-          : "No results have been reported for them yet; the cards show their baselines and targets."}
-        {periodsWithResults.size > 1 &&
-          " Teams report at different times, so the latest year differs between indicators."}
-      </p>
-
-      {/* Status overview: one bar, segments are the filters. */}
-      {anyResult && (
-        <div className="mt-8 rounded-[var(--radius-card)] bg-[var(--surface-warm)] p-5 sm:p-6">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-semibold">
-              Latest result against its target
-            </p>
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {statusTotal} {statusTotal === 1 ? "indicator" : "indicators"}
-              {(priority || goal || query) && " match the other filters"}
-            </p>
-          </div>
-          <div
-            className="mt-3 flex h-3.5 overflow-hidden rounded-full bg-white"
-            aria-hidden="true"
-          >
-            {statusCounts.map(
-              (item) =>
-                item.count > 0 && (
-                  <span
-                    key={item.key}
-                    className="h-full border-e-2 border-[var(--surface-warm)] transition-opacity last:border-e-0"
-                    style={{
-                      width: `${(item.count / Math.max(statusTotal, 1)) * 100}%`,
-                      background: statusColors[item.key],
-                      opacity: status && status !== item.key ? 0.25 : 1,
-                    }}
-                  />
-                ),
-            )}
-          </div>
-          <div
-            className={cn(styles.scroller, "mt-4 sm:flex-wrap")}
-            role="group"
-            aria-label="Filter by status"
-          >
-            {statusCounts.map((item) => (
-              <Chip
-                key={item.key}
-                selected={status === item.key}
-                count={item.count}
-                disabled={item.count === 0 && status !== item.key}
-                className="shrink-0 disabled:opacity-40"
-                onClick={() => {
-                  setStatus(status === item.key ? null : item.key);
-                  setCounts({});
-                }}
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    aria-hidden="true"
-                    className="size-2.5 rounded-full ring-1 ring-white/70"
-                    style={{ background: statusColors[item.key] }}
-                  />
-                  {statusShort[item.key]}
-                </span>
-              </Chip>
-            ))}
-          </div>
+      {/* Heading and method note at the left; the status overview is the
+          section's figure at the right. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-end">
+        <div>
+          <Eyebrow>Indicator results · UN INFO</Eyebrow>
+          <SectionTitle as="h3" id="indicators-title" className="mt-2">
+            What changed
+          </SectionTitle>
+          <p className="mt-2 max-w-xl text-base">
+            {views.length} indicators in the{" "}
+            {framework.countries.length > 1
+              ? `shared ${country}`
+              : `${country}`}{" "}
+            plan.
+          </p>
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+            {anyResult
+              ? "Each card shows the latest result of a completed year against the target set for that same year."
+              : "No results have been reported for them yet; the cards show their baselines and targets."}
+            {periodsWithResults.size > 1 &&
+              " Teams report at different times, so the latest year differs between indicators."}
+          </p>
         </div>
-      )}
+
+        {/* Status overview: one bar, segments are the filters. */}
+        {anyResult && (
+          <div className="rounded-[var(--radius-card)] bg-[var(--surface-warm)] p-5 sm:p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-sm font-semibold">
+                Latest result against its target
+              </p>
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {statusTotal} {statusTotal === 1 ? "indicator" : "indicators"}
+                {(priority || goal || query) && " match the other filters"}
+              </p>
+            </div>
+            <div
+              className="mt-3 flex h-3.5 overflow-hidden rounded-full bg-white"
+              aria-hidden="true"
+            >
+              {statusCounts.map(
+                (item) =>
+                  item.count > 0 && (
+                    <span
+                      key={item.key}
+                      className="h-full border-e-2 border-[var(--surface-warm)] transition-opacity last:border-e-0"
+                      style={{
+                        width: `${(item.count / Math.max(statusTotal, 1)) * 100}%`,
+                        background: statusColors[item.key],
+                        opacity: status && status !== item.key ? 0.25 : 1,
+                      }}
+                    />
+                  ),
+              )}
+            </div>
+            <div
+              className={cn(styles.scroller, "mt-4 sm:flex-wrap")}
+              role="group"
+              aria-label="Filter by status"
+            >
+              {statusCounts.map((item) => (
+                <Chip
+                  key={item.key}
+                  selected={status === item.key}
+                  count={item.count}
+                  disabled={item.count === 0 && status !== item.key}
+                  className="shrink-0 disabled:opacity-40"
+                  onClick={() => {
+                    setStatus(status === item.key ? null : item.key);
+                    setCounts({});
+                  }}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full ring-1 ring-white/70"
+                      style={{ background: statusColors[item.key] }}
+                    />
+                    {statusShort[item.key]}
+                  </span>
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
 
       <div className="mt-6 space-y-4">
         {focused && (

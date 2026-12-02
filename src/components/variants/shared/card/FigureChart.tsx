@@ -1,5 +1,4 @@
-import type { ResultHighlight } from "@/lib/result-highlight";
-import { formatValue } from "@/components/look/format";
+import { figureValueText, type ResultHighlight } from "@/lib/result-highlight";
 import { BigNumber } from "@/components/look/primitives";
 import styles from "./card.module.css";
 
@@ -36,8 +35,8 @@ export function figureMode(figure: Figure): FigureMode {
   return "value";
 }
 
-const value = (point: { value: number }, percent: boolean) =>
-  formatValue(point.value, percent);
+const value = (point: { value: number }, figure: Figure) =>
+  figureValueText(figure, point.value);
 
 /** One line of plain words that carries the numbers. */
 export function FigureCaption({ figure }: { figure: Figure }) {
@@ -50,9 +49,9 @@ export function FigureCaption({ figure }: { figure: Figure }) {
     return (
       <span className={styles.caption}>
         <span>
-          <strong>{value(latest, percent)}</strong> in {latest.period} of a
-          target of <strong>{value(target, percent)}</strong> for{" "}
-          {target.period} ({share}%)
+          <strong>{value(latest, figure)}</strong> in {latest.period} of a
+          target of <strong>{value(target, figure)}</strong> for {target.period}{" "}
+          ({share}%)
         </span>
       </span>
     );
@@ -61,8 +60,8 @@ export function FigureCaption({ figure }: { figure: Figure }) {
     return (
       <span className={styles.caption}>
         <span>
-          <strong>{value(latest, percent)}</strong> in {latest.period} · target{" "}
-          <strong>{value(target, percent)}</strong> for {target.period}
+          <strong>{value(latest, figure)}</strong> in {latest.period} · target{" "}
+          <strong>{value(target, figure)}</strong> for {target.period}
         </span>
       </span>
     );
@@ -72,10 +71,10 @@ export function FigureCaption({ figure }: { figure: Figure }) {
         <span>
           {first !== latest && (
             <>
-              {value(first, percent)} in {first.period} →{" "}
+              {value(first, figure)} in {first.period} →{" "}
             </>
           )}
-          <strong>{value(latest, percent)}</strong> in {latest.period}
+          <strong>{value(latest, figure)}</strong> in {latest.period}
         </span>
       </span>
     );
@@ -84,12 +83,12 @@ export function FigureCaption({ figure }: { figure: Figure }) {
       <span>
         {planned.length > 1 && (
           <>
-            planned {value(planned[0], percent)} for {planned[0].period} ·{" "}
+            planned {value(planned[0], figure)} for {planned[0].period} ·{" "}
           </>
         )}
         {target && (
           <>
-            target <strong>{value(target, percent)}</strong> for {target.period}
+            target <strong>{value(target, figure)}</strong> for {target.period}
           </>
         )}
       </span>
@@ -256,6 +255,8 @@ export function FigureSummary({
             <BigNumber
               value={figure.value}
               percent={figure.percent}
+              scale={figure.scale}
+              currency={figure.currency}
               size={numberSize ?? (size === "lg" ? "lg" : "md")}
               className={styles.targetNumber}
             />
@@ -264,6 +265,8 @@ export function FigureSummary({
           <BigNumber
             value={figure.value}
             percent={figure.percent}
+            scale={figure.scale}
+            currency={figure.currency}
             size={numberSize ?? (size === "lg" ? "lg" : "md")}
           />
         )}

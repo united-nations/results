@@ -21,6 +21,7 @@ import {
   DisplayTitle,
   Eyebrow,
   PillToggle,
+  SortMenu,
 } from "@/components/look";
 import { searchTerms } from "@/lib/search-text";
 import type { DeliverableViewProps } from "../types";
@@ -35,6 +36,10 @@ import {
 import { MatrixPanel, rateCoverage, type Selection } from "./Panels";
 import { Loading } from "../shared/kit";
 import { SearchPill } from "../shared/Sentence";
+import {
+  updateUrlParams,
+  useUrlSearch,
+} from "@/components/variants/shared/sentence";
 import { Ranking } from "./Ranking";
 
 type Mode = "volume" | "rate";
@@ -266,7 +271,9 @@ export default function View({ budget, context }: DeliverableViewProps) {
     () => (data ? buildMatrix(data.records, context) : null),
     [data, context],
   );
-  const [query, setQuery] = useState("");
+  // The office search is in the URL (`q`), like the other views' filters.
+  const query = new URLSearchParams(useUrlSearch()).get("q") ?? "";
+  const setQuery = (value: string) => updateUrlParams({ q: value || null });
   const deferredQuery = useDeferredValue(query);
   const [mode, setMode] = useState<Mode>("volume");
   const [grouping, setGrouping] = useState<Grouping>("topic");
@@ -448,14 +455,15 @@ export default function View({ budget, context }: DeliverableViewProps) {
             { value: "rate", label: "Share of plan" },
           ]}
         />
-        <PillToggle
+        <SortMenu
           className="max-sm:hidden"
-          label="Group by"
+          label="Grouping of the offices"
+          lead="Grouped by"
           value={grouping}
           onChange={setGrouping}
           options={[
-            { value: "topic", label: "By topic" },
-            { value: "budget", label: "By budget part" },
+            { value: "topic", label: "topic" },
+            { value: "budget", label: "budget part" },
           ]}
         />
         <ColumnPicker
@@ -484,12 +492,12 @@ export default function View({ budget, context }: DeliverableViewProps) {
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className={typography.caption} role="status">
               {filtered
-                ? `${officeCount} of ${officeTotal} offices with counted outputs${unitCount ? ` · ${unitCount} other budget units` : ""}`
-                : `${officeTotal} offices with counted outputs · ${unitTotal} other budget units`}
-              {` · ${columns.length} of ${matrix.types.length} output types as columns`}
+                ? `${officeCount} of ${officeTotal} offices${unitCount ? ` and ${unitCount} other budget lines` : ""}`
+                : `${officeTotal} offices and ${unitTotal} other budget lines`}
+              {` · ${columns.length} of ${matrix.types.length} output types shown`}
               {mode === "volume"
-                ? " · delivered in 2025, added up only within one output type and unit; darker = more in that column"
-                : " · delivered as a share of the 2025 plan, only over outputs that report both · ▲ above plan, ▼ below · faded: fewer than half the outputs report both"}
+                ? " · darker = more of that output type in 2025"
+                : " · share of the 2025 plan · ▲ above, ▼ below · faded: fewer than half report both"}
             </p>
             {hiddenColumns > 0 && (
               <button

@@ -11,7 +11,7 @@ import {
   budgetEntities,
   budgetSections,
 } from "@/lib/programme-budget";
-import { resultHighlight } from "@/lib/result-highlight";
+import { hasUnitFigure, resultHighlight } from "@/lib/result-highlight";
 import { resultThumbnail } from "@/lib/result-thumbnail";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
@@ -133,14 +133,27 @@ function contextFor(
 }
 
 /** Featured results on the home page: three areas, each result chosen
- * because its figure says something plain about people or the planet
- * (the figure, its years and its label all come from the budget data).
- * Matched by the start of the title; a missing one stops the build. */
+ * because its figure says something plain about people (the figure, its
+ * years and its label all come from the budget data). Each must pass the
+ * site rule `featurable`; a missing or failing one stops the build. */
 const featuredTitles = [
-  "Reaching people in need amid severe funding shortfalls",
-  "Victims of trafficking receive comprehensive, victim-centred support",
-  "Chemicals of global concern and their waste reduced",
+  "Enhanced women’s leadership and participation in electoral and political processes",
+  "Integrated sustainable mobility and transit-supportive housing",
+  "Increased access to rehabilitation support for Palestine refugees with disabilities",
 ];
+
+/** Site rule E6 for featured results: an achieved figure with a unit
+ * (shared rule), whose latest actual value is in the reported year, and that
+ * is either a single achievement or higher than the year before. */
+function featurable(result: ExplorerResult, year: number) {
+  const highlight = result.highlight;
+  if (!hasUnitFigure(result) || highlight?.kind !== "figure") return false;
+  const actual = [...highlight.actual].sort((a, b) => a.year - b.year);
+  const last = actual.at(-1);
+  if (!last || last.year !== year) return false;
+  const before = actual.at(-2);
+  return !before || last.value > before.value;
+}
 
 export function homeData() {
   const edition = budgetEdition;
@@ -173,17 +186,13 @@ export function homeData() {
   });
 
   const featured = featuredTitles.map((title) => {
-    const result = achieved.find(
-      (entry) =>
-        entry.title.startsWith(title) && entry.highlight?.kind === "figure",
-    );
-    if (!result)
+    const result = achieved.find((entry) => entry.title.startsWith(title));
+    if (!result || !featurable(result, reportedYear))
       throw new Error(
-        `Featured home result not found or without figure: ${title}`,
+        `Featured home result not found or not an achievement in ${reportedYear}: ${title}`,
       );
     return result;
   });
-
   // Secretariat money: all budget sections (S-all), 2025 expenditure; the
   // ITC part stays in Swiss francs (see shared/money).
   const money = allSecretariatMoney(secretariatBudget);

@@ -30,7 +30,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "In numbers",
     description:
-      "Three large 2025 figures, then one tile per output type with its plan bar and offices.",
+      "Output count as the headline, three large 2025 figures, then one tile per output type with its plan bar.",
     Component: view(() => import("./d1-numbers/View")),
   },
   {
@@ -46,7 +46,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "Office profiles",
     description:
-      "Offices per area: the largest as cards with their main figure and money, the rest as rows.",
+      "Office count as the headline; per area (or by money or outputs) the largest as cards, the rest as rows.",
     Component: view(() => import("./d3-offices/View")),
   },
   {

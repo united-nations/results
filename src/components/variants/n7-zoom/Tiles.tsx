@@ -4,10 +4,14 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
+import { figureValueText } from "@/lib/result-highlight";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import { formatValue } from "@/components/look";
-import { formatMoney, moneyWords as sharedMoneyWords } from "../shared/money";
+import {
+  formatMoney,
+  moneyWords as sharedMoneyWords,
+  noMoneyPhrase,
+} from "../shared/money";
 import {
   hasUnitFigure,
   nodeLabels,
@@ -134,6 +138,21 @@ function fitUnit({
   };
 }
 
+/** E5: Swiss francs as smaller secondary text after the big $ figure. */
+export function FigureText({ text }: { text: string }) {
+  const [main, francs] = text.split(" + CHF ");
+  return (
+    <>
+      {main}
+      {francs && <span className={styles.chfPart}>+ CHF {francs}</span>}
+    </>
+  );
+}
+
+function mainFigure(text: string) {
+  return text.split(" + CHF ")[0];
+}
+
 /** Words of a small tile: "results", "spent 2025", "regular budget 2025";
  * with no figure, the words in full ("no reported spending"). */
 function shortWords(words: string, sizeBy: SizeBy, figure: string | null) {
@@ -157,14 +176,16 @@ export function keyFigure(
     ];
   const node = shown.node;
   if (node.money === null && node.officeOnly)
-    return [null, "spending reported for the whole office only"];
+    return [null, noMoneyPhrase.officeOnly];
+  if (node.money === null && node.kind === "unit" && node.section)
+    return [null, noMoneyPhrase.sectionOnly];
   // Never "$0": a zero is shown as words.
   if (shown.value + shown.chf <= 0)
     return [
       null,
       sizeBy === "regular" && node.money
         ? "no regular-budget spending reported"
-        : "no reported spending",
+        : noMoneyPhrase.none,
     ];
   const peace =
     node.kind === "area" && node.area?.name === peaceArea
@@ -182,7 +203,7 @@ export function ResultLine({ result }: { result: ExplorerResult }) {
   if (highlight?.kind === "figure" && hasUnitFigure(result))
     return (
       <span className={styles.resultLine}>
-        <strong>{formatValue(highlight.value, highlight.percent)}</strong>{" "}
+        <strong>{figureValueText(highlight, highlight.value)}</strong>{" "}
         {highlight.label}
         <span className={styles.resultLineYear}> · {highlight.year}</span>
       </span>
@@ -254,11 +275,19 @@ export function AreaTileContent({
   const area = shown.node.area!;
   const [figure, words] = keyFigure(shown, sizeBy, filtered, edition);
   const photo = area.photo;
+  // Whole highlights only (up to 3 lines each, about 67px): at most 2 on
+  // tiles below 400px, 3 above; none where they would be cut.
+  const highlight = 67;
   const lines =
     tier === "xl"
-      ? Math.min(3, Math.floor((h - 200) / 46))
+      ? Math.max(
+          0,
+          Math.min(h < 400 ? 2 : 3, Math.floor((h - 230) / highlight)),
+        )
       : tier === "lg"
-        ? 1
+        ? h - 170 >= highlight
+          ? 1
+          : 0
         : 0;
   return (
     <>
@@ -282,8 +311,12 @@ export function AreaTileContent({
           <span className={styles.areaFigure}>
             {figure && (
               <span className={styles.figureNumber}>
-                <span className={cn(figure.length > 9 && styles.figureLong)}>
-                  {figure}
+                <span
+                  className={cn(
+                    mainFigure(figure).length > 9 && styles.figureLong,
+                  )}
+                >
+                  <FigureText text={figure} />
                 </span>
               </span>
             )}
@@ -420,8 +453,12 @@ export function UnitTileContent({
           <span className={styles.unitFigure}>
             {figure && (
               <span className={styles.figureNumber}>
-                <span className={cn(figure.length > 9 && styles.figureLong)}>
-                  {figure}
+                <span
+                  className={cn(
+                    mainFigure(figure).length > 9 && styles.figureLong,
+                  )}
+                >
+                  <FigureText text={figure} />
                 </span>
               </span>
             )}
@@ -448,16 +485,24 @@ export function RestTileContent({
   edition: number;
 }) {
   const [figure, words] = keyFigure(shown, sizeBy, false, edition);
+  const section = shown.node.section;
   return (
     <span className={cn(styles.unitText, styles[`t_${tier}`])}>
       <span className={styles.unitHead}>
         <span className={styles.restName}>
-          {atLeast(tier, "md") ? "Reported for the office as a whole" : "Other"}
+          {section
+            ? atLeast(tier, "md")
+              ? `${section.label}, ${section.name}`
+              : section.label
+            : atLeast(tier, "md")
+              ? "Reported for the office as a whole"
+              : "Other"}
         </span>
         {atLeast(tier, "lg") && (
           <span className={styles.restNote}>
-            Not attributed to a programme with results: management, support and
-            programmes without listed results.
+            {section
+              ? "Reported for the whole budget section, not by budget line."
+              : "Not attributed to a programme with results: management, support and programmes without listed results."}
           </span>
         )}
       </span>
@@ -465,7 +510,9 @@ export function RestTileContent({
         <span className={styles.unitFoot}>
           <span className={styles.unitFigure}>
             {figure && (
-              <span className={styles.figureNumberSmall}>{figure}</span>
+              <span className={styles.figureNumberSmall}>
+                <FigureText text={figure} />
+              </span>
             )}
             {atLeast(tier, "md") && (
               <span className={styles.figureWords}>{words}</span>
@@ -519,7 +566,11 @@ export function MoreTileContent({
       )}
       {atLeast(tier, "md") && (
         <span className={styles.unitFigure}>
-          {figure && <span className={styles.figureNumberSmall}>{figure}</span>}
+          {figure && (
+            <span className={styles.figureNumberSmall}>
+              <FigureText text={figure} />
+            </span>
+          )}
           <span className={styles.figureWords}>{words}</span>
         </span>
       )}

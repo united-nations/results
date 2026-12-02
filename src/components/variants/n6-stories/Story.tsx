@@ -3,12 +3,12 @@
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Users } from "lucide-react";
+import { ArrowRight, Users } from "lucide-react";
 import { ResultCard } from "../shared/card";
 import {
   ActionPill,
   Chip,
-  PillToggle,
+  SortMenu,
   areaStyle,
   beneficiaryIcon,
   beneficiaryLabel,
@@ -19,9 +19,9 @@ import {
   formatMoneyOn,
   moneyScope,
   moneyValue,
-  moneyWords,
   peacekeepingNote,
   selectionMoney,
+  separateOrganizationsNote,
 } from "../shared/money";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { withBasePath } from "@/lib/paths";
@@ -33,10 +33,10 @@ import {
   countBeneficiaries,
   featuredResults,
   mentionsPeacekeeping,
+  noOwnMoneyTexts,
   reported,
   spendingClaim,
   storyMoney,
-  reportYear,
   type Story as StoryData,
 } from "./model";
 import { LeadFeature } from "./LeadFeature";
@@ -59,35 +59,45 @@ const focusRing =
 
 /** Programme tiles shown before "Show all". */
 const tilePreview = 6;
-/** Beneficiary chips shown before "More". */
-const chipPreview = 7;
+/** Beneficiary chips shown before "More" (one row at 1440). */
+const chipPreview = 3;
+/** Programme tiles shown on phones before "Show all". */
+const tilePreviewPhone = 3;
 
 function Rail({
   label,
   color,
+  actions,
   children,
   className,
 }: {
   label: string;
   color: string;
+  /** Small controls at the right of the label (sort, "See all"). */
+  actions?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <Reveal
       className={cn(
-        "grid grid-cols-1 gap-x-12 gap-y-4 lg:grid-cols-[12rem_minmax(0,1fr)]",
+        // Label above the content: the full page width goes to the cards
+        // (a side label column left a wide empty gutter, E8).
+        "grid grid-cols-1 gap-y-4",
         className,
       )}
     >
-      <h3 className="flex items-center gap-2 self-start text-xs font-semibold tracking-[0.12em] text-foreground/75 uppercase lg:sticky lg:top-[calc(var(--site-header-height,0px)+5.5rem)] lg:pt-1.5">
-        <span
-          aria-hidden="true"
-          className="h-0.5 w-6 rounded-full"
-          style={{ background: color }}
-        />
-        {label}
-      </h3>
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h3 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-foreground/75 uppercase">
+          <span
+            aria-hidden="true"
+            className="h-0.5 w-6 rounded-full"
+            style={{ background: color }}
+          />
+          {label}
+        </h3>
+        {actions}
+      </div>
       <div className="min-w-0">{children}</div>
     </Reveal>
   );
@@ -151,7 +161,7 @@ function Hero({
       <div
         className={cn(
           pageContainer,
-          "flex h-full flex-col justify-end pt-16 pb-9 sm:pb-12",
+          "flex h-full flex-col justify-end pt-10 pb-10 sm:pb-9",
         )}
       >
         <div
@@ -168,12 +178,12 @@ function Hero({
           </p>
           <h2
             id={headingId}
-            className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight sm:text-6xl"
+            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight sm:text-5xl"
           >
             {story.title}
           </h2>
           {story.headline && (
-            <p className="mt-4 max-w-2xl text-lg leading-snug font-light text-white/90 sm:text-xl sm:leading-snug lg:text-2xl lg:leading-snug">
+            <p className="mt-3 max-w-3xl text-base leading-snug font-light text-white/90 sm:text-lg sm:leading-snug lg:text-xl lg:leading-snug">
               {story.headline}
             </p>
           )}
@@ -218,6 +228,7 @@ export function Story({
   match,
   filter,
   eager,
+  scopeNote,
   onAnchor,
   edition,
   budget,
@@ -231,6 +242,8 @@ export function Story({
   filter: SentenceFilterState;
   /** The first chapter on screen loads its photo at once. */
   eager: boolean;
+  /** What the chapter money leaves out (C1); given to the first chapter. */
+  scopeNote: string | null;
   /** Called before a chip changes the filter, to keep this chapter in view. */
   onAnchor: (id: string) => void;
 } & Shared) {
@@ -263,11 +276,18 @@ export function Story({
     filter.set({ who: value });
   };
 
-  const featured = useMemo(() => featuredResults(results, 3), [results]);
+  const featured = useMemo(
+    () => featuredResults(results, 3, edition - 2),
+    [results, edition],
+  );
 
   // Money by the shared rule (as in the Zoom map): programmes carry their
   // own share, offices their whole budget line; never a single result.
   const money = useMemo(() => storyMoney(budget, story), [budget, story]);
+  const noMoney = useMemo(
+    () => noOwnMoneyTexts(budget, story),
+    [budget, story],
+  );
   // Chapter total: without a filter every office here counts its whole
   // line; with one, only the programmes with matching results (and the
   // office rest where a matching programme has no money of its own).
@@ -308,10 +328,7 @@ export function Story({
         unit,
         count: unit.results.filter((result) => ids.has(result.id)).length,
         money: money.units.get(unit.key) ?? null,
-        office: (() => {
-          const office = money.offices.get(unit.entity.id);
-          return reported(office?.rest ?? office?.total ?? null);
-        })(),
+        noMoney: noMoney.get(unit.key) ?? "",
       }))
       .filter(({ count }) => count > 0);
     return list.sort(
@@ -322,13 +339,17 @@ export function Story({
         b.count - a.count ||
         a.unit.name.localeCompare(b.unit.name),
     );
-  }, [results, units, money, sort]);
+  }, [results, units, money, noMoney, sort]);
   const matchedOf = (unit: ProgrammeUnit) => {
     if (!match) return null;
     const ids = new Set(results.map((result) => result.id));
     return unit.results.filter((result) => ids.has(result.id));
   };
 
+  // UNHCR and UNRWA are budget sections here and organizations in CEB data.
+  const separateOrganizations = story.units.some((unit) =>
+    /^(unhcr|unrwa)$/i.test(unit.entity.code ?? ""),
+  );
   const headingId = `${story.id}-heading`;
   const style = {
     ...areaStyle(story.name, context),
@@ -338,8 +359,8 @@ export function Story({
   } as CSSProperties;
 
   const visibleChips = moreChips ? chips : chips.slice(0, chipPreview);
+  const hiddenChips = chips.length - chipPreview;
   const shownTiles = allTiles ? tiles : tiles.slice(0, tilePreview);
-  const goalLong = (story.goal?.length ?? 0) > 140;
 
   return (
     <section
@@ -347,47 +368,19 @@ export function Story({
       data-story
       aria-labelledby={headingId}
       style={style}
-      className={cn(styles.bleed, styles.band, "pt-4 pb-16 sm:pt-6 sm:pb-24")}
+      className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
     >
       <Hero story={story} headingId={headingId} eager={eager} />
 
-      <div className={cn(pageContainer, "mt-12 space-y-14 sm:mt-16")}>
-        {story.goal && !match && (
-          <Rail label="Our goal" color={story.color}>
-            <p
-              className={cn(
-                "max-w-3xl font-light text-foreground",
-                goalLong
-                  ? "text-xl leading-normal sm:text-2xl sm:leading-normal"
-                  : "text-2xl leading-snug sm:text-3xl sm:leading-snug",
-              )}
-            >
-              {story.goal}
-            </p>
-            <a
-              href={story.reportHref}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(
-                "mt-4 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
-                focusRing,
-              )}
-            >
-              Read the chapter in the Annual Report {reportYear}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
-          </Rail>
-        )}
-
+      <div
+        className={cn(pageContainer, "mt-8 space-y-10 sm:mt-10 sm:space-y-12")}
+      >
         {chips.length > 0 && (
           <Rail label="Who it serves" color={story.color}>
             <div
               role="group"
               aria-label="Show results for one group (changes the sentence above)"
-              className={cn(
-                styles.areaChips,
-                "-mx-4 -my-1 flex [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] px-4 py-1 sm:mx-0 sm:my-0 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:px-0 sm:py-0",
-              )}
+              className={cn(styles.areaChips, "flex flex-wrap gap-2")}
             >
               <Chip
                 selected={who === null}
@@ -412,16 +405,17 @@ export function Story({
                     : beneficiaryLabel(value)}
                 </Chip>
               ))}
-              {chips.length > chipPreview && (
+              {hiddenChips > 0 && (
                 <button
                   type="button"
+                  aria-expanded={moreChips}
                   onClick={() => setMoreChips((value) => !value)}
                   className={cn(
                     "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
                     focusRing,
                   )}
                 >
-                  {moreChips ? "Fewer" : `${chips.length - chipPreview} more`}
+                  {moreChips ? "Fewer" : `+${hiddenChips} more`}
                 </button>
               )}
             </div>
@@ -432,12 +426,30 @@ export function Story({
           <Rail
             label={match ? "Matching results" : "What was achieved"}
             color={story.color}
+            actions={
+              results.length > featured.length ? (
+                <ActionPill
+                  variant="primary"
+                  icon={ArrowRight}
+                  aria-haspopup="dialog"
+                  onClick={(event) => {
+                    setResultsOpener(event.currentTarget);
+                    setPanel({ kind: "results", opener: event.currentTarget });
+                  }}
+                >
+                  See all {ready ? `${results.length} ` : ""}
+                  {match ? "matching " : ""}results
+                </ActionPill>
+              ) : null
+            }
           >
-            <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+            <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
               {featured.map((result, index) => (
                 <li
                   key={result.id}
-                  className={index === 0 ? "md:col-span-2" : ""}
+                  className={
+                    index === 0 ? "h-full md:col-span-2 lg:col-span-1" : ""
+                  }
                 >
                   {index === 0 ? (
                     <LeadFeature
@@ -455,28 +467,28 @@ export function Story({
                 </li>
               ))}
             </ul>
-            {results.length > featured.length && (
-              <ActionPill
-                variant="primary"
-                icon={ArrowRight}
-                aria-haspopup="dialog"
-                className="mt-6"
-                onClick={(event) => {
-                  setResultsOpener(event.currentTarget);
-                  setPanel({ kind: "results", opener: event.currentTarget });
-                }}
-              >
-                See all {ready ? `${results.length} ` : ""}
-                {match ? "matching " : ""}results
-              </ActionPill>
-            )}
           </Rail>
         )}
 
         {tiles.length > 0 && (
-          <Rail label="The programmes behind it" color={story.color}>
+          <Rail
+            label="The programmes behind it"
+            color={story.color}
+            actions={
+              <SortMenu
+                label="Sort programmes"
+                value={sort}
+                onChange={(value) => setSort(value as Sort)}
+                options={[
+                  { value: "size", label: "most results" },
+                  { value: "money", label: "most money" },
+                ]}
+                align="end"
+              />
+            }
+          >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-              <p className="max-w-2xl text-sm text-foreground/75">
+              <p className="max-w-4xl text-sm text-foreground/75">
                 {!ready ? null : match ? (
                   <>
                     {tiles.length} matching{" "}
@@ -487,11 +499,11 @@ export function Story({
                         <span className="font-semibold text-foreground tabular-nums">
                           {formatMoneyOn(total)}
                         </span>{" "}
-                        {moneyWords("all", year)}
                       </>
                     )}
                     .{" "}
                     <span className="text-foreground/60">
+                      {moneyScope.matching} (all funding sources).{" "}
                       {filteredMoneyNote}
                     </span>
                   </>
@@ -510,19 +522,20 @@ export function Story({
                   )
                 )}
                 {ready && mentionsPeacekeeping(story) && ` ${peacekeepingNote}`}
+                {ready && separateOrganizations && (
+                  <span className="text-foreground/60">
+                    {" "}
+                    {separateOrganizationsNote}
+                  </span>
+                )}
+                {ready && scopeNote && (
+                  <span className="text-foreground/60"> {scopeNote}</span>
+                )}
               </p>
-              <PillToggle<Sort>
-                label="Sort programmes"
-                value={sort}
-                onChange={setSort}
-                options={[
-                  { value: "size", label: "Most results" },
-                  { value: "money", label: "Most money" },
-                ]}
-              />
             </div>
             <ProgrammeTiles
               units={shownTiles}
+              phoneLimit={allTiles ? undefined : tilePreviewPhone}
               showCounts={ready}
               year={year}
               onOpen={(unit, opener) =>
@@ -534,16 +547,23 @@ export function Story({
                 })
               }
             />
-            {tiles.length > tilePreview && (
-              <ActionPill
-                aria-expanded={allTiles}
-                className="mt-5"
-                onClick={() => setAllTiles((value) => !value)}
+            {tiles.length > tilePreviewPhone && (
+              // A wrapper hides it: ActionPill's own display would win.
+              <div
+                className={cn(
+                  "mt-5",
+                  !allTiles && tiles.length <= tilePreview && "sm:hidden",
+                )}
               >
-                {allTiles
-                  ? "Show fewer programmes"
-                  : `Show all ${tiles.length} programmes`}
-              </ActionPill>
+                <ActionPill
+                  aria-expanded={allTiles}
+                  onClick={() => setAllTiles((value) => !value)}
+                >
+                  {allTiles
+                    ? "Show fewer programmes"
+                    : `Show all ${tiles.length} programmes`}
+                </ActionPill>
+              </div>
             )}
           </Rail>
         )}
@@ -578,6 +598,7 @@ export function Story({
           areaTotal={areaTotal}
           unitMoney={money.units.get(panel.unit.key) ?? null}
           office={money.offices.get(panel.unit.entity.id) ?? null}
+          noMoney={noMoney.get(panel.unit.key) ?? ""}
           returnFocus={panel.opener}
           onBack={
             panel.fromResults

@@ -3,8 +3,6 @@
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useRef, useState } from "react";
 import {
-  ArrowDownAZ,
-  ArrowDownWideNarrow,
   ChevronDown,
   Landmark,
   Layers,
@@ -20,6 +18,7 @@ import {
   Eyebrow,
   PillToggle,
   SectionTitle,
+  SortMenu,
 } from "@/components/look";
 import {
   moneyScope,
@@ -253,13 +252,13 @@ export function OrganizationsExplorer() {
           <strong>{shown.length}</strong>{" "}
           {shown.length === 1 ? "organization" : "organizations"}
         </p>
-        <PillToggle<"amount" | "name">
+        <SortMenu<"amount" | "name">
           label="Sort organizations"
           value={sort}
           onChange={setSort}
           options={[
-            { value: "amount", label: "Largest", icon: ArrowDownWideNarrow },
-            { value: "name", label: "A–Z", icon: ArrowDownAZ },
+            { value: "amount", label: "largest first" },
+            { value: "name", label: "A–Z" },
           ]}
           className={styles.sortToggle}
         />
@@ -318,8 +317,12 @@ export function OrganizationsExplorer() {
             <a href={snapshot.source} target="_blank" rel="noreferrer">
               Open UN
             </a>
-            ; it mixes accrual and budgetary figures. Shares divide by total
-            system expenditure ({money(total)}).
+            ; it mixes accrual and budgetary figures.
+          </li>
+          <li>
+            Percentages on the tiles and in the panels are shares of all UN
+            system expenditure ({money(total)}). Percentages on a card are
+            shares of that organization’s own spending.
           </li>
           <li>
             “Not linked to a Goal” is spending reported under the CEB code for
@@ -329,9 +332,11 @@ export function OrganizationsExplorer() {
             shares may not add to exactly 100%.
           </li>
           <li>
-            The colour of a card is the Goal with the organization’s largest
-            reported allocation (equal amounts: the lower Goal number). This
-            describes spending, not a mandate. Functions follow{" "}
+            Choosing a Goal lists every organization with any spending on it,
+            largest amount first. The colour of a card stays the Goal with the
+            organization’s largest reported allocation (equal amounts: the lower
+            Goal number). This describes spending, not a mandate. Functions
+            follow{" "}
             <a
               href={functionSnapshot.cebSource}
               target="_blank"

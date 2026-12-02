@@ -9,6 +9,7 @@ import { fundingSources } from "@un-eosg/ui/funding-sources";
 import {
   formatMoney,
   formatMoneyOn,
+  MoneyFigure,
   moneyWords,
   noMoneyPhrase,
   officeRestLabel,
@@ -19,6 +20,7 @@ import {
   type LinkedMoney,
   type Mandates,
   type OfficeMoneyIndex,
+  type SectionIndex,
 } from "./model";
 import styles from "./finder.module.css";
 
@@ -129,7 +131,7 @@ export function SourceLegend() {
 }
 
 /** A money figure as a link to Open UN with the expenditure tooltip. */
-function MoneyFigure({ linked, note }: { linked: LinkedMoney; note: string }) {
+function LinkedFigure({ linked, note }: { linked: LinkedMoney; note: string }) {
   const text = formatMoneyOn(linked.money)!;
   return (
     <MoneyTooltip linked={linked}>
@@ -138,7 +140,7 @@ function MoneyFigure({ linked, note }: { linked: LinkedMoney; note: string }) {
         aria-label={`${text} ${note}. Open UN: ${linked.destination}.`}
         className={styles.fundingLink}
       >
-        <span className={styles.fundingAmount}>{text}</span>
+        <MoneyFigure money={linked.money} className={styles.fundingAmount} />
         <SourceBar money={linked.money} />
         <span className={styles.fundingNote}>
           {note}
@@ -155,10 +157,12 @@ function MoneyFigure({ linked, note }: { linked: LinkedMoney; note: string }) {
 export function ProgrammeFunding({
   money,
   office,
+  section,
   mandates,
 }: {
   money: LinkedMoney | null;
   office?: OfficeMoneyIndex;
+  section?: SectionIndex;
   mandates?: Mandates;
 }) {
   const link = mandates ? mandateLink(mandates) : null;
@@ -170,12 +174,17 @@ export function ProgrammeFunding({
             {sentenceCase(noMoneyPhrase.none)}
           </span>
         ) : (
-          <MoneyFigure linked={money} note={moneyWords("all", year)} />
+          <LinkedFigure linked={money} note={moneyWords("all", year)} />
         )
       ) : office?.line ? (
-        <MoneyFigure
+        <LinkedFigure
           linked={office.line}
           note={`${moneyWords("all", year)} · ${office.label}: ${noMoneyPhrase.officeOnly}`}
+        />
+      ) : section ? (
+        <LinkedFigure
+          linked={section.money}
+          note={`${moneyWords("all", year)} · ${section.label}, ${section.name}: ${noMoneyPhrase.sectionOnly}`}
         />
       ) : (
         <span className={styles.fundingMuted}>

@@ -13,7 +13,8 @@ export { priorityAreaPhoto as areaPhoto } from "@/lib/priority-area-context";
  * data colour: close to its identity hue where possible, moved where two
  * areas collided. Chosen by search in OKLab (scratch script, not kept) under
  * these rules:
- * - every pair differs by ΔE(OKLab) ≥ 0.127 (normal vision);
+ * - every pair differs by ΔE(OKLab) ≥ 0.120 (normal vision; the closest
+ *   pair is Peace and Security/Humanitarian);
  * - neighbours in the priority order (strip order) differ by ≥ 0.126 under
  *   simulated protanopia and deuteranopia (Machado 2009, full severity); the
  *   closest non-neighbours are Africa/Drugs (0.077, protan) and Human
@@ -24,7 +25,10 @@ export { priorityAreaPhoto as areaPhoto } from "@/lib/priority-area-context";
  * identity  → data      oklch(L C h)        reason
  * #7d8471   → #809d69   0.66 0.08 132   Sustainable Development: same
  *                                       olive hue, a little greener
- * #009edb   → #009edb   0.66 0.14 235   Peace and Security: UN blue kept
+ * #009edb   → #5272d8   0.58 0.16 268   Peace and Security: moved off UN
+ *                                       blue (E1: UN blue is only for links,
+ *                                       selection and focus); still blue;
+ *                                       white text 4.41:1
  * #495057   → #d77b1c   0.67 0.15 59    Development in Africa: grey-blue
  *                                       collided with Peace and Disarmament;
  *                                       moved to warm earth (amber)
@@ -45,7 +49,7 @@ export { priorityAreaPhoto as areaPhoto } from "@/lib/priority-area-context";
 export const vividColors: Readonly<Record<string, string>> = {
   "Promotion of sustained economic growth and sustainable development":
     "#809d69",
-  "Maintenance of international peace and security": "#009edb",
+  "Maintenance of international peace and security": "#5272d8",
   "Development of Africa": "#d77b1c",
   "Promotion and protection of human rights": "#98464b",
   "Effective coordination of humanitarian assistance efforts": "#724ea0",

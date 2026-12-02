@@ -62,18 +62,11 @@ a.card:hover {
   font-weight: 700;
   color: var(--area-ink, var(--foreground));
 }
+/* Names and titles wrap in full (E10): no clamps. */
 .cardMeta span {
-  display: -webkit-box;
   min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 .cardTitle {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
   font-size: 1.0625rem;
   line-height: 1.35;
   font-weight: 500;

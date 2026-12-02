@@ -53,13 +53,15 @@ export function UninfoScopeComparison({
             <dt className="flex items-baseline justify-between gap-3 text-sm">
               <span className="text-muted-foreground">
                 {row.label}{" "}
-                {row.year === data.year ? (
-                  <span className="tabular-nums">({row.year})</span>
-                ) : (
-                  <span className="rounded-full bg-[var(--surface-warm-strong)] px-1.5 py-0.5 text-xs font-semibold text-foreground tabular-nums">
-                    {row.year}, not {data.year}
-                  </span>
-                )}
+                <span
+                  className={
+                    row.year === data.year
+                      ? "tabular-nums"
+                      : "font-semibold text-foreground tabular-nums"
+                  }
+                >
+                  ({row.year})
+                </span>
               </span>
             </dt>
             <dd className="mt-1 flex items-center gap-3">

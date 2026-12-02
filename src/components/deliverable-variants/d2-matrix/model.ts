@@ -130,7 +130,7 @@ export function buildMatrix(
       known: Boolean(known) && office,
       office,
       topic: priority ? areaShortName(priority, context) : "Other",
-      priority: office ? (priority ?? rows[0].priority) : "Other budget units",
+      priority: office ? (priority ?? rows[0].priority) : "Other",
       part: budgetPart(rows[0].budgetSection.number),
       sectionId: rows[0].budgetSection.id,
       cells: new Map([...byType].map(([key, lines]) => [key, cell(lines)])),
@@ -198,7 +198,7 @@ export function groupOffices(
         ? office.topic
         : office.part.number;
   const titleOf = (office: Office) => {
-    if (!office.office) return "Other budget units";
+    if (!office.office) return "Other work";
     if (by === "topic") return office.topic;
     return office.part.number
       ? `Part ${office.part.number}. ${office.part.title}`

@@ -4,7 +4,7 @@ import { SystemEntityDocuments } from "@/components/SystemEntityDocuments";
 import { RelatedResources } from "@/components/RelatedResources";
 import { organizationResources } from "@/lib/related-resources";
 
-export const metadata: Metadata = { title: "Results by Organization" };
+export const metadata: Metadata = { title: "Organizations" };
 
 export default function Organizations() {
   return (

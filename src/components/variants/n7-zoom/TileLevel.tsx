@@ -21,6 +21,7 @@ import {
 import { squarifyWithGap, type Rect } from "./treemap";
 import {
   AreaTileContent,
+  FigureText,
   keyFigure,
   MoreTileContent,
   RestTileContent,
@@ -421,7 +422,11 @@ function Group({
           textWidth(main) + textWidth(secondary) + 12 <= room - figureWidth && (
             <span className={styles.groupSecondary}>{secondary}</span>
           )}
-        {showFigure && <span className={styles.groupFigure}>{figure}</span>}
+        {showFigure && (
+          <span className={styles.groupFigure}>
+            <FigureText text={figure!} />
+          </span>
+        )}
       </button>
     </div>
   );

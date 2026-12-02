@@ -31,6 +31,7 @@ import {
   resourcesOf,
   spendingOf,
   stripLevel,
+  unName,
 } from "./data";
 import { CountryIndicators } from "./Indicators";
 import { Panel, PanelHeading } from "./Panel";
@@ -233,6 +234,18 @@ function PriorityCard({
   const outcomes = node.children?.length ?? 0;
   const outputs = countNodes(node.children ?? [], 1);
   const title = stripLevel(node.name);
+  // The first outcome says what the priority wants to change. The official
+  // description often opens with boilerplate ("This first Strategic
+  // Priority "…" of the UNSDCF addresses…"), so it is only the fallback.
+  const firstOutcome = node.children?.[0];
+  // On the card, drop an aside between dashes ("– particularly all women
+  // and girls, … –"): plans repeat it in every outcome, so all cards would
+  // start the same. The panel shows the full wording.
+  const summaryLine = firstOutcome
+    ? stripLevel(firstOutcome.name).replace(/\s[–—]\s[^–—]+?\s[–—]\s/, " ")
+    : node.description && node.description.trim() !== node.name.trim()
+      ? firstSentence(node.description).lead
+      : null;
   return (
     <article className={cn(styles.card, "p-6")}>
       <span
@@ -250,14 +263,14 @@ function PriorityCard({
           {title}
         </button>
       </h4>
-      {node.description && node.description.trim() !== node.name.trim() && (
+      {summaryLine && (
         <p
           className={cn(
             styles.clamp3,
             "mt-2 text-sm leading-relaxed text-muted-foreground",
           )}
         >
-          {firstSentence(node.description).lead}
+          {summaryLine}
         </p>
       )}
       <div className="mt-auto pt-5">
@@ -297,10 +310,9 @@ function PriorityCard({
   );
 }
 
-/** One outcome: its first sentence and its outputs in short; the full
- * official wording on demand. */
+/** One outcome with its outputs, in the full official wording: the panel
+ * is the place for the full text. */
 function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
-  const [full, setFull] = useState(false);
   const resources = resourcesOf(outcome);
   const outputs = outcome.children ?? [];
   const maximum = Math.max(
@@ -308,18 +320,12 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
     ...outputs.map((output) => resourcesOf(output).spent ?? 0),
   );
   const title = stripLevel(outcome.name);
-  const short = firstSentence(title, 40);
-  const longer =
-    short.more ||
-    outputs.some((output) => firstSentence(stripLevel(output.name), 40).more);
   return (
     <li className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
       <p className="text-xs font-semibold tracking-wider text-[var(--data-navy)] uppercase">
         Outcome {outcome.code}
       </p>
-      <p className="mt-1.5 leading-snug font-semibold">
-        {full ? title : short.lead}
-      </p>
+      <p className="mt-1.5 leading-snug font-semibold">{title}</p>
       {resources.spent != null && (
         <p className="mt-2 text-sm text-muted-foreground tabular-nums">
           <span className="font-semibold text-foreground">
@@ -342,7 +348,7 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
                     <span className="me-1.5 font-semibold text-muted-foreground tabular-nums">
                       {output.code}
                     </span>
-                    {full ? name : firstSentence(name, 40).lead}
+                    {name}
                   </span>
                   <span className="shrink-0 font-semibold tabular-nums">
                     {spent != null ? money(spent) : "—"}
@@ -359,16 +365,6 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
             );
           })}
         </ul>
-      )}
-      {longer && (
-        <button
-          type="button"
-          aria-expanded={full}
-          onClick={() => setFull(!full)}
-          className={cn(linkClass, "mt-4 text-sm")}
-        >
-          {full ? "Show the short wording" : "Read the full official wording"}
-        </button>
       )}
     </li>
   );
@@ -392,40 +388,20 @@ function PriorityPanelBody({
       ? node.description.trim()
       : null;
   const lead = description ? firstSentence(description, 80) : null;
+  const outcomes = node.children ?? [];
   return (
     <div className="space-y-10">
-      {description && lead && (
-        <div>
-          <p className="text-lg leading-relaxed font-light whitespace-pre-line text-foreground">
-            {more ? description : lead.lead}
-          </p>
-          {lead.more && (
-            <button
-              type="button"
-              aria-expanded={more}
-              onClick={() => setMore(!more)}
-              className={cn(linkClass, "mt-2 text-sm")}
-            >
-              {more ? "Show less" : "Read the full text"}
-            </button>
-          )}
-        </div>
-      )}
-      {(resources.spent != null || resources.required != null) && (
+      {outcomes.length > 0 && (
         <section>
-          <PanelHeading>Money over the plan period</PanelHeading>
-          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
-            <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className={textStyles.figure}>
-                {resources.spent != null ? money(resources.spent) : "—"}
-              </span>
-              <span className="text-sm text-muted-foreground">spent</span>
-            </p>
-            <FundingBar {...resources} className="mt-4 h-2.5" />
-            <div className="mt-3">
-              <FundingKey {...resources} />
-            </div>
-          </div>
+          <PanelHeading>
+            {outcomes.length} {outcomes.length === 1 ? "outcome" : "outcomes"},
+            with their outputs
+          </PanelHeading>
+          <ol className="space-y-4">
+            {outcomes.map((outcome) => (
+              <OutcomeItem key={outcome.id} outcome={outcome} />
+            ))}
+          </ol>
         </section>
       )}
       {onIndicators && (
@@ -433,20 +409,17 @@ function PriorityPanelBody({
           See the indicators of this priority
         </ActionPill>
       )}
-      {node.children?.length ? (
+      {(resources.spent != null || resources.required != null) && (
         <section>
-          <PanelHeading>
-            {node.children.length}{" "}
-            {node.children.length === 1 ? "outcome" : "outcomes"}, with their
-            outputs
-          </PanelHeading>
-          <ol className="space-y-4">
-            {node.children.map((outcome) => (
-              <OutcomeItem key={outcome.id} outcome={outcome} />
-            ))}
-          </ol>
+          <PanelHeading>Money over the plan period</PanelHeading>
+          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
+            <FundingBar {...resources} className="h-2.5" />
+            <div className="mt-3">
+              <FundingKey {...resources} />
+            </div>
+          </div>
         </section>
-      ) : null}
+      )}
       {agencies.length > 0 && (
         <section>
           <PanelHeading>Who spent it</PanelHeading>
@@ -479,6 +452,24 @@ function PriorityPanelBody({
               </li>
             ))}
           </ul>
+        </section>
+      )}
+      {description && lead && (
+        <section>
+          <PanelHeading>The plan’s description</PanelHeading>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">
+            {more ? description : lead.lead}
+          </p>
+          {lead.more && (
+            <button
+              type="button"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+              className={cn(linkClass, "mt-2 text-sm")}
+            >
+              {more ? "Show less" : "Read the full text"}
+            </button>
+          )}
         </section>
       )}
     </div>
@@ -527,18 +518,16 @@ export function CountryDossier({
   const plans = [...country.plan_ids]
     .map((id) => manifest.plans[String(id)])
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""));
-  const sharedWith = plan?.workspace_countries.filter(
-    (name) => name !== country.name,
-  );
+  const sharedWith = plan?.workspace_countries
+    .map(unName)
+    .filter((name) => name !== country.name);
 
   const framework = plan?.framework ?? [];
   const visible = showAll ? framework : framework.slice(0, 6);
   const total = plan?.resources;
-  const outcomes = countNodes(framework, 1);
-  const outputs = countNodes(framework, 2);
 
-  // Plans with indicators on this page, one country each, nearest first
-  // (same region first).
+  // Plans with indicators on this page, one country each; same region
+  // first. Few plans have indicators, so none of them is "near".
   const suggestions = withResults.has(code)
     ? []
     : results
@@ -551,17 +540,15 @@ export function CountryDossier({
           return pick
             ? {
                 code: pick,
-                label: item.label.split(" ·")[0],
+                label: unName(item.label.split(" ·")[0]),
                 near: countryRegion(pick) === region,
               }
             : null;
         })
         .filter((item) => item !== null)
         .sort((a, b) => Number(b.near) - Number(a.near));
-  const near = suggestions.filter((item) => item.near);
-  const offered = (near.length ? near : suggestions).slice(0, 3);
   const place = spending.shared
-    ? `the shared ${spending.shared.label.split(" ·")[0]} plan`
+    ? `the shared ${unName(spending.shared.label.split(" ·")[0])} plan`
     : country.name;
 
   return (
@@ -626,12 +613,10 @@ export function CountryDossier({
               No indicators for {country.name} on this page yet.
             </span>{" "}
             You see its plan and its money.{" "}
-            {offered.length > 0 && (
+            {suggestions.length > 0 && (
               <>
-                {near.length
-                  ? "Nearest with indicators: "
-                  : "With indicators: "}
-                {offered.map((item, index) => (
+                Plans with indicators:{" "}
+                {suggestions.map((item, index) => (
                   <span key={item.code}>
                     {index > 0 && ", "}
                     <button
@@ -714,19 +699,6 @@ export function CountryDossier({
               </div>
             </div>
           )}
-          <p className="mt-5 text-sm text-muted-foreground">
-            {plan ? (
-              <>
-                {framework.length}{" "}
-                {framework.length === 1 ? "priority" : "priorities"} ·{" "}
-                {outcomes} outcomes · {outputs} outputs
-                {resultsFramework &&
-                  ` · ${resultsFramework.indicatorCount} indicators`}
-              </>
-            ) : (
-              "Loading the plan…"
-            )}
-          </p>
         </div>
         <SdgMix code={code} year={annual.year} />
       </div>

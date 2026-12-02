@@ -32,11 +32,14 @@ export type Lens = "goal" | "function" | "system";
 export const year = snapshot.year;
 export const total = snapshot.totalSpending;
 
+/** Shares of the UN system total: always one decimal ("39.0%",
+ * "11.9%"), so that tiles compare at the same precision. */
 export const percent = (share: number) =>
   share > 0 && share < 0.001
     ? "<0.1%"
     : new Intl.NumberFormat("en", {
         style: "percent",
+        minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       }).format(share);
 
@@ -172,15 +175,21 @@ export const plainName = (entity: Entity) =>
   plainNames[entity.code] ??
   entity.name.replace(/^United Nations\b/, "UN").replace(/'/g, "’");
 
-/** Monogram for organizations without a logo in the snapshot. */
+/** Acronym monogram of the cards. "UN" for the Secretariat ("US" would
+ * read as United States). */
+const monograms: Record<string, string> = {
+  "UN Secretariat": "UN",
+  "Peacekeeping Operations": "PKO",
+};
 export const monogram = (entity: Entity) =>
-  entity.code.length <= 6
+  monograms[entity.code] ??
+  (entity.code.length <= 6
     ? entity.code
     : entity.code
         .split(/[\s-]+/)
         .map((word) => word[0])
         .join("")
-        .toUpperCase();
+        .toUpperCase());
 
 export const goalAllocation = (entity: Entity, goal: number) =>
   entity.sdgSpending[String(goal) as keyof Entity["sdgSpending"]] ?? 0;
@@ -328,20 +337,37 @@ function systemGroups(): Group[] {
     const look = categoryLooks[category.key];
     const amountOf = (entity: Entity) =>
       entity.category === category.key ? entity.spending : 0;
+    const members = snapshot.entities
+      .filter((entity) => entity.category === category.key)
+      .sort(byAmount(amountOf));
+    const rest =
+      category.spending -
+      members.reduce((sum, entity) => sum + entity.spending, 0);
+    const secretariat = category.key === "UN Secretariat";
     return {
       id: `system-${category.key.toLowerCase().replace(/\W+/g, "-")}`,
       lens: "system",
-      name: category.label.replace("&", "and"),
-      short: look?.short ?? category.label,
-      kicker: "UN System Chart",
+      name: secretariat
+        ? "UN Secretariat group"
+        : category.label.replace("&", "and"),
+      short: secretariat
+        ? "UN Secretariat group"
+        : (look?.short ?? category.label),
+      kicker: "UN System Chart group",
+      description: `This group: ${members.map((entity) => entity.code).join(", ")}${
+        rest > 1e6
+          ? `, and ${money(rest)} from organizations without a card${
+              // UNODC: left out of the cards by prepare-system-entities.mjs.
+              secretariat ? " (UNODC)" : ""
+            }`
+          : ""
+      }.`,
       color: look?.color ?? "#625f5a",
       icon: look?.icon,
       spending: category.spending,
       share: category.spending / total,
       amountOf,
-      members: snapshot.entities
-        .filter((entity) => entity.category === category.key)
-        .sort(byAmount(amountOf)),
+      members,
     };
   });
 }

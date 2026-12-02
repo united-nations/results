@@ -126,7 +126,8 @@ export function CountrySearch({
           ))}
           {matches.length === 0 && (
             <li className="p-3 text-sm text-muted-foreground">
-              No country or area with a plan matches “{query}”.
+              No country or area with a plan matches “{query}”. UN country teams
+              work in programme countries; most high-income countries have none.
             </li>
           )}
         </ul>

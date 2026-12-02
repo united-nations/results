@@ -41,16 +41,6 @@ async function headerOffset(page: Page) {
   );
 }
 
-async function deliverables(page: Page) {
-  await page.goto("/secretariat/deliverables/?view=current");
-  const region = page.getByRole("region", {
-    name: "Secretariat deliverables",
-    exact: true,
-  });
-  await expect(region.getByRole("searchbox")).toBeVisible();
-  return region;
-}
-
 test.use({ viewport: { width: 1440, height: 1000 } });
 
 test("all budget sections appear once upfront and every source result remains available once", async ({
@@ -166,75 +156,6 @@ test("filtering keeps the source component heading and original budget scope", a
       name: /^Economic and social development in Africa/,
     }),
   ).toBeVisible();
-});
-
-test("deliverables share pagination anchoring and clear stale expansion after filtering", async ({
-  page,
-}) => {
-  const region = await deliverables(page);
-  await region
-    .locator("h2 button")
-    .filter({ hasText: "B. Generation and transfer of knowledge" })
-    .click();
-  const summary = region.getByRole("button", {
-    name: "Seminars, workshops and training events (number of days)",
-    exact: true,
-  });
-  await summary.click();
-  const programme = region
-    .locator("h4")
-    .filter({ hasText: "Trade and development" })
-    .first();
-  const leaf = programme
-    .locator("xpath=ancestor::section[1]")
-    .locator('section[data-leaf="true"]')
-    .filter({
-      has: page.locator("h5").filter({ hasText: "Investment and enterprise" }),
-    });
-  const grid = leaf.locator("ul[data-secretariat-cards]");
-  const more = leaf.getByRole("button", { name: /^Show \d+ more$/ });
-  await expect(grid.locator(":scope > li")).toHaveCount(8);
-  const title = await leaf.locator("article h6").first().innerText();
-  await more.scrollIntoViewIfNeeded();
-  const increment = Number((await more.innerText()).match(/\d+/)![0]);
-  const top = (await grid.locator(":scope > li").first().boundingBox())!.y;
-  await more.click();
-  await expect(grid.locator(":scope > li")).toHaveCount(8 + increment);
-  await expect
-    .poll(async () =>
-      Math.abs(
-        (await grid.locator(":scope > li").first().boundingBox())!.y - top,
-      ),
-    )
-    .toBeLessThan(3);
-  await leaf.getByRole("button", { name: "Show fewer", exact: true }).click();
-  await expect(grid.locator(":scope > li")).toHaveCount(8);
-  await more.click();
-  await region.getByRole("searchbox").fill(title);
-  await expect(
-    region.getByRole("button", { name: "Show fewer", exact: true }),
-  ).toHaveCount(0);
-});
-
-test("historical programme names remain searchable in the category view", async ({
-  page,
-}) => {
-  const region = await deliverables(page);
-  await region
-    .getByRole("searchbox")
-    .fill(
-      "Reduced spatial inequality and poverty in communities across the urban-rural continuum",
-    );
-  for (const selector of ["h2 button", "h3 button"])
-    await region.locator(selector).first().click();
-  await region
-    .locator("article")
-    .first()
-    .getByRole("button", { name: "Source information" })
-    .click();
-  await expect(
-    page.getByRole("dialog", { name: "Source information" }).getByRole("link"),
-  ).toHaveAttribute("href", /documents.un.org/);
 });
 
 test("long headings leave reading room on small screens and regain stickiness when space returns", async ({

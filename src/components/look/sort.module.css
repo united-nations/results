@@ -1,0 +1,98 @@
+/* SortMenu (E2): sentence-style text button and a small popover menu. */
+.trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.125rem;
+  min-height: 2.25rem;
+  align-self: center;
+  padding: 0.375rem 0.25rem;
+  border-radius: var(--radius-tile, 12px);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.value {
+  font-weight: 600;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--data-track, #e8e4dc);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--duration-fast, 150ms) ease-out;
+}
+.trigger:hover .value,
+.trigger[data-state="open"] .value {
+  text-decoration-color: currentColor;
+}
+.chevron {
+  width: 1rem;
+  height: 1rem;
+  align-self: center;
+  color: var(--foreground);
+  transition: transform var(--duration-fast, 150ms) var(--ease-out, ease-out);
+}
+.trigger[data-state="open"] .chevron {
+  transform: rotate(180deg);
+}
+.trigger:focus-visible {
+  outline: 2px solid var(--focus, #009edb);
+  outline-offset: 2px;
+}
+.trigger[data-tone="onPhoto"],
+.trigger[data-tone="onPhoto"] .value,
+.trigger[data-tone="onPhoto"] .chevron {
+  color: white;
+}
+.trigger[data-tone="onPhoto"] .value {
+  text-decoration-color: rgb(255 255 255 / 0.5);
+}
+
+.menu {
+  z-index: 60;
+  min-width: 12rem;
+  padding: 0.375rem;
+  border-radius: var(--radius-tile, 12px);
+  border: 1px solid var(--border);
+  background: white;
+  box-shadow: var(--shadow-lift);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+}
+.item[data-highlighted] {
+  background: var(--surface-warm-strong, #f3efe8);
+}
+.item[data-state="checked"] {
+  font-weight: 600;
+}
+.check {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+}
+.check svg {
+  width: 1rem;
+  height: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu[data-state="open"] {
+    animation: menu-in var(--duration-fast, 150ms) var(--ease-out, ease-out);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}

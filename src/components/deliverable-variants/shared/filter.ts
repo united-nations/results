@@ -1,8 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { areaColor, areaShortName } from "@/components/look";
-import type { ChoiceOption } from "@/components/variants/shared/sentence";
+import {
+  updateUrlParams,
+  useUrlSearch,
+  type ChoiceOption,
+} from "@/components/variants/shared/sentence";
+import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import {
   entityLabel,
   shortEntityName,
@@ -86,7 +91,7 @@ function typeLabel(item: Deliverable) {
       : "Other counted outputs";
 }
 
-/** Ordered area names: the context order, "Other budget units" last. */
+/** Ordered area names: the context order, "Other work" last. */
 export function areaOrder(context: SecretariatContext) {
   return new Map(context.priorities.map((entry, index) => [entry.name, index]));
 }
@@ -113,17 +118,106 @@ function matcher(state: FilterState, skip: Facet | null) {
     (skip === "area" || state.area === null || item.priority === state.area);
 }
 
-/** Filter state, matching lines and the options of each blank (counts are
- * faceted: each blank counts with the other blanks applied). */
+// ---- URL ---------------------------------------------------------------------
+// The filter lives in the query string, with the keys of the results finder
+// where they mean the same: `about` (topic slug), `by` (`entity:<id>`), `q`.
+// Deliverables add `show` (counted | words) and `type` (category letter, or
+// letter and subcategory slug: `a.meetings-with-conference-services`).
+
+/** Query parameters of the deliverables filter. */
+export const filterParamKeys = ["show", "type", "by", "about", "q"] as const;
+
+const kindToParam: Record<Kind, string | null> = {
+  all: null,
+  numeric: "counted",
+  narrative: "words",
+};
+
+function typeSlug(type: string) {
+  const [code, sub] = type.split("|");
+  return sub === undefined
+    ? code.toLowerCase()
+    : `${code.toLowerCase()}.${slugify(sub) || "other"}`;
+}
+
+function topicSlug(area: string, context: SecretariatContext) {
+  return slugify(areaShortName(area, context));
+}
+
+function stateToPatch(state: FilterState, context: SecretariatContext) {
+  return {
+    show: kindToParam[state.kind],
+    type: state.type ? typeSlug(state.type) : null,
+    by: state.office ? `entity:${state.office}` : null,
+    about: state.area ? topicSlug(state.area, context) : null,
+    q: state.query.trim() ? state.query : null,
+  };
+}
+
+/** Reads the filter from the query string. Unknown values are dropped once
+ * the lines are loaded (before, they cannot be checked). */
+function paramsToState(
+  params: URLSearchParams,
+  records: Deliverable[] | undefined,
+  context: SecretariatContext,
+): FilterState {
+  const show = params.get("show");
+  const kind: Kind =
+    show === "counted" ? "numeric" : show === "words" ? "narrative" : "all";
+  const by =
+    params
+      .get("by")
+      ?.toLowerCase()
+      .replace(/^entity:/, "") || null;
+  const type = params.get("type")?.toLowerCase() || null;
+  const about = params.get("about") || null;
+  const areas = new Map<string, string>();
+  for (const entry of context.priorities) {
+    areas.set(topicSlug(entry.name, context), entry.name);
+    areas.set(slugify(entry.shortName), entry.name);
+  }
+  const types = new Map<string, string>();
+  for (const item of records ?? []) {
+    types.set(typeSlug(item.categoryCode), item.categoryCode);
+    types.set(typeSlug(typeKey(item)), typeKey(item));
+    areas.set(topicSlug(item.priority, context), item.priority);
+  }
+  const offices = new Set(records?.map((item) => item.entity.id));
+  const known = (value: string | null, valid: boolean) =>
+    value !== null && (records === undefined || valid) ? value : null;
+  return {
+    kind,
+    type:
+      type === null
+        ? null
+        : records === undefined
+          ? null
+          : (types.get(type) ?? null),
+    office: known(by, by !== null && offices.has(by)),
+    area: about === null ? null : (areas.get(about) ?? null),
+    query: params.get("q") ?? "",
+  };
+}
+
+const noSubscribe = () => () => {};
+
+/** Filter state (in the URL), matching lines and the options of each blank
+ * (counts are faceted: each blank counts with the other blanks applied). */
 export function useDeliverableFilter(
   records: Deliverable[] | undefined,
   context: SecretariatContext,
-  initial: Partial<FilterState> = {},
 ) {
-  const [state, setState] = useState<FilterState>({
-    ...emptyFilter,
-    ...initial,
-  });
+  const search = useUrlSearch();
+  // False while prerendering and hydrating: the URL is not read yet.
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const state = useMemo(
+    () => paramsToState(new URLSearchParams(search), records, context),
+    [search, records, context],
+  );
   const index = useMemo(
     () =>
       records
@@ -258,8 +352,11 @@ export function useDeliverableFilter(
       "any topic",
   };
 
+  /** A choice adds a history entry (Back undoes it); typing replaces it. */
   const set = (patch: Partial<FilterState>) =>
-    setState((current) => ({ ...current, ...patch }));
+    updateUrlParams(stateToPatch({ ...state, ...patch }, context), {
+      push: !("query" in patch),
+    });
   const active =
     state.kind !== "all" ||
     state.type !== null ||
@@ -271,12 +368,13 @@ export function useDeliverableFilter(
   const facetRows = (skip: Facet) => textMatches.filter(matcher(state, skip));
 
   return {
-    /** False until the lines are loaded: show no count yet. */
-    ready: records !== undefined,
+    /** False until the lines are loaded and the URL is read: no count yet. */
+    ready: records !== undefined && hydrated,
     state,
     set,
     facetRows,
-    reset: () => setState(emptyFilter),
+    reset: () =>
+      updateUrlParams(stateToPatch(emptyFilter, context), { push: true }),
     active,
     matches,
     options,

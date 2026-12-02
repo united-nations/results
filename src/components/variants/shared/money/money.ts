@@ -20,7 +20,9 @@
  * Selections: without a filter, every office counts its whole line. With a
  * filter, an office counts its programmes with matching results; when a
  * matching programme has no money of its own, the office rest counts too
- * (its spending is reported for the office as a whole).
+ * (its spending is reported for the office as a whole). Budget lines with
+ * money only for their whole budget section (Section 23) count that
+ * section once.
  */
 
 import type { ExplorerResult } from "@/lib/result-explorer";
@@ -135,6 +137,78 @@ export function officeLine(
   );
 }
 
+/** E5: the WHOLE office: all its budget lines, all funding sources (the
+ * Deliverables figure: OHCHR $454.5M, UNODC $440.3M). Use it wherever a
+ * programme has no money of its own ("reported only for the whole
+ * office"), never the unallocated rest. */
+export function officeTotal(
+  budget: SecretariatBudget,
+  entityId: string,
+): Money | null {
+  return officeLine(budget, entityId);
+}
+
+/** The money of one budget section, e.g. "section:23". */
+export function sectionMoney(
+  budget: SecretariatBudget,
+  sectionId: string,
+): Money | null {
+  const allocation = budget.sections[sectionId];
+  return allocation ? sumMoney([allocationMoney(allocation)]) : null;
+}
+
+/** Money reported only for a whole budget section: a section with no
+ * office rows (e.g. Section 23, Regular programme of technical
+ * cooperation, $44.3M), shared by the budget lines ("Other work") whose
+ * results are in it. */
+export type SectionOnlyMoney = {
+  sectionId: string;
+  /** "Section 23" */
+  label: string;
+  /** "Regular programme of technical cooperation" */
+  name: string;
+  money: Money;
+  /** The entities (budget lines) whose results are in this section. */
+  entityIds: string[];
+};
+
+/** For results whose office has no money rows: the money of their budget
+ * section, when that section has no office rows at all (so it is not
+ * counted for any office). One entry per section. */
+export function sectionOnlyMoney(
+  budget: SecretariatBudget,
+  results: ExplorerResult[],
+): SectionOnlyMoney[] {
+  const sectionsWithRows = new Set(
+    Object.keys(budget.entities).map((key) => key.split("|")[1]),
+  );
+  const bySection = Map.groupBy(
+    results.filter(
+      (result) =>
+        result.budgetSection &&
+        !sectionsWithRows.has(result.budgetSection.id) &&
+        officeLine(budget, result.reference.entity) === null,
+    ),
+    (result) => result.budgetSection!.id,
+  );
+  return [...bySection].flatMap(([sectionId, sectionResults]) => {
+    const money = sectionMoney(budget, sectionId);
+    if (!money) return [];
+    const section = sectionResults[0].budgetSection!;
+    return [
+      {
+        sectionId,
+        label: `Section ${section.number}`,
+        name: section.name,
+        money,
+        entityIds: [
+          ...new Set(sectionResults.map((result) => result.reference.entity)),
+        ],
+      },
+    ];
+  });
+}
+
 /** Below this (US dollars plus francs), a rest is rounding, not spending. */
 const restThreshold = 100_000;
 
@@ -218,5 +292,9 @@ export function selectionMoney({
     });
     if (needRest) parts.push(money.rest);
   }
+  // Budget lines with money only for their whole budget section ("Other
+  // work", Section 23): the section counts once when any of its results is
+  // in the selection.
+  parts.push(...sectionOnlyMoney(budget, results).map((entry) => entry.money));
   return sumMoney(parts);
 }

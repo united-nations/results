@@ -19,6 +19,7 @@ import {
   money,
   regions,
   spendingOf,
+  withUnNames,
   type Region,
 } from "@/components/country-teams/data";
 import styles from "@/components/country-teams/country-teams.module.css";
@@ -137,7 +138,9 @@ function Ranking({
           onClick={() => setAll(!all)}
           className="ms-2 mt-3 rounded-full text-sm font-semibold text-[var(--link)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
         >
-          {all ? "Show the top 8" : `Show all ${rows.length}`}
+          {all
+            ? "Show the top 8"
+            : `Show all ${rows.length} country teams with ${annual.year} spending`}
         </button>
       )}
     </div>
@@ -145,10 +148,11 @@ function Ranking({
 }
 
 export function CountryResultsFrameworks({
-  manifest,
+  manifest: rawManifest,
 }: {
   manifest: UninfoManifest;
 }) {
+  const manifest = useMemo(() => withUnNames(rawManifest), [rawManifest]);
   const { data: resultsManifest, failed: resultsFailed } =
     usePublicJson<CountryResultsManifest>("/data/uninfo/results/manifest.json");
   // Without the list of indicator results, the plans still work.
@@ -201,6 +205,16 @@ export function CountryResultsFrameworks({
   const selected = chosen ?? initial?.code;
   const featured = !chosen && !!initial?.featured;
 
+  // A deep link (?country=GHA) lands on the country section.
+  const deepLinked = useRef(false);
+  useEffect(() => {
+    if (deepLinked.current || !initial || initial.featured) return;
+    deepLinked.current = true;
+    document
+      .getElementById("country-dossier")
+      ?.scrollIntoView({ behavior: "auto", block: "start" });
+  }, [initial]);
+
   useEffect(() => {
     if (!scrollNext.current || !selected) return;
     scrollNext.current = false;
@@ -252,27 +266,25 @@ export function CountryResultsFrameworks({
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1">
-            <div>
-              <dt className="sr-only">Countries and territories with a plan</dt>
-              <dd className={textStyles.figure}>{entries.length}</dd>
-              <dd className="mt-1 text-sm text-muted-foreground">
+            {/* The label (dt) comes first for screen readers and shows
+                under the figure. */}
+            <div className="flex flex-col-reverse">
+              <dt className="mt-1 text-sm text-muted-foreground">
                 countries and territories with a plan
-              </dd>
-            </div>
-            <div>
-              <dt className="sr-only">
-                Spent through these plans in {annual.year}
               </dt>
-              <dd className={textStyles.figure}>
-                {money(annual.uninfoExpenditure)}
-              </dd>
-              <dd className="mt-1 text-sm text-muted-foreground">
+              <dd className={textStyles.figure}>{entries.length}</dd>
+            </div>
+            <div className="flex flex-col-reverse">
+              <dt className="mt-1 text-sm text-muted-foreground">
                 spent through these plans in {annual.year}, of{" "}
                 {money(annual.cebExpenditure)} UN system spending
                 <span className="sr-only"> ({moneyScope.ceb})</span>
                 <sup aria-hidden="true" title={moneyScope.ceb}>
                   *
                 </sup>
+              </dt>
+              <dd className={textStyles.figure}>
+                {money(annual.uninfoExpenditure)}
               </dd>
             </div>
           </dl>

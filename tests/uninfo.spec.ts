@@ -40,15 +40,12 @@ const countrySection = (page: Page, name: string) =>
   page.getByRole("region", { name, exact: true });
 
 async function findCountry(page: Page, name: string) {
+  const search = page.getByRole("combobox", { name: "Find a country" });
+  await search.fill(name);
   await page
-    .getByRole("button", { name: "Find a country", exact: true })
-    .click();
-  await page
-    .getByRole("searchbox", { name: "Search countries or areas" })
-    .fill(name);
-  await page
-    .getByRole("list", { name: "Countries and areas with a plan" })
-    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .getByRole("listbox", { name: "Countries and areas with a plan" })
+    .getByRole("option", { name: new RegExp(`^${name}`) })
+    .first()
     .click();
   return countrySection(page, name);
 }
@@ -191,7 +188,7 @@ test("search opens a country with its plan, priorities and a priority panel", as
   const panel = page.getByRole("dialog", { name: title, exact: true });
   await expect(panel).toBeVisible();
   await expect(
-    panel.getByRole("heading", { name: "Outcomes and outputs" }),
+    panel.getByRole("heading", { name: /^\d+ outcomes?, with their outputs$/ }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
@@ -221,10 +218,15 @@ test("indicators show a status summary, page in steps and open a panel", async (
   ).toBeVisible();
   const cards = indicators.locator("article");
   // Indicators are grouped by priority; a long group shows six, then the rest.
-  const group = indicators
+  const long = indicators
     .getByRole("region")
     .filter({ has: page.getByRole("button", { name: /^Show \d+ more/ }) })
     .first();
+  // Pin the group by its heading: the "Show more" button goes away.
+  const groupName = (await long.getByRole("heading", { level: 4 }).innerText())
+    .replace(/\s+/g, " ")
+    .trim();
+  const group = indicators.getByRole("region", { name: groupName });
   const more = group.getByRole("button", { name: /^Show \d+ more/ });
   const hidden = Number((await more.innerText()).match(/\d+/)![0]);
   await expect(group.locator("article")).toHaveCount(6);
@@ -241,7 +243,7 @@ test("indicators show a status summary, page in steps and open a panel", async (
 
   const open = cards
     .first()
-    .getByRole("heading", { level: 4 })
+    .getByRole("heading", { level: 5 })
     .getByRole("button");
   const name = (await open.textContent())!.trim();
   await open.click();
@@ -283,7 +285,15 @@ test("?country= opens that country; an unknown code falls back to the featured o
   await page.goto(`${page_}?country=SDN`);
   const sudan = countrySection(page, "Sudan");
   await expect(
-    sudan.getByRole("heading", { name: "Indicators" }),
+    sudan.getByText("No indicators for Sudan on this page yet."),
+  ).toBeVisible();
+  // It suggests plans that have indicators.
+  await expect(
+    sudan
+      .locator("p")
+      .filter({ hasText: "Plans with indicators:" })
+      .getByRole("button")
+      .first(),
   ).toBeVisible();
   await expect(sudan.getByRole("region", { name: "What changed" })).toHaveCount(
     0,

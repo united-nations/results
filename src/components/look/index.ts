@@ -34,6 +34,7 @@ export {
   type PanelHeaderProps,
   type PanelPhoto,
 } from "./SidePanel";
+export { SortMenu, type SortMenuOption } from "./SortMenu";
 export {
   colorRoles,
   radii,

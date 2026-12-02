@@ -7,6 +7,7 @@ import {
   DisplayTitle,
   Eyebrow,
   PillToggle,
+  SortMenu,
   statusColors,
   type StatusKey,
 } from "@/components/look";
@@ -16,6 +17,7 @@ import type { DeliverableViewProps } from "../types";
 import { formatQuantity, quantityKey, useDeliverables } from "../shared/data";
 import { useDeliverableFilter } from "../shared/filter";
 import {
+  countsLine,
   kit,
   LinePanel,
   Loading,
@@ -64,8 +66,31 @@ const statusText = Object.fromEntries(
   ]),
 ) as Record<Status, string>;
 
-const percent = (part: number, whole: number) =>
-  whole ? Math.round((100 * part) / whole) : 0;
+/** Whole-number shares of the statuses that add up to 100 (largest
+ * remainder), so the headline equals the sum of the bar labels. */
+function shares(counts: Record<Status, number>, statuses: Status[]) {
+  const total = statuses.reduce((sum, status) => sum + counts[status], 0);
+  const result = Object.fromEntries(
+    statuses.map((status) => [status, 0]),
+  ) as Record<Status, number>;
+  if (!total) return result;
+  const exact = statuses.map((status) => (100 * counts[status]) / total);
+  statuses.forEach((status, index) => {
+    result[status] = Math.floor(exact[index]);
+  });
+  let left = 100 - statuses.reduce((sum, status) => sum + result[status], 0);
+  for (const index of exact
+    .map((value, index) => index)
+    .sort(
+      (a, b) =>
+        exact[b] - Math.floor(exact[b]) - (exact[a] - Math.floor(exact[a])),
+    )) {
+    if (left <= 0) break;
+    result[statuses[index]]++;
+    left--;
+  }
+  return result;
+}
 
 /** Plan on the hatched track, the result as a dot; the segment between them
  * in the status colour. */
@@ -83,7 +108,7 @@ function Dumbbell({ line }: { line: Line }) {
         style={{
           left: x(from),
           width: `calc(${x(to)} - ${x(from)})`,
-          background: color,
+          background: "var(--data-ink-soft)",
         }}
       />
       <span
@@ -121,9 +146,7 @@ function LineCard({
         <b>{line.isOffice ? line.office : line.office.split(/: | · /)[0]}</b>
         <span>{line.type ?? "No standard output type"}</span>
       </span>
-      <span className={cn(kit.cardTitle, "[-webkit-line-clamp:2]")}>
-        {line.item.title}
-      </span>
+      <span className={kit.cardTitle}>{line.item.title}</span>
       <span className="mt-auto flex flex-col gap-2.5">
         <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
           <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
@@ -170,6 +193,7 @@ function StatusBar({
   onShow: (status: Status | "all") => void;
 }) {
   const statuses = statusOrder[mode];
+  const share = shares(counts, statuses);
   return (
     <div className="flex flex-col gap-4">
       <div
@@ -194,8 +218,7 @@ function StatusBar({
                 color: statusText[status],
               }}
             >
-              {percent(counts[status], total) >= 6 &&
-                `${percent(counts[status], total)}%`}
+              {share[status] >= 6 && `${share[status]}%`}
             </span>
           ))}
       </div>
@@ -329,10 +352,10 @@ export default function View({ context }: DeliverableViewProps) {
   );
   if (!data) return <Loading failed={failed} retry={retry} />;
 
+  const share = shares(counts, statusOrder[mode]);
   const good =
-    mode === "delivery" ? counts.equal + counts.more : counts.same + counts.up;
+    mode === "delivery" ? share.equal + share.more : share.same + share.up;
   const reset = () => setShown(firstPage);
-  const allNumeric = numeric?.length ?? 0;
   return (
     <section aria-label="Delivery check" className="pt-8 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -354,7 +377,7 @@ export default function View({ context }: DeliverableViewProps) {
 
       <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-8">
-          <DisplayTitle lead={`${percent(good, lines.length)}%`}>
+          <DisplayTitle lead={`${good}%`}>
             {" "}
             of {plural(lines.length, "counted output")}{" "}
             {mode === "delivery"
@@ -371,16 +394,19 @@ export default function View({ context }: DeliverableViewProps) {
               reset();
             }}
           />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          {mode === "delivery" && lines.length > 0 && (
+            <Histogram lines={lines} />
+          )}
           <p className="text-sm text-muted-foreground">
-            Only outputs that report both values are compared:{" "}
-            {formatCount(lines.length)} of {formatCount(filter.matches.length)}{" "}
-            counted outputs here
-            {filter.matches.length !== allNumeric &&
-              ` (${formatCount(allNumeric)} in all)`}
-            . Notes in the source may explain differences.
+            {!filter.active
+              ? `${formatCount(data.records.length)} outputs planned for 2025: ${countsLine(data.records)}. `
+              : `Here: ${countsLine(filter.matches)}. `}
+            Only outputs that report both values are compared. Notes in the
+            source may explain differences.
           </p>
         </div>
-        {mode === "delivery" && lines.length > 0 && <Histogram lines={lines} />}
       </div>
 
       <DeliverableSentence
@@ -392,8 +418,9 @@ export default function View({ context }: DeliverableViewProps) {
         count={listed.length}
         noun={["output", "outputs"]}
         aside={
-          <PillToggle
-            label="Order"
+          <SortMenu
+            label="Order of the outputs"
+            align="end"
             value={direction}
             onChange={(next) => {
               setDirection(next);
@@ -403,12 +430,12 @@ export default function View({ context }: DeliverableViewProps) {
               {
                 value: "down",
                 label:
-                  mode === "delivery" ? "Largest shortfall" : "Largest cut",
+                  mode === "delivery" ? "largest shortfall" : "largest cut",
               },
               {
                 value: "up",
                 label:
-                  mode === "delivery" ? "Largest excess" : "Largest increase",
+                  mode === "delivery" ? "largest excess" : "largest increase",
               },
             ]}
           />

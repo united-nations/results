@@ -12,6 +12,7 @@ import { DisplayTitle, Eyebrow } from "@/components/look";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
+import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
 import { buildStories } from "./model";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
@@ -112,6 +113,10 @@ export default function View(props: VariantProps) {
     [stories, matches],
   );
   const empty = stories.filter((story) => !shown.includes(story));
+  const scopeNote = useMemo(() => {
+    const all = allSecretariatMoney(budget);
+    return all ? resultsScopeNote(all) : null;
+  }, [budget]);
   // "Other work" is a chapter, not a story (no photo, no report chapter).
   const photoStories = stories.filter((story) => story.photo).length;
 
@@ -235,13 +240,33 @@ export default function View(props: VariantProps) {
 
       <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
         <Eyebrow>The year in review</Eyebrow>
-        <DisplayTitle
-          lead={`${numberWords[photoStories] ?? photoStories} stories`}
-          className="mt-3 max-w-5xl"
-        >
-          {" "}
-          of what was achieved, for whom, and by which programmes
-        </DisplayTitle>
+        {filter.isSet && filter.ready ? (
+          // With a filter the title says what is left (one chapter: its
+          // name and count; none: so).
+          <DisplayTitle
+            lead={
+              shown.length === 0
+                ? "No story"
+                : shown.length === 1
+                  ? `${shown[0].title}:`
+                  : `${numberWords[shown.length] ?? shown.length} stories`
+            }
+            className="mt-3 max-w-5xl"
+          >
+            {" "}
+            {shown.length === 0
+              ? "has results that fit this sentence"
+              : `${filter.matches.length.toLocaleString("en")} ${shown.length === 1 ? "" : "matching "}${filter.matches.length === 1 ? "result" : "results"}`}
+          </DisplayTitle>
+        ) : (
+          <DisplayTitle
+            lead={`${numberWords[photoStories] ?? photoStories} stories`}
+            className="mt-3 max-w-5xl"
+          >
+            {" "}
+            of what was achieved, for whom, and by which programmes
+          </DisplayTitle>
+        )}
       </header>
 
       {/* The compact sentence (C4), sticky under the site header. */}
@@ -305,6 +330,7 @@ export default function View(props: VariantProps) {
           match={matches.get(story.id) ?? null}
           filter={filter}
           eager={index === 0 && filter.isSet}
+          scopeNote={index === 0 ? scopeNote : null}
           onAnchor={keepInView}
           edition={edition}
           budget={budget}

@@ -27,15 +27,16 @@ import {
   type SizeBy,
   type ZoomNode,
 } from "./model";
-import { PillToggle } from "@/components/look";
+import { PillToggle, SortMenu } from "@/components/look";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { ResultsLevel } from "./ResultsLevel";
-import { keyFigure, ResultLine } from "./Tiles";
+import { FigureText, keyFigure, ResultLine } from "./Tiles";
 import {
   allSecretariatMoney,
   formatMoney,
   moneyScope,
   moneySplit,
+  MoneySplitBar,
   resultsScopeNote,
   selectionMoney,
 } from "../shared/money";
@@ -124,7 +125,12 @@ function Peek({
         <p className={styles.peekMeta}>{fullName ?? secondary}</p>
       )}
       <p className={styles.peekFigure}>
-        {figure && <strong>{figure}</strong>} {words}
+        {figure && (
+          <strong>
+            <FigureText text={figure} />
+          </strong>
+        )}{" "}
+        {words}
       </p>
       {sizeBy !== "results" &&
         node.money &&
@@ -543,11 +549,13 @@ export default function View({
   const levelScope =
     current.kind === "root"
       ? match
-        ? `${moneyScope.results}, programmes with matching results`
+        ? moneyScope.matching
         : moneyScope.results
       : current.kind === "office"
         ? `Spent by the office in ${year}`
-        : `Spent by its offices with results in ${year}`;
+        : match
+          ? `Spent by its programmes with matching results in ${year}`
+          : `Spent by its offices with results in ${year}`;
 
   const toggles = current.kind !== "unit" && (
     <div className={styles.toggles}>
@@ -569,21 +577,22 @@ export default function View({
         ]}
       />
       {!list && (
-        <div className={styles.labelsToggle}>
-          <PillToggle
-            label="Labels"
-            value={labels}
-            onChange={(value) => {
-              rememberPlace();
-              setLabels(value);
-              writeZoomOptions({ labels: value });
-            }}
-            options={[
-              { value: "names", label: "Names" },
-              { value: "acronyms", label: "Acronyms" },
-            ]}
-          />
-        </div>
+        // One toggle per row (E2): the names choice is a small text menu.
+        <SortMenu
+          className={styles.labelsToggle}
+          label="Tile labels"
+          lead="Labels:"
+          value={labels}
+          onChange={(value) => {
+            rememberPlace();
+            setLabels(value);
+            writeZoomOptions({ labels: value });
+          }}
+          options={[
+            { value: "names", label: "full names" },
+            { value: "acronyms", label: "acronyms" },
+          ]}
+        />
       )}
     </div>
   );
@@ -658,17 +667,27 @@ export default function View({
       </div>
       <div className={styles.below}>
         {levelMoney && (
-          <p className={styles.levelMoney}>
-            {levelScope}:{" "}
-            <strong>{formatMoney(levelMoney.usd, levelMoney.chf)}</strong>, all
-            funding sources ({moneySplit(levelMoney)})
-            {current.kind === "office" && match
-              ? ". The whole office, not only the programmes with matching results."
-              : "."}
-            {current.kind === "root" && allMoney && (
-              <> {resultsScopeNote(allMoney)}</>
-            )}
-          </p>
+          <div className={styles.levelMoney}>
+            <p>
+              {levelScope}:{" "}
+              <strong>
+                <FigureText
+                  text={formatMoney(levelMoney.usd, levelMoney.chf)}
+                />
+              </strong>
+              , all funding sources
+              {current.kind === "office" && match
+                ? ". The whole office, not only the programmes with matching results."
+                : "."}
+              {current.kind === "root" && allMoney && (
+                <span className={styles.levelNote}>
+                  {" "}
+                  {resultsScopeNote(allMoney)}
+                </span>
+              )}
+            </p>
+            <MoneySplitBar money={levelMoney} />
+          </div>
         )}
         {list && toggles}
         <p className={styles.legend}>

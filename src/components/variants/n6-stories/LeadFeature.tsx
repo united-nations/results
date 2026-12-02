@@ -46,54 +46,51 @@ export function LeadFeature({
         className={cn(
           styles.lift,
           styles.feature,
-          "grid w-full grid-cols-1 gap-x-10 gap-y-6 rounded-2xl p-6 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-8",
-          figure && "lg:grid-cols-12",
+          "flex size-full flex-col rounded-2xl p-6 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         )}
       >
-        <span className={cn("flex flex-col", figure && "lg:col-span-7")}>
-          <Pill tone="solid" className="w-fit">
-            {status.label}
-          </Pill>
-          <span className="mt-4 line-clamp-4 text-2xl leading-tight font-semibold text-foreground sm:text-[1.75rem]">
-            {title}
-          </span>
-          {statement && (
-            <span className="mt-4 line-clamp-4 border-s-2 [border-color:var(--area)] ps-4 text-[1.0625rem] leading-relaxed text-foreground/80">
-              <span className="font-semibold text-[color:var(--area-ink)]">
-                {statementLead(statement)}:
-              </span>{" "}
-              {statement.text.replace(/\n+/g, " · ")}
-            </span>
-          )}
-          <span className="mt-auto pt-6 text-sm">
-            <span className="block font-medium text-[color:var(--area-ink)]">
-              {programme.name}
-            </span>
-            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-foreground/65">
-              {programme.acronym && <span>{programme.acronym}</span>}
-              {where && (
-                <span className="inline-flex items-center gap-1">
-                  {where.kind === "global" ? (
-                    <Globe aria-hidden="true" className="size-3.5" />
-                  ) : (
-                    <MapPin aria-hidden="true" className="size-3.5" />
-                  )}
-                  {where.label}
-                </span>
-              )}
-            </span>
-          </span>
+        <Pill tone="solid" className="w-fit">
+          {status.label}
+        </Pill>
+        <span className="mt-4 text-lg leading-snug font-semibold text-pretty text-foreground">
+          {title}
         </span>
         {figure && (
-          <span className={cn(styles.featureFigure, "lg:col-span-5")}>
+          <span className={cn(styles.featureFigure, "mt-5 block")}>
             <FigureSummary
               figure={figure}
               edition={edition}
-              size="lg"
+              size="md"
               numberSize="lg"
             />
           </span>
         )}
+        {statement && (
+          <span className="mt-4 line-clamp-4 border-s-2 [border-color:var(--area)] ps-4 text-base leading-relaxed text-foreground/80">
+            <span className="font-semibold text-[color:var(--area-ink)]">
+              {statementLead(statement)}:
+            </span>{" "}
+            {statement.text.replace(/\n+/g, " · ")}
+          </span>
+        )}
+        <span className="mt-auto pt-5 text-sm">
+          <span className="block font-medium text-[color:var(--area-ink)]">
+            {programme.name}
+          </span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-foreground/65">
+            {programme.acronym && <span>{programme.acronym}</span>}
+            {where && (
+              <span className="inline-flex items-center gap-1">
+                {where.kind === "global" ? (
+                  <Globe aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <MapPin aria-hidden="true" className="size-3.5" />
+                )}
+                {where.label}
+              </span>
+            )}
+          </span>
+        </span>
       </button>
       <ResultDetailPanel
         result={result}

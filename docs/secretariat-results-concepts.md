@@ -58,7 +58,13 @@ Shared parts in `src/components/variants/shared/`:
 - `card/`: the result card and detail panel. The graphic comes from
   `src/lib/result-highlight.ts`: a real figure (progress to a higher target,
   a trend, or the value), or the measure statement; never invented.
-- `look/`: area tokens and primitives. Inside these views each area has a
+- `src/components/look/` (site-wide, moved out of `variants/shared/`): area
+  tokens and primitives, plus `tokens.css`/`tokens.ts` (colour roles: UN blue
+  only for links, selection and focus; `--data-ink` for neutral data;
+  `--data-navy` for UN System money; one `statusColors` palette; type scale;
+  radii, shadows, motion ≤400ms with `--duration-ambient` as the one
+  exception), `SidePanel`/`PanelHeader`, `PillToggle` and `SortMenu`. Peace
+  and Security uses #5272d8 as data colour (not UN blue). Area Inside these views each area has a
   brighter data colour of (mostly) the same hue, chosen so that all nine are
   distinct; Development in Africa, Disarmament and Justice and International
   Law moved hue. The identity colours are kept in `areaIdentityColor()`.
@@ -68,6 +74,19 @@ Shared parts in `src/components/variants/shared/`:
   its whole budget line; programmes with results get their own share and the
   rest is "reported for the office as a whole". CHF (ITC) is never converted.
   Peacekeeping operations are not included. Nothing is shown as $0.
+  `scope.ts` holds the money scope labels used site-wide (`moneyScope.all`,
+  `.results`, `.matching`, `.ceb`); "reported only for the whole office"
+  always shows the whole office (`officeTotal`), and Section 23 money covers
+  "Other work".
+
+## Site revamp (round 4, 2 Dec)
+
+The whole site follows the look of the results views. The UN logo in the
+header and the UN footer are unchanged; template files are untouched, the new
+frame is in `src/components/site/`. Home (`src/components/home/`),
+Organizations (`src/components/system-orgs/`), Country teams
+(`src/components/country-teams/`) and all deliverables views were rebuilt in
+place. `/beneficiaries/` and `/locations/` redirect to the Results finder.
 
 ## Earlier versions
 
@@ -126,18 +145,28 @@ idea and switcher label.
   office); neutral `--data-ink` for totals of several areas; the site
   `statusColors` for delivery status; UN blue only for links, selection
   and focus.
-- Filter: a compact sentence bar of chips, "Show [all outputs] of [any
-  type] by [any office] about [any topic]" (`shared/Sentence.tsx`,
-  `shared/filter.ts`), with faceted counts and no count until the data is
-  loaded.
+- Filter: the white compact sentence bar of the results views, as chips:
+  "Outputs of [any type] by [any office] about [any topic] [Search]", the
+  count and Reset at the end, then the view's sort (`SortMenu`) or toggle
+  (`shared/Sentence.tsx`, `shared/filter.ts`). Faceted counts; no count
+  until the data is loaded and the URL is read.
+- The filter is in the URL, with the finder's keys where they mean the
+  same: `about` (topic slug), `by=entity:<id>`, `q`; plus `show=counted|words`
+  and `type=a` or `type=a.<subcategory-slug>`. A choice adds a history
+  entry (Back undoes it); typing replaces it. d2 keeps its office search in
+  `q`.
+- Totals: d1 and d4 say how the totals relate in one line: "3,899 outputs
+  planned for 2025: 3,059 have a number; 2,442 report both plan and result".
+- Names: budget lines without an office are "Other work", as in the
+  results views.
 - Office money (d3, office panels): spending of the whole office in 2025,
   all budget lines and funding sources. The Results views count only the
   programmes with results, so they can show less for the same office.
 
-| View                           | Idea                                                                                                                                             | Main audience   |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| Categories (`current`)         | Five category tabs, then each output type with its 2025 total and plan bar, and its outputs as cards (3 first, more on request).                 | Both            |
-| In numbers (`d1-numbers`)      | Three large 2025 figures, then per category one tile per output type (total, plan bar, offices); smaller types as rows; panel ranks offices.     | Curious readers |
-| Output matrix (`d2-matrix`)    | Offices against output types as a heat map in area colours, or share of plan in status colours. Below 640px: one type at a time, offices ranked. | Delegates       |
-| Office profiles (`d3-offices`) | Per area, the 3 largest offices as cards (main figure, plan bar, money) and the rest as rows; the panel has money, counted outputs and services. | Both            |
-| Delivery check (`d4-delivery`) | Share of outputs delivered as planned or more, a status bar and a histogram, then the largest shortfalls or excesses as cards.                   | Delegates       |
+| View                           | Idea                                                                                                                                                                                                             | Main audience   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Categories (`current`)         | Five category tabs, then each output type with its 2025 total and plan bar, and its outputs as cards (3 first, more on request).                                                                                 | Both            |
+| In numbers (`d1-numbers`)      | Headline with the output count, three large 2025 figures, then per category one tile per output type (total, plan bar, offices); smaller types as rows; panel ranks offices.                                     | Curious readers |
+| Output matrix (`d2-matrix`)    | Offices against output types as a heat map in area colours, or share of plan in status colours. Below 640px: one type at a time, offices ranked.                                                                 | Delegates       |
+| Office profiles (`d3-offices`) | Headline with the office count; per area (or sorted by money or outputs), the 3 largest offices as cards (main figure, plan bar, money) and the rest as rows; the panel has money, counted outputs and services. | Both            |
+| Delivery check (`d4-delivery`) | Share of outputs delivered as planned or more, a status bar and a histogram, then the largest shortfalls or excesses as cards.                                                                                   | Delegates       |

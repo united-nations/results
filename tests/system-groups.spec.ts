@@ -16,6 +16,7 @@ const entities: Entity[] = snapshot.entities;
 const percent = (share: number) =>
   new Intl.NumberFormat("en", {
     style: "percent",
+    minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(share);
 

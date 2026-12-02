@@ -3,6 +3,8 @@ import { figureTimeSeries, type TimeSeries } from "./budget-time-series";
 
 export type HighlightPoint = { year: number; period: string; value: number };
 
+export type FigureScale = "thousand" | "million" | "billion";
+
 /** The one fact a result card shows next to its title. Computed on the
  * server from the budget figures and measures; only real values are kept. */
 export type ResultHighlight =
@@ -13,6 +15,12 @@ export type ResultHighlight =
       /** Figure title as published, for the detail panel and tooltips. */
       fullLabel: string;
       percent: boolean;
+      /** The values are in this unit: 2.1 with "million" is 2.1 million.
+       * From the figure or series title, or from the narrative when it
+       * gives the same number with "million"/"billion". */
+      scale?: FigureScale;
+      /** The values are amounts of money in this currency. */
+      currency?: "USD";
       cumulative: boolean;
       /** Latest actual value, or the latest target when no actual exists. */
       value: number;
@@ -45,6 +53,47 @@ function baseName(name: string) {
 const trailingNote =
   /\s*(?:[–—-]\s*)?\((?:cumulative|annual|biennial|percentage)[^)]*\)\s*$/i;
 
+/** "(millions)", "(in millions of United States dollars)" in a title. */
+const scaleNote =
+  /\s*\((?:in )?(?:thousands|millions|billions)(?: of [^)]*)?\)/gi;
+/** "Millions of United States dollars invested …" at the start. */
+const scaleLead =
+  /^(?:thousands|millions|billions) of (?:(?:United States )?dollars |US\$ )?/i;
+const scaleWord = /\b(thousands|millions|billions)\b/i;
+const dollarWords = /\b(?:United States dollars|USD)\b|US\$/i;
+
+function scaleOf(word: string) {
+  return word.toLowerCase().replace(/s$/, "") as FigureScale;
+}
+
+/** Scale and currency from the figure and series titles, else from the
+ * narrative: "2.1 million", "$43.9 million" with a value of the series. */
+function figureUnit(
+  titles: string[],
+  narrative: string,
+  values: number[],
+): { scale?: FigureScale; currency?: "USD" } {
+  for (const title of titles) {
+    const word = title.match(scaleWord);
+    if (word)
+      return {
+        scale: scaleOf(word[1]),
+        ...(dollarWords.test(title) ? { currency: "USD" as const } : {}),
+      };
+  }
+  const shown = new Set(values.filter((value) => value !== 0));
+  for (const match of narrative.matchAll(
+    /(\$\s?)?(\d[\d,]*(?:\.\d+)?)\s*(thousand|million|billion)\b/gi,
+  )) {
+    if (!shown.has(Number(match[2].replace(/,/g, "")))) continue;
+    return {
+      scale: scaleOf(match[3]),
+      ...(match[1] ? { currency: "USD" as const } : {}),
+    };
+  }
+  return {};
+}
+
 /** "number of pillars constructed (cumulative)" → "Pillars constructed". */
 export function figureLabel(title: string) {
   let label = title.replace(/\s+/g, " ").trim();
@@ -54,6 +103,8 @@ export function figureLabel(title: string) {
     /\s+and (?=(?:the )?(?:total )?(?:number|percentage|proportion) of\b)/i,
   )[0];
   label = label
+    .replace(scaleNote, "")
+    .replace(scaleLead, "")
     .replace(
       /^(?:the )?(?:total )?(?:number|percentage|proportion|share) of\s+/i,
       "",
@@ -157,7 +208,16 @@ function figureHighlight(
           ? `${titleLabel}: ${group.name.toLowerCase()}`
           : figureLabel(group.name);
       if (!label) continue;
-      return {
+      const unit = figureUnit(
+        [
+          fullLabel,
+          figure.subtitle,
+          ...(named ? [group.name] : series.map((entry) => entry.name)),
+        ],
+        result.narrative,
+        [...actual, ...planned].map((point) => point.value),
+      );
+      const highlight: ResultHighlight = {
         kind: "figure",
         label,
         fullLabel: named ? `${fullLabel} – ${group.name}` : fullLabel,
@@ -165,6 +225,7 @@ function figureHighlight(
           group.percent ||
           percentWords.test(named ? group.name : fullLabel) ||
           /^percentage$/i.test(figure.subtitle.trim()),
+        ...unit,
         cumulative,
         value: shown.value,
         year: shown.year,
@@ -173,9 +234,80 @@ function figureHighlight(
         actual,
         planned,
       };
+      // A figure without a scale is never shown (E6): the statement of the
+      // result takes its place.
+      if (!figureHasScale(highlight)) continue;
+      return highlight;
     }
   }
   return undefined;
+}
+
+/** False for a count with a fraction and no scale, e.g. "2.1 People
+ * engaged" where the budget means 2.1 million: the number would be wrong
+ * as shown. Applied when the highlight is made, so no view shows it. */
+function figureHasScale(
+  highlight: Extract<ResultHighlight, { kind: "figure" }>,
+) {
+  const fraction = [highlight.value, highlight.target?.value ?? 0].some(
+    (value) => !Number.isInteger(value),
+  );
+  return !(
+    fraction &&
+    !highlight.percent &&
+    !highlight.scale &&
+    !highlight.currency
+  );
+}
+
+/** The shared figure rule (E6): a figure reads as "number + unit" on its
+ * own, so it can lead a tile or a featured card. Not so when the label is
+ * only the name of one series of a split figure, e.g. "100 Fifth Committee
+ * of the General Assembly" (the per cent of satisfied delegates of that
+ * committee). Figures that fail only this test still show on result cards
+ * and panels, where the full label is near. */
+export function figureHasUnit(highlight: ResultHighlight | undefined) {
+  if (highlight?.kind !== "figure" || !figureHasScale(highlight)) return false;
+  const series = highlight.fullLabel.split(" – ").slice(1).join(" – ");
+  return (
+    !series ||
+    highlight.label.includes(": ") ||
+    /^(?:the )?(?:total )?(?:number|percentage|proportion|share) of\b/i.test(
+      series,
+    )
+  );
+}
+
+/** An achieved result with a figure that passes the shared rule. Moved
+ * from n7-zoom/model.ts with the same meaning. */
+export function hasUnitFigure(result: {
+  kind?: string;
+  highlight?: ResultHighlight;
+}) {
+  return result.kind === "performance" && figureHasUnit(result.highlight);
+}
+
+const figureNumber = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+const figureCompact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** A figure value with its unit: "45%", "2.1 million", "$43.9 million",
+ * "1,204", "1.6M" (same numbers as look/format.ts formatValue). */
+export function figureValueText(
+  figure: { percent: boolean; scale?: FigureScale; currency?: "USD" },
+  value: number,
+) {
+  const number =
+    !figure.percent && !figure.scale && Math.abs(value) >= 1_000_000
+      ? figureCompact.format(value)
+      : figureNumber.format(value);
+  if (figure.percent) return `${number}%`;
+  const scaled = figure.scale ? `${number} ${figure.scale}` : number;
+  return figure.currency ? `$${scaled}` : scaled;
 }
 
 const emptyValue = /^[\s–—-]*$/;

@@ -5,7 +5,7 @@ import { RelatedResources } from "@/components/RelatedResources";
 import { countryTeamResources } from "@/lib/related-resources";
 import manifest from "../../../../public/data/uninfo/plans/manifest.json";
 
-export const metadata: Metadata = { title: "Country-team Results Frameworks" };
+export const metadata: Metadata = { title: "Country teams" };
 
 export default function CountryTeams() {
   return (

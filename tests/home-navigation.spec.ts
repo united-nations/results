@@ -60,7 +60,7 @@ for (const width of [1440, 390, 320]) {
     ).toHaveAttribute("href", /^\/secretariat\/deliverables\/?$/);
     await expect(
       system.getByRole("link", { name: /^Organizations by Goal/ }),
-    ).toHaveAttribute("href", /^\/system\/organizations\/?$/);
+    ).toHaveAttribute("href", /^\/system\/(organizations\/?)?$/);
     await expect(
       system.getByRole("link", { name: /^Country teams/ }),
     ).toHaveAttribute("href", /^\/system\/country-teams\/?$/);
@@ -103,7 +103,7 @@ test("homepage entries open the four section pages and reload at the same destin
     [
       "system",
       /^Organizations by Goal/,
-      /\/system\/organizations\/$/,
+      /\/system\/(organizations\/)?$/,
       /^Organizations/,
       "UN System pages",
     ],

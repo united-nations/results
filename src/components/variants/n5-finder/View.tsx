@@ -144,6 +144,9 @@ export default function View({
                   office={moneyIndex.offices.get(
                     groups[0].results[0].reference.entity,
                   )}
+                  section={moneyIndex.sections.get(
+                    groups[0].results[0].reference.entity,
+                  )}
                   mandates={unitMandates.get(groups[0].key)}
                   context={context}
                 />

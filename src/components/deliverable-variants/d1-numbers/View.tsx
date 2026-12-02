@@ -2,7 +2,12 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
-import { areaShortName, Eyebrow, SectionTitle } from "@/components/look";
+import {
+  areaShortName,
+  DisplayTitle,
+  Eyebrow,
+  SectionTitle,
+} from "@/components/look";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
 import { useDeliverables } from "../shared/data";
@@ -12,6 +17,8 @@ import {
   useDeliverableFilter,
 } from "../shared/filter";
 import {
+  countsLine,
+  formatCount,
   kit,
   Loading,
   PlanMeter,
@@ -130,10 +137,19 @@ function TypeRow({ type, onOpen }: { type: OutputType; onOpen: () => void }) {
       onClick={onOpen}
       className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-t border-un-black/8 px-1 py-2.5 text-start text-[15px] transition-colors hover:bg-[var(--surface-warm,#f7f5f1)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
     >
-      <span className="min-w-0 font-medium">{type.name}</span>
-      <span className="text-end font-light text-muted-foreground tabular-nums">
+      <span className="min-w-0">
+        <span className="block font-medium">{type.name}</span>
+        {type.kind === "numeric" &&
+          type.agg.actualLines > 0 &&
+          !type.name.toLowerCase().includes(type.unit.toLowerCase()) && (
+            <span className="block text-[13px] text-muted-foreground">
+              {type.unit}
+            </span>
+          )}
+      </span>
+      <span className="text-end font-light whitespace-nowrap text-muted-foreground tabular-nums">
         {type.kind === "numeric" && type.agg.actualLines
-          ? `${formatDisplay(type.agg.actual)} ${type.unit}`
+          ? formatDisplay(type.agg.actual)
           : plural(reporters(type), "office")}
       </span>
     </button>
@@ -173,7 +189,7 @@ function SectionBlock({
       </header>
       <div className="flex min-w-0 flex-col gap-8">
         {big.length > 0 && (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
             {big.map((type) => (
               <li key={type.key} className="min-w-0">
                 <NumericTile
@@ -215,7 +231,7 @@ function SectionBlock({
                   <button
                     type="button"
                     onClick={() => onOpen({ kind: "unsummed", section })}
-                    className="inline-flex min-h-10 w-full items-center gap-2 border-t border-un-black/8 px-1 py-2.5 text-[15px] font-medium text-un-blue-text hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
+                    className="flex min-h-10 w-full items-center justify-start gap-2 border-t border-un-black/8 px-1 py-2.5 text-start text-[15px] font-medium text-un-blue-text hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
                   >
                     {plural(section.unsummed.length, "other output")} with no
                     standard type, not added up
@@ -259,14 +275,24 @@ export default function View({ context }: DeliverableViewProps) {
       aria-label="Secretariat deliverables in numbers"
       className="pt-8 pb-16"
     >
+      <DisplayTitle
+        as="h2"
+        lead={`${formatCount(filter.matches.length)} ${filter.matches.length === 1 ? "output" : "outputs"}`}
+      >
+        {" "}
+        planned for 2025: meetings, documents, training, publications
+      </DisplayTitle>
+      <p className="mt-3 text-[15px] text-muted-foreground">
+        {countsLine(filter.matches)}.
+      </p>
       <DeliverableSentence
+        className="mt-8"
         variant="compact"
         filter={filter}
         blanks={["area", "office"]}
-        lead="Delivered in 2025 about"
+        lead="Outputs about"
         count={filter.matches.length}
         noun={["output", "outputs"]}
-        searchPlaceholder="Search words or an acronym"
       />
 
       {parts.length > 0 && (

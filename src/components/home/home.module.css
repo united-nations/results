@@ -1,31 +1,6 @@
-/* Home page: the front door in the look of the results views (see
-   src/components/look). Warm neutral bands, white cards, photo tiles with
-   gradients, UN blue for interaction. */
-
-/* Type levels (site rule C3; switch to the look tokens when published):
-   display = one per page, 700 lead phrase + 300 rest; section = the same
-   pairing one step down; figures = 300, tabular, label 13–15px below. */
-.display {
-  font-size: clamp(2.25rem, 1.2rem + 3vw, 3.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  font-weight: 300;
-  text-wrap: balance;
-}
-.display strong {
-  font-weight: 700;
-}
-
-.sectionTitle {
-  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  font-weight: 300;
-  text-wrap: balance;
-}
-.sectionTitle strong {
-  font-weight: 700;
-}
+/* Home page: the front door in the look of the results views. Type, colour,
+   shape and motion come from the look tokens (src/components/look/tokens.css);
+   headings use DisplayTitle / SectionTitle, figures .figure (= look figure). */
 
 .lead {
   font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
@@ -40,10 +15,14 @@
   letter-spacing: -0.02em;
 }
 
+/* Big figures: the look figure level (textStyles.figure lives in a client
+   module, so server components use the token directly). */
 .figure {
-  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem);
+  font-size: min(var(--type-figure), 8vw);
   line-height: 1;
   font-weight: 300;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
 }
 
 /* ---------- Nine priority areas: photo mosaic ---------- */
@@ -63,28 +42,23 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-tile);
   background: var(--area);
   isolation: isolate;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.08),
-    0 8px 24px -12px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shadow-card);
   transition:
-    transform 200ms ease-out,
-    box-shadow 200ms ease-out;
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
 }
 @media (min-width: 640px) {
   .tile {
     aspect-ratio: 5 / 4;
-    border-radius: 1rem;
   }
 }
 .tile:hover,
 .tile:focus-within {
   transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.08),
-    0 14px 30px -12px rgb(0 0 0 / 0.38);
+  box-shadow: var(--shadow-lift);
 }
 
 .tileImage {
@@ -94,7 +68,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform var(--duration-slow) var(--ease-out);
 }
 .tile:hover .tileImage,
 .tile:focus-within .tileImage {
@@ -112,8 +86,20 @@
       color-mix(in oklab, var(--area) 55%, transparent) 42%,
       transparent 78%
     ),
-    linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 60%),
-    linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 28%);
+    linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 60%);
+}
+@media (min-width: 640px) {
+  .tileShade {
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in oklab, var(--area) 70%, black) 0%,
+        color-mix(in oklab, var(--area) 55%, transparent) 42%,
+        transparent 78%
+      ),
+      linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 60%),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 28%);
+  }
 }
 
 .tileLink {
@@ -168,74 +154,149 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Credits sit on the photos from 640px; below that the tiles are too small,
+   and the credits are listed under the grid (.credits). */
 .tileCredit {
-  position: absolute;
-  top: 0.375rem;
-  right: 0.4375rem;
-  left: 0.4375rem;
-  text-align: right;
-  font-size: 0.5625rem;
-  line-height: 0.75rem;
-  color: rgb(255 255 255 / 0.9);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
-  overflow-wrap: anywhere;
+  display: none;
 }
 @media (min-width: 640px) {
   .tileCredit {
+    position: absolute;
     top: 0.5rem;
     right: 0.625rem;
     left: 0.625rem;
+    display: block;
+    text-align: right;
     font-size: 0.625rem;
     line-height: 0.875rem;
+    color: rgb(255 255 255 / 0.9);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 }
 
+.credits summary {
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.credits summary::-webkit-details-marker {
+  display: none;
+}
+.credits summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .credits {
+    display: none;
+  }
+}
+
 /* ---------- Bands and cards ---------- */
 
 .band {
-  border-radius: 1.25rem;
-  background: #f7f5f1;
+  border-radius: var(--radius-band);
+  background: var(--surface-warm);
 }
 
 .card {
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: white;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 4px 16px -8px rgb(0 0 0 / 0.18);
+  box-shadow: var(--shadow-card);
 }
 
 .lift {
   transition:
-    transform 200ms ease-out,
-    box-shadow 200ms ease-out;
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
 }
 .lift:hover {
   transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.06),
-    0 12px 28px -10px rgb(0 0 0 / 0.28);
+  box-shadow: var(--shadow-lift);
 }
 .lift:focus-visible {
-  outline: 2px solid var(--color-un-blue);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-/* Stacked bars: SDG spending and Secretariat funding sources. */
-.bar {
+/* Entry links of the two cards: primary = ink, others = warm surface. */
+.entry {
   display: flex;
-  height: 0.875rem;
-  gap: 2px;
-  overflow: hidden;
-  border-radius: 999px;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface-warm);
+  color: var(--foreground);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
-.bar > span {
+.entry:hover {
+  background: var(--surface-warm-strong);
+}
+.entry[data-primary] {
+  background: #1a1a1a;
+  color: white;
+}
+.entry[data-primary]:hover {
+  background: var(--data-ink);
+}
+.entry:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.entry svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.entry:hover svg {
+  transform: translateX(2px);
+}
+
+/* Goals of the UN System as a small treemap (sizes = 2025 spending). */
+.treemap {
+  position: relative;
+  height: 9rem;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+}
+.treemap > span {
+  position: absolute;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px white;
+  padding: 0.375rem 0.5rem;
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.treemap > span[data-light] {
+  color: var(--foreground);
+}
+.treemapLabel {
+  display: none;
+}
+@media (min-width: 640px) {
+  .treemapLabel {
+    display: block;
+  }
+  .treemapLegend {
+    display: none;
+  }
+}
+.treemapLegend {
+  display: grid;
+  gap: 0.25rem;
+}
+.treemap b {
   display: block;
-  min-width: 2px;
-  height: 100%;
+  font-size: 0.9375rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
 }
 
 .swatch {
@@ -248,7 +309,7 @@
 
 /* Shortcut cards: an accent colour per card. */
 .shortcut {
-  --accent: var(--color-un-blue-text);
+  --accent: var(--data-ink);
 }
 .shortcutIcon {
   display: grid;
@@ -264,27 +325,32 @@
   height: 1.25rem;
 }
 .shortcutArrow {
-  transition: transform 200ms ease-out;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--link);
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .shortcut:hover .shortcutArrow,
 .shortcut:focus-visible .shortcutArrow {
   transform: translateX(3px);
 }
 
-/* Link with an arrow, in UN blue. */
+/* Text link with an arrow. */
 .more {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   font-weight: 600;
-  color: var(--color-un-blue-text, #00699b);
+  color: var(--link);
   text-decoration: none;
   border-radius: 0.25rem;
 }
 .more svg {
   width: 1rem;
   height: 1rem;
-  transition: transform 200ms ease-out;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 .more:hover {
   text-decoration: underline;
@@ -294,7 +360,7 @@
   transform: translateX(3px);
 }
 .more:focus-visible {
-  outline: 2px solid var(--color-un-blue);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -307,6 +373,8 @@
   .tile:focus-within .tileImage,
   .lift,
   .lift:hover,
+  .entry svg,
+  .entry:hover svg,
   .shortcutArrow,
   .more svg {
     transition: none;

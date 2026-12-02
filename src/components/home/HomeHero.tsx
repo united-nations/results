@@ -2,8 +2,9 @@ import Link from "next/link";
 import { formatBudget } from "@un-eosg/ui/format-budget";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
-import { Eyebrow } from "@/components/look/primitives";
+import { DisplayTitle, Eyebrow } from "@/components/look";
 import type { HomeData } from "./home-data";
+import "@/components/look/tokens.css";
 import styles from "./home.module.css";
 
 const stories = "/secretariat/results/?view=n6-stories";
@@ -12,40 +13,47 @@ const stories = "/secretariat/results/?view=n6-stories";
  * Secretariat as a photo mosaic (annual report photos, credits shown). Each
  * tile opens the Stories view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
-  const { secretariat, system, reportedYear, edition } = data;
+  const { secretariat, system, reportedYear } = data;
+  const figures = [
+    [
+      secretariat.achieved.toLocaleString("en"),
+      `Secretariat results achieved in ${reportedYear}`,
+    ],
+    [
+      secretariat.offices.toLocaleString("en"),
+      "offices, departments and missions with results",
+    ],
+    [
+      formatBudget(system.spending),
+      `spent by the UN System in ${system.year} (CEB)`,
+    ],
+  ];
   return (
     <section aria-labelledby="home-title">
       <Eyebrow>United Nations · Results</Eyebrow>
-      <h1 id="home-title" className={`${styles.display} mt-4 max-w-5xl`}>
-        <strong>What the UN does,</strong> for whom, and what it achieves
-      </h1>
+      <DisplayTitle
+        as="h1"
+        id="home-title"
+        size="hero"
+        lead="What the UN does,"
+        className="mt-4 max-w-5xl"
+      >
+        {" "}
+        for whom, and what it achieves
+      </DisplayTitle>
       <div className="mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
         <p className={`${styles.lead} max-w-xl lg:col-span-4`}>
-          Results the UN Secretariat achieved in {reportedYear} and plans for{" "}
-          {edition}, and what the {system.organizations} organizations of the UN
-          System spend on each Sustainable Development Goal. In plain words,
-          from official UN budget and financial reports.
+          What the UN Secretariat achieved in {reportedYear}, and what the{" "}
+          {system.organizations} organizations of the UN System spend, Goal by
+          Goal.
         </p>
         <dl className="grid max-w-md grid-cols-3 gap-4 border-t pt-5 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:grid-cols-1 lg:content-start lg:gap-5">
-          {[
-            [
-              secretariat.achieved.toLocaleString("en"),
-              `Secretariat results achieved in ${reportedYear}`,
-            ],
-            [
-              secretariat.offices.toLocaleString("en"),
-              "offices, departments and missions with results",
-            ],
-            [
-              formatBudget(system.spending),
-              `spent by the UN System in ${system.year}`,
-            ],
-          ].map(([value, label]) => (
+          {figures.map(([value, label]) => (
             <div key={label} className="flex flex-col-reverse justify-end">
               <dt className="mt-1.5 text-[0.8125rem] leading-snug text-muted-foreground">
                 {label}
               </dt>
-              <dd className={`${styles.number} ${styles.figure}`}>{value}</dd>
+              <dd className={`${styles.figure}`}>{value}</dd>
             </div>
           ))}
         </dl>
@@ -69,7 +77,9 @@ export function HomeHero({ data }: { data: HomeData }) {
                   decoding="async"
                 />
                 <span className={styles.tileShade} aria-hidden />
-                <span className={styles.tileCredit}>{area.photo.credit}</span>
+                <span className={styles.tileCredit} aria-hidden>
+                  {area.photo.credit}
+                </span>
                 <Link
                   href={`${stories}&about=${area.slug}`}
                   className={styles.tileLink}
@@ -92,7 +102,15 @@ export function HomeHero({ data }: { data: HomeData }) {
             >
               Secretary-General’s Annual Report {priorityAreaPhotoReport.year}
             </a>
-            . Credits on each photo.
+            .
+            <details className={`${styles.credits} mt-1`}>
+              <summary>Photo credits</summary>
+              <p className="mt-1">
+                {data.areas
+                  .map((area) => `${area.name} ${area.photo.credit}`)
+                  .join(" · ")}
+              </p>
+            </details>
           </figcaption>
         </figure>
       </div>

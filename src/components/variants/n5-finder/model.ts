@@ -19,7 +19,12 @@ import {
   groupsByAchieved,
   resultProgramme,
 } from "../shared/card";
-import { officeMoney, type Money } from "../shared/money";
+import {
+  officeMoney,
+  officeTotal,
+  sectionOnlyMoney,
+  type Money,
+} from "../shared/money";
 import { shortEntityName } from "../shared/units";
 
 export type ProgrammeGroup = {
@@ -37,7 +42,7 @@ export type ProgrammeGroup = {
 
 /** Matching results by programme unit. Programmes with more achieved
  * results come first (then more results, then by area and name), so
- * "achieved first" is true for the grouped list too. */
+ * "achieved first" is true for the grouped list too; "Other work" last. */
 export function groupByProgramme(
   results: ExplorerResult[],
   context: SecretariatContext,
@@ -77,7 +82,24 @@ export function groupByProgramme(
       areaRank(a.priority) - areaRank(b.priority) ||
       a.name.localeCompare(b.name),
   );
-  return groupsByAchieved(groups, (group) => group.results);
+  // "Other work" has no priority area: its groups come after the area
+  // groups, so the list opens with a real area programme.
+  const [other, areas] = [
+    groups.filter((group) => isOtherWork(group.priority, context)),
+    groups.filter((group) => !isOtherWork(group.priority, context)),
+  ];
+  return [
+    ...groupsByAchieved(areas, (group) => group.results),
+    ...groupsByAchieved(other, (group) => group.results),
+  ];
+}
+
+/** True for results without a main priority area ("Other work"). */
+export function isOtherWork(priority: string, context: SecretariatContext) {
+  return (
+    priority === "Other" ||
+    !context.priorities.some((entry) => entry.name === priority)
+  );
 }
 
 export type Mandates = {
@@ -121,11 +143,21 @@ export type OfficeMoneyIndex = {
   /** "UNRWA" or the office's short name. */
   label: string;
   priority: string;
-  /** The whole budget line; null when the office reports none. */
+  /** The whole office (officeTotal: all budget lines, all funding
+   * sources); null when the office reports none. */
   line: LinkedMoney | null;
   /** Reported for the office as a whole (not attributed to a programme
    * with results); null when there is none. */
   rest: LinkedMoney | null;
+};
+
+/** Money reported only for a whole budget section (Section 23), shared
+ * by the "Other work" budget lines whose results are in it. */
+export type SectionIndex = {
+  sectionId: string;
+  label: string;
+  name: string;
+  money: LinkedMoney;
 };
 
 export type MoneyIndex = {
@@ -133,6 +165,9 @@ export type MoneyIndex = {
    * as a whole (see the office's rest). */
   units: Map<string, LinkedMoney | null>;
   offices: Map<string, OfficeMoneyIndex>;
+  /** Budget section of each office whose money is reported only for the
+   * whole section. */
+  sections: Map<string, SectionIndex>;
 };
 
 /** Money of every programme unit and office by the shared money rule
@@ -186,31 +221,49 @@ export function buildMoneyIndex(
         programme.acronym ??
         shortEntityName(first.reference.context.entity.name),
       priority: context.entities[entityId]?.mainPriority ?? first.priority,
-      line: linked(split.total),
+      line: linked(officeTotal(budget, entityId)),
       rest: linked(split.rest),
     });
   }
-  return { units, offices };
+  const sections = new Map<string, SectionIndex>();
+  for (const entry of sectionOnlyMoney(budget, results)) {
+    const link = openBudgetLink(
+      budget,
+      budget.sections[entry.sectionId]?.nodeIds ?? [],
+    );
+    const index: SectionIndex = {
+      sectionId: entry.sectionId,
+      label: entry.label,
+      name: entry.name,
+      money: { money: entry.money, href: link.href, destination: link.label },
+    };
+    for (const entityId of entry.entityIds) sections.set(entityId, index);
+  }
+  return { units, offices, sections };
 }
 
 export type TableRow = {
   key: string;
-  kind: "programme" | "office";
+  kind: "programme" | "office" | "section";
   /** The programme of a programme row. */
   group?: ProgrammeGroup;
-  /** Office row: the matching programmes without money of their own,
-   * folded into the office's money "reported for the office as a whole". */
+  /** Office or section row: the matching programmes without money of
+   * their own, folded into one row. */
   members: ProgrammeGroup[];
   office: OfficeMoneyIndex;
+  /** Section row: money reported only for the whole budget section. */
+  section?: SectionIndex;
   priority: string;
   money: LinkedMoney | null;
 };
 
-/** Rows of the Programmes table. A programme with money of its own is a
- * row. The programmes of an office without money of their own fold into
- * one office row with the office's money "reported for the office as a
- * whole". Unfiltered, an office's rest is a row even without such
- * programmes, so the rows add up to the total. */
+/** Rows of the Programmes table; they add up to the selection total.
+ * - A programme with money of its own is a row.
+ * - The programmes of an office without money of their own fold into one
+ *   office row with the office's money not split by programme (its rest).
+ *   Unfiltered, an office's rest is a row even without such programmes.
+ * - Programmes whose money is reported only for a whole budget section
+ *   (Section 23) fold into one section row. */
 export function tableRows(
   groups: ProgrammeGroup[],
   index: MoneyIndex,
@@ -218,6 +271,7 @@ export function tableRows(
 ): TableRow[] {
   const rows: TableRow[] = [];
   const members = new Map<string, ProgrammeGroup[]>();
+  const bySection = new Map<string, ProgrammeGroup[]>();
   for (const group of groups) {
     const entityId = group.results[0].reference.entity;
     const office = index.offices.get(entityId);
@@ -225,6 +279,7 @@ export function tableRows(
       throw new Error(`n5 Programmes: no money index for office ${entityId}`);
     const money = index.units.get(group.key) ?? null;
     if (!members.has(entityId)) members.set(entityId, []);
+    const section = index.sections.get(entityId);
     if (money)
       rows.push({
         key: group.key,
@@ -235,7 +290,10 @@ export function tableRows(
         priority: group.priority,
         money,
       });
-    else members.get(entityId)!.push(group);
+    else if (section && !office.line) {
+      const list = bySection.get(section.sectionId) ?? [];
+      bySection.set(section.sectionId, [...list, group]);
+    } else members.get(entityId)!.push(group);
   }
   for (const [entityId, list] of members) {
     const office = index.offices.get(entityId)!;
@@ -249,6 +307,19 @@ export function tableRows(
       office,
       priority: office.priority,
       money: office.rest,
+    });
+  }
+  for (const list of bySection.values()) {
+    const entityId = list[0].results[0].reference.entity;
+    const section = index.sections.get(entityId)!;
+    rows.push({
+      key: `section:${section.sectionId}`,
+      kind: "section",
+      members: list,
+      office: index.offices.get(entityId)!,
+      section,
+      priority: list[0].priority,
+      money: section.money,
     });
   }
   return rows;

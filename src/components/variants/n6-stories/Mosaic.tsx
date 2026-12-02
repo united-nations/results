@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import type { Story } from "./model";
+import { spendingClaim, type Story } from "./model";
 import styles from "./stories.module.css";
 
 /** Tiles that the editorial grid shows large (see stories.module.css). */
@@ -99,6 +99,8 @@ export function Mosaic({
                   )}
                 >
                   {story.headline}
+                  {spendingClaim(story.headline) &&
+                    " (annual report figure, including peacekeeping)"}
                 </span>
               )}
               {dim && (

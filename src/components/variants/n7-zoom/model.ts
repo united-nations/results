@@ -1,4 +1,5 @@
 import type { ExplorerResult } from "@/lib/result-explorer";
+import { figureHasUnit } from "@/lib/result-highlight";
 import type {
   PriorityContext,
   SecretariatContext,
@@ -14,7 +15,13 @@ import {
   shortEntityName,
   type ProgrammeUnit,
 } from "../shared/units";
-import { officeMoney, sumMoney, type Money } from "../shared/money";
+import {
+  officeMoney,
+  sectionOnlyMoney,
+  sumMoney,
+  type Money,
+  type SectionOnlyMoney,
+} from "../shared/money";
 import {
   areaShortName,
   areaStyle,
@@ -57,6 +64,11 @@ export type ZoomNode = {
   /** A programme without money of its own whose office reports spending
    * for the office as a whole (in the office's rest). */
   officeOnly?: boolean;
+  /** A programme (budget line) whose money is reported only for its whole
+   * budget section (Section 23); also set on that section's rest node. */
+  section?: SectionOnlyMoney;
+  /** Rest nodes: ids of the programmes whose spending is in this rest. */
+  covers?: string[];
   children: ZoomNode[];
 };
 
@@ -97,6 +109,9 @@ function buildOffice(
       entity,
       results: [],
       money: money.rest,
+      covers: members
+        .filter((member) => member.money === null)
+        .map((member) => member.id),
       children: [],
     });
   return {
@@ -156,14 +171,35 @@ export function buildTree(
     const offices = [
       ...Map.groupBy(units, (unit) => unit.unit!.entity.id).values(),
     ].map((members) => buildOffice(id, area, members, budget));
+    // Budget lines with money only for their whole budget section (Other
+    // work, Section 23): one tile for the section's money.
+    const sections = sectionOnlyMoney(budget, areaResults).map(
+      (section): ZoomNode => {
+        const covered = units.filter((unit) =>
+          section.entityIds.includes(unit.unit!.entity.id),
+        );
+        for (const unit of covered) unit.section = section;
+        return {
+          id: `${id}/${section.sectionId}`,
+          kind: "rest",
+          area,
+          results: [],
+          money: section.money,
+          section,
+          covers: covered.map((unit) => unit.id),
+          children: [],
+        };
+      },
+    );
+    const children = [...offices, ...sections];
     return [
       {
         id,
         kind: "area",
         area,
         results: units.flatMap((unit) => unit.results),
-        money: nodesMoney(offices),
-        children: offices,
+        money: nodesMoney(children),
+        children,
       },
     ];
   });
@@ -203,12 +239,10 @@ export function measureTree(
   match: Set<string> | null,
 ): Measure {
   const sizes = new Map<string, Size>();
-  const officeOfRest = new Map<string, ZoomNode>();
+  const units = new Map<string, ZoomNode>();
   const collect = (node: ZoomNode) => {
-    for (const child of node.children) {
-      if (child.kind === "rest") officeOfRest.set(child.id, node);
-      collect(child);
-    }
+    if (node.kind === "unit") units.set(node.id, node);
+    node.children.forEach(collect);
   };
   collect(root);
   const moneyOf = (node: ZoomNode) => ({
@@ -233,17 +267,12 @@ export function measureTree(
     } else if (node.kind === "rest") {
       // Money not linked to results: shown without a filter, and under a
       // filter only when a matching programme has no money of its own (its
-      // spending is reported for the office as a whole, e.g. UNRWA).
-      const office = officeOfRest.get(node.id);
+      // spending is reported for the whole office or budget section).
       const needed =
         !match ||
-        (office?.children.some(
-          (child) =>
-            child.kind === "unit" &&
-            child.money === null &&
-            child.results.some((result) => match.has(result.id)),
-        ) ??
-          false);
+        (node.covers ?? []).some((id) =>
+          units.get(id)?.results.some((result) => match.has(result.id)),
+        );
       entry =
         sizeBy === "results" || !needed
           ? { value: 0, chf: 0, matching: 0 }
@@ -420,19 +449,11 @@ export function onlyChild(node: ZoomNode, measure: Measure): ZoomNode | null {
 
 /** Up to `count` real results that show what a tile holds: achieved results
  * with a figure first, one from each of the largest children. */
-/** A result whose figure reads as "number + unit". Not so when the label
- * is the name of one series of a split figure, e.g. "100 Fifth Committee
- * of the General Assembly" (the per cent of satisfied delegates of that
- * committee): there the figure says nothing on its own. */
+/** The shared figure rule (E6, src/lib/result-highlight.ts) for an
+ * achieved result. Same as its hasUnitFigure, which does not yet accept
+ * ExplorerResult (its `kind` is optional there). */
 export function hasUnitFigure(result: ExplorerResult) {
-  const highlight = result.highlight;
-  if (highlight?.kind !== "figure" || result.kind !== "performance")
-    return false;
-  const series = highlight.fullLabel.split(" – ").slice(1).join(" – ");
-  if (!series || highlight.label.includes(": ")) return true;
-  return /^(?:the )?(?:total )?(?:number|percentage|proportion|share) of\b/i.test(
-    series,
-  );
+  return result.kind === "performance" && figureHasUnit(result.highlight);
 }
 
 export function peekResults(
@@ -506,10 +527,15 @@ export function nodeLabels(
   }
   if (node.kind === "more") return [`${node.children.length} more`, null];
   if (node.kind === "rest")
-    return [
-      "Reported for the office as a whole",
-      node.entity ? entityLabel(node.entity) : null,
-    ];
+    return node.section
+      ? [
+          `${node.section.label}, ${node.section.name}`,
+          "reported for the whole budget section",
+        ]
+      : [
+          "Reported for the office as a whole",
+          node.entity ? entityLabel(node.entity) : null,
+        ];
   if (node.kind === "area" && node.area) return [node.area.title, null];
   return ["All priority areas", null];
 }

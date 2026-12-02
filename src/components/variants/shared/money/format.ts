@@ -14,6 +14,26 @@ export function formatMoneyOn(money: Money | null, basis: MoneyBasis = "all") {
   return formatMoney(moneyValue(money, basis), chfOf(money, basis));
 }
 
+/** E5: a money figure in two parts, so that Swiss francs are set as
+ * smaller secondary text after the big $ figure: { main: "$22.5M",
+ * secondary: "+ CHF 109.4M" }. Only francs: { main: "CHF 109.4M",
+ * secondary: null }. Null when there is nothing to show. */
+export function moneyParts(
+  money: Money | null,
+  basis: MoneyBasis = "all",
+): { main: string; secondary: string | null } | null {
+  if (!money) return null;
+  const usd = moneyValue(money, basis);
+  const chf = chfOf(money, basis);
+  if (usd <= 0 && chf <= 0) return null;
+  const francs = chf > 0 ? `CHF ${formatBudget(chf).replace("$", "")}` : null;
+  if (usd <= 0) return { main: francs!, secondary: null };
+  return {
+    main: formatBudget(usd),
+    secondary: francs ? `+ ${francs}` : null,
+  };
+}
+
 /** Words under a money figure: which money it is. */
 export function moneyWords(basis: MoneyBasis, year: number) {
   return basis === "regular"

@@ -1,9 +1,10 @@
-/* Zoom map (n7). Colours: the shared area tokens of shared/look. */
+/* Zoom map (n7). Colours: the shared area tokens of components/look. */
 
 .view {
-  /* Area tokens come from shared/look areaStyle() on each element that has
-   * an area; these defaults (UN blue) serve the root level. */
-  --area: var(--color-un-blue);
+  /* Area tokens come from look areaStyle() on each element that has an
+   * area; at the root level the neutral data ink (UN blue is only for
+   * links, selection and focus). */
+  --area: var(--data-ink, #3b3936);
   --area-tint: color-mix(in oklab, var(--area) 12%, white);
   --area-tint-strong: color-mix(in oklab, var(--area) 22%, white);
   --area-ink: color-mix(in oklab, var(--area) 78%, black);
@@ -509,7 +510,6 @@
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 80%, transparent);
   gap: 6px;
   max-width: 52ch;
   margin-top: 4px;
@@ -523,7 +523,7 @@
   font-size: 13px;
   line-height: 1.35;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .resultLine strong {
@@ -1159,17 +1159,39 @@ a.stat .statWords {
 }
 
 .levelMoney {
+  display: grid;
   flex-basis: 100%;
+  gap: 8px;
   color: #3d3d3d;
-  font-size: 13px;
+  font-size: 14px;
 }
 
+/* Money in ink, not in a link colour. */
 .levelMoney strong {
-  color: var(--area-ink);
+  color: var(--foreground, #1a1a1a);
   font-weight: 600;
+}
+
+.levelNote {
+  color: #5c5c5c;
+  font-size: 13px;
 }
 
 /* Narrow tiles: a smaller name and number, so the name fits. */
 .unitText.t_md.narrow .figureNumber {
   font-size: 20px;
+}
+
+/* E5: "+ CHF 109.4M" as smaller secondary text after the $ figure. */
+.chfPart {
+  margin-inline-start: 0.3em;
+  font-size: 0.42em;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.levelMoney .chfPart,
+.peek .chfPart {
+  font-size: 0.85em;
 }

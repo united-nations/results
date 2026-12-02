@@ -53,6 +53,8 @@
   --duration-fast: 150ms;
   --duration: 250ms;
   --duration-slow: 400ms;
+  /* The one exception to the 400ms limit: slow ambient photo zoom that nothing waits for. */
+  --duration-ambient: 900ms;
 
   /* Side panels (C5). 100% (not 100vw) so a fixed panel never sits under
      a classic scrollbar. */

@@ -80,34 +80,35 @@
   backdrop-filter: blur(6px);
 }
 
-/* PillToggle: rounded track with a sliding thumb. */
+/* PillToggle (E2): thin outline track, ink thumb with white text. No grey
+   fill, no blue: selection is high contrast; UN blue stays for focus. */
 .toggle {
   position: relative;
   display: inline-flex;
   isolation: isolate;
   border-radius: 999px;
-  padding: 0.25rem;
-  background: color-mix(in oklab, var(--foreground) 6%, white);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  padding: 0.1875rem;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--data-track, #e8e4dc);
 }
 .toggle[data-tone="onPhoto"] {
-  background: rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  background: rgb(0 0 0 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
   backdrop-filter: blur(8px);
 }
 .thumb {
   position: absolute;
   z-index: -1;
-  inset-block: 0.25rem;
+  inset-block: 0.1875rem;
   left: 0;
   border-radius: 999px;
-  background: white;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.08),
-    0 2px 8px rgb(0 0 0 / 0.08);
+  background: #1a1a1a;
   transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform var(--duration-fast, 150ms) var(--ease-out, ease-out),
+    width var(--duration-fast, 150ms) var(--ease-out, ease-out);
+}
+.toggle[data-tone="onPhoto"] .thumb {
+  background: white;
 }
 .toggleOption {
   display: inline-flex;
@@ -122,7 +123,7 @@
   font-weight: 500;
   white-space: nowrap;
   color: var(--muted-foreground);
-  transition: color 200ms ease-out;
+  transition: color var(--duration-fast, 150ms) ease-out;
   cursor: pointer;
 }
 .toggleOption svg {
@@ -133,13 +134,13 @@
   color: var(--foreground);
 }
 .toggleOption[aria-checked="true"] {
-  color: var(--color-un-blue-text, #00699b);
+  color: white;
 }
 .toggle[data-tone="onPhoto"] .toggleOption {
   color: rgb(255 255 255 / 0.85);
 }
 .toggle[data-tone="onPhoto"] .toggleOption[aria-checked="true"] {
-  color: var(--foreground);
+  color: #1a1a1a;
 }
 .toggleOption:focus-visible,
 .chip:focus-visible {

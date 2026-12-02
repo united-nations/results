@@ -70,7 +70,7 @@ export function MatrixPanel({
         office &&
         (office.office
           ? `${office.label} · ${areaShortName(office.priority, context)}`
-          : "Other budget unit")
+          : "Other work · budget line")
       }
       title={type && cell ? type.name : office?.shortName}
       meta={

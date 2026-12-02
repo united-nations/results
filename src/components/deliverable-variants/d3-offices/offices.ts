@@ -65,7 +65,8 @@ export type Office = {
   recordText: Map<string, string>;
 };
 
-export const otherPriority = "Other budget units";
+/** Group of budget lines without an office; areaShortName says "Other work". */
+export const otherPriority = "Other";
 
 /** Noun phrases for the sentence, [singular, plural]. */
 const outputNouns: Record<string, [string, string]> = {

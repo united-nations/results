@@ -11,7 +11,9 @@ import {
   formatMoneyOn,
   moneySplit,
   moneyWords,
-  officeRestLabel,
+  MoneyFigure,
+  noMoneyPhrase,
+  officeTotal,
   peacekeepingNote,
   type Money as MoneyData,
   type OfficeMoney,
@@ -74,17 +76,23 @@ function Money({
   areaTotal,
   unitMoney,
   office,
+  noMoney,
 }: {
   unit: ProgrammeUnit;
+  /** Words for a programme without its own figure (from the tile). */
+  noMoney: string;
   areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;
 } & Shared) {
   const funding = useFunding(unit, budget, mandates);
   const year = edition - 2;
-  // The programme's own share; else the office's line, said as such.
-  const forOffice = !unitMoney && Boolean(office?.total);
-  const shown = unitMoney ?? office?.total ?? null;
+  // The programme's own figure; else the WHOLE office (all budget lines,
+  // all funding sources), said as such (E5); else the words from the tile
+  // (whole budget section, or no reported spending).
+  const whole = officeTotal(budget, unit.entity.id);
+  const forOffice = !unitMoney && Boolean(whole);
+  const shown = unitMoney ?? whole;
   const parts = shown
     ? [
         { key: "regular_budget" as const, usd: shown.regular, chf: 0 },
@@ -115,16 +123,19 @@ function Money({
           </span>
         </Label>
         {!shown ? (
-          <p className="mt-3 text-lg text-muted-foreground">Not reported</p>
+          <p className="mt-3 text-base text-foreground/80">{noMoney}</p>
         ) : (
           <>
             {forOffice && (
               <p className="mt-2 text-sm font-medium text-foreground/80">
-                {officeRestLabel} ({entityLabel(unit.entity)})
+                {noMoneyPhrase.officeOnly.replace(/^./, (first) =>
+                  first.toUpperCase(),
+                )}{" "}
+                ({entityLabel(unit.entity)})
               </p>
             )}
-            <p className="mt-2 text-4xl font-bold tracking-tight tabular-nums">
-              {formatMoneyOn(shown)}
+            <p className="mt-2 text-4xl font-light tracking-tight tabular-nums">
+              <MoneyFigure money={shown} />
             </p>
             {share !== null && areaTotal && (
               <p className="mt-1 text-sm text-foreground/75">
@@ -144,7 +155,16 @@ function Money({
                 <span className="font-semibold tabular-nums">
                   {formatMoneyOn(office.rest)}
                 </span>{" "}
-                for the office as a whole.
+                not split by programme
+                {whole && (
+                  <>
+                    {" "}
+                    (whole office:{" "}
+                    <span className="tabular-nums">{formatMoneyOn(whole)}</span>
+                    )
+                  </>
+                )}
+                .
               </p>
             )}
             {areaTotal?.peacekeeping && (
@@ -294,6 +314,7 @@ export function ProgrammePanel({
   areaTotal,
   unitMoney,
   office,
+  noMoney,
   edition,
   budget,
   mandates,
@@ -310,6 +331,7 @@ export function ProgrammePanel({
   areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;
+  noMoney: string;
 } & Shared &
   WithContext) {
   if (!unit) return null;
@@ -354,6 +376,7 @@ export function ProgrammePanel({
           areaTotal={areaTotal}
           unitMoney={unitMoney}
           office={office}
+          noMoney={noMoney}
           unit={unit}
           edition={edition}
           budget={budget}

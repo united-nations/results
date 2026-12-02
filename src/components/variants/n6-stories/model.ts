@@ -14,15 +14,22 @@ import {
 } from "@/lib/priority-area-context";
 import { areaColor, areaShortName } from "@/components/look";
 import { achievedFirst } from "../shared/card";
+import { hasUnitFigure } from "@/lib/result-highlight";
 import {
   annualReportQuote,
+  noMoneyPhrase,
   officeMoney,
+  officeOnlyText,
+  officeTotal,
+  sectionOnlyMoney,
+  sectionOnlyText,
   type Money,
   type OfficeMoney,
 } from "../shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   buildProgrammeUnits,
+  entityLabel,
   headlineOrder,
   shortEntityName,
   type ProgrammeUnit,
@@ -130,7 +137,8 @@ export function buildStories(
       {
         ...priority,
         color: areaColor(priority.name, context),
-        id: `story-${slug(priority.shortName)}`,
+        // Same slug as ?about= (the area's short name), so anchors deep link.
+        id: `story-${slug(areaShortName(priority.name, context))}`,
         number: index + 1,
         title: areaShortName(priority.name, context),
         headline: photo?.headline ?? null,
@@ -166,16 +174,51 @@ export function buildStories(
   ];
 }
 
-/** Results that tell the story of a chapter: achieved results before
- * planned ones, results with a figure first, and spread across entities and
- * programme units. (Same rule as n3-chapters.) */
-export function featuredResults(results: ExplorerResult[], count = 3) {
-  const ordered = achievedFirst(headlineOrder(results));
+/** A figure that went the wrong way: the latest actual value is below the
+ * one before (above it when the title says "Reduced"/"Decreased"). */
+function declined(result: ExplorerResult) {
+  const figure = result.highlight;
+  if (figure?.kind !== "figure" || figure.actual.length < 2) return false;
+  const points = figure.actual.toSorted((a, b) => a.year - b.year);
+  const last = points.at(-1)!.value;
+  const before = points.at(-2)!.value;
+  const fewerIsBetter = /^(reduc|decreas|lower|fewer|less)/i.test(
+    result.title.trim(),
+  );
+  return fewerIsBetter ? last > before : last < before;
+}
+
+/** A result that may lead or be featured: achieved, and when it has a
+ * figure, one with a unit (shared rule), a value of `year`, and no
+ * decline. An achieved statement is a single achievement and counts. */
+function strongResult(result: ExplorerResult, year: number) {
+  if (result.kind !== "performance") return false;
+  if (result.highlight?.kind !== "figure") return true;
+  return (
+    hasUnitFigure(result) && result.highlight.year === year && !declined(result)
+  );
+}
+
+/** Results that tell the story of a chapter: strong achieved results
+ * first (see strongResult), then other achieved results that did not
+ * decline, then planned ones; results with a figure first, and spread
+ * across entities and programme units. */
+export function featuredResults(
+  results: ExplorerResult[],
+  count: number,
+  year: number,
+) {
+  const ordered = achievedFirst(headlineOrder(results)).filter(
+    (result) => !declined(result),
+  );
   const picked: ExplorerResult[] = [];
   const entities = new Set<string>();
   const units = new Set<string>();
   const tiers = [
-    ordered.filter((result) => result.kind === "performance"),
+    ordered.filter((result) => strongResult(result, year)),
+    ordered.filter(
+      (result) => result.kind === "performance" && !strongResult(result, year),
+    ),
     ordered.filter((result) => result.kind !== "performance"),
   ];
   const passes: ((result: ExplorerResult) => boolean)[] = [
@@ -185,24 +228,25 @@ export function featuredResults(results: ExplorerResult[], count = 3) {
     (result) => !units.has(programmeUnitKey(result)),
     () => true,
   ];
+  const lead = (list: ExplorerResult[]) => leadWithFigure(list, year);
   for (const tier of tiers)
     for (const pass of passes)
       for (const result of tier) {
-        if (picked.length >= count) return leadWithFigure(picked);
+        if (picked.length >= count) return lead(picked);
         if (picked.includes(result) || !pass(result)) continue;
         picked.push(result);
         entities.add(result.reference.entity);
         units.add(programmeUnitKey(result));
       }
-  return leadWithFigure(picked);
+  return lead(picked);
 }
 
-/** The large first card works best with a real figure (an achieved one
- * when the chapter has achieved results: achieved first stays true). */
-function leadWithFigure(results: ExplorerResult[]) {
+/** The large first card works best with a strong figure (unit, this
+ * year, no decline); else the order stays. */
+function leadWithFigure(results: ExplorerResult[], year: number) {
   const index = results.findIndex(
     (result) =>
-      result.highlight?.kind === "figure" && result.kind === results[0].kind,
+      result.highlight?.kind === "figure" && strongResult(result, year),
   );
   if (index <= 0) return results;
   return [results[index], ...results.filter((_, other) => other !== index)];
@@ -274,4 +318,28 @@ export function spendingClaim(headline: string) {
   return found
     ? annualReportQuote(`${found[1]} of UN Secretariat spending in ${found[2]}`)
     : null;
+}
+
+/** For each programme of a chapter without its own figure: what is
+ * reported instead (E5), in the shared words. The whole office (all budget
+ * lines, all funding sources), else the whole budget section (Section 23
+ * for "Other work"), else "No reported spending". */
+export function noOwnMoneyTexts(budget: SecretariatBudget, story: Story) {
+  const sections = sectionOnlyMoney(budget, story.results);
+  const texts = new Map<string, string>();
+  for (const unit of story.units) {
+    const section = sections.find((entry) =>
+      entry.entityIds.includes(unit.entity.id),
+    );
+    const office = officeTotal(budget, unit.entity.id);
+    texts.set(
+      unit.key,
+      section
+        ? sectionOnlyText(section)
+        : office
+          ? officeOnlyText(entityLabel(unit.entity), office)
+          : noMoneyPhrase.none.replace(/^./, (first) => first.toUpperCase()),
+    );
+  }
+  return texts;
 }

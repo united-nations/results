@@ -9,8 +9,15 @@ import { sectionMandatesHref } from "@/lib/secretariat-mandates";
 import { cn } from "@/lib/utils";
 import type { VariantProps } from "../types";
 import { entityLabel, unitFunding } from "../shared/units";
-import { formatMoney, moneySplit } from "../shared/money";
+import {
+  formatMoney,
+  moneySplit,
+  officeOnlyText,
+  officeTotal,
+  sectionOnlyText,
+} from "../shared/money";
 import { nodeLabels, type LabelMode, type ZoomNode } from "./model";
+import { FigureText } from "./Tiles";
 import { ResultCard } from "../shared/card";
 import { ActionPill } from "@/components/look";
 import styles from "./zoom.module.css";
@@ -50,7 +57,11 @@ function Stat({
 }) {
   const body = (
     <>
-      {figure && <span className={styles.statFigure}>{figure}</span>}
+      {figure && (
+        <span className={styles.statFigure}>
+          <FigureText text={figure} />
+        </span>
+      )}
       <span className={styles.statWords}>
         {words}
         {href && <ArrowUpRight aria-hidden="true" className="size-3" />}
@@ -97,8 +108,12 @@ export function ResultsLevel({
   const results = showAll ? node.results : matching;
   const achieved = results.filter((r) => r.kind === "performance").length;
   const money = node.money;
-  const officeRest =
-    office?.children.find((child) => child.kind === "rest")?.money ?? null;
+  // E5: a programme without money of its own shows the WHOLE office (or
+  // the whole budget section), never the unallocated rest.
+  const wholeOffice =
+    !money && node.officeOnly
+      ? officeTotal(shared.budget, unit.entityId)
+      : null;
   const columns =
     results.length <= 2 ? results.length : results.length <= 4 ? 2 : 3;
   const fullName = unit.subprogrammeId ? unit.entity.name : null;
@@ -173,12 +188,21 @@ export function ResultsLevel({
         {money && money.usd + money.chf > 0 && (
           <p className={styles.stripSplit}>{moneySplit(money)}</p>
         )}
-        {!money && officeRest && (
+        {wholeOffice && (
           <p className={styles.stripSplit}>
-            This programme has no spending figure of its own.{" "}
-            {office?.entity ? entityLabel(office.entity) : "The office"} reports{" "}
-            {formatMoney(officeRest.usd, officeRest.chf)} in {edition - 2} for
-            the office as a whole, not by programme ({moneySplit(officeRest)}).
+            {officeOnlyText(
+              office?.entity
+                ? entityLabel(office.entity)
+                : entityLabel(unit.entity),
+              wholeOffice,
+            )}
+            , {edition - 2}, all funding sources ({moneySplit(wholeOffice)}).
+          </p>
+        )}
+        {!money && node.section && (
+          <p className={styles.stripSplit}>
+            {sectionOnlyText(node.section)}, {edition - 2}, all funding sources
+            ({moneySplit(node.section.money)}).
           </p>
         )}
       </header>

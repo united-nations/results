@@ -22,7 +22,6 @@
 .groupFocus:focus-visible,
 .groupMore:focus-visible,
 .suggestion:focus-visible,
-.sortButton:focus-visible,
 .rowName:focus-visible,
 .rowFold:focus-visible,
 .foldName:focus-visible {
@@ -865,27 +864,10 @@
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
-.sortButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  border-radius: 999px;
-  padding: 0.25rem 0.5rem;
-  margin-inline: -0.5rem;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: inherit;
-}
-.sortButton:hover {
-  color: var(--foreground);
-}
-.sortButton[data-active] {
-  color: var(--color-un-blue-text);
-}
-.sortButton svg {
-  width: 0.875rem;
-  height: 0.875rem;
+.tableBar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block: 1.25rem 0.25rem;
 }
 .row > * {
   padding: 0.875rem 0.75rem;

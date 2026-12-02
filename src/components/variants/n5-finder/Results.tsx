@@ -6,7 +6,7 @@ import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import {
   ActionPill,
-  PillToggle,
+  SortMenu,
   areaShortName,
   areaStyle,
   countLabel,
@@ -20,6 +20,7 @@ import {
   type Mandates,
   type OfficeMoneyIndex,
   type ProgrammeGroup,
+  type SectionIndex,
 } from "./model";
 import styles from "./finder.module.css";
 
@@ -39,12 +40,14 @@ export function ProgrammeSummary({
   group,
   money,
   office,
+  section,
   mandates,
   context,
 }: {
   group: ProgrammeGroup;
   money: LinkedMoney | null;
   office?: OfficeMoneyIndex;
+  section?: SectionIndex;
   mandates?: Mandates;
   context: SecretariatContext;
 }) {
@@ -70,7 +73,12 @@ export function ProgrammeSummary({
           </p>
         )}
       </div>
-      <ProgrammeFunding money={money} office={office} mandates={mandates} />
+      <ProgrammeFunding
+        money={money}
+        office={office}
+        section={section}
+        mandates={mandates}
+      />
     </section>
   );
 }
@@ -118,13 +126,14 @@ export function GroupingToggle({
   onChange: (value: Grouping) => void;
 }) {
   return (
-    <PillToggle
-      label="Grouping"
+    <SortMenu
+      label="Grouping of the results"
+      lead="Grouped"
       value={value}
       onChange={onChange}
       options={[
-        { value: "programme", label: "By programme" },
-        { value: "none", label: "No grouping" },
+        { value: "programme", label: "by programme" },
+        { value: "none", label: "not grouped" },
       ]}
     />
   );
@@ -464,7 +473,9 @@ export function EmptyState({ filter }: { filter: Filter }) {
       <p className={styles.emptyText}>
         {state.query.trim()
           ? `No result matches “${state.query.trim()}” together with these choices.`
-          : "No result has all of these choices at once. Loosen one of them:"}
+          : suggestions.length > 0
+            ? "No result has all of these choices at once. Loosen one of them:"
+            : "No result has these choices together. Start again:"}
       </p>
       {suggestions.length > 0 && (
         <ul className={styles.suggestions}>

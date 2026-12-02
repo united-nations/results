@@ -30,7 +30,7 @@ export function OfficePanel({
           ? [office.code, areaShortName(office.priority, context)]
               .filter(Boolean)
               .join(" · ")
-          : "Other budget unit")
+          : "Other work · budget line")
       }
       title={office?.shortName}
       meta={office && office.name !== office.shortName && office.name}

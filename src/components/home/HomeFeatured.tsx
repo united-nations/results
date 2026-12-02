@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { Eyebrow } from "@/components/look/primitives";
+import { Eyebrow, SectionTitle } from "@/components/look";
 import { ResultCard } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
 
@@ -28,9 +28,13 @@ export function HomeFeatured({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
           <Eyebrow>Achieved in {year}</Eyebrow>
-          <h2 id="home-featured" className={`${styles.sectionTitle} mt-3`}>
-            <strong>Results, with the numbers</strong> to show for them
-          </h2>
+          <SectionTitle
+            id="home-featured"
+            className="mt-3"
+            light=" to show for them"
+          >
+            Results, with the numbers
+          </SectionTitle>
         </div>
         <Link
           href="/secretariat/results/?view=n5-finder&show=achieved"

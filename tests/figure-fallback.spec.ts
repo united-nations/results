@@ -1,15 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { searchSingleResult } from "./open-result";
 
 async function openResult(
   page: import("@playwright/test").Page,
   title: string,
 ) {
   await page.goto("/secretariat/results/?view=current");
-  const search = page.getByRole("combobox", { name: "Search all results" });
-  await search.fill(title);
-  await search.press("Escape");
-  await expect(page.locator("li[data-readable]")).toHaveCount(1);
-  await page.locator("li[data-readable]").getByRole("button").click();
+  const cards = await searchSingleResult(page, title);
+  await cards.getByRole("button").click();
   return page.getByRole("dialog");
 }
 

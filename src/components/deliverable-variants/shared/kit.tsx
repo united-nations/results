@@ -21,6 +21,7 @@ import {
   periods,
   sumPeriod,
   type Deliverable,
+  delivery2025,
 } from "./data";
 import { officeLabel, officeLongName } from "./filter";
 import styles from "./kit.module.css";
@@ -32,7 +33,7 @@ export const formatCount = new Intl.NumberFormat("en").format;
 /** A figure for display: whole numbers from 1,000 up (13,918, not
  * 13,917.5); panels keep the decimals (formatQuantity). */
 export function formatDisplay(value: number) {
-  return value >= 1000 ? formatCount(Math.round(value)) : formatQuantity(value);
+  return value >= 100 ? formatCount(Math.round(value)) : formatQuantity(value);
 }
 
 /** "1 line", "2 lines". */
@@ -452,7 +453,7 @@ export function LinePanel({
             <SourceLink item={item} />
             {item.attribution === "source-unit" && (
               <span className="block text-muted-foreground">
-                Shown under the budget unit as printed in the source.
+                Shown under the budget line as printed in the source.
               </span>
             )}
           </Fact>
@@ -703,4 +704,12 @@ export function NarrativeRows({
       />
     </>
   );
+}
+
+/** How the output totals relate, the same line in d1 and d4: "3,059 have a
+ * number; 2,442 report both plan and result". */
+export function countsLine(rows: Deliverable[]) {
+  const numeric = rows.filter((row) => row.kind === "numeric");
+  const both = delivery2025(numeric).lines;
+  return `${formatCount(numeric.length)} ${numeric.length === 1 ? "has" : "have"} a number; ${formatCount(both)} ${both === 1 ? "reports" : "report"} both plan and result`;
 }

@@ -6,11 +6,12 @@ import {
   ActionPill,
   areaShortName,
   areaStyle,
+  DisplayTitle,
   Eyebrow,
-  PillToggle,
   SectionTitle,
+  SortMenu,
 } from "@/components/look";
-import { formatMoneyOn, officeLine } from "@/components/variants/shared/money";
+import { formatMoneyOn, officeTotal } from "@/components/variants/shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
@@ -43,7 +44,7 @@ const featured = 3;
 const wholeOfficeMoney = "whole office, all budget lines";
 
 function money(office: Office, budget: SecretariatBudget) {
-  return office.isOffice ? officeLine(budget, office.id) : null;
+  return office.isOffice ? officeTotal(budget, office.id) : null;
 }
 
 function matchText(matched: number | null, office: Office) {
@@ -127,7 +128,9 @@ function OfficeCard({
       <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-un-black/6 pt-3 text-[13px] text-muted-foreground">
         <span>{matchText(matched, office)}</span>
         {spent && (
-          <span title={`Spent in 2025 by the ${wholeOfficeMoney}`}>
+          <span
+            title={`Spent in 2025 by the ${wholeOfficeMoney}, all funding sources. The Results views count only the programmes with results, so they can show less for the same office.`}
+          >
             <b className="font-semibold text-foreground">{spent}</b> spent in
             2025 (whole office)
           </span>
@@ -159,11 +162,15 @@ function OfficeRow({
       type="button"
       onClick={onOpen}
       style={areaStyle(office.priority, context)}
-      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t border-un-black/8 px-2 py-3 text-start transition-colors hover:bg-(--area-tint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8rem]"
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t border-un-black/8 px-2 py-3 text-start transition-colors hover:bg-(--area-tint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(9rem,auto)]"
     >
       <span className="min-w-0 text-[15px] leading-snug">
         {office.isOffice && office.code && (
-          <b className="me-2 font-bold text-(--area-ink)">{office.code}</b>
+          <>
+            <b className="me-2 font-bold text-(--area-ink)">
+              {office.code}
+            </b>{" "}
+          </>
         )}
         <span className={office.code ? "text-muted-foreground" : ""}>
           {office.shortName}
@@ -184,7 +191,7 @@ function OfficeRow({
         )}
       </span>
       <span className="col-span-2 text-[13px] text-muted-foreground sm:col-span-1 sm:text-end">
-        {spent ? `${spent} · ` : ""}
+        {spent ? `${spent} spent in 2025 · ` : ""}
         {matchText(matched, office)}
       </span>
     </button>
@@ -219,7 +226,7 @@ function AreaGroup({
         <p className="text-[15px] text-(--area-ink)">
           {plural(
             members.length,
-            priority === otherPriority ? "budget unit" : "office",
+            priority === otherPriority ? "budget line" : "office",
           )}{" "}
           · {plural(lines, "output")}
         </p>
@@ -246,7 +253,7 @@ function AreaGroup({
         >
           Show {rows.length - shownRows.length} more{" "}
           {areaShortName(priority, context)}{" "}
-          {priority === otherPriority ? "units" : "offices"}
+          {priority === otherPriority ? "budget lines" : "offices"}
         </ActionPill>
       )}
     </section>
@@ -292,32 +299,36 @@ export default function View({ budget, context }: DeliverableViewProps) {
   const rankedRows = ranked.slice(6);
   return (
     <section aria-label="Office profiles" className="pt-8 pb-16">
+      <DisplayTitle
+        as="h2"
+        lead={`${formatCount(visible.length)} ${visible.length === 1 ? "office" : "offices"}`}
+      >
+        {" "}
+        and what each one delivered in 2025
+      </DisplayTitle>
       <DeliverableSentence
+        className="mt-8"
         variant="compact"
         filter={filter}
         blanks={["area"]}
         lead="Offices working on"
         count={visible.length}
         noun={["office", "offices"]}
-        searchPlaceholder="Find an office or a word"
+        searchPlaceholder="An office or a word"
         aside={
-          <PillToggle
-            label="Order"
+          <SortMenu
+            label="Order of the offices"
             value={sort}
             onChange={setSort}
+            align="end"
             options={[
-              { value: "area", label: "By topic" },
-              { value: "money", label: "Most money" },
-              { value: "outputs", label: "Most outputs" },
+              { value: "area", label: "topic" },
+              { value: "money", label: "most money" },
+              { value: "outputs", label: "most outputs" },
             ]}
           />
         }
       />
-      <p className="mt-3 text-[13px] text-muted-foreground">
-        Money: spent in 2025 by the {wholeOfficeMoney}, all funding sources. The
-        Results views count only the programmes with results, so their figure
-        for the same office can be smaller.
-      </p>
 
       {sort === "area" ? (
         <div className="mt-10 flex flex-col gap-14">

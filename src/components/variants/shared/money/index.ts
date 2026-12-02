@@ -7,6 +7,10 @@ export {
   noMoney,
   officeLine,
   officeMoney,
+  officeTotal,
+  sectionMoney,
+  sectionOnlyMoney,
+  type SectionOnlyMoney,
   selectionMoney,
   subtractMoney,
   sumMoney,
@@ -19,6 +23,7 @@ export {
   filteredMoneyNote,
   formatMoney,
   formatMoneyOn,
+  moneyParts,
   moneySplit,
   moneyWords,
   officeRestLabel,
@@ -30,7 +35,11 @@ export {
   cebSecretariatNote,
   moneyScope,
   noMoneyPhrase,
+  officeOnlyText,
+  sectionOnlyText,
   resultsMoney,
   resultsScopeNote,
   separateOrganizationsNote,
 } from "./scope";
+export { MoneyFigure } from "./MoneyFigure";
+export { MoneySplitBar } from "./MoneySplitBar";

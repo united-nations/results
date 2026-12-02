@@ -248,7 +248,7 @@ function PanelBody({ entity }: { entity: Entity }) {
       )}
 
       <p className={styles.panelSource}>
-        Expenditure: {moneyScope.ceb.toLowerCase()}, published by{" "}
+        Expenditure: {moneyScope.ceb}, published by{" "}
         <a href={snapshot.source} target="_blank" rel="noreferrer">
           Open UN
         </a>

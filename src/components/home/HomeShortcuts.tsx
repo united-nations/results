@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
+import { SectionTitle } from "@/components/look";
 import { beneficiaryIcon } from "@/components/look/beneficiary";
 import type { HomeData } from "./home-data";
 import { deliverablesText, resultSplit } from "./labels";
@@ -62,9 +63,9 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
       accent: "#15827f",
     },
     {
-      href: "/system/organizations",
+      href: "/system/",
       title: "Organizations by Goal",
-      text: `${system.organizations} UN organizations and where their money goes, Goal by Goal`,
+      text: `${system.organizations} UN organizations: money by goal, with links to plans`,
       icon: Building2,
       accent: "#19486a",
     },
@@ -79,9 +80,9 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
   return (
     <section aria-labelledby="home-shortcuts" className="mt-20 sm:mt-28">
       <div className={`${styles.band} px-5 py-8 sm:px-10 sm:py-12`}>
-        <h2 id="home-shortcuts" className={styles.sectionTitle}>
-          <strong>Start with</strong> a question
-        </h2>
+        <SectionTitle id="home-shortcuts" light=" a question">
+          Start with
+        </SectionTitle>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {items.map(({ href, title, text, icon: Icon, accent }) => (
             <li key={href} className="grid">
@@ -95,19 +96,13 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg leading-snug font-bold">
-                    {title.slice(0, title.lastIndexOf(" ") + 1)}
-                    <span className="whitespace-nowrap">
-                      {title.slice(title.lastIndexOf(" ") + 1)}
-                      <ArrowRight
-                        aria-hidden
-                        className={`${styles.shortcutArrow} ms-1.5 inline-block size-4 align-[-0.125em] text-un-blue-text`}
-                      />
-                    </span>
+                    {title}
                   </span>
                   <span className="mt-1 block text-sm leading-snug text-muted-foreground">
                     {text}
                   </span>
                 </span>
+                <ArrowRight aria-hidden className={styles.shortcutArrow} />
               </Link>
             </li>
           ))}

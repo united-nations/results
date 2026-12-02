@@ -26,12 +26,18 @@ export function Eyebrow({
 export function BigNumber({
   value,
   percent = false,
+  scale,
+  currency,
   size = "md",
   weight = "light",
   className,
 }: {
   value: number;
   percent?: boolean;
+  /** Word after the number in unit style: "million", "billion". */
+  scale?: string;
+  /** "USD" puts a "$" before the number. */
+  currency?: "USD";
   size?: "sm" | "md" | "lg";
   weight?: "light" | "bold";
   className?: string;
@@ -43,8 +49,10 @@ export function BigNumber({
       data-size={size}
       data-weight={weight}
     >
+      {currency === "USD" && "$"}
       {text}
       {percent && <span className={styles.unit}>%</span>}
+      {!percent && scale && <span className={styles.unit}> {scale}</span>}
     </span>
   );
 }
@@ -74,8 +82,9 @@ export type PillToggleOption<T extends string> = {
   icon?: LucideIcon;
 };
 
-/** Segmented choice between a few options: a rounded track with a white
- * thumb that slides to the chosen option. ARIA radiogroup with roving focus
+/** Segmented choice between a few options (E2): thin outline track, ink
+ * thumb with white text that slides to the chosen option. For sort choices
+ * use SortMenu. ARIA radiogroup with roving focus
  * (arrow keys, Home, End). */
 export function PillToggle<T extends string>({
   options,

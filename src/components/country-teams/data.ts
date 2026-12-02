@@ -10,6 +10,43 @@ import type {
 
 export const money = (value: number) => formatBudget(value);
 
+/* ---------- UN place names ---------- */
+
+// UN INFO uses ISO-style names. Show the UN M49 names instead.
+const unNames: Record<string, string> = {
+  "Anguilla (United Kingdom)": "Anguilla",
+  "Bolivia, Plurinational State of": "Bolivia (Plurinational State of)",
+  "Congo, The Democratic Republic of the": "Democratic Republic of the Congo",
+  "Iran, Islamic Republic of": "Iran (Islamic Republic of)",
+  "Korea, Democratic People's Republic of":
+    "Democratic People's Republic of Korea",
+  Kosovo: "Kosovo (under UNSC resolution 1244)",
+  "Micronesia, Federated States of": "Micronesia (Federated States of)",
+  "Moldova, Republic of": "Republic of Moldova",
+  "North Macedonia, Republic of": "North Macedonia",
+  "Tanzania, United Republic of": "United Republic of Tanzania",
+  Turkiye: "Türkiye",
+  "Venezuela, Bolivarian Republic of": "Venezuela (Bolivarian Republic of)",
+  "Virgin Islands, British": "British Virgin Islands",
+};
+
+export function unName(name: string) {
+  return unNames[name] ?? name;
+}
+
+/** The manifest with UN place names. */
+export function withUnNames(manifest: UninfoManifest): UninfoManifest {
+  return {
+    ...manifest,
+    countries: Object.fromEntries(
+      Object.entries(manifest.countries).map(([code, country]) => [
+        code,
+        { ...country, name: unName(country.name) },
+      ]),
+    ),
+  };
+}
+
 /* ---------- Regions ---------- */
 
 export const regions = [
@@ -81,7 +118,7 @@ export function spendingOf(
     workspace.codes.length > 1
       ? {
           codes: workspace.codes,
-          names: workspace.countries,
+          names: workspace.countries.map(unName),
           label: sharedLabel(workspace.codes),
         }
       : null;

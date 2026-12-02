@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import {
@@ -11,6 +11,7 @@ import {
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import {
   ActionPill,
+  SortMenu,
   areaShortName,
   areaStyle,
   formatValue,
@@ -19,10 +20,10 @@ import {
   chfNote,
   filteredMoneyNote,
   formatMoneyOn,
+  MoneyFigure,
   moneyScope,
   moneyWords,
   noMoneyPhrase,
-  officeRestLabel,
   allSecretariatMoney,
   resultsScopeNote,
   peacekeepingNote,
@@ -54,7 +55,27 @@ function shareLabel(share: number) {
 }
 
 const rowName = (row: TableRow) =>
-  row.group?.name ?? `${row.office.label}: ${officeRestLabel.toLowerCase()}`;
+  row.group?.name ??
+  (row.section
+    ? `${row.section.label}, ${row.section.name}`
+    : `${row.office.label}: ${notSplit}`);
+
+/** The part of an office's money that is not split by programme (its
+ * rest). Its whole-office figure is shown beside it when different. */
+const notSplit = "spending not split by programme";
+
+/** True when the office's rest is its whole money (no programme has a
+ * figure of its own): then the row is the whole office. */
+const restIsWhole = (row: TableRow) =>
+  !!row.money &&
+  !!row.office.line &&
+  layoutValue(row.money.money) === layoutValue(row.office.line.money);
+
+const sortOptions = [
+  { value: "money" as const, label: "most money" },
+  { value: "results" as const, label: "most results" },
+  { value: "name" as const, label: "name, A–Z" },
+];
 
 /** Results of a row: its programme, or the programmes folded into it. */
 const rowResults = (row: TableRow) =>
@@ -92,10 +113,7 @@ export function ProgrammeTable({
   filter: SentenceFilterState;
   context: SecretariatContext;
 }) {
-  const [sort, setSort] = useState<{ key: SortKey; down: boolean }>({
-    key: "money",
-    down: true,
-  });
+  const [sort, setSort] = useState<SortKey>("money");
   const [limit, setLimit] = useState(pageSize);
 
   const total: LinkedMoney | null = useMemo(() => {
@@ -119,16 +137,15 @@ export function ProgrammeTable({
   const rows = useMemo(() => {
     const list = tableRows(groups, moneyIndex, filtered);
     return list.sort((a, b) => {
+      // Money and results: largest first; name: A–Z.
       const order =
-        sort.key === "money"
-          ? layoutValue(a.money?.money ?? null) -
-            layoutValue(b.money?.money ?? null)
-          : sort.key === "results"
-            ? rowResults(a) - rowResults(b)
-            : rowName(b).localeCompare(rowName(a));
-      return (
-        (sort.down ? -order : order) || rowName(a).localeCompare(rowName(b))
-      );
+        sort === "money"
+          ? layoutValue(b.money?.money ?? null) -
+            layoutValue(a.money?.money ?? null)
+          : sort === "results"
+            ? rowResults(b) - rowResults(a)
+            : 0;
+      return order || rowName(a).localeCompare(rowName(b));
     });
   }, [groups, moneyIndex, filtered, sort]);
 
@@ -143,36 +160,6 @@ export function ProgrammeTable({
     (group) =>
       group.priority === "Maintenance of international peace and security",
   );
-
-  const header = (key: SortKey, label: string, className?: string) => {
-    const active = sort.key === key;
-    const Arrow = sort.down ? ArrowDown : ArrowUp;
-    return (
-      <th
-        scope="col"
-        className={className}
-        aria-sort={
-          active ? (sort.down ? "descending" : "ascending") : undefined
-        }
-      >
-        <button
-          type="button"
-          className={styles.sortButton}
-          data-active={active || undefined}
-          onClick={() =>
-            setSort((current) =>
-              current.key === key
-                ? { key, down: !current.down }
-                : { key, down: key !== "name" },
-            )
-          }
-        >
-          {label}
-          {active && <Arrow aria-hidden />}
-        </button>
-      </th>
-    );
-  };
 
   const totalText = total ? formatMoneyOn(total.money) : null;
   const allMoney = useMemo(() => allSecretariatMoney(budget), [budget]);
@@ -189,7 +176,10 @@ export function ProgrammeTable({
           {total && totalText ? (
             <MoneyTooltip linked={total} title="This selection">
               <ExternalLink href={total.href} className={styles.totalLink}>
-                <span className={styles.totalAmount}>{totalText}</span>
+                <MoneyFigure
+                  money={total.money}
+                  className={styles.totalAmount}
+                />
                 <span className={styles.fundingNote}>
                   {moneyWords("all", year)}
                   <ArrowUpRight aria-hidden />
@@ -201,7 +191,9 @@ export function ProgrammeTable({
               {sentenceCase(noMoneyPhrase.none)}
             </p>
           )}
-          <p className={styles.scopeLine}>{moneyScope.results}</p>
+          <p className={styles.scopeLine}>
+            {filtered ? moneyScope.matching : moneyScope.results}
+          </p>
         </div>
         <div className={styles.totalSide}>
           {total && <SourceBar money={total.money} />}
@@ -211,7 +203,7 @@ export function ProgrammeTable({
             other assessed and voluntary (extrabudgetary) funds.{" "}
             {filtered && `${filteredMoneyNote} `}
             {withoutOwn > 0 &&
-              `${formatValue(withoutOwn)} ${withoutOwn === 1 ? "programme" : "programmes"}: ${noMoneyPhrase.officeOnly}. `}
+              `${formatValue(withoutOwn)} ${withoutOwn === 1 ? "programme has" : "programmes have"} no figure of their own; their money is in the office or budget-section rows. `}
             {hasChf && `${chfNote} `}
             {mentionsPeace && `${peacekeepingNote} `}
             {allMoney && resultsScopeNote(allMoney)}
@@ -219,15 +211,28 @@ export function ProgrammeTable({
         </div>
       </div>
 
+      <div className={styles.tableBar}>
+        <SortMenu
+          label="Sort programmes"
+          options={sortOptions}
+          value={sort}
+          onChange={setSort}
+        />
+      </div>
       <table className={styles.table}>
         <caption className="sr-only">
-          Programmes of {filter.phrase}, sorted by {sort.key}
+          Programmes of {filter.phrase}, sorted by{" "}
+          {sortOptions.find((option) => option.value === sort)!.label}
         </caption>
         <thead>
           <tr>
-            {header("name", "Programme")}
-            {header("results", "Results", styles.numCol)}
-            {header("money", `Spent in ${year}`, styles.moneyCol)}
+            <th scope="col">Programme</th>
+            <th scope="col" className={styles.numCol}>
+              Results
+            </th>
+            <th scope="col" className={styles.moneyCol}>
+              Spent in {year}
+            </th>
             <th scope="col" className={styles.mandateCol}>
               Mandates
             </th>
@@ -318,7 +323,8 @@ function Row({
           <OfficeMembers row={row} filter={filter} />
         ) : (
           <span className={styles.rowRest}>
-            <strong>{row.office.label}</strong> {officeRestLabel.toLowerCase()}
+            <strong>{row.office.label}</strong>{" "}
+            {restIsWhole(row) ? noMoneyPhrase.officeOnly : notSplit}
           </span>
         )}
       </th>
@@ -360,7 +366,7 @@ function Row({
               aria-label={`${text} ${moneyWords("all", year)}. Open UN: ${money.destination}.`}
             >
               <span className={styles.moneyLine}>
-                <span className={styles.rowNumber}>{text}</span>
+                <MoneyFigure money={money.money} className={styles.rowNumber} />
                 {totalValue > 0 && (
                   <span className={styles.rowShare}>
                     {shareLabel(value / totalValue)}
@@ -380,6 +386,11 @@ function Row({
             </ExternalLink>
           </MoneyTooltip>
         )}
+        {row.kind === "office" && row.office.line && !restIsWhole(row) && (
+          <span className={styles.rowSub}>
+            Whole office: {formatMoneyOn(row.office.line.money)}
+          </span>
+        )}
       </td>
       <td className={styles.mandateCol}>
         {link ? (
@@ -392,8 +403,8 @@ function Row({
   );
 }
 
-/** Office row with folded programmes: "UNRWA · 6 programmes · reported for
- * the office as a whole". Opens to list the programmes; each one narrows
+/** Office or section row with folded programmes: "UNRWA · 7 programmes ·
+ * spending reported only for the whole office". Opens to list the programmes; each one narrows
  * the sentence to that programme. */
 function OfficeMembers({
   row,
@@ -415,11 +426,24 @@ function OfficeMembers({
         onClick={() => setOpen((value) => !value)}
       >
         <span>
-          <strong>{row.office.label}</strong> ·{" "}
+          {row.section ? (
+            <>
+              <strong>{row.section.label}</strong> · {row.section.name} ·{" "}
+            </>
+          ) : (
+            <>
+              <strong>{row.office.label}</strong> ·{" "}
+            </>
+          )}
           {count === 1 ? "1 programme" : `${formatValue(count)} programmes`}
-          {row.money
-            ? ` · ${officeRestLabel.toLowerCase()}`
-            : ` · ${noMoneyPhrase.none}`}
+          {" · "}
+          {row.section
+            ? noMoneyPhrase.sectionOnly
+            : !row.money
+              ? noMoneyPhrase.none
+              : restIsWhole(row)
+                ? noMoneyPhrase.officeOnly
+                : notSplit}
         </span>
         <ChevronDown aria-hidden data-open={open || undefined} />
       </button>
