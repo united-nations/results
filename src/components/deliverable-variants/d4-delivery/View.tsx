@@ -1,493 +1,471 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SearchInput } from "@un-eosg/ui/components/search-input";
-import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
-import { typography } from "@un-eosg/ui/typography";
-import { withBasePath } from "@/lib/paths";
-import type { DeliverableViewProps } from "../types";
 import {
-  quantityKey,
-  reportingUnitName,
-  useDeliverables,
-} from "../shared/data";
+  areaStyle,
+  Chip,
+  DisplayTitle,
+  Eyebrow,
+  PillToggle,
+  statusColors,
+  type StatusKey,
+} from "@/components/look";
+import { cn } from "@/lib/utils";
+import type { SecretariatContext } from "@/lib/secretariat-context";
+import type { DeliverableViewProps } from "../types";
+import { formatQuantity, quantityKey, useDeliverables } from "../shared/data";
+import { useDeliverableFilter } from "../shared/filter";
+import {
+  kit,
+  LinePanel,
+  Loading,
+  MoreButton,
+  formatCount,
+  plural,
+} from "../shared/kit";
+import { DeliverableSentence } from "../shared/Sentence";
 import {
   buildLines,
   compareLines,
-  effectiveSort,
-  formatCount,
-  plural,
-  sortOptions,
+  countStatuses,
+  diffText,
   statusLabel,
+  statusOrder,
+  unitText,
   type Line,
   type Mode,
   type SortKey,
   type Status,
 } from "./lines";
-import {
-  DotKey,
-  Filter,
-  LineRow,
-  SummaryStrip,
-  focusRing,
-  type FilterOption,
-} from "./parts";
-import { OfficeRow, groupByOffice } from "./office";
-import { Panel, type PanelState } from "./Panel";
 
-const PAGE = 30;
+const firstPage = 6;
+const page = 12;
 
-type Facet = "type" | "office" | "category";
-type Filters = {
-  query: string;
-  /** One output type at most (quantityKey), so units can be added up. */
-  type: string[];
-  office: string[];
-  category: string[];
+/** The site status palette (look/statusColors) for each status. */
+const statusKey: Record<Status, StatusKey> = {
+  none: "notDelivered",
+  less: "below",
+  equal: "met",
+  more: "above",
+  down: "below",
+  same: "words",
+  up: "above",
 };
-const noFilters: Filters = { query: "", type: [], office: [], category: [] };
+const statusColor = Object.fromEntries(
+  Object.entries(statusKey).map(([status, key]) => [
+    status,
+    statusColors[key].color,
+  ]),
+) as Record<Status, string>;
+const statusText = Object.fromEntries(
+  Object.entries(statusKey).map(([status, key]) => [
+    status,
+    statusColors[key].text,
+  ]),
+) as Record<Status, string>;
 
-function showOptions(mode: Mode, show: Status | "all", short: boolean) {
-  const base =
-    mode === "delivery"
-      ? [
-          { value: "less", label: short ? "Less" : "Less than planned" },
-          { value: "more", label: short ? "More" : "More than planned" },
-          { value: "none", label: "Not delivered" },
-        ]
-      : [
-          { value: "down", label: short ? "Lower" : "Lower plan" },
-          { value: "up", label: short ? "Higher" : "Higher plan" },
-        ];
-  const listed = new Set(["all", ...base.map((option) => option.value)]);
-  return [
-    { value: "all", label: "All" },
-    ...base,
-    // Reached only from the summary bar.
-    ...(!listed.has(show)
-      ? [{ value: show, label: statusLabel[show as Status] }]
-      : []),
-  ];
+const percent = (part: number, whole: number) =>
+  whole ? Math.round((100 * part) / whole) : 0;
+
+/** Plan on the hatched track, the result as a dot; the segment between them
+ * in the status colour. */
+function Dumbbell({ line }: { line: Line }) {
+  const max = Math.max(line.plan, line.actual) || 1;
+  const x = (value: number) => `${(100 * value) / max}%`;
+  const from = Math.min(line.plan, line.actual);
+  const to = Math.max(line.plan, line.actual);
+  const color = statusColor[line.status];
+  return (
+    <span aria-hidden className="relative block h-4">
+      <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-un-black/6" />
+      <span
+        className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full"
+        style={{
+          left: x(from),
+          width: `calc(${x(to)} - ${x(from)})`,
+          background: color,
+        }}
+      />
+      <span
+        className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground bg-white"
+        style={{ left: x(line.plan) }}
+      />
+      <span
+        className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white"
+        style={{ left: x(line.actual), background: color }}
+      />
+    </span>
+  );
 }
 
-export default function View(props: DeliverableViewProps) {
-  void props;
+function LineCard({
+  line,
+  mode,
+  context,
+  onOpen,
+}: {
+  line: Line;
+  mode: Mode;
+  context: SecretariatContext;
+  onOpen: () => void;
+}) {
+  const unit = unitText(line.item);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={kit.card}
+      style={areaStyle(line.item.priority, context)}
+    >
+      <span className={kit.cardMeta}>
+        <b>{line.isOffice ? line.office : line.office.split(/: | · /)[0]}</b>
+        <span>{line.type ?? "No standard output type"}</span>
+      </span>
+      <span className={cn(kit.cardTitle, "[-webkit-line-clamp:2]")}>
+        {line.item.title}
+      </span>
+      <span className="mt-auto flex flex-col gap-2.5">
+        <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+            <span className="text-[1.75rem] leading-none font-light tracking-[-0.02em] tabular-nums">
+              {formatQuantity(line.actual)}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {mode === "delivery"
+                ? `of ${formatQuantity(line.plan)} planned`
+                : `→ ${formatQuantity(line.plan)} planned for 2027`}
+              {unit && ` ${unit}`}
+            </span>
+          </span>
+          <span
+            className="text-[15px] font-semibold tabular-nums"
+            style={{
+              color: `color-mix(in oklab, ${statusColor[line.status]} 80%, black)`,
+            }}
+          >
+            {line.diff === 0 && mode === "delivery"
+              ? "As planned"
+              : diffText(mode, line.diff).replace(" planned for 2027", "")}
+          </span>
+        </span>
+        <Dumbbell line={line} />
+      </span>
+    </button>
+  );
+}
+
+/** The share of lines in each status, as one wide bar of segments that
+ * also filter the list. */
+function StatusBar({
+  mode,
+  counts,
+  total,
+  show,
+  onShow,
+}: {
+  mode: Mode;
+  counts: Record<Status, number>;
+  total: number;
+  show: Status | "all";
+  onShow: (status: Status | "all") => void;
+}) {
+  const statuses = statusOrder[mode];
+  return (
+    <div className="flex flex-col gap-4">
+      <div
+        className="flex h-14 gap-[3px] overflow-hidden rounded-md"
+        role="img"
+        aria-label={statuses
+          .map((s) => `${statusLabel[s]}: ${counts[s]}`)
+          .join(", ")}
+      >
+        {statuses
+          .filter((status) => counts[status] > 0)
+          .map((status) => (
+            <span
+              key={status}
+              className={cn(
+                "flex min-w-1 items-end overflow-hidden px-3 pb-2 text-sm font-semibold whitespace-nowrap transition-opacity duration-200",
+                show !== "all" && show !== status && "opacity-25",
+              )}
+              style={{
+                width: `${(100 * counts[status]) / total}%`,
+                background: statusColor[status],
+                color: statusText[status],
+              }}
+            >
+              {percent(counts[status], total) >= 6 &&
+                `${percent(counts[status], total)}%`}
+            </span>
+          ))}
+      </div>
+      <div
+        className="-mx-4 flex gap-2 overflow-x-auto [mask-image:linear-gradient(90deg,#000_88%,transparent)] px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:px-0 [&>*]:shrink-0"
+        role="group"
+        aria-label="Show"
+      >
+        <Chip
+          selected={show === "all"}
+          count={total}
+          onClick={() => onShow("all")}
+        >
+          All
+        </Chip>
+        {statuses.map((status) => (
+          <Chip
+            key={status}
+            selected={show === status}
+            count={counts[status]}
+            onClick={() => onShow(show === status ? "all" : status)}
+          >
+            <span
+              aria-hidden
+              className="me-1.5 inline-block size-2.5 rounded-full align-[0.05em]"
+              style={{ background: statusColor[status] }}
+            />
+            {statusLabel[status]}
+          </Chip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** How many outputs delivered what share of their plan, in bands. */
+const bands = [
+  { label: "0", test: (r: number) => r === 0 },
+  { label: "<50%", test: (r: number) => r > 0 && r < 0.5 },
+  { label: "50–89%", test: (r: number) => r >= 0.5 && r < 0.9 },
+  { label: "90–99%", test: (r: number) => r >= 0.9 && r < 1 },
+  { label: "100%", test: (r: number) => r === 1 },
+  { label: "101–150%", test: (r: number) => r > 1 && r <= 1.5 },
+  { label: ">150%", test: (r: number) => r > 1.5 },
+];
+
+function Histogram({ lines }: { lines: Line[] }) {
+  const rated = lines.filter((line) => line.plan > 0);
+  const counts = bands.map((band) => ({
+    ...band,
+    count: rated.filter((line) => band.test(line.actual / line.plan)).length,
+  }));
+  const max = Math.max(1, ...counts.map((band) => band.count));
+  const color = (index: number) =>
+    index === 0
+      ? statusColor.none
+      : index < 4
+        ? statusColor.less
+        : index === 4
+          ? statusColor.equal
+          : statusColor.more;
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="grid h-40 grid-cols-7 items-end gap-1.5">
+        {counts.map((band, index) => (
+          <div
+            key={band.label}
+            className="flex h-full flex-col items-center justify-end gap-1"
+          >
+            <span className="text-[13px] font-semibold tabular-nums">
+              {formatCount(band.count)}
+            </span>
+            <span
+              className="w-full rounded-t-md"
+              style={{
+                height: `${Math.max(1, (100 * band.count) / max)}%`,
+                background: color(index),
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1.5 border-t border-un-black/15 pt-1.5">
+        {counts.map((band) => (
+          <span
+            key={band.label}
+            className="text-center text-[11px] leading-tight text-muted-foreground"
+          >
+            {band.label}
+          </span>
+        ))}
+      </div>
+      <figcaption className="text-[13px] text-muted-foreground">
+        Outputs by the share of their 2025 plan they delivered
+        {rated.length < lines.length &&
+          ` (${formatCount(lines.length - rated.length)} outputs with a plan of 0 left out)`}
+      </figcaption>
+    </figure>
+  );
+}
+
+export default function View({ context }: DeliverableViewProps) {
   const { data, failed, retry } = useDeliverables();
+  const numeric = useMemo(
+    () => data?.records.filter((row) => row.kind === "numeric"),
+    [data],
+  );
+  const filter = useDeliverableFilter(numeric, context);
   const [mode, setMode] = useState<Mode>("delivery");
-  const lines = useMemo(
-    () => (data ? buildLines(data.records, mode) : []),
-    [data, mode],
-  );
-
-  const [filters, setFilters] = useState<Filters>(noFilters);
   const [show, setShow] = useState<Status | "all">("all");
-  const [chosenSort, setSort] = useState<SortKey>("down-share");
-  const [grouped, setGrouped] = useState(false);
-  const [openOffices, setOpenOffices] = useState<Set<string>>(new Set());
-  const [panel, setPanel] = useState<PanelState | null>(null);
+  const [direction, setDirection] = useState<"down" | "up">("down");
+  const [shown, setShown] = useState(firstPage);
+  const [open, setOpen] = useState<Line | null>(null);
 
-  const typeSelected = filters.type.length === 1;
-  const sort = effectiveSort(chosenSort, typeSelected);
-  const measure = sort.endsWith("units") ? "units" : "share";
-
-  /** Choosing an outcome also picks the direction of the sort. */
-  const showOutcome = (value: Status | "all") => {
-    setShow(value);
-    if (value === "more" || value === "up") setSort(`up-${measure}`);
-    else if (value !== "all" && value !== "equal" && value !== "same")
-      setSort(`down-${measure}`);
-  };
-  const changeMode = (next: Mode) => {
-    setMode(next);
-    setShow("all");
-    setPanel(null);
-  };
-
-  const matches = useMemo(() => {
-    const terms = filters.query
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
-    return (line: Line, except?: Facet) =>
-      (except === "type" ||
-        !filters.type.length ||
-        filters.type.includes(quantityKey(line.item) ?? "")) &&
-      (except === "office" ||
-        !filters.office.length ||
-        filters.office.includes(line.officeId)) &&
-      (except === "category" ||
-        !filters.category.length ||
-        filters.category.includes(line.item.categoryCode)) &&
-      terms.every((term) =>
-        `${line.item.title} ${line.office} ${line.item.entity.name}`
-          .toLowerCase()
-          .includes(term),
-      );
-  }, [filters]);
-
-  /** All numerical lines of the selected output type per office, whether or
-   * not they report both figures: the base of "over n of m lines". */
-  const typeLines = useMemo(() => {
-    const counts = new Map<string, number>();
-    if (!data || filters.type.length !== 1) return counts;
-    const terms = filters.query
-      .trim()
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(Boolean);
-    for (const item of data.records) {
-      if (quantityKey(item) !== filters.type[0]) continue;
-      if (
-        filters.category.length &&
-        !filters.category.includes(item.categoryCode)
-      )
-        continue;
-      const text =
-        `${item.title} ${item.entity.code ?? ""} ${reportingUnitName(item)} ${item.entity.name}`.toLowerCase();
-      if (!terms.every((term) => text.includes(term))) continue;
-      counts.set(item.entity.id, (counts.get(item.entity.id) ?? 0) + 1);
-    }
-    return counts;
-  }, [data, filters]);
-
-  /** Lines matching the filters, before the "Show" outcome filter. */
-  const scoped = useMemo(
-    () => lines.filter((line) => matches(line)),
-    [lines, matches],
+  const lines = useMemo(
+    () => buildLines(filter.matches, mode),
+    [filter.matches, mode],
   );
-
-  const options = useMemo(() => {
-    const facet = (
-      key: Facet,
-      value: (line: Line) => string | null,
-      label: (line: Line) => string,
-      group?: (line: Line) => string | undefined,
-    ) => {
-      const found = new Map<string, FilterOption>();
-      for (const line of lines) {
-        const id = value(line);
-        if (id === null) continue;
-        const entry = found.get(id) ?? {
-          value: id,
-          label: label(line),
-          count: 0,
-          group: group?.(line),
-        };
-        if (matches(line, key)) entry.count++;
-        found.set(id, entry);
-      }
-      return [...found.values()];
-    };
-    return {
-      type: facet(
-        "type",
-        (line) => (line.type ? quantityKey(line.item) : null),
-        (line) => line.type!,
-      ).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
-      office: facet(
-        "office",
-        (line) => line.officeId,
-        (line) =>
-          line.officeName === line.office
-            ? line.office
-            : `${line.office} · ${line.officeName}`,
-        (line) => (line.isOffice ? undefined : "Other budget units"),
-      ).sort(
-        (a, b) =>
-          Number(Boolean(a.group)) - Number(Boolean(b.group)) ||
-          a.label.localeCompare(b.label),
-      ),
-      category: facet(
-        "category",
-        (line) => line.item.categoryCode,
-        (line) => `${line.item.categoryCode}. ${line.item.category}`,
-      ).sort((a, b) => a.label.localeCompare(b.label)),
-    };
-  }, [lines, matches]);
-
-  const shown = useMemo(
+  const counts = useMemo(() => countStatuses(lines), [lines]);
+  const typeSelected =
+    filter.state.type !== null &&
+    filter.state.type.includes("|") &&
+    new Set(filter.matches.map(quantityKey)).size === 1;
+  const sort: SortKey = `${direction}-${typeSelected ? "units" : "share"}`;
+  const listed = useMemo(
     () =>
-      scoped
+      lines
         .filter((line) => show === "all" || line.status === show)
         .sort(compareLines(sort)),
-    [scoped, show, sort],
+    [lines, show, sort],
   );
-  const groups = useMemo(
-    () =>
-      grouped ? groupByOffice(shown, sort, mode, typeSelected, typeLines) : [],
-    [grouped, shown, sort, mode, typeSelected, typeLines],
-  );
-  const officeCount = groups.filter((group) => group.isOffice).length;
+  if (!data) return <Loading failed={failed} retry={retry} />;
 
-  const pageKey = JSON.stringify([filters, show, sort, grouped, mode]);
-  const [page, setPage] = useState({ key: pageKey, count: PAGE });
-  const limit = page.key === pageKey ? page.count : PAGE;
-  const total = grouped ? groups.length : shown.length;
-
-  const setFacet = (key: Facet) => (next: string[]) => {
-    setFilters((current) => ({ ...current, [key]: next }));
-    // One output type: units become comparable, so rank by units.
-    if (key === "type" && next.length === 1)
-      setSort(sort.startsWith("up") ? "up-units" : "down-units");
-  };
-  const filtered =
-    filters.query.trim() ||
-    filters.type.length ||
-    filters.office.length ||
-    filters.category.length ||
-    show !== "all";
-  const clearAll = () => {
-    setFilters(noFilters);
-    setShow("all");
-  };
-
-  if (failed)
-    return (
-      <p role="alert" className={`${typography.body} py-12`}>
-        The deliverables could not be loaded.{" "}
-        <button
-          type="button"
-          onClick={retry}
-          className={`${focusRing} cursor-pointer rounded-sm underline underline-offset-2`}
-        >
-          Try again
-        </button>
-      </p>
-    );
-  if (!data)
-    return (
-      <p role="status" className={`${typography.meta} py-12`}>
-        Loading deliverables…
-      </p>
-    );
-
-  const linkButton = `${typography.meta} ${focusRing} cursor-pointer rounded-sm px-1 text-foreground underline underline-offset-2`;
-
+  const good =
+    mode === "delivery" ? counts.equal + counts.more : counts.same + counts.up;
+  const reset = () => setShown(firstPage);
+  const allNumeric = numeric?.length ?? 0;
   return (
-    <div className="space-y-8 pb-16">
-      <SummaryStrip
-        mode={mode}
-        lines={scoped}
-        show={show}
-        onShow={showOutcome}
-      />
-
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span aria-hidden="true" className={typography.meta}>
-            Compare
-          </span>
-          <SegmentedControl
-            label="Compare"
-            value={mode}
-            onValueChange={(value) => changeMode(value as Mode)}
-            options={[
-              { value: "delivery", label: "2025 plan vs actual" },
-              { value: "ahead", label: "2025 actual vs 2027 plan" },
-            ]}
-          />
-        </div>
-        <div className="max-w-md">
-          <SearchInput
-            variant="border-bottom"
-            aria-label="Search lines and offices"
-            placeholder="Search lines and offices"
-            value={filters.query}
-            showClear
-            onClear={() => setFilters((current) => ({ ...current, query: "" }))}
-            onChange={(event) =>
-              setFilters((current) => ({
-                ...current,
-                query: event.target.value,
-              }))
-            }
-          />
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter
-            label="Output type"
-            single
-            options={options.type}
-            selected={filters.type}
-            onChange={setFacet("type")}
-          />
-          <Filter
-            label="Office"
-            search
-            options={options.office}
-            selected={filters.office}
-            onChange={setFacet("office")}
-          />
-          <Filter
-            label="Category"
-            options={options.category}
-            selected={filters.category}
-            onChange={setFacet("category")}
-          />
-          <div className="flex items-center gap-2">
-            <span aria-hidden="true" className={typography.meta}>
-              Show
-            </span>
-            <div className="hidden sm:block">
-              <SegmentedControl
-                label="Show"
-                value={show}
-                onValueChange={(value) => showOutcome(value as Status | "all")}
-                options={showOptions(mode, show, false)}
-              />
-            </div>
-            <div className="sm:hidden">
-              <SegmentedControl
-                label="Show"
-                value={show}
-                onValueChange={(value) => showOutcome(value as Status | "all")}
-                options={showOptions(mode, show, true)}
-              />
-            </div>
-          </div>
-          {filtered && total > 0 && (
-            <button type="button" onClick={clearAll} className={linkButton}>
-              Clear all
-            </button>
-          )}
-        </div>
+    <section aria-label="Delivery check" className="pt-8 pb-16">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Eyebrow>Delivery check · counted outputs</Eyebrow>
+        <PillToggle
+          label="Compare"
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
+            setShow("all");
+            reset();
+          }}
+          options={[
+            { value: "delivery", label: "2025: plan vs delivered" },
+            { value: "ahead", label: "2027 plan vs 2025" },
+          ]}
+        />
       </div>
 
-      {filters.office.length === 1 && (
-        <p className={typography.meta}>
-          <a
-            href={withBasePath("/secretariat/deliverables/?view=d3-offices")}
-            className={`${focusRing} rounded-sm text-foreground underline underline-offset-2`}
-          >
-            Totals by output type for this office
-          </a>
+      <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-8">
+          <DisplayTitle lead={`${percent(good, lines.length)}%`}>
+            {" "}
+            of {plural(lines.length, "counted output")}{" "}
+            {mode === "delivery"
+              ? "delivered as planned or more in 2025"
+              : "plan the same or more for 2027 than they delivered in 2025"}
+          </DisplayTitle>
+          <StatusBar
+            mode={mode}
+            counts={counts}
+            total={lines.length}
+            show={show}
+            onShow={(next) => {
+              setShow(next);
+              reset();
+            }}
+          />
+          <p className="text-sm text-muted-foreground">
+            Only outputs that report both values are compared:{" "}
+            {formatCount(lines.length)} of {formatCount(filter.matches.length)}{" "}
+            counted outputs here
+            {filter.matches.length !== allNumeric &&
+              ` (${formatCount(allNumeric)} in all)`}
+            . Notes in the source may explain differences.
+          </p>
+        </div>
+        {mode === "delivery" && lines.length > 0 && <Histogram lines={lines} />}
+      </div>
+
+      <DeliverableSentence
+        variant="compact"
+        className="mt-14"
+        filter={filter}
+        blanks={["type", "office", "area"]}
+        lead="Outputs of"
+        count={listed.length}
+        noun={["output", "outputs"]}
+        aside={
+          <PillToggle
+            label="Order"
+            value={direction}
+            onChange={(next) => {
+              setDirection(next);
+              reset();
+            }}
+            options={[
+              {
+                value: "down",
+                label:
+                  mode === "delivery" ? "Largest shortfall" : "Largest cut",
+              },
+              {
+                value: "up",
+                label:
+                  mode === "delivery" ? "Largest excess" : "Largest increase",
+              },
+            ]}
+          />
+        }
+      />
+      <p className="mt-4 text-sm text-muted-foreground">
+        {typeSelected
+          ? "One output type: ordered by the difference in units."
+          : "Ordered by the difference as a share of the plan; choose one output type to order by units."}{" "}
+        <span className="inline-flex items-center gap-1.5 align-middle">
+          <span
+            aria-hidden
+            className="inline-block size-3 rounded-full border-2 border-foreground bg-white"
+          />
+          plan
+          <span
+            aria-hidden
+            className="ms-2 inline-block size-3 rounded-full"
+            style={{
+              background: `linear-gradient(90deg, ${statusColor.less} 50%, ${statusColor.equal} 50%)`,
+            }}
+          />
+          {mode === "delivery" ? "delivered" : "2025 delivered"}, in its status
+          colour
+        </span>
+      </p>
+
+      <ul className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {listed.slice(0, shown).map((line) => (
+          <li key={line.item.id} className="min-w-0">
+            <LineCard
+              line={line}
+              mode={mode}
+              context={context}
+              onOpen={() => setOpen(line)}
+            />
+          </li>
+        ))}
+      </ul>
+      <MoreButton
+        className="mt-8"
+        shown={shown}
+        total={listed.length}
+        page={page}
+        noun="outputs"
+        onMore={() => setShown(shown + page)}
+      />
+      {!listed.length && (
+        <p className="py-16 text-2xl font-light text-muted-foreground">
+          No line matches. Try another office or type.
         </p>
       )}
-
-      <section aria-labelledby="d4-list">
-        <div className="z-10 border-b border-border bg-background py-2 sm:sticky sm:top-[var(--site-header-height,0px)]">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h2
-              id="d4-list"
-              role="status"
-              className={`${typography.meta} text-foreground`}
-            >
-              {grouped
-                ? [
-                    plural(officeCount, "office"),
-                    groups.length > officeCount
-                      ? plural(groups.length - officeCount, "other budget unit")
-                      : null,
-                    plural(shown.length, "line"),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : plural(shown.length, "line")}
-            </h2>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <SegmentedControl
-                label="Sort"
-                value={sort}
-                onValueChange={(value) => setSort(value as SortKey)}
-                options={sortOptions(mode, typeSelected)}
-              />
-              <label
-                className={`${typography.meta} inline-flex cursor-pointer items-center gap-2 text-foreground`}
-              >
-                <input
-                  type="checkbox"
-                  checked={grouped}
-                  onChange={(event) => setGrouped(event.target.checked)}
-                  className={`${focusRing} size-4 accent-un-blue`}
-                />
-                Group by office
-              </label>
-            </div>
-          </div>
-          <div className="mt-1">
-            <DotKey mode={mode} />
-          </div>
-        </div>
-
-        {total === 0 ? (
-          <p className={`${typography.meta} py-8`}>
-            No lines match.{" "}
-            {filtered && (
-              <button type="button" onClick={clearAll} className={linkButton}>
-                Clear all filters
-              </button>
-            )}
-          </p>
-        ) : grouped ? (
-          [true, false].map((offices) => {
-            const part = groups
-              .slice(0, limit)
-              .filter((group) => group.isOffice === offices);
-            if (!part.length) return null;
-            return (
-              <div key={String(offices)}>
-                {!offices && (
-                  <h3 className={`${typography.tableHeader} pt-6 pb-2 sm:px-2`}>
-                    Other budget units
-                  </h3>
-                )}
-                <ul>
-                  {part.map((group) => (
-                    <OfficeRow
-                      key={group.officeId}
-                      group={group}
-                      mode={mode}
-                      open={openOffices.has(group.officeId)}
-                      onToggle={() =>
-                        setOpenOffices((current) => {
-                          const next = new Set(current);
-                          if (!next.delete(group.officeId))
-                            next.add(group.officeId);
-                          return next;
-                        })
-                      }
-                      onOpenLine={(line) => setPanel({ kind: "line", line })}
-                      onShowAll={() => setPanel({ kind: "office", group })}
-                    />
-                  ))}
-                </ul>
-              </div>
-            );
-          })
-        ) : (
-          <ul>
-            {shown.slice(0, limit).map((line) => (
-              <LineRow
-                key={line.item.id}
-                mode={mode}
-                line={line}
-                onOpen={(next) => setPanel({ kind: "line", line: next })}
-              />
-            ))}
-          </ul>
-        )}
-
-        {total > limit && (
-          <div className="flex items-center gap-4 pt-4">
-            <button
-              type="button"
-              onClick={() => setPage({ key: pageKey, count: limit + PAGE })}
-              className={`${typography.meta} ${focusRing} cursor-pointer rounded-md border border-border px-3 py-1.5 text-foreground hover:bg-muted`}
-            >
-              Show {Math.min(PAGE, total - limit)} more
-            </button>
-            <span className={typography.caption}>
-              {formatCount(limit)} of{" "}
-              {grouped
-                ? plural(total, "office or unit", "offices and units")
-                : plural(total, "line")}
-            </span>
-          </div>
-        )}
-      </section>
-
-      <Panel mode={mode} state={panel} onChange={setPanel} />
-    </div>
+      <LinePanel
+        item={open?.item ?? null}
+        context={context}
+        onClose={() => setOpen(null)}
+      />
+    </section>
   );
 }

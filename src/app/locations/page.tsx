@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { ResultLocations } from "@/components/ResultLocations";
-import { SecretariatPage } from "@/components/SecretariatPage";
-import { budgetEdition } from "@/lib/programme-budget";
-import { taggedEntities } from "@/lib/tagged-budget-results";
+import { SiteShell } from "@/components/SiteShell";
+import { MovedPage } from "@/components/MovedPage";
 
 export const metadata: Metadata = { title: "Secretariat Results by Location" };
 
 export default function Locations() {
   return (
-    <SecretariatPage>
-      <ResultLocations entities={taggedEntities} edition={budgetEdition} />
-    </SecretariatPage>
+    <SiteShell activeHref="/secretariat">
+      <MovedPage
+        href="/secretariat/results/?view=n5-finder"
+        label="the Results finder"
+      />
+    </SiteShell>
   );
 }

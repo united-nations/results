@@ -1,628 +1,326 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { ActionPill, areaShortName, SectionTitle } from "@/components/look";
+import type { SecretariatContext } from "@/lib/secretariat-context";
 import {
-  type ReactNode,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { Info, SlidersHorizontal } from "lucide-react";
-import { Button } from "@un-eosg/ui/components/button";
-import { ExternalLink } from "@un-eosg/ui/components/external-link";
-import * as Popover from "@radix-ui/react-popover";
-import { Tooltip } from "@un-eosg/ui/components/tooltip";
-import { SearchInput } from "@un-eosg/ui/components/search-input";
-import { SegmentedControl } from "@un-eosg/ui/components/segmented-control";
-import { FilterPopover } from "@un-eosg/ui/components/filter-popover";
-import { typography } from "@un-eosg/ui/typography";
-import { HierarchyCategoryLabel } from "@/components/HierarchyCategoryLabel";
-import { usePublicJson } from "@/hooks/usePublicJson";
-import { normalizeSearchText, searchTerms } from "@/lib/search-text";
+  aggregate2025,
+  observed,
+  outputName,
+  quantityKey,
+  unitLabel,
+  useDeliverables,
+  type Deliverable,
+} from "@/components/deliverable-variants/shared/data";
 import {
-  ResultsAccordion,
-  ResultsHierarchySection,
-  SecretariatCardGrid,
-} from "@/components/SecretariatDisplay";
-import type { SecretariatBudget } from "@/lib/secretariat-budget";
-import type { SecretariatMandates } from "@/lib/secretariat-mandates";
-import styles from "./ResultsExplorerControls.module.css";
-import cardStyles from "./ResultCard.module.css";
+  categoryBlurbs,
+  categoryTitles,
+  useDeliverableFilter,
+  type DeliverableFilter,
+} from "@/components/deliverable-variants/shared/filter";
+import {
+  LineCard,
+  LinePanel,
+  Loading,
+  MoreButton,
+  PlanMeter,
+  formatCount,
+  formatDisplay,
+  plural,
+} from "@/components/deliverable-variants/shared/kit";
+import { DeliverableSentence } from "@/components/deliverable-variants/shared/Sentence";
+import { cn } from "@/lib/utils";
 
-type Observation = {
-  year: number;
-  measure: string;
-  value: number | null;
-  raw: string;
-  note: string;
+const firstPage = 3;
+const groupsPerCategory = 3;
+const page = 12;
+
+type Group = {
+  key: string;
+  name: string;
+  rows: Deliverable[];
+  /** Set when every line is numerical with one unit: then it adds up. */
+  unit: string | null;
 };
-type Deliverable = {
-  id: string;
-  kind: "numeric" | "narrative";
-  title: string;
-  description: string;
-  unit: string;
-  entity: { id: string; name: string; code: string | null };
-  priority: string;
-  programme: string;
-  budgetSection: {
-    id: string;
-    number: string;
-    name: string;
-    programme?: { number: number; title: string } | null;
-  };
-  subprogramme?: { id: string; name: string };
-  component?: string | null;
-  detailsAvailable?: boolean;
-  category: string;
-  categoryCode: string;
-  standardizedSubcategory: string | null;
-  hierarchy: string;
-  table: string;
-  symbol: string;
-  observations: Observation[];
-  source: string;
-  attribution: string;
-};
-type Snapshot = { edition: number; records: Deliverable[] };
-const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 
-function narrativeParts(item: Deliverable) {
-  const text = item.description.trim() || item.title.trim();
-  const separator = text.indexOf(":");
-  const label = separator > 0 ? text.slice(0, separator).trim() : "";
-  return { label, body: label ? text.slice(separator + 1).trim() : text };
-}
-
-// Preserve list markers and source spellings such as eTrade and iSeek.
-function capitalizeNarrativeStart(text: string) {
-  return text.replace(
-    /^((?:\([a-z]\)\s+)?[“"'‘]*)(\p{Ll}[\p{L}\p{N}]*)/u,
-    (original, prefix: string, word: string) =>
-      /\p{Lu}/u.test(word) ||
-      /^(?:https?|www)[.:]/i.test(text.slice(prefix.length))
-        ? original
-        : prefix + word[0].toUpperCase() + word.slice(1),
-  );
-}
-
-function NarrativeText({ item }: { item: Deliverable }) {
-  const { body } = narrativeParts(item);
-  const parts = body
-    .split(";")
-    .map((part) => capitalizeNarrativeStart(part.trim()))
-    .filter(Boolean);
-  if (parts.length < 2)
-    return (
-      <p className={typography.body}>
-        {parts[0] ?? "No further detail reported."}
-      </p>
+function subcategoryGroups(rows: Deliverable[]): Group[] {
+  return [
+    ...Map.groupBy(
+      rows,
+      (row) => `${row.kind}|${row.standardizedSubcategory ?? ""}`,
+    ),
+  ]
+    .map(([key, items]) => {
+      const keys = new Set(items.map(quantityKey));
+      const unit =
+        keys.size === 1 && !keys.has(null) ? unitLabel(items[0].unit) : null;
+      return {
+        key,
+        name: items[0].standardizedSubcategory
+          ? outputName(items[0]).replace(/\s*\([^)]*\)$/, "")
+          : items[0].kind === "numeric"
+            ? "Other counted outputs"
+            : "Other services",
+        rows: [...items].sort(lineOrder),
+        unit,
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(a.name.startsWith("Other")) -
+          Number(b.name.startsWith("Other")) || b.rows.length - a.rows.length,
     );
+}
+
+/** Lines with both values first, largest result first; services keep the
+ * budget order. */
+function lineOrder(a: Deliverable, b: Deliverable) {
+  if (a.kind !== "numeric" || b.kind !== "numeric") return 0;
+  const score = (row: Deliverable) =>
+    (observed(row, 2025, "actual") !== null ? 2 : 0) +
+    (observed(row, 2025, "planned") !== null ? 1 : 0);
   return (
-    <ul
-      className={`${typography.body} list-disc space-y-2 ps-4 marker:text-muted-foreground`}
+    score(b) - score(a) ||
+    (observed(b, 2025, "actual") ?? 0) - (observed(a, 2025, "actual") ?? 0)
+  );
+}
+
+/** Short name of the area with the most lines. */
+function mostly(rows: Deliverable[], context: SecretariatContext) {
+  const top = [...Map.groupBy(rows, (row) => row.priority)].sort(
+    (a, b) => b[1].length - a[1].length,
+  )[0];
+  return top ? areaShortName(top[0], context) : "";
+}
+
+function CategoryTabs({
+  records,
+  filter,
+  context,
+}: {
+  records: Deliverable[];
+  filter: DeliverableFilter;
+  context: SecretariatContext;
+}) {
+  const byCategory = Map.groupBy(records, (row) => row.categoryCode);
+  const selected = filter.state.type?.split("|")[0] ?? null;
+  return (
+    <div
+      role="group"
+      aria-label="Categories"
+      className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
     >
-      {parts.map((part, index) => (
-        <li key={index}>{part}</li>
-      ))}
-    </ul>
-  );
-}
-
-function sourceHeading(item: Deliverable) {
-  return (
-    item.standardizedSubcategory ??
-    (item.kind === "narrative" ? "No explicit subcategory" : "Unit unspecified")
-  );
-}
-
-function reportedQuantity(rows: Deliverable[], year: number, measure: string) {
-  let total = 0;
-  let count = 0;
-  for (const row of rows) {
-    const value = row.observations.find(
-      (entry) => entry.year === year && entry.measure === measure,
-    )?.value;
-    if (value != null) {
-      total += value;
-      count++;
-    }
-  }
-  return { total, count };
-}
-
-const periods = [
-  { year: 2025, measure: "planned" },
-  { year: 2025, measure: "actual" },
-  { year: 2026, measure: "planned" },
-  { year: 2027, measure: "planned" },
-] as const;
-
-function QuantityChart({ rows }: { rows: Deliverable[] }) {
-  const bars = periods.map((period) => ({
-    ...period,
-    ...reportedQuantity(rows, period.year, period.measure),
-  }));
-  const maximum = Math.max(1, ...bars.map((bar) => bar.total));
-  const labels = bars.map(
-    ({ year, measure, total, count }) =>
-      `${year} ${measure}: ${count ? number.format(total) : "Not reported"}${rows.length > 1 ? ` (${count}/${rows.length} lines)` : ""}`,
-  );
-  return (
-    <Tooltip
-      content={
-        <span className="block tabular-nums">
-          {labels.map((label) => (
-            <span key={label} className="block">
-              {label}
-            </span>
-          ))}
-        </span>
-      }
-    >
-      <span
-        tabIndex={0}
-        aria-label="Reported quantities"
-        role="group"
-        className="ms-auto inline-flex h-6 shrink-0 items-end rounded-sm focus-visible:outline-2 focus-visible:outline-un-blue"
-      >
-        {bars.map(({ year, measure, total }, index) => (
-          <span
-            key={year + measure}
-            role="img"
-            aria-label={labels[index]}
-            className={`flex h-full w-2 items-end ${index > 1 ? "ms-1.5" : ""}`}
+      {Object.keys(categoryTitles).map((code) => {
+        const rows = byCategory.get(code) ?? [];
+        const active = selected === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => filter.set({ type: active ? null : code })}
+            className={cn(
+              "flex w-[11.5rem] shrink-0 snap-start flex-col gap-2 rounded-2xl p-4 text-start transition-[box-shadow,background-color,transform] duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-un-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-auto",
+              active
+                ? "bg-un-blue-text text-white shadow-[0_8px_24px_-10px_rgb(0_105_155/0.6)]"
+                : "bg-[#f7f5f1] hover:bg-[#f1ede6]",
+              !rows.length && !active && "opacity-50",
+            )}
           >
             <span
-              aria-hidden="true"
-              className={`w-full rounded-t-[1px] ${measure === "actual" ? "bg-un-blue" : "bg-neutral-control"}`}
-              style={{ height: `${(100 * total) / maximum}%` }}
-            />
-          </span>
-        ))}
-      </span>
-    </Tooltip>
-  );
-}
-
-function AchievementPair({ rows }: { rows: Deliverable[] }) {
-  const actual = reportedQuantity(rows, 2025, "actual");
-  const planned = reportedQuantity(rows, 2025, "planned");
-  const achieved = actual.count ? number.format(actual.total) : "—";
-  const target = planned.count ? number.format(planned.total) : "—";
-  const unit = rows[0].unit.replace(/^number of /i, "") || "unit unspecified";
-  const description = `${unit}, 2025 achieved: ${actual.count ? achieved : "Not reported"} (${actual.count}/${rows.length} lines). Targeted: ${planned.count ? target : "Not reported"} (${planned.count}/${rows.length} lines).`;
-  return (
-    <Tooltip content={description}>
-      <span
-        tabIndex={0}
-        role="img"
-        aria-label={description}
-        className={`min-w-0 font-normal text-muted-foreground ${typography.numeric}`}
-      >
-        <span className="whitespace-nowrap">
-          <span className="font-semibold text-un-blue-text">{achieved}</span> /{" "}
-          {target}
-        </span>
-        <span className={typography.caption}> {unit}</span>
-      </span>
-    </Tooltip>
-  );
-}
-
-function Subcategory({
-  heading,
-  rows,
-  children,
-}: {
-  heading: string;
-  rows: Deliverable[];
-  children: ReactNode;
-}) {
-  const unit = rows[0].unit;
-  const comparable =
-    unit && rows.every((row) => row.kind === "numeric" && row.unit === unit);
-  const suffix = ` (${unit})`;
-  const title =
-    comparable && heading.endsWith(suffix)
-      ? heading.slice(0, -suffix.length)
-      : heading;
-  return (
-    <ResultsHierarchySection
-      title={title}
-      toggleLabel={comparable ? heading : undefined}
-      kind="section"
-      category="Deliverable subcategory"
-      level={3}
-      expandable
-      actions={
-        comparable && (
-          <>
-            <AchievementPair rows={rows} />
-            <QuantityChart rows={rows} />
-          </>
-        )
-      }
-    >
-      <div className="space-y-6">{children}</div>
-    </ResultsHierarchySection>
-  );
-}
-
-function DeliverableCard({ item }: { item: Deliverable }) {
-  return (
-    <article
-      tabIndex={-1}
-      className="h-full min-w-0 rounded-[5px] border border-border bg-background text-foreground"
-    >
-      <div className={cardStyles.content}>
-        {item.kind === "narrative" ? (
-          <NarrativeText item={item} />
-        ) : (
-          <h6
-            className={`${typography.body} font-normal break-words text-foreground`}
-          >
-            {item.title}
-            <HierarchyCategoryLabel category="Deliverable" />
-          </h6>
-        )}
-        <div className={cardStyles.footer}>
-          {item.kind === "numeric" && (
-            <div className="flex items-end justify-between gap-2">
-              <AchievementPair rows={[item]} />
-              <QuantityChart rows={[item]} />
-            </div>
-          )}
-          <div
-            className={`${typography.caption} flex items-center justify-between gap-2`}
-          >
-            <p className={cardStyles.metadata} title={item.entity.name}>
-              {item.entity.code || item.entity.name}
-            </p>
-            <Popover.Root>
-              <Popover.Trigger asChild>
-                <button
-                  type="button"
-                  aria-label="Source information"
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-muted"
-                >
-                  <Info aria-hidden="true" className="size-4" />
-                </button>
-              </Popover.Trigger>
-              <Popover.Portal>
-                <Popover.Content
-                  aria-label="Source information"
-                  side="top"
-                  align="end"
-                  sideOffset={4}
-                  collisionPadding={12}
-                  className={`z-50 max-w-[min(20rem,90vw)] rounded-md border bg-background p-3 shadow-md ${typography.caption}`}
-                >
-                  <ExternalLink
-                    href={item.source}
-                    className="mt-1 inline-block underline underline-offset-2"
-                  >
-                    {item.symbol}
-                    {item.table ? ` · Table ${item.table}` : ""}
-                  </ExternalLink>
-                  {(item.observations.some((entry) => entry.note) ||
-                    item.attribution === "source-unit") && (
-                    <div className="mt-2">
-                      {item.attribution === "source-unit" && (
-                        <p className="mt-1">
-                          Shown under the budget unit as printed in the source.
-                        </p>
-                      )}
-                      {[
-                        ...new Set(
-                          item.observations
-                            .map((entry) => entry.note)
-                            .filter(Boolean),
-                        ),
-                      ].map((note) => (
-                        <p key={note} className="mt-1">
-                          {note}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </Popover.Content>
-              </Popover.Portal>
-            </Popover.Root>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-export function SecretariatDeliverables({
-  budget,
-  mandates,
-}: {
-  budget?: SecretariatBudget;
-  mandates?: SecretariatMandates;
-}) {
-  const { data, failed, retry } = usePublicJson<Snapshot>(
-    "/data/secretariat-deliverables-2027.json",
-  );
-  const [query, setQuery] = useState("");
-  const [type, setType] = useState("all");
-  const [categories, setCategories] = useState<string[]>([]);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const filtersId = useId();
-  const controlsRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const [pointerLeft, setPointerLeft] = useState(24);
-  const selectedCount = categories.length + (type === "all" ? 0 : 1);
-  useLayoutEffect(() => {
-    if (!filtersOpen) return;
-    const controls = controlsRef.current;
-    const toggle = toggleRef.current;
-    if (!controls || !toggle) return;
-    const measure = () => {
-      const box = controls.getBoundingClientRect();
-      const button = toggle.getBoundingClientRect();
-      setPointerLeft(
-        Math.max(
-          12,
-          Math.min(box.width - 12, button.left + button.width / 2 - box.left),
-        ),
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(controls);
-    observer.observe(toggle);
-    measure();
-    return () => observer.disconnect();
-  }, [filtersOpen, selectedCount]);
-  if (!data)
-    return (
-      <div className="py-8">
-        <p className={typography.body} role={failed ? "alert" : "status"}>
-          {failed
-            ? "Deliverables could not be loaded."
-            : "Loading deliverables…"}
-        </p>
-        {failed && <Button onClick={retry}>Try again</Button>}
-      </div>
-    );
-  const terms = searchTerms(query);
-  const records = data.records.map((item) => ({
-    ...item,
-    heading: sourceHeading(item),
-    scopeAvailable: item.attribution !== "source-unit",
-    detailsAvailable:
-      item.attribution !== "source-unit" && item.detailsAvailable !== false,
-    reference: {
-      entity: item.entity.id,
-      context: { entity: item.entity, subprogramme: item.subprogramme },
-    },
-  }));
-  const matching = records.filter(
-    (item) =>
-      (type === "all" || item.kind === type) &&
-      terms.every((term) =>
-        normalizeSearchText(
-          `${item.kind === "narrative" ? item.description || item.title : item.title} ${item.entity.name} ${item.entity.code} ${item.programme} ${item.component ?? ""} ${item.budgetSection.name} ${item.budgetSection.programme ? `Programme ${item.budgetSection.programme.number} ${item.budgetSection.programme.title}` : "No numbered programme"} ${item.priority} ${item.category} ${item.heading} ${item.unit}`,
-        ).includes(term),
-      ),
-  );
-  const items = matching.filter(
-    (item) => !categories.length || categories.includes(item.categoryCode),
-  );
-  const categoryOptions = [
-    ...new Map(
-      data.records.map((item) => [item.categoryCode, item.category]),
-    ).entries(),
-  ]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([value, label]) => ({
-      value,
-      label: `${value}. ${label}`,
-      count: matching.filter((item) => item.categoryCode === value).length,
-    }));
-  const display = (rows: typeof items) => (
-    <SecretariatCardGrid
-      key={JSON.stringify([query, type, categories])}
-      records={rows}
-      allRecords={records}
-      label="Deliverables"
-      budget={budget}
-      mandates={mandates}
-      focusItemSelector="article"
-      renderItem={(item) => (
-        <li key={item.id} className="min-w-0">
-          <DeliverableCard item={item} />
-        </li>
-      )}
-    />
-  );
-  return (
-    <section aria-label="Secretariat deliverables">
-      <div ref={controlsRef} className="my-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full min-w-0 sm:w-auto sm:min-w-[min(100%,16rem)] sm:flex-1">
-            <SearchInput
-              variant="border-bottom"
-              aria-label="Search deliverables"
-              placeholder="Search deliverables or entities…"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-              showClear
-              onClear={() => {
-                setQuery("");
-              }}
-            />
-          </div>
-          <Button
-            ref={toggleRef}
-            variant="secondary"
-            aria-expanded={filtersOpen}
-            aria-controls={filtersId}
-            className={`h-9 border border-border text-foreground max-sm:has-[>svg]:px-2.5 any-pointer-coarse:min-h-11 ${filtersOpen ? "bg-muted" : ""}`}
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            Filters{selectedCount ? ` (${selectedCount})` : ""}
-          </Button>
-        </div>
-        <div
-          id={filtersId}
-          className={styles.filterDisclosure}
-          data-open={filtersOpen}
-          aria-hidden={!filtersOpen}
-          inert={!filtersOpen}
-        >
-          <div className={styles.filterClip}>
-            <div className="relative mt-1.5 rounded-md border border-border bg-background p-3">
+              className={cn(
+                "text-xs font-semibold tracking-[0.12em] uppercase",
+                active ? "text-white/80" : "text-muted-foreground",
+              )}
+            >
+              {code}
+            </span>
+            <span className="text-[2rem] leading-none font-light tracking-tight tabular-nums">
+              {formatCount(rows.length)}
+            </span>
+            <span className="text-[15px] leading-snug font-semibold">
+              {categoryTitles[code]}
+            </span>
+            {rows.length > 0 && (
               <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-[5px] size-2.5 -translate-x-1/2 rotate-45 border-s border-t border-border bg-background"
-                style={{ left: pointerLeft }}
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <FilterPopover
-                  label="Deliverable category"
-                  options={categoryOptions}
-                  selected={categories}
-                  onChange={setCategories}
-                  className={`border-border bg-secondary text-foreground hover:bg-secondary/80 any-pointer-coarse:min-h-11 ${categories.length ? "bg-muted" : ""}`}
-                />
-                <SegmentedControl
-                  label="Deliverable type"
-                  value={type}
-                  onValueChange={setType}
-                  options={[
-                    { value: "all", label: "All deliverables" },
-                    { value: "numeric", label: "Numerical" },
-                    { value: "narrative", label: "Narrative" },
-                  ]}
-                />
-                {(selectedCount > 0 || query.trim()) && (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    className="text-foreground"
-                    onClick={() => {
-                      setCategories([]);
-                      setType("all");
-                      setQuery("");
-                    }}
-                  >
-                    Clear all
-                  </Button>
+                className={cn(
+                  "mt-auto text-[13px] leading-snug",
+                  active ? "text-white/80" : "text-muted-foreground",
                 )}
-              </div>
-            </div>
-          </div>
+              >
+                mostly {mostly(rows, context)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function GroupBlock({
+  group,
+  context,
+  onOpen,
+  expanded,
+}: {
+  group: Group;
+  context: SecretariatContext;
+  onOpen: (item: Deliverable) => void;
+  expanded: boolean;
+}) {
+  const [shown, setShown] = useState(expanded ? page : firstPage);
+  const agg = group.unit ? aggregate2025(group.rows) : null;
+  const offices = new Set(group.rows.map((row) => row.entity.id)).size;
+  const areas = new Map(
+    [...Map.groupBy(group.rows, (row) => row.priority)].map(
+      ([priority, items]) => [priority, items.length],
+    ),
+  );
+  const top = [...areas].sort((a, b) => b[1] - a[1])[0];
+  return (
+    <section className="border-t border-un-black/8 pt-8">
+      <div className="mb-5 grid gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+        <div className="min-w-0">
+          <h3 className="text-[1.5rem] leading-tight font-bold tracking-[-0.01em] text-pretty">
+            {group.name}
+          </h3>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
+            {plural(group.rows.length, "output")} · {plural(offices, "office")}
+            {top &&
+              areas.size > 1 &&
+              ` · mostly ${areaShortName(top[0], context)}`}
+          </p>
         </div>
+        {agg && agg.actualLines > 0 && (
+          <div className="flex flex-col gap-2.5">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-[2.5rem] leading-none font-light tracking-[-0.02em] tabular-nums">
+                {formatDisplay(agg.actual)}
+              </span>
+              <span className="text-[15px] text-muted-foreground">
+                {group.unit} in 2025
+              </span>
+            </p>
+            <PlanMeter agg={agg} short />
+          </div>
+        )}
       </div>
-      <p
-        className={`${typography.caption} mb-4 text-muted-foreground`}
-        role="status"
-      >
-        {items.length} deliverables
-      </p>
-      <ResultsAccordion
-        key={JSON.stringify([query, type, categories])}
-        level={2}
-        category="Deliverable category"
-        defaultOpen={false}
-        items={[...Map.groupBy(items, (row) => row.categoryCode)]
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([code, rows]) => ({
-            id: code,
-            title: `${code}. ${rows[0].category}`,
-            content: (
-              <div className="space-y-6">
-                {[...Map.groupBy(rows, (row) => row.heading)].map(
-                  ([heading, subrows]) => (
-                    <Subcategory key={heading} heading={heading} rows={subrows}>
-                      {[
-                        ...Map.groupBy(
-                          subrows,
-                          (row) => row.budgetSection.programme?.number ?? null,
-                        ),
-                      ]
-                        .sort(([a], [b]) => (a ?? Infinity) - (b ?? Infinity))
-                        .map(([number, entries]) => {
-                          const programme = entries[0].budgetSection.programme;
-                          return (
-                            <ResultsHierarchySection
-                              key={number ?? "unnumbered"}
-                              title={
-                                programme
-                                  ? programme.title
-                                  : "No numbered programme"
-                              }
-                              level={4}
-                              kind="category"
-                              category={
-                                programme ? "Programme" : "Unnumbered sections"
-                              }
-                              actions={
-                                entries[0].kind === "numeric" &&
-                                entries[0].unit &&
-                                entries.every(
-                                  (row) => row.unit === entries[0].unit,
-                                ) && <AchievementPair rows={entries} />
-                              }
-                            >
-                              <div className="space-y-6">
-                                {[
-                                  ...Map.groupBy(
-                                    entries,
-                                    (row) =>
-                                      row.subprogramme?.id ?? row.programme,
-                                  ),
-                                ].map(([id, lines]) => (
-                                  <ResultsHierarchySection
-                                    key={id}
-                                    title={
-                                      lines[0].subprogramme?.name ??
-                                      lines[0].programme
-                                    }
-                                    level={5}
-                                    kind="subprogramme"
-                                    category={
-                                      lines[0].subprogramme
-                                        ? "Subprogramme"
-                                        : lines[0].programme ===
-                                            "Programme-wide deliverables"
-                                          ? "Programme-wide scope"
-                                          : "Entity-wide scope"
-                                    }
-                                    leaf
-                                    actions={
-                                      lines[0].kind === "numeric" &&
-                                      lines[0].unit &&
-                                      lines.every(
-                                        (row) => row.unit === lines[0].unit,
-                                      ) && <AchievementPair rows={lines} />
-                                    }
-                                  >
-                                    {display(lines)}
-                                  </ResultsHierarchySection>
-                                ))}
-                              </div>
-                            </ResultsHierarchySection>
-                          );
-                        })}
-                    </Subcategory>
-                  ),
-                )}
-              </div>
-            ),
-          }))}
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {group.rows.slice(0, shown).map((item) => (
+          <li key={item.id} className="min-w-0">
+            <LineCard
+              item={item}
+              context={context}
+              onOpen={() => onOpen(item)}
+              showType={false}
+            />
+          </li>
+        ))}
+      </ul>
+      <MoreButton
+        className="mt-5"
+        shown={shown}
+        total={group.rows.length}
+        page={page}
+        noun="outputs"
+        onMore={() => setShown(shown === firstPage ? page : shown + page)}
       />
-      {!items.length && (
-        <p className={`${typography.body} py-8`}>
-          No deliverables match these filters.
+    </section>
+  );
+}
+
+/** The deliverables page as categories and output types, with every line as
+ * a card (the "Categories" view of the deliverables page). */
+export function SecretariatDeliverables({
+  context,
+}: {
+  context: SecretariatContext;
+}) {
+  const { data, failed, retry } = useDeliverables();
+  const filter = useDeliverableFilter(data?.records, context);
+  const [open, setOpen] = useState<Deliverable | null>(null);
+  const matches = filter.matches;
+  const categories = useMemo(
+    () =>
+      [...Map.groupBy(matches, (row) => row.categoryCode)].sort(([a], [b]) =>
+        a.localeCompare(b),
+      ),
+    [matches],
+  );
+  if (!data) return <Loading failed={failed} retry={retry} />;
+
+  const single = categories.length === 1;
+  const filterKey = JSON.stringify(filter.state);
+  return (
+    <section aria-label="Secretariat deliverables" className="pt-8 pb-16">
+      <DeliverableSentence
+        variant="compact"
+        filter={filter}
+        count={matches.length}
+        noun={["output", "outputs"]}
+      />
+
+      <div className="mt-8">
+        <CategoryTabs
+          records={filter.facetRows("type")}
+          filter={filter}
+          context={context}
+        />
+      </div>
+
+      {categories.map(([code, rows]) => {
+        const groups = subcategoryGroups(rows);
+        return (
+          <div key={code} className="mt-14">
+            <header className="mb-2">
+              <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+                {code} · {formatCount(rows.length)} outputs
+              </p>
+              <SectionTitle className="mt-2">
+                {categoryTitles[code]}
+              </SectionTitle>
+              <p className="mt-2 max-w-2xl text-lg font-light text-muted-foreground">
+                {categoryBlurbs[code]}
+              </p>
+            </header>
+            <div className="mt-8 flex flex-col gap-12">
+              {(single ? groups : groups.slice(0, groupsPerCategory)).map(
+                (group) => (
+                  <GroupBlock
+                    key={`${filterKey}|${group.key}`}
+                    group={group}
+                    context={context}
+                    onOpen={setOpen}
+                    expanded={single && groups.length === 1}
+                  />
+                ),
+              )}
+            </div>
+            {!single && groups.length > groupsPerCategory && (
+              <ActionPill
+                variant="primary"
+                icon={ArrowRight}
+                className="mt-10"
+                onClick={() => {
+                  filter.set({ type: code });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                See all {groups.length} output types in{" "}
+                {categoryTitles[code].toLowerCase()}
+              </ActionPill>
+            )}
+          </div>
+        );
+      })}
+      {!matches.length && (
+        <p className="py-16 text-2xl font-light text-muted-foreground">
+          No outputs match. Try another office or topic.
         </p>
       )}
+      <LinePanel item={open} context={context} onClose={() => setOpen(null)} />
     </section>
   );
 }

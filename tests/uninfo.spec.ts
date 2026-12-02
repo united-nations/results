@@ -1,39 +1,21 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { formatPlanPeriod, type UninfoManifest } from "../src/lib/uninfo";
+import type { UninfoManifest, UninfoPlanSummary } from "../src/lib/uninfo";
 
 const manifest: UninfoManifest = JSON.parse(
   readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
 );
 const annual = JSON.parse(
   readFileSync("public/data/uninfo/annual-expenditure-2025.json", "utf8"),
-) as {
-  year: number;
-  workspaces: Record<
-    string,
-    { expenditure: number | null; countries: string[] }
-  >;
-};
-const world = JSON.parse(
-  readFileSync("public/data/world-map.geojson", "utf8"),
-) as { features: { properties: { ISO3: string } }[] };
+) as { year: number };
+const results = JSON.parse(
+  readFileSync("public/data/uninfo/results/manifest.json", "utf8"),
+) as { defaultPlanId: number; frameworks: { planId: number }[] };
 
-async function showCountryTeams(page: Page) {
-  await page
-    .getByRole("link", { name: "Country-team results frameworks", exact: true })
-    .click();
-}
+const page_ = "/system/country-teams/";
 
-async function openCountry(page: Page, name: string) {
-  await page.getByRole("button", { name: "Choose a country or area" }).click();
-  await page
-    .getByRole("searchbox", { name: "Search countries or areas" })
-    .fill(name);
-  await page.getByRole("button", { name, exact: true }).click();
-  return page.getByRole("dialog", { name, exact: true });
-}
-
-function mapYearPlan(code: string) {
+/** The plan shown first: the one covering the map year, else the latest. */
+function mapYearPlan(code: string): UninfoPlanSummary {
   const country = manifest.countries[code];
   return manifest.plans[
     String(
@@ -50,24 +32,44 @@ function mapYearPlan(code: string) {
   ];
 }
 
-test("system subtabs link to reloadable pages with their own resources and no Evaluations page", async ({
+const years = (plan: UninfoPlanSummary) =>
+  `${plan.start!.slice(0, 4)}–${plan.end!.slice(0, 4)}`;
+
+/** The country section, named by its heading. */
+const countrySection = (page: Page, name: string) =>
+  page.getByRole("region", { name, exact: true });
+
+async function findCountry(page: Page, name: string) {
+  await page
+    .getByRole("button", { name: "Find a country", exact: true })
+    .click();
+  await page
+    .getByRole("searchbox", { name: "Search countries or areas" })
+    .fill(name);
+  await page
+    .getByRole("list", { name: "Countries and areas with a plan" })
+    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .click();
+  return countrySection(page, name);
+}
+
+test("system page tabs link to reloadable pages with their own resources and no Evaluations page", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/system/");
   const navigation = page.getByRole("navigation", {
-    name: "UN System views",
+    name: "UN System pages",
     exact: true,
   });
   await expect(navigation.getByRole("link")).toHaveCount(2);
   const organizations = navigation.getByRole("link", {
-    name: "Results by organization",
-    exact: true,
+    name: /^Organizations/,
   });
   const countryTeams = navigation.getByRole("link", {
-    name: "Country-team results frameworks",
-    exact: true,
+    name: /^Country teams/,
   });
+  // /system/ opens the organizations page.
   await expect(organizations).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("heading", { name: "Evaluations", exact: true }),
@@ -78,7 +80,7 @@ test("system subtabs link to reloadable pages with their own resources and no Ev
 
   async function expectResources(hrefs: string[]) {
     const region = page.getByRole("region", {
-      name: "Related resources",
+      name: "Further resources",
       exact: true,
     });
     const links = region.getByRole("link");
@@ -110,6 +112,7 @@ test("system subtabs link to reloadable pages with their own resources and no Ev
   ]);
   await organizations.click();
   await expect(page).toHaveURL(/\/system\/organizations\/?$/);
+  await expect(organizations).toHaveAttribute("aria-current", "page");
   await expectResources([
     "https://systemchart.un.org/",
     "https://open.un.org/",
@@ -119,403 +122,211 @@ test("system subtabs link to reloadable pages with their own resources and no Ev
   ).toBeLessThanOrEqual(320);
 });
 
-test("organizations open by default, keep one group open, and support navigation between pages", async ({
+test("map shades every framework country and a click opens that country", async ({
   page,
 }) => {
-  await page.goto("/system/");
-  await expect(
-    page.getByRole("link", { name: "Results by organization", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  const directory = page.getByRole("region", {
-    name: "UN system entities",
-    exact: true,
-  });
-  await expect(directory.getByRole("heading", { level: 3 })).toHaveCount(18);
-  await expect(
-    page.getByRole("button", { name: "Choose a country or area" }),
-  ).toHaveCount(0);
-  const hunger = directory.getByRole("button", { name: /^Goal 2 Zero Hunger/ });
-  await hunger.click();
-  await expect(hunger).toHaveAttribute("aria-expanded", "true");
-  const wfp = directory.locator('article[aria-label="World Food Programme"]');
-  await expect(wfp).toBeVisible();
-  await expect(
-    wfp.getByRole("link", { name: /^Strategic plan for WFP/ }),
-  ).toHaveAttribute(
-    "href",
-    "https://executiveboard.wfp.org/document_download/WFP-0000132205",
-  );
-  await expect(
-    wfp.getByText("Annual report · Coming soon", { exact: true }),
-  ).toHaveAttribute("aria-disabled", "true");
-  await expect(wfp.getByRole("link", { name: /Annual report/ })).toHaveCount(0);
-  await expect(
-    wfp.getByText("Illustrative impact statements", { exact: true }),
-  ).toBeVisible();
-  const health = directory.getByRole("button", { name: /^Goal 3 Good Health/ });
-  await health.click();
-  await expect(hunger).toHaveAttribute("aria-expanded", "false");
-  await expect(health).toHaveAttribute("aria-expanded", "true");
-  await directory.getByText("By System Chart", { exact: true }).click();
-  const funds = directory.getByRole("button", {
-    name: /^UN System Chart Funds & Programmes/,
-  });
-  await funds.click();
-  await expect(wfp).toBeVisible();
-  await showCountryTeams(page);
-  await page
-    .getByRole("link", { name: "Results by organization", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/system\/organizations\/?$/);
-  await expect(directory).toBeVisible();
-});
-
-test("map shows annual circles once per workspace in one blue style and a plan overlapping the map year", async ({
-  page,
-}) => {
-  await page.goto("/system/");
-  await showCountryTeams(page);
-  await expect(
-    page.getByRole("button", { name: "Select year", exact: true }),
-  ).toHaveCount(0);
+  await page.goto(page_);
   const map = page.getByTestId("uninfo-map");
-  const covered = world.features.filter(
-    ({ properties }) => manifest.countries[properties.ISO3],
+  await expect(map.getByRole("img")).toBeVisible();
+  const frameworkCodes = await map
+    .locator("path[data-iso]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("data-iso")!),
+    );
+  const covered = new Set(
+    frameworkCodes.filter((code) => manifest.countries[code]),
   );
-  const highlighted = map.locator("svg > g > g:has(> path[fill])");
-  await expect(highlighted).toHaveCount(covered.length);
-  const circles = map.locator('circle[cx="0"][cy="0"]');
-  const positive = Object.values(annual.workspaces).filter(
-    (workspace) => (workspace.expenditure ?? 0) > 0,
-  );
-  await expect(circles).toHaveCount(positive.length);
-  await expect
-    .poll(() =>
-      circles.evaluateAll((nodes) => {
-        const blue = getComputedStyle(document.documentElement)
-          .getPropertyValue("--color-un-blue")
-          .trim();
-        const sample = document.createElement("span");
-        sample.style.color = blue;
-        document.body.append(sample);
-        const expected = getComputedStyle(sample).color;
-        sample.remove();
-        return nodes.filter((node) => getComputedStyle(node).fill === expected)
-          .length;
-      }),
-    )
-    .toBe(positive.length);
-  const country = manifest.countries[covered[0].properties.ISO3];
-  await highlighted.first().dispatchEvent("click");
-  const dialog = page.getByRole("dialog", { name: country.name, exact: true });
+  // Every country with a plan is on the map (as a shape).
+  expect(covered.size).toBeGreaterThan(140);
+  // Countries whose indicators are on the page carry a ring.
+  await expect(map.locator('circle[data-iso="KEN"]')).not.toHaveCount(0);
+
+  await map.locator('path[data-iso="ETH"]').first().dispatchEvent("click");
+  const ethiopia = countrySection(page, "Ethiopia");
   await expect(
-    dialog.getByRole("button", { name: "Select plan period" }),
-  ).toHaveText(formatPlanPeriod(mapYearPlan(covered[0].properties.ISO3)));
-  await expect(
-    dialog.getByRole("heading", { name: "Results Framework", exact: true }),
+    ethiopia.getByRole("heading", { level: 2, name: "Ethiopia" }),
   ).toBeVisible();
-  await dialog.getByRole("button", { name: "Close country results" }).click();
+  await expect(page).toHaveURL(/[?&]country=ETH\b/);
   await expect(
-    page.getByRole("button", { name: "Choose a country or area" }),
-  ).toBeFocused();
-  const marker = circles.first();
-  const reference = map.locator('circle[cx="14"][cy="14"]');
-  const markerWidth = (await marker.boundingBox())!.width;
-  const referenceWidth = (await reference.boundingBox())!.width;
-  await map.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await expect(map.locator("svg > g").first()).toHaveAttribute(
-    "transform",
-    /scale\(1\.[1-9]/,
+    ethiopia.getByRole("radio", { name: years(mapYearPlan("ETH")) }),
+  ).toHaveAttribute("aria-checked", "true");
+
+  // Region chips zoom the map; the country stays selected.
+  await page.getByRole("button", { name: /^Africa/ }).click();
+  await expect(page.getByRole("button", { name: /^Africa/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
   );
-  await expect
-    .poll(async () =>
-      Math.abs((await marker.boundingBox())!.width - markerWidth),
-    )
-    .toBeLessThan(0.5);
-  expect(
-    Math.abs((await reference.boundingBox())!.width - referenceWidth),
-  ).toBeLessThan(0.5);
+  await expect(map.getByRole("img")).toHaveAccessibleName(/zoomed to Africa/);
+  await expect(
+    map.locator('path[data-iso="ETH"][data-selected]').first(),
+  ).toBeAttached();
 });
 
-test("sidebar changes plan periods and keeps expenditure without financial disclosures", async ({
+test("search opens a country with its plan, priorities and a priority panel", async ({
   page,
 }) => {
-  await page.goto("/un-system/");
-  await showCountryTeams(page);
-  const dialog = await openCountry(page, "Ethiopia");
-  const period = dialog.getByRole("button", { name: "Select plan period" });
-  await expect(period).toHaveText("Jul 2025–Jun 2030");
-  const framework = dialog.getByRole("region", {
-    name: "Results framework",
-    exact: true,
-  });
-  await expect(framework.getByRole("button").first()).toContainText(
-    "Peace and Governance",
-  );
-  await period.click();
-  await page
-    .getByRole("button", { name: "Jul 2020–Jun 2025", exact: true })
-    .click();
-  await expect(framework.getByRole("button").first()).toContainText("People");
-  const overview = dialog.getByRole("region", {
-    name: "Framework expenditure overview",
-  });
-  await expect(
-    overview.getByText("Required resources", { exact: true }),
-  ).toBeHidden();
-  await expect(
-    overview.getByText("Expenditure", { exact: true }),
-  ).toBeVisible();
-  await expect(overview.locator("details")).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Close country results" }).click();
-  const reopened = await openCountry(page, "Ethiopia");
-  await expect(
-    reopened.getByRole("button", { name: "Select plan period" }),
-  ).toHaveText("Jul 2025–Jun 2030");
-});
-
-test("all country evaluation reports stay grouped by current and previous periods when the financial period changes", async ({
-  page,
-}) => {
-  await page.goto("/system/");
-  await showCountryTeams(page);
-  const kenya = await openCountry(page, "Kenya");
-  const period = kenya.getByRole("button", { name: "Select plan period" });
-  const evaluations = kenya.getByRole("region", {
-    name: "Framework evaluations",
-    exact: true,
-  });
-  const currentGroup = evaluations.getByRole("region", {
-    name: "Current period evaluations",
-    exact: true,
-  });
-  const previousGroup = evaluations.getByRole("region", {
-    name: "Previous period evaluations",
-    exact: true,
-  });
-  const current = currentGroup.getByRole("link", {
-    name: /^Kenya 2022–2027 framework evaluation/,
-  });
-  const past = previousGroup.getByRole("link", {
-    name: /^Kenya 2018–2022 framework evaluation/,
-  });
-  await expect(period).toHaveText(formatPlanPeriod(manifest.plans["1488"]));
-  await expect(current).toHaveAttribute(
-    "href",
-    "https://document.ess.uninfo.org/uninfo-production-main/c855f461-6678-4032-bfde-dcc166724932_FinalUNSDCFEvaluationKenya.pdf",
-  );
-  await expect(current).toHaveAttribute("target", "_blank");
-  await expect(current).toHaveAccessibleName(/\(opens in new tab\)$/);
-  await expect(past).toHaveAttribute(
-    "href",
-    "https://document.ess.uninfo.org/uninfo-production-main/cce7e9d4-ca27-46f7-b264-0a28848ecec5_Final_UNDAF_Kenya_Evaluation_Report_25_01_2022_(005).pdf",
-  );
-  await expect(
-    evaluations.getByText("Cover preview", { exact: true }),
-  ).toHaveCount(2);
-  await period.click();
-  await page
-    .getByRole("button", {
-      name: formatPlanPeriod(manifest.plans["838"]),
-      exact: true,
-    })
-    .click();
-  await expect(past).toHaveAttribute(
-    "href",
-    "https://document.ess.uninfo.org/uninfo-production-main/cce7e9d4-ca27-46f7-b264-0a28848ecec5_Final_UNDAF_Kenya_Evaluation_Report_25_01_2022_(005).pdf",
-  );
-  await expect(current).toBeVisible();
-  await expect(
-    currentGroup.getByRole("heading", { name: /^Current period/ }),
-  ).toHaveText("Current period (Jul 2022–Jun 2027)");
-  await period.click();
-  await page
-    .getByRole("button", {
-      name: formatPlanPeriod(manifest.plans["1488"]),
-      exact: true,
-    })
-    .click();
-  await expect(current).toBeVisible();
-  await expect(past).toBeVisible();
-  await kenya.getByRole("button", { name: "Close country results" }).click();
-
-  const india = await openCountry(page, "India");
-  await expect(
-    india.getByRole("region", {
-      name: "Current period evaluations",
-      exact: true,
-    }),
-  ).toContainText("No verified report for the current period.");
-  await expect(
-    india
-      .getByRole("region", { name: "Previous period evaluations", exact: true })
-      .getByRole("link", { name: /^India 2018–2022 framework evaluation/ }),
-  ).toBeVisible();
-  await india.getByRole("button", { name: "Close country results" }).click();
-
-  const bangladesh = await openCountry(page, "Bangladesh");
-  await expect(
-    bangladesh
-      .getByRole("region", { name: "Previous period evaluations", exact: true })
-      .getByRole("link", {
-        name: /^Bangladesh 2017–2021 framework evaluation/,
-      }),
-  ).toBeVisible();
-  await bangladesh
-    .getByRole("button", { name: "Close country results" })
-    .click();
-
-  const bahrain = await openCountry(page, "Bahrain");
-  const unmatched = bahrain.getByRole("region", {
-    name: "Framework evaluations",
-    exact: true,
-  });
-  await expect(unmatched).toContainText(
-    "No verified report for the current period.",
-  );
-  await expect(unmatched).toContainText(
-    "No verified reports for previous periods.",
-  );
-  await expect(unmatched.getByRole("link")).toHaveCount(2);
-  await expect(
-    unmatched.getByRole("link", { name: /^Evaluating impact/ }),
-  ).toHaveAttribute("href", "https://unsdg.un.org/evaluating-impact");
-  expect(
-    await bahrain.evaluate((node) => {
-      const framework = node.querySelector(
-        'section[aria-label="Results framework"]',
-      );
-      const reports = node.querySelector(
-        'section[aria-label="Framework evaluations"]',
-      );
-      return (
-        !!framework &&
-        !!reports &&
-        !!(
-          framework.compareDocumentPosition(reports) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-        )
-      );
-    }),
-  ).toBe(true);
-  await expect(
-    unmatched.getByRole("link", {
-      name: /^Browse all country-team evaluation documents/,
-    }),
-  ).toHaveAttribute(
-    "href",
-    "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api:Eval&page=0",
-  );
-  await expect(
-    bahrain.getByRole("region", { name: "Framework expenditure overview" }),
-  ).toBeVisible();
-  await expect(
-    bahrain.getByRole("heading", { name: "Results Framework", exact: true }),
-  ).toBeVisible();
-  await page.setViewportSize({ width: 320, height: 844 });
-  await bahrain.getByRole("button", { name: "Close country results" }).click();
-  const mobileKenya = await openCountry(page, "Kenya");
-  await expect(
-    mobileKenya.getByRole("link", {
-      name: /^Kenya 2018–2022 framework evaluation/,
-    }),
-  ).toBeVisible();
-  expect(
-    await mobileKenya.evaluate((node) => node.scrollWidth <= node.clientWidth),
-  ).toBe(true);
-});
-
-test("framework expenditure rows keep descriptions before children without financial drilldowns", async ({
-  page,
-}) => {
+  await page.goto(page_);
+  const nepal = await findCountry(page, "Nepal");
+  await expect(nepal.getByRole("heading", { level: 2 })).toHaveText("Nepal");
+  await expect(page).toHaveURL(/[?&]country=NPL\b/);
   const plan = JSON.parse(
-    readFileSync("public/data/uninfo/plans/794.json", "utf8"),
-  );
-  await page.goto("/system/");
-  await showCountryTeams(page);
-  const dialog = await openCountry(page, "Ethiopia");
-  await dialog.getByRole("button", { name: "Select plan period" }).click();
-  await page
-    .getByRole("button", { name: "Jul 2020–Jun 2025", exact: true })
-    .click();
-  const framework = dialog.getByRole("region", {
-    name: "Results framework",
-    exact: true,
-  });
-  const priorityItem = framework.locator(":scope > ul > li").first();
-  const priority = priorityItem.getByRole("button").first();
-  await expect(priority).toContainText("People");
-  await priority.click();
-  const description = priorityItem.getByText(plan.framework[0].description, {
-    exact: true,
-  });
-  await expect(description).toBeVisible();
-  const outcome = priorityItem.getByRole("button").nth(1);
-  await expect(outcome).toBeVisible();
-  const textBounds = await description.boundingBox();
-  const childBounds = await outcome.boundingBox();
-  expect(textBounds!.y + textBounds!.height).toBeLessThanOrEqual(
-    childBounds!.y,
-  );
-  await expect(priorityItem.locator("details")).toHaveCount(0);
-  await outcome.click();
-  const outcomeItem = outcome.locator("xpath=ancestor::li[1]");
-  await expect(outcomeItem.locator("details")).toHaveCount(0);
-  expect(
-    await dialog.evaluate(
-      (element) => element.scrollWidth <= element.clientWidth,
+    readFileSync(
+      `public/data/uninfo/plans/${mapYearPlan("NPL").id}.json`,
+      "utf8",
     ),
-  ).toBe(true);
+  ) as { framework: unknown[] };
+  await expect(
+    nepal.getByRole("heading", { name: "What the team set out to do" }),
+  ).toBeVisible();
+  const priorities = nepal.getByRole("heading", { level: 4 }).filter({
+    has: page.getByRole("button"),
+  });
+  await expect(priorities.first()).toBeVisible();
+  const priorityButton = priorities.first().getByRole("button");
+  const title = (await priorityButton.textContent())!.trim();
+  expect(plan.framework.length).toBeGreaterThan(0);
+
+  await priorityButton.click();
+  const panel = page.getByRole("dialog", { name: title, exact: true });
+  await expect(panel).toBeVisible();
+  await expect(
+    panel.getByRole("heading", { name: "Outcomes and outputs" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(priorityButton).toBeFocused();
+
+  // Changing the plan period shows that plan's priorities.
+  await page.goto(`${page_}?country=ETH`);
+  const ethiopia = countrySection(page, "Ethiopia");
+  await ethiopia.getByRole("radio", { name: "2020–2025" }).click();
+  await expect(ethiopia.getByRole("heading", { level: 4 }).first()).toHaveText(
+    "People",
+  );
 });
 
-test("shared-workspace plan data can be retried after a failed request", async ({
+test("indicators show a status summary, page in steps and open a panel", async ({
+  page,
+}) => {
+  await page.goto(page_);
+  const featured = Object.entries(manifest.countries).find(([, country]) =>
+    country.plan_ids.includes(results.defaultPlanId),
+  )![1].name;
+  const section = countrySection(page, featured);
+  await expect(section.getByText(/^Featured country team/)).toBeVisible();
+  const indicators = section.getByRole("region", { name: "What changed" });
+  await expect(
+    indicators.getByRole("group", { name: "Filter by status" }),
+  ).toBeVisible();
+  const cards = indicators.locator("article");
+  // Indicators are grouped by priority; a long group shows six, then the rest.
+  const group = indicators
+    .getByRole("region")
+    .filter({ has: page.getByRole("button", { name: /^Show \d+ more/ }) })
+    .first();
+  const more = group.getByRole("button", { name: /^Show \d+ more/ });
+  const hidden = Number((await more.innerText()).match(/\d+/)![0]);
+  await expect(group.locator("article")).toHaveCount(6);
+  await more.click();
+  await expect(group.locator("article")).toHaveCount(6 + hidden);
+  await expect(more).toHaveCount(0);
+
+  // A status chip filters the cards.
+  const met = indicators.getByRole("button", { name: /^Target met/ });
+  await met.click();
+  await expect(met).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.first()).toContainText("Target met");
+  await indicators.getByRole("button", { name: "Clear filters" }).click();
+
+  const open = cards
+    .first()
+    .getByRole("heading", { level: 4 })
+    .getByRole("button");
+  const name = (await open.textContent())!.trim();
+  await open.click();
+  const panel = page.getByRole("dialog", { name, exact: true });
+  await expect(panel).toBeVisible();
+  await expect(
+    panel.getByRole("heading", { name: "Every reported value" }),
+  ).toBeVisible();
+  await expect(panel.getByRole("table")).toBeVisible();
+  await expect(
+    panel.getByRole("link", { name: /^Source record in UN INFO/ }),
+  ).toHaveAttribute("href", /api\.uninfo\.org/);
+  await panel.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await expect(
+    section.getByRole("link", { name: /Kenya 2022–2027 framework evaluation/ }),
+  ).toHaveAttribute("target", "_blank");
+});
+
+test("?country= opens that country; an unknown code falls back to the featured one", async ({
+  page,
+}) => {
+  await page.goto(`${page_}?country=col`);
+  const colombia = countrySection(page, "Colombia");
+  await expect(colombia.getByRole("heading", { level: 2 })).toHaveText(
+    "Colombia",
+  );
+  await expect(colombia.getByText(/^UN country team/)).toBeVisible();
+  await expect(
+    colombia.getByRole("region", { name: "What changed" }),
+  ).toBeVisible();
+
+  await page.goto(`${page_}?country=XXX`);
+  await expect(page.getByText(/^Featured country team/)).toBeVisible();
+
+  // A country without indicators on the page says so.
+  await page.goto(`${page_}?country=SDN`);
+  const sudan = countrySection(page, "Sudan");
+  await expect(
+    sudan.getByRole("heading", { name: "Indicators" }),
+  ).toBeVisible();
+  await expect(sudan.getByRole("region", { name: "What changed" })).toHaveCount(
+    0,
+  );
+});
+
+test("shared-plan data can be retried after a failed request", async ({
   page,
 }) => {
   const planId = mapYearPlan("COK").id;
-  await page.goto("/system/");
-  await showCountryTeams(page);
   let fail = true;
   await page.route(`**/data/uninfo/plans/${planId}.json`, async (route) => {
     if (fail) await route.fulfill({ status: 503, body: "unavailable" });
     else await route.continue();
   });
-  const dialog = await openCountry(page, "Cook Islands");
-  await expect(dialog.getByRole("alert")).toContainText(
-    "Plan data could not be loaded",
+  await page.goto(`${page_}?country=COK`);
+  const section = countrySection(page, "Cook Islands");
+  await expect(section.getByRole("alert")).toContainText(
+    "The plan could not be loaded",
   );
   fail = false;
-  await dialog.getByRole("button", { name: "Try again" }).click();
-  await expect(dialog.getByText(/Shared workspace covering/)).toContainText(
-    "Samoa",
-  );
+  await section.getByRole("button", { name: "Try again" }).click();
   await expect(
-    dialog.getByRole("heading", {
-      name: "Shared framework overview",
-      exact: true,
-    }),
+    section.getByRole("heading", { level: 4 }).first(),
   ).toBeVisible();
+  await expect(section).toContainText(/shared with 13 other countries/);
 });
 
-test("mobile country and period controls work when the basemap fails", async ({
+test("on mobile, search works when the basemap fails, without sideways scroll", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/data/world-map.geojson", (route) =>
     route.fulfill({ status: 503, body: "unavailable" }),
   );
-  await page.goto("/system/");
-  await showCountryTeams(page);
+  await page.goto(page_);
   await expect(
-    page.getByRole("status").filter({ hasText: "Use the country selector" }),
+    page.getByRole("alert").filter({ hasText: "The map could not be loaded" }),
   ).toBeVisible();
-  const dialog = await openCountry(page, "Ethiopia");
-  await dialog.getByRole("button", { name: "Select plan period" }).click();
-  await page
-    .getByRole("button", { name: "Jul 2020–Jun 2025", exact: true })
-    .click();
-  await expect(
-    dialog.getByRole("heading", { name: "Results Framework", exact: true }),
-  ).toBeVisible();
+  const ethiopia = await findCountry(page, "Ethiopia");
+  await expect(ethiopia.getByRole("heading", { level: 2 })).toHaveText(
+    "Ethiopia",
+  );
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);

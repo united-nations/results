@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { PillToggle, formatValue } from "../shared/look";
+import { PillToggle, formatValue } from "@/components/look";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import type { VariantProps } from "../types";
 import { buildMoneyIndex, groupByProgramme, programmeMandates } from "./model";
@@ -94,8 +94,14 @@ export default function View({
   return (
     <div className={styles.view} id="finder-top">
       <SentenceFilter filter={filter} stickyCompact className={styles.hero} />
-      <Portrait filter={filter} context={context} />
-      {count === 0 ? (
+      {!filter.ready ? (
+        // The URL is not read yet: no counts, so a deep link does not
+        // first show the unfiltered numbers.
+        <div className={styles.pending} aria-busy="true" />
+      ) : (
+        <Portrait filter={filter} context={context} />
+      )}
+      {!filter.ready ? null : count === 0 ? (
         <EmptyState filter={filter} />
       ) : (
         <section className={styles.results} aria-labelledby="finder-results">

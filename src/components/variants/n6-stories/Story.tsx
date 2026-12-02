@@ -12,11 +12,12 @@ import {
   areaStyle,
   beneficiaryIcon,
   beneficiaryLabel,
-} from "../shared/look";
+} from "@/components/look";
 import type { SentenceFilterState } from "../shared/sentence";
 import {
   filteredMoneyNote,
   formatMoneyOn,
+  moneyScope,
   moneyValue,
   moneyWords,
   peacekeepingNote,
@@ -33,6 +34,7 @@ import {
   featuredResults,
   mentionsPeacekeeping,
   reported,
+  spendingClaim,
   storyMoney,
   reportYear,
   type Story as StoryData,
@@ -41,7 +43,7 @@ import { LeadFeature } from "./LeadFeature";
 import { ProgrammePanel, type AreaTotal } from "./ProgrammePanel";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
 import { ResultsPanel } from "./ResultsPanel";
-import { Reveal, useShown } from "./Reveal";
+import { Reveal, revealData, useShown } from "./Reveal";
 import styles from "./stories.module.css";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
@@ -100,14 +102,14 @@ function Hero({
   headingId: string;
   eager: boolean;
 }) {
-  const [ref, shown] = useShown<HTMLDivElement>();
+  const [ref, shown, armed] = useShown<HTMLDivElement>();
   const photo = story.photo;
   const number = String(story.number).padStart(2, "0");
   if (!photo)
     return (
       <div
         ref={ref}
-        data-shown={shown ? "" : undefined}
+        {...revealData(shown, armed)}
         className={cn(pageContainer, styles.reveal, "pt-12 sm:pt-16")}
       >
         <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-foreground/70 uppercase">
@@ -132,7 +134,7 @@ function Hero({
       </div>
     );
   return (
-    <div ref={ref} data-shown={shown ? "" : undefined} className={styles.hero}>
+    <div ref={ref} {...revealData(shown, armed)} className={styles.hero}>
       {photo && (
         <Image
           src={withBasePath(photo.src)}
@@ -154,7 +156,7 @@ function Hero({
       >
         <div
           className={cn(styles.reveal, "max-w-3xl")}
-          data-shown={shown ? "" : undefined}
+          {...revealData(shown, armed)}
         >
           <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
             <span className="tabular-nums">Chapter {number}</span>
@@ -177,8 +179,11 @@ function Hero({
           )}
           {story.headline && (
             <p className="mt-3 text-xs text-white/65">
-              Annual Report {priorityAreaPhotoReport.year} of the
-              Secretary-General
+              {spendingClaim(story.headline)
+                ? // The report's own figure; not comparable with the
+                  // programme money below (C1).
+                  `${spendingClaim(story.headline)} (Annual Report ${priorityAreaPhotoReport.year} of the Secretary-General).`
+                : `Annual Report ${priorityAreaPhotoReport.year} of the Secretary-General`}
             </p>
           )}
         </div>
@@ -232,6 +237,8 @@ export function Story({
   const results = match?.results ?? story.results;
   const units = match?.units ?? story.units;
   const who = filter.state.who;
+  // Until the filter has read the URL, counts would flash (C7).
+  const ready = filter.ready;
   const [moreChips, setMoreChips] = useState(false);
   const [allTiles, setAllTiles] = useState(false);
   const [sort, setSort] = useState<Sort>("size");
@@ -301,6 +308,10 @@ export function Story({
         unit,
         count: unit.results.filter((result) => ids.has(result.id)).length,
         money: money.units.get(unit.key) ?? null,
+        office: (() => {
+          const office = money.offices.get(unit.entity.id);
+          return reported(office?.rest ?? office?.total ?? null);
+        })(),
       }))
       .filter(({ count }) => count > 0);
     return list.sort(
@@ -391,7 +402,7 @@ export function Story({
                   key={value}
                   selected={who === value}
                   icon={beneficiaryIcon(value)}
-                  count={count}
+                  count={ready ? count : undefined}
                   onClick={() => chooseWho(who === value ? null : value)}
                   title={value}
                   className="shrink-0"
@@ -455,7 +466,8 @@ export function Story({
                   setPanel({ kind: "results", opener: event.currentTarget });
                 }}
               >
-                See all {results.length} {match ? "matching " : ""}results
+                See all {ready ? `${results.length} ` : ""}
+                {match ? "matching " : ""}results
               </ActionPill>
             )}
           </Rail>
@@ -465,7 +477,7 @@ export function Story({
           <Rail label="The programmes behind it" color={story.color}>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <p className="max-w-2xl text-sm text-foreground/75">
-                {match ? (
+                {!ready ? null : match ? (
                   <>
                     {tiles.length} matching{" "}
                     {tiles.length === 1 ? "programme" : "programmes"}
@@ -489,12 +501,15 @@ export function Story({
                       The offices of these {story.units.length} programmes:{" "}
                       <span className="font-semibold text-foreground tabular-nums">
                         {formatMoneyOn(total)}
-                      </span>{" "}
-                      {moneyWords("all", year)}.
+                      </span>
+                      .{" "}
+                      <span className="text-foreground/60">
+                        {moneyScope.results} (all funding sources).
+                      </span>
                     </>
                   )
                 )}
-                {mentionsPeacekeeping(story) && ` ${peacekeepingNote}`}
+                {ready && mentionsPeacekeeping(story) && ` ${peacekeepingNote}`}
               </p>
               <PillToggle<Sort>
                 label="Sort programmes"
@@ -508,6 +523,7 @@ export function Story({
             </div>
             <ProgrammeTiles
               units={shownTiles}
+              showCounts={ready}
               year={year}
               onOpen={(unit, opener) =>
                 setPanel({

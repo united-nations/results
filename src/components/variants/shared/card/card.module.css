@@ -12,7 +12,7 @@
   overflow: hidden;
   /* Long one-line footer text must not widen grid or flex parents. */
   contain: inline-size;
-  border-radius: 1rem;
+  border-radius: var(--radius-card, 16px);
   border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   /* A trace of the area hue, so a grid of cards carries the chapter. */
   background: color-mix(in oklab, var(--area) 3%, white);
@@ -20,9 +20,7 @@
   text-align: start;
   color: var(--foreground);
   cursor: pointer;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 2px 8px rgb(0 0 0 / 0.04);
+  box-shadow: var(--shadow-card);
   transition:
     transform 200ms ease-out,
     box-shadow 200ms ease-out,
@@ -40,15 +38,13 @@
 .card:hover {
   transform: translateY(-2px);
   border-color: color-mix(in oklab, var(--area) 30%, transparent);
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.06),
-    0 12px 28px rgb(0 0 0 / 0.1);
+  box-shadow: var(--shadow-lift);
 }
 .card:hover::before {
   height: 5px;
 }
 .card:focus-visible {
-  outline: 2px solid var(--color-un-blue);
+  outline: 2px solid var(--focus, #009edb);
   outline-offset: 3px;
 }
 .card[data-tone="onPhoto"] {
@@ -335,9 +331,10 @@
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 .programme {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 0.8125rem;
   line-height: 1.125rem;
   color: var(--area-ink);
@@ -407,66 +404,6 @@
 }
 
 /* Detail panel: one family with the Stories programme panel. */
-.panelShell {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  width: min(40rem, 100vw);
-  height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: #f7f5f1;
-  box-shadow: 0 0 48px rgb(0 0 0 / 0.25);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .panelShell[data-state="open"] {
-    animation: panelIn 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-}
-@keyframes panelIn {
-  from {
-    transform: translateX(2.5rem);
-    opacity: 0;
-  }
-}
-.panelHeader {
-  position: relative;
-  flex: none;
-  min-height: 10rem;
-  padding: 2rem 4.5rem 1.5rem 2rem;
-  background: var(--area-tint-strong);
-}
-.panelEyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--area-ink);
-}
-.panelDot {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 999px;
-  background: var(--area);
-}
-.panelTitle {
-  margin-top: 0.625rem;
-  font-size: 1.875rem;
-  line-height: 1.15;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
-}
-.panelTitle::first-letter {
-  text-transform: uppercase;
-}
 .panelHeaderMeta {
   display: flex;
   flex-wrap: wrap;
@@ -479,31 +416,10 @@
 .pillOnTint {
   background: white;
 }
-.panelClose {
-  position: absolute;
-  top: 1rem;
-  inset-inline-end: 1rem;
-  display: inline-grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.75);
-  color: var(--foreground);
-  transition: background-color 150ms ease-out;
-}
-.panelClose:hover {
-  background: white;
-}
-.panelClose:focus-visible {
-  outline: 2px solid var(--color-un-blue);
-  outline-offset: 2px;
-}
 .panel {
   display: flex;
   flex-direction: column;
   gap: 2rem;
-  padding: 2rem;
 }
 .panel > * {
   max-width: 62ch;
@@ -608,7 +524,7 @@
   text-underline-offset: 4px;
 }
 .readMore:focus-visible {
-  outline: 2px solid var(--color-un-blue);
+  outline: 2px solid var(--focus, #009edb);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -630,18 +546,6 @@
 .globalIcon svg {
   width: 1.75rem;
   height: 1.75rem;
-}
-
-@media (max-width: 30rem) {
-  .panelHeader {
-    padding: 1.5rem 4rem 1.25rem 1.25rem;
-  }
-  .panelTitle {
-    font-size: 1.5rem;
-  }
-  .panel {
-    padding: 1.5rem 1.25rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

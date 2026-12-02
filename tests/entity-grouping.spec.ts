@@ -3,7 +3,7 @@ import { test, expect } from "./static-preview";
 test("political mission category headings retain separate named mission groups", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const political = page.locator('section[data-kind="section"]').filter({
     has: page.getByRole("heading", { level: 3, name: /^Political affairs/ }),
   });
@@ -38,7 +38,7 @@ test("political mission category headings retain separate named mission groups",
 test("a regional commission keeps its eight subprogrammes instead of a merged card group", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const europe = page.locator('section[data-kind="section"]').filter({
     has: page.getByRole("heading", {
       level: 3,
@@ -62,7 +62,7 @@ test("a regional commission keeps its eight subprogrammes instead of a merged ca
 test("commission and duty station sections omit collective headings and retain their subprogrammes", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   for (const { sections } of [
     {
       sections: [

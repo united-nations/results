@@ -14,13 +14,17 @@ import {
   areaShortName,
   areaStyle,
   formatValue,
-} from "../shared/look";
+} from "@/components/look";
 import {
   chfNote,
   filteredMoneyNote,
   formatMoneyOn,
+  moneyScope,
   moneyWords,
+  noMoneyPhrase,
   officeRestLabel,
+  allSecretariatMoney,
+  resultsScopeNote,
   peacekeepingNote,
   selectionMoney,
 } from "../shared/money";
@@ -41,6 +45,7 @@ import styles from "./finder.module.css";
 type SortKey = "money" | "results" | "name";
 const pageSize = 25;
 const year = 2025;
+const sentenceCase = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** Share of the selection's money: "43% of total", "<1% of total". */
 function shareLabel(share: number) {
@@ -170,6 +175,7 @@ export function ProgrammeTable({
   };
 
   const totalText = total ? formatMoneyOn(total.money) : null;
+  const allMoney = useMemo(() => allSecretariatMoney(budget), [budget]);
 
   return (
     <div className={styles.programmes}>
@@ -191,8 +197,11 @@ export function ProgrammeTable({
               </ExternalLink>
             </MoneyTooltip>
           ) : (
-            <p className={styles.fundingMuted}>Money not reported</p>
+            <p className={styles.fundingMuted}>
+              {sentenceCase(noMoneyPhrase.none)}
+            </p>
           )}
+          <p className={styles.scopeLine}>{moneyScope.results}</p>
         </div>
         <div className={styles.totalSide}>
           {total && <SourceBar money={total.money} />}
@@ -202,16 +211,17 @@ export function ProgrammeTable({
             other assessed and voluntary (extrabudgetary) funds.{" "}
             {filtered && `${filteredMoneyNote} `}
             {withoutOwn > 0 &&
-              `${formatValue(withoutOwn)} ${withoutOwn === 1 ? "programme reports" : "programmes report"} spending only for the office as a whole. `}
+              `${formatValue(withoutOwn)} ${withoutOwn === 1 ? "programme" : "programmes"}: ${noMoneyPhrase.officeOnly}. `}
             {hasChf && `${chfNote} `}
-            {mentionsPeace && peacekeepingNote}
+            {mentionsPeace && `${peacekeepingNote} `}
+            {allMoney && resultsScopeNote(allMoney)}
           </p>
         </div>
       </div>
 
       <table className={styles.table}>
         <caption className="sr-only">
-          Programmes of {filter.description.toLowerCase()}, sorted by {sort.key}
+          Programmes of {filter.phrase}, sorted by {sort.key}
         </caption>
         <thead>
           <tr>
@@ -335,11 +345,13 @@ function Row({
         {!money ? (
           <span className={styles.fundingMuted}>
             {row.office.rest || row.office.line
-              ? `In ${row.office.label} as a whole`
-              : "Not reported"}
+              ? sentenceCase(noMoneyPhrase.officeOnly)
+              : sentenceCase(noMoneyPhrase.none)}
           </span>
         ) : value === 0 ? (
-          <span className={styles.fundingMuted}>No spending in {year}</span>
+          <span className={styles.fundingMuted}>
+            {sentenceCase(noMoneyPhrase.none)}
+          </span>
         ) : (
           <MoneyTooltip linked={money}>
             <ExternalLink
@@ -407,7 +419,7 @@ function OfficeMembers({
           {count === 1 ? "1 programme" : `${formatValue(count)} programmes`}
           {row.money
             ? ` · ${officeRestLabel.toLowerCase()}`
-            : " without money of their own"}
+            : ` · ${noMoneyPhrase.none}`}
         </span>
         <ChevronDown aria-hidden data-open={open || undefined} />
       </button>

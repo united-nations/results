@@ -1,10 +1,9 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
+import { FlaskConical } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { typography } from "@un-eosg/ui/typography";
 import { cn } from "@/lib/utils";
-import { pageContainer } from "@/lib/site-config";
 
 export type PrototypeOption = {
   id: string;
@@ -42,9 +41,6 @@ export function useVariantSelection<T extends { id: string }>(
   return { active, select };
 }
 
-const optionLabel = (option: PrototypeOption) =>
-  option.date ? `${option.label} · ${option.date}` : option.label;
-
 type BarProps = {
   options: readonly PrototypeOption[];
   groups: readonly PrototypeGroup[];
@@ -68,100 +64,90 @@ function BarView({
   active: PrototypeOption;
   select: (id: string) => void;
 }) {
-  const groupRows = groups.map((group) => (
-    <div
-      key={group.id}
-      role="radiogroup"
-      aria-label={group.label}
-      className="flex flex-wrap items-center gap-1"
-    >
-      <span
-        className={cn(typography.caption, "w-28 shrink-0 text-background/70")}
-      >
-        {group.label}
-      </span>
-      {options
-        .filter((option) => option.group === group.id)
-        .map((option) => {
-          const selected = option.id === active.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              title={option.description}
-              onClick={() => select(option.id)}
-              className={cn(
-                typography.caption,
-                "rounded-sm px-2.5 py-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
-                selected
-                  ? "bg-background font-medium text-foreground"
-                  : "text-background/85 hover:bg-background/15 hover:text-background",
-              )}
-            >
-              {optionLabel(option)}
-            </button>
-          );
-        })}
-    </div>
-  ));
+  const row = useRef<HTMLDivElement>(null);
+  // Keep the chosen pill in view in the scrolling row on narrow screens
+  // (horizontal scroll only, so the page itself never jumps).
+  useEffect(() => {
+    const container = row.current;
+    const pill = container?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (!container || !pill || container.scrollWidth <= container.clientWidth)
+      return;
+    const left = pill.offsetLeft - container.offsetLeft;
+    if (
+      left < container.scrollLeft ||
+      left + pill.offsetWidth > container.scrollLeft + container.clientWidth
+    )
+      container.scrollLeft = left - 16;
+  }, [active.id]);
+
   return (
     <section
       aria-label="Prototype views"
-      className="border-b-4 border-un-blue bg-foreground text-background"
+      className="bg-[#1b1a17] text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]"
     >
-      <div
-        className={cn(
-          pageContainer,
-          "grid gap-x-6 gap-y-1.5 py-3 md:grid-cols-[9rem_1fr]",
-        )}
-      >
-        <p
-          className={cn(
-            typography.eyebrow,
-            "pt-1 text-background/70 max-md:hidden",
-          )}
+      <div className="mx-auto w-full max-w-screen-2xl py-2 sm:px-8">
+        <div
+          ref={row}
+          className="flex [scrollbar-width:none] items-center gap-x-5 gap-y-2 overflow-x-auto max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)] max-sm:px-4 md:flex-wrap [&::-webkit-scrollbar]:hidden"
         >
-          Prototype views
-        </p>
-        <label className="flex items-center gap-3 md:hidden">
-          <span
-            className={cn(typography.eyebrow, "shrink-0 text-background/70")}
-          >
+          <p className="flex shrink-0 items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-white/55 uppercase">
+            <FlaskConical aria-hidden className="size-3.5" />
             Prototype
-          </span>
-          <select
-            value={active.id}
-            onChange={(event) => select(event.target.value)}
-            className={cn(
-              typography.body,
-              "h-9 min-w-0 flex-1 rounded-md border border-background/30 bg-foreground px-2 text-background focus-visible:outline-2 focus-visible:outline-un-blue",
-            )}
-          >
-            {groups.map((group) => (
-              <optgroup key={group.id} label={group.label}>
-                {options
-                  .filter((option) => option.group === group.id)
-                  .map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {optionLabel(option)}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <div className="space-y-1 max-md:hidden">{groupRows}</div>
-        <p
-          className={cn(
-            typography.caption,
-            "text-background/75 max-md:line-clamp-2 md:col-start-2",
-          )}
-          aria-live="polite"
-        >
-          <span className="font-medium text-background">{active.label}.</span>{" "}
-          {active.description}
+          </p>
+          {groups.map((group) => (
+            <div
+              key={group.id}
+              role="radiogroup"
+              aria-label={group.label}
+              className="flex shrink-0 items-center gap-1"
+            >
+              <span className="me-1.5 text-xs whitespace-nowrap text-white/50">
+                {group.label}
+              </span>
+              {options
+                .filter((option) => option.group === group.id)
+                .map((option) => {
+                  const selected = option.id === active.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      title={
+                        option.date
+                          ? `${option.date}: ${option.description}`
+                          : option.description
+                      }
+                      onClick={() => select(option.id)}
+                      className={cn(
+                        "inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-xs whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue",
+                        selected
+                          ? "bg-white font-semibold text-[#1b1a17] shadow-sm"
+                          : "text-white/80 ring-1 ring-white/15 ring-inset hover:bg-white/10 hover:text-white",
+                      )}
+                    >
+                      {option.label}
+                      {option.date && (
+                        <span
+                          className={cn(
+                            "font-normal max-xl:hidden",
+                            selected ? "text-[#1b1a17]/55" : "text-white/45",
+                          )}
+                        >
+                          {option.date}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
+          ))}
+        </div>
+        {/* The description of the chosen view: in each pill's tooltip, and
+            announced here when the view changes. */}
+        <p className="sr-only" aria-live="polite">
+          {active.label}. {active.description}
         </p>
       </div>
     </section>

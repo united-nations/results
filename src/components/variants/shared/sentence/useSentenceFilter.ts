@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { Users, type LucideIcon } from "lucide-react";
 import {
@@ -17,11 +18,15 @@ import {
 } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { entityLabel, shortEntityName } from "../units";
-import { areaShortName } from "../look/area";
+import {
+  areaColor,
+  areaShortName,
+  otherAreaColor,
+} from "@/components/look/area";
 import {
   beneficiaryIcon,
   beneficiaryLabel as lookBeneficiaryLabel,
-} from "../look/beneficiary";
+} from "@/components/look/beneficiary";
 import { updateUrlParams, useUrlSearch } from "./url-state";
 import {
   buildBudgetTree,
@@ -105,6 +110,9 @@ export type SentenceFilter = {
   /** Plain sentence of the current filter, e.g. "Results achieved in 2025
    * about Human rights in Africa by DPPA". For headings and aria-live. */
   description: string;
+  /** The description to use inside a sentence: "all results about Peace
+   * and Security by DPPA" (do not lower-case `description`: names). */
+  phrase: string;
   /** True when anything differs from "all results … any office". */
   isSet: boolean;
   /** The text of each blank. */
@@ -125,13 +133,20 @@ export type SentenceFilter = {
   budgetTree: BudgetTree;
   /** Budget structure read from the free text, e.g. ["DPPA"]. */
   queryLabels: string[];
-  /** Colour of the chosen priority area, if any. */
+  /** False until the URL has been read (prerender and hydration): show a
+   * neutral placeholder instead of counts, so a deep link does not first
+   * show the unfiltered total. */
+  ready: boolean;
+  /** Colour of the chosen priority area (vivid data colour), if any. */
   topicColor?: string;
   achievedYear: number;
   edition: number;
 };
 
+/** @deprecated The topic list now says "Other work" (areaShortName). */
 export const otherTopicLabel = "Other (no main priority area)";
+
+const noSubscribe = () => () => {};
 
 /** One label set with the other views (shared/look). */
 function beneficiaryLabel(value: string) {
@@ -222,6 +237,23 @@ export function useSentenceFilter({
     };
   }, [filterOptions, context]);
   const search = useUrlSearch();
+  // False while prerendering and hydrating: the URL is not read yet, so
+  // counts are not known (the static HTML has no query string).
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  // Counts follow the deferred state; right after hydration it still holds
+  // the prerendered (unfiltered) state for one render.
+  const deferredSearch = useDeferredValue(search);
+  const ready =
+    !url ||
+    (hydrated &&
+      !(
+        deferredSearch === "" &&
+        sentenceParamKeys.some((key) => new URLSearchParams(search).has(key))
+      ));
   const state = useMemo(() => {
     if (!url) return local;
     const params = new URLSearchParams(search);
@@ -367,7 +399,7 @@ export function useSentenceFilter({
         label: "Any topic",
         // All area colours in one dot.
         color: `conic-gradient(${context.priorities
-          .map((priority) => priority.color)
+          .map((priority) => areaColor(priority.name, context))
           .join(", ")})`,
         count: counts.topic.total,
       },
@@ -378,7 +410,7 @@ export function useSentenceFilter({
           areaShortName(priority.name, context) !== priority.name
             ? priority.name
             : undefined,
-        color: priority.color,
+        color: areaColor(priority.name, context),
         count: counts.topic.map.get(priority.name) ?? 0,
       })),
       ...filterOptions.priority
@@ -390,7 +422,9 @@ export function useSentenceFilter({
         )
         .map((option) => ({
           value: option.value,
-          label: otherTopicLabel,
+          label: areaShortName(option.value, context),
+          secondary: "No main priority area",
+          color: otherAreaColor,
           count: counts.topic.map.get(option.value) ?? 0,
         })),
     ],
@@ -560,6 +594,8 @@ export function useSentenceFilter({
   ]
     .filter(Boolean)
     .join(" ");
+  // Only the first letter changes, so names keep their case ("by DPPA").
+  const phrase = description[0].toLowerCase() + description.slice(1);
 
   const set = useCallback(
     (patch: Partial<SentenceState>, options?: ChangeOptions) =>
@@ -591,6 +627,7 @@ export function useSentenceFilter({
     matches,
     counts,
     description,
+    phrase,
     isSet: isSentenceSet(state),
     display: {
       kind: kindDisplay,
@@ -608,9 +645,8 @@ export function useSentenceFilter({
     offices,
     budgetTree,
     queryLabels: parsed.labels,
-    topicColor: context.priorities.find(
-      (priority) => priority.name === state.topic,
-    )?.color,
+    topicColor: state.topic ? areaColor(state.topic, context) : undefined,
+    ready,
     achievedYear,
     edition,
   };

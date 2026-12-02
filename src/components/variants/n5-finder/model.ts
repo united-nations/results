@@ -14,19 +14,13 @@ import {
   type SecretariatMandates,
 } from "@/lib/secretariat-mandates";
 import type { ExplorerResult } from "@/lib/result-explorer";
-import { resultProgramme } from "../shared/card";
+import {
+  achievedFirst,
+  groupsByAchieved,
+  resultProgramme,
+} from "../shared/card";
 import { officeMoney, type Money } from "../shared/money";
 import { shortEntityName } from "../shared/units";
-
-/** Achieved results before planned ones; otherwise keep the data order. */
-export function achievedFirst(results: ExplorerResult[]) {
-  const rank = (result: ExplorerResult) =>
-    result.kind === "performance" ? 0 : 1;
-  return results
-    .map((result, index) => ({ result, index }))
-    .sort((a, b) => rank(a.result) - rank(b.result) || a.index - b.index)
-    .map((entry) => entry.result);
-}
 
 export type ProgrammeGroup = {
   key: string;
@@ -41,9 +35,9 @@ export type ProgrammeGroup = {
   achieved: number;
 };
 
-/** Matching results by programme unit, in the order of the priority areas
- * ("Other" last); within an area, programmes with more achieved results
- * come first, then those with more results. */
+/** Matching results by programme unit. Programmes with more achieved
+ * results come first (then more results, then by area and name), so
+ * "achieved first" is true for the grouped list too. */
 export function groupByProgramme(
   results: ExplorerResult[],
   context: SecretariatContext,
@@ -78,13 +72,12 @@ export function groupByProgramme(
     );
     return index < 0 ? context.priorities.length : index;
   };
-  return groups.sort(
+  groups.sort(
     (a, b) =>
       areaRank(a.priority) - areaRank(b.priority) ||
-      b.achieved - a.achieved ||
-      b.results.length - a.results.length ||
       a.name.localeCompare(b.name),
   );
+  return groupsByAchieved(groups, (group) => group.results);
 }
 
 export type Mandates = {

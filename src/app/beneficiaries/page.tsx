@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { SecretariatOverview } from "@/components/SecretariatOverview";
+import { SiteShell } from "@/components/SiteShell";
+import { MovedPage } from "@/components/MovedPage";
 
-export const metadata: Metadata = {
-  title: "UN Secretariat Results",
-};
+export const metadata: Metadata = { title: "UN Secretariat Results" };
 
 export default function Beneficiaries() {
-  return <SecretariatOverview />;
+  return (
+    <SiteShell activeHref="/secretariat">
+      <MovedPage
+        href="/secretariat/results/?view=n5-finder"
+        label="the Results finder"
+      />
+    </SiteShell>
+  );
 }

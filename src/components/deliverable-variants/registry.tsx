@@ -22,7 +22,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     label: "Categories",
     date: "24 Nov",
     description:
-      "Categories and subcategories as expanders, with planned and achieved totals and programme groups of cards.",
+      "Five category tabs; each output type with its 2025 total, plan bar and its outputs as cards.",
     Component: view(() => import("./current/View")),
   },
   {
@@ -30,7 +30,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "In numbers",
     description:
-      "What the Secretariat produces, in plain words and large figures: one figure per output type, each with its offices and lines.",
+      "Three large 2025 figures, then one tile per output type with its plan bar and offices.",
     Component: view(() => import("./d1-numbers/View")),
   },
   {
@@ -38,7 +38,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "Output matrix",
     description:
-      "Offices against output types in one table: who produces what, and how much of the 2025 plan was delivered.",
+      "Offices against output types as a heat map: delivered, or share of plan. On phones, one type at a time.",
     Component: view(() => import("./d2-matrix/View")),
   },
   {
@@ -46,7 +46,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "Office profiles",
     description:
-      "One short profile per office: what it delivered in 2025, in a sentence, with its lines, results and money one click away.",
+      "Offices per area: the largest as cards with their main figure and money, the rest as rows.",
     Component: view(() => import("./d3-offices/View")),
   },
   {
@@ -54,9 +54,9 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "new",
     label: "Delivery check",
     description:
-      "Planned against delivered for every numerical line in 2025, with the largest differences first.",
+      "How many outputs met their 2025 plan, then the largest shortfalls or excesses as cards.",
     Component: view(() => import("./d4-delivery/View")),
   },
 ];
 
-export const defaultDeliverableVariant = "current";
+export const defaultDeliverableVariant = "d1-numbers";

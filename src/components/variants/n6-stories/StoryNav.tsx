@@ -1,7 +1,7 @@
 "use client";
 
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { areaStyle } from "../shared/look";
+import { areaStyle } from "@/components/look";
 import type { Story } from "./model";
 import styles from "./stories.module.css";
 

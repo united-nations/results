@@ -5,7 +5,7 @@ const debug = process.env.NEXT_PUBLIC_DEBUG_HIERARCHY === "true";
 test("hierarchy diagnostics follow the feature flag and identify semantic levels", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const labels = page.locator("[data-hierarchy-category]");
   if (!debug) {
     await expect(labels).toHaveCount(0);
@@ -63,7 +63,7 @@ test("hierarchy diagnostics follow the feature flag and identify semantic levels
     ).toBeVisible();
   }
 
-  await page.goto("/secretariat/deliverables/");
+  await page.goto("/secretariat/deliverables/?view=current");
   const deliverables = page.getByRole("region", {
     name: "Secretariat deliverables",
     exact: true,

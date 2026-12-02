@@ -12,7 +12,7 @@ import { entityLabel, unitFunding } from "../shared/units";
 import { formatMoney, moneySplit } from "../shared/money";
 import { nodeLabels, type LabelMode, type ZoomNode } from "./model";
 import { ResultCard } from "../shared/card";
-import { ActionPill } from "../shared/look";
+import { ActionPill } from "@/components/look";
 import styles from "./zoom.module.css";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;

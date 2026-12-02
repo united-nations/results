@@ -1,4 +1,4 @@
-// Data logic of the Stories view. Copied from n3-chapters/chapters.ts (that
+// Data logic of the Stories view. Originally copied from the removed n3-chapters/chapters.ts (that
 // view stays unchanged) and extended with what the photo chapters need.
 import { unclassified, type ExplorerResult } from "@/lib/result-explorer";
 import {
@@ -12,8 +12,14 @@ import {
   priorityAreaReport,
   type PriorityAreaPhoto,
 } from "@/lib/priority-area-context";
-import { areaColor, areaShortName } from "../shared/look";
-import { officeMoney, type Money, type OfficeMoney } from "../shared/money";
+import { areaColor, areaShortName } from "@/components/look";
+import { achievedFirst } from "../shared/card";
+import {
+  annualReportQuote,
+  officeMoney,
+  type Money,
+  type OfficeMoney,
+} from "../shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   buildProgrammeUnits,
@@ -164,7 +170,7 @@ export function buildStories(
  * planned ones, results with a figure first, and spread across entities and
  * programme units. (Same rule as n3-chapters.) */
 export function featuredResults(results: ExplorerResult[], count = 3) {
-  const ordered = headlineOrder(results);
+  const ordered = achievedFirst(headlineOrder(results));
   const picked: ExplorerResult[] = [];
   const entities = new Set<string>();
   const units = new Set<string>();
@@ -191,10 +197,12 @@ export function featuredResults(results: ExplorerResult[], count = 3) {
   return leadWithFigure(picked);
 }
 
-/** The large first card works best with a real figure. */
+/** The large first card works best with a real figure (an achieved one
+ * when the chapter has achieved results: achieved first stays true). */
 function leadWithFigure(results: ExplorerResult[]) {
   const index = results.findIndex(
-    (result) => result.highlight?.kind === "figure",
+    (result) =>
+      result.highlight?.kind === "figure" && result.kind === results[0].kind,
   );
   if (index <= 0) return results;
   return [results[index], ...results.filter((_, other) => other !== index)];
@@ -254,4 +262,16 @@ export function storyMoney(budget: SecretariatBudget, story: Story) {
 /** Money that was reported; a sum of nothing is not shown as $0. */
 export function reported(money: Money | null): Money | null {
   return money && (money.usd > 0 || money.chf > 0) ? money : null;
+}
+
+/** A spending figure in an annual-report headline ("… 46 per cent of UN
+ * Secretariat spending ($7.6 billion) in Africa"), quoted as the report's
+ * own figure, which includes peacekeeping (C1); null when there is none. */
+export function spendingClaim(headline: string) {
+  const found = headline.match(
+    /Secretariat spending \((\$[\d.]+ (?:billion|million))\) in ([A-Z][\w ]*\w)/,
+  );
+  return found
+    ? annualReportQuote(`${found[1]} of UN Secretariat spending in ${found[2]}`)
+    : null;
 }

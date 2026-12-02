@@ -2,10 +2,8 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, ChevronUp, ListFilter, Undo2 } from "lucide-react";
-import { Tooltip } from "@un-eosg/ui/components/tooltip";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { ResultCard } from "../shared/card";
 import {
   ActionPill,
   PillToggle,
@@ -13,11 +11,11 @@ import {
   areaStyle,
   countLabel,
   formatValue,
-} from "../shared/look";
+} from "@/components/look";
 import type { SentenceFilterState } from "../shared/sentence";
 import { ProgrammeFunding } from "./Money";
+import { achievedFirst, ResultCard } from "../shared/card";
 import {
-  achievedFirst,
   type LinkedMoney,
   type Mandates,
   type OfficeMoneyIndex,
@@ -344,21 +342,15 @@ function Grouped({
                   </p>
                 </div>
                 {groups.length > 1 && onlyOne !== group.budgetKey && (
-                  <Tooltip content="Only this programme">
-                    <button
-                      type="button"
-                      className={styles.groupFocus}
-                      aria-label={`Show only ${group.name}`}
-                      onClick={() => {
-                        filter.set({ offices: [group.budgetKey] });
-                        document
-                          .getElementById("finder-top")
-                          ?.scrollIntoView({ block: "start" });
-                      }}
-                    >
-                      <ListFilter aria-hidden />
-                    </button>
-                  </Tooltip>
+                  <button
+                    type="button"
+                    className={styles.groupFocus}
+                    aria-label={`Show only ${group.name}`}
+                    onClick={() => filter.set({ offices: [group.budgetKey] })}
+                  >
+                    <ListFilter aria-hidden />
+                    Only this
+                  </button>
                 )}
               </header>
               <CardGrid

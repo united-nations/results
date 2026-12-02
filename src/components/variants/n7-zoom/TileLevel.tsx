@@ -196,7 +196,6 @@ function Tile({
   index,
   common,
   list,
-  listShare,
   tint,
 }: {
   shown: Shown;
@@ -206,8 +205,6 @@ function Tile({
   tint: string;
   common: Common;
   list: boolean;
-  /** Mobile list: size relative to the largest row, drawn as a thin bar. */
-  listShare?: number;
 }) {
   const { match, sizeBy, labels, edition, onZoom, onPeek } = common;
   const filtered = match !== null;
@@ -328,13 +325,6 @@ function Tile({
       onBlur={() => onPeek(null)}
     >
       {content}
-      {listShare !== undefined && (
-        <span
-          aria-hidden="true"
-          className={styles.sizeBar}
-          style={{ width: `${Math.max(2, listShare * 100)}%` }}
-        />
-      )}
     </button>
   );
 }
@@ -395,6 +385,15 @@ function Group({
     (child) => child.kind === "unit",
   ).length;
   const dim = match !== null && shown.matching === 0;
+  // The full name when it fits in the band (13px bold, about 7px a
+  // character), else the official short name: never cut with "…".
+  const textWidth = (text: string) => text.length * 7.4;
+  const room = rect.w - 24;
+  const figureWidth = figure && rect.w > 220 ? textWidth(figure) + 12 : 0;
+  const fitsBand = textWidth(main) <= room - figureWidth;
+  // Without room for name and figure: the short name; with no short name,
+  // the full name and no figure (the zoom shows it).
+  const showFigure = figureWidth > 0 && (fitsBand || Boolean(secondary));
   return (
     <div
       className={cn(styles.group, dim && styles.dim)}
@@ -414,13 +413,15 @@ function Group({
         aria-label={`${main}: ${programmes} programmes, ${figure ?? ""} ${words}. Zoom in.`}
         onClick={() => onZoom(shown, rect)}
       >
-        <span className={styles.groupName}>{main}</span>
-        {secondary && rect.w > 260 && (
-          <span className={styles.groupSecondary}>{secondary}</span>
-        )}
-        {figure && rect.w > 220 && (
-          <span className={styles.groupFigure}>{figure}</span>
-        )}
+        <span className={styles.groupName}>
+          {fitsBand || !secondary ? main : secondary}
+        </span>
+        {fitsBand &&
+          secondary &&
+          textWidth(main) + textWidth(secondary) + 12 <= room - figureWidth && (
+            <span className={styles.groupSecondary}>{secondary}</span>
+          )}
+        {showFigure && <span className={styles.groupFigure}>{figure}</span>}
       </button>
     </div>
   );
@@ -445,7 +446,6 @@ export function TileLevel({
     );
     const size = (item: Shown) => item.value + item.chf;
     const total = shown.reduce((sum, item) => sum + size(item), 0);
-    const largest = Math.max(0, ...shown.map(size));
     const tints = tintsOf(
       shown.map((item, block) => ({ shown: item, block })),
       common.sizeBy,
@@ -460,7 +460,6 @@ export function TileLevel({
             common={common}
             list
             tint={tints.get(item.node.id)!}
-            listShare={largest > 0 ? size(item) / largest : undefined}
             rect={{
               x: 0,
               y: 0,

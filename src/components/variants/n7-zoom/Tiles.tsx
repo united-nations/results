@@ -6,9 +6,10 @@ import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import { formatValue } from "../shared/look";
+import { formatValue } from "@/components/look";
 import { formatMoney, moneyWords as sharedMoneyWords } from "../shared/money";
 import {
+  hasUnitFigure,
   nodeLabels,
   peaceArea,
   resultSplit,
@@ -40,6 +41,106 @@ export function moneyWords(sizeBy: SizeBy, edition: number) {
     sizeBy === "regular" ? "regular" : "all",
     edition - 2,
   );
+}
+
+const tierFont: Record<Tier, number> = {
+  xl: 26,
+  lg: 19,
+  md: 14,
+  sm: 12,
+  xs: 10,
+};
+
+/** Lines a name takes at a font size in a box of this width (greedy wrap
+ * with an average glyph of 0.62 em; a word wider than the box: no fit). */
+function nameLines(name: string, font: number, width: number) {
+  const perLine = Math.max(4, Math.floor(width / (font * 0.62)));
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    const length = word.length;
+    if (used && used + 1 + length <= perLine) used += 1 + length;
+    else if (!used && length <= perLine) used = length;
+    else if (length <= perLine) {
+      lines += 1;
+      used = length;
+    } else {
+      // A word wider than the box does not fit at this size.
+      return Infinity;
+    }
+  }
+  return lines;
+}
+
+/** How a programme tile shows its name in full: the tier's font with the
+ * achieved bar and the figure; else without the bar; else a smaller font;
+ * else without the figure (the peek and the zoom still show it). */
+function fitUnit({
+  name,
+  tier,
+  w,
+  h,
+  narrow,
+  secondary,
+  canBar,
+}: {
+  name: string;
+  tier: Tier;
+  w: number;
+  h: number;
+  narrow: boolean;
+  secondary: boolean;
+  canBar: boolean;
+}) {
+  const padY = tier === "xl" ? 40 : tier === "sm" ? 14 : tier === "xs" ? 8 : 24;
+  const padX =
+    tier === "xl" ? 44 : tier === "sm" ? 18 : tier === "xs" ? 12 : 28;
+  const gap = tier === "xl" ? 12 : tier === "sm" || tier === "xs" ? 2 : 8;
+  const figure =
+    { xl: 48, lg: 34, md: narrow ? 20 : 24, sm: 16, xs: 12 }[tier] +
+    (atLeast(tier, "md") && w < 200 ? 15 : 0);
+  const barHeight = w >= 170 ? 31 : 14;
+  const head = padY + (secondary ? 18 : 0);
+  const fonts = [tierFont[tier], 14, 12, 11].filter(
+    (font, index, all) => font <= tierFont[tier] && all.indexOf(font) === index,
+  );
+  const options = [
+    ...(canBar ? [{ font: fonts[0], bar: true, foot: true }] : []),
+    ...fonts.slice(0, -1).map((font) => ({ font, bar: false, foot: true })),
+    ...fonts.slice(-2).map((font) => ({ font, bar: false, foot: false })),
+  ];
+  const measured = options.map((option) => {
+    const lineHeight = option.font * (option.font >= 19 ? 1.15 : 1.2);
+    const room =
+      h -
+      head -
+      (option.foot ? gap + figure + (option.bar ? barHeight : 0) : 0);
+    const needed = nameLines(name, option.font, w - padX);
+    return { ...option, lineHeight, room, needed };
+  });
+  const found = measured.find(
+    (option) => option.needed * option.lineHeight <= option.room,
+  );
+  const chosen = found ?? measured.at(-1)!;
+  const lines = Math.max(1, Math.floor(chosen.room / chosen.lineHeight));
+  return {
+    fits: found !== undefined,
+    font: chosen.font,
+    bar: chosen.bar,
+    foot: chosen.foot,
+    lines,
+    spare:
+      chosen.room - Math.min(lines, chosen.needed) * chosen.lineHeight - gap,
+  };
+}
+
+/** Words of a small tile: "results", "spent 2025", "regular budget 2025";
+ * with no figure, the words in full ("no reported spending"). */
+function shortWords(words: string, sizeBy: SizeBy, figure: string | null) {
+  if (!figure) return words;
+  if (sizeBy === "results") return words.split(" ").at(-1);
+  const year = words.match(/\d{4}/)?.[0] ?? "";
+  return sizeBy === "regular" ? `regular budget ${year}` : `spent ${year}`;
 }
 
 /** Key figure of a tile: [number or null, words]. */
@@ -78,7 +179,7 @@ export function keyFigure(
 /** A result in one line: its figure when it has one, else its title. */
 export function ResultLine({ result }: { result: ExplorerResult }) {
   const highlight = result.highlight;
-  if (highlight?.kind === "figure" && result.kind === "performance")
+  if (highlight?.kind === "figure" && hasUnitFigure(result))
     return (
       <span className={styles.resultLine}>
         <strong>{formatValue(highlight.value, highlight.percent)}</strong>{" "}
@@ -186,11 +287,9 @@ export function AreaTileContent({
                 </span>
               </span>
             )}
-            {(atLeast(tier, "md") || sizeBy === "results") && (
-              <span className={styles.figureWords}>
-                {atLeast(tier, "md") ? words : words.split(" ").at(-1)}
-              </span>
-            )}
+            <span className={styles.figureWords}>
+              {atLeast(tier, "md") ? words : shortWords(words, sizeBy, figure)}
+            </span>
           </span>
         )}
         {atLeast(tier, "sm") && (
@@ -231,65 +330,56 @@ export function UnitTileContent({
   h: number;
 }) {
   const node = shown.node;
-  const [main, secondary] = nodeLabels(node, labels);
+  const [fullName, secondary] = nodeLabels(node, labels);
   const [figure, words] = keyFigure(shown, sizeBy, filtered, edition);
-  // Where there is room, the tile already shows its first results. In money
-  // mode only the largest tiles do, so the figures stay the message.
-  // Only whole quotes: the room left after the name (estimated lines),
-  // the secondary line, the bar and the figure.
-  const nameSize = tier === "xl" ? 26 : tier === "lg" ? 19 : 14;
-  const nameLines = Math.ceil(
-    main.length / Math.max(1, (w - 40) / (nameSize * 0.5)),
-  );
-  const padding = tier === "xl" ? 40 : 24;
-  const room = h - padding - nameLines * nameSize * 1.2 - 20 - 100;
+  const office = node.kind === "office";
+  const narrow = w < 160;
+  const fitFor = (name: string) =>
+    fitUnit({
+      name,
+      tier,
+      w,
+      h,
+      narrow,
+      secondary: atLeast(tier, "md") && Boolean(secondary || office),
+      canBar: atLeast(tier, "md") && h >= 140,
+    });
+  // A name that cannot fit even small: the official short name (acronym)
+  // in its place, the full name stays in the peek and the label.
+  const full = fitFor(fullName);
+  const short = !full.fits && secondary && secondary.length < fullName.length;
+  const main = short ? secondary : fullName;
+  const fit = short ? fitFor(secondary) : full;
+  // Where there is room, the tile already shows its first results (whole
+  // quotes only). In money mode only the largest tiles do, so the figures
+  // stay the message.
   const quoteHeight = tier === "xl" ? 2 * 16 * 1.4 + 12 : 2 * 13 * 1.4 + 10;
   const quoteCount =
     w >= 180 && (sizeBy === "results" || tier === "xl")
-      ? Math.max(0, Math.min(4, Math.floor(room / quoteHeight)))
+      ? Math.max(0, Math.min(4, Math.floor(fit.spare / quoteHeight)))
       : 0;
   const quotes = node.results
     .filter((result) => !match || match.has(result.id))
     .slice(0, quoteCount);
-  const office = node.kind === "office";
-  // The bar only where the tile is tall enough; the name gets every line
-  // that is left, so it is not cut.
-  const bar = atLeast(tier, "md") && h >= 140;
-  const narrow = w < 160;
-  const lineHeight = tier === "sm" || narrow ? 14.5 : tier === "md" ? 17 : 0;
-  const reserved =
-    tier === "sm" ? 36 : 24 + 16 + (bar ? 34 : 0) + (narrow ? 26 : 30);
-  // Rough fit test (average glyph 0.56 em): a small tile whose name needs
-  // more lines than are left drops its figure (the peek still shows it).
-  const fontSize = tier === "sm" || narrow ? 12 : 14;
-  const perLine = Math.max(1, (w - 20) / (fontSize * 0.56));
-  const needed = Math.ceil(main.length / perLine);
-  const fits = (room: number) => Math.floor(room / lineHeight) >= needed;
-  const foot =
-    !lineHeight || fits(h - reserved) || !fits(h - 18)
-      ? atLeast(tier, "sm")
-      : false;
-  const lines = lineHeight
-    ? Math.max(2, Math.floor((h - (foot ? reserved : 18)) / lineHeight))
-    : main.length > 90
-      ? 4
-      : 3;
+  const bar = fit.bar;
+  const foot = fit.foot && atLeast(tier, "sm");
   return (
     <span
       className={cn(
         styles.unitText,
         styles[`t_${tier}`],
         narrow && styles.narrow,
-        main.length > 90 && styles.nameLong,
       )}
-      style={{ "--lines": lines } as CSSProperties}
+      style={{ "--lines": fit.lines } as CSSProperties}
     >
       <span className={styles.unitHead}>
-        <span className={styles.unitName}>{main}</span>
+        <span className={styles.unitName} style={{ fontSize: fit.font }}>
+          {main}
+        </span>
         {atLeast(tier, "md") && (secondary || office) && (
           <span className={styles.unitSecondary}>
             {[
-              secondary,
+              !short && secondary,
               office &&
                 `${node.children.filter((child) => child.kind === "unit").length} programmes`,
             ]
@@ -335,11 +425,9 @@ export function UnitTileContent({
                 </span>
               </span>
             )}
-            {(atLeast(tier, "md") || sizeBy === "results") && (
-              <span className={styles.figureWords}>
-                {atLeast(tier, "md") ? words : words.split(" ").at(-1)}
-              </span>
-            )}
+            <span className={styles.figureWords}>
+              {atLeast(tier, "md") ? words : shortWords(words, sizeBy, figure)}
+            </span>
           </span>
         </span>
       )}

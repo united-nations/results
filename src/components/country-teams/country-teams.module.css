@@ -1,0 +1,180 @@
+/* Country-team frameworks: map, cards and charts. */
+
+.zoom {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.land {
+  stroke: #f7f5f1;
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+}
+
+.country {
+  stroke: #ffffff;
+  stroke-width: 0.6px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: filter 150ms ease-out;
+}
+.country[data-hover] {
+  filter: brightness(0.86);
+}
+/* Selection: an ink outline (no fill colour: amber is SDG 2). */
+.country[data-selected] {
+  stroke: var(--data-ink);
+  stroke-width: 2.5px;
+  paint-order: stroke;
+}
+
+.selection {
+  pointer-events: none;
+  fill: none;
+}
+.selection > * {
+  stroke: var(--data-ink);
+  stroke-width: 2.25px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+}
+
+.dot {
+  stroke: #ffffff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+.dot[data-selected] {
+  stroke: var(--data-ink);
+  stroke-width: 2.5px;
+}
+
+.ring {
+  fill: #ffffff;
+  stroke: var(--data-ink);
+  stroke-width: 2.2px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  width: 13.5rem;
+  transform: translate(-50%, calc(-100% - 14px));
+  pointer-events: none;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+/* Cards */
+
+.card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.card:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The title button covers the card, so the whole card opens the panel. */
+.stretch {
+  text-align: start;
+}
+.stretch:focus-visible {
+  outline: none;
+}
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.clamp2,
+.clamp3,
+.clamp4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.clamp2 {
+  -webkit-line-clamp: 2;
+}
+.clamp3 {
+  -webkit-line-clamp: 3;
+}
+.clamp4 {
+  -webkit-line-clamp: 4;
+}
+
+.reveal {
+  animation: reveal 320ms ease-out both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Horizontal scroller for chips on small screens. */
+.scroller {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  margin: -2px;
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+/* An edge fade shows that the row scrolls (small screens only). */
+@media (max-width: 40rem) {
+  .scroller[data-fade] {
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 2.5rem),
+      transparent
+    );
+    padding-inline-end: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoom,
+  .card,
+  .country {
+    transition: none;
+  }
+  .card:hover {
+    transform: none;
+  }
+  .reveal {
+    animation: none;
+  }
+}

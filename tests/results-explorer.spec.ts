@@ -6,7 +6,7 @@ const resultTitle =
 test("free-text search shows matching cards directly and empty searches can reset", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(resultTitle);
   await search.press("Escape");
@@ -38,7 +38,7 @@ test("free-text search shows matching cards directly and empty searches can rese
 test("a global location filter persists when filter controls close", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByRole("button", { name: "Location", exact: true }).click();
   await page.getByRole("option", { name: /^Global coverage/ }).click();
@@ -72,7 +72,7 @@ test("a global location filter persists when filter controls close", async ({
 test("keyboard suggestions distinguish free text from categorical filters and preserve chips", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill("Kenya");
   await expect(

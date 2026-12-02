@@ -1,0 +1,644 @@
+/* Site frame: header, page intro, section tabs, resource cards.
+   Warm neutral bands (#f7f5f1), white cards, UN blue for interaction. */
+
+/* ---- Colour strip ------------------------------------------------------- */
+
+.strip {
+  display: flex;
+  overflow: hidden;
+}
+.strip > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.strip[data-gap] {
+  gap: 2px;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  height: 3.5rem;
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition:
+    box-shadow 250ms ease-out,
+    border-color 250ms ease-out;
+}
+@media (min-width: 64rem) {
+  .header {
+    height: 4rem;
+  }
+}
+.header[data-stuck] {
+  border-bottom-color: transparent;
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.05),
+    0 6px 20px -8px rgb(0 0 0 / 0.16);
+}
+
+.nav {
+  display: none;
+  align-self: stretch;
+  margin-inline-start: auto;
+  gap: 0.25rem;
+}
+@media (min-width: 64rem) {
+  .nav {
+    display: flex;
+  }
+}
+
+.navGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.navLink,
+.navToggle {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.navLink {
+  border-radius: 999px 0 0 999px;
+  padding-inline: 1rem 0.5rem;
+  white-space: nowrap;
+}
+.navToggle {
+  justify-content: center;
+  width: 2rem;
+  border-radius: 0 999px 999px 0;
+  padding-inline-end: 0.25rem;
+  cursor: pointer;
+}
+.navToggle svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 200ms ease-out;
+}
+.navGroup[data-open] .navToggle svg {
+  transform: rotate(180deg);
+}
+.navGroup:hover .navLink,
+.navGroup:hover .navToggle,
+.navGroup[data-open] .navLink,
+.navGroup[data-open] .navToggle {
+  background: #f3f0ea;
+  color: var(--foreground);
+}
+.navGroup[data-active] .navLink,
+.navGroup[data-active] .navToggle {
+  color: var(--foreground);
+  font-weight: 700;
+}
+/* One focus ring around the whole pill (label + chevron), never over the
+   label; the focused half also gets the hover fill. */
+.navPill {
+  display: flex;
+  border-radius: 999px;
+}
+.navPill:has(:focus-visible) {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 2px;
+}
+.navLink:focus-visible,
+.navToggle:focus-visible {
+  outline: none;
+  background: #f3f0ea;
+  color: var(--foreground);
+}
+/* The active section's identity colours along the header's bottom edge. */
+.navUnderline {
+  position: absolute;
+  inset-inline: 1rem 0.75rem;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  width: 25rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  background: white;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.06),
+    0 24px 48px -16px rgb(0 0 0 / 0.22);
+  animation: drop 180ms ease-out;
+}
+.dropdown[hidden] {
+  display: none;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.dropdownStrip {
+  height: 4px;
+}
+.dropdownBody {
+  padding: 1rem 0.5rem 0.5rem;
+}
+.dropdownEyebrow {
+  padding-inline: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dropdownScope {
+  padding: 0.125rem 0.75rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* Rich page links (dropdown and mobile menu). */
+.pageList {
+  display: grid;
+  gap: 0.25rem;
+}
+.pageLink {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--foreground);
+  transition: background-color 150ms ease-out;
+}
+.pageLink:hover {
+  background: #f7f5f1;
+}
+.pageLink:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: -2px;
+}
+.pageLink[aria-current="page"] {
+  background: var(--color-un-blue-surface);
+}
+.pageIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: #f3f0ea;
+  color: var(--foreground);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.pageIcon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.pageLink:hover .pageIcon,
+.pageLink[aria-current="page"] .pageIcon {
+  background: var(--color-un-blue-text);
+  color: white;
+}
+.pageLabel {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+}
+.pageLink[aria-current="page"] .pageLabel {
+  color: var(--color-un-blue-text);
+}
+.pageDescription {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--muted-foreground);
+}
+.pageArrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+.pageLink:hover .pageArrow,
+.pageLink:focus-visible .pageArrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* Mobile menu. */
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  margin-inline-end: -0.5rem;
+  border-radius: 999px;
+  padding-inline: 0.5rem;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 0;
+}
+.menuSection {
+  border-radius: 999px;
+  background: #f3f0ea;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.menuIcon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+}
+.menuIcon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.menuBackdrop {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 100dvh;
+  background: rgb(20 18 14 / 0.36);
+  animation: fade 200ms ease-out;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.menuPanel {
+  position: absolute;
+  inset: 100% 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: white;
+  padding: 0.75rem 1rem 1.25rem;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.3);
+  animation: drop 200ms ease-out;
+}
+.menuPanel[hidden] {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .menuPanel,
+  .menuBackdrop {
+    display: none;
+  }
+}
+.menuHome {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  font-weight: 600;
+}
+.menuHome svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--muted-foreground);
+}
+.menuHome:hover {
+  background: #f7f5f1;
+}
+.menuHome:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: -2px;
+}
+.menuHome[aria-current="page"] {
+  color: var(--color-un-blue-text);
+}
+.menuGroup {
+  margin-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  padding-top: 1rem;
+}
+.menuGroupHead {
+  padding: 0 0.75rem 0.5rem;
+}
+.menuGroupHead > span:first-child {
+  width: 4.5rem;
+  height: 4px;
+  border-radius: 4px;
+  margin-bottom: 0.625rem;
+}
+.menuGroupHead .menuGroupTitle {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.menuGroupHead p:not(.menuGroupTitle) {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* ---- Page intro --------------------------------------------------------- */
+
+.intro {
+  position: relative;
+  background: #f7f5f1;
+}
+.introInner {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.25rem 1.25rem;
+}
+@media (min-width: 64rem) {
+  .introInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2rem;
+    padding-block: 1.75rem 1.5rem;
+  }
+}
+.introEyebrow {
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.introTitle {
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.introLead {
+  display: none;
+  margin-top: 0.5rem;
+  max-width: 40rem;
+  font-size: 1rem;
+  line-height: 1.375rem;
+  font-weight: 300;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  text-wrap: pretty;
+}
+@media (min-width: 40rem) {
+  .introLead {
+    display: block;
+  }
+}
+.introAside {
+  min-width: 0;
+}
+.introStrip {
+  height: 4px;
+}
+
+/* ---- Section tabs ------------------------------------------------------- */
+
+.tabs ul {
+  display: grid;
+  gap: 0.25rem;
+  border-radius: 1.25rem;
+  padding: 0.25rem;
+  background: color-mix(in oklab, var(--foreground) 6%, #f7f5f1);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  border-radius: 1rem;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  color: #3d3d3d;
+  transition:
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    color 200ms ease-out;
+}
+.tab:hover {
+  background: rgb(255 255 255 / 0.55);
+  color: var(--foreground);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 1px;
+}
+.tab[aria-current="page"] {
+  background: white;
+  color: var(--foreground);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 4px 12px rgb(0 0 0 / 0.08);
+}
+.tabIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75);
+  color: #3d3d3d;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+.tabIcon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.tab[aria-current="page"] .tabIcon {
+  background: var(--color-un-blue-text);
+  color: white;
+}
+.tabLabel {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tabDescription {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+@media (max-width: 39.99rem) {
+  .tab {
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+  }
+  .tabIcon {
+    width: 2rem;
+    height: 2rem;
+  }
+  .tabDescription {
+    display: none;
+  }
+}
+
+/* ---- Resource cards ----------------------------------------------------- */
+
+.resources {
+  margin-top: 4rem;
+}
+.resourcesHead {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.resourcesHead::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.resourcesTitle {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.resourceGrid {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+/* One row on wide screens: as many equal columns as there are links (≤ 4). */
+@media (min-width: 40rem) {
+  .resourceGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .resourceGrid {
+    grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr));
+  }
+}
+
+.resource {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  background: white;
+  padding: 0.875rem 1rem 0.875rem 1.125rem;
+  color: var(--foreground);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 2px 8px rgb(0 0 0 / 0.03);
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out,
+    border-color 200ms ease-out;
+}
+.resource:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklab, var(--foreground) 16%, transparent);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.05),
+    0 12px 28px rgb(0 0 0 / 0.09);
+}
+.resource:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 3px;
+}
+.resourceTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.resourceTitle {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.resource:hover .resourceTitle {
+  color: var(--color-un-blue-text);
+}
+.resourceArrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  color: var(--muted-foreground);
+  transition:
+    transform 200ms ease-out,
+    color 200ms ease-out;
+}
+.resource:hover .resourceArrow {
+  color: var(--color-un-blue-text);
+  transform: translate(2px, -2px);
+}
+.resourceDescription {
+  display: -webkit-box;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--muted-foreground);
+}
+.resourceHost {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .dropdown,
+  .menuPanel,
+  .menuBackdrop,
+  .tab,
+  .resource,
+  .resourceArrow,
+  .pageArrow,
+  .navToggle svg {
+    animation: none;
+    transition: none;
+  }
+  .resource:hover {
+    transform: none;
+  }
+}

@@ -10,6 +10,7 @@ import {
   formatMoney,
   formatMoneyOn,
   moneyWords,
+  noMoneyPhrase,
   officeRestLabel,
   type Money,
 } from "../shared/money";
@@ -22,6 +23,7 @@ import {
 import styles from "./finder.module.css";
 
 const year = 2025;
+const sentenceCase = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** The funding sources of a Money, with the colours of Open UN. Swiss
  * francs belong to the voluntary part and stay in francs. */
@@ -164,17 +166,21 @@ export function ProgrammeFunding({
     <div className={styles.funding}>
       {money ? (
         money.money.usd + money.money.chf === 0 ? (
-          <span className={styles.fundingMuted}>No spending in {year}</span>
+          <span className={styles.fundingMuted}>
+            {sentenceCase(noMoneyPhrase.none)}
+          </span>
         ) : (
           <MoneyFigure linked={money} note={moneyWords("all", year)} />
         )
       ) : office?.line ? (
         <MoneyFigure
           linked={office.line}
-          note={`${moneyWords("all", year)} · ${office.label} as a whole`}
+          note={`${moneyWords("all", year)} · ${office.label}: ${noMoneyPhrase.officeOnly}`}
         />
       ) : (
-        <span className={styles.fundingMuted}>Money not reported</span>
+        <span className={styles.fundingMuted}>
+          {sentenceCase(noMoneyPhrase.none)}
+        </span>
       )}
       {link && <MandateLink mandates={link} />}
     </div>

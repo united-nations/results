@@ -14,7 +14,7 @@ import {
   resultWhere,
   statementLead,
 } from "../shared/card";
-import { Pill } from "../shared/look";
+import { Pill } from "@/components/look";
 import styles from "./stories.module.css";
 
 /** The lead result of a chapter as a feature: a tinted block with a large

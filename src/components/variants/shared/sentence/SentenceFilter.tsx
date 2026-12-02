@@ -67,12 +67,14 @@ export function useScrolledPast(ref: RefObject<HTMLElement | null>) {
   return past;
 }
 
-/** A number that counts to its new value (instantly with reduced motion). */
+/** A number that counts to its new value (instantly with reduced motion).
+ * `null` shows a neutral placeholder (value not known yet); the first
+ * number after it appears at once, without counting. */
 export function AnimatedNumber({
   value,
   className,
 }: {
-  value: number;
+  value: number | null;
   className?: string;
 }) {
   const [shown, setShown] = useState(value);
@@ -80,6 +82,11 @@ export function AnimatedNumber({
   useEffect(() => {
     const start = from.current;
     if (start === value) return;
+    if (value === null || start === null) {
+      from.current = value;
+      const frame = requestAnimationFrame(() => setShown(value));
+      return () => cancelAnimationFrame(frame);
+    }
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -96,6 +103,17 @@ export function AnimatedNumber({
     });
     return () => cancelAnimationFrame(frame);
   }, [value]);
+  if (shown === null || value === null)
+    return (
+      <span
+        className={cn(
+          "inline-block w-[2.2ch] animate-pulse rounded-[0.2em] bg-current opacity-15 motion-reduce:animate-none",
+          className,
+        )}
+      >
+        &nbsp;
+      </span>
+    );
   return (
     <span className={cn("tabular-nums", className)}>
       {shown.toLocaleString("en")}
@@ -197,7 +215,7 @@ const BlankTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
         type="button"
         {...props}
         className={cn(
-          "group/blank inline-flex h-8 max-w-[16rem] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+          "group/blank inline-flex h-8 max-w-[22rem] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
           "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
           set
             ? "border-transparent bg-un-blue-tint-50 text-un-blue-shade hover:bg-un-blue-tint data-[state=open]:bg-un-blue-tint"
@@ -212,7 +230,9 @@ const BlankTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
             style={{ background: color }}
           />
         )}
-        <span className="min-w-0 truncate">{text}</span>
+        <span className="min-w-0 truncate" title={text}>
+          {text}
+        </span>
         <ChevronDown
           aria-hidden
           className={cn("size-3.5 shrink-0 opacity-60", chevron)}
@@ -496,7 +516,9 @@ function LiveSummary({ filter }: { filter: Filter }) {
   const count = filter.matches.length;
   return (
     <p className="sr-only" aria-live="polite" aria-atomic>
-      {`${count.toLocaleString("en")} ${resultsWord(count)}. ${filter.description}.`}
+      {filter.ready
+        ? `${count.toLocaleString("en")} ${resultsWord(count)}. ${filter.description}.`
+        : ""}
     </p>
   );
 }
@@ -541,7 +563,7 @@ const Hero = forwardRef<HTMLDivElement, { filter: Filter; className?: string }>(
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
           <p aria-hidden className="flex items-baseline gap-2">
             <AnimatedNumber
-              value={count}
+              value={filter.ready ? count : null}
               className="text-[2rem] leading-none font-bold tracking-tight text-foreground"
             />
             <span className="text-lg font-light text-muted-foreground">
@@ -664,7 +686,7 @@ function MobileSummary({ filter }: { filter: Filter }) {
       trigger={
         <button
           type="button"
-          aria-label={`${count} ${resultsWord(count)}: ${filter.description}. Edit the filter`}
+          aria-label={`${filter.ready ? `${count} ${resultsWord(count)}: ` : ""}${filter.description}. Edit the filter`}
           className="group/blank flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-un-black/10 bg-white ps-3 pe-2 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] focus-visible:outline-2 focus-visible:outline-un-blue data-[state=open]:border-un-blue/50"
         >
           <SlidersHorizontal
@@ -672,7 +694,10 @@ function MobileSummary({ filter }: { filter: Filter }) {
             className="size-4 shrink-0 text-un-blue-text"
           />
           <span className="shrink-0">
-            <AnimatedNumber value={count} className="font-semibold" />{" "}
+            <AnimatedNumber
+              value={filter.ready ? count : null}
+              className="font-semibold"
+            />{" "}
             {resultsWord(count)}
           </span>
           <span className="min-w-0 flex-1 truncate text-start text-muted-foreground">
@@ -705,7 +730,7 @@ function MobileSummary({ filter }: { filter: Filter }) {
             aside={
               <span className="text-sm text-muted-foreground">
                 <AnimatedNumber
-                  value={count}
+                  value={filter.ready ? count : null}
                   className="font-semibold text-foreground"
                 />{" "}
                 {resultsWord(count)}
@@ -775,7 +800,7 @@ function CompactRow({ filter }: { filter: Filter }) {
           className="hidden text-sm whitespace-nowrap text-muted-foreground min-[1100px]:inline"
         >
           <AnimatedNumber
-            value={count}
+            value={filter.ready ? count : null}
             className="font-semibold text-foreground"
           />{" "}
           {resultsWord(count)}

@@ -5,10 +5,10 @@ import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { VariantProps } from "../types";
 import type { ProgrammeUnit } from "../shared/units";
-import { ActionPill } from "../shared/look";
+import { ActionPill } from "@/components/look";
 import { Drawer } from "./Drawer";
 import { tint, unitDisplayName, type Story } from "./model";
-import { ResultCard } from "../shared/card";
+import { ResultCard, achievedFirst } from "../shared/card";
 
 const pageSize = 8;
 
@@ -39,7 +39,9 @@ export function ResultsPanel({
   const groups = units
     .map((unit) => ({
       unit,
-      results: unit.results.filter((result) => ids.has(result.id)),
+      results: achievedFirst(
+        unit.results.filter((result) => ids.has(result.id)),
+      ),
     }))
     .filter((group) => group.results.length);
   const [shown, setShown] = useState(pageSize);

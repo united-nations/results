@@ -12,8 +12,9 @@ const snapshot = JSON.parse(
 );
 
 async function showDeliverables(page: Page) {
-  await page.goto("/secretariat/results/");
-  await page.getByRole("link", { name: "Deliverables", exact: true }).click();
+  // The category view ("current") is a historical view; the default is now
+  // "In numbers".
+  await page.goto("/secretariat/deliverables/?view=current");
   const section = page.getByRole("region", {
     name: "Secretariat deliverables",
     exact: true,

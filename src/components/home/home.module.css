@@ -1,0 +1,315 @@
+/* Home page: the front door in the look of the results views (see
+   src/components/look). Warm neutral bands, white cards, photo tiles with
+   gradients, UN blue for interaction. */
+
+/* Type levels (site rule C3; switch to the look tokens when published):
+   display = one per page, 700 lead phrase + 300 rest; section = the same
+   pairing one step down; figures = 300, tabular, label 13–15px below. */
+.display {
+  font-size: clamp(2.25rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 300;
+  text-wrap: balance;
+}
+.display strong {
+  font-weight: 700;
+}
+
+.sectionTitle {
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 300;
+  text-wrap: balance;
+}
+.sectionTitle strong {
+  font-weight: 700;
+}
+
+.lead {
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.55;
+  font-weight: 300;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+
+.number {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+}
+
+.figure {
+  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem);
+  line-height: 1;
+  font-weight: 300;
+}
+
+/* ---------- Nine priority areas: photo mosaic ---------- */
+
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 640px) {
+  .mosaic {
+    gap: 0.625rem;
+  }
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.875rem;
+  background: var(--area);
+  isolation: isolate;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 8px 24px -12px rgb(0 0 0 / 0.3);
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+@media (min-width: 640px) {
+  .tile {
+    aspect-ratio: 5 / 4;
+    border-radius: 1rem;
+  }
+}
+.tile:hover,
+.tile:focus-within {
+  transform: translateY(-2px);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.08),
+    0 14px 30px -12px rgb(0 0 0 / 0.38);
+}
+
+.tileImage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tile:hover .tileImage,
+.tile:focus-within .tileImage {
+  transform: scale(1.06);
+}
+
+.tileShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in oklab, var(--area) 70%, black) 0%,
+      color-mix(in oklab, var(--area) 55%, transparent) 42%,
+      transparent 78%
+    ),
+    linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 60%),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 28%);
+}
+
+.tileLink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.125rem;
+  padding: 0.5rem 0.5625rem;
+  color: white;
+  border-radius: inherit;
+  text-decoration: none;
+}
+@media (min-width: 640px) {
+  .tileLink {
+    padding: 0.875rem 1rem;
+  }
+}
+.tileLink:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -6px;
+}
+
+.tileName {
+  font-size: 0.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .tileName {
+    font-size: 1rem;
+  }
+}
+
+.tileCount {
+  display: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  opacity: 0.9;
+}
+@media (min-width: 640px) {
+  .tileCount {
+    display: block;
+  }
+}
+.tileCount b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileCredit {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.4375rem;
+  left: 0.4375rem;
+  text-align: right;
+  font-size: 0.5625rem;
+  line-height: 0.75rem;
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .tileCredit {
+    top: 0.5rem;
+    right: 0.625rem;
+    left: 0.625rem;
+    font-size: 0.625rem;
+    line-height: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ---------- Bands and cards ---------- */
+
+.band {
+  border-radius: 1.25rem;
+  background: #f7f5f1;
+}
+
+.card {
+  border-radius: 1rem;
+  background: white;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 4px 16px -8px rgb(0 0 0 / 0.18);
+}
+
+.lift {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.06),
+    0 12px 28px -10px rgb(0 0 0 / 0.28);
+}
+.lift:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 3px;
+}
+
+/* Stacked bars: SDG spending and Secretariat funding sources. */
+.bar {
+  display: flex;
+  height: 0.875rem;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.bar > span {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  flex: none;
+}
+
+/* Shortcut cards: an accent colour per card. */
+.shortcut {
+  --accent: var(--color-un-blue-text);
+}
+.shortcutIcon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 13%, white);
+  color: color-mix(in oklab, var(--accent) 80%, black);
+}
+.shortcutIcon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.shortcutArrow {
+  transition: transform 200ms ease-out;
+}
+.shortcut:hover .shortcutArrow,
+.shortcut:focus-visible .shortcutArrow {
+  transform: translateX(3px);
+}
+
+/* Link with an arrow, in UN blue. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: var(--color-un-blue-text, #00699b);
+  text-decoration: none;
+  border-radius: 0.25rem;
+}
+.more svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 200ms ease-out;
+}
+.more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.more:hover svg {
+  transform: translateX(3px);
+}
+.more:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile:hover,
+  .tile:focus-within,
+  .tileImage,
+  .tile:hover .tileImage,
+  .tile:focus-within .tileImage,
+  .lift,
+  .lift:hover,
+  .shortcutArrow,
+  .more svg {
+    transition: none;
+    transform: none;
+  }
+}

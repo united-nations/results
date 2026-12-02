@@ -5,7 +5,7 @@ for (const width of [1440, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/secretariat/results/");
+    await page.goto("/secretariat/results/?view=current");
     const what = page.getByRole("region", { name: "What we do", exact: true });
     const who = page.getByRole("region", {
       name: "Who we do it for",
@@ -97,7 +97,7 @@ test("expanded map selects a country and returns to achievements", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   await page.getByRole("button", { name: "Expand results map" }).click();
   const modal = page.getByRole("dialog", {
     name: "Where we do it",
@@ -135,7 +135,7 @@ for (const width of [1024, 1280, 1440, 1920, 390]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto("/secretariat/results/");
+    await page.goto("/secretariat/results/?view=current");
     const what = page.getByRole("region", { name: "What we do", exact: true });
     const who = page.getByRole("region", {
       name: "Who we do it for",

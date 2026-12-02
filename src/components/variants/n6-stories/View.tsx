@@ -8,31 +8,36 @@ import {
   useRef,
   useState,
 } from "react";
+import { DisplayTitle, Eyebrow } from "@/components/look";
+import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { buildStories } from "./model";
 import { Mosaic, MosaicStrip } from "./Mosaic";
-import { Reveal } from "./Reveal";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
 import styles from "./stories.module.css";
 
-/** Space under the site header taken by the floating sentence bar and the
- * chapter thumbnails (0.5rem + 3.5rem + 0.5rem + 2.75rem). */
-const barHeight = 116;
+/** Space under the site header taken by the sticky sentence bar (0.5rem +
+ * 3.5rem + 0.5rem). Chapters use it as scroll-margin-top (4.5rem). */
+const barHeight = 72;
+
+const numberWords = [
+  "No",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+];
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function headerHeight() {
-  return (
-    Number.parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue(
-        "--site-header-height",
-      ),
-    ) || 0
-  );
 }
 
 /** Width of the page without a classic scrollbar (the root element keeps a
@@ -107,6 +112,8 @@ export default function View(props: VariantProps) {
     [stories, matches],
   );
   const empty = stories.filter((story) => !shown.includes(story));
+  // "Other work" is a chapter, not a story (no photo, no report chapter).
+  const photoStories = stories.filter((story) => story.photo).length;
 
   // A chapter chip changes the whole sentence; keep that chapter where the
   // reader sees it while the chapters above it change.
@@ -175,6 +182,21 @@ export default function View(props: VariantProps) {
     history.replaceState(null, "", `#${id}`);
   }, []);
 
+  // A link with ?about=<area> (the home tiles) lands on that chapter, once
+  // the filter has read the URL. The page pads anchors by the header height
+  // (scroll-padding); the chapter's scroll-margin adds only the bar.
+  const landed = useRef(false);
+  const topic = filter.state.topic;
+  useEffect(() => {
+    if (landed.current || !filter.ready) return;
+    landed.current = true;
+    if (!topic) return;
+    const story = stories.find((item) => item.name === topic);
+    const element = story && document.getElementById(story.id);
+    if (!element) return;
+    element.scrollIntoView({ behavior: "instant", block: "start" });
+  }, [filter.ready, topic, stories]);
+
   useEffect(() => {
     const update = () => {
       if (jumping.current) return;
@@ -211,31 +233,42 @@ export default function View(props: VariantProps) {
         context={context}
       />
 
-      <header className="pt-4 pb-10 sm:pt-8 sm:pb-12">
-        <Reveal>
-          <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
-            The year in review
-          </p>
-          <h2 className="mt-3 max-w-5xl text-4xl leading-[1.05] font-light tracking-tight text-foreground sm:text-5xl">
-            <span className="font-bold">
-              {stories.length === 9 ? "Nine" : stories.length} stories
-            </span>{" "}
-            of what was achieved, for whom, and by which programmes
-          </h2>
-        </Reveal>
+      <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
+        <Eyebrow>The year in review</Eyebrow>
+        <DisplayTitle
+          lead={`${numberWords[photoStories] ?? photoStories} stories`}
+          className="mt-3 max-w-5xl"
+        >
+          {" "}
+          of what was achieved, for whom, and by which programmes
+        </DisplayTitle>
       </header>
 
-      <SentenceFilter filter={filter} stickyCompact />
+      {/* The compact sentence (C4), sticky under the site header. */}
+      <div
+        className="sticky z-30 py-2"
+        style={{
+          top: belowHeader,
+          borderImage:
+            "linear-gradient(var(--background), var(--background)) fill 0 / / 0 100vmax",
+        }}
+      >
+        <SentenceFilter filter={filter} variant="compact" />
+      </div>
 
       <div
         ref={mosaic}
         className={
-          filter.isSet ? "pt-8 pb-10 sm:pt-10" : "pt-10 pb-20 sm:pt-12 sm:pb-24"
+          filter.isSet ? "pt-6 pb-10 sm:pt-8" : "pt-6 pb-16 sm:pt-8 sm:pb-24"
         }
       >
         {filter.isSet ? (
           shown.length > 0 && (
-            <MosaicStrip stories={shown} counts={counts} onJump={jump} />
+            <MosaicStrip
+              stories={shown}
+              counts={filter.ready ? counts : null}
+              onJump={jump}
+            />
           )
         ) : (
           <>

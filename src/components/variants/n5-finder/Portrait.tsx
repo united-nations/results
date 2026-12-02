@@ -10,7 +10,7 @@ import {
 import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { globalLocation, unclassified } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { areaColor, areaShortName, formatValue } from "../shared/look";
+import { areaColor, areaShortName, formatValue } from "@/components/look";
 import { countryDotsPath, locationName, worldGrid } from "../shared/card";
 import type { SentenceFilterState } from "../shared/sentence";
 import styles from "./finder.module.css";
@@ -207,7 +207,7 @@ function StatusSplit({
       className={styles.status}
       style={
         {
-          "--status": topicColor ?? "#4d5b69",
+          "--status": topicColor ?? "var(--data-ink)",
         } as CSSProperties
       }
     >
@@ -283,7 +283,7 @@ function WorldMap({
   const [tip, setTip] = useState<{ code: string; x: number; y: number }>();
   const where = filter.state.where;
   const counts = filter.counts.where.map;
-  const lit = topicColor ?? "var(--color-un-blue)";
+  const lit = topicColor ?? "var(--data-ink)";
 
   const countries = useMemo(() => {
     const list: { code: string; count: number; path: string }[] = [];

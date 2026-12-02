@@ -42,7 +42,7 @@ async function headerOffset(page: Page) {
 }
 
 async function deliverables(page: Page) {
-  await page.goto("/secretariat/deliverables/");
+  await page.goto("/secretariat/deliverables/?view=current");
   const region = page.getByRole("region", {
     name: "Secretariat deliverables",
     exact: true,
@@ -56,7 +56,7 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 test("all budget sections appear once upfront and every source result remains available once", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const hierarchy = page.locator("[data-results-sections]");
   await expect(
     page.getByRole("group", { name: "Group results by" }),
@@ -96,7 +96,7 @@ test("all budget sections appear once upfront and every source result remains av
 test("cards retain four columns and static, unindented leaf headings", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const leaf = page
     .locator('section[data-kind="subprogramme"][data-leaf="true"]')
     .first();
@@ -130,7 +130,7 @@ test("cards retain four columns and static, unindented leaf headings", async ({
 test("budget section headers stick directly beneath the site header without a priority heading gap", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const heading = page.getByRole("heading", {
     level: 3,
     name: /^Political affairs/,
@@ -152,7 +152,7 @@ test("budget section headers stick directly beneath the site header without a pr
 test("filtering keeps the source component heading and original budget scope", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const component = "Subregional activities in North Africa";
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(component);
@@ -241,7 +241,7 @@ test("long headings leave reading room on small screens and regain stickiness wh
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const area = page.locator("[data-results-sections]");
   const heading = area.getByRole("heading", {
     name: /^Provision of secretariat services and substantive support to the United Nations intergovernmental bodies/,

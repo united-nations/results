@@ -20,7 +20,7 @@ import {
   areaStyle,
   otherAreaColor,
   type AreaStyle,
-} from "../shared/look";
+} from "@/components/look";
 
 export type { Money };
 
@@ -420,6 +420,21 @@ export function onlyChild(node: ZoomNode, measure: Measure): ZoomNode | null {
 
 /** Up to `count` real results that show what a tile holds: achieved results
  * with a figure first, one from each of the largest children. */
+/** A result whose figure reads as "number + unit". Not so when the label
+ * is the name of one series of a split figure, e.g. "100 Fifth Committee
+ * of the General Assembly" (the per cent of satisfied delegates of that
+ * committee): there the figure says nothing on its own. */
+export function hasUnitFigure(result: ExplorerResult) {
+  const highlight = result.highlight;
+  if (highlight?.kind !== "figure" || result.kind !== "performance")
+    return false;
+  const series = highlight.fullLabel.split(" – ").slice(1).join(" – ");
+  if (!series || highlight.label.includes(": ")) return true;
+  return /^(?:the )?(?:total )?(?:number|percentage|proportion|share) of\b/i.test(
+    series,
+  );
+}
+
 export function peekResults(
   node: ZoomNode,
   match: Set<string> | null,
@@ -435,12 +450,7 @@ export function peekResults(
       (a, b) => measureOf(measure, b).value - measureOf(measure, a).value,
     );
   const best = (kid: ZoomNode) =>
-    kid.results.find(
-      (result) =>
-        matches(result) &&
-        result.kind === "performance" &&
-        result.highlight?.kind === "figure",
-    ) ??
+    kid.results.find((result) => matches(result) && hasUnitFigure(result)) ??
     kid.results.find(
       (result) => matches(result) && result.kind === "performance",
     ) ??
@@ -504,8 +514,20 @@ export function nodeLabels(
   return ["All priority areas", null];
 }
 
-export function crumbLabel(node: ZoomNode, mode: LabelMode) {
-  if (node.kind === "root") return "All";
+/** Breadcrumb step: the name when it fits (about 26 characters for a
+ * step on the way, two lines for the current step), else the official
+ * short name (acronym; "DMSPC, programme 1"). Never cut with "…". */
+export function crumbLabel(node: ZoomNode, mode: LabelMode, current = false) {
+  if (node.kind === "root") return current ? "All priority areas" : "All";
   if (node.kind === "more") return "More";
-  return nodeLabels(node, mode)[0];
+  const [main] = nodeLabels(node, mode);
+  if (main.length <= (current ? 70 : 26)) return main;
+  if (node.kind === "unit" && node.unit) {
+    const acronym = unitAcronym(node.unit);
+    return node.unit.number
+      ? `${acronym}, programme ${node.unit.number}`
+      : acronym;
+  }
+  const [short] = nodeLabels(node, "acronyms");
+  return short.length < main.length ? short : main;
 }

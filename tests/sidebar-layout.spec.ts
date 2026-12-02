@@ -80,7 +80,7 @@ test("result context reflows and the full sidebar scrolls beneath its sticky hea
 test("readable result cards remain accessible across viewport sizes", async ({
   page,
 }) => {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(
     "More reliable and stable connectivity for delegates and staff",

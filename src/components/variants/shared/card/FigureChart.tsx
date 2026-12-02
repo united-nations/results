@@ -1,6 +1,6 @@
 import type { ResultHighlight } from "@/lib/result-highlight";
-import { formatValue } from "../look/format";
-import { BigNumber } from "../look/primitives";
+import { formatValue } from "@/components/look/format";
+import { BigNumber } from "@/components/look/primitives";
 import styles from "./card.module.css";
 
 type Figure = Extract<ResultHighlight, { kind: "figure" }>;

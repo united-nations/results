@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 export async function openOictResult(page: Page) {
-  await page.goto("/secretariat/results/");
+  await page.goto("/secretariat/results/?view=current");
   const search = page.getByRole("combobox", { name: "Search all results" });
   await search.fill(
     "More reliable and stable connectivity for delegates and staff",

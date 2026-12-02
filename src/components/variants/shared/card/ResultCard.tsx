@@ -6,9 +6,12 @@ import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { cn } from "@/lib/utils";
-import { areaStyle } from "../look/area";
-import { beneficiaryLabel } from "../look/beneficiary";
-import { Pill } from "../look/primitives";
+import { areaStyle } from "@/components/look/area";
+import {
+  beneficiaryLabel,
+  beneficiaryShortLabel,
+} from "@/components/look/beneficiary";
+import { Pill } from "@/components/look/primitives";
 import { resultProgramme, resultStatus, statementLead } from "./describe";
 import { FigureSummary } from "./FigureChart";
 import { ResultDetailPanel } from "./ResultDetailPanel";
@@ -82,16 +85,15 @@ export function ResultCard({
               className={styles.whoTag}
               title={result.beneficiaries.join("\n")}
             >
-              <span className="sr-only">For: </span>
-              <span className={styles.whoName}>
-                {beneficiaryLabel(firstGroup)}
+              <span className="sr-only">
+                For {result.beneficiaries.map(beneficiaryLabel).join("; ")}.
+              </span>
+              <span aria-hidden className={styles.whoName}>
+                {beneficiaryShortLabel(firstGroup)}
               </span>
               {otherGroups.length > 0 && (
-                <span className={styles.whoMore}>
-                  <span aria-hidden>+{otherGroups.length}</span>
-                  <span className="sr-only">
-                    , {otherGroups.map(beneficiaryLabel).join(", ")}
-                  </span>
+                <span aria-hidden className={styles.whoMore}>
+                  +{otherGroups.length}
                 </span>
               )}
             </span>
@@ -133,7 +135,7 @@ export function ResultCard({
               <span
                 className={styles.where}
                 title={
-                  where.kind === "places" ? where.names.join(", ") : undefined
+                  where.kind === "places" ? where.names.join("; ") : undefined
                 }
               >
                 <PlaceIcon aria-hidden className={styles.placeIcon} />

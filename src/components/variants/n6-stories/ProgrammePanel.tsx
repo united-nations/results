@@ -21,7 +21,7 @@ import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer } from "./Drawer";
 import { dropListStub, tint, unitDisplayName, type Story } from "./model";
-import { ResultCard } from "../shared/card";
+import { ResultCard, achievedFirst } from "../shared/card";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -315,7 +315,7 @@ export function ProgrammePanel({
   if (!unit) return null;
   const strategy = unit.strategy ? dropListStub(unit.strategy) : null;
   const acronym = entityLabel(unit.entity);
-  const results = matched ?? unit.results;
+  const results = achievedFirst(matched ?? unit.results);
   return (
     <Drawer
       open

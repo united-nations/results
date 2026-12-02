@@ -27,12 +27,24 @@ import {
   type SizeBy,
   type ZoomNode,
 } from "./model";
-import { PillToggle } from "../shared/look";
+import { PillToggle } from "@/components/look";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { ResultsLevel } from "./ResultsLevel";
 import { keyFigure, ResultLine } from "./Tiles";
-import { formatMoney, moneySplit, selectionMoney } from "../shared/money";
-import { readZoomPath, writeZoomPath } from "./url-state";
+import {
+  allSecretariatMoney,
+  formatMoney,
+  moneyScope,
+  moneySplit,
+  resultsScopeNote,
+  selectionMoney,
+} from "../shared/money";
+import {
+  readZoomOptions,
+  readZoomPath,
+  writeZoomOptions,
+  writeZoomPath,
+} from "./url-state";
 import { findPlacement, layoutLevel, TileLevel } from "./TileLevel";
 import type { Rect } from "./treemap";
 import styles from "./zoom.module.css";
@@ -170,6 +182,7 @@ export default function View({
     () => buildTree(results, context, budget),
     [results, context, budget],
   );
+  const allMoney = useMemo(() => allSecretariatMoney(budget), [budget]);
   const [sizeBy, setSizeBy] = useState<SizeBy>("results");
   const [labels, setLabels] = useState<LabelMode>("names");
   const filter = useSentenceFilter({
@@ -294,12 +307,16 @@ export default function View({
     writeZoomPath(ids.slice(0, depth + 1));
   };
 
-  // The zoom path lives in the URL: read it at start and on Back/Forward.
+  // The zoom path, size and labels live in the URL: read them at start and
+  // on Back/Forward.
   useEffect(() => {
     const read = () => {
       setAnim(null);
       setPeek(null);
       setPathIds(readZoomPath());
+      const options = readZoomOptions();
+      setSizeBy(options.sizeBy);
+      setLabels(options.labels);
     };
     read();
     window.addEventListener("popstate", read);
@@ -352,7 +369,7 @@ export default function View({
     const origin = `${x + w / 2}px ${y + h / 2}px`;
     under.style.transformOrigin = origin;
     const timing: KeyframeAnimationOptions = {
-      duration: 520,
+      duration: 400,
       easing: "cubic-bezier(0.22, 0.8, 0.24, 1)",
       fill: "both",
     };
@@ -506,13 +523,14 @@ export default function View({
       ? `Tile area: number of ${match ? "matching " : ""}results, achieved in ${year} and planned for ${edition}.${depth > 0 ? " Shades separate the offices." : ""}`
       : `Tile area: ${sizeBy === "money" ? `${year} expenditure from all funding sources (regular budget, other assessed, voluntary)` : `${year} expenditure from the regular budget only`}${match ? ", of programmes with matching results (where spending is reported only for a whole office, the whole office counts)" : ""}.${peace ? " Peacekeeping operations have their own budget and are not included." : ""}${sizeBy === "money" ? " Swiss francs (ITC) are shown as printed and sized at par." : ""}${depth > 0 ? " Darker: more money per result." : ""}`;
   const unmatched = unmatchedChildren(current, measure);
-  // Office and area levels: the money of the level and its funding split.
-  // Under a filter, an area counts the programmes with matching results
-  // (the shared money rule); an office shows its whole line, and says so.
-  const rawLevelMoney =
+  // Root, area and office levels: the money of the level, its scope (C1)
+  // and its funding split. Under a filter, the root and an area count the
+  // programmes with matching results (the shared money rule); an office
+  // shows its whole line, and says so.
+  const levelMoney =
     current.kind === "office"
       ? current.money
-      : current.kind === "area"
+      : current.kind === "area" || current.kind === "root"
         ? match
           ? selectionMoney({
               budget,
@@ -522,10 +540,14 @@ export default function View({
             })
           : current.money
         : null;
-  const levelMoney =
-    rawLevelMoney && rawLevelMoney.usd + rawLevelMoney.chf > 0
-      ? rawLevelMoney
-      : null;
+  const levelScope =
+    current.kind === "root"
+      ? match
+        ? `${moneyScope.results}, programmes with matching results`
+        : moneyScope.results
+      : current.kind === "office"
+        ? `Spent by the office in ${year}`
+        : `Spent by its offices with results in ${year}`;
 
   const toggles = current.kind !== "unit" && (
     <div className={styles.toggles}>
@@ -538,6 +560,7 @@ export default function View({
         onChange={(value) => {
           rememberPlace();
           setSizeBy(value);
+          writeZoomOptions({ sizeBy: value });
         }}
         options={[
           { value: "results", label: "Results" },
@@ -553,6 +576,7 @@ export default function View({
             onChange={(value) => {
               rememberPlace();
               setLabels(value);
+              writeZoomOptions({ labels: value });
             }}
             options={[
               { value: "names", label: "Names" },
@@ -593,8 +617,11 @@ export default function View({
             )}
             <ol>
               {nodes.map((node, index) => {
-                const label =
-                  index === 0 ? "All priority areas" : crumbLabel(node, labels);
+                const label = crumbLabel(node, labels, index === depth);
+                const full =
+                  index === 0
+                    ? "All priority areas"
+                    : nodeLabels(node, labels)[0];
                 return (
                   <li key={node.id}>
                     {index > 0 && (
@@ -607,7 +634,7 @@ export default function View({
                       <span
                         aria-current="location"
                         className={styles.crumbNow}
-                        title={label}
+                        title={full === label ? undefined : full}
                       >
                         {label}
                       </span>
@@ -616,9 +643,9 @@ export default function View({
                         type="button"
                         className={styles.crumb}
                         onClick={() => zoomOut(index)}
-                        title={label}
+                        title={full === label ? undefined : full}
                       >
-                        {index === 0 ? "All" : label}
+                        {label}
                       </button>
                     )}
                   </li>
@@ -632,14 +659,15 @@ export default function View({
       <div className={styles.below}>
         {levelMoney && (
           <p className={styles.levelMoney}>
-            <strong>{formatMoney(levelMoney.usd, levelMoney.chf)}</strong>{" "}
-            {current.kind === "office" ? "spent by the office" : "spent"} in{" "}
-            {year}, all sources: {moneySplit(levelMoney)}
-            {match
-              ? current.kind === "office"
-                ? ". The whole office, not only the programmes with matching results."
-                : ", of the programmes with matching results."
+            {levelScope}:{" "}
+            <strong>{formatMoney(levelMoney.usd, levelMoney.chf)}</strong>, all
+            funding sources ({moneySplit(levelMoney)})
+            {current.kind === "office" && match
+              ? ". The whole office, not only the programmes with matching results."
               : "."}
+            {current.kind === "root" && allMoney && (
+              <> {resultsScopeNote(allMoney)}</>
+            )}
           </p>
         )}
         {list && toggles}

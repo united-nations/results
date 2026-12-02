@@ -15,7 +15,7 @@ const view = (
   load: () => Promise<{ default: React.ComponentType<VariantProps> }>,
 ) => dynamic(load, { loading });
 
-/** Order in the switcher. "current" is the default view. */
+/** Order in the switcher. See `defaultVariant` for the default view. */
 export const variants: VariantDefinition[] = [
   {
     id: "v1-directory",
@@ -54,22 +54,6 @@ export const variants: VariantDefinition[] = [
     Component: view(() => import("./current/CurrentView")),
   },
   {
-    id: "n3-chapters",
-    group: "new",
-    label: "Chapters",
-    description:
-      "One chapter per priority area, like an annual report: the goal, the people it serves, featured results and the programmes behind them.",
-    Component: view(() => import("./n3-chapters/View")),
-  },
-  {
-    id: "n4-index",
-    group: "new",
-    label: "Results index",
-    description:
-      "A question that you complete (what, for whom, where) above a dense, one-line list of all results with an outline that shows where you are.",
-    Component: view(() => import("./n4-index/View")),
-  },
-  {
     id: "n5-finder",
     group: "next",
     label: "Results finder",
@@ -95,4 +79,4 @@ export const variants: VariantDefinition[] = [
   },
 ];
 
-export const defaultVariant = "current";
+export const defaultVariant = "n6-stories";

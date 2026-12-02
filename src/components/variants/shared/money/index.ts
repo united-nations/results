@@ -24,3 +24,13 @@ export {
   officeRestLabel,
   peacekeepingNote,
 } from "./format";
+export {
+  allSecretariatMoney,
+  annualReportQuote,
+  cebSecretariatNote,
+  moneyScope,
+  noMoneyPhrase,
+  resultsMoney,
+  resultsScopeNote,
+  separateOrganizationsNote,
+} from "./scope";

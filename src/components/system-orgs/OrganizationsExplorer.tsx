@@ -1,0 +1,420 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- Official goal artwork. */
+import { useRef, useState } from "react";
+import {
+  ArrowDownAZ,
+  ArrowDownWideNarrow,
+  ChevronDown,
+  Landmark,
+  Layers,
+  Search,
+  Target,
+  Wallet,
+  X,
+} from "lucide-react";
+import {
+  ActionPill,
+  Chip,
+  DisplayTitle,
+  Eyebrow,
+  PillToggle,
+  SectionTitle,
+} from "@/components/look";
+import {
+  moneyScope,
+  separateOrganizationsNote,
+} from "@/components/variants/shared/money";
+import {
+  updateUrlParams,
+  useUrlSearch,
+} from "@/components/variants/shared/sentence";
+import { withBasePath } from "@/lib/paths";
+import { searchTerms } from "@/lib/search-text";
+import {
+  countPhrase,
+  entities,
+  entitySearchText,
+  functionSnapshot,
+  groupsByLens,
+  listedTotal,
+  money,
+  percent,
+  snapshot,
+  toneStyle,
+  total,
+  unlisted,
+  year,
+  type Entity,
+  type Group,
+  type Lens,
+} from "./model";
+import { Mosaic } from "./Mosaic";
+import { EntityCard } from "./EntityCard";
+import { EntityPanel } from "./EntityPanel";
+import styles from "./orgs.module.css";
+
+const lensRule: Record<Lens, string> = {
+  goal: "Tile size: 2025 spending toward each Goal. Choose a Goal to see every organization that spends on it, largest amount first.",
+  function:
+    "Tile size: 2025 spending by CEB function. Choose a function to see every organization that spends on it, largest amount first.",
+  system:
+    "Tile size: 2025 spending of the organizations in each UN System Chart group.",
+};
+
+const lensParam: Record<Lens, string | null> = {
+  goal: null,
+  function: "function",
+  system: "system",
+};
+
+const searchIndex = new Map(
+  entities.map((entity) => [entity.code, entitySearchText(entity)]),
+);
+
+const FIRST = 12;
+
+/** The page state that can be shared lives in the URL:
+ * ?by=function|system, ?pillars=1, ?group=sdg-3, ?org=UNDP. */
+function useUrlState() {
+  const params = new URLSearchParams(useUrlSearch());
+  const by = params.get("by");
+  const lens: Lens = by === "function" || by === "system" ? by : "goal";
+  const groups = groupsByLens[lens];
+  const group = groups.find((item) => item.id === params.get("group")) ?? null;
+  const org =
+    entities.find((entity) => entity.code === params.get("org")) ?? null;
+  return {
+    lens,
+    groups,
+    group,
+    org,
+    byPillar: lens === "goal" && params.get("pillars") === "1",
+  };
+}
+
+export function OrganizationsExplorer() {
+  const { lens, groups, group, org, byPillar } = useUrlState();
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<"amount" | "name">("amount");
+  const [showAll, setShowAll] = useState(false);
+  const listTop = useRef<HTMLDivElement>(null);
+
+  const terms = searchTerms(query);
+  const matches = (entity: Entity) => {
+    const text = searchIndex.get(entity.code) ?? "";
+    return terms.every((term) => text.includes(term));
+  };
+  const matchingGroups = terms.length
+    ? new Set(
+        groups
+          .filter((item) => item.members.some(matches))
+          .map((item) => item.id),
+      )
+    : null;
+
+  const pool = group ? group.members : entities;
+  const filtered = pool.filter(matches);
+  const shown =
+    sort === "name"
+      ? [...filtered].sort((a, b) => a.code.localeCompare(b.code))
+      : filtered;
+  const visible =
+    showAll || terms.length || group ? shown : shown.slice(0, FIRST);
+
+  const select = (id: string | null) => {
+    updateUrlParams({ group: id });
+    setShowAll(false);
+    if (id && listTop.current) {
+      const top = listTop.current.getBoundingClientRect().top;
+      if (top > window.innerHeight - 160)
+        listTop.current.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+          block: "start",
+        });
+    }
+  };
+
+  return (
+    <section aria-labelledby="orgs-title" className={styles.root}>
+      <header className={styles.intro}>
+        <Eyebrow>UN system organizations · {year}</Eyebrow>
+        <DisplayTitle
+          id="orgs-title"
+          lead={`$${(total / 1e9).toFixed(1)} billion`}
+          className={styles.headline}
+        >
+          {" "}
+          spent across the UN system in {year}
+        </DisplayTitle>
+        <p className={styles.scope}>
+          {moneyScope.ceb}.{" "}
+          {unlisted.length > 0 &&
+            `The ${entities.length} organizations shown add up to ${money(listedTotal)}; ${unlisted.map((item) => `${item.code} (${money(item.amount)})`).join(", ")} is in the totals without a card.`}
+        </p>
+        <p className={styles.lead}>
+          See where the money went, then open an organization for its plans.
+        </p>
+      </header>
+
+      <div className={styles.controls}>
+        <PillToggle<Lens>
+          label="Group spending by"
+          value={lens}
+          onChange={(value) => {
+            updateUrlParams({
+              by: lensParam[value],
+              group: null,
+              pillars: null,
+            });
+            setShowAll(false);
+          }}
+          options={[
+            { value: "goal", label: "By Goal", icon: Target },
+            { value: "function", label: "By function", icon: Wallet },
+            { value: "system", label: "By System Chart", icon: Landmark },
+          ]}
+          className={styles.lensToggle}
+        />
+        {lens === "goal" && (
+          <Chip
+            icon={Layers}
+            selected={byPillar}
+            onClick={() => updateUrlParams({ pillars: byPillar ? null : "1" })}
+          >
+            Group Goals by pillar
+          </Chip>
+        )}
+      </div>
+
+      <Mosaic
+        groups={groups}
+        byPillar={byPillar}
+        selected={group?.id ?? null}
+        onSelect={select}
+        matches={matchingGroups}
+        label={
+          lens === "goal"
+            ? "Spending by goal: choose a Goal"
+            : lens === "function"
+              ? "Spending by function: choose a function"
+              : "Spending by System Chart group: choose a group"
+        }
+      />
+      <p className={styles.rule}>
+        {lensRule[lens]} Source:{" "}
+        <a
+          href={
+            lens === "function" ? functionSnapshot.cebSource : snapshot.source
+          }
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open UN / CEB
+        </a>
+        .
+      </p>
+
+      <div ref={listTop} className={styles.listTop}>
+        {group ? (
+          <GroupHeader group={group} onClear={() => select(null)} />
+        ) : (
+          <SectionTitle as="h3" light={` by ${year} expenditure`}>
+            {terms.length ? "Matching organizations" : "All organizations"}
+          </SectionTitle>
+        )}
+      </div>
+
+      <div className={styles.toolbar}>
+        <label className={styles.search}>
+          <Search aria-hidden className={styles.searchIcon} />
+          <span className="sr-only">Search organizations</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search a name, acronym or topic"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+              className={styles.searchClear}
+            >
+              <X aria-hidden />
+            </button>
+          )}
+        </label>
+        <p role="status" className={styles.count}>
+          <strong>{shown.length}</strong>{" "}
+          {shown.length === 1 ? "organization" : "organizations"}
+        </p>
+        <PillToggle<"amount" | "name">
+          label="Sort organizations"
+          value={sort}
+          onChange={setSort}
+          options={[
+            { value: "amount", label: "Largest", icon: ArrowDownWideNarrow },
+            { value: "name", label: "A–Z", icon: ArrowDownAZ },
+          ]}
+          className={styles.sortToggle}
+        />
+      </div>
+
+      {shown.length ? (
+        <ul
+          aria-label="Organizations"
+          className={styles.grid}
+          data-collapsed={visible.length < shown.length || undefined}
+        >
+          {visible.map((entity) => (
+            <li key={entity.code}>
+              <EntityCard
+                entity={entity}
+                group={group}
+                onOpen={(item) => updateUrlParams({ org: item.code })}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className={styles.empty}>
+          <p>
+            No organization {group ? `in ${group.short.toLowerCase()} ` : ""}
+            matches “{query}”.
+          </p>
+          {group && (
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => select(null)}
+            >
+              Search all organizations
+            </button>
+          )}
+        </div>
+      )}
+      {visible.length < shown.length && (
+        <div className="mt-8 flex justify-center">
+          <ActionPill variant="primary" onClick={() => setShowAll(true)}>
+            Show all {shown.length} organizations
+          </ActionPill>
+        </div>
+      )}
+
+      <details className={styles.about}>
+        <summary>
+          About these numbers
+          <ChevronDown aria-hidden className={styles.aboutChevron} />
+        </summary>
+        <ul>
+          <li>
+            Expenditure is the {year} total reported to the UN System Chief
+            Executives Board (CEB) and published by{" "}
+            <a href={snapshot.source} target="_blank" rel="noreferrer">
+              Open UN
+            </a>
+            ; it mixes accrual and budgetary figures. Shares divide by total
+            system expenditure ({money(total)}).
+          </li>
+          <li>
+            “Not linked to a Goal” is spending reported under the CEB code for
+            no Goal (X00). Unassigned reconciliation differences net to{" "}
+            {money(snapshot.unspecifiedSpending)} (
+            {percent(Math.abs(snapshot.unspecifiedSpending) / total)}), so
+            shares may not add to exactly 100%.
+          </li>
+          <li>
+            The colour of a card is the Goal with the organization’s largest
+            reported allocation (equal amounts: the lower Goal number). This
+            describes spending, not a mandate. Functions follow{" "}
+            <a
+              href={functionSnapshot.cebSource}
+              target="_blank"
+              rel="noreferrer"
+            >
+              CEB Standard II
+            </a>
+            .
+          </li>
+          <li>
+            The UN Secretariat figure is the CEB scope, which differs from the
+            programme budget on the Secretariat pages.{" "}
+            {separateOrganizationsNote}
+          </li>
+          <li>
+            Groups, descriptions and logos come from the{" "}
+            <a
+              href="https://systemchart.un.org"
+              target="_blank"
+              rel="noreferrer"
+            >
+              UN System Chart
+            </a>
+            ; Goal artwork from the{" "}
+            <a href={snapshot.iconsSource} target="_blank" rel="noreferrer">
+              United Nations
+            </a>
+            .
+          </li>
+        </ul>
+      </details>
+
+      <EntityPanel
+        entity={org}
+        onOpenChange={(open) => {
+          if (!open) updateUrlParams({ org: null });
+        }}
+      />
+    </section>
+  );
+}
+
+function GroupHeader({
+  group,
+  onClear,
+}: {
+  group: Group;
+  onClear: () => void;
+}) {
+  const Icon = group.icon;
+  return (
+    <div className={styles.groupHeader} style={toneStyle(group.color)}>
+      {group.goal?.icon ? (
+        <img
+          src={withBasePath(group.goal.icon)}
+          alt={`Sustainable Development Goal ${group.goal.number}`}
+          width={88}
+          height={88}
+          className={styles.groupIcon}
+        />
+      ) : (
+        <span aria-hidden className={styles.groupIconBox}>
+          {Icon ? <Icon strokeWidth={1.5} /> : null}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        {group.kicker && <p className={styles.groupKicker}>{group.kicker}</p>}
+        <SectionTitle as="h3" className={styles.groupTitle}>
+          {group.name}
+        </SectionTitle>
+        {group.description && (
+          <p className={styles.groupDescription}>{group.description}</p>
+        )}
+        <p className={styles.groupStats}>
+          <strong>{money(group.spending)}</strong>
+          <span>{percent(group.share)} of the UN system</span>
+          <span>{countPhrase(group)}</span>
+        </p>
+      </div>
+      <button type="button" onClick={onClear} className={styles.groupClear}>
+        <X aria-hidden />
+        <span>All organizations</span>
+      </button>
+    </div>
+  );
+}

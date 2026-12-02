@@ -22,7 +22,7 @@ test("all nine priority sidebars retain official text, edition, sources and nest
   test.setTimeout(90000);
   await page.setViewportSize({ width: 1440, height: 1100 });
   for (const area of report.areas) {
-    await page.goto("/secretariat/results/");
+    await page.goto("/secretariat/results/?view=current");
     const filter = page
       .getByRole("region", { name: "What we do", exact: true })
       .getByRole("button", { name: area.priority, exact: true });

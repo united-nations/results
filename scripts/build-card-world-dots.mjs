@@ -1,7 +1,7 @@
 // Builds the small dot-grid world map of the result cards from
 // public/data/world-map.geojson: one dot per grid cell whose centre is on
 // land, the country of each dot, and one dot for each country too small to
-// own a cell, and the location names of the result tags. Run: node scripts/build-card-world-dots.mjs
+// own a cell, and the UN names of the result tag locations. Run: node scripts/build-card-world-dots.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -16,6 +16,15 @@ const rows = (north - south) / step;
 const names = JSON.parse(
   readFileSync(join(root, "data/result-locations.json"), "utf8"),
 );
+// UN names (UN M49 / UNTERM) where the tag list uses other forms.
+const unNames = {
+  GB: "United Kingdom of Great Britain and Northern Ireland",
+  NL: "Netherlands (Kingdom of the)",
+  TR: "Türkiye",
+  TW: "Taiwan Province of China",
+  FK: "Falkland Islands (Malvinas)",
+  VI: "United States Virgin Islands",
+};
 const map = JSON.parse(
   readFileSync(join(root, "public/data/world-map.geojson"), "utf8"),
 );
@@ -112,7 +121,10 @@ const data = {
   ),
   /** Location names of the result tags (data/result-locations.json). */
   names: Object.fromEntries(
-    Object.entries(names).map(([code, entry]) => [code, entry.name]),
+    Object.entries(names).map(([code, entry]) => [
+      code,
+      unNames[code] ?? entry.name,
+    ]),
   ),
 };
 writeFileSync(out, `${JSON.stringify(data, null, 2)}\n`);

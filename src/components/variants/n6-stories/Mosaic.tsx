@@ -70,10 +70,13 @@ export function Mosaic({
                 className={cn(
                   "mt-1 flex items-center gap-2 font-bold tracking-tight",
                   big
-                    ? "text-3xl leading-tight sm:text-4xl lg:text-[2.75rem] lg:leading-none"
+                    ? cn(
+                        index === 0 ? "text-2xl" : "text-lg",
+                        "leading-tight sm:text-4xl lg:text-[2.75rem] lg:leading-none",
+                      )
                     : index === 8
-                      ? "text-[1.75rem] leading-tight"
-                      : "text-[1.375rem] leading-tight",
+                      ? "text-lg leading-tight sm:text-[1.75rem]"
+                      : "text-lg leading-tight sm:text-[1.375rem]",
                 )}
               >
                 {story.title}
@@ -81,7 +84,7 @@ export function Mosaic({
                   aria-hidden="true"
                   className={cn(
                     styles.tileArrow,
-                    big ? "size-7" : "size-5",
+                    big ? "size-7" : "size-5 max-sm:hidden",
                     "shrink-0",
                   )}
                 />
@@ -89,7 +92,7 @@ export function Mosaic({
               {story.headline && (
                 <span
                   className={cn(
-                    "mt-2 font-light text-white/90",
+                    "mt-2 font-light text-white/90 max-sm:hidden",
                     big
                       ? "line-clamp-3 max-w-[34rem] text-base sm:text-lg lg:text-xl lg:leading-snug"
                       : "line-clamp-2 text-[0.9375rem] leading-snug",
@@ -119,7 +122,8 @@ export function MosaicStrip({
   onJump,
 }: {
   stories: Story[];
-  counts: Map<string, number>;
+  /** Null while the filter is not ready: no count flash. */
+  counts: Map<string, number> | null;
   onJump: (id: string) => void;
 }) {
   return (
@@ -159,10 +163,12 @@ export function MosaicStrip({
               <span className="block font-semibold text-foreground">
                 {story.title}
               </span>
-              <span className="block text-foreground/70 tabular-nums">
-                {counts.get(story.id) ?? 0}{" "}
-                {counts.get(story.id) === 1 ? "result" : "results"}
-              </span>
+              {counts && (
+                <span className="block text-foreground/70 tabular-nums">
+                  {counts.get(story.id) ?? 0}{" "}
+                  {counts.get(story.id) === 1 ? "result" : "results"}
+                </span>
+              )}
             </span>
           </a>
         </li>

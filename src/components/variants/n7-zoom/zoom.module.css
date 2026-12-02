@@ -61,7 +61,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 48px;
+  min-height: 48px;
+  padding-block: 2px;
 }
 
 .below {
@@ -89,7 +90,6 @@
   gap: 6px;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   padding: 0;
   list-style: none;
 }
@@ -126,13 +126,12 @@
 .crumbNow {
   display: block;
   min-width: 0;
-  max-width: 24ch;
-  overflow: hidden;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 15px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  max-width: 26ch;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .crumb {
@@ -145,7 +144,7 @@
 }
 
 .crumbNow {
-  max-width: 48ch;
+  max-width: 38ch;
   background: color-mix(in oklab, var(--area) 16%, white);
   color: var(--area-ink);
   font-weight: 700;
@@ -284,9 +283,9 @@
   text-align: start;
   isolation: isolate;
   transition:
-    transform 420ms var(--ease),
-    width 420ms var(--ease),
-    height 420ms var(--ease),
+    transform 400ms var(--ease),
+    width 400ms var(--ease),
+    height 400ms var(--ease),
     opacity 300ms var(--ease),
     filter 300ms var(--ease),
     box-shadow 200ms var(--ease);
@@ -347,9 +346,9 @@
   background: white;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--area) 30%, white);
   transition:
-    transform 420ms var(--ease),
-    width 420ms var(--ease),
-    height 420ms var(--ease),
+    transform 400ms var(--ease),
+    width 400ms var(--ease),
+    height 400ms var(--ease),
     opacity 300ms var(--ease);
 }
 
@@ -413,7 +412,7 @@
 .photo {
   object-fit: cover;
   filter: grayscale(0.35);
-  transition: transform 600ms var(--ease);
+  transition: transform 400ms var(--ease);
 }
 
 .areaTile:hover .photo {
@@ -583,13 +582,19 @@
 }
 
 /* Programme unit: a tint of the area colour. */
+/* Programme tile: the area tint, with a 6px area strip on top so a level
+ * keeps its colour depth. */
 .unitTile {
-  background: color-mix(in oklab, var(--area) var(--tint), white);
+  background:
+    linear-gradient(var(--area), var(--area)) top / 100% 6px no-repeat,
+    color-mix(in oklab, var(--area) var(--tint), white);
   color: var(--foreground);
 }
 
 .unitTile:hover {
-  background: color-mix(in oklab, var(--area) calc(var(--tint) + 6%), white);
+  background:
+    linear-gradient(var(--area), var(--area)) top / 100% 6px no-repeat,
+    color-mix(in oklab, var(--area) calc(var(--tint) + 6%), white);
 }
 
 .officeTile {
@@ -678,6 +683,7 @@
   font-weight: 600;
   line-height: 1.2;
   hyphens: auto;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--lines, 3);
 }
@@ -849,20 +855,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* Mobile rows: size of the row against the largest one. */
-.sizeBar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  border-radius: 0 4px 0 0;
-  background: var(--area-strong);
-}
-
-.areaTile .sizeBar {
-  background: white;
 }
 
 .dotAchieved,
@@ -1178,19 +1170,6 @@ a.stat .statWords {
 }
 
 /* Narrow tiles: a smaller name and number, so the name fits. */
-.unitText.narrow .unitName {
-  font-size: 12px;
-}
-
 .unitText.t_md.narrow .figureNumber {
   font-size: 20px;
-}
-
-/* Very long programme names on large tiles. */
-.unitText.t_xl.nameLong .unitName {
-  font-size: 22px;
-}
-
-.unitText.t_lg.nameLong .unitName {
-  font-size: 17px;
 }

@@ -1,3 +1,4 @@
+import { areaShortName } from "@/components/look";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { normalizeSearchText } from "@/lib/search-text";
 import {
@@ -44,6 +45,8 @@ export type Office = {
   /** False for budget units that are not offices (see isOffice). */
   office: boolean;
   topic: string;
+  /** Priority area name, for the area colour. */
+  priority: string;
   part: { number: string; title: string; order: number };
   sectionId: string;
   cells: Map<string, Cell>;
@@ -94,9 +97,6 @@ export function buildMatrix(
   records: Deliverable[],
   context: SecretariatContext,
 ) {
-  const shortTopic = new Map(
-    context.priorities.map((entry) => [entry.name, entry.shortName]),
-  );
   const byOffice = Map.groupBy(records, (record) => record.entity.id);
   const offices: Office[] = [...byOffice].map(([id, rows]) => {
     const entity = rows[0].entity;
@@ -129,7 +129,8 @@ export function buildMatrix(
       shortName,
       known: Boolean(known) && office,
       office,
-      topic: (priority && shortTopic.get(priority)) || "Other",
+      topic: priority ? areaShortName(priority, context) : "Other",
+      priority: office ? (priority ?? rows[0].priority) : "Other budget units",
       part: budgetPart(rows[0].budgetSection.number),
       sectionId: rows[0].budgetSection.id,
       cells: new Map([...byType].map(([key, lines]) => [key, cell(lines)])),
@@ -174,7 +175,10 @@ export function buildMatrix(
     }
 
   const topicOrder = new Map(
-    context.priorities.map((entry, index) => [entry.shortName, index]),
+    context.priorities.map((entry, index) => [
+      areaShortName(entry.name, context),
+      index,
+    ]),
   );
   return { offices, types, topicOrder };
 }

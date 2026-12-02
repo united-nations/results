@@ -163,12 +163,21 @@
   font-weight: 600;
 }
 /* Names only where they fit whole; never cut. */
-@container (max-width: 159px) {
+@container (max-width: 111px) {
   .segmentName {
     display: none;
   }
 }
+/* Every segment of 44px or more shows its count; the rest tell on hover. */
 @container (max-width: 63px) {
+  .segmentText {
+    inset-inline: 0.375rem;
+  }
+  .segmentCount {
+    font-size: 0.9375rem;
+  }
+}
+@container (max-width: 43px) {
   .segmentText {
     display: none;
   }
@@ -503,6 +512,23 @@
   font-size: 0.875rem;
   color: var(--muted-foreground);
 }
+/* Before the URL is read: the band's shape, no numbers. */
+.pending {
+  min-height: 13.5rem;
+  border-radius: 1.25rem;
+  background: var(--warm);
+}
+@media (max-width: 767px) {
+  .pending {
+    min-height: 10.5rem;
+  }
+}
+.scopeLine {
+  margin-block-start: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
 .toggles {
   display: flex;
   flex-wrap: wrap;
@@ -707,23 +733,30 @@
   font-weight: 500;
 }
 .groupFocus {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--area-tint-strong, #e6e1d8);
   border-radius: 999px;
-  color: var(--muted-foreground);
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--area-ink, var(--foreground));
   transition:
     background-color 150ms ease-out,
-    color 150ms ease-out;
+    border-color 150ms ease-out;
 }
 .groupFocus svg {
-  width: 1rem;
-  height: 1rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .groupFocus:hover {
   background: var(--area-tint);
-  color: var(--area-ink);
+  border-color: var(--area);
 }
 
 /* Calm masonry: lanes of cards with their natural heights. */
@@ -767,7 +800,7 @@
 .progress span {
   display: block;
   height: 100%;
-  background: var(--color-un-blue-text);
+  background: var(--data-ink);
   transition: width 400ms var(--ease);
 }
 

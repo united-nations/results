@@ -34,19 +34,14 @@ goal, money, mandates and a median of 4 results. A two-level structure
 Secretariat in 234 readable rows. Deeper levels (part, section, entity) are
 labels on a unit, not levels the reader must open.
 
-## New concepts
-
-| View                       | Idea                                                                                                                                       | Main audience   | Big picture                   | Small picture                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------------------- | -------------------------------- |
-| Chapters (`n3-chapters`)   | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them.          | Curious readers | Nine chapter cards at the top | Featured results in each chapter |
-| Results index (`n4-index`) | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both            | Outline with counts           | About 25 results per screen      |
-
-## Concepts of 2 Dec (round 3)
+## Current views (from 2 Dec)
 
 Owner feedback on round 2: the sentence filter of the Results index, the
 photo chapters and the old zoomable tiles are the ideas to develop; everything
 was too text-heavy and plain. Programme index, Two-pane explorer and Priority
-accordion were removed from the switcher (they stay in git history).
+accordion were removed from the switcher; on 2 Dec, after round 3, Chapters
+and Results index were removed too (all stay in git history). Stories is the
+default view.
 
 | View                         | Idea                                                                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -111,19 +106,38 @@ The Chapters view and the priority-area side panel show the photos.
 
 # Secretariat deliverables: prototype views
 
-The deliverables page has its own switcher. The current view (24 Nov,
-categories and subcategories) is the only earlier version.
+The deliverables page has its own switcher. All five views were rebuilt in
+place on 2 Dec in the look of the results views (area colours, cards, the
+640px SidePanel, a compact sentence bar). "Categories" keeps its 24 Nov
+idea and switcher label.
 
-- 3,899 deliverables (3,059 numerical, 840 narrative) of 64 offices, in five
-  categories with standardized subcategories and units.
-- Numerical lines have 2025 planned and actual values and 2026 and 2027 plans.
-- Quantities are added only within one standardized subcategory and unit.
-  A 2025 delivery rate uses only lines that report both the plan and the
-  actual (`src/components/deliverable-variants/shared/data.ts`).
+- 3,899 outputs (3,059 counted, 840 described in words) of 64 offices and
+  budget units, in five categories with standardized types and units.
+- Counted outputs have 2025 planned and delivered values and 2026 and 2027
+  plans. The site calls one budget line an "output".
+- Quantities are added only within one standardized type and unit.
+- Totals rule (every view): the big figure adds up all outputs that report
+  a 2025 result; "% of plan" uses only outputs that report both the plan
+  and the result, and always says how many those are ("94% of plan · 602
+  of 727 outputs"). The plan bar: hatched track = plan, black tick = 100%,
+  faded fill when fewer than half the outputs can be compared
+  (`src/components/deliverable-variants/shared/data.ts`, `shared/kit.tsx`).
+- Colours: area colours only for marks that belong to one area (a card, an
+  office); neutral `--data-ink` for totals of several areas; the site
+  `statusColors` for delivery status; UN blue only for links, selection
+  and focus.
+- Filter: a compact sentence bar of chips, "Show [all outputs] of [any
+  type] by [any office] about [any topic]" (`shared/Sentence.tsx`,
+  `shared/filter.ts`), with faceted counts and no count until the data is
+  loaded.
+- Office money (d3, office panels): spending of the whole office in 2025,
+  all budget lines and funding sources. The Results views count only the
+  programmes with results, so they can show less for the same office.
 
-| View                           | Idea                                                                                  | Main audience   |
-| ------------------------------ | ------------------------------------------------------------------------------------- | --------------- |
-| In numbers (`d1-numbers`)      | One figure per output type in plain words, each with the offices that deliver it.     | Curious readers |
-| Output matrix (`d2-matrix`)    | Offices against output types: volume, or share of the 2025 plan delivered.            | Delegates       |
-| Office profiles (`d3-offices`) | One sentence per office on what it delivered in 2025, with all lines in a side panel. | Both            |
-| Delivery check (`d4-delivery`) | Planned against delivered for each numerical line, largest differences first.         | Delegates       |
+| View                           | Idea                                                                                                                                             | Main audience   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
+| Categories (`current`)         | Five category tabs, then each output type with its 2025 total and plan bar, and its outputs as cards (3 first, more on request).                 | Both            |
+| In numbers (`d1-numbers`)      | Three large 2025 figures, then per category one tile per output type (total, plan bar, offices); smaller types as rows; panel ranks offices.     | Curious readers |
+| Output matrix (`d2-matrix`)    | Offices against output types as a heat map in area colours, or share of plan in status colours. Below 640px: one type at a time, offices ranked. | Delegates       |
+| Office profiles (`d3-offices`) | Per area, the 3 largest offices as cards (main figure, plan bar, money) and the rest as rows; the panel has money, counted outputs and services. | Both            |
+| Delivery check (`d4-delivery`) | Share of outputs delivered as planned or more, a status bar and a histogram, then the largest shortfalls or excesses as cards.                   | Delegates       |

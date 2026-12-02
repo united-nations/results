@@ -1,508 +1,382 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
-import { Button } from "@un-eosg/ui/components/button";
-import { FilterPopover } from "@un-eosg/ui/components/filter-popover";
-import { SearchInput } from "@un-eosg/ui/components/search-input";
-import { typography } from "@un-eosg/ui/typography";
-import { formatExpenditure } from "@/lib/secretariat-budget";
-import { searchTerms } from "@/lib/search-text";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import {
+  ActionPill,
+  areaShortName,
+  areaStyle,
+  Eyebrow,
+  PillToggle,
+  SectionTitle,
+} from "@/components/look";
+import { formatMoneyOn, officeLine } from "@/components/variants/shared/money";
+import type { SecretariatBudget } from "@/lib/secretariat-budget";
+import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
+import { aggregate2025, useDeliverables } from "../shared/data";
+import { areaOrder, useDeliverableFilter } from "../shared/filter";
 import {
-  aggregate2025,
-  formatQuantity,
-  useDeliverables,
-  type Deliverable,
-} from "../shared/data";
+  formatCount,
+  formatDisplay,
+  kit,
+  Loading,
+  PlanMeter,
+  plural,
+} from "../shared/kit";
+import { DeliverableSentence } from "../shared/Sentence";
 import {
-  alsoTypes,
   buildOffices,
-  commonNarrativeTypes,
-  narrativeText,
+  outputNoun,
   otherPriority,
-  outputPhrase,
-  outputSearchText,
   type Office,
 } from "./offices";
-import { focusRing, OfficePanel, type PanelTab } from "./OfficePanel";
+import { OfficePanel } from "./OfficePanel";
 
-const firstShown = 8;
-const pageSize = 20;
+type Sort = "area" | "money" | "outputs";
 
-const stickyTop = "var(--site-header-height, 0px)";
+/** Offices shown as cards per group; the rest are rows. */
+const featured = 3;
 
-type Match = { office: Office; matchIds: Set<string> | null };
+/** Spending of the WHOLE office in 2025 (all its budget lines, all funding
+ * sources). It is larger than the money of its programmes with results. */
+const wholeOfficeMoney = "whole office, all budget lines";
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** The search terms in bold, nothing louder. */
-function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  if (!terms.length) return text;
-  const pattern = new RegExp(`(${terms.map(escape).join("|")})`, "gi");
-  return text.split(pattern).map((part, index) =>
-    index % 2 ? (
-      <mark
-        key={index}
-        className="bg-transparent font-semibold text-foreground"
-      >
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
+function money(office: Office, budget: SecretariatBudget) {
+  return office.isOffice ? officeLine(budget, office.id) : null;
 }
 
-const lineText = (row: Deliverable) =>
-  row.kind === "narrative" ? narrativeText(row) : row.title;
-
-/** "Delivered in 2025: …" with up to three figures. Output types the search
- * names come first, each with its share of plan; otherwise only the first
- * figure carries a share, and only with enough coverage. */
-function sentenceParts(office: Office, focusKeys: Set<string> | null) {
-  const lead = focusKeys
-    ? office.headline.filter((group) => focusKeys.has(group.key))
-    : [];
-  const groups = [
-    ...lead,
-    ...office.headline.filter((group) => !lead.includes(group)),
-  ].slice(0, 3);
-  const parts = groups.map((group, index) => {
-    const phrase = outputPhrase(group);
-    const withShare = lead.length
-      ? lead.includes(group)
-      : index === 0 && !phrase.low;
-    return {
-      key: group.key,
-      ...phrase,
-      share: withShare ? phrase.share : null,
-    };
-  });
-  const text = parts.length
-    ? `Delivered in 2025: ${parts
-        .map((part) => part.figure + (part.share ? ` (${part.share})` : ""))
-        .join(" · ")}`
-    : "No numbers reported for 2025";
-  return { parts, text };
+function matchText(matched: number | null, office: Office) {
+  return matched !== null
+    ? `${formatCount(matched)} of ${plural(office.records.length, "output")} match`
+    : plural(office.records.length, "output");
 }
 
-function Sentence({
-  parts,
-}: {
-  parts: ReturnType<typeof sentenceParts>["parts"];
-}) {
-  return (
-    <>
-      Delivered in 2025:{" "}
-      {parts.map((part, index) => (
-        <span key={part.key}>
-          {index > 0 && " · "}
-          {part.figure}
-          {part.share &&
-            (part.low ? (
-              <span className="text-muted-foreground italic">
-                {" "}
-                ({part.share}, low coverage)
-              </span>
-            ) : (
-              ` (${part.share})`
-            ))}
-        </span>
-      ))}
-    </>
-  );
-}
-
-function OfficeRow({
-  match,
-  also: alsoNames,
-  terms,
-  focusKeys,
+function OfficeCard({
+  office,
+  budget,
+  context,
   onOpen,
+  matched,
 }: {
-  match: Match;
-  also: string[];
-  terms: string[];
-  focusKeys: Set<string> | null;
+  office: Office;
+  budget: SecretariatBudget;
+  context: SecretariatContext;
   onOpen: () => void;
+  /** Outputs matching the search, when searching. */
+  matched: number | null;
 }) {
-  const { office, matchIds } = match;
-  const matched = matchIds
-    ? office.records.filter((row) => matchIds.has(row.id)).slice(0, 3)
-    : [];
-  const lines = office.records.length;
-  const meta = [
-    office.money &&
-      `${formatExpenditure(office.money.amount, office.money.chf)} in 2025`,
-    matchIds
-      ? `${matchIds.size} of ${lines} lines match`
-      : `${lines} ${lines === 1 ? "line" : "lines"}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  const sentence = sentenceParts(office, focusKeys);
-  const also = alsoNames.length
-    ? `${office.headline.length ? "Also" : "Services"}: ${alsoNames.join(" · ")}`
-    : null;
-  const showCode = office.code && office.code !== office.shortName;
+  const [lead, ...rest] = office.headline;
+  const leadAgg = lead && aggregate2025(lead.rows);
+  const spent = formatMoneyOn(money(office, budget));
   return (
-    <li>
-      <button
-        type="button"
-        onClick={onOpen}
-        className={`group flex w-full items-center gap-3 rounded-sm py-3 text-start ${focusRing}`}
-      >
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-4">
-            <span
-              title={office.name}
-              className={`${typography.subTitle} line-clamp-2 min-w-0 flex-1 group-hover:underline group-hover:underline-offset-4 sm:line-clamp-1`}
-            >
-              {showCode && <>{office.code} </>}
-              <span className={showCode ? "font-normal" : undefined}>
-                {office.shortName}
-              </span>
-            </span>
-            <span
-              className={`${typography.meta} hidden shrink-0 tabular-nums sm:inline`}
-            >
-              {meta}
-            </span>
+    <button
+      type="button"
+      onClick={onOpen}
+      className={kit.card}
+      style={areaStyle(office.priority, context)}
+    >
+      <span className="flex min-w-0 flex-col gap-0.5">
+        {office.isOffice && office.code && (
+          <span className="text-[1.375rem] leading-tight font-bold tracking-[-0.01em] text-(--area-ink)">
+            {office.code}
           </span>
-          <span
-            title={sentence.text}
-            className={`${typography.body} mt-0.5 line-clamp-2 text-foreground sm:line-clamp-1 ${office.headline.length ? "" : "text-muted-foreground"}`}
-          >
-            {sentence.parts.length ? (
-              <Sentence parts={sentence.parts} />
-            ) : (
-              sentence.text
-            )}
-          </span>
-          {also && (
-            <span
-              title={also}
-              className={`${typography.caption} line-clamp-2 sm:line-clamp-1`}
-            >
-              {also}
-            </span>
-          )}
-          {matched.length > 0 && (
-            <span className="mt-1 block ps-3">
-              {matched.map((row) => (
-                <span
-                  key={row.id}
-                  title={lineText(row)}
-                  className={`${typography.caption} block truncate`}
-                >
-                  <Highlight text={lineText(row)} terms={terms} />
-                </span>
-              ))}
-            </span>
-          )}
-          <span
-            className={`${typography.caption} mt-0.5 block tabular-nums sm:hidden`}
-          >
-            {meta}
-          </span>
+        )}
+        <span
+          className={
+            office.isOffice && office.code
+              ? "text-[15px] leading-snug text-muted-foreground"
+              : "text-[17px] leading-snug font-semibold"
+          }
+        >
+          {office.shortName}
         </span>
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"
-        />
-      </button>
-    </li>
+      </span>
+      {lead && leadAgg ? (
+        <span className="flex flex-col gap-2.5">
+          <span className="flex flex-col gap-1">
+            <span className="text-[2.5rem] leading-none font-light tracking-[-0.02em] tabular-nums">
+              {formatDisplay(leadAgg.actual)}
+            </span>
+            <span className="text-[15px] leading-snug font-medium">
+              {outputNoun(lead, leadAgg.actual)}
+            </span>
+          </span>
+          {leadAgg.rate !== null && <PlanMeter agg={leadAgg} short />}
+          {rest.length > 0 && (
+            <span className="hidden flex-col gap-0.5 text-[14px] text-muted-foreground sm:flex">
+              {rest.slice(0, 2).map((group) => {
+                const agg = aggregate2025(group.rows);
+                return (
+                  <span key={group.key}>
+                    <b className="font-semibold text-foreground tabular-nums">
+                      {formatDisplay(agg.actual)}
+                    </b>{" "}
+                    {outputNoun(group, agg.actual)}
+                  </span>
+                );
+              })}
+            </span>
+          )}
+        </span>
+      ) : (
+        <span className="text-[15px] font-light text-muted-foreground">
+          Services and advice, described in words.
+        </span>
+      )}
+      <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-un-black/6 pt-3 text-[13px] text-muted-foreground">
+        <span>{matchText(matched, office)}</span>
+        {spent && (
+          <span title={`Spent in 2025 by the ${wholeOfficeMoney}`}>
+            <b className="font-semibold text-foreground">{spent}</b> spent in
+            2025 (whole office)
+          </span>
+        )}
+      </span>
+    </button>
   );
 }
 
-function AreaSection({
-  title,
-  matches,
-  common,
-  terms,
-  focusKeys,
+/** One office as a compact row: acronym and name, main figure, money. */
+function OfficeRow({
+  office,
+  budget,
+  context,
   onOpen,
+  matched,
 }: {
-  title: string;
-  matches: Match[];
-  common: Set<string>;
-  focusKeys: Set<string> | null;
-  terms: string[];
-  onOpen: (match: Match) => void;
+  office: Office;
+  budget: SecretariatBudget;
+  context: SecretariatContext;
+  onOpen: () => void;
+  matched: number | null;
 }) {
-  const units = matches.some((match) => !match.office.isOffice);
-  const [shown, setShown] = useState(firstShown);
-  const rest = matches.length - shown;
+  const lead = office.headline[0];
+  const leadAgg = lead && aggregate2025(lead.rows);
+  const spent = formatMoneyOn(money(office, budget));
   return (
-    <section aria-label={title}>
-      <h2
-        className="sticky z-10 flex items-baseline gap-2 border-b bg-background py-2"
-        style={{ top: stickyTop }}
-      >
-        <span className={typography.sectionTitle}>{title}</span>
-        <span className={typography.meta}>
-          {matches.length}{" "}
-          {units
-            ? matches.length === 1
-              ? "budget unit"
-              : "budget units"
-            : matches.length === 1
-              ? "office"
-              : "offices"}
+    <button
+      type="button"
+      onClick={onOpen}
+      style={areaStyle(office.priority, context)}
+      className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 border-t border-un-black/8 px-2 py-3 text-start transition-colors hover:bg-(--area-tint) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8rem]"
+    >
+      <span className="min-w-0 text-[15px] leading-snug">
+        {office.isOffice && office.code && (
+          <b className="me-2 font-bold text-(--area-ink)">{office.code}</b>
+        )}
+        <span className={office.code ? "text-muted-foreground" : ""}>
+          {office.shortName}
         </span>
-      </h2>
-      <ul className="divide-y">
-        {matches.slice(0, shown).map((match) => (
-          <OfficeRow
-            key={match.office.id}
-            match={match}
-            also={alsoTypes(match.office, common)}
-            terms={terms}
-            focusKeys={focusKeys}
-            onOpen={() => onOpen(match)}
-          />
+      </span>
+      <span className="text-end text-[15px] sm:text-start">
+        {lead && leadAgg ? (
+          <>
+            <b className="font-semibold tabular-nums">
+              {formatDisplay(leadAgg.actual)}
+            </b>{" "}
+            <span className="text-muted-foreground">
+              {outputNoun(lead, leadAgg.actual)}
+            </span>
+          </>
+        ) : (
+          <span className="text-muted-foreground">in words</span>
+        )}
+      </span>
+      <span className="col-span-2 text-[13px] text-muted-foreground sm:col-span-1 sm:text-end">
+        {spent ? `${spent} · ` : ""}
+        {matchText(matched, office)}
+      </span>
+    </button>
+  );
+}
+
+function AreaGroup({
+  priority,
+  members,
+  render,
+  context,
+}: {
+  priority: string;
+  members: Office[];
+  render: (office: Office, card: boolean) => ReactNode;
+  context: SecretariatContext;
+}) {
+  const [all, setAll] = useState(false);
+  const cards = members.slice(0, featured);
+  const rows = members.slice(featured);
+  const shownRows = all ? rows : rows.slice(0, 5);
+  const lines = members.reduce((sum, office) => sum + office.records.length, 0);
+  return (
+    <section
+      className="flex flex-col gap-5"
+      style={areaStyle(priority, context)}
+    >
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 rounded-[var(--radius-tile,0.75rem)] border-t-4 border-(--area) bg-(--area-tint) px-5 py-4">
+        <SectionTitle as="h2" className="text-(--area-ink)">
+          {areaShortName(priority, context)}
+        </SectionTitle>
+        <p className="text-[15px] text-(--area-ink)">
+          {plural(
+            members.length,
+            priority === otherPriority ? "budget unit" : "office",
+          )}{" "}
+          · {plural(lines, "output")}
+        </p>
+      </header>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((office) => (
+          <li key={office.id} className="min-w-0">
+            {render(office, true)}
+          </li>
         ))}
       </ul>
-      {rest > 0 && (
-        <button
-          type="button"
-          onClick={() => setShown(shown + pageSize)}
-          className={`${typography.meta} mt-1 rounded-sm py-2 text-foreground underline underline-offset-4 hover:decoration-2 ${focusRing}`}
+      {rows.length > 0 && (
+        <ul className="border-b border-un-black/8">
+          {shownRows.map((office) => (
+            <li key={office.id}>{render(office, false)}</li>
+          ))}
+        </ul>
+      )}
+      {rows.length > shownRows.length && (
+        <ActionPill
+          className="self-start"
+          icon={ArrowRight}
+          onClick={() => setAll(true)}
         >
-          {rest <= pageSize
-            ? `Show all ${matches.length}`
-            : `Show ${pageSize} more of ${matches.length}`}
-        </button>
+          Show {rows.length - shownRows.length} more{" "}
+          {areaShortName(priority, context)}{" "}
+          {priority === otherPriority ? "units" : "offices"}
+        </ActionPill>
       )}
     </section>
   );
 }
 
-const overviewTypes = [
-  [
-    "Conference and secretariat services for meetings (number of three-hour meetings)",
-    "three-hour meetings with conference services",
-  ],
-  ["Seminars, workshops and training events (number of days)", "training days"],
-  ["Publications (number of publications)", "publications"],
-] as const;
-
-/** "In numbers" sentence over the offices shown (the shared totals when
- * nothing is filtered); null when none of them reports these outputs. */
-function overviewSentence(offices: Office[], filtered: boolean) {
-  const rows = offices.flatMap((office) => office.records);
-  const parts = overviewTypes.flatMap(([subcategory, noun]) => {
-    const total = aggregate2025(
-      rows.filter(
-        (row) =>
-          row.kind === "numeric" && row.standardizedSubcategory === subcategory,
-      ),
-    );
-    return total.actualLines ? [`${formatQuantity(total.actual)} ${noun}`] : [];
-  });
-  if (!parts.length) return null;
-  const list =
-    parts.length > 1
-      ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
-      : parts[0];
-  const who = filtered
-    ? offices.length === 1
-      ? "the office shown"
-      : "the offices shown"
-    : "the offices and budget units below";
-  return `In 2025 ${who} delivered ${list}.`;
-}
-
 export default function View({ budget, context }: DeliverableViewProps) {
   const { data, failed, retry } = useDeliverables();
-  const [query, setQuery] = useState("");
-  const [topics, setTopics] = useState<string[]>([]);
-  const [selected, setSelected] = useState<Match | null>(null);
-  const [tab, setTab] = useState<PanelTab>("numbers");
-
+  const filter = useDeliverableFilter(data?.records, context);
+  const [sort, setSort] = useState<Sort>("area");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [allRanked, setAllRanked] = useState(false);
   const offices = useMemo(
     () => (data ? buildOffices(data.records, budget) : []),
     [data, budget],
   );
-
-  const common = useMemo(
-    () => commonNarrativeTypes(offices.filter((office) => office.isOffice)),
-    [offices],
+  const matchedBy = useMemo(
+    () => Map.groupBy(filter.matches, (row) => row.entity.id),
+    [filter.matches],
   );
+  if (!data) return <Loading failed={failed} retry={retry} />;
 
-  /** Output types the search names ("training", "publications"). */
-  const focusKeys = useMemo(() => {
-    const terms = searchTerms(query);
-    if (!terms.length) return null;
-    const keys = new Set<string>();
-    for (const office of offices)
-      for (const group of office.groups)
-        if (
-          !keys.has(group.key) &&
-          terms.every((term) => outputSearchText(group).includes(term))
-        )
-          keys.add(group.key);
-    return keys.size ? keys : null;
-  }, [offices, query]);
-
-  const areaOrder = useMemo(
-    () => [
-      ...context.priorities.map((priority) => ({
-        name: priority.name,
-        shortName: priority.shortName,
-      })),
-      { name: otherPriority, shortName: otherPriority },
-    ],
-    [context.priorities],
+  const searching = filter.state.query.trim() !== "";
+  const visible = offices.filter((office) => matchedBy.has(office.id));
+  const order = areaOrder(context);
+  const spent = (office: Office) => money(office, budget)?.usd ?? -1;
+  const open = offices.find((office) => office.id === openId) ?? null;
+  const render = (office: Office, card: boolean) => {
+    const props = {
+      office,
+      budget,
+      context,
+      onOpen: () => setOpenId(office.id),
+      matched: searching ? (matchedBy.get(office.id)?.length ?? 0) : null,
+    };
+    return card ? <OfficeCard {...props} /> : <OfficeRow {...props} />;
+  };
+  const ranked = [...visible].sort((a, b) =>
+    sort === "money"
+      ? spent(b) - spent(a)
+      : b.records.length - a.records.length,
   );
-
-  const matches = useMemo(() => {
-    const terms = searchTerms(query);
-    if (!terms.length)
-      return offices.map((office): Match => ({ office, matchIds: null }));
-    return offices.flatMap((office): Match[] => {
-      if (terms.every((term) => office.nameText.includes(term)))
-        return [{ office, matchIds: null }];
-      const ids = office.records
-        .filter((row) => {
-          const text = `${office.recordText.get(row.id)} ${office.nameText}`;
-          return terms.every((term) => text.includes(term));
-        })
-        .map((row) => row.id);
-      return ids.length ? [{ office, matchIds: new Set(ids) }] : [];
-    });
-  }, [offices, query]);
-
-  if (!data)
-    return (
-      <div className="py-8">
-        <p className={typography.body} role={failed ? "alert" : "status"}>
-          {failed
-            ? "Deliverables could not be loaded."
-            : "Loading deliverables…"}
-        </p>
-        {failed && (
-          <Button className="focus-visible:outline-solid" onClick={retry}>
-            Try again
-          </Button>
-        )}
-      </div>
-    );
-
-  const topicOptions = areaOrder
-    .map((area) => ({
-      value: area.name,
-      label: area.shortName,
-      count: matches.filter((match) => match.office.priority === area.name)
-        .length,
-    }))
-    .filter(
-      (option) =>
-        option.count > 0 ||
-        topics.includes(option.value) ||
-        offices.some((office) => office.priority === option.value),
-    );
-  const visible = matches.filter(
-    (match) => !topics.length || topics.includes(match.office.priority),
-  );
-  const areas = areaOrder
-    .map((area) => ({
-      ...area,
-      matches: visible.filter((match) => match.office.priority === area.name),
-    }))
-    .filter((area) => area.matches.length);
-  const terms = searchTerms(query);
-  const filtered = terms.length > 0 || topics.length > 0;
-  const overview = overviewSentence(
-    visible.map((match) => match.office),
-    filtered,
-  );
-  const officeCount = visible.filter((match) => match.office.isOffice).length;
-  const unitCount = visible.length - officeCount;
-  const lineCount = visible.reduce(
-    (sum, match) => sum + (match.matchIds?.size ?? match.office.records.length),
-    0,
-  );
-  const filterKey = JSON.stringify([query, topics]);
-
+  const rankedRows = ranked.slice(6);
   return (
-    <section aria-label="Office profiles" className="pb-16">
-      {overview && (
-        <p className={`${typography.prose} mt-6 max-w-[70ch]`}>{overview}</p>
-      )}
-      <div className="my-5 flex flex-wrap items-center gap-2">
-        <div className="w-full min-w-0 sm:w-auto sm:min-w-[min(100%,16rem)] sm:flex-1">
-          <SearchInput
-            variant="border-bottom"
-            aria-label="Search offices and deliverables"
-            placeholder="Search offices or deliverables…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            showClear
-            onClear={() => setQuery("")}
+    <section aria-label="Office profiles" className="pt-8 pb-16">
+      <DeliverableSentence
+        variant="compact"
+        filter={filter}
+        blanks={["area"]}
+        lead="Offices working on"
+        count={visible.length}
+        noun={["office", "offices"]}
+        searchPlaceholder="Find an office or a word"
+        aside={
+          <PillToggle
+            label="Order"
+            value={sort}
+            onChange={setSort}
+            options={[
+              { value: "area", label: "By topic" },
+              { value: "money", label: "Most money" },
+              { value: "outputs", label: "Most outputs" },
+            ]}
           />
-        </div>
-        <FilterPopover
-          label="Topic"
-          options={topicOptions}
-          selected={topics}
-          onChange={setTopics}
-          className={`border-border bg-secondary text-foreground hover:bg-secondary/80 any-pointer-coarse:min-h-11 ${topics.length ? "bg-muted" : ""}`}
-        />
-      </div>
-      <p className={`${typography.meta} mb-4`} role="status">
-        {officeCount} {officeCount === 1 ? "office" : "offices"}
-        {unitCount > 0 &&
-          ` · ${unitCount} other budget ${unitCount === 1 ? "unit" : "units"}`}{" "}
-        · {lineCount.toLocaleString("en")} lines
+        }
+      />
+      <p className="mt-3 text-[13px] text-muted-foreground">
+        Money: spent in 2025 by the {wholeOfficeMoney}, all funding sources. The
+        Results views count only the programmes with results, so their figure
+        for the same office can be smaller.
       </p>
-      <div className="space-y-10">
-        {areas.map((area) => (
-          <AreaSection
-            key={`${area.name}-${filterKey}`}
-            title={area.shortName}
-            matches={area.matches}
-            common={common}
-            terms={terms}
-            focusKeys={focusKeys}
-            onOpen={(match) => {
-              const rows = match.office.records.filter(
-                (row) => !match.matchIds || match.matchIds.has(row.id),
-              );
-              const numeric = rows.filter(
-                (row) => row.kind === "numeric",
-              ).length;
-              setTab(numeric >= rows.length - numeric ? "numbers" : "services");
-              setSelected(match);
-            }}
-          />
-        ))}
-      </div>
-      {!areas.length && (
-        <p className={`${typography.body} py-8`}>
-          No offices or deliverables match.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setTopics([]);
-            }}
-            className={`rounded-sm underline underline-offset-4 hover:decoration-2 ${focusRing}`}
-          >
-            Clear search and filters
-          </button>
+
+      {sort === "area" ? (
+        <div className="mt-10 flex flex-col gap-14">
+          {[...Map.groupBy(visible, (office) => office.priority)]
+            .sort(([a], [b]) => (order.get(a) ?? 99) - (order.get(b) ?? 99))
+            .map(([priority, members]) => (
+              <AreaGroup
+                key={`${priority}|${filter.state.query}`}
+                priority={priority}
+                members={members}
+                render={render}
+                context={context}
+              />
+            ))}
+        </div>
+      ) : (
+        <div className="mt-10 flex flex-col gap-5">
+          <Eyebrow>
+            {sort === "money"
+              ? "Largest 2025 spending first (whole office, all sources)"
+              : "Most outputs first"}
+          </Eyebrow>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {ranked.slice(0, 6).map((office) => (
+              <li key={office.id} className="min-w-0">
+                {render(office, true)}
+              </li>
+            ))}
+          </ul>
+          {rankedRows.length > 0 && (
+            <ul className="border-b border-un-black/8">
+              {(allRanked ? rankedRows : rankedRows.slice(0, 10)).map(
+                (office) => (
+                  <li key={office.id}>{render(office, false)}</li>
+                ),
+              )}
+            </ul>
+          )}
+          {!allRanked && rankedRows.length > 10 && (
+            <ActionPill
+              className="self-start"
+              icon={ArrowRight}
+              onClick={() => setAllRanked(true)}
+            >
+              Show {rankedRows.length - 10} more offices
+            </ActionPill>
+          )}
+        </div>
+      )}
+      {!visible.length && (
+        <p className="py-16 text-2xl font-light text-muted-foreground">
+          No office matches. Try another word or topic.
         </p>
       )}
       <OfficePanel
-        office={selected?.office ?? null}
-        matchIds={selected?.matchIds ?? null}
-        query={query}
-        tab={tab}
-        onTab={setTab}
-        onClose={() => setSelected(null)}
+        office={open}
         budget={budget}
         context={context}
+        onClose={() => setOpenId(null)}
       />
     </section>
   );

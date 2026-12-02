@@ -1,2 +1,49 @@
-/** Static variant: render all configured pages without authentication. */
-export { SiteChrome as SiteShell } from "./SiteChrome";
+import type { ReactNode } from "react";
+import { SiteFooter } from "./SiteFooter";
+import { Masthead } from "./site/Masthead";
+import { pageContainer } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
+
+/** Page frame of this site: skip link, prototype tooling, the project
+ * header (UN lockup unchanged), an optional full-bleed intro, the main
+ * column and the unchanged UN footer. No authentication or data access. */
+export function SiteShell({
+  children,
+  activeHref,
+  topBar,
+  intro,
+}: {
+  children: ReactNode;
+  /** The current page or section, for the header's active state; defaults
+   * to the URL. */
+  activeHref?: string;
+  /** Tooling shown above the site header, outside the page (prototypes). */
+  topBar?: ReactNode;
+  /** Full-bleed page intro above the main column (see site/PageIntro). */
+  intro?: ReactNode;
+}) {
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-background focus:px-4 focus:py-2.5 focus:font-medium focus:text-un-blue-text focus:shadow-lg focus:outline-2 focus:outline-un-blue"
+      >
+        Skip to main content
+      </a>
+      {topBar}
+      <Masthead activeHref={activeHref} />
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {intro}
+        <div
+          className={cn(
+            pageContainer,
+            intro ? "pt-8 pb-12 sm:pt-10 sm:pb-16" : "py-7 sm:py-12",
+          )}
+        >
+          {children}
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

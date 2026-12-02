@@ -1,228 +1,372 @@
 "use client";
 
-import scrollStyles from "./DetailPanelScroll.module.css";
-import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
-import { X } from "lucide-react";
-import { ChartFrame } from "@un-eosg/ui/components/chart-frame";
-import { FinancialDetailPanel } from "@un-eosg/ui/components/financial-detail-panel";
-import { FinancialPanelPeriodSelector } from "@un-eosg/ui/components/financial-panel-parts";
 import {
-  DetailDrawer,
-  DrawerTitle,
-} from "@un-eosg/ui/components/detail-drawer";
-import { DetailPanelControls } from "@un-eosg/ui/components/detail-panel-controls";
-import { typography } from "@un-eosg/ui/typography";
-import { SearchablePicker } from "@/components/SearchablePicker";
-import { UninfoCountryDetails } from "@/components/UninfoCountryDetails";
-import { UninfoEvaluationLinks } from "@/components/UninfoEvaluationLinks";
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { Globe2 } from "lucide-react";
+import { Chip, DisplayTitle, Eyebrow, textStyles } from "@/components/look";
+import { moneyScope } from "@/components/variants/shared/money";
 import { UninfoScopeComparison } from "@/components/UninfoScopeComparison";
+import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
+import { CountryDossier } from "@/components/country-teams/CountryDossier";
+import { CountrySearch } from "@/components/country-teams/CountrySearch";
+import {
+  countryRegion,
+  money,
+  regions,
+  spendingOf,
+  type Region,
+} from "@/components/country-teams/data";
+import styles from "@/components/country-teams/country-teams.module.css";
 import annualExpenditure from "../../public/data/uninfo/annual-expenditure-2025.json";
-import { normalizeSearchText } from "@/lib/search-text";
-import { formatPlanPeriod, type UninfoManifest } from "@/lib/uninfo";
+import { usePublicJson } from "@/hooks/usePublicJson";
+import type { UninfoAnnualExpenditure, UninfoManifest } from "@/lib/uninfo";
+import type { CountryResultsManifest } from "@/lib/uninfo-results";
 
-const UninfoMap = dynamic(
-  () =>
-    import("@/components/UninfoChoropleth").then(
-      (module) => module.UninfoChoropleth,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <p role="status" className={`${typography.meta} py-16 text-center`}>
-        Loading map…
+const annual = annualExpenditure as UninfoAnnualExpenditure;
+
+/** Phones get a 4:3 map that opens on Africa (most country teams). */
+const phoneQuery = "(max-width: 639px)";
+function usePhone() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia(phoneQuery);
+      query.addEventListener("change", change);
+      return () => query.removeEventListener("change", change);
+    },
+    () => window.matchMedia(phoneQuery).matches,
+    () => false,
+  );
+}
+
+function scrollTo(element: HTMLElement | null) {
+  element?.scrollIntoView({
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth",
+    block: "start",
+  });
+}
+
+/** Ranking of the largest country teams (by 2025 spending) in the region. */
+function Ranking({
+  manifest,
+  region,
+  withResults,
+  onSelect,
+}: {
+  manifest: UninfoManifest;
+  region: Region | null;
+  withResults: Set<string>;
+  onSelect: (code: string) => void;
+}) {
+  const [all, setAll] = useState(false);
+  const rows = useMemo(() => {
+    const seen = new Set<string>();
+    return Object.entries(manifest.countries)
+      .filter(([code]) => !region || countryRegion(code) === region)
+      .flatMap(([code, country]) => {
+        const spend = spendingOf(code, annual);
+        const key = spend.shared?.label ?? code;
+        if (seen.has(key) || spend.amount == null) return [];
+        seen.add(key);
+        return [
+          {
+            code,
+            name: spend.shared?.label ?? country.name,
+            amount: spend.amount,
+            results: withResults.has(code),
+          },
+        ];
+      })
+      .sort((a, b) => b.amount - a.amount);
+  }, [manifest, region, withResults]);
+  const shown = all ? rows : rows.slice(0, 8);
+  const maximum = rows[0]?.amount ?? 1;
+  return (
+    <div>
+      <p className="text-sm font-semibold">
+        Largest country teams{region ? ` in ${region}` : ""}, by {annual.year}{" "}
+        spending
       </p>
-    ),
-  },
-);
+      <ol className="mt-4 space-y-1">
+        {shown.map((row, index) => (
+          <li key={row.code}>
+            <button
+              type="button"
+              onClick={() => onSelect(row.code)}
+              className="group grid w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-1.5 text-start text-sm transition-colors hover:bg-[var(--surface-warm)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] sm:grid-cols-[1.5rem_minmax(0,12rem)_1fr_4.5rem]"
+            >
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {index + 1}
+              </span>
+              <span className="flex min-w-0 items-center gap-1.5 font-medium group-hover:text-[var(--link)]">
+                <span>{row.name}</span>
+                {row.results && (
+                  <span
+                    title="Indicators on this page"
+                    className="size-2.5 shrink-0 rounded-full border-2 border-[var(--data-ink)] bg-white"
+                  >
+                    <span className="sr-only">(indicators on this page)</span>
+                  </span>
+                )}
+              </span>
+              <span
+                aria-hidden="true"
+                className="col-start-2 col-end-4 row-start-2 h-2 rounded-full bg-[var(--data-track)] sm:col-start-3 sm:col-end-4 sm:row-start-1"
+              >
+                <span
+                  className="block h-full rounded-full bg-[var(--data-navy)]"
+                  style={{ width: `${(row.amount / maximum) * 100}%` }}
+                />
+              </span>
+              <span className="col-start-3 row-start-1 text-end font-semibold tabular-nums sm:col-start-4">
+                {money(row.amount)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {rows.length > 8 && (
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          className="ms-2 mt-3 rounded-full text-sm font-semibold text-[var(--link)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+        >
+          {all ? "Show the top 8" : `Show all ${rows.length}`}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function CountryResultsFrameworks({
   manifest,
 }: {
   manifest: UninfoManifest;
 }) {
-  const [selected, setSelected] = useState<string>();
-  const [planId, setPlanId] = useState<number>();
-  const picker = useRef<HTMLButtonElement>(null);
-  const countries = manifest.countries;
-  const entries = Object.entries(countries).sort(([, a], [, b]) =>
-    a.name.localeCompare(b.name, "en"),
+  const { data: resultsManifest, failed: resultsFailed } =
+    usePublicJson<CountryResultsManifest>("/data/uninfo/results/manifest.json");
+  // Without the list of indicator results, the plans still work.
+  const results = useMemo(
+    () =>
+      resultsManifest ??
+      (resultsFailed ? { defaultPlanId: -1, frameworks: [] } : undefined),
+    [resultsManifest, resultsFailed],
   );
-  const country = selected ? countries[selected] : undefined;
-  const selectedPlan = planId ? manifest.plans[String(planId)] : undefined;
-  const periods = (country?.plan_ids ?? []).map((id) => ({
-    value: String(id),
-    label: formatPlanPeriod(manifest.plans[String(id)]),
-  }));
-  const periodOptions = periods.map((option) => ({
-    ...option,
-    label:
-      periods.filter((candidate) => candidate.label === option.label).length > 1
-        ? `${option.label} (plan ${option.value})`
-        : option.label,
-  }));
-  function select(code: string) {
-    setSelected(code);
-    const year = String(annualExpenditure.year);
-    setPlanId(
-      countries[code].plan_ids.find((id) => {
-        const plan = manifest.plans[String(id)];
-        return (
-          plan.start &&
-          plan.end &&
-          plan.start <= `${year}-12-31` &&
-          plan.end >= `${year}-01-01`
-        );
-      }) ?? countries[code].latest_plan_id,
+  const [chosen, setChosen] = useState<string>();
+  const phone = usePhone();
+  // undefined = not chosen yet: Africa on phones, the world elsewhere.
+  const [regionChoice, setRegion] = useState<Region | null>();
+  const region =
+    regionChoice === undefined ? (phone ? "Africa" : null) : regionChoice;
+  const explorer = useRef<HTMLElement>(null);
+  const scrollNext = useRef(false);
+
+  const countries = manifest.countries;
+  const entries = useMemo(
+    () =>
+      Object.entries(countries).sort(([, a], [, b]) =>
+        a.name.localeCompare(b.name, "en"),
+      ),
+    [countries],
+  );
+  const withResults = useMemo(() => {
+    const plans = new Set(results?.frameworks.map((item) => item.planId));
+    return new Set(
+      Object.entries(countries)
+        .filter(([, country]) => country.plan_ids.some((id) => plans.has(id)))
+        .map(([code]) => code),
     );
+  }, [results, countries]);
+
+  // First country: the one in the address (?country=KEN), else the default
+  // framework with indicator results. Results load on the client only, so
+  // reading the address here never runs on the server.
+  const initial = useMemo(() => {
+    if (!results) return undefined;
+    const asked = new URLSearchParams(window.location.search)
+      .get("country")
+      ?.toUpperCase();
+    if (asked && countries[asked]) return { code: asked, featured: false };
+    const fallback = Object.entries(countries).find(([, country]) =>
+      country.plan_ids.includes(results.defaultPlanId),
+    )?.[0];
+    return { code: fallback ?? entries[0][0], featured: true };
+  }, [results, countries, entries]);
+  const selected = chosen ?? initial?.code;
+  const featured = !chosen && !!initial?.featured;
+
+  useEffect(() => {
+    if (!scrollNext.current || !selected) return;
+    scrollNext.current = false;
+    scrollTo(document.getElementById("country-dossier"));
+  }, [selected]);
+
+  function select(code: string) {
+    setChosen(code);
+    scrollNext.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.set("country", code);
+    window.history.replaceState(window.history.state, "", url);
   }
 
+  const regionCounts = regions.map((name) => ({
+    name,
+    count: entries.filter(([code]) => countryRegion(code) === name).length,
+  }));
+
+  const options = entries.map(([code, country]) => ({
+    code,
+    name: country.name,
+    indicators: withResults.has(code),
+  }));
+
   return (
-    <section aria-labelledby="country-frameworks" className="min-w-0">
-      <ChartFrame
-        header={
-          <>
-            <h2 id="country-frameworks" className={typography.sectionTitle}>
-              Country Results Frameworks
-            </h2>
-            <p className={`${typography.body} mt-2`}>
-              Explore UN country teams’ strategic priorities, outcomes, outputs
-              and activities in UN INFO.
-            </p>
-            <p className={`${typography.caption} mt-4`}>
-              {entries.length} countries with available results frameworks
-            </p>
-          </>
-        }
-        footer={
-          <p className={`${typography.caption} mt-4`}>
-            Source{" "}
-            <a
-              href="https://uninfo.org/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-un-blue-text underline underline-offset-2"
-            >
-              UN INFO
-            </a>
-            .
-          </p>
-        }
+    <div className="min-w-0">
+      <section
+        ref={explorer}
+        aria-labelledby="country-frameworks"
+        className="scroll-mt-24"
       >
-        <UninfoScopeComparison data={annualExpenditure} />
-        <div
-          className="mt-4 w-fit max-w-full"
-          ref={(node) => {
-            picker.current = node?.querySelector("button") ?? null;
-          }}
-        >
-          <SearchablePicker
-            label="Choose a country or area"
-            searchLabel="Search countries or areas"
-            className="w-80 max-w-[calc(100vw-2rem)] p-0"
-          >
-            {(query, close) => {
-              const matches = entries.filter(([, item]) =>
-                normalizeSearchText(item.name).includes(
-                  normalizeSearchText(query),
-                ),
-              );
-              return (
-                <ul
-                  aria-label="Countries with available results frameworks"
-                  className="max-h-72 overflow-y-auto p-1"
-                >
-                  {matches.map(([code, item]) => (
-                    <li key={code}>
-                      <button
-                        type="button"
-                        className={`${typography.body} w-full rounded px-3 py-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-un-blue any-pointer-coarse:min-h-11`}
-                        onClick={() => {
-                          close();
-                          select(code);
-                        }}
-                      >
-                        {item.name}
-                      </button>
-                    </li>
-                  ))}
-                  {matches.length === 0 && (
-                    <li className={`${typography.meta} p-3`}>
-                      No matching countries or areas.
-                    </li>
-                  )}
-                </ul>
-              );
-            }}
-          </SearchablePicker>
-        </div>
-        <UninfoMap
-          countries={countries}
-          annual={annualExpenditure}
-          onSelect={select}
-        />
-        <p className={`${typography.caption} mt-3 max-w-3xl leading-relaxed`}>
-          Circle area shows reported expenditure in USD for{" "}
-          {annualExpenditure.year}. Shared country-team workspaces use one
-          circle, with no invented country allocation. Countries without
-          positive annual reported expenditure have no circle; their frameworks
-          remain available through the map and country selector.
-        </p>
-      </ChartFrame>
-      {country && selectedPlan && (
-        <DetailDrawer
-          titleId="uninfo-country-title"
-          onClose={() => setSelected(undefined)}
-          restoreFocusRef={picker}
-          swipeToClose
-          className="overflow-y-auto sm:w-2/3 sm:min-w-100 md:w-1/2 lg:w-1/3 lg:min-w-125"
-        >
-          <FinancialDetailPanel
-            title={<DrawerTitle>{country.name}</DrawerTitle>}
-            titleId="uninfo-country-title"
-            className={`${scrollStyles.panel} ${scrollStyles.countryPanel} sm:w-full`}
-            contentClassName={scrollStyles.body}
-            controls={
-              <>
-                <div className={scrollStyles.period}>
-                  <FinancialPanelPeriodSelector
-                    options={periodOptions}
-                    selected={String(selectedPlan.id)}
-                    onChange={(value) => setPlanId(Number(value))}
-                    label="Select plan period"
-                    variant="pill"
-                  />
-                </div>
-                <DetailPanelControls
-                  close={{
-                    label: "Close country results",
-                    icon: <X className="size-4" aria-hidden />,
-                    onClick: () => setSelected(undefined),
-                  }}
-                />
-              </>
-            }
-          >
-            <p className={`${typography.caption} mb-4`}>
-              The map shows {annualExpenditure.year} expenditure. The results
-              framework below shows the selected plan’s full-period figures.
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-end">
+          <div>
+            <Eyebrow>UN country teams</Eyebrow>
+            <DisplayTitle
+              id="country-frameworks"
+              lead="One plan per country,"
+              className="mt-3"
+            >
+              {" "}
+              agreed with its government
+            </DisplayTitle>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
+              In each country, the UN organizations work to one shared plan: a
+              few priorities, the change they want to see, and what each
+              organization delivers. Find a country to open its plan and its
+              money; for some, also its indicators.
             </p>
-            <UninfoCountryDetails
-              key={selectedPlan.id}
-              planId={selectedPlan.id}
-            />
-            <div className="mt-6">
-              <UninfoEvaluationLinks
-                key={selected}
-                countryCode={selected!}
-                currentPeriod={formatPlanPeriod(
-                  manifest.plans[String(country.latest_plan_id)],
-                )}
-              />
+          </div>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1">
+            <div>
+              <dt className="sr-only">Countries and territories with a plan</dt>
+              <dd className={textStyles.figure}>{entries.length}</dd>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                countries and territories with a plan
+              </dd>
             </div>
-          </FinancialDetailPanel>
-        </DetailDrawer>
+            <div>
+              <dt className="sr-only">
+                Spent through these plans in {annual.year}
+              </dt>
+              <dd className={textStyles.figure}>
+                {money(annual.uninfoExpenditure)}
+              </dd>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                spent through these plans in {annual.year}, of{" "}
+                {money(annual.cebExpenditure)} UN system spending
+                <span className="sr-only"> ({moneyScope.ceb})</span>
+                <sup aria-hidden="true" title={moneyScope.ceb}>
+                  *
+                </sup>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
+          <CountrySearch
+            options={options}
+            onSelect={select}
+            className="w-full sm:w-80"
+          />
+          <div
+            role="group"
+            aria-label="Zoom the map to a region"
+            className={styles.scroller}
+            data-fade=""
+          >
+            <Chip
+              selected={!region}
+              icon={Globe2}
+              className="shrink-0"
+              onClick={() => setRegion(null)}
+            >
+              World
+            </Chip>
+            {regionCounts.map((item) => (
+              <Chip
+                key={item.name}
+                selected={region === item.name}
+                count={item.count}
+                className="shrink-0"
+                onClick={() =>
+                  setRegion(region === item.name ? null : item.name)
+                }
+              >
+                {item.name}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 sm:p-6">
+          <CountryMap
+            manifest={manifest}
+            annual={annual}
+            withResults={withResults}
+            selected={selected}
+            region={region}
+            aspect={phone ? 4 / 3 : 2.06}
+            onSelect={select}
+          />
+          <div className="mt-4 px-2 sm:px-0">
+            <MapLegend year={annual.year} />
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <Ranking
+              key={region ?? "world"}
+              manifest={manifest}
+              region={region}
+              withResults={withResults}
+              onSelect={select}
+            />
+          </div>
+          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <UninfoScopeComparison data={annual} />
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Source: UN INFO, {annual.year} expenditure retrieved{" "}
+          {new Date(annual.retrieved_at).toLocaleDateString("en-GB", {
+            month: "long",
+            year: "numeric",
+          })}
+          . A shared plan has one total for all its countries. * UN system
+          spending: {moneyScope.ceb}.
+        </p>
+      </section>
+
+      {selected && results && (
+        <CountryDossier
+          key={selected}
+          code={selected}
+          manifest={manifest}
+          annual={annual}
+          results={results.frameworks}
+          withResults={withResults}
+          featured={featured}
+          onSelect={select}
+          onChangeCountry={() => scrollTo(explorer.current)}
+        />
       )}
-    </section>
+    </div>
   );
 }

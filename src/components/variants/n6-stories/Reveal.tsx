@@ -11,23 +11,33 @@ import {
 import { cn } from "@/lib/utils";
 import styles from "./stories.module.css";
 
-/** True once the element has come into view (stays true). */
+/** Reveal state of an element: `shown` once it has come into view (stays
+ * true); `armed` while it waits below the fold. Content is hidden only when
+ * armed, so it stays visible without JS, in print and for find-in-page
+ * (C9); elements already in view on load are never hidden. */
 export function useShown<T extends Element>() {
   const ref = useRef<T>(null);
-  const [shown, setShown] = useState(false);
+  const [state, setState] = useState<"idle" | "armed" | "shown">("idle");
+  const shown = state === "shown";
   useEffect(() => {
     const element = ref.current;
     if (!element || shown) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setShown(true);
-      },
+      ([entry]) => setState(entry.isIntersecting ? "shown" : "armed"),
       { rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(element);
     return () => observer.disconnect();
   }, [shown]);
-  return [ref, shown] as const;
+  return [ref, shown, state === "armed"] as const;
+}
+
+/** Attributes for a revealed element: `data-shown` / `data-armed`. */
+export function revealData(shown: boolean, armed: boolean) {
+  return {
+    "data-shown": shown ? "" : undefined,
+    "data-armed": armed ? "" : undefined,
+  };
 }
 
 /** Fades and slides its content in when it scrolls into view. Without
@@ -45,11 +55,11 @@ export function Reveal({
   style?: CSSProperties;
   children: ReactNode;
 }) {
-  const [ref, shown] = useShown<HTMLElement>();
+  const [ref, shown, armed] = useShown<HTMLElement>();
   return (
     <Tag
       ref={ref}
-      data-shown={shown ? "" : undefined}
+      {...revealData(shown, armed)}
       className={cn(styles.reveal, className)}
       style={{ ...style, transitionDelay: delay ? `${delay}ms` : undefined }}
     >

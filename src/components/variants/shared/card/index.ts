@@ -10,7 +10,14 @@ export {
   type FigureMode,
 } from "./FigureChart";
 export { WorldDots } from "./WorldDots";
-export { resultProgramme, resultStatus, statementLead } from "./describe";
+export {
+  achievedCount,
+  achievedFirst,
+  groupsByAchieved,
+  resultProgramme,
+  resultStatus,
+  statementLead,
+} from "./describe";
 export {
   countryDots,
   countryDotsPath,
