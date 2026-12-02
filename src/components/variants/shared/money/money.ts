@@ -1,0 +1,222 @@
+/* One money rule for all Secretariat results views.
+ *
+ * Money is the reported 2025 expenditure (data/secretariat-expenditure-2025).
+ * - An office (entity) counts its whole budget line: the sum of its entity
+ *   rows in the expenditure data.
+ * - Inside an office, each programme (subprogramme) with results has its own
+ *   share. What the programmes with results do not cover is the "rest",
+ *   "reported for the office as a whole" (management, support, programmes
+ *   without listed results, and offices that report no programme split).
+ * - An office with programmes AND results at office level: the programmes
+ *   carry their money; the office-level results have no figure of their own
+ *   (their money is in the rest).
+ * - All funding sources (regular budget, other assessed, voluntary) unless a
+ *   view offers "Regular budget".
+ * - Swiss francs (ITC) are kept apart, shown as printed, never converted.
+ * - Peacekeeping operations have their own budget and are not in this money.
+ * - A zero row counts as not reported: every function returns null rather
+ *   than a zero Money, so no view shows "$0".
+ *
+ * Selections: without a filter, every office counts its whole line. With a
+ * filter, an office counts its programmes with matching results; when a
+ * matching programme has no money of its own, the office rest counts too
+ * (its spending is reported for the office as a whole).
+ */
+
+import type { ExplorerResult } from "@/lib/result-explorer";
+import { programmeUnitKey } from "@/lib/secretariat-context";
+import {
+  resultGroupBudget,
+  type BudgetChf,
+  type BudgetFundingValues,
+  type SecretariatBudget,
+} from "@/lib/secretariat-budget";
+
+/** 2025 expenditure by funding source. US dollars, except `chf`. */
+export type Money = {
+  /** All sources in US dollars, without the Swiss franc part. */
+  usd: number;
+  regular: number;
+  otherAssessed: number;
+  /** Extrabudgetary (voluntary), US dollar part. */
+  voluntary: number;
+  /** Extrabudgetary in Swiss francs, as printed. */
+  chf: number;
+};
+
+/** Which money a view shows or sizes by. */
+export type MoneyBasis = "all" | "regular";
+
+export const noMoney: Money = {
+  usd: 0,
+  regular: 0,
+  otherAssessed: 0,
+  voluntary: 0,
+  chf: 0,
+};
+
+export function addMoney(a: Money, b: Money): Money {
+  return {
+    usd: a.usd + b.usd,
+    regular: a.regular + b.regular,
+    otherAssessed: a.otherAssessed + b.otherAssessed,
+    voluntary: a.voluntary + b.voluntary,
+    chf: a.chf + b.chf,
+  };
+}
+
+/** True when a Money holds an amount (a zero row counts as not reported:
+ * no view shows "$0"). */
+export function hasMoney(money: Money | null): money is Money {
+  return (
+    money !== null &&
+    money.usd + money.chf + money.regular + money.otherAssessed > 0
+  );
+}
+
+/** Sum of the reported amounts; null when nothing above zero is reported,
+ * so that no view can show "$0". */
+export function sumMoney(list: (Money | null)[]): Money | null {
+  const total = list.filter(hasMoney).reduce(addMoney, noMoney);
+  return hasMoney(total) ? total : null;
+}
+
+/** a − b, by source, never below zero. */
+export function subtractMoney(a: Money, b: Money): Money {
+  const minus = (x: number, y: number) => Math.max(0, x - y);
+  const regular = minus(a.regular, b.regular);
+  const otherAssessed = minus(a.otherAssessed, b.otherAssessed);
+  const voluntary = minus(a.voluntary, b.voluntary);
+  return {
+    usd: regular + otherAssessed + voluntary,
+    regular,
+    otherAssessed,
+    voluntary,
+    chf: minus(a.chf, b.chf),
+  };
+}
+
+/** One allocation of the expenditure data as Money. */
+export function allocationMoney(allocation: {
+  amount: number;
+  values: BudgetFundingValues;
+  chf?: BudgetChf;
+}): Money {
+  const chfInUsd = allocation.chf?.usdForLayout ?? 0;
+  return {
+    usd: allocation.amount - chfInUsd,
+    regular: allocation.values.regular_budget ?? 0,
+    otherAssessed: allocation.values.other_assessed ?? 0,
+    voluntary: (allocation.values.extrabudgetary ?? 0) - chfInUsd,
+    chf: allocation.chf?.amount ?? 0,
+  };
+}
+
+/** US dollars of a Money on a basis (Swiss francs are separate: chfOf). */
+export function moneyValue(money: Money | null, basis: MoneyBasis) {
+  if (!money) return 0;
+  return basis === "regular" ? money.regular : money.usd;
+}
+
+/** Swiss francs on a basis (the regular budget has none). */
+export function chfOf(money: Money | null, basis: MoneyBasis) {
+  return money && basis === "all" ? money.chf : 0;
+}
+
+/** The whole budget line of an office (all its entity rows), or null. */
+export function officeLine(
+  budget: SecretariatBudget,
+  entityId: string,
+): Money | null {
+  return sumMoney(
+    Object.entries(budget.entities)
+      .filter(([key]) => key.startsWith(`${entityId}|`))
+      .map(([, allocation]) => allocationMoney(allocation)),
+  );
+}
+
+/** Below this (US dollars plus francs), a rest is rounding, not spending. */
+const restThreshold = 100_000;
+
+export type OfficeMoney = {
+  /** The whole budget line (or the sum of the programmes when the office
+   * has no line of its own). */
+  total: Money | null;
+  /** Money of each programme, in the order given; null when the programme
+   * has no figure of its own. */
+  programmes: (Money | null)[];
+  /** Reported for the office as a whole; null when there is none. */
+  rest: Money | null;
+};
+
+/** Split an office's budget line over its programmes with results.
+ * `programmes`: the results of each programme unit of the office (as from
+ * buildProgrammeUnits), all of the office's units in this view. */
+export function officeMoney(
+  budget: SecretariatBudget,
+  entityId: string,
+  programmes: { subprogrammeId?: string; results: ExplorerResult[] }[],
+): OfficeMoney {
+  const hasProgrammes = programmes.some((unit) => unit.subprogrammeId);
+  const own = programmes.map((unit) => {
+    // Office-level results beside programmes: their money is in the rest.
+    if (hasProgrammes && !unit.subprogrammeId) return null;
+    const { amount, values, chf } = resultGroupBudget(budget, unit.results);
+    if (amount === null) return null;
+    const money = allocationMoney({ amount, values, chf });
+    return hasMoney(money) ? money : null;
+  });
+  const units = sumMoney(own);
+  const line = officeLine(budget, entityId);
+  if (!line) return { total: units, programmes: own, rest: null };
+  const rest = subtractMoney(line, units ?? noMoney);
+  return {
+    total: line,
+    programmes: own,
+    rest: rest.usd + rest.chf > restThreshold ? rest : null,
+  };
+}
+
+/** Money of a selection of results, by the rule above. `universe`: all
+ * results of the view (to find every programme of an office). */
+export function selectionMoney({
+  budget,
+  results,
+  universe,
+  filtered,
+}: {
+  budget: SecretariatBudget;
+  results: ExplorerResult[];
+  universe: ExplorerResult[];
+  /** True when a filter narrows the results. */
+  filtered: boolean;
+}): Money | null {
+  const selected = new Set(results.map((result) => result.id));
+  const offices = new Set(results.map((result) => result.reference.entity));
+  const byOffice = Map.groupBy(
+    universe.filter((result) => offices.has(result.reference.entity)),
+    (result) => result.reference.entity,
+  );
+  const parts: (Money | null)[] = [];
+  for (const [entityId, officeResults] of byOffice) {
+    const units = [
+      ...Map.groupBy(officeResults, programmeUnitKey).values(),
+    ].map((unitResults) => ({
+      subprogrammeId: unitResults[0].reference.context.subprogramme?.id,
+      results: unitResults,
+    }));
+    const money = officeMoney(budget, entityId, units);
+    if (!filtered) {
+      parts.push(money.total);
+      continue;
+    }
+    let needRest = false;
+    units.forEach((unit, index) => {
+      if (!unit.results.some((result) => selected.has(result.id))) return;
+      if (money.programmes[index]) parts.push(money.programmes[index]);
+      else needRest = true;
+    });
+    if (needRest) parts.push(money.rest);
+  }
+  return sumMoney(parts);
+}

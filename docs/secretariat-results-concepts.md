@@ -36,12 +36,43 @@ labels on a unit, not levels the reader must open.
 
 ## New concepts
 
-| View                              | Idea                                                                                                                                       | Main audience   | Big picture                                                   | Small picture                                          |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
-| Programme index (`n1-programmes`) | Each programme unit is one row with one headline result. A row opens in place to show all its results, its goal, money and mandates.       | Both            | All 234 units in one list, grouped by topic, budget or entity | A real result on every row; all results one click away |
-| Two-pane explorer (`n2-explorer`) | A tree with four readings (topic, beneficiary, budget, entity) beside a reading pane with the results of the selection.                    | Delegates       | The tree stays visible                                        | The reading pane                                       |
-| Chapters (`n3-chapters`)          | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them.          | Curious readers | Nine chapter cards at the top                                 | Featured results in each chapter                       |
-| Results index (`n4-index`)        | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both            | Outline with counts                                           | About 25 results per screen                            |
+| View                       | Idea                                                                                                                                       | Main audience   | Big picture                   | Small picture                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------------------- | -------------------------------- |
+| Chapters (`n3-chapters`)   | One chapter per priority area, like an annual report: goal, beneficiaries, featured achieved results, the programmes behind them.          | Curious readers | Nine chapter cards at the top | Featured results in each chapter |
+| Results index (`n4-index`) | A question to complete ("results about … for … in …") above a dense one-line list of all results, with an outline that follows the scroll. | Both            | Outline with counts           | About 25 results per screen      |
+
+## Concepts of 2 Dec (round 3)
+
+Owner feedback on round 2: the sentence filter of the Results index, the
+photo chapters and the old zoomable tiles are the ideas to develop; everything
+was too text-heavy and plain. Programme index, Two-pane explorer and Priority
+accordion were removed from the switcher (they stay in git history).
+
+| View                         | Idea                                                                                                                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Results finder (`n5-finder`) | The sentence filter as the hero, a slim visual band (topic strip, achieved/planned, map), then result cards by programme; a Programmes table compares money and mandates. |
+| Stories (`n6-stories`)       | A photo mosaic of the nine areas, then one photo chapter per area: goal, groups served as chips, featured results, programme tiles; details only in side panels.          |
+| Zoom map (`n7-zoom`)         | A treemap of the Secretariat sized by results, all funds or regular budget; zoom from areas to offices and programmes to result cards. The zoom path is in the URL.       |
+
+Shared parts in `src/components/variants/shared/`:
+
+- `sentence/`: "Show … results about … for … in … by …", with an office
+  popover that switches between offices and the budget tree. The state is in
+  the URL (`show`, `about`, `for`, `in`, `by`, `q`); a completed change adds
+  one history entry.
+- `card/`: the result card and detail panel. The graphic comes from
+  `src/lib/result-highlight.ts`: a real figure (progress to a higher target,
+  a trend, or the value), or the measure statement; never invented.
+- `look/`: area tokens and primitives. Inside these views each area has a
+  brighter data colour of (mostly) the same hue, chosen so that all nine are
+  distinct; Development in Africa, Disarmament and Justice and International
+  Law moved hue. The identity colours are kept in `areaIdentityColor()`.
+  Area names are the annual report website titles.
+- `money/`: one money rule for all three views. Money is 2025 expenditure from
+  all funding sources (or the regular budget where offered). An office counts
+  its whole budget line; programmes with results get their own share and the
+  rest is "reported for the office as a whole". CHF (ITC) is never converted.
+  Peacekeeping operations are not included. Nothing is shown as $0.
 
 ## Earlier versions
 
@@ -49,13 +80,12 @@ The past views are restorations of the main historical stages, found in the
 git history and the Codex sessions of this project. They use the current data
 and the current sidebars; their own components are copies of the old code.
 
-| View                                | Date   | Source commit | What it was                                                                                                                              |
-| ----------------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Directory (`v1-directory`)          | 16 Nov | `ac809b6`     | Priority-area expanders (annual-report headlines) listing entities with one-line descriptions; sub-groups for Peace and Security.        |
-| Lens tabs (`v2-tabs`)               | 17 Nov | `cdb8b01`     | Sub-tabs for entities and priority areas, beneficiaries and locations (map); result search; budget-structure filter.                     |
-| Zoomable tiles (`v3-zoom`)          | 20 Nov | `b623225`     | All results as tiles coloured by priority area; zoom into priority area, entity and subprogramme; grouping and compact/readable toggles. |
-| Priority accordion (`v4-accordion`) | 24 Nov | `93e4d4b`     | One priority area open at a time; sections and subprogrammes as sticky headings with money, mandates and details.                        |
-| All sections open (`current`)       | 1 Dec  | `54a48a9`     | Overview lists and minimap above one long hierarchy of budget sections. The default view.                                                |
+| View                          | Date   | Source commit | What it was                                                                                                                              |
+| ----------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Directory (`v1-directory`)    | 16 Nov | `ac809b6`     | Priority-area expanders (annual-report headlines) listing entities with one-line descriptions; sub-groups for Peace and Security.        |
+| Lens tabs (`v2-tabs`)         | 17 Nov | `cdb8b01`     | Sub-tabs for entities and priority areas, beneficiaries and locations (map); result search; budget-structure filter.                     |
+| Zoomable tiles (`v3-zoom`)    | 20 Nov | `b623225`     | All results as tiles coloured by priority area; zoom into priority area, entity and subprogramme; grouping and compact/readable toggles. |
+| All sections open (`current`) | 1 Dec  | `54a48a9`     | Overview lists and minimap above one long hierarchy of budget sections. The default view.                                                |
 
 ## Shared data for the views
 
@@ -71,14 +101,11 @@ and the current sidebars; their own components are copies of the old code.
 
 ## Priority-area photos
 
-`public/images/priority-areas/` holds the chapter-opener photo of each priority
-area from the Secretary-General's annual report 2025. They are the embedded
-images of the PDF (no text overlay), scaled down for the web. Caption, place,
-date, credit and PDF page are in `data/priority-area-photos-2025.json`; the PDF
-is the copy whose SHA-256 is recorded in
-`data/priority-area-introductions-2025.json`. Replace them with originals from
-UN Photo later. The 2026 report could not be downloaded automatically
-(un.org answers 403; the A/81/1 document has no photos).
+`public/images/priority-areas/` holds the chapter photo of each priority area
+from the Annual Report 2026 website (https://www.un.org/en/annualreport),
+scaled to at most 2,000 px wide. Caption, place, date and credit come from the
+report PDF (`sg_annual_report_2026_en.pdf`); they and the source URL of each
+image are in `data/priority-area-photos.json`.
 
 The Chapters view and the priority-area side panel show the photos.
 

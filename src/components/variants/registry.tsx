@@ -45,15 +45,6 @@ export const variants: VariantDefinition[] = [
     Component: view(() => import("./v3-zoom/View")),
   },
   {
-    id: "v4-accordion",
-    group: "past",
-    label: "Priority accordion",
-    date: "24 Nov",
-    description:
-      "One priority area open at a time, with budget sections and subprogrammes as sticky headings and money, mandates and details per group.",
-    Component: view(() => import("./v4-accordion/View")),
-  },
-  {
     id: "current",
     group: "past",
     label: "All sections open",
@@ -61,22 +52,6 @@ export const variants: VariantDefinition[] = [
     description:
       "Overview lists and a minimap filter one long hierarchy of budget sections, entities and subprogrammes.",
     Component: view(() => import("./current/CurrentView")),
-  },
-  {
-    id: "n1-programmes",
-    group: "new",
-    label: "Programme index",
-    description:
-      "Every programme in one readable list, each shown with one headline result. Open a programme to see all its results with its goal, money and mandates.",
-    Component: view(() => import("./n1-programmes/View")),
-  },
-  {
-    id: "n2-explorer",
-    group: "new",
-    label: "Two-pane explorer",
-    description:
-      "A navigation tree that you can read by topic, by beneficiary, by budget or by entity, next to a reading pane with the results of your selection.",
-    Component: view(() => import("./n2-explorer/View")),
   },
   {
     id: "n3-chapters",
@@ -93,6 +68,30 @@ export const variants: VariantDefinition[] = [
     description:
       "A question that you complete (what, for whom, where) above a dense, one-line list of all results with an outline that shows where you are.",
     Component: view(() => import("./n4-index/View")),
+  },
+  {
+    id: "n5-finder",
+    group: "next",
+    label: "Results finder",
+    description:
+      "Complete one sentence (what, about which topic, for whom, where, by which office or budget line) and browse the matching results as visual cards.",
+    Component: view(() => import("./n5-finder/View")),
+  },
+  {
+    id: "n6-stories",
+    group: "next",
+    label: "Stories",
+    description:
+      "Nine photo chapters, one per priority area: what was achieved, for whom, and the programmes behind it, with details on demand.",
+    Component: view(() => import("./n6-stories/View")),
+  },
+  {
+    id: "n7-zoom",
+    group: "next",
+    label: "Zoom map",
+    description:
+      "The whole Secretariat as one map of tiles sized by money or by results. Zoom from priority areas to programmes to the results themselves.",
+    Component: view(() => import("./n7-zoom/View")),
   },
 ];
 

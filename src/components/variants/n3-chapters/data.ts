@@ -1,5 +1,5 @@
 import { priorityAreaReport } from "@/lib/priority-area-context";
-import photos from "../../../../data/priority-area-photos-2025.json";
+import photos from "../../../../data/priority-area-photos.json";
 
 export type ChapterPhoto = {
   src: string;

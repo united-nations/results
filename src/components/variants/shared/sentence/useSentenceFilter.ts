@@ -1,0 +1,617 @@
+"use client";
+
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Users, type LucideIcon } from "lucide-react";
+import {
+  globalLocation,
+  unclassified,
+  type ExplorerOptions,
+  type ExplorerResult,
+} from "@/lib/result-explorer";
+import type { SecretariatContext } from "@/lib/secretariat-context";
+import { entityLabel, shortEntityName } from "../units";
+import { areaShortName } from "../look/area";
+import {
+  beneficiaryIcon,
+  beneficiaryLabel as lookBeneficiaryLabel,
+} from "../look/beneficiary";
+import { updateUrlParams, useUrlSearch } from "./url-state";
+import {
+  buildBudgetTree,
+  buildSentenceIndex,
+  emptySentence,
+  evaluateSentence,
+  isSentenceSet,
+  memberStatesGroup,
+  officeDisplay,
+  paramsToSentence,
+  sanitizeSentence,
+  isBudgetLine,
+  type SentenceValues,
+  sentenceParamKeys,
+  sentencePatch,
+  sentenceToParams,
+  slugify,
+  parseQuery,
+  regionOrder,
+  searchResults,
+  toggleValue,
+  type BudgetTree,
+  type EntityNames,
+  type QueryLookup,
+  type SentenceCounts,
+  type SentenceState,
+} from "./sentence-filter";
+
+export type ChoiceOption = {
+  /** null is the "any" choice. */
+  value: string | null;
+  label: string;
+  /** Muted second line, e.g. the official name. */
+  secondary?: string;
+  /** Muted heading above this option. */
+  section?: string;
+  indent?: boolean;
+  count: number;
+  /** Colour dot (priority areas). */
+  color?: string;
+  icon?: LucideIcon;
+};
+
+export type OfficeEntry = {
+  /** `entity:<id>`, the same key the budget tree uses. */
+  value: string;
+  code: string;
+  short: string;
+  name: string;
+  count: number;
+  /** A budget line listed like an office ("Sectoral advisory services"). */
+  budgetLine: boolean;
+};
+
+/** Where a completed change came from: the hero sentence, the compact
+ * bar or band (and its sheet), or code (`set` and friends by default). */
+export type CommitSource = "hero" | "compact" | "api";
+
+export type ChangeOptions = {
+  /** False for a step of a change still in progress (typing, ticking in an
+   * open list); call `commit` when it ends. Default true. */
+  commit?: boolean;
+  source?: CommitSource;
+};
+
+export type SentenceCommit = { state: SentenceState; source: CommitSource };
+
+export type SentenceFilter = {
+  state: SentenceState;
+  /** Changes some choices; the rest stay. */
+  set: (patch: Partial<SentenceState>, options?: ChangeOptions) => void;
+  /** Adds or removes one office or budget key; null clears all. */
+  toggleOffice: (key: string | null, options?: ChangeOptions) => void;
+  reset: (options?: ChangeOptions) => void;
+  /** Ends a change in progress: one history entry, then `onCommit`. */
+  commit: (source?: CommitSource) => void;
+  /** Results that fit the current choices (deferred while typing). */
+  matches: ExplorerResult[];
+  /** Per choice: results of each option with the other choices applied. */
+  counts: SentenceCounts;
+  /** Plain sentence of the current filter, e.g. "Results achieved in 2025
+   * about Human rights in Africa by DPPA". For headings and aria-live. */
+  description: string;
+  /** True when anything differs from "all results … any office". */
+  isSet: boolean;
+  /** The text of each blank. */
+  display: {
+    kind: string;
+    topic: string;
+    who: string;
+    where: string;
+    office: string;
+  };
+  options: {
+    kind: ChoiceOption[];
+    topic: ChoiceOption[];
+    who: ChoiceOption[];
+    where: ChoiceOption[];
+  };
+  offices: OfficeEntry[];
+  budgetTree: BudgetTree;
+  /** Budget structure read from the free text, e.g. ["DPPA"]. */
+  queryLabels: string[];
+  /** Colour of the chosen priority area, if any. */
+  topicColor?: string;
+  achievedYear: number;
+  edition: number;
+};
+
+export const otherTopicLabel = "Other (no main priority area)";
+
+/** One label set with the other views (shared/look). */
+function beneficiaryLabel(value: string) {
+  if (value === unclassified) return "No beneficiary tag";
+  return lookBeneficiaryLabel(value);
+}
+
+export function useSentenceFilter({
+  results,
+  filterOptions,
+  context,
+  edition,
+  initial,
+  url = true,
+  onCommit,
+}: {
+  results: ExplorerResult[];
+  filterOptions: ExplorerOptions;
+  context: SecretariatContext;
+  /** Budget edition (e.g. 2027); achieved results are of edition − 2. */
+  edition: number;
+  initial?: Partial<SentenceState>;
+  /** Keep the sentence in the query string (show, about, for, in, by, q)
+   * and read it on load and on Back/Forward. Default true. */
+  url?: boolean;
+  /** Called after each completed change (not on every keystroke, not on
+   * Back/Forward), e.g. to scroll to the top of the results. */
+  onCommit?: (change: SentenceCommit) => void;
+}): SentenceFilter {
+  const entityNames = useMemo((): EntityNames => {
+    const map: EntityNames = new Map();
+    for (const result of results) {
+      const entity = result.reference.context.entity;
+      if (!map.has(entity.id))
+        map.set(entity.id, {
+          code: entityLabel(entity),
+          short: shortEntityName(entity.name),
+          name: entity.name,
+        });
+    }
+    return map;
+  }, [results]);
+
+  const budgetTree = useMemo(
+    () => buildBudgetTree(filterOptions.budget, entityNames),
+    [filterOptions, entityNames],
+  );
+
+  // Known values of each choice; anything else read from a URL is dropped.
+  const values = useMemo((): SentenceValues => {
+    const where = new Set<string>([globalLocation, unclassified]);
+    for (const option of filterOptions.location) {
+      where.add(option.value);
+      const region = context.countryRegions[option.value];
+      if (region) {
+        where.add(`region:${region.region}`);
+        where.add(`subregion:${region.subregion}`);
+      }
+    }
+    const who = new Set<string>([unclassified]);
+    for (const option of filterOptions.beneficiary) {
+      who.add(option.value);
+      if (option.value.startsWith("Member States")) who.add(memberStatesGroup);
+    }
+    return { who, where, offices: new Set(budgetTree.nodes.keys()) };
+  }, [filterOptions, context.countryRegions, budgetTree]);
+
+  // Local state; with `url`, the query string is the source of truth and
+  // this only holds `initial` until the URL names a choice.
+  const [local, setLocal] = useState<SentenceState>(() => ({
+    ...emptySentence,
+    ...initial,
+  }));
+  const topicSlugs = useMemo(() => {
+    const toSlug = new Map<string, string>();
+    for (const option of filterOptions.priority)
+      toSlug.set(option.value, slugify(option.value));
+    const fromSlug = new Map<string, string>();
+    for (const priority of context.priorities) {
+      // Older links used the previous short names; they still work.
+      fromSlug.set(slugify(priority.shortName), priority.name);
+      toSlug.set(priority.name, slugify(areaShortName(priority.name, context)));
+    }
+    for (const [name, slug] of toSlug) fromSlug.set(slug, name);
+    return {
+      to: (topic: string) => toSlug.get(topic) ?? slugify(topic),
+      from: (slug: string) => fromSlug.get(slug),
+    };
+  }, [filterOptions, context]);
+  const search = useUrlSearch();
+  const state = useMemo(() => {
+    if (!url) return local;
+    const params = new URLSearchParams(search);
+    const named = sentenceParamKeys.some((key) => params.has(key));
+    return named || !initial
+      ? sanitizeSentence(paramsToSentence(params, topicSlugs.from), values)
+      : local;
+  }, [url, search, local, initial, topicSlugs, values]);
+  // Clean unknown values out of the URL (replace, no history entry).
+  useEffect(() => {
+    if (!url) return;
+    const params = new URLSearchParams(search);
+    if (!sentenceParamKeys.some((key) => params.has(key))) return;
+    const clean = sentenceToParams(state, topicSlugs.to);
+    if (
+      sentenceParamKeys.some(
+        (key) =>
+          params.getAll(key).join("\u0000") !==
+          clean.getAll(key).join("\u0000"),
+      )
+    )
+      updateUrlParams(sentencePatch(clean));
+  }, [url, search, state, topicSlugs]);
+  // History: a completed change adds one entry, so Back undoes it. The
+  // first live step of a change (typing, ticking offices in an open
+  // popover) pushes an entry, later steps replace it, and the commit
+  // (popover closed, Enter, blur, chip click) ends it.
+  const stateRef = useRef(state);
+  const pending = useRef(false);
+  const committedKey = useRef<string | null>(null);
+  const onCommitRef = useRef(onCommit);
+  const keyOf = useCallback(
+    (value: SentenceState) => sentenceToParams(value, topicSlugs.to).toString(),
+    [topicSlugs],
+  );
+  useEffect(() => {
+    stateRef.current = state;
+    if (!pending.current) committedKey.current = keyOf(state);
+  }, [state, keyOf]);
+  useEffect(() => {
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
+  const commit = useCallback(
+    (source: CommitSource = "api") => {
+      pending.current = false;
+      const current = stateRef.current;
+      const key = keyOf(current);
+      if (key === committedKey.current) return;
+      committedKey.current = key;
+      onCommitRef.current?.({ state: current, source });
+    },
+    [keyOf],
+  );
+  const update = useCallback(
+    (
+      change: (current: SentenceState) => SentenceState,
+      { commit: done = true, source = "api" }: ChangeOptions = {},
+    ) => {
+      const next = change(stateRef.current);
+      stateRef.current = next;
+      setLocal(next);
+      if (url)
+        updateUrlParams(sentencePatch(sentenceToParams(next, topicSlugs.to)), {
+          push: !pending.current,
+        });
+      pending.current = true;
+      if (done) commit(source);
+    },
+    [url, topicSlugs, commit],
+  );
+  const deferred = useDeferredValue(state);
+  const achievedYear = edition - 2;
+
+  const index = useMemo(
+    () =>
+      buildSentenceIndex(
+        results,
+        filterOptions.beneficiary,
+        context.countryRegions,
+      ),
+    [results, filterOptions, context.countryRegions],
+  );
+
+  const lookup = useMemo((): QueryLookup => {
+    const sections = new Map<string, string>();
+    const parts = new Map<string, string>();
+    for (const result of results) {
+      if (result.budgetSection)
+        sections.set(
+          result.budgetSection.number.toLowerCase(),
+          result.budgetSection.name,
+        );
+      if (result.budgetPart)
+        parts.set(
+          result.budgetPart.number.toLowerCase(),
+          result.budgetPart.title,
+        );
+    }
+    const entities = new Map<string, { id: string; code: string }>();
+    for (const [id, names] of entityNames)
+      if (names.code !== names.name)
+        entities.set(names.code.toLowerCase(), { id, code: names.code });
+    return { entities, sections, parts };
+  }, [results, entityNames]);
+
+  const parsed = useMemo(
+    () => parseQuery(deferred.query, lookup),
+    [deferred.query, lookup],
+  );
+  const searched = useMemo(
+    () => searchResults(results, parsed),
+    [results, parsed],
+  );
+  const { matches, counts } = useMemo(
+    () => evaluateSentence(searched, deferred, index),
+    [searched, deferred, index],
+  );
+
+  // ---- Options ---------------------------------------------------------------
+  const kindOptions: ChoiceOption[] = useMemo(
+    () => [
+      { value: null, label: "All results", count: counts.kind.total },
+      {
+        value: "performance",
+        label: `Achieved in ${achievedYear}`,
+        secondary: "Results reported for the past year",
+        count: counts.kind.map.get("performance") ?? 0,
+      },
+      {
+        value: "planned",
+        label: `Planned for ${edition}`,
+        secondary: "Results the budget proposal aims for",
+        count: counts.kind.map.get("planned") ?? 0,
+      },
+    ],
+    [counts, achievedYear, edition],
+  );
+
+  const topicOptions: ChoiceOption[] = useMemo(
+    () => [
+      {
+        value: null,
+        label: "Any topic",
+        // All area colours in one dot.
+        color: `conic-gradient(${context.priorities
+          .map((priority) => priority.color)
+          .join(", ")})`,
+        count: counts.topic.total,
+      },
+      ...context.priorities.map((priority) => ({
+        value: priority.name,
+        label: areaShortName(priority.name, context),
+        secondary:
+          areaShortName(priority.name, context) !== priority.name
+            ? priority.name
+            : undefined,
+        color: priority.color,
+        count: counts.topic.map.get(priority.name) ?? 0,
+      })),
+      ...filterOptions.priority
+        .filter(
+          (option) =>
+            !context.priorities.some(
+              (priority) => priority.name === option.value,
+            ),
+        )
+        .map((option) => ({
+          value: option.value,
+          label: otherTopicLabel,
+          count: counts.topic.map.get(option.value) ?? 0,
+        })),
+    ],
+    [counts, context, filterOptions],
+  );
+
+  const whoOptions: ChoiceOption[] = useMemo(() => {
+    const list: ChoiceOption[] = [
+      {
+        value: null,
+        label: "Anyone",
+        icon: Users,
+        count: counts.who.total,
+      },
+    ];
+    for (const option of filterOptions.beneficiary) {
+      const count = counts.who.map.get(option.value) ?? 0;
+      if (index.memberStateValues.includes(option.value)) {
+        if (option.value === index.memberStateValues[0])
+          list.push({
+            value: memberStatesGroup,
+            label: "Member States",
+            icon: beneficiaryIcon(index.memberStateValues[0]),
+            count: counts.who.map.get(memberStatesGroup) ?? 0,
+          });
+        list.push({
+          value: option.value,
+          label: beneficiaryLabel(option.value).replace(/^Member States /, ""),
+          secondary:
+            beneficiaryLabel(option.value) !== option.value
+              ? option.value
+              : undefined,
+          indent: true,
+          count,
+        });
+      } else
+        list.push({
+          value: option.value,
+          label: beneficiaryLabel(option.value),
+          secondary:
+            beneficiaryLabel(option.value) !== option.value &&
+            option.value !== unclassified
+              ? option.value
+              : undefined,
+          icon:
+            option.value === unclassified
+              ? undefined
+              : beneficiaryIcon(option.value),
+          count,
+        });
+    }
+    return list;
+  }, [counts, filterOptions, index]);
+
+  const regionTree = useMemo(() => {
+    const tree = new Map<string, Set<string>>();
+    for (const option of filterOptions.location) {
+      const region = context.countryRegions[option.value];
+      if (!region) continue;
+      if (!tree.has(region.region)) tree.set(region.region, new Set());
+      tree.get(region.region)!.add(region.subregion);
+    }
+    return regionOrder
+      .filter((region) => tree.has(region))
+      .map((region) => ({
+        region,
+        subregions: [...tree.get(region)!].sort((a, b) => a.localeCompare(b)),
+      }));
+  }, [filterOptions, context.countryRegions]);
+
+  const whereOptions: ChoiceOption[] = useMemo(() => {
+    const placeCount = (value: string) => counts.where.map.get(value) ?? 0;
+    return [
+      { value: null, label: "Anywhere", count: counts.where.total },
+      {
+        value: globalLocation,
+        label: "Global coverage",
+        count: placeCount(globalLocation),
+      },
+      ...regionTree.flatMap(({ region, subregions }, position) => [
+        {
+          value: `region:${region}`,
+          label: region,
+          section: position === 0 ? "Regions" : undefined,
+          count: placeCount(`region:${region}`),
+        },
+        ...subregions.map((subregion) => ({
+          value: `subregion:${subregion}`,
+          label: subregion,
+          indent: true,
+          count: placeCount(`subregion:${subregion}`),
+        })),
+      ]),
+      ...filterOptions.location
+        .filter(
+          (option) =>
+            option.value !== globalLocation && option.value !== unclassified,
+        )
+        .map((option, position) => ({
+          value: option.value,
+          label: option.label,
+          section: position === 0 ? "Countries and territories" : undefined,
+          count: placeCount(option.value),
+        })),
+      {
+        value: unclassified,
+        label: "No location tags",
+        section: "Other",
+        count: placeCount(unclassified),
+      },
+    ];
+  }, [counts, regionTree, filterOptions]);
+
+  const offices: OfficeEntry[] = useMemo(
+    () =>
+      [...entityNames]
+        .map(([id, names]) => ({
+          value: `entity:${id}`,
+          ...names,
+          count: counts.offices.map.get(`entity:${id}`) ?? 0,
+          budgetLine: isBudgetLine(names),
+        }))
+        .sort((a, b) => a.code.localeCompare(b.code)),
+    [entityNames, counts],
+  );
+
+  // ---- Blanks and description -------------------------------------------------
+  const labelOf = (options: ChoiceOption[], value: string | null) =>
+    options.find((entry) => entry.value === value)?.label ?? options[0].label;
+
+  const kindDisplay =
+    state.kind === "performance"
+      ? `results achieved in ${achievedYear}`
+      : state.kind === "planned"
+        ? `results planned for ${edition}`
+        : "all results";
+  const topicDisplay = state.topic
+    ? labelOf(topicOptions, state.topic)
+    : "any topic";
+  const whoDisplay = !state.who
+    ? "anyone"
+    : state.who === unclassified
+      ? "results without a beneficiary tag"
+      : state.who === memberStatesGroup
+        ? "Member States"
+        : beneficiaryLabel(state.who);
+  const whereDisplay = !state.where
+    ? "anywhere"
+    : state.where === globalLocation
+      ? "with global coverage"
+      : state.where === unclassified
+        ? "without location tags"
+        : `in ${labelOf(whereOptions, state.where)}`;
+  const office = officeDisplay(budgetTree, state.offices);
+
+  const description = [
+    state.kind === "performance"
+      ? `Results achieved in ${achievedYear}`
+      : state.kind === "planned"
+        ? `Results planned for ${edition}`
+        : "All results",
+    state.topic && `about ${topicDisplay}`,
+    state.who && `for ${whoDisplay}`,
+    state.where && whereDisplay,
+    state.offices.length > 0 && `by ${office}`,
+    state.query.trim() && `matching “${state.query.trim()}”`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const set = useCallback(
+    (patch: Partial<SentenceState>, options?: ChangeOptions) =>
+      update((current) => ({ ...current, ...patch }), options),
+    [update],
+  );
+  const toggleOffice = useCallback(
+    (key: string | null, options?: ChangeOptions) =>
+      update(
+        (current) => ({
+          ...current,
+          offices: toggleValue(current.offices, key),
+        }),
+        options,
+      ),
+    [update],
+  );
+  const reset = useCallback(
+    (options?: ChangeOptions) => update(() => emptySentence, options),
+    [update],
+  );
+
+  return {
+    state,
+    set,
+    toggleOffice,
+    reset,
+    commit,
+    matches,
+    counts,
+    description,
+    isSet: isSentenceSet(state),
+    display: {
+      kind: kindDisplay,
+      topic: topicDisplay,
+      who: whoDisplay,
+      where: whereDisplay,
+      office,
+    },
+    options: {
+      kind: kindOptions,
+      topic: topicOptions,
+      who: whoOptions,
+      where: whereOptions,
+    },
+    offices,
+    budgetTree,
+    queryLabels: parsed.labels,
+    topicColor: context.priorities.find(
+      (priority) => priority.name === state.topic,
+    )?.color,
+    achievedYear,
+    edition,
+  };
+}

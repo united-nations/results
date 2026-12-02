@@ -1,0 +1,399 @@
+"use client";
+
+import { useMemo } from "react";
+import { ArrowUpRight, Landmark, ScrollText } from "lucide-react";
+import { fundingSources } from "@un-eosg/ui/funding-sources";
+import type { ExplorerResult } from "@/lib/result-explorer";
+import { openBudgetLink } from "@/lib/secretariat-budget";
+import {
+  chfNote,
+  formatMoney,
+  formatMoneyOn,
+  moneySplit,
+  moneyWords,
+  officeRestLabel,
+  peacekeepingNote,
+  type Money as MoneyData,
+  type OfficeMoney,
+} from "../shared/money";
+import { sectionMandatesHref } from "@/lib/secretariat-mandates";
+import type { VariantProps } from "../types";
+import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
+import { Drawer } from "./Drawer";
+import { dropListStub, tint, unitDisplayName, type Story } from "./model";
+import { ResultCard } from "../shared/card";
+
+type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
+type WithContext = Pick<VariantProps, "context">;
+
+const focusRing =
+  "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+/** Money and mandates of a programme unit (same rules as n3-chapters). */
+function useFunding(
+  unit: ProgrammeUnit,
+  budget: Shared["budget"],
+  mandates: Shared["mandates"],
+) {
+  return useMemo(() => {
+    const funding = unitFunding(budget, mandates, unit.results);
+    const link = openBudgetLink(budget, funding.money.nodeIds);
+    const section = unit.section?.number;
+    return {
+      money: funding.money,
+      link,
+      scopes: funding.mandates.scopes,
+      unmatched: funding.mandates.unmatched,
+      fallback: section ? sectionMandatesHref(mandates, section) : null,
+    };
+  }, [unit, budget, mandates]);
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="text-xs font-semibold tracking-[0.14em] text-foreground/65 uppercase">
+      {children}
+    </h3>
+  );
+}
+
+export type AreaTotal = {
+  /** All offices of the area, each with its whole budget line. */
+  money: MoneyData;
+  programmes: number;
+  title: string;
+  /** The area's headline names peacekeeping (not in this money). */
+  peacekeeping: boolean;
+};
+
+function Money({
+  unit,
+  edition,
+  budget,
+  mandates,
+  areaTotal,
+  unitMoney,
+  office,
+}: {
+  unit: ProgrammeUnit;
+  areaTotal: AreaTotal | null;
+  unitMoney: MoneyData | null;
+  office: OfficeMoney | null;
+} & Shared) {
+  const funding = useFunding(unit, budget, mandates);
+  const year = edition - 2;
+  // The programme's own share; else the office's line, said as such.
+  const forOffice = !unitMoney && Boolean(office?.total);
+  const shown = unitMoney ?? office?.total ?? null;
+  const parts = shown
+    ? [
+        { key: "regular_budget" as const, usd: shown.regular, chf: 0 },
+        { key: "other_assessed" as const, usd: shown.otherAssessed, chf: 0 },
+        {
+          key: "extrabudgetary" as const,
+          usd: shown.voluntary,
+          chf: shown.chf,
+        },
+      ].filter((part) => part.usd > 0 || part.chf > 0)
+    : [];
+  const sum = parts.reduce((total, part) => total + part.usd, 0);
+  const share =
+    unitMoney &&
+    areaTotal &&
+    !unitMoney.chf &&
+    !areaTotal.money.chf &&
+    areaTotal.money.usd > 0
+      ? (unitMoney.usd / areaTotal.money.usd) * 100
+      : null;
+  return (
+    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <Label>
+          <span className="inline-flex items-center gap-1.5">
+            <Landmark aria-hidden="true" className="size-3.5" />
+            {moneyWords("all", year)}
+          </span>
+        </Label>
+        {!shown ? (
+          <p className="mt-3 text-lg text-muted-foreground">Not reported</p>
+        ) : (
+          <>
+            {forOffice && (
+              <p className="mt-2 text-sm font-medium text-foreground/80">
+                {officeRestLabel} ({entityLabel(unit.entity)})
+              </p>
+            )}
+            <p className="mt-2 text-4xl font-bold tracking-tight tabular-nums">
+              {formatMoneyOn(shown)}
+            </p>
+            {share !== null && areaTotal && (
+              <p className="mt-1 text-sm text-foreground/75">
+                {share < 0.1
+                  ? "Less than 0.1%"
+                  : `${Math.round(share * 10) / 10}%`}{" "}
+                of the{" "}
+                <span className="font-semibold tabular-nums">
+                  {formatMoneyOn(areaTotal.money)}
+                </span>{" "}
+                spent by the offices with results in {areaTotal.title}
+              </p>
+            )}
+            {unitMoney && office?.rest && (
+              <p className="mt-1 text-sm text-foreground/75">
+                {entityLabel(unit.entity)} also reports{" "}
+                <span className="font-semibold tabular-nums">
+                  {formatMoneyOn(office.rest)}
+                </span>{" "}
+                for the office as a whole.
+              </p>
+            )}
+            {areaTotal?.peacekeeping && (
+              <p className="mt-1 text-sm text-foreground/75">
+                {peacekeepingNote}
+              </p>
+            )}
+            {parts.length > 0 && (
+              <>
+                {sum > 0 && (
+                  <div
+                    className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-muted"
+                    role="img"
+                    aria-label={moneySplit(shown)}
+                  >
+                    {parts.map((part) => (
+                      <span
+                        key={part.key}
+                        style={{
+                          width: `${(part.usd / sum) * 100}%`,
+                          background: fundingSources[part.key].color,
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <ul className="mt-3 space-y-1 text-sm">
+                  {parts.map((part) => (
+                    <li
+                      key={part.key}
+                      className="flex items-center gap-2"
+                      title={fundingSources[part.key].explanation}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ background: fundingSources[part.key].color }}
+                      />
+                      <span className="flex-1 text-foreground/80">
+                        {fundingSources[part.key].label}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(part.usd, part.chf)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {shown.chf > 0 && (
+                  <p className="mt-2 text-xs text-foreground/65">{chfNote}</p>
+                )}
+              </>
+            )}
+            <a
+              href={funding.link.href}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-4 inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+            >
+              Open in the programme budget
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          </>
+        )}
+      </section>
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <Label>
+          <span className="inline-flex items-center gap-1.5">
+            <ScrollText aria-hidden="true" className="size-3.5" />
+            Mandates
+          </span>
+        </Label>
+        {funding.scopes.length === 1 && !funding.unmatched ? (
+          <>
+            {funding.scopes[0].count > 0 && (
+              <>
+                <p className="mt-2 text-4xl font-bold tracking-tight tabular-nums">
+                  {funding.scopes[0].count.toLocaleString("en")}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {funding.scopes[0].count === 1 ? "mandate" : "mandates"}
+                </p>
+              </>
+            )}
+            <a
+              href={funding.scopes[0].href}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-4 inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+            >
+              See them on mandates.un.org
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          </>
+        ) : funding.scopes.length > 0 ? (
+          <ul className="mt-3 space-y-2 text-sm">
+            {funding.scopes.map((scope) => (
+              <li key={scope.href}>
+                <a
+                  href={scope.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-baseline gap-2 hover:text-un-blue-text ${focusRing}`}
+                >
+                  <span className="min-w-0 flex-1 truncate" title={scope.label}>
+                    {scope.label}
+                  </span>
+                  {scope.count > 0 && (
+                    <span className="font-semibold tabular-nums">
+                      {scope.count.toLocaleString("en")}
+                    </span>
+                  )}
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : funding.fallback ? (
+          <a
+            href={funding.fallback}
+            target="_blank"
+            rel="noreferrer"
+            className={`mt-3 inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+          >
+            Mandates of budget section {unit.section?.number}
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+        ) : (
+          <p className="mt-3 text-lg text-muted-foreground">Not available</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** Everything about one programme unit: the only place in this view with
+ * objective, strategy, office, money and mandates. */
+export function ProgrammePanel({
+  story,
+  unit,
+  matched,
+  onClose,
+  onBack,
+  returnFocus,
+  areaTotal,
+  unitMoney,
+  office,
+  edition,
+  budget,
+  mandates,
+  context,
+}: {
+  story: Story;
+  unit: ProgrammeUnit | null;
+  /** Results that pass the current filter (all when unfiltered). */
+  matched: ExplorerResult[] | null;
+  onClose: () => void;
+  /** Back to the list the panel was opened from. */
+  onBack?: () => void;
+  returnFocus?: HTMLElement | null;
+  areaTotal: AreaTotal | null;
+  unitMoney: MoneyData | null;
+  office: OfficeMoney | null;
+} & Shared &
+  WithContext) {
+  if (!unit) return null;
+  const strategy = unit.strategy ? dropListStub(unit.strategy) : null;
+  const acronym = entityLabel(unit.entity);
+  const results = matched ?? unit.results;
+  return (
+    <Drawer
+      open
+      onClose={onClose}
+      onBack={onBack}
+      backLabel="All results"
+      returnFocus={returnFocus}
+      eyebrow={story.title}
+      title={unitDisplayName(unit)}
+      color={story.color}
+      subtitle={
+        <p>
+          {unit.subprogrammeId && unit.number !== undefined && (
+            <span>Subprogramme {unit.number} of the </span>
+          )}
+          {unit.entity.name}
+          {acronym !== unit.entity.name && (
+            <span className="font-semibold"> · {acronym}</span>
+          )}
+        </p>
+      }
+    >
+      <div className="space-y-10">
+        {unit.objective && (
+          <section>
+            <Label>Objective</Label>
+            <p
+              className="mt-3 border-s-4 ps-5 text-xl leading-snug font-light text-foreground sm:text-2xl"
+              style={{ borderColor: story.color }}
+            >
+              {unit.objective}
+            </p>
+          </section>
+        )}
+        <Money
+          areaTotal={areaTotal}
+          unitMoney={unitMoney}
+          office={office}
+          unit={unit}
+          edition={edition}
+          budget={budget}
+          mandates={mandates}
+        />
+        {strategy && (
+          <section>
+            <Label>How it works</Label>
+            <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-foreground/85">
+              {strategy}
+            </p>
+          </section>
+        )}
+        <section>
+          <Label>
+            {results.length === unit.results.length
+              ? `${results.length} ${results.length === 1 ? "result" : "results"}`
+              : `${results.length} of ${unit.results.length} results match`}
+          </Label>
+          <ul className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+            {results.map((result) => (
+              <li key={result.id}>
+                <ResultCard
+                  result={result}
+                  context={context}
+                  edition={edition}
+                  showProgramme={false}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+        <p
+          className="rounded-2xl p-4 text-sm text-foreground/75"
+          style={{ background: tint(story.color, 10) }}
+        >
+          Money and mandates belong to the whole programme, not to single
+          results.
+        </p>
+      </div>
+    </Drawer>
+  );
+}

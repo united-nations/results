@@ -10,7 +10,8 @@ import type { VariantProps } from "./types";
 
 const groups = [
   { id: "past", label: "Earlier versions" },
-  { id: "new", label: "New concepts" },
+  { id: "new", label: "Concepts · 1 Dec" },
+  { id: "next", label: "Concepts · 2 Dec" },
 ] as const;
 
 const options = variants.map(({ id, group, label, date, description }) => ({

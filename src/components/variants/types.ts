@@ -17,7 +17,7 @@ export type VariantProps = {
   data?: unknown;
 };
 
-export type VariantGroup = "past" | "new";
+export type VariantGroup = "past" | "new" | "next";
 
 export type VariantDefinition = {
   id: string;

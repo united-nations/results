@@ -1,4 +1,5 @@
 import type { BudgetResultReference } from "./budget-result-index";
+import type { ResultHighlight } from "./result-highlight";
 import type { ResultThumbnailData } from "./result-thumbnail";
 import { normalizeSearchText, searchTerms } from "./search-text";
 
@@ -22,6 +23,8 @@ export type ExplorerResult = {
   beneficiaries: string[];
   groupColor?: string;
   thumbnail?: ResultThumbnailData;
+  /** The one real figure or statement a result card shows. */
+  highlight?: ResultHighlight;
   locations: string[] | "global" | null;
   budgetKeys: string[];
   searchText: string;
