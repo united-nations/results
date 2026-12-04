@@ -1,0 +1,52 @@
+{
+  "year": 2025,
+  "measure": "expenditure",
+  "currency": "USD",
+  "basis": "All funding sources, without the group 'Peacekeeping missions and support'.",
+  "source": {
+    "label": "Annual Report on the Work of the Organization — expenditure",
+    "url": "https://www.un.org/annualreport/",
+    "repository": "united-nations/transparency",
+    "file": "public/data/secretariat-overview-2025.json",
+    "revision": "823bd88f5af3176447055c99394bbd99f65806b1",
+    "sha256": "96d5c41c861338784451a0cca23b5eb3b2c30b9c381d21b9b07cf4c379896548"
+  },
+  "areas": [
+    {
+      "name": "Promotion of sustained economic growth and sustainable development",
+      "amount": 2317690726
+    },
+    {
+      "name": "Effective coordination of humanitarian assistance efforts",
+      "amount": 1785677879
+    },
+    {
+      "name": "Effective functioning of the organization",
+      "amount": 1644895000
+    },
+    {
+      "name": "Maintenance of international peace and security",
+      "amount": 1271574848
+    },
+    {
+      "name": "Drug control, crime prevention and combating terrorism",
+      "amount": 530120361
+    },
+    {
+      "name": "Promotion and protection of human rights",
+      "amount": 484387826
+    },
+    {
+      "name": "Promotion of international justice and law",
+      "amount": 187973869
+    },
+    {
+      "name": "Development of Africa",
+      "amount": 117009094
+    },
+    {
+      "name": "Disarmament",
+      "amount": 48703014
+    }
+  ]
+}

@@ -14,6 +14,11 @@
 
 /* ---------- Mosaic ---------- */
 
+/* The tiles stay in report order; the tile sizes follow the areas'
+   expenditure 2025 without peacekeeping (largest area, largest tile).
+   tests/stories-mosaic.test.mjs checks this against
+   data/priority-area-expenditure-2025.json: change both together. */
+
 /* Phones: two columns of short title-only tiles; the first spans both. */
 .mosaic {
   display: grid;
@@ -42,6 +47,7 @@
     grid-column: span 2;
     grid-row: span 2;
   }
+  .tile:nth-child(2),
   .tile:nth-child(9) {
     grid-column: span 2;
   }
@@ -59,15 +65,15 @@
   }
   .tile:nth-child(2) {
     grid-column: 5 / span 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
   }
   .tile:nth-child(3) {
-    grid-column: 5 / span 2;
-    grid-row: 2;
+    grid-column: 1 / span 2;
+    grid-row: 3;
   }
   .tile:nth-child(4) {
     grid-column: 1 / span 2;
-    grid-row: 3 / span 2;
+    grid-row: 4;
   }
   .tile:nth-child(5) {
     grid-column: 3 / span 4;
