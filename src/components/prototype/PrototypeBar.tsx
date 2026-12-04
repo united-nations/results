@@ -16,13 +16,16 @@ export type PrototypeOption = {
 
 export type PrototypeGroup = { id: string; label: string };
 
+/** No parameters carried (a stable default for the hook's dependencies). */
+const carryNone: readonly string[] = [];
+
 /** The `?view=` selection shared by the bar and the page content. A switch
  * keeps only the `carry` parameters (e.g. the sentence filter), never the
  * keys of open panels. */
 export function useVariantSelection<T extends { id: string }>(
   options: readonly T[],
   defaultId: string,
-  carry: readonly string[] = [],
+  carry: readonly string[] = carryNone,
 ) {
   const params = useSearchParams();
   const router = useRouter();
