@@ -2,6 +2,7 @@ export {
   addMoney,
   allocationMoney,
   chfOf,
+  checkBudgetYear,
   hasMoney,
   moneyValue,
   noMoney,
@@ -39,7 +40,17 @@ export {
   sectionOnlyText,
   resultsMoney,
   resultsScopeNote,
+  secretariatSplit,
+  separatelyGovernedEntities,
   separateOrganizationsNote,
+  splitLabels,
+  type SecretariatSplit,
 } from "./scope";
 export { MoneyFigure } from "./MoneyFigure";
 export { MoneySplitBar } from "./MoneySplitBar";
+export {
+  chfBudgetRate,
+  chfToUsd,
+  expenditureYear,
+  type ChfBudgetRate,
+} from "./chf-rate";

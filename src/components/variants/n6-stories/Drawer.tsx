@@ -18,6 +18,7 @@ export function Drawer({
   returnFocus,
   onBack,
   backLabel,
+  trail,
   children,
 }: {
   open: boolean;
@@ -32,6 +33,8 @@ export function Drawer({
   /** A "Back" link above the content, e.g. to the list of results. */
   onBack?: () => void;
   backLabel?: string;
+  /** A path of links above the content (budget levels). */
+  trail?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -60,17 +63,33 @@ export function Drawer({
       }
       style={{ "--area": color } as CSSProperties}
     >
-      {onBack && (
-        <button
-          type="button"
-          onClick={onBack}
-          className="-mt-2 mb-6 inline-flex items-center gap-1 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          {backLabel ?? "Back"}
-        </button>
+      {(onBack || trail) && (
+        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {onBack && <BackLink onBack={onBack} label={backLabel} />}
+          {trail}
+        </div>
       )}
       {children}
     </SidePanel>
+  );
+}
+
+/** "‹ Back" to the level before (budget path, result list). */
+export function BackLink({
+  onBack,
+  label = "Back",
+}: {
+  onBack: () => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      className="inline-flex items-center gap-1 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <ChevronLeft aria-hidden="true" className="size-4" />
+      {label}
+    </button>
   );
 }

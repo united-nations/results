@@ -1,4 +1,9 @@
-import { figureValueText, type ResultHighlight } from "@/lib/result-highlight";
+import {
+  figureValueText,
+  targetBelowValue,
+  type HighlightPoint,
+  type ResultHighlight,
+} from "@/lib/result-highlight";
 import { BigNumber } from "@/components/look/primitives";
 import styles from "./card.module.css";
 
@@ -26,7 +31,9 @@ export function figureMode(figure: Figure): FigureMode {
   const latest = figure.actual.at(-1);
   const { target } = figure;
   if (latest && target)
-    return target.value > latest.value ? "progress" : "neutral";
+    return !figure.lowerIsBetter && target.value > latest.value
+      ? "progress"
+      : "neutral";
   if (
     figure.actual.length >= 2 &&
     !isFlat(figure.actual.map((point) => point.value))
@@ -35,46 +42,82 @@ export function figureMode(figure: Figure): FigureMode {
   return "value";
 }
 
-const value = (point: { value: number }, figure: Figure) =>
-  figureValueText(figure, point.value);
-
-/** One line of plain words that carries the numbers. */
-export function FigureCaption({ figure }: { figure: Figure }) {
+/** One line of plain words that carries the numbers, year first (D3):
+ * "2025: 54 · target 2027: 60 (90% of target)", "2023: 128 → 2025: 98",
+ * "Target 2027: 60". Lower-is-better targets say "or fewer"/"or lower".
+ * A target below the 2025 value where higher is better (F3): the card
+ * (default) shows only "2025: 1,438"; `detail` (panel) shows both and a
+ * neutral note. */
+export function FigureCaption({
+  figure,
+  detail = false,
+}: {
+  figure: Figure;
+  detail?: boolean;
+}) {
   const { actual, planned, target, percent } = figure;
   const latest = actual.at(-1);
   const first = actual[0];
   const mode = figureMode(figure);
-  if (mode === "progress" && latest && target && !percent) {
-    const share = Math.round((latest.value / target.value) * 100);
+  const shown = [latest, target, first, ...planned].filter(
+    (point): point is HighlightPoint => !!point,
+  );
+  const compact = shown.some((point) => Math.abs(point.value) >= 1_000_000);
+  const text = (point: HighlightPoint) =>
+    figureValueText(figure, point.value, compact);
+  const orLess = figure.lowerIsBetter
+    ? percent
+      ? " or lower"
+      : " or fewer"
+    : "";
+  if (latest && target && targetBelowValue(figure)) {
+    if (!detail)
+      return (
+        <span className={styles.caption}>
+          <span>
+            {latest.period}: <strong>{text(latest)}</strong>
+          </span>
+        </span>
+      );
     return (
       <span className={styles.caption}>
         <span>
-          <strong>{value(latest, figure)}</strong> in {latest.period} of a
-          target of <strong>{value(target, figure)}</strong> for {target.period}{" "}
-          ({share}%)
+          {latest.period}: <strong>{text(latest)}</strong> · target{" "}
+          {target.period}: <strong>{text(target)}</strong>
+        </span>
+        <span className={styles.captionNote}>
+          The {target.period} target is lower than the {latest.period} value;
+          the budget does not explain the change.
         </span>
       </span>
     );
   }
-  if (latest && target)
+  if (latest && target) {
+    const share =
+      mode === "progress" && !percent
+        ? ` (${Math.round((latest.value / target.value) * 100)}% of target)`
+        : "";
     return (
       <span className={styles.caption}>
         <span>
-          <strong>{value(latest, figure)}</strong> in {latest.period} · target{" "}
-          <strong>{value(target, figure)}</strong> for {target.period}
+          {latest.period}: <strong>{text(latest)}</strong> · target{" "}
+          {target.period}: <strong>{text(target)}</strong>
+          {orLess}
+          {share}
         </span>
       </span>
     );
+  }
   if (latest)
     return (
       <span className={styles.caption}>
         <span>
           {first !== latest && (
             <>
-              {value(first, figure)} in {first.period} →{" "}
+              {first.period}: {text(first)} →{" "}
             </>
           )}
-          <strong>{value(latest, figure)}</strong> in {latest.period}
+          {latest.period}: <strong>{text(latest)}</strong>
         </span>
       </span>
     );
@@ -83,12 +126,14 @@ export function FigureCaption({ figure }: { figure: Figure }) {
       <span>
         {planned.length > 1 && (
           <>
-            planned {value(planned[0], figure)} for {planned[0].period} ·{" "}
+            Planned {planned[0].period}: {text(planned[0])} ·{" "}
           </>
         )}
         {target && (
           <>
-            target <strong>{value(target, figure)}</strong> for {target.period}
+            {planned.length > 1 ? "target" : "Target"} {target.period}:{" "}
+            <strong>{text(target)}</strong>
+            {orLess}
           </>
         )}
       </span>
@@ -232,11 +277,14 @@ export function FigureSummary({
   edition,
   size = "md",
   numberSize,
+  detail = false,
 }: {
   figure: Figure;
   edition: number;
   size?: "md" | "lg";
   numberSize?: "sm" | "md" | "lg";
+  /** Panel use: full caption with notes (see FigureCaption). */
+  detail?: boolean;
 }) {
   const mode = figureMode(figure);
   return (
@@ -249,9 +297,7 @@ export function FigureSummary({
           // Only a target exists: say so before the number and set the
           // number lighter, so it never reads as an achieved value.
           <span className={styles.targetLine}>
-            <span className={styles.targetPrefix}>
-              Target for {figure.year}:
-            </span>
+            <span className={styles.targetPrefix}>Target {figure.year}:</span>
             <BigNumber
               value={figure.value}
               percent={figure.percent}
@@ -283,7 +329,7 @@ export function FigureSummary({
           planned={false}
         />
       )}
-      <FigureCaption figure={figure} />
+      <FigureCaption figure={figure} detail={detail} />
     </span>
   );
 }

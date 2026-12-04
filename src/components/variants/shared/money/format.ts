@@ -1,7 +1,8 @@
 import { formatBudget } from "@un-eosg/ui/format-budget";
+import { chfBudgetRate } from "./chf-rate";
 import { chfOf, moneyValue, type Money, type MoneyBasis } from "./money";
 
-/** "$12.3M", or "$22.5M + CHF 109.4M": Swiss francs are never converted. */
+/** "$12.3M". Money is in US dollars (ITC's francs are converted at the UN budget rate); a CHF part shows only if a caller passes francs. */
 export function formatMoney(usd: number, chf = 0) {
   if (chf <= 0) return formatBudget(usd);
   const francs = `CHF ${formatBudget(chf).replace("$", "")}`;
@@ -14,10 +15,9 @@ export function formatMoneyOn(money: Money | null, basis: MoneyBasis = "all") {
   return formatMoney(moneyValue(money, basis), chfOf(money, basis));
 }
 
-/** E5: a money figure in two parts, so that Swiss francs are set as
- * smaller secondary text after the big $ figure: { main: "$22.5M",
- * secondary: "+ CHF 109.4M" }. Only francs: { main: "CHF 109.4M",
- * secondary: null }. Null when there is nothing to show. */
+/** A money figure as { main, secondary }. Since the CHF conversion
+ * (round 5) every Money is one US dollar figure, so `secondary` is always
+ * null; the API stays for its callers. Null when there is nothing to show. */
 export function moneyParts(
   money: Money | null,
   basis: MoneyBasis = "all",
@@ -65,6 +65,7 @@ export const peacekeepingNote =
 export const filteredMoneyNote =
   "Money of the programmes with matching results; where spending is reported only for a whole office, the whole office counts.";
 
-/** Say this where Swiss francs can appear. */
-export const chfNote =
-  "Swiss francs (ITC) are shown as printed, not converted.";
+const rate = chfBudgetRate();
+
+/** Say this where ITC money appears. */
+export const chfNote = `ITC reports in Swiss francs; converted at the UN budget rate (CHF ${rate.chfPerUsd} per US dollar, ${rate.symbol}).`;

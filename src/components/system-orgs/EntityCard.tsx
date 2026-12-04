@@ -3,11 +3,11 @@
 /* eslint-disable @next/next/no-img-element -- Local snapshot logos. */
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileText, Target } from "lucide-react";
-import { cebSecretariatNote } from "@/components/variants/shared/money";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import {
   entityColor,
+  entityTitle,
   goalColors,
   goalShortNames,
   goalSplit,
@@ -144,10 +144,12 @@ export function EntityCard({
               onClick={() => onOpen(entity)}
               aria-haspopup="dialog"
             >
-              {entity.code}
+              {entityTitle(entity)}
             </button>
           </h3>
-          {name !== entity.code && <p className={styles.cardName}>{name}</p>}
+          {name !== entityTitle(entity) && (
+            <p className={styles.cardName}>{name}</p>
+          )}
         </div>
       </div>
       <div className={styles.cardMoney}>
@@ -162,10 +164,7 @@ export function EntityCard({
         ) : (
           <>
             <span className={styles.cardAmount}>{money(entity.spending)}</span>
-            <span className={styles.cardMoneyLabel}>
-              {year} expenditure
-              {entity.code === "UN Secretariat" && ` · ${cebSecretariatNote}`}
-            </span>
+            <span className={styles.cardMoneyLabel}>{year} expenditure</span>
           </>
         )}
       </div>
@@ -184,30 +183,29 @@ export function EntityCard({
           ))}
         </ul>
       )}
-      <div className={styles.cardDocs}>
-        {internal.map((link) => (
-          <Link key={link.href} href={link.href} className={styles.docPill}>
-            {link.label}
-            <ArrowRight aria-hidden className={styles.docArrow} />
-          </Link>
-        ))}
-        {docs.map((doc) => (
-          <a
-            key={doc.label}
-            href={doc.href}
-            target="_blank"
-            rel="noreferrer"
-            className={styles.docPill}
-            aria-label={`${doc.label} of ${entity.code} (opens in a new tab)`}
-          >
-            {doc.label}
-            <ArrowUpRight aria-hidden className={styles.docArrow} />
-          </a>
-        ))}
-        {!docs.length && !internal.length && (
-          <span className={styles.noDocs}>Plans not yet linked</span>
-        )}
-      </div>
+      {(internal.length > 0 || docs.length > 0) && (
+        <div className={styles.cardDocs}>
+          {internal.map((link) => (
+            <Link key={link.href} href={link.href} className={styles.docPill}>
+              {link.label}
+              <ArrowRight aria-hidden className={styles.docArrow} />
+            </Link>
+          ))}
+          {docs.map((doc) => (
+            <a
+              key={doc.label}
+              href={doc.href}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.docPill}
+              aria-label={`${doc.label} of ${entity.code} (opens in a new tab)`}
+            >
+              {doc.label}
+              <ArrowUpRight aria-hidden className={styles.docArrow} />
+            </a>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

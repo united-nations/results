@@ -417,7 +417,7 @@ export function LinePanel({
       )}
       {item && item.kind === "narrative" && (
         <PanelBlock heading="What was delivered">
-          <ul className="flex flex-col gap-2 border-s-3 border-(--area) ps-4 text-lg leading-relaxed font-light">
+          <ul className="flex flex-col gap-2 text-lg leading-relaxed font-light">
             {narrativeBody(item)
               .split(";")
               .map((part) => part.trim().replace(/^and\s+/, ""))
@@ -686,7 +686,7 @@ export function NarrativeRows({
                 {officeLongName(items[0])}
               </span>
             </p>
-            <ul className="flex flex-col gap-1.5 border-s-3 border-(--area) ps-3.5 text-[15px] leading-relaxed font-light">
+            <ul className="flex flex-col gap-1.5 text-[15px] leading-relaxed font-light">
               {items.map((item) => (
                 <li key={item.id}>{capitalize(narrativeBody(item))}</li>
               ))}

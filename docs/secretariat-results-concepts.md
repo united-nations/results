@@ -40,14 +40,15 @@ Owner feedback on round 2: the sentence filter of the Results index, the
 photo chapters and the old zoomable tiles are the ideas to develop; everything
 was too text-heavy and plain. Programme index, Two-pane explorer and Priority
 accordion were removed from the switcher; on 2 Dec, after round 3, Chapters
-and Results index were removed too (all stay in git history). Stories is the
-default view.
+and Results index were removed too (all stay in git history). "Priority
+areas" (`n6-stories`, first called Stories) is the default view; site links
+point only to it. The finder and the zoom map stay in the switcher only.
 
-| View                         | Idea                                                                                                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Results finder (`n5-finder`) | The sentence filter as the hero, a slim visual band (topic strip, achieved/planned, map), then result cards by programme; a Programmes table compares money and mandates. |
-| Stories (`n6-stories`)       | A photo mosaic of the nine areas, then one photo chapter per area: goal, groups served as chips, featured results, programme tiles; details only in side panels.          |
-| Zoom map (`n7-zoom`)         | A treemap of the Secretariat sized by results, all funds or regular budget; zoom from areas to offices and programmes to result cards. The zoom path is in the URL.       |
+| View                          | Idea                                                                                                                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Results finder (`n5-finder`)  | The sentence filter as the hero, a slim visual band (topic strip, achieved/planned, map), then result cards by programme; a Programmes table compares money and mandates.                                                                                                        |
+| Priority areas (`n6-stories`) | A photo mosaic of the nine areas, then one photo chapter per area: goal, groups served as chips, results, programme tiles; side panels lead from a result to its subprogramme, programme and budget section (objective, strategy, money); "Browse by budget section" at the end. |
+| Zoom map (`n7-zoom`)          | A treemap of the Secretariat sized by results, all funds or regular budget; zoom from areas to offices and programmes to result cards. The zoom path is in the URL.                                                                                                              |
 
 Shared parts in `src/components/variants/shared/`:
 
@@ -72,7 +73,8 @@ Shared parts in `src/components/variants/shared/`:
 - `money/`: one money rule for all three views. Money is 2025 expenditure from
   all funding sources (or the regular budget where offered). An office counts
   its whole budget line; programmes with results get their own share and the
-  rest is "reported for the office as a whole". CHF (ITC) is never converted.
+  rest is "reported for the office as a whole". CHF (ITC) is converted to
+  USD at the UN budget rate (0.7737 CHF per USD, A/80/480), as Open UN does.
   Peacekeeping operations are not included. Nothing is shown as $0.
   `scope.ts` holds the money scope labels used site-wide (`moneyScope.all`,
   `.results`, `.matching`, `.ceb`); "reported only for the whole office"
@@ -87,6 +89,25 @@ frame is in `src/components/site/`. Home (`src/components/home/`),
 Organizations (`src/components/system-orgs/`), Country teams
 (`src/components/country-teams/`) and all deliverables views were rebuilt in
 place. `/beneficiaries/` and `/locations/` redirect to the Results finder.
+
+## Rounds 5–7 (3–4 Dec)
+
+- Round 5 tried a flatter restyle; the owner rejected it, so round 6 went back
+  to the round-4 look and kept only content and logic: one results list (2025
+  achievements first; "New for 2027" only for the 33 results without a 2025
+  value), the budget path in the side panels, search in the filter bar, the
+  filter count fix, CHF in USD. No left-side accent borders anywhere. No
+  "lead" result: all cards in a chapter are equal (sorting by impact is a
+  later step).
+- Round 7: Home has the three Secretariat figures and its two buttons in the
+  hero, then a UN System band (organizations, countries with a plan, two
+  buttons, the 17 Goals as square tiles; the count per Goal only on hover).
+  The side-by-side "Two ways in" cards are gone. Result cards in a row share
+  subgrid rows. Organizations: UNODC is part of "UN Secretariat"; CEB "Non-SDG"
+  (X00) spending is "Other mandated work"; the Goal grouping is "the five Ps
+  of the 2030 Agenda" (a common reading, not an official mapping). Country
+  teams has two views: "Entry point" (default; links to UN INFO, UNSDG and the
+  country-team site, the plan in short, evaluations) and "Full detail".
 
 ## Earlier versions
 

@@ -13,6 +13,7 @@ import { moneyScope } from "@/components/variants/shared/money";
 import { UninfoScopeComparison } from "@/components/UninfoScopeComparison";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
+import { CountryGateway } from "@/components/country-teams/CountryGateway";
 import { CountrySearch } from "@/components/country-teams/CountrySearch";
 import {
   countryRegion,
@@ -62,7 +63,7 @@ function Ranking({
 }: {
   manifest: UninfoManifest;
   region: Region | null;
-  withResults: Set<string>;
+  withResults?: Set<string>;
   onSelect: (code: string) => void;
 }) {
   const [all, setAll] = useState(false);
@@ -80,7 +81,7 @@ function Ranking({
             code,
             name: spend.shared?.label ?? country.name,
             amount: spend.amount,
-            results: withResults.has(code),
+            results: !!withResults?.has(code),
           },
         ];
       })
@@ -147,11 +148,18 @@ function Ranking({
   );
 }
 
+/** The two views of the page: "full" shows each plan with its indicators;
+ * "entry" shows the overview and links out to where the teams report. */
+export type CountryTeamsDetail = "full" | "entry";
+
 export function CountryResultsFrameworks({
   manifest: rawManifest,
+  detail = "full",
 }: {
   manifest: UninfoManifest;
+  detail?: CountryTeamsDetail;
 }) {
+  const entry = detail === "entry";
   const manifest = useMemo(() => withUnNames(rawManifest), [rawManifest]);
   const { data: resultsManifest, failed: resultsFailed } =
     usePublicJson<CountryResultsManifest>("/data/uninfo/results/manifest.json");
@@ -177,6 +185,13 @@ export function CountryResultsFrameworks({
       Object.entries(countries).sort(([, a], [, b]) =>
         a.name.localeCompare(b.name, "en"),
       ),
+    [countries],
+  );
+  // Plans in force: one per country, shared plans counted once.
+  const currentPlans = useMemo(
+    () =>
+      new Set(Object.values(countries).map((country) => country.latest_plan_id))
+        .size,
     [countries],
   );
   const withResults = useMemo(() => {
@@ -237,7 +252,7 @@ export function CountryResultsFrameworks({
   const options = entries.map(([code, country]) => ({
     code,
     name: country.name,
-    indicators: withResults.has(code),
+    indicators: entry ? undefined : withResults.has(code),
   }));
 
   return (
@@ -259,10 +274,23 @@ export function CountryResultsFrameworks({
               agreed with its government
             </DisplayTitle>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
-              In each country, the UN organizations work to one shared plan: a
-              few priorities, the change they want to see, and what each
-              organization delivers. Find a country to open its plan and its
-              money; for some, also its indicators.
+              {entry ? (
+                <>
+                  In each country, the UN organizations work to one shared plan:
+                  a few priorities, the change they want to see, and what each
+                  organization delivers. This page shows where the plans are and
+                  what they spend. Each country team reports its own results:
+                  find a country, then follow its links to UN INFO, the UNSDG
+                  and the team’s website.
+                </>
+              ) : (
+                <>
+                  In each country, the UN organizations work to one shared plan:
+                  a few priorities, the change they want to see, and what each
+                  organization delivers. Find a country to open its plan and its
+                  money; for some, also its indicators.
+                </>
+              )}
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1">
@@ -274,6 +302,14 @@ export function CountryResultsFrameworks({
               </dt>
               <dd className={textStyles.figure}>{entries.length}</dd>
             </div>
+            {entry && (
+              <div className="flex flex-col-reverse">
+                <dt className="mt-1 text-sm text-muted-foreground">
+                  latest plans; some cover several countries
+                </dt>
+                <dd className={textStyles.figure}>{currentPlans}</dd>
+              </div>
+            )}
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
                 spent through these plans in {annual.year}, of{" "}
@@ -330,14 +366,14 @@ export function CountryResultsFrameworks({
           <CountryMap
             manifest={manifest}
             annual={annual}
-            withResults={withResults}
+            withResults={entry ? undefined : withResults}
             selected={selected}
             region={region}
             aspect={phone ? 4 / 3 : 2.06}
             onSelect={select}
           />
           <div className="mt-4 px-2 sm:px-0">
-            <MapLegend year={annual.year} />
+            <MapLegend year={annual.year} indicators={!entry} />
           </div>
         </div>
 
@@ -347,7 +383,7 @@ export function CountryResultsFrameworks({
               key={region ?? "world"}
               manifest={manifest}
               region={region}
-              withResults={withResults}
+              withResults={entry ? undefined : withResults}
               onSelect={select}
             />
           </div>
@@ -366,7 +402,17 @@ export function CountryResultsFrameworks({
         </p>
       </section>
 
-      {selected && results && (
+      {selected && results && entry && (
+        <CountryGateway
+          key={selected}
+          code={selected}
+          manifest={manifest}
+          annual={annual}
+          featured={featured}
+          onChangeCountry={() => scrollTo(explorer.current)}
+        />
+      )}
+      {selected && results && !entry && (
         <CountryDossier
           key={selected}
           code={selected}

@@ -1,0 +1,634 @@
+{
+  "retrievedAt": "2026-12-04",
+  "method": "UNSDG: https://unsdg.un.org/un-in-action/{slug}, kept only when the page answered 200 with the title 'UN in Action - …'. Website: the *.un.org team site that this UNSDG page links (most linked host), or https://{name}.un.org/en with a 'United Nations' title; kept only when it answered 200. Scripts: build-country-links.py and verify-team-sites.py (round 7 scratch). Checked by hand: no UNSDG URL is used for two countries; COD fixed (the slug 'congo' is the Republic of the Congo).",
+  "countries": {
+    "ABW": {
+      "unsdg": "https://unsdg.un.org/un-in-action/aruba",
+      "website": "https://trinidadandtobago.un.org/"
+    },
+    "AFG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/afghanistan",
+      "website": "https://afghanistan.un.org/en"
+    },
+    "AGO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/angola",
+      "website": "https://angola.un.org/"
+    },
+    "AIA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/anguilla",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "ALB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/albania",
+      "website": "https://albania.un.org/en"
+    },
+    "ARG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/argentina",
+      "website": "https://argentina.un.org/"
+    },
+    "ARM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/armenia",
+      "website": "https://armenia.un.org/en"
+    },
+    "ATG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/antigua-and-barbuda",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "AZE": {
+      "unsdg": "https://unsdg.un.org/un-in-action/azerbaijan",
+      "website": "https://azerbaijan.un.org/en"
+    },
+    "BDI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/burundi",
+      "website": "https://burundi.un.org/"
+    },
+    "BEN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/benin",
+      "website": "https://benin.un.org/"
+    },
+    "BFA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/burkina-faso",
+      "website": "https://burkinafaso.un.org/"
+    },
+    "BGD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bangladesh",
+      "website": "https://bangladesh.un.org/en"
+    },
+    "BHR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bahrain",
+      "website": "https://bahrain.un.org/en"
+    },
+    "BHS": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bahamas",
+      "website": "https://jamaica.un.org/"
+    },
+    "BIH": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bosnia-and-herzegovina",
+      "website": "https://bosniaherzegovina.un.org/en"
+    },
+    "BLR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/belarus",
+      "website": "https://belarus.un.org/en"
+    },
+    "BLZ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/belize",
+      "website": "https://belize.un.org/en"
+    },
+    "BMU": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bermuda",
+      "website": "https://jamaica.un.org/"
+    },
+    "BOL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bolivia",
+      "website": "https://bolivia.un.org/es"
+    },
+    "BRA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/brazil",
+      "website": "https://brasil.un.org/"
+    },
+    "BRB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/barbados",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "BRN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/brunei-darussalam",
+      "website": "https://malaysia.un.org/"
+    },
+    "BTN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/bhutan",
+      "website": "https://bhutan.un.org/en"
+    },
+    "BWA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/botswana",
+      "website": "https://botswana.un.org/en"
+    },
+    "CAF": {
+      "unsdg": "https://unsdg.un.org/un-in-action/central-african-republic",
+      "website": "https://republiquecentrafricaine.un.org/fr"
+    },
+    "CHL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/chile",
+      "website": "https://chile.un.org/"
+    },
+    "CHN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/china",
+      "website": "https://china.un.org/en"
+    },
+    "CIV": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cote-divoire",
+      "website": "https://cotedivoire.un.org/"
+    },
+    "CMR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cameroon",
+      "website": "https://cameroon.un.org/en"
+    },
+    "COD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/democratic-republic-congo",
+      "website": "https://drcongo.un.org/"
+    },
+    "COG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/congo",
+      "website": "https://congo.un.org/en"
+    },
+    "COK": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cook-islands",
+      "website": null
+    },
+    "COL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/colombia",
+      "website": "https://colombia.un.org/es"
+    },
+    "COM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/comoros",
+      "website": "https://comoros.un.org/fr"
+    },
+    "CPV": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cabo-verde",
+      "website": "https://caboverde.un.org/"
+    },
+    "CRI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/costa-rica",
+      "website": "https://costarica.un.org/"
+    },
+    "CUB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cuba",
+      "website": "https://cuba.un.org/"
+    },
+    "CUW": {
+      "unsdg": "https://unsdg.un.org/un-in-action/curacao",
+      "website": "https://trinidadandtobago.un.org/"
+    },
+    "CYM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cayman-islands",
+      "website": "https://jamaica.un.org/"
+    },
+    "DJI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/djibouti",
+      "website": "https://djibouti.un.org/"
+    },
+    "DMA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/dominica",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "DOM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/dominican-republic",
+      "website": "https://dominicanrepublic.un.org/"
+    },
+    "DZA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/algeria",
+      "website": "https://algeria.un.org/"
+    },
+    "ECU": {
+      "unsdg": "https://unsdg.un.org/un-in-action/ecuador",
+      "website": "https://ecuador.un.org/"
+    },
+    "EGY": {
+      "unsdg": "https://unsdg.un.org/un-in-action/egypt",
+      "website": "https://egypt.un.org/en"
+    },
+    "ERI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/eritrea",
+      "website": "https://eritrea.un.org/en"
+    },
+    "ETH": {
+      "unsdg": "https://unsdg.un.org/un-in-action/ethiopia",
+      "website": "https://ethiopia.un.org/en"
+    },
+    "FJI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/fiji",
+      "website": "https://pacific.un.org/"
+    },
+    "FSM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/federated-states-micronesia",
+      "website": "https://micronesia.un.org/en"
+    },
+    "GAB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/gabon",
+      "website": "https://gabon.un.org/fr"
+    },
+    "GEO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/georgia",
+      "website": "https://georgia.un.org/en"
+    },
+    "GHA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/ghana",
+      "website": "https://ghana.un.org/en"
+    },
+    "GIN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/guinea",
+      "website": "https://guinee.un.org/"
+    },
+    "GMB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/gambia",
+      "website": "https://gambia.un.org/en"
+    },
+    "GNB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/guinea-bissau",
+      "website": "https://guineabissau.un.org/pt"
+    },
+    "GNQ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/equatorial-guinea",
+      "website": "https://guineaecuatorial.un.org/es"
+    },
+    "GRD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/grenada",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "GTM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/guatemala",
+      "website": "https://guatemala.un.org/"
+    },
+    "GUY": {
+      "unsdg": "https://unsdg.un.org/un-in-action/guyana",
+      "website": "https://guyana.un.org/en"
+    },
+    "HND": {
+      "unsdg": "https://unsdg.un.org/un-in-action/honduras",
+      "website": "https://honduras.un.org/"
+    },
+    "HTI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/haiti",
+      "website": "https://haiti.un.org/en"
+    },
+    "IDN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/indonesia",
+      "website": "https://indonesia.un.org/en"
+    },
+    "IND": {
+      "unsdg": "https://unsdg.un.org/un-in-action/india",
+      "website": "https://india.un.org/en"
+    },
+    "IRN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/iran-islamic-republic",
+      "website": "https://iran.un.org/en"
+    },
+    "IRQ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/iraq",
+      "website": "https://iraq.un.org/en"
+    },
+    "JAM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/jamaica",
+      "website": "https://jamaica.un.org/en"
+    },
+    "JOR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/jordan",
+      "website": "https://jordan.un.org/en"
+    },
+    "KAZ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/kazakhstan",
+      "website": "https://kazakhstan.un.org/en"
+    },
+    "KEN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/kenya",
+      "website": "https://kenya.un.org/en"
+    },
+    "KGZ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/kyrgyzstan",
+      "website": "https://kyrgyzstan.un.org/en"
+    },
+    "KHM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/cambodia",
+      "website": "https://cambodia.un.org/en"
+    },
+    "KIR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/kiribati",
+      "website": "https://micronesia.un.org/"
+    },
+    "KNA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/saint-kitts-and-nevis",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "LAO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/lao-peoples-democratic-republic",
+      "website": "https://laopdr.un.org/en"
+    },
+    "LBN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/lebanon",
+      "website": "https://lebanon.un.org/en"
+    },
+    "LBR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/liberia",
+      "website": "https://liberia.un.org/en"
+    },
+    "LBY": {
+      "unsdg": "https://unsdg.un.org/un-in-action/libya",
+      "website": "https://libya.un.org/en"
+    },
+    "LCA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/saint-lucia",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "LKA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/sri-lanka",
+      "website": "https://srilanka.un.org/en"
+    },
+    "LSO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/lesotho",
+      "website": "https://lesotho.un.org/en"
+    },
+    "MAR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/morocco",
+      "website": "https://morocco.un.org/"
+    },
+    "MDA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/moldova",
+      "website": "https://moldova.un.org/en"
+    },
+    "MDG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/madagascar",
+      "website": "https://madagascar.un.org/"
+    },
+    "MDV": {
+      "unsdg": "https://unsdg.un.org/un-in-action/maldives",
+      "website": "https://maldives.un.org/en"
+    },
+    "MEX": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mexico",
+      "website": "https://mexico.un.org/"
+    },
+    "MHL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/marshall-islands",
+      "website": "https://micronesia.un.org/"
+    },
+    "MKD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/north-macedonia",
+      "website": "https://northmacedonia.un.org/en"
+    },
+    "MLI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mali",
+      "website": "https://mali.un.org/"
+    },
+    "MNE": {
+      "unsdg": "https://unsdg.un.org/un-in-action/montenegro",
+      "website": "https://montenegro.un.org/en"
+    },
+    "MNG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mongolia",
+      "website": "https://mongolia.un.org/en"
+    },
+    "MOZ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mozambique",
+      "website": "https://mozambique.un.org/"
+    },
+    "MRT": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mauritania",
+      "website": "https://mauritania.un.org/"
+    },
+    "MSR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/montserrat",
+      "website": "https://easterncaribbean.un.org/"
+    },
+    "MUS": {
+      "unsdg": "https://unsdg.un.org/un-in-action/mauritius",
+      "website": "https://mauritius.un.org/en"
+    },
+    "MWI": {
+      "unsdg": "https://unsdg.un.org/un-in-action/malawi",
+      "website": "https://malawi.un.org/en"
+    },
+    "MYS": {
+      "unsdg": "https://unsdg.un.org/un-in-action/malaysia",
+      "website": "https://malaysia.un.org/en"
+    },
+    "NAM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/namibia",
+      "website": "https://namibia.un.org/en"
+    },
+    "NER": {
+      "unsdg": "https://unsdg.un.org/un-in-action/niger",
+      "website": "https://niger.un.org/"
+    },
+    "NGA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/nigeria",
+      "website": "https://nigeria.un.org/en"
+    },
+    "NIU": {
+      "unsdg": "https://unsdg.un.org/un-in-action/niue",
+      "website": null
+    },
+    "NPL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/nepal",
+      "website": "https://nepal.un.org/en"
+    },
+    "NRU": {
+      "unsdg": "https://unsdg.un.org/un-in-action/nauru",
+      "website": "https://micronesia.un.org/"
+    },
+    "PAK": {
+      "unsdg": "https://unsdg.un.org/un-in-action/pakistan",
+      "website": "https://pakistan.un.org/en"
+    },
+    "PAN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/panama",
+      "website": "https://panama.un.org/"
+    },
+    "PER": {
+      "unsdg": "https://unsdg.un.org/un-in-action/peru",
+      "website": "https://peru.un.org/"
+    },
+    "PHL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/philippines",
+      "website": "https://philippines.un.org/en"
+    },
+    "PLW": {
+      "unsdg": "https://unsdg.un.org/un-in-action/palau",
+      "website": "https://micronesia.un.org/"
+    },
+    "PNG": {
+      "unsdg": "https://unsdg.un.org/un-in-action/papua-new-guinea",
+      "website": "https://papuanewguinea.un.org/en"
+    },
+    "PRY": {
+      "unsdg": "https://unsdg.un.org/un-in-action/paraguay",
+      "website": "https://paraguay.un.org/es"
+    },
+    "PSE": {
+      "unsdg": "https://unsdg.un.org/un-in-action/occupied-palestinian-territory",
+      "website": "https://palestine.un.org/en"
+    },
+    "RWA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/rwanda",
+      "website": "https://rwanda.un.org/en"
+    },
+    "SAU": {
+      "unsdg": "https://unsdg.un.org/un-in-action/saudi-arabia",
+      "website": "https://saudiarabia.un.org/en"
+    },
+    "SDN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/sudan",
+      "website": "https://sudan.un.org/en"
+    },
+    "SEN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/senegal",
+      "website": "https://senegal.un.org/"
+    },
+    "SGP": {
+      "unsdg": "https://unsdg.un.org/un-in-action/singapore",
+      "website": "https://malaysia.un.org/"
+    },
+    "SLB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/solomon-islands",
+      "website": "https://pacific.un.org/"
+    },
+    "SLE": {
+      "unsdg": "https://unsdg.un.org/un-in-action/sierra-leone",
+      "website": "https://sierraleone.un.org/en"
+    },
+    "SLV": {
+      "unsdg": "https://unsdg.un.org/un-in-action/el-salvador",
+      "website": "https://elsalvador.un.org/es"
+    },
+    "SOM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/somalia",
+      "website": "https://somalia.un.org/en"
+    },
+    "SRB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/serbia",
+      "website": "https://serbia.un.org/en"
+    },
+    "SSD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/south-sudan",
+      "website": "https://southsudan.un.org/en"
+    },
+    "STP": {
+      "unsdg": "https://unsdg.un.org/un-in-action/sao-tome-and-principe",
+      "website": "https://saotomeeprincipe.un.org/pt"
+    },
+    "SUR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/suriname",
+      "website": "https://suriname.un.org/en"
+    },
+    "SWZ": {
+      "unsdg": "https://unsdg.un.org/un-in-action/eswatini",
+      "website": "https://eswatini.un.org/en"
+    },
+    "SXM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/sint-maarten",
+      "website": "https://trinidadandtobago.un.org/"
+    },
+    "SYC": {
+      "unsdg": "https://unsdg.un.org/un-in-action/seychelles",
+      "website": "https://seychelles.un.org/en"
+    },
+    "SYR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/syrian-arab-republic",
+      "website": "https://syria.un.org/en"
+    },
+    "TCA": {
+      "unsdg": null,
+      "website": null
+    },
+    "TCD": {
+      "unsdg": "https://unsdg.un.org/un-in-action/chad",
+      "website": "https://chad.un.org/"
+    },
+    "TGO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/togo",
+      "website": "https://togo.un.org/"
+    },
+    "THA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/thailand",
+      "website": "https://thailand.un.org/en"
+    },
+    "TJK": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tajikistan",
+      "website": "https://tajikistan.un.org/en"
+    },
+    "TKL": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tokelau",
+      "website": null
+    },
+    "TKM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/turkmenistan",
+      "website": "https://turkmenistan.un.org/en"
+    },
+    "TLS": {
+      "unsdg": "https://unsdg.un.org/un-in-action/timor-leste",
+      "website": "https://timorleste.un.org/en"
+    },
+    "TON": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tonga",
+      "website": "https://pacific.un.org/"
+    },
+    "TTO": {
+      "unsdg": "https://unsdg.un.org/un-in-action/trinidad-and-tobago",
+      "website": "https://trinidadandtobago.un.org/en"
+    },
+    "TUN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tunisia",
+      "website": "https://tunisia.un.org/"
+    },
+    "TUR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/turkiye",
+      "website": "https://turkiye.un.org/en"
+    },
+    "TUV": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tuvalu",
+      "website": "https://pacific.un.org/"
+    },
+    "TZA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/tanzania-united-republic",
+      "website": "https://tanzania.un.org/en"
+    },
+    "UGA": {
+      "unsdg": "https://unsdg.un.org/un-in-action/uganda",
+      "website": "https://uganda.un.org/en"
+    },
+    "UKR": {
+      "unsdg": "https://unsdg.un.org/un-in-action/ukraine",
+      "website": "https://ukraine.un.org/en"
+    },
+    "URY": {
+      "unsdg": "https://unsdg.un.org/un-in-action/uruguay",
+      "website": "https://uruguay.un.org/en"
+    },
+    "UZB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/uzbekistan",
+      "website": "https://uzbekistan.un.org/en"
+    },
+    "VCT": {
+      "unsdg": null,
+      "website": null
+    },
+    "VEN": {
+      "unsdg": "https://unsdg.un.org/un-in-action/venezuela-bolivarian-republic",
+      "website": "https://venezuela.un.org/"
+    },
+    "VGB": {
+      "unsdg": null,
+      "website": null
+    },
+    "VNM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/viet-nam",
+      "website": "https://vietnam.un.org/en"
+    },
+    "VUT": {
+      "unsdg": "https://unsdg.un.org/un-in-action/vanuatu",
+      "website": "https://pacific.un.org/"
+    },
+    "WSM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/samoa",
+      "website": "https://samoa.un.org/en"
+    },
+    "XKX": {
+      "unsdg": "https://unsdg.un.org/un-in-action/kosovo",
+      "website": "https://kosovoteam.un.org/"
+    },
+    "YEM": {
+      "unsdg": "https://unsdg.un.org/un-in-action/yemen",
+      "website": "https://yemen.un.org/en"
+    },
+    "ZAF": {
+      "unsdg": "https://unsdg.un.org/un-in-action/south-africa",
+      "website": "https://southafrica.un.org/en"
+    },
+    "ZMB": {
+      "unsdg": "https://unsdg.un.org/un-in-action/zambia",
+      "website": "https://zambia.un.org/en"
+    },
+    "ZWE": {
+      "unsdg": "https://unsdg.un.org/un-in-action/zimbabwe",
+      "website": "https://zimbabwe.un.org/en"
+    }
+  }
+}

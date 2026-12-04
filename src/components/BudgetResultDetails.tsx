@@ -22,8 +22,17 @@ export function BudgetResultDetails({
       {result.figures.map((figure, figureIndex) => {
         const series = figureTimeSeries(figure, edition - 2);
         const byUnit = Map.groupBy(series ?? [], (item) => !!item.percent);
+        // A subtitle the title already says ("… (cumulative)" ·
+        // "cumulative") is not repeated.
+        const subtitle =
+          figure.subtitle &&
+          !figure.title
+            .toLowerCase()
+            .includes(figure.subtitle.trim().toLowerCase())
+            ? figure.subtitle
+            : "";
         const title = formatBudgetHeading(
-          [figure.title, figure.subtitle].filter(Boolean).join(" · "),
+          [figure.title, subtitle].filter(Boolean).join(" · "),
         );
         return (
           <section key={figureIndex} className="space-y-2 border-t pt-4">

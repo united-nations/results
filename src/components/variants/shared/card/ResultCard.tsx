@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { CircleCheck, CircleDashed, Globe, MapPin } from "lucide-react";
+import { CircleDashed, Globe, MapPin } from "lucide-react";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -12,7 +12,12 @@ import {
   beneficiaryShortLabel,
 } from "@/components/look/beneficiary";
 import { Pill } from "@/components/look/primitives";
-import { resultProgramme, resultStatus, statementLead } from "./describe";
+import {
+  resultProgramme,
+  resultStatus,
+  resultTitles,
+  statementLead,
+} from "./describe";
 import { FigureSummary } from "./FigureChart";
 import { ResultDetailPanel } from "./ResultDetailPanel";
 import { resultWhere } from "./world";
@@ -31,8 +36,15 @@ export type ResultCardProps = {
   /** False hides the programme name in the footer, for places where a
    * heading already names the programme (the acronym and place stay). */
   showProgramme?: boolean;
+  /** A short line under the fact, e.g. where a search matched text the
+   * card does not show. */
+  note?: string | null;
   className?: string;
 };
+
+/** Class for the list item of a card in a row grid (not masonry): the
+ * title, fact and footer of the cards in one row line up (subgrid). */
+export const resultRowCell = styles.rowCell;
 
 /** A result as a calm card: status and who it serves, the title, one real
  * figure or statement, and the programme and place. The card takes its
@@ -45,12 +57,13 @@ export function ResultCard({
   size = "md",
   tone = "light",
   showProgramme = true,
+  note,
   className,
 }: ResultCardProps) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const title = formatBudgetHeading(result.title);
+  const title = formatBudgetHeading(resultTitles(result).title);
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
   const where = resultWhere(result.locations, context);
@@ -69,36 +82,43 @@ export function ResultCard({
         data-highlight={highlight?.kind ?? "none"}
         style={areaStyle(result.priority, context)}
         aria-labelledby={`${id}-title`}
-        aria-describedby={`${id}-status ${id}-fact ${id}-meta`}
+        aria-describedby={[
+          status.note && `${id}-status`,
+          `${id}-fact`,
+          firstGroup && `${id}-who`,
+          `${id}-meta`,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onClick={() => (onOpen ? onOpen(result) : setOpen(true))}
       >
-        <span className={styles.top}>
-          <Pill
-            id={`${id}-status`}
-            tone={status.achieved ? "solid" : "tint"}
-            icon={status.achieved ? CircleCheck : CircleDashed}
-          >
-            {status.label}
-          </Pill>
-          {firstGroup && (
-            <span
-              className={styles.whoTag}
-              title={result.beneficiaries.join("\n")}
-            >
-              <span className="sr-only">
-                For {result.beneficiaries.map(beneficiaryLabel).join("; ")}.
-              </span>
-              <span aria-hidden className={styles.whoName}>
-                {beneficiaryShortLabel(firstGroup)}
-              </span>
-              {otherGroups.length > 0 && (
-                <span aria-hidden className={styles.whoMore}>
-                  +{otherGroups.length}
+        {(status.note || firstGroup) && (
+          <span className={styles.top}>
+            {status.note && (
+              <Pill id={`${id}-status`} tone="outline" icon={CircleDashed}>
+                {status.note}
+              </Pill>
+            )}
+            {firstGroup && (
+              <span
+                className={styles.whoTag}
+                title={result.beneficiaries.join("\n")}
+              >
+                <span id={`${id}-who`} className="sr-only">
+                  For {result.beneficiaries.map(beneficiaryLabel).join("; ")}.
                 </span>
-              )}
-            </span>
-          )}
-        </span>
+                <span aria-hidden className={styles.whoName}>
+                  {beneficiaryShortLabel(firstGroup)}
+                </span>
+                {otherGroups.length > 0 && (
+                  <span aria-hidden className={styles.whoMore}>
+                    +{otherGroups.length}
+                  </span>
+                )}
+              </span>
+            )}
+          </span>
+        )}
 
         <span id={`${id}-title`} className={styles.title}>
           {title}
@@ -116,6 +136,7 @@ export function ResultCard({
               {highlight.text.split("\n").join(" · ")}
             </span>
           )}
+          {note && <span className={styles.note}>{note}</span>}
         </span>
 
         <span id={`${id}-meta`} className={styles.footer}>

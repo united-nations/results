@@ -21,6 +21,9 @@ export type ResultHighlight =
       scale?: FigureScale;
       /** The values are amounts of money in this currency. */
       currency?: "USD";
+      /** Lower values are better (e.g. "dropout rate", "birth intervals of
+       * less than 36 months"): see lowerIsBetter(). */
+      lowerIsBetter?: true;
       cumulative: boolean;
       /** Latest actual value, or the latest target when no actual exists. */
       value: number;
@@ -37,7 +40,19 @@ export type ResultHighlight =
       type: "actual" | "planned";
       /** Measure text; lines of the source table are separated by "\n". */
       text: string;
+      /** Planned text for the budget year, when the shown text is an
+       * actual one ("2025: … · target 2027: …"). */
+      target?: { year: number; text: string };
     };
+
+/** Why a result counts as achieved in the reported year (2025): a real
+ * actual value of that year in a figure or a measure table, or (for the
+ * highlighted "programme performance" results and narratives that name the
+ * year) the narrative. */
+export type ResultAchievement = {
+  year: number;
+  source: "figure" | "measure" | "narrative";
+};
 
 const statusWords = /\b(?:actuals?|planned|targets?)\b/gi;
 const genericNames = /^(?:column\s*\d*|x|#ref!|)$/i;
@@ -226,6 +241,13 @@ function figureHighlight(
           percentWords.test(named ? group.name : fullLabel) ||
           /^percentage$/i.test(figure.subtitle.trim()),
         ...unit,
+        ...(lowerIsBetter(result.title, [
+          label,
+          figureLabel(fullLabel.split(" – ")[0] || group.name),
+          ...(named ? [group.name] : []),
+        ])
+          ? { lowerIsBetter: true as const }
+          : {}),
         cumulative,
         value: shown.value,
         year: shown.year,
@@ -300,9 +322,12 @@ const figureCompact = new Intl.NumberFormat("en-US", {
 export function figureValueText(
   figure: { percent: boolean; scale?: FigureScale; currency?: "USD" },
   value: number,
+  /** Use the compact form ("1.1M") for this value too, so that numbers
+   * shown together share one format. Default: from one million on. */
+  compact = Math.abs(value) >= 1_000_000,
 ) {
   const number =
-    !figure.percent && !figure.scale && Math.abs(value) >= 1_000_000
+    !figure.percent && !figure.scale && compact
       ? figureCompact.format(value)
       : figureNumber.format(value);
   if (figure.percent) return `${number}%`;
@@ -367,15 +392,119 @@ function statementHighlight(
   const plannedTarget = usable.find(
     (measure) => measure.type === "planned" && measure.year === edition,
   );
+  // One model (D3): the reported year's actual text first, for planned
+  // results too; the budget-year target only when no such actual exists.
+  const reported =
+    latestActual?.year === edition - 2 ? latestActual : undefined;
   const chosen =
-    kind === "planned" ? (plannedTarget ?? latestActual) : latestActual;
+    kind === "planned"
+      ? (reported ?? plannedTarget ?? latestActual)
+      : latestActual;
   if (!chosen) return undefined;
   return {
     kind: "statement",
     year: chosen.year,
     type: chosen.type as "actual" | "planned",
     text: chosen.value,
+    ...(chosen.type === "actual" && plannedTarget
+      ? { target: { year: plannedTarget.year, text: plannedTarget.value } }
+      : {}),
   };
+}
+
+const lowerWords =
+  /^(?:reduc|decreas|lower|fewer|less\b|shorter)|\b(?:less than|fewer than|shorter than|below|dropout|mortality|backlog|vacancy rate|time taken|average time|delays?|waiting time|incidents?|outbreaks?|not|no|pending|unprocessed|unresolved|errors?|requiring (?:rectification|correction))\b|<\s*\d/i;
+const lowerVerb =
+  /^(?:reduc\w*|decreas\w*|lower\w*|fewer|less)\s+(?:in\s+|of\s+)?/i;
+const countWords = /\b(?:the|a|an|verified|total|number|of)\b/gi;
+
+function keyWords(text: string) {
+  return text
+    .toLowerCase()
+    .replace(countWords, " ")
+    .split(/\W+/)
+    .filter(Boolean);
+}
+
+/** Lower values are better. The figure label or series name says so
+ * ("… of less than 36 months", "dropout rate", "Wi-Fi incidents", "cases
+ * not assigned", "pending volumes"), or the
+ * result title says "Reduced/Fewer X" and the figure counts that same X
+ * ("Decrease in the verified number of children in detention" with
+ * "Verified number of children in detention"). A title alone is no sign:
+ * "Reduced HFC consumption" counts countries that implement the Kigali
+ * Amendment, where more is better. Falling targets are no sign either:
+ * most fall with the budget. */
+export function lowerIsBetter(title: string, labels: string[]) {
+  if (labels.some((label) => lowerWords.test(label.trim()))) return true;
+  const verb = title.trim().match(lowerVerb);
+  if (!verb) return false;
+  const object = keyWords(title.trim().slice(verb[0].length)).slice(0, 2);
+  return (
+    object.length > 0 &&
+    labels.some((label) =>
+      keyWords(label).slice(0, 2).join(" ").startsWith(object.join(" ")),
+    )
+  );
+}
+
+/** The budget-year target is below the reported value although higher
+ * is better (F3): e.g. "2025: 1,438 · target 2027: 363". The card then
+ * shows only the reported value; the panel shows both with a note. */
+export function targetBelowValue(highlight: ResultHighlight | undefined) {
+  if (highlight?.kind !== "figure" || highlight.lowerIsBetter) return false;
+  const latest = highlight.actual.at(-1);
+  return (
+    !!latest && !!highlight.target && highlight.target.value < latest.value
+  );
+}
+
+/** A figure that went the wrong way: the latest actual value is worse than
+ * the one before (below it, or above it when lower is better). Shared rule
+ * for "featured" and "lead" picks. */
+export function declined(highlight: ResultHighlight | undefined) {
+  if (highlight?.kind !== "figure" || highlight.actual.length < 2) return false;
+  const points = highlight.actual.toSorted((a, b) => a.year - b.year);
+  const last = points.at(-1)!.value;
+  const before = points.at(-2)!.value;
+  return highlight.lowerIsBetter ? last > before : last < before;
+}
+
+const namesYear = (year: number) =>
+  new RegExp(`\\b(?:in|by|during|for|of|at the end of|as at) ${year}\\b`, "i");
+
+/** Evidence that the result was achieved in the reported year (edition − 2),
+ * or undefined: then the result is new for the budget year. */
+export function resultAchievement(
+  result: BudgetResult,
+  kind: "performance" | "planned",
+  edition: number,
+): ResultAchievement | undefined {
+  const year = edition - 2;
+  for (const figure of result.figures) {
+    const series = figureTimeSeries(figure, year);
+    if (!series) continue;
+    const cumulative = /\bcumulative\b/i.test(
+      [figure.title, figure.subtitle].join(" "),
+    );
+    for (const group of groupSeries(series)) {
+      const points = realPoints(group, cumulative);
+      if (points?.actual.some((point) => point.year === year))
+        return { year, source: "figure" };
+    }
+  }
+  if (
+    result.measures.some(
+      (measure) =>
+        measure.type === "actual" &&
+        measure.year === year &&
+        !emptyValue.test(measure.value),
+    )
+  )
+    return { year, source: "measure" };
+  if (kind === "performance" || namesYear(year).test(result.narrative))
+    return { year, source: "narrative" };
+  return undefined;
 }
 
 export function resultHighlight(

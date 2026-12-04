@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Landmark } from "lucide-react";
 import { SidePanel } from "@/components/look";
 import {
-  cebSecretariatNote,
   moneyScope,
   separateOrganizationsNote,
 } from "@/components/variants/shared/money";
@@ -15,14 +14,17 @@ import {
   alsoSecretariatSection,
   categoryLabel,
   entityColor,
+  entityTitle,
   functionSplit,
   goalColors,
   goalShortNames,
   goalSplit,
   money,
+  openUnPage,
   percent,
   plainName,
   secretariatLinks,
+  secretariatScopeNote,
   snapshot,
   toneStyle,
   total,
@@ -37,9 +39,12 @@ import styles from "./orgs.module.css";
  * plan documents or this site's Secretariat pages. */
 export function EntityPanel({
   entity,
+  secretariatTotal,
   onOpenChange,
 }: {
   entity: Entity | null;
+  /** All Secretariat spending on the Secretariat pages, formatted. */
+  secretariatTotal: string;
   onOpenChange: (open: boolean) => void;
 }) {
   /* Keep the last organization rendered while the panel closes. */
@@ -57,7 +62,7 @@ export function EntityPanel({
       meta={officialName(shown)}
       style={toneStyle(entityColor(shown))}
     >
-      <PanelBody entity={shown} />
+      <PanelBody entity={shown} secretariatTotal={secretariatTotal} />
     </SidePanel>
   );
 }
@@ -66,8 +71,8 @@ function PanelTitle({ entity }: { entity: Entity }) {
   const name = plainName(entity);
   return (
     <>
-      {entity.code}
-      {name !== entity.code && (
+      {entityTitle(entity)}
+      {name !== entityTitle(entity) && (
         <span className={styles.panelPlain}>{name}</span>
       )}
     </>
@@ -84,7 +89,13 @@ function officialName(entity: Entity) {
     : undefined;
 }
 
-function PanelBody({ entity }: { entity: Entity }) {
+function PanelBody({
+  entity,
+  secretariatTotal,
+}: {
+  entity: Entity;
+  secretariatTotal: string;
+}) {
   const goals = goalSplit(entity);
   const goalSum = goals.reduce((sum, item) => sum + item.amount, 0);
   const maxGoal = goals[0]?.amount ?? 0;
@@ -109,7 +120,8 @@ function PanelBody({ entity }: { entity: Entity }) {
       </div>
       <p className={styles.panelScope}>
         {moneyScope.ceb}, {year}.
-        {entity.code === "UN Secretariat" && ` ${cebSecretariatNote}`}
+        {entity.code === "UN Secretariat" &&
+          ` ${secretariatScopeNote(secretariatTotal)}`}
         {alsoSecretariatSection.has(entity.code) &&
           ` ${separateOrganizationsNote}`}
       </p>
@@ -249,10 +261,14 @@ function PanelBody({ entity }: { entity: Entity }) {
 
       <p className={styles.panelSource}>
         Expenditure: {moneyScope.ceb}, published by{" "}
-        <a href={snapshot.source} target="_blank" rel="noreferrer">
+        <a href={openUnPage} target="_blank" rel="noreferrer">
           Open UN
+        </a>{" "}
+        (
+        <a href={snapshot.source} target="_blank" rel="noreferrer">
+          data
         </a>
-        . Description and logo:{" "}
+        ). Description and logo:{" "}
         <a href="https://systemchart.un.org" target="_blank" rel="noreferrer">
           UN System Chart
         </a>

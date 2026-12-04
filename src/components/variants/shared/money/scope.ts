@@ -4,12 +4,22 @@
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import { formatMoneyOn } from "./format";
-import { allocationMoney, selectionMoney, sumMoney, type Money } from "./money";
+import {
+  addMoney,
+  allocationMoney,
+  checkBudgetYear,
+  noMoney,
+  officeLine,
+  selectionMoney,
+  subtractMoney,
+  sumMoney,
+  type Money,
+} from "./money";
 
 /** The scope of a money figure, in words. */
 export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
-  all: "All Secretariat spending in 2025 (programme budget, all funding sources; peacekeeping not included)",
+  all: "All Secretariat spending in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
   /** S-results: selectionMoney over all results (results views). */
   results: "Spending of the offices with results in 2025",
   /** A filtered selection in the results views. */
@@ -65,7 +75,67 @@ export function sectionOnlyText(section: {
 
 /** S-all: the sum of all budget sections, or null when none is reported. */
 export function allSecretariatMoney(budget: SecretariatBudget): Money | null {
+  checkBudgetYear(budget);
   return sumMoney(Object.values(budget.sections).map(allocationMoney));
+}
+
+/** The seven separately governed entities: their own governing bodies and
+ * mostly voluntary funding, with a section in the programme budget. */
+export const separatelyGovernedEntities = [
+  { id: "unhcr", label: "UNHCR" },
+  { id: "unep", label: "UNEP" },
+  { id: "unrwa", label: "UNRWA" },
+  { id: "un-women", label: "UN-Women" },
+  { id: "unodc", label: "UNODC" },
+  { id: "un-habitat", label: "UN-Habitat" },
+  { id: "itc", label: "ITC" },
+] as const;
+
+/** Labels of the two parts of the Secretariat total. */
+export const splitLabels = {
+  core: "Secretariat",
+  separatelyGoverned:
+    "Voluntary funding of UNHCR, UNEP, UNRWA, UN-Women, UNODC, UN-Habitat and ITC",
+  /** One line under the split. */
+  note: "These seven entities have their own governing bodies; their voluntary funding is in the programme budget but is not core Secretariat money.",
+} as const;
+
+export type SecretariatSplit = {
+  /** Everything except the voluntary funding of the seven entities. */
+  core: Money;
+  /** The voluntary (extrabudgetary) funding of the seven entities. */
+  separatelyGoverned: Money;
+  /** Each entity's voluntary funding. */
+  entities: { id: string; label: string; money: Money }[];
+};
+
+/** The Secretariat total in two parts: "Secretariat" (core) and the
+ * voluntary funding of the separately governed entities. core +
+ * separatelyGoverned = allSecretariatMoney. */
+export function secretariatSplit(budget: SecretariatBudget): SecretariatSplit {
+  const all = allSecretariatMoney(budget);
+  if (!all) throw new Error("Money: no Secretariat spending reported");
+  const entities = separatelyGovernedEntities.map((entity) => {
+    const line = officeLine(budget, entity.id);
+    if (!line || line.voluntary <= 0)
+      throw new Error(
+        `Money: no voluntary funding reported for ${entity.label}`,
+      );
+    return {
+      id: entity.id,
+      label: entity.label,
+      money: { ...noMoney, usd: line.voluntary, voluntary: line.voluntary },
+    };
+  });
+  const separatelyGoverned = entities.reduce(
+    (sum, entity) => addMoney(sum, entity.money),
+    noMoney,
+  );
+  return {
+    core: subtractMoney(all, separatelyGoverned),
+    separatelyGoverned,
+    entities,
+  };
 }
 
 /** S-results: the money of all offices that have results. */

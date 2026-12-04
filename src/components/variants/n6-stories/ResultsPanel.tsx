@@ -7,8 +7,9 @@ import type { VariantProps } from "../types";
 import type { ProgrammeUnit } from "../shared/units";
 import { ActionPill } from "@/components/look";
 import { Drawer } from "./Drawer";
-import { tint, unitDisplayName, type Story } from "./model";
-import { ResultCard, achievedFirst } from "../shared/card";
+import { searchMatch, tint, unitDisplayName, type Story } from "./model";
+import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
+import { useOpenResult } from "./ResultNav";
 
 const pageSize = 8;
 
@@ -20,6 +21,7 @@ export function ResultsPanel({
   results,
   units,
   forWhom,
+  query = "",
   onClose,
   onUnit,
   returnFocus,
@@ -31,15 +33,18 @@ export function ResultsPanel({
   results: ExplorerResult[];
   units: ProgrammeUnit[];
   forWhom: string | null;
+  /** The free-text search: cards say where a hidden match is (S6). */
+  query?: string;
   onClose: () => void;
   onUnit: (unit: ProgrammeUnit) => void;
   returnFocus?: HTMLElement | null;
 } & Pick<VariantProps, "edition" | "context">) {
+  const openResult = useOpenResult();
   const ids = new Set(results.map((result) => result.id));
   const groups = units
     .map((unit) => ({
       unit,
-      results: achievedFirst(
+      results: achievementOrder(
         unit.results.filter((result) => ids.has(result.id)),
       ),
     }))
@@ -88,13 +93,15 @@ export function ResultsPanel({
                 className="size-4 shrink-0 text-un-blue-text"
               />
             </button>
-            <ul className="mt-3 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {unitResults.map((result) => (
-                <li key={result.id}>
+                <li key={result.id} className={resultRowCell}>
                   <ResultCard
                     result={result}
                     context={context}
                     edition={edition}
+                    onOpen={openResult}
+                    note={query ? searchMatch(result, query).note : null}
                   />
                 </li>
               ))}

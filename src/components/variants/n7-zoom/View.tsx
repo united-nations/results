@@ -33,6 +33,7 @@ import { ResultsLevel } from "./ResultsLevel";
 import { FigureText, keyFigure, ResultLine } from "./Tiles";
 import {
   allSecretariatMoney,
+  chfNote,
   formatMoney,
   moneyScope,
   moneySplit,
@@ -527,7 +528,7 @@ export default function View({
   const legend =
     sizeBy === "results"
       ? `Tile area: number of ${match ? "matching " : ""}results, achieved in ${year} and planned for ${edition}.${depth > 0 ? " Shades separate the offices." : ""}`
-      : `Tile area: ${sizeBy === "money" ? `${year} expenditure from all funding sources (regular budget, other assessed, voluntary)` : `${year} expenditure from the regular budget only`}${match ? ", of programmes with matching results (where spending is reported only for a whole office, the whole office counts)" : ""}.${peace ? " Peacekeeping operations have their own budget and are not included." : ""}${sizeBy === "money" ? " Swiss francs (ITC) are shown as printed and sized at par." : ""}${depth > 0 ? " Darker: more money per result." : ""}`;
+      : `Tile area: ${sizeBy === "money" ? `${year} expenditure from all funding sources (regular budget, other assessed, voluntary)` : `${year} expenditure from the regular budget only`}${match ? ", of programmes with matching results (where spending is reported only for a whole office, the whole office counts)" : ""}.${peace ? " Peacekeeping operations have their own budget and are not included." : ""}${sizeBy === "money" ? ` ${chfNote}` : ""}${depth > 0 ? " Darker: more money per result." : ""}`;
   const unmatched = unmatchedChildren(current, measure);
   // Root, area and office levels: the money of the level, its scope (C1)
   // and its funding split. Under a filter, the root and an area count the

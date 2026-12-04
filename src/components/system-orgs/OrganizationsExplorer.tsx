@@ -20,10 +20,7 @@ import {
   SectionTitle,
   SortMenu,
 } from "@/components/look";
-import {
-  moneyScope,
-  separateOrganizationsNote,
-} from "@/components/variants/shared/money";
+import { moneyScope } from "@/components/variants/shared/money";
 import {
   updateUrlParams,
   useUrlSearch,
@@ -36,13 +33,16 @@ import {
   entitySearchText,
   functionSnapshot,
   groupsByLens,
-  listedTotal,
   money,
+  nonGoalDescription,
+  nonGoalName,
+  fivePsNote,
+  openUnPage,
+  secretariatScopeNote,
   percent,
   snapshot,
   toneStyle,
   total,
-  unlisted,
   year,
   type Entity,
   type Group,
@@ -58,7 +58,7 @@ const lensRule: Record<Lens, string> = {
   function:
     "Tile size: 2025 spending by CEB function. Choose a function to see every organization that spends on it, largest amount first.",
   system:
-    "Tile size: 2025 spending of the organizations in each UN System Chart group.",
+    "Tile size: 2025 spending of each type of organization, as the UN System Chart groups them.",
 };
 
 const lensParam: Record<Lens, string | null> = {
@@ -92,7 +92,14 @@ function useUrlState() {
   };
 }
 
-export function OrganizationsExplorer() {
+/** `secretariatTotal`: all Secretariat spending on the Secretariat pages
+ * (programme budget, formatted), for the note that explains why the UN
+ * Secretariat card shows a different amount. */
+export function OrganizationsExplorer({
+  secretariatTotal,
+}: {
+  secretariatTotal: string;
+}) {
   const { lens, groups, group, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"amount" | "name">("amount");
@@ -149,14 +156,6 @@ export function OrganizationsExplorer() {
           {" "}
           spent across the UN system in {year}
         </DisplayTitle>
-        <p className={styles.scope}>
-          {moneyScope.ceb}.{" "}
-          {unlisted.length > 0 &&
-            `The ${entities.length} organizations shown add up to ${money(listedTotal)}; ${unlisted.map((item) => `${item.code} (${money(item.amount)})`).join(", ")} is in the totals without a card.`}
-        </p>
-        <p className={styles.lead}>
-          See where the money went, then open an organization for its plans.
-        </p>
       </header>
 
       <div className={styles.controls}>
@@ -174,7 +173,11 @@ export function OrganizationsExplorer() {
           options={[
             { value: "goal", label: "By Goal", icon: Target },
             { value: "function", label: "By function", icon: Wallet },
-            { value: "system", label: "By System Chart", icon: Landmark },
+            {
+              value: "system",
+              label: "By type of organization",
+              icon: Landmark,
+            },
           ]}
           className={styles.lensToggle}
         />
@@ -184,10 +187,13 @@ export function OrganizationsExplorer() {
             selected={byPillar}
             onClick={() => updateUrlParams({ pillars: byPillar ? null : "1" })}
           >
-            Group Goals by pillar
+            Group by the five Ps of the 2030 Agenda
           </Chip>
         )}
       </div>
+      {lens === "goal" && byPillar && (
+        <p className={styles.note}>{fivePsNote}</p>
+      )}
 
       <Mosaic
         groups={groups}
@@ -200,20 +206,27 @@ export function OrganizationsExplorer() {
             ? "Spending by goal: choose a Goal"
             : lens === "function"
               ? "Spending by function: choose a function"
-              : "Spending by System Chart group: choose a group"
+              : "Spending by type of organization: choose a type"
         }
       />
       <p className={styles.rule}>
         {lensRule[lens]} Source:{" "}
-        <a
-          href={
-            lens === "function" ? functionSnapshot.cebSource : snapshot.source
-          }
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open UN / CEB
-        </a>
+        {lens === "function" ? (
+          <a href={functionSnapshot.cebSource} target="_blank" rel="noreferrer">
+            CEB
+          </a>
+        ) : (
+          <>
+            <a href={openUnPage} target="_blank" rel="noreferrer">
+              Open UN
+            </a>{" "}
+            (
+            <a href={snapshot.source} target="_blank" rel="noreferrer">
+              data
+            </a>
+            )
+          </>
+        )}
         .
       </p>
 
@@ -312,12 +325,16 @@ export function OrganizationsExplorer() {
         </summary>
         <ul>
           <li>
-            Expenditure is the {year} total reported to the UN System Chief
-            Executives Board (CEB) and published by{" "}
-            <a href={snapshot.source} target="_blank" rel="noreferrer">
+            Expenditure is the {year} total{" "}
+            {moneyScope.ceb.replace(/^As/, "as")}, published by{" "}
+            <a href={openUnPage} target="_blank" rel="noreferrer">
               Open UN
+            </a>{" "}
+            (
+            <a href={snapshot.source} target="_blank" rel="noreferrer">
+              data
             </a>
-            ; it mixes accrual and budgetary figures.
+            ); it mixes accrual and budgetary figures.
           </li>
           <li>
             Percentages on the tiles and in the panels are shares of all UN
@@ -325,9 +342,8 @@ export function OrganizationsExplorer() {
             shares of that organization’s own spending.
           </li>
           <li>
-            “Not linked to a Goal” is spending reported under the CEB code for
-            no Goal (X00). Unassigned reconciliation differences net to{" "}
-            {money(snapshot.unspecifiedSpending)} (
+            “{nonGoalName}”: {nonGoalDescription} Unassigned reconciliation
+            differences net to {money(snapshot.unspecifiedSpending)} (
             {percent(Math.abs(snapshot.unspecifiedSpending) / total)}), so
             shares may not add to exactly 100%.
           </li>
@@ -346,11 +362,7 @@ export function OrganizationsExplorer() {
             </a>
             .
           </li>
-          <li>
-            The UN Secretariat figure is the CEB scope, which differs from the
-            programme budget on the Secretariat pages.{" "}
-            {separateOrganizationsNote}
-          </li>
+          <li>{secretariatScopeNote(secretariatTotal)}</li>
           <li>
             Groups, descriptions and logos come from the{" "}
             <a
@@ -366,11 +378,25 @@ export function OrganizationsExplorer() {
             </a>
             .
           </li>
+          <li>
+            The five Ps (People, Planet, Prosperity, Peace, Partnership) are
+            named in the preamble of the{" "}
+            <a
+              href="https://sdgs.un.org/2030agenda"
+              target="_blank"
+              rel="noreferrer"
+            >
+              2030 Agenda (A/RES/70/1)
+            </a>
+            . The resolution does not place Goals under them; the grouping here
+            is a common reading.
+          </li>
         </ul>
       </details>
 
       <EntityPanel
         entity={org}
+        secretariatTotal={secretariatTotal}
         onOpenChange={(open) => {
           if (!open) updateUrlParams({ org: null });
         }}

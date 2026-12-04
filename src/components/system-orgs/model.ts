@@ -66,6 +66,14 @@ export const goalColors: Record<number, string> = {
   0: "#625f5a",
 };
 
+/* CEB code X00 ("Non-SDG"): spending on programmes that an organization
+ * does not align with one of the 17 Goals (the CEB data standard on SDGs
+ * offers this code to such programmes). It is mandated work like the
+ * rest, so the site names it for what it is, not for what it lacks. */
+export const nonGoalName = "Other mandated work";
+export const nonGoalDescription =
+  "Mandated work that organizations do not align with one of the 17 Goals (CEB reports it as Non-SDG, code X00). IAEA, UPU, UN Tourism and UNV report all of their spending here.";
+
 /** Short goal names for tiles and chips (the official icon wording). */
 export const goalShortNames: Record<number, string> = {
   1: "No poverty",
@@ -85,9 +93,15 @@ export const goalShortNames: Record<number, string> = {
   15: "Life on land",
   16: "Peace and justice",
   17: "Partnerships",
-  0: "Not linked to a Goal",
+  0: nonGoalName,
 };
 
+/* The five Ps (People, Planet, Prosperity, Peace, Partnership) are named
+ * in the preamble of the 2030 Agenda (A/RES/70/1). The resolution does not
+ * assign Goals to them; this Goal → P grouping is a common reading, not an
+ * official UN list (see fivePsNote). */
+export const fivePsNote =
+  "The five Ps come from the preamble of the 2030 Agenda (A/RES/70/1). Placing each Goal under one P is a common reading, not an official UN list.";
 export type Pillar = { name: string; goals: number[]; icon: LucideIcon };
 export const pillars: Pillar[] = [
   { name: "People", goals: [1, 2, 3, 4, 5], icon: Users },
@@ -95,7 +109,7 @@ export const pillars: Pillar[] = [
   { name: "Prosperity", goals: [7, 8, 9, 10, 11], icon: TrendingUp },
   { name: "Peace", goals: [16], icon: HeartHandshake },
   { name: "Partnership", goals: [17], icon: Handshake },
-  { name: "Other", goals: [0], icon: Globe2 },
+  { name: nonGoalName, goals: [0], icon: Globe2 },
 ];
 
 const functionLooks: Record<
@@ -168,12 +182,21 @@ const plainNames: Record<string, string> = {
   UNOPS: "UN Office for Project Services",
   UNCCD: "UN Convention to Combat Desertification",
   "UN-Habitat": "UN Human Settlements Programme",
-  "UN Secretariat": "UN Secretariat",
+  "UN Secretariat": "Departments and offices",
+  "Peacekeeping Operations": "UN peacekeeping operations",
 };
 
 export const plainName = (entity: Entity) =>
   plainNames[entity.code] ??
   entity.name.replace(/^United Nations\b/, "UN").replace(/'/g, "’");
+
+/** Title of a card and of the side panel: the acronym, or a short name
+ * where CEB uses a long one. The URL (?org=) keeps the CEB code. */
+const titles: Record<string, string> = {
+  "Peacekeeping Operations": "Peacekeeping",
+};
+export const entityTitle = (entity: Entity) =>
+  titles[entity.code] ?? entity.code;
 
 /** Acronym monogram of the cards. "UN" for the Secretariat ("US" would
  * read as United States). */
@@ -194,10 +217,32 @@ export const monogram = (entity: Entity) =>
 export const goalAllocation = (entity: Entity, goal: number) =>
   entity.sdgSpending[String(goal) as keyof Entity["sdgSpending"]] ?? 0;
 
-const functionsByEntity = functionSnapshot.entities as Record<
-  string,
-  { primaryFunction: string | null; spending: Record<string, number> }
->;
+type FunctionRecord = {
+  primaryFunction: string | null;
+  spending: Record<string, number>;
+};
+/* UNODC is part of the UN Secretariat: the directory shows them as one
+ * "UN Secretariat" (see scripts/prepare-system-entities.mjs), so their CEB
+ * function amounts are added up here as well. */
+const mergedInto: Record<string, string> = { UNODC: "UN Secretariat" };
+const functionsByEntity = (() => {
+  const raw = functionSnapshot.entities as Record<string, FunctionRecord>;
+  const out: Record<string, FunctionRecord> = {};
+  for (const [code, record] of Object.entries(raw)) {
+    const target = mergedInto[code] ?? code;
+    const spending = { ...(out[target]?.spending ?? {}) };
+    for (const [key, value] of Object.entries(record.spending))
+      spending[key] = (spending[key] ?? 0) + value;
+    out[target] = { primaryFunction: null, spending };
+  }
+  for (const record of Object.values(out)) {
+    const ranked = Object.entries(record.spending)
+      .filter(([, value]) => value > 0)
+      .sort((a, b) => b[1] - a[1]);
+    record.primaryFunction = ranked[0]?.[0] ?? null;
+  }
+  return out;
+})();
 export const functionAllocation = (entity: Entity, key: string) =>
   functionsByEntity[entity.code]?.spending[key] ?? 0;
 export const primaryFunction = (entity: Entity) =>
@@ -290,14 +335,12 @@ function goalGroups(): Group[] {
     return {
       id: `sdg-${goal.number}`,
       lens: "goal",
-      name: goal.number === 0 ? "Not linked to a Goal" : goal.name,
+      name: goal.number === 0 ? nonGoalName : goal.name,
       short: goalShortNames[goal.number],
       kicker: goal.number === 0 ? "" : `Goal ${goal.number}`,
-      description:
-        goal.number === 0
-          ? "Spending that organizations report under the CEB code for no Goal (X00)."
-          : goal.description,
+      description: goal.number === 0 ? nonGoalDescription : goal.description,
       color: goalColors[goal.number],
+      icon: goal.number === 0 ? Globe2 : undefined,
       goal,
       spending: goal.spending,
       share: goal.share,
@@ -348,18 +391,21 @@ function systemGroups(): Group[] {
       id: `system-${category.key.toLowerCase().replace(/\W+/g, "-")}`,
       lens: "system",
       name: secretariat
-        ? "UN Secretariat group"
+        ? "UN Secretariat and peacekeeping"
         : category.label.replace("&", "and"),
       short: secretariat
-        ? "UN Secretariat group"
+        ? "UN Secretariat and peacekeeping"
         : (look?.short ?? category.label),
-      kicker: "UN System Chart group",
-      description: `This group: ${members.map((entity) => entity.code).join(", ")}${
+      kicker: "Type of organization (UN System Chart)",
+      description: `This group: ${members
+        .map((entity) =>
+          secretariat
+            ? `${entity.code === "Peacekeeping Operations" ? "UN peacekeeping operations" : entity.code} (${money(entity.spending)})`
+            : entity.code,
+        )
+        .join(secretariat ? " and " : ", ")}${
         rest > 1e6
-          ? `, and ${money(rest)} from organizations without a card${
-              // UNODC: left out of the cards by prepare-system-entities.mjs.
-              secretariat ? " (UNODC)" : ""
-            }`
+          ? `, and ${money(rest)} from organizations without a card`
           : ""
       }.`,
       color: look?.color ?? "#625f5a",
@@ -422,34 +468,16 @@ export function countPhrase(group: Group) {
 }
 
 /** Accessible and tooltip name of a group: "Goal 3: Good Health…". */
+/** Open UN (UN Transparency Portal): the page that shows this CEB data,
+ * and the data file itself. */
+export const openUnPage = "https://open.un-two-zero.org/system/goals/";
+
 export const groupLabel = (group: Group) =>
   group.kicker ? `${group.kicker}: ${group.name}` : group.name;
 
-/** Organizations in the CEB totals without a card of their own (UNODC is
- * left out of the directory by scripts/prepare-system-entities.mjs). */
-export const listedTotal = entities.reduce(
-  (sum, entity) => sum + entity.spending,
-  0,
-);
-export const unlisted = Object.entries(
-  functionSnapshot.entities as Record<
-    string,
-    { spending: Record<string, number> }
-  >,
-)
-  .filter(([code]) => !entities.some((entity) => entity.code === code))
-  .map(([code, entry]) => ({
-    code,
-    amount: Object.values(entry.spending).reduce(
-      (sum, value) => sum + value,
-      0,
-    ),
-  }));
-
 /** Links to this site's Secretariat pages for organizations that are
  * (also) part of the UN Secretariat programme budget. */
-const finder = (id: string) =>
-  `/secretariat/results/?view=n5-finder&by=entity:${id}`;
+const resultsFor = (id: string) => `/secretariat/results/?by=entity:${id}`;
 export const secretariatLinks: Record<
   string,
   { href: string; label: string }[]
@@ -459,16 +487,29 @@ export const secretariatLinks: Record<
     { href: "/secretariat/deliverables/", label: "Secretariat deliverables" },
   ],
   UNHCR: [
-    { href: finder("unhcr"), label: "Results in the Secretariat budget" },
+    { href: resultsFor("unhcr"), label: "Results in the Secretariat budget" },
   ],
   UNRWA: [
-    { href: finder("unrwa"), label: "Results in the Secretariat budget" },
+    { href: resultsFor("unrwa"), label: "Results in the Secretariat budget" },
   ],
-  UNEP: [{ href: finder("unep"), label: "Results in the Secretariat budget" }],
+  UNEP: [
+    { href: resultsFor("unep"), label: "Results in the Secretariat budget" },
+  ],
   "UN-Habitat": [
-    { href: finder("un-habitat"), label: "Results in the Secretariat budget" },
+    {
+      href: resultsFor("un-habitat"),
+      label: "Results in the Secretariat budget",
+    },
   ],
 };
+
+/** Why the Secretariat pages show another total than the UN Secretariat
+ * card: they use the programme budget (all sections, all funding sources),
+ * which has sections for five organizations that have their own card here
+ * (budget sections 14, 15, 17, 25, 26) and which leaves out the separate
+ * peacekeeping budget. `programmeBudget` is allSecretariatMoney, formatted. */
+export const secretariatScopeNote = (programmeBudget: string) =>
+  `The Secretariat pages show ${programmeBudget} for ${year}: the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own cards here) and leaves out the separate peacekeeping budget.`;
 
 /** Organizations that are also sections of the Secretariat budget. */
 export const alsoSecretariatSection = new Set(["UNHCR", "UNRWA"]);

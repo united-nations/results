@@ -20,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ChoiceList, PopoverSearch } from "./ChoiceList";
+import { ChoiceList } from "./ChoiceList";
 import { OfficeChooser } from "./OfficeChooser";
 import { PopoverHeading, SentencePopover } from "./SentencePopover";
 import type { ResultKind } from "./sentence-filter";
@@ -319,7 +319,7 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
       set({ [key]: value }, { commit: false, source });
       close();
     };
-  return [
+  const specs: BlankSpec[] = [
     {
       id: "kind",
       name: "Status",
@@ -350,7 +350,11 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
       id: "topic",
       name: "Topic",
       word: "About",
-      joiner: "about",
+      joiner: filter.statusChoice
+        ? "about"
+        : source === "hero"
+          ? "Show results about"
+          : "Results about",
       text: display.topic,
       set: Boolean(state.topic),
       color: filter.topicColor,
@@ -421,6 +425,11 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
       content: (close) => <OfficeChooser filter={filter} onDone={close} />,
     },
   ];
+  // The achieved/planned split is no longer the main structure; only views
+  // that ask for it (statusChoice) show the "Show [all results]" blank.
+  return filter.statusChoice
+    ? specs
+    : specs.filter((blank) => blank.id !== "kind");
 }
 
 /** The five blanks with the words between them (hero, compact). */
@@ -465,44 +474,91 @@ function resultsWord(count: number) {
   return count === 1 ? "result" : "results";
 }
 
-/** Rounded free-text search under the hero sentence and in the sheet. */
+const searchSizes = {
+  hero: "h-11 w-full sm:w-80 text-[15px] ps-11",
+  bar: "h-9 w-44 focus:w-64 xl:w-52 xl:focus:w-72 text-sm ps-9",
+  sheet: "h-11 w-full text-base ps-11",
+};
+
+/** Free-text search: in the hero, directly in the compact bar, and as
+ * the first row of the sheet. Typing filters after a short pause (the `q`
+ * parameter, one history entry for the whole edit); Enter or leaving the
+ * field completes the change at once. */
 function QuerySearch({
   filter,
   source,
+  size = "hero",
   className,
 }: {
   filter: Filter;
   source: CommitSource;
+  size?: keyof typeof searchSizes;
   className?: string;
 }) {
-  const { state, set } = filter;
+  // While typing, the field shows the draft; otherwise the filter's query
+  // (which also changes on Reset and Back).
+  const [draft, setDraft] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const value = draft ?? filter.state.query;
+  const apply = (text: string, commit: boolean) => {
+    clearTimeout(timer.current);
+    if (text !== filter.state.query)
+      filter.set({ query: text }, { commit: false, source });
+    if (commit) {
+      filter.commit(source);
+      setDraft(null);
+    }
+  };
+  const icon = size === "bar" ? "start-3 size-3.5" : "start-4 size-4";
   return (
-    <div className={cn("relative w-full sm:w-80", className)}>
+    <div
+      className={cn("relative", size === "bar" ? "shrink-0" : "", className)}
+    >
       <Search
         aria-hidden
-        className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        className={cn(
+          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
+          icon,
+        )}
       />
       <input
         type="search"
+        data-query-search
         aria-label="Search results"
-        placeholder="Search words or an acronym"
-        value={state.query}
-        // Typing is one change; Enter or leaving the field completes it.
-        onChange={(event) =>
-          set({ query: event.target.value }, { commit: false, source })
-        }
-        onKeyDown={(event) => {
-          if (event.key === "Enter") filter.commit(source);
+        placeholder="Search results"
+        value={value}
+        onChange={(event) => {
+          const text = event.target.value;
+          setDraft(text);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => apply(text, false), 250);
         }}
-        onBlur={() => filter.commit(source)}
-        className="h-11 w-full rounded-full border border-un-black/10 bg-white ps-11 pe-10 text-[15px] shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors placeholder:text-muted-foreground hover:border-un-black/20 focus-visible:border-un-blue focus-visible:outline-3 focus-visible:outline-un-blue/20 [&::-webkit-search-cancel-button]:hidden"
+        onKeyDown={(event) => {
+          if (event.key === "Enter") apply(event.currentTarget.value, true);
+          if (event.key === "Escape" && value) {
+            event.preventDefault();
+            setDraft("");
+            apply("", true);
+          }
+        }}
+        onBlur={(event) => {
+          if (draft !== null) apply(event.currentTarget.value, true);
+        }}
+        className={cn(
+          "rounded-full border border-un-black/10 bg-white pe-9 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width,border-color] duration-200 ease-out placeholder:text-muted-foreground hover:border-un-black/20 focus-visible:border-un-blue focus-visible:outline-3 focus-visible:outline-un-blue/20 motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden",
+          searchSizes[size],
+        )}
       />
-      {state.query && (
+      {value && (
         <button
           type="button"
           aria-label="Clear search"
-          onClick={() => set({ query: "" }, { source })}
-          className="absolute end-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
+          onClick={() => {
+            setDraft(null);
+            clearTimeout(timer.current);
+            filter.set({ query: "" }, { source });
+          }}
+          className="absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
         >
           <X aria-hidden className="size-4" />
         </button>
@@ -588,54 +644,12 @@ const Hero = forwardRef<HTMLDivElement, { filter: Filter; className?: string }>(
   },
 );
 
-/** Search chip of the compact bar. */
-function CompactSearch({ filter }: { filter: Filter }) {
-  const [open, setOpen] = useState(false);
-  const query = filter.state.query.trim();
-  return (
-    <SentencePopover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) filter.commit("compact");
-      }}
-      label="Search"
-      width="22rem"
-      focusSelector="[data-popover-search]"
-      trigger={
-        <BlankTrigger
-          aria-label={query ? `Search: ${query}` : "Search"}
-          text={query ? `“${query}”` : "Search"}
-          set={Boolean(query)}
-          look="compact"
-        />
-      }
-    >
-      <PopoverHeading>Search</PopoverHeading>
-      <PopoverSearch
-        value={filter.state.query}
-        onChange={(value) =>
-          filter.set({ query: value }, { commit: false, source: "compact" })
-        }
-        onEnter={() => {
-          setOpen(false);
-          filter.commit("compact");
-        }}
-        label="Search results"
-        placeholder="Words, an acronym or a section"
-      />
-      <p className="px-4 pb-4 text-sm text-muted-foreground">
-        {filter.matches.length.toLocaleString("en")}{" "}
-        {resultsWord(filter.matches.length)}
-      </p>
-    </SentencePopover>
-  );
-}
-
 /** Below 1100px: one button with the count that opens the whole sentence,
  * as labelled rows, in a sheet. */
 function MobileSummary({ filter }: { filter: Filter }) {
   const [open, setOpen] = useState(false);
+  // Opened from the search icon: the search field gets the focus.
+  const [searchFirst, setSearchFirst] = useState(false);
   // The blank being chosen; the sheet shows its list instead of the rows.
   const [panelId, setPanelId] = useState<BlankSpec["id"] | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -643,8 +657,9 @@ function MobileSummary({ filter }: { filter: Filter }) {
   const blanks = blankSpecs(filter, "compact");
   const panel = blanks.find((blank) => blank.id === panelId) ?? null;
   // Closing the sheet completes the change.
-  const change = (next: boolean) => {
+  const change = (next: boolean, search = false) => {
     setOpen(next);
+    if (next) setSearchFirst(search);
     if (!next) {
       setPanelId(null);
       filter.commit("compact");
@@ -677,107 +692,119 @@ function MobileSummary({ filter }: { filter: Filter }) {
     (filter.state.offices.length > 0 ? 1 : 0) +
     (filter.state.query.trim() ? 1 : 0);
   return (
-    <SentencePopover
-      open={open}
-      onOpenChange={change}
-      label="Filter results"
-      width="26rem"
-      focusSelector="button"
-      trigger={
-        <button
-          type="button"
-          aria-label={`${filter.ready ? `${count} ${resultsWord(count)}: ` : ""}${filter.description}. Edit the filter`}
-          className="group/blank flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-un-black/10 bg-white ps-3 pe-2 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] focus-visible:outline-2 focus-visible:outline-un-blue data-[state=open]:border-un-blue/50"
-        >
-          <SlidersHorizontal
-            aria-hidden
-            className="size-4 shrink-0 text-un-blue-text"
-          />
-          <span className="shrink-0">
-            <AnimatedNumber
-              value={filter.ready ? count : null}
-              className="font-semibold"
-            />{" "}
-            {resultsWord(count)}
-          </span>
-          <span className="min-w-0 flex-1 truncate text-start text-muted-foreground">
-            {chosen > 0
-              ? `· ${chosen} ${chosen === 1 ? "filter" : "filters"}`
-              : "· all"}
-          </span>
-          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-un-blue-tint-50 px-2.5 py-1 text-[13px] font-medium text-un-blue-shade">
-            Edit
-            <ChevronDown aria-hidden className={cn("size-3.5", chevron)} />
-          </span>
-        </button>
-      }
-    >
-      {panel ? (
-        <div className="flex min-h-0 flex-1 flex-col" ref={panelRef}>
+    <>
+      <SentencePopover
+        open={open}
+        onOpenChange={(next) => change(next)}
+        label="Filter results"
+        width="26rem"
+        focusSelector={searchFirst ? "[data-query-search]" : "button"}
+        trigger={
           <button
             type="button"
-            onClick={() => setPanelId(null)}
-            className="mx-2 mt-2 inline-flex h-9 items-center gap-1 self-start rounded-full ps-2 pe-3 text-sm font-medium text-un-blue-text hover:bg-un-blue-tint-50 focus-visible:outline-2 focus-visible:outline-un-blue"
+            aria-label={`${filter.ready ? `${count} ${resultsWord(count)}: ` : ""}${filter.description}. Edit the filter`}
+            className="group/blank flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-un-black/10 bg-white ps-3 pe-2 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] focus-visible:outline-2 focus-visible:outline-un-blue data-[state=open]:border-un-blue/50"
           >
-            <ChevronLeft aria-hidden className="size-4" />
-            All choices
+            <SlidersHorizontal
+              aria-hidden
+              className="size-4 shrink-0 text-un-blue-text"
+            />
+            <span className="shrink-0">
+              <AnimatedNumber
+                value={filter.ready ? count : null}
+                className="font-semibold"
+              />{" "}
+              {resultsWord(count)}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-start text-muted-foreground">
+              {chosen > 0
+                ? `· ${chosen} ${chosen === 1 ? "filter" : "filters"}`
+                : "· all"}
+            </span>
+            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-un-blue-tint-50 px-2.5 py-1 text-[13px] font-medium text-un-blue-shade">
+              Edit
+              <ChevronDown aria-hidden className={cn("size-3.5", chevron)} />
+            </span>
           </button>
-          {panel.content(() => setPanelId(null))}
-        </div>
-      ) : (
-        <>
-          <PopoverHeading
-            aside={
-              <span className="text-sm text-muted-foreground">
-                <AnimatedNumber
-                  value={filter.ready ? count : null}
-                  className="font-semibold text-foreground"
-                />{" "}
-                {resultsWord(count)}
-              </span>
-            }
-          >
-            Show results
-          </PopoverHeading>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
-            {blanks.map((blank) => (
-              <BlankTrigger
-                key={blank.id}
-                data-blank={blank.id}
-                aria-label={`${blank.name}: ${blank.text}`}
-                look="row"
-                word={blank.word}
-                text={blank.text}
-                set={blank.set}
-                color={blank.color}
-                onClick={() => setPanelId(blank.id)}
-              />
-            ))}
-            <div className="px-1 pt-3 pb-1">
-              <QuerySearch
-                filter={filter}
-                source="compact"
-                className="sm:w-full"
-              />
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-un-black/5 px-4 py-2.5">
-            {filter.isSet ? (
-              <ResetButton filter={filter} source="compact" />
-            ) : (
-              <span />
-            )}
+        }
+      >
+        {panel ? (
+          <div className="flex min-h-0 flex-1 flex-col" ref={panelRef}>
             <button
               type="button"
-              onClick={() => change(false)}
-              className="h-9 rounded-full bg-un-blue-shade px-5 text-sm font-medium text-white hover:bg-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+              onClick={() => setPanelId(null)}
+              className="mx-2 mt-2 inline-flex h-9 items-center gap-1 self-start rounded-full ps-2 pe-3 text-sm font-medium text-un-blue-text hover:bg-un-blue-tint-50 focus-visible:outline-2 focus-visible:outline-un-blue"
             >
-              Show {count.toLocaleString("en")} {resultsWord(count)}
+              <ChevronLeft aria-hidden className="size-4" />
+              All choices
             </button>
+            {panel.content(() => setPanelId(null))}
           </div>
-        </>
-      )}
-    </SentencePopover>
+        ) : (
+          <>
+            <PopoverHeading
+              aside={
+                <span className="text-sm text-muted-foreground">
+                  <AnimatedNumber
+                    value={filter.ready ? count : null}
+                    className="font-semibold text-foreground"
+                  />{" "}
+                  {resultsWord(count)}
+                </span>
+              }
+            >
+              Show results
+            </PopoverHeading>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
+              <div className="px-1 pt-1 pb-2">
+                <QuerySearch filter={filter} source="compact" size="sheet" />
+              </div>
+              {blanks.map((blank) => (
+                <BlankTrigger
+                  key={blank.id}
+                  data-blank={blank.id}
+                  aria-label={`${blank.name}: ${blank.text}`}
+                  look="row"
+                  word={blank.word}
+                  text={blank.text}
+                  set={blank.set}
+                  color={blank.color}
+                  onClick={() => setPanelId(blank.id)}
+                />
+              ))}
+            </div>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-un-black/5 px-4 py-2.5">
+              {filter.isSet ? (
+                <ResetButton filter={filter} source="compact" />
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                onClick={() => change(false)}
+                className="h-9 rounded-full bg-un-blue-shade px-5 text-sm font-medium text-white hover:bg-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+              >
+                Show {count.toLocaleString("en")} {resultsWord(count)}
+              </button>
+            </div>
+          </>
+        )}
+      </SentencePopover>
+      <button
+        type="button"
+        aria-label="Search results"
+        title="Search results"
+        onClick={() => change(true, true)}
+        className={cn(
+          "ms-1 grid size-10 shrink-0 place-items-center rounded-full border text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-un-blue",
+          filter.state.query.trim()
+            ? "border-transparent bg-un-blue-tint-50 text-un-blue-shade"
+            : "border-un-black/10 bg-white hover:bg-un-blue-surface",
+        )}
+      >
+        <Search aria-hidden className="size-4" />
+      </button>
+    </>
   );
 }
 
@@ -792,9 +819,14 @@ function CompactRow({ filter }: { filter: Filter }) {
       </div>
       <div className="hidden min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] px-6 py-2 min-[1100px]:-mx-5 min-[1100px]:flex [&::-webkit-scrollbar]:hidden">
         <Sentence filter={filter} look="compact" />
-        <CompactSearch filter={filter} />
       </div>
-      <div className="flex shrink-0 items-center gap-1 min-[1100px]:border-s min-[1100px]:border-un-black/10 min-[1100px]:ps-3">
+      <QuerySearch
+        filter={filter}
+        source="compact"
+        size="bar"
+        className="hidden min-[1100px]:block"
+      />
+      <div className="flex shrink-0 items-center gap-1 min-[1100px]:ps-2">
         <span
           aria-hidden
           className="hidden text-sm whitespace-nowrap text-muted-foreground min-[1100px]:inline"

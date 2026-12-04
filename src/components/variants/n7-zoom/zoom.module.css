@@ -1132,7 +1132,7 @@ a.stat .statWords {
     auto-fill,
     minmax(min(100%, max(240px, calc(100% / var(--columns) - 14px))), 1fr)
   );
-  align-items: start;
+  align-items: stretch;
   gap: 14px;
 }
 

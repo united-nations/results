@@ -79,8 +79,6 @@ a.card:hover {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-  border-inline-start: 3px solid var(--area);
-  padding-inline-start: 0.875rem;
   font-size: 0.9375rem;
   line-height: 1.5;
   font-weight: 300;

@@ -51,6 +51,7 @@ export default function View({
     filterOptions,
     context,
     edition,
+    statusChoice: true,
     onCommit: scrollToResults,
   });
   const [mode, setMode] = useState<Mode>("results");

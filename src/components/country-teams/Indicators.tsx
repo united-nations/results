@@ -320,10 +320,8 @@ function IndicatorCard({
               <span
                 className={cn(
                   styles.clamp3,
-                  "border-s-2 ps-3",
                   latest.text.length < 40 && "text-2xl font-light capitalize",
                 )}
-                style={{ borderColor: color }}
               >
                 {latest.text}
               </span>
@@ -494,10 +492,7 @@ function IndicatorPanelBody({
               </span>
             </p>
           ) : (
-            <blockquote
-              className="border-s-4 ps-4 text-lg leading-relaxed whitespace-pre-line"
-              style={{ borderColor: color }}
-            >
+            <blockquote className="text-lg leading-relaxed whitespace-pre-line">
               {latest.text}
               <footer className="mt-2 text-sm text-muted-foreground">
                 Reported for {latest.long}
@@ -874,7 +869,7 @@ export function CountryIndicators({
     <section aria-labelledby="indicators-title">
       {/* Heading and method note at the left; the status overview is the
           section's figure at the right. */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-end">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-end">
         <div>
           <Eyebrow>Indicator results · UN INFO</Eyebrow>
           <SectionTitle as="h3" id="indicators-title" className="mt-2">

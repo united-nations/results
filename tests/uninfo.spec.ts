@@ -12,7 +12,9 @@ const results = JSON.parse(
   readFileSync("public/data/uninfo/results/manifest.json", "utf8"),
 ) as { defaultPlanId: number; frameworks: { planId: number }[] };
 
-const page_ = "/system/country-teams/";
+const base = "/system/country-teams/";
+/** The detailed tests run on the "Full detail" view (with indicators). */
+const page_ = `${base}?view=full`;
 
 /** The plan shown first: the one covering the map year, else the latest. */
 function mapYearPlan(code: string): UninfoPlanSummary {
@@ -195,7 +197,7 @@ test("search opens a country with its plan, priorities and a priority panel", as
   await expect(priorityButton).toBeFocused();
 
   // Changing the plan period shows that plan's priorities.
-  await page.goto(`${page_}?country=ETH`);
+  await page.goto(`${page_}&country=ETH`);
   const ethiopia = countrySection(page, "Ethiopia");
   await ethiopia.getByRole("radio", { name: "2020–2025" }).click();
   await expect(ethiopia.getByRole("heading", { level: 4 }).first()).toHaveText(
@@ -268,7 +270,7 @@ test("indicators show a status summary, page in steps and open a panel", async (
 test("?country= opens that country; an unknown code falls back to the featured one", async ({
   page,
 }) => {
-  await page.goto(`${page_}?country=col`);
+  await page.goto(`${page_}&country=col`);
   const colombia = countrySection(page, "Colombia");
   await expect(colombia.getByRole("heading", { level: 2 })).toHaveText(
     "Colombia",
@@ -278,11 +280,11 @@ test("?country= opens that country; an unknown code falls back to the featured o
     colombia.getByRole("region", { name: "What changed" }),
   ).toBeVisible();
 
-  await page.goto(`${page_}?country=XXX`);
+  await page.goto(`${page_}&country=XXX`);
   await expect(page.getByText(/^Featured country team/)).toBeVisible();
 
   // A country without indicators on the page says so.
-  await page.goto(`${page_}?country=SDN`);
+  await page.goto(`${page_}&country=SDN`);
   const sudan = countrySection(page, "Sudan");
   await expect(
     sudan.getByText("No indicators for Sudan on this page yet."),
@@ -309,7 +311,7 @@ test("shared-plan data can be retried after a failed request", async ({
     if (fail) await route.fulfill({ status: 503, body: "unavailable" });
     else await route.continue();
   });
-  await page.goto(`${page_}?country=COK`);
+  await page.goto(`${page_}&country=COK`);
   const section = countrySection(page, "Cook Islands");
   await expect(section.getByRole("alert")).toContainText(
     "The plan could not be loaded",
@@ -337,6 +339,85 @@ test("on mobile, search works when the basemap fails, without sideways scroll", 
   await expect(ethiopia.getByRole("heading", { level: 2 })).toHaveText(
     "Ethiopia",
   );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("Entry point view (default): map, the plan in short and links out", async ({
+  page,
+}) => {
+  await page.goto(`${base}?country=KEN`);
+  await expect(
+    page.getByRole("radio", { name: /^Entry point/ }),
+  ).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("uninfo-map").getByRole("img")).toBeVisible();
+  const kenya = countrySection(page, "Kenya");
+  await expect(kenya.getByRole("heading", { level: 2 })).toHaveText("Kenya");
+
+  // Links to where the team reports its results (new tab).
+  const reports = kenya.getByRole("list", {
+    name: "Where the team reports its results",
+  });
+  const uninfo = reports.getByRole("link", { name: /^UN INFO/ });
+  await expect(uninfo).toHaveAttribute(
+    "href",
+    "https://uninfo.org/v2/location/135/programming/results",
+  );
+  await expect(uninfo).toHaveAttribute("target", "_blank");
+  await expect(reports.getByRole("link", { name: /^UNSDG/ })).toHaveAttribute(
+    "href",
+    "https://unsdg.un.org/un-in-action/kenya",
+  );
+  await expect(
+    reports.getByRole("link", { name: /^Country team website/ }),
+  ).toHaveAttribute("href", /^https:\/\/kenya\.un\.org\//);
+
+  // The plan in short and the evaluations; no indicator cards here.
+  await expect(
+    kenya.getByRole("heading", { name: "The plan in short" }),
+  ).toBeVisible();
+  await expect(
+    kenya.getByRole("link", { name: /Kenya 2022–2027 framework evaluation/ }),
+  ).toBeVisible();
+  await expect(kenya.getByRole("region", { name: "What changed" })).toHaveCount(
+    0,
+  );
+});
+
+test("Entry point: a shared plan names the team that covers the country; years and the CEB note are clear", async ({
+  page,
+}) => {
+  await page.goto(`${base}?country=AIA`);
+  const anguilla = countrySection(page, "Anguilla");
+  await expect(anguilla).toContainText(
+    "The UN team in Barbados and the Eastern Caribbean covers Anguilla and reports its results itself.",
+  );
+  await expect(anguilla).not.toContainText(
+    "The UN team in Anguilla reports its results itself",
+  );
+  await expect(
+    anguilla.getByRole("link", { name: /^Country team website/ }),
+  ).toHaveAttribute("href", "https://easterncaribbean.un.org/");
+
+  // The UN80 benchmark bar is from another year: it says so.
+  const scope = page.getByRole("figure", {
+    name: "How much of UN spending these plans show",
+  });
+  await expect(scope).toContainText("(2024, latest year available)");
+  await expect(scope).not.toContainText("UN system spending:");
+});
+
+test("Full detail at 390px: the indicator section fits the screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${page_}&country=KEN`);
+  await expect(
+    countrySection(page, "Kenya").getByRole("heading", {
+      name: "What changed",
+    }),
+  ).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);

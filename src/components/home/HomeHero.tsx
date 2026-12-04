@@ -1,31 +1,33 @@
 import Link from "next/link";
-import { formatBudget } from "@un-eosg/ui/format-budget";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { DisplayTitle, Eyebrow } from "@/components/look";
 import type { HomeData } from "./home-data";
+import { HomeEntry } from "./HomeEntry";
 import "@/components/look/tokens.css";
 import styles from "./home.module.css";
 
-const stories = "/secretariat/results/?view=n6-stories";
+const priorityAreas = "/secretariat/results/";
 
 /** Opening: what the site is, and the nine priority areas of the UN
  * Secretariat as a photo mosaic (annual report photos, credits shown). Each
- * tile opens the Stories view on that area. */
+ * tile opens the default results view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
-  const { secretariat, system, reportedYear } = data;
+  const { secretariat } = data;
+  // One story: what the budget promises (results), what it produces
+  // (deliverables), and who reports them (offices).
   const figures = [
     [
-      secretariat.achieved.toLocaleString("en"),
-      `Secretariat results achieved in ${reportedYear}`,
+      secretariat.results.toLocaleString("en"),
+      `results in the ${data.edition} programme budget; ${secretariat.achieved.toLocaleString("en")} of them show what was achieved in ${data.reportedYear}`,
+    ],
+    [
+      secretariat.deliverables.toLocaleString("en"),
+      "deliverables: reports, meetings, training and more",
     ],
     [
       secretariat.offices.toLocaleString("en"),
-      "offices, departments and missions with results",
-    ],
-    [
-      formatBudget(system.spending),
-      `spent by the UN System in ${system.year} (CEB)`,
+      "offices, departments and missions that report results or deliverables",
     ],
   ];
   return (
@@ -43,20 +45,32 @@ export function HomeHero({ data }: { data: HomeData }) {
       </DisplayTitle>
       <div className="mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
         <p className={`${styles.lead} max-w-xl lg:col-span-4`}>
-          What the UN Secretariat achieved in {reportedYear}, and what the{" "}
-          {system.organizations} organizations of the UN System spend, Goal by
-          Goal.
+          What the UN Secretariat set out to do in its nine priority areas, and
+          what it achieved, year by year.
         </p>
-        <dl className="grid max-w-md grid-cols-3 gap-4 border-t pt-5 lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:grid-cols-1 lg:content-start lg:gap-5">
-          {figures.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse justify-end">
-              <dt className="mt-1.5 text-[0.8125rem] leading-snug text-muted-foreground">
-                {label}
-              </dt>
-              <dd className={`${styles.figure}`}>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-6">
+          <dl className="grid gap-4 border-t pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:content-start">
+            {figures.map(([value, label]) => (
+              <div key={label} className={styles.figureItem}>
+                <dt>{label}</dt>
+                <dd className={styles.figure}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="mt-6 grid gap-2">
+            <HomeEntry
+              primary
+              href={priorityAreas}
+              title="Explore the results"
+              text="By priority area, group of people and place"
+            />
+            <HomeEntry
+              href="/secretariat/deliverables"
+              title="Explore the deliverables"
+              text="What each office produces, year by year"
+            />
+          </ul>
+        </div>
         <figure className="lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
           <ul
             className={styles.mosaic}
@@ -81,14 +95,13 @@ export function HomeHero({ data }: { data: HomeData }) {
                   {area.photo.credit}
                 </span>
                 <Link
-                  href={`${stories}&about=${area.slug}`}
+                  href={`${priorityAreas}?about=${area.slug}`}
                   className={styles.tileLink}
-                  aria-label={`${area.name}: ${area.results} results, ${area.achieved} achieved in ${reportedYear}. Photo: ${area.photo.caption} ${area.photo.credit}`}
+                  aria-label={`${area.name}: ${area.results} results. Photo: ${area.photo.caption} ${area.photo.credit}`}
                 >
                   <span className={styles.tileName}>{area.name}</span>
                   <span className={styles.tileCount}>
-                    <b>{area.results}</b> results · {area.achieved} achieved in{" "}
-                    {reportedYear}
+                    <b>{area.results}</b> results
                   </span>
                 </Link>
               </li>

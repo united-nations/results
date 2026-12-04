@@ -10,7 +10,7 @@ import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { resultThumbnail } from "@/lib/result-thumbnail";
-import { resultHighlight } from "@/lib/result-highlight";
+import { resultAchievement, resultHighlight } from "@/lib/result-highlight";
 import locations from "../../data/result-locations.json";
 import { normalizeSearchText } from "@/lib/search-text";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
@@ -145,6 +145,7 @@ export function SecretariatOverview() {
           : undefined,
         thumbnail: resultThumbnail(result, budgetEdition),
         highlight: resultHighlight(result, kind, budgetEdition),
+        achievement: resultAchievement(result, kind, budgetEdition),
         priority: entityPriorities.get(reference.entity) ?? "Other",
       };
     })

@@ -42,7 +42,9 @@ export function CountryMap({
 }: {
   manifest: UninfoManifest;
   annual: UninfoAnnualExpenditure;
-  withResults: Set<string>;
+  /** Countries with indicators on this page (rings). Undefined in the Entry
+   * point view, which has no indicators. */
+  withResults?: Set<string>;
   selected?: string;
   region: Region | null;
   /** Width / height of the map (wider on desktop, 4:3 on phones). */
@@ -230,7 +232,7 @@ export function CountryMap({
               </g>
             ))}
           {shapes
-            .filter((shape) => withResults.has(shape.iso3))
+            .filter((shape) => withResults?.has(shape.iso3))
             .map((shape, index) => (
               <circle
                 key={`ring-${index}`}
@@ -271,11 +273,13 @@ export function CountryMap({
               `No ${annual.year} spending reported`
             )}
           </p>
-          <p className="mt-1 font-medium">
-            {withResults.has(hover.code)
-              ? "Indicators on this page"
-              : "Plan and money only; no indicators here yet"}
-          </p>
+          {withResults && (
+            <p className="mt-1 font-medium">
+              {withResults.has(hover.code)
+                ? "Indicators on this page"
+                : "Plan and money only; no indicators here yet"}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -283,7 +287,14 @@ export function CountryMap({
 }
 
 /** Key of the map colours. */
-export function MapLegend({ year }: { year: number }) {
+export function MapLegend({
+  year,
+  indicators = true,
+}: {
+  year: number;
+  /** Show the key for the indicator rings (Full detail only). */
+  indicators?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted-foreground">
       <div className="flex items-center gap-2">
@@ -319,13 +330,15 @@ export function MapLegend({ year }: { year: number }) {
         />
         Shared plan
       </span>
-      <span className="flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="size-3 rounded-full border-[2.5px] border-[var(--data-ink)] bg-white"
-        />
-        Indicators on this page
-      </span>
+      {indicators && (
+        <span className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-full border-[2.5px] border-[var(--data-ink)] bg-white"
+          />
+          Indicators on this page
+        </span>
+      )}
       <span className="flex items-center gap-1.5">
         <span
           aria-hidden="true"

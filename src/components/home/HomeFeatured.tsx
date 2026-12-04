@@ -14,13 +14,13 @@ export function HomeFeatured({
   results,
   context,
   edition,
-  achieved,
+  total,
 }: {
   results: ExplorerResult[];
   context: SecretariatContext;
   edition: number;
-  /** Number of achieved results in all. */
-  achieved: number;
+  /** Number of results in the default results view. */
+  total: number;
 }) {
   const year = edition - 2;
   return (
@@ -36,11 +36,8 @@ export function HomeFeatured({
             Results, with the numbers
           </SectionTitle>
         </div>
-        <Link
-          href="/secretariat/results/?view=n5-finder&show=achieved"
-          className={styles.more}
-        >
-          All {achieved.toLocaleString("en")} results achieved in {year}
+        <Link href="/secretariat/results/" className={styles.more}>
+          All {total.toLocaleString("en")} results
           <ArrowRight aria-hidden />
         </Link>
       </div>

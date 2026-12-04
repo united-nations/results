@@ -64,9 +64,9 @@ export const variants: VariantDefinition[] = [
   {
     id: "n6-stories",
     group: "next",
-    label: "Stories",
+    label: "Priority areas",
     description:
-      "Nine photo chapters, one per priority area: what was achieved, for whom, and the programmes behind it, with details on demand.",
+      "One photo chapter per priority area: what was achieved in 2025, for whom, and the programmes behind it, with the budget structure on demand.",
     Component: view(() => import("./n6-stories/View")),
   },
   {

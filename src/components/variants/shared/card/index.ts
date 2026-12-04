@@ -1,4 +1,4 @@
-export { ResultCard, type ResultCardProps } from "./ResultCard";
+export { ResultCard, resultRowCell, type ResultCardProps } from "./ResultCard";
 export { ResultDetailPanel } from "./ResultDetailPanel";
 export {
   FigureCaption,
@@ -13,9 +13,15 @@ export { WorldDots } from "./WorldDots";
 export {
   achievedCount,
   achievedFirst,
+  achievementCount,
+  achievementOrder,
+  achievementTier,
   groupsByAchieved,
+  has2025Achievement,
+  type AchievementTier,
   resultProgramme,
   resultStatus,
+  resultTitles,
   statementLead,
 } from "./describe";
 export {

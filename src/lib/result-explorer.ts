@@ -1,5 +1,5 @@
 import type { BudgetResultReference } from "./budget-result-index";
-import type { ResultHighlight } from "./result-highlight";
+import type { ResultAchievement, ResultHighlight } from "./result-highlight";
 import type { ResultThumbnailData } from "./result-thumbnail";
 import { normalizeSearchText, searchTerms } from "./search-text";
 
@@ -25,6 +25,9 @@ export type ExplorerResult = {
   thumbnail?: ResultThumbnailData;
   /** The one real figure or statement a result card shows. */
   highlight?: ResultHighlight;
+  /** Evidence of an achievement in the reported year (2025); absent for
+   * results that are new for the budget year. */
+  achievement?: ResultAchievement;
   locations: string[] | "global" | null;
   budgetKeys: string[];
   searchText: string;

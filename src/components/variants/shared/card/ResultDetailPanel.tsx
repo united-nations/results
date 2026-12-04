@@ -1,13 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import {
-  ChevronDown,
-  CircleCheck,
-  CircleDashed,
-  Globe,
-  MapPin,
-} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, CircleDashed, Globe, MapPin } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { BudgetResultDetails } from "@/components/BudgetResultDetails";
 import { usePublicJson } from "@/hooks/usePublicJson";
@@ -25,7 +19,12 @@ import {
 } from "@/components/look/beneficiary";
 import { Eyebrow, Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
-import { resultProgramme, resultStatus, statementLead } from "./describe";
+import {
+  resultProgramme,
+  resultStatus,
+  resultTitles,
+  statementLead,
+} from "./describe";
 import {
   FigureChart,
   FigureSummary,
@@ -81,7 +80,9 @@ function BudgetText({
  * zoomed to the places) and groups served; the programme objective; the
  * budget text and its source. Controlled: pass `open` and `onOpenChange`.
  * On close, focus returns to the element that had it when the panel opened
- * (pass `onCloseAutoFocus` to change that). */
+ * (pass `onCloseAutoFocus` to change that). `trail` (e.g. the budget path
+ * Budget › Part › Section › Subprogramme as a <nav>) shows first, under the
+ * header. */
 export function ResultDetailPanel({
   result,
   context,
@@ -89,6 +90,7 @@ export function ResultDetailPanel({
   open,
   onOpenChange,
   onCloseAutoFocus,
+  trail,
 }: {
   result: ExplorerResult;
   context: SecretariatContext;
@@ -96,6 +98,8 @@ export function ResultDetailPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
+  /** Shown at the top of the body, above the figure and the facts. */
+  trail?: ReactNode;
 }) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
@@ -103,6 +107,7 @@ export function ResultDetailPanel({
   const highlight = result.highlight;
   const subprogramme = result.reference.context.subprogramme;
   const [fullText, setFullText] = useState(false);
+  const titles = resultTitles(result);
   return (
     <SidePanel
       open={open}
@@ -111,17 +116,19 @@ export function ResultDetailPanel({
       color={areaColor(result.priority, context)}
       style={areaStyle(result.priority, context)}
       eyebrow={areaShortName(result.priority, context)}
-      title={formatBudgetHeading(result.title)}
+      title={formatBudgetHeading(titles.title)}
       closeLabel="Close result"
       meta={
         <span className={styles.panelHeaderMeta}>
-          <Pill
-            tone={status.achieved ? "solid" : "tint"}
-            icon={status.achieved ? CircleCheck : CircleDashed}
-            className={status.achieved ? undefined : styles.pillOnTint}
-          >
-            {status.label}
-          </Pill>
+          {status.note && (
+            <Pill
+              tone="outline"
+              icon={CircleDashed}
+              className={styles.pillOnTint}
+            >
+              {status.note}
+            </Pill>
+          )}
           <span>
             {programme.name}
             {programme.acronym && ` · ${programme.acronym}`}
@@ -130,9 +137,23 @@ export function ResultDetailPanel({
       }
     >
       <div className={styles.panel}>
+        {trail && <div className={styles.panelTrail}>{trail}</div>}
+        {titles.also.length > 0 && (
+          // One budget record for several results (Section 23): the text
+          // below covers all of them.
+          <p className="text-sm text-muted-foreground">
+            The budget reports this result in one text with:{" "}
+            {titles.also.map(formatBudgetHeading).join("; ")}.
+          </p>
+        )}
         {highlight?.kind === "figure" && (
           <section className={styles.panelFact} aria-label="Key figure">
-            <FigureSummary figure={highlight} edition={edition} size="lg" />
+            <FigureSummary
+              figure={highlight}
+              edition={edition}
+              size="lg"
+              detail
+            />
             {figureMode(highlight) === "progress" &&
               figureHasShape(highlight) &&
               highlight.actual.length + highlight.planned.length > 2 && (
@@ -154,6 +175,18 @@ export function ResultDetailPanel({
                 <li key={line}>{line}</li>
               ))}
             </ul>
+            {highlight.target && (
+              <>
+                <Eyebrow>
+                  {statementLead({ ...highlight.target, type: "planned" })}
+                </Eyebrow>
+                <ul className={styles.panelStatement}>
+                  {highlight.target.text.split("\n").map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </section>
         )}
 

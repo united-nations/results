@@ -110,6 +110,8 @@ export type SentenceFilter = {
   /** Plain sentence of the current filter, e.g. "Results achieved in 2025
    * about Human rights in Africa by DPPA". For headings and aria-live. */
   description: string;
+  /** Whether the sentence offers the achieved/planned choice. */
+  statusChoice: boolean;
   /** The description to use inside a sentence: "all results about Peace
    * and Security by DPPA" (do not lower-case `description`: names). */
   phrase: string;
@@ -148,6 +150,11 @@ export const otherTopicLabel = "Other (no main priority area)";
 
 const noSubscribe = () => () => {};
 
+/** Drops the achieved/planned choice unless the view offers it. */
+function withoutStatus(state: SentenceState, statusChoice: boolean) {
+  return statusChoice || state.kind === null ? state : { ...state, kind: null };
+}
+
 /** One label set with the other views (shared/look). */
 function beneficiaryLabel(value: string) {
   if (value === unclassified) return "No beneficiary tag";
@@ -162,6 +169,7 @@ export function useSentenceFilter({
   initial,
   url = true,
   onCommit,
+  statusChoice = false,
 }: {
   results: ExplorerResult[];
   filterOptions: ExplorerOptions;
@@ -175,6 +183,10 @@ export function useSentenceFilter({
   /** Called after each completed change (not on every keystroke, not on
    * Back/Forward), e.g. to scroll to the top of the results. */
   onCommit?: (change: SentenceCommit) => void;
+  /** Offer the achieved/planned choice ("Show [all results]") and keep it
+   * in the URL (`show`). Default false: the split is no longer the main
+   * structure; `show` in old URLs is ignored and cleaned out. */
+  statusChoice?: boolean;
 }): SentenceFilter {
   const entityNames = useMemo((): EntityNames => {
     const map: EntityNames = new Map();
@@ -255,13 +267,16 @@ export function useSentenceFilter({
         sentenceParamKeys.some((key) => new URLSearchParams(search).has(key))
       ));
   const state = useMemo(() => {
-    if (!url) return local;
+    if (!url) return withoutStatus(local, statusChoice);
     const params = new URLSearchParams(search);
     const named = sentenceParamKeys.some((key) => params.has(key));
     return named || !initial
-      ? sanitizeSentence(paramsToSentence(params, topicSlugs.from), values)
+      ? withoutStatus(
+          sanitizeSentence(paramsToSentence(params, topicSlugs.from), values),
+          statusChoice,
+        )
       : local;
-  }, [url, search, local, initial, topicSlugs, values]);
+  }, [url, search, local, initial, topicSlugs, values, statusChoice]);
   // Clean unknown values out of the URL (replace, no history entry).
   useEffect(() => {
     if (!url) return;
@@ -312,7 +327,7 @@ export function useSentenceFilter({
       change: (current: SentenceState) => SentenceState,
       { commit: done = true, source = "api" }: ChangeOptions = {},
     ) => {
-      const next = change(stateRef.current);
+      const next = withoutStatus(change(stateRef.current), statusChoice);
       stateRef.current = next;
       setLocal(next);
       if (url)
@@ -322,7 +337,7 @@ export function useSentenceFilter({
       pending.current = true;
       if (done) commit(source);
     },
-    [url, topicSlugs, commit],
+    [url, topicSlugs, commit, statusChoice],
   );
   const deferred = useDeferredValue(state);
   const achievedYear = edition - 2;
@@ -628,6 +643,7 @@ export function useSentenceFilter({
     counts,
     description,
     phrase,
+    statusChoice,
     isSet: isSentenceSet(state),
     display: {
       kind: kindDisplay,

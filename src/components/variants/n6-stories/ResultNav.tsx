@@ -1,0 +1,54 @@
+"use client";
+
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import type { ExplorerResult } from "@/lib/result-explorer";
+
+/** Opens the view's one result panel. `leave` runs when the reader leaves
+ * the result for a budget level (the trail), to close the panel the result
+ * was opened from. */
+export type OpenResult = (
+  result: ExplorerResult,
+  opener: HTMLElement | null,
+  leave?: () => void,
+) => void;
+
+const ResultOpener = createContext<OpenResult | null>(null);
+
+/** The view gives the opener; a chapter wraps its part with `leave` (its
+ * own panel closes when the reader follows the budget path). */
+export function ResultNavProvider({
+  open,
+  leave,
+  children,
+}: {
+  open?: OpenResult;
+  leave?: () => void;
+  children: ReactNode;
+}) {
+  const parent = useContext(ResultOpener);
+  const value = useMemo<OpenResult>(() => {
+    const base = open ?? parent;
+    if (!base) throw new Error("ResultNavProvider needs an opener");
+    if (!leave) return base;
+    return (result, opener, outer) =>
+      base(result, opener, () => {
+        leave();
+        outer?.();
+      });
+  }, [open, parent, leave]);
+  return <ResultOpener value={value}>{children}</ResultOpener>;
+}
+
+/** For a ResultCard's `onOpen`: opens the view's result panel, with the
+ * focused element (the card) as the opener. */
+export function useOpenResult() {
+  const open = useContext(ResultOpener);
+  if (!open) throw new Error("useOpenResult outside ResultNavProvider");
+  return (result: ExplorerResult) =>
+    open(
+      result,
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null,
+    );
+}

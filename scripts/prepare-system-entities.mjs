@@ -32,9 +32,22 @@ const validUrl = (value) => {
 };
 const logoDir = "public/images/system-entities";
 fs.mkdirSync(logoDir, { recursive: true });
+/* UNODC is part of the UN Secretariat but reports to CEB as its own entity.
+ * The directory shows one "UN Secretariat" entry with both amounts (money,
+ * Goal split, Non-SDG), without a note: UNODC is part of the Secretariat. */
+const mergedInto = { UNODC: "UN Secretariat" };
+const membersOf = (code) => [
+  code,
+  ...Object.keys(mergedInto).filter((member) => mergedInto[member] === code),
+];
+const mergedDescriptions = {
+  "UN Secretariat":
+    "The departments and offices of the UN Secretariat. Peacekeeping operations have their own card.",
+};
+const sumOver = (code, amountOf) =>
+  membersOf(code).reduce((sum, member) => sum + (amountOf(member) ?? 0), 0);
 const entities = financial
-  // UNODC remains in source totals but is not a separate directory entry.
-  .filter((row) => row.entity !== "UNODC")
+  .filter((row) => !mergedInto[row.entity])
   .map((row) => {
     const meta = metadata.find((item) => item.entity === row.entity);
     const chartCode =
@@ -48,7 +61,7 @@ const entities = financial
     const amounts = Object.fromEntries(
       Array.from({ length: 17 }, (_, i) => [
         String(i + 1),
-        spending[String(i + 1)]?.entities[row.entity] ?? 0,
+        sumOver(row.entity, (code) => spending[String(i + 1)]?.entities[code]),
       ]),
     );
     const ranked = Object.entries(amounts)
@@ -69,7 +82,8 @@ const entities = financial
       code: row.entity,
       name: meta?.entity_long ?? source?.entity_long ?? row.entity,
       description:
-        source?.entity_description || meta?.entity_description || null,
+        mergedDescriptions[row.entity] ??
+        (source?.entity_description || meta?.entity_description || null),
       category: meta?.system_grouping || "Uncategorized",
       logo: logoPath,
       strategicPlan:
@@ -81,10 +95,13 @@ const entities = financial
         validUrl(source?.results_framework_link) ||
         validUrl(meta?.results_framework_link),
       primarySdg: ranked.length ? Number(ranked[0][0]) : 0,
-      spending: row.amount,
+      spending: sumOver(
+        row.entity,
+        (code) => financial.find((item) => item.entity === code)?.amount,
+      ),
       sdgSpending: {
         ...amounts,
-        0: spending.non_sdg.entities[row.entity] ?? 0,
+        0: sumOver(row.entity, (code) => spending.non_sdg.entities[code]),
       },
     };
   })

@@ -8,8 +8,8 @@ export default function Locations() {
   return (
     <SiteShell activeHref="/secretariat">
       <MovedPage
-        href="/secretariat/results/?view=n5-finder"
-        label="the Results finder"
+        href="/secretariat/results/"
+        label="Secretariat results by priority area"
       />
     </SiteShell>
   );

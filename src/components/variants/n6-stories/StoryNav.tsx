@@ -38,6 +38,7 @@ export function StoryNav({
               <a
                 href={`#${story.id}`}
                 aria-current={story.id === current ? "location" : undefined}
+                aria-label={`Chapter ${number}: ${story.title}`}
                 data-muted={muted?.has(story.id) ? "" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
@@ -50,7 +51,10 @@ export function StoryNav({
                   {number}
                 </span>
                 <span className={styles.dotLabel}>
-                  <span className="me-1.5 tabular-nums opacity-70">
+                  <span
+                    aria-hidden="true"
+                    className="me-1.5 tabular-nums opacity-70"
+                  >
                     {number}
                   </span>
                   {story.title}

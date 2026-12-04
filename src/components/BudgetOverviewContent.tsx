@@ -84,7 +84,7 @@ function ContentSections({
         </SectionHeading>
       )}
       {content.objectives.length > 0 && (
-        <div className="space-y-3 border-s-2 border-un-blue bg-muted/40 px-4 py-4 sm:px-5">
+        <div className="space-y-3 bg-muted/40 px-4 py-4 sm:px-5">
           <BlockHeading className={blockStyle}>Objective</BlockHeading>
           <BudgetProse
             paragraphs={content.objectives}

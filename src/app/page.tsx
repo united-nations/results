@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteShell } from "@/components/SiteShell";
 import { RelatedResources } from "@/components/RelatedResources";
 import { HomeHero } from "@/components/home/HomeHero";
-import { HomeWorlds } from "@/components/home/HomeWorlds";
+import { HomeSystemBand } from "@/components/home/HomeSystemBand";
 import { HomeFeatured } from "@/components/home/HomeFeatured";
 import { HomeShortcuts } from "@/components/home/HomeShortcuts";
 import { homeData } from "@/components/home/home-data";
@@ -19,12 +19,12 @@ export default function Home() {
   return (
     <SiteShell activeHref="/">
       <HomeHero data={data} />
-      <HomeWorlds data={data} />
+      <HomeSystemBand data={data} />
       <HomeFeatured
         results={data.featured.results}
         context={data.featured.context}
         edition={data.edition}
-        achieved={data.secretariat.achieved}
+        total={data.secretariat.results}
       />
       <HomeShortcuts data={data} />
       <RelatedResources

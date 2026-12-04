@@ -13,15 +13,24 @@ import {
   type PriorityAreaPhoto,
 } from "@/lib/priority-area-context";
 import { areaColor, areaShortName } from "@/components/look";
-import { achievedFirst } from "../shared/card";
-import { hasUnitFigure } from "@/lib/result-highlight";
+import {
+  achievementOrder,
+  has2025Achievement,
+  resultTitles,
+} from "../shared/card";
+import { normalizeSearchText, searchTerms } from "@/lib/search-text";
+import { declined, figureHasUnit } from "@/lib/result-highlight";
 import {
   annualReportQuote,
   noMoneyPhrase,
+  sectionMoney,
+  sumMoney,
   officeMoney,
   officeOnlyText,
   officeTotal,
   sectionOnlyMoney,
+  formatMoneyOn,
+  type SectionOnlyMoney,
   sectionOnlyText,
   type Money,
   type OfficeMoney,
@@ -174,52 +183,47 @@ export function buildStories(
   ];
 }
 
-/** A figure that went the wrong way: the latest actual value is below the
- * one before (above it when the title says "Reduced"/"Decreased"). */
-function declined(result: ExplorerResult) {
-  const figure = result.highlight;
-  if (figure?.kind !== "figure" || figure.actual.length < 2) return false;
-  const points = figure.actual.toSorted((a, b) => a.year - b.year);
-  const last = points.at(-1)!.value;
-  const before = points.at(-2)!.value;
-  const fewerIsBetter = /^(reduc|decreas|lower|fewer|less)/i.test(
-    result.title.trim(),
-  );
-  return fewerIsBetter ? last > before : last < before;
-}
-
-/** A result that may lead or be featured: achieved, and when it has a
- * figure, one with a unit (shared rule), a value of `year`, and no
- * decline. An achieved statement is a single achievement and counts. */
+/** A strong result (ordered first, not shown differently): a 2025 achievement whose figure
+ * has a unit (shared rule), a value of `year` and no decline (shared
+ * rule, which knows when lower is better). */
 function strongResult(result: ExplorerResult, year: number) {
-  if (result.kind !== "performance") return false;
-  if (result.highlight?.kind !== "figure") return true;
+  const figure = result.highlight;
   return (
-    hasUnitFigure(result) && result.highlight.year === year && !declined(result)
+    has2025Achievement(result) &&
+    figure?.kind === "figure" &&
+    figureHasUnit(figure) &&
+    figure.year === year &&
+    !declined(figure)
   );
 }
 
-/** Results that tell the story of a chapter: strong achieved results
- * first (see strongResult), then other achieved results that did not
- * decline, then planned ones; results with a figure first, and spread
- * across entities and programme units. */
+/** Results that tell the story of a chapter, in the shared order (2025
+ * highlights, other 2025 achievements, new for 2027): strong figures
+ * first (see strongResult), then the others with a 2025 achievement, then
+ * new ones, then results whose figure declined (shown, never dropped: a
+ * group chip must count what the chapter can show); spread across
+ * entities and programme units. All cards are equal: no lead or
+ * highlight (no basis for one yet). */
 export function featuredResults(
   results: ExplorerResult[],
   count: number,
   year: number,
-) {
-  const ordered = achievedFirst(headlineOrder(results)).filter(
-    (result) => !declined(result),
-  );
+): ExplorerResult[] {
+  const ordered = achievementOrder(headlineOrder(results));
+  const fell = (result: ExplorerResult) => declined(result.highlight);
   const picked: ExplorerResult[] = [];
   const entities = new Set<string>();
   const units = new Set<string>();
   const tiers = [
     ordered.filter((result) => strongResult(result, year)),
     ordered.filter(
-      (result) => result.kind === "performance" && !strongResult(result, year),
+      (result) =>
+        has2025Achievement(result) &&
+        !strongResult(result, year) &&
+        !fell(result),
     ),
-    ordered.filter((result) => result.kind !== "performance"),
+    ordered.filter((result) => !has2025Achievement(result) && !fell(result)),
+    ordered.filter(fell),
   ];
   const passes: ((result: ExplorerResult) => boolean)[] = [
     (result) =>
@@ -228,28 +232,49 @@ export function featuredResults(
     (result) => !units.has(programmeUnitKey(result)),
     () => true,
   ];
-  const lead = (list: ExplorerResult[]) => leadWithFigure(list, year);
   for (const tier of tiers)
     for (const pass of passes)
       for (const result of tier) {
-        if (picked.length >= count) return lead(picked);
+        if (picked.length >= count) break;
         if (picked.includes(result) || !pass(result)) continue;
         picked.push(result);
         entities.add(result.reference.entity);
         units.add(programmeUnitKey(result));
       }
-  return lead(picked);
+  return picked;
 }
 
-/** The large first card works best with a strong figure (unit, this
- * year, no decline); else the order stays. */
-function leadWithFigure(results: ExplorerResult[], year: number) {
-  const index = results.findIndex(
-    (result) =>
-      result.highlight?.kind === "figure" && strongResult(result, year),
+/** The text a result card shows: title and figure label or statement. */
+function cardText(result: ExplorerResult) {
+  const highlight = result.highlight;
+  return normalizeSearchText(
+    [
+      resultTitles(result).title,
+      highlight?.kind === "figure" ? highlight.label : "",
+      highlight?.kind === "statement" ? highlight.text : "",
+    ].join(" "),
   );
-  if (index <= 0) return results;
-  return [results[index], ...results.filter((_, other) => other !== index)];
+}
+
+/** For a free-text search (S6): does the card show every search word, and
+ * if not, a short excerpt of the searched text around the first word it
+ * does not show. The searched text (searchText) also holds the narrative,
+ * measures, programme, section, groups and places; the excerpt is in its
+ * normalized (lower case) form. */
+export function searchMatch(result: ExplorerResult, query: string) {
+  const terms = searchTerms(query);
+  const shown = cardText(result);
+  const hidden = terms.find((term) => !shown.includes(term));
+  if (!hidden) return { shown: true, note: null };
+  const text = result.searchText;
+  const at = text.indexOf(hidden);
+  if (at < 0) return { shown: false, note: null };
+  const start = Math.max(0, text.lastIndexOf(" ", Math.max(0, at - 40)) + 1);
+  const endSpace = text.indexOf(" ", at + hidden.length + 40);
+  const end = endSpace < 0 ? text.length : endSpace;
+  const words = text.slice(start, end).replace(/\s+/g, " ").trim();
+  const excerpt = `${start > 0 ? "…" : ""}${words}${end < text.length ? "…" : ""}`;
+  return { shown: false, note: `Match in the full text: “${excerpt}”` };
 }
 
 /** Name for tiles and lists: the subprogramme name, or a short office name. */
@@ -303,6 +328,121 @@ export function storyMoney(budget: SecretariatBudget, story: Story) {
   return { units, offices };
 }
 
+/** Money of an office not split by programme, shown once in a table of
+ * programmes so the rows add up to the total (never the whole office
+ * again beside its programmes). */
+export type OfficeRest = {
+  money: Money;
+  /** Short lines under the figure: "not split by programme", … */
+  note: string[];
+};
+export type RestRow = OfficeRest & {
+  key: string;
+  label: string;
+  /** The programme rows this money is shared by (for their result count). */
+  units: string[];
+};
+
+/** Where an office's money not split by programme goes in a table of
+ * programme rows: on the office's own row (`carry`), else on an extra row
+ * (`extra`); the other rows of the office without own money get words
+ * (`words`). An office without any programme money shows its whole line
+ * once in the same way. As in selectionMoney: without a filter
+ * the rest always counts; with one, only when a shown row needs it. */
+export function officeRests({
+  units,
+  offices,
+  own,
+  sections = [],
+  filtered,
+}: {
+  /** Money only for a whole budget section (sectionOnlyMoney of the
+   * shown results); shown once like an office rest. */
+  sections?: SectionOnlyMoney[];
+  /** The programme rows shown. */
+  units: ProgrammeUnit[];
+  /** The office money by entity id (officeMoney of all its units). */
+  offices: (entityId: string) => OfficeMoney | undefined;
+  /** The programme's own money (from the same officeMoney). */
+  own: (unit: ProgrammeUnit) => Money | null;
+  filtered: boolean;
+}) {
+  const carry = new Map<string, OfficeRest>();
+  const words = new Map<string, string>();
+  const extra: RestRow[] = [];
+  const place = (
+    lacking: ProgrammeUnit[],
+    carrier: ProgrammeUnit | undefined,
+    rest: Omit<RestRow, "units">,
+    part: string,
+  ) => {
+    const row = { ...rest, units: lacking.map((unit) => unit.key) };
+    if (carrier) carry.set(carrier.key, row);
+    else extra.push(row);
+    for (const unit of lacking) if (unit !== carrier) words.set(unit.key, part);
+  };
+  for (const section of sections) {
+    const lacking = units.filter(
+      (unit) => section.entityIds.includes(unit.entity.id) && !own(unit),
+    );
+    if (!lacking.length) continue;
+    place(
+      lacking,
+      lacking.length === 1 ? lacking[0] : undefined,
+      {
+        key: section.sectionId,
+        // The section named in words (S9).
+        label: `Whole ${section.label}, ${section.name}`,
+        money: section.money,
+        note: [`whole ${section.label}`],
+      },
+      `Part of the money of ${section.label}, ${section.name}`,
+    );
+  }
+  for (const [entityId, members] of Map.groupBy(
+    units,
+    (unit) => unit.entity.id,
+  )) {
+    const office = offices(entityId);
+    if (!office) continue;
+    // No programme of the office has own money: its whole line is the rest.
+    const wholeOnly = !office.programmes.some(Boolean);
+    const lacking = members.filter((unit) => !own(unit));
+    const label = entityLabel(members[0].entity);
+    if (!office.rest) {
+      if (!wholeOnly)
+        for (const unit of lacking)
+          words.set(unit.key, `No figure apart from ${label}'s programmes`);
+      continue;
+    }
+    if (filtered && lacking.length === 0) continue;
+    const carrier =
+      lacking.find((unit) => !unit.subprogrammeId) ??
+      (wholeOnly && lacking.length === 1 ? lacking[0] : undefined);
+    place(
+      lacking,
+      carrier,
+      {
+        key: entityId,
+        label: `${label}, ${wholeOnly ? "whole office" : "not split by programme"}`,
+        money: office.rest,
+        note: wholeOnly
+          ? ["for the whole office"]
+          : [
+              "not split by programme",
+              ...(office.total
+                ? [`whole office ${formatMoneyOn(office.total)}`]
+                : []),
+            ],
+      },
+      wholeOnly
+        ? `Part of ${label}'s money for the whole office`
+        : `Part of ${label}'s money not split by programme`,
+    );
+  }
+  return { carry, words, extra };
+}
+
 /** Money that was reported; a sum of nothing is not shown as $0. */
 export function reported(money: Money | null): Money | null {
   return money && (money.usd > 0 || money.chf > 0) ? money : null;
@@ -324,7 +464,10 @@ export function spendingClaim(headline: string) {
  * reported instead (E5), in the shared words. The whole office (all budget
  * lines, all funding sources), else the whole budget section (Section 23
  * for "Other work"), else "No reported spending". */
-export function noOwnMoneyTexts(budget: SecretariatBudget, story: Story) {
+export function noOwnMoneyTexts(
+  budget: SecretariatBudget,
+  story: Pick<Story, "results" | "units">,
+) {
   const sections = sectionOnlyMoney(budget, story.results);
   const texts = new Map<string, string>();
   for (const unit of story.units) {
@@ -342,4 +485,165 @@ export function noOwnMoneyTexts(budget: SecretariatBudget, story: Story) {
     );
   }
   return texts;
+}
+
+/** The money of a programme's budget section, for the share line in the
+ * programme panel: one base everywhere (S8), the section named in words. */
+export function sectionShareBase(
+  budget: SecretariatBudget,
+  section: { id: string; number: string; name: string },
+  peacekeeping = false,
+) {
+  const money = reported(sectionMoney(budget, section.id));
+  return money
+    ? {
+        money,
+        phrase: `spent in Section ${section.number}, ${section.name}`,
+        peacekeeping,
+      }
+    : null;
+}
+
+/** Money of one programme unit seen on its own (budget browser): its own
+ * figure, and its office with all the office's units that have results. */
+export function unitMoney(
+  budget: SecretariatBudget,
+  unit: ProgrammeUnit,
+  all: ProgrammeUnit[],
+) {
+  const members = all.filter((other) => other.entity.id === unit.entity.id);
+  const office = officeMoney(budget, unit.entity.id, members);
+  return {
+    own: office.programmes[members.indexOf(unit)] ?? null,
+    office,
+    noMoney:
+      noOwnMoneyTexts(budget, { results: unit.results, units: [unit] }).get(
+        unit.key,
+      ) ?? "",
+  };
+}
+
+// ---------- Budget structure (D4) ----------
+
+export type BudgetOffice = {
+  entity: ProgrammeUnit["entity"];
+  units: ProgrammeUnit[];
+};
+
+export type BudgetSectionNode = {
+  /** "section:24" (the money key). */
+  id: string;
+  number: string;
+  name: string;
+  /** The programme of the budget this section carries, when known. */
+  programme: { number: number; title: string } | null;
+  part: { number: string; title: string; order: number };
+  /** Offices with results; empty for sections without results here. */
+  offices: BudgetOffice[];
+  results: number;
+  money: Money | null;
+};
+
+export type BudgetPartNode = {
+  number: string;
+  title: string;
+  order: number;
+  sections: BudgetSectionNode[];
+  money: Money | null;
+};
+
+/** A level a panel of this view can show (the result is one too, so Back
+ * from its programme returns to it). */
+export type BudgetLevel =
+  | { kind: "budget"; part?: string }
+  | { kind: "section"; id: string }
+  | { kind: "unit"; key: string }
+  | { kind: "result"; id: string };
+
+const romans: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
+function romanValue(text: string) {
+  let total = 0;
+  for (let index = 0; index < text.length; index++) {
+    const value = romans[text[index]] ?? 0;
+    const next = romans[text[index + 1]] ?? 0;
+    total += value < next ? -value : value;
+  }
+  return total;
+}
+
+function sectionOrder(number: string) {
+  const found = number.match(/^(\d+)([A-Z]?)/);
+  if (!found) return 99_999;
+  const letter = found[2] ? found[2].charCodeAt(0) - 64 : 0;
+  return Number(found[1]) * 100 + letter;
+}
+
+/** The whole programme budget: every part and section that has money
+ * (with or without results here), and under each section the offices and
+ * programme units that have results. Names come from the budget's own
+ * tree (`openNodes`). Throws when a section has no name or part, or a unit
+ * has no section (a gap must show, not vanish). */
+export function budgetTree(
+  units: ProgrammeUnit[],
+  budget: SecretariatBudget,
+): BudgetPartNode[] {
+  const sections = new Map<string, BudgetSectionNode>();
+  const node = (id: string) => {
+    const known = sections.get(id);
+    if (known) return known;
+    const number = id.replace(/^section:/, "");
+    const open = budget.openNodes[`section-${number}`];
+    const part = open?.parentId ? budget.openNodes[open.parentId] : undefined;
+    if (!open || !part || !open.parentId)
+      throw new Error(`Budget section ${id} has no name or part`);
+    const partNumber = open.parentId.replace(/^part-/, "");
+    const created: BudgetSectionNode = {
+      id,
+      number,
+      name: open.label,
+      programme: null,
+      part: {
+        number: partNumber,
+        title: part.label,
+        order: romanValue(partNumber),
+      },
+      offices: [],
+      results: 0,
+      money: sectionMoney(budget, id),
+    };
+    sections.set(id, created);
+    return created;
+  };
+  for (const id of Object.keys(budget.sections)) node(id);
+  for (const unit of units) {
+    if (!unit.section)
+      throw new Error(`Programme unit ${unit.key} has no budget section`);
+    const section = node(unit.section.id);
+    section.programme ??= unit.section.programme ?? null;
+    let office = section.offices.find(
+      (entry) => entry.entity.id === unit.entity.id,
+    );
+    if (!office) {
+      office = { entity: unit.entity, units: [] };
+      section.offices.push(office);
+    }
+    office.units.push(unit);
+    section.results += unit.results.length;
+  }
+  for (const section of sections.values())
+    for (const office of section.offices)
+      office.units.sort(
+        (a, b) =>
+          (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name),
+      );
+  const parts = Map.groupBy(sections.values(), (entry) => entry.part.number);
+  return [...parts.values()]
+    .map((list) => ({
+      ...list[0].part,
+      sections: list.toSorted(
+        (a, b) => sectionOrder(a.number) - sectionOrder(b.number),
+      ),
+      money: sumMoney(list.map((entry) => entry.money)),
+    }))
+    .toSorted((a, b) => a.order - b.order);
 }

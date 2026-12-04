@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
-import { ArrowUpRight, Landmark, ScrollText } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import type { BudgetTextBlock } from "@/lib/budget-text";
+import type { UnitText } from "./data";
+import { leadIn } from "./lead-in";
+import { ArrowUpRight, ChevronDown, Landmark, ScrollText } from "lucide-react";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
@@ -22,8 +25,9 @@ import { sectionMandatesHref } from "@/lib/secretariat-mandates";
 import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer } from "./Drawer";
+import { useOpenResult } from "./ResultNav";
 import { dropListStub, tint, unitDisplayName, type Story } from "./model";
-import { ResultCard, achievedFirst } from "../shared/card";
+import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -60,11 +64,12 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 export type AreaTotal = {
-  /** All offices of the area, each with its whole budget line. */
+  /** The money of the programme's budget section (sectionShareBase). */
   money: MoneyData;
-  programmes: number;
-  title: string;
-  /** The area's headline names peacekeeping (not in this money). */
+  /** What the money is, after "of the $X": "spent in Section 9,
+   * Economic and social affairs". */
+  phrase: string;
+  /** The chapter's headline names peacekeeping (not in this money). */
   peacekeeping: boolean;
 };
 
@@ -146,7 +151,7 @@ function Money({
                 <span className="font-semibold tabular-nums">
                   {formatMoneyOn(areaTotal.money)}
                 </span>{" "}
-                spent by the offices with results in {areaTotal.title}
+                {areaTotal.phrase}
               </p>
             )}
             {unitMoney && office?.rest && (
@@ -212,7 +217,7 @@ function Money({
                     </li>
                   ))}
                 </ul>
-                {shown.chf > 0 && (
+                {unit.entity.id === "itc" && (
                   <p className="mt-2 text-xs text-foreground/65">{chfNote}</p>
                 )}
               </>
@@ -302,6 +307,84 @@ function Money({
   );
 }
 
+function TextBlock({ block }: { block: BudgetTextBlock }) {
+  if (block.kind === "list")
+    return (
+      <ul className="list-disc space-y-1.5 ps-5 marker:text-foreground/40">
+        {block.items.map((item) => (
+          <li key={item.text}>
+            {item.text}
+            {item.children.length > 0 && (
+              <ul className="mt-1 list-[circle] space-y-1 ps-5">
+                {item.children.map((child) => (
+                  <li key={child}>{child}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  if (block.kind === "heading")
+    return <p className="font-semibold text-foreground">{block.text}</p>;
+  return <p>{block.text}</p>;
+}
+
+/** The strategy as readable paragraphs: the first one, then "Read more"
+ * for the rest that the page has, then a link to the document. */
+function Strategy({ text }: { text: UnitText }) {
+  const [open, setOpen] = useState(false);
+  // The first block; with a lead-in that ends in ":", also its list (F8).
+  const first =
+    leadIn(text.strategy[0]) && text.strategy[1]?.kind === "list" ? 2 : 1;
+  const blocks = open ? text.strategy : text.strategy.slice(0, first);
+  const hidden = text.strategy.length - first;
+  const id = useId();
+  return (
+    <section>
+      <Label>How it works</Label>
+      <div
+        id={id}
+        className="mt-3 max-w-[65ch] space-y-3 text-base leading-relaxed text-foreground/85"
+      >
+        {blocks.map((block, index) => (
+          <TextBlock key={index} block={block} />
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+        {hidden > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen((value) => !value)}
+            className={`inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+          >
+            {open ? "Show less" : "Read more"}
+            <ChevronDown
+              aria-hidden="true"
+              className={open ? "size-4 rotate-180" : "size-4"}
+            />
+          </button>
+        )}
+        {text.source && (open || hidden === 0) && (
+          <a
+            href={text.source}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+          >
+            {text.more
+              ? "Continue in the budget document"
+              : "Open the budget document"}
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /** Everything about one programme unit: the only place in this view with
  * objective, strategy, office, money and mandates. */
 export function ProgrammePanel({
@@ -310,6 +393,9 @@ export function ProgrammePanel({
   matched,
   onClose,
   onBack,
+  backLabel = "All results",
+  trail,
+  text,
   returnFocus,
   areaTotal,
   unitMoney,
@@ -327,6 +413,11 @@ export function ProgrammePanel({
   onClose: () => void;
   /** Back to the list the panel was opened from. */
   onBack?: () => void;
+  backLabel?: string;
+  /** The budget path above this programme (D4). */
+  trail?: ReactNode;
+  /** Strategy paragraphs from the server data; null: use the short lead. */
+  text: UnitText | null;
   returnFocus?: HTMLElement | null;
   areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
@@ -334,16 +425,18 @@ export function ProgrammePanel({
   noMoney: string;
 } & Shared &
   WithContext) {
+  const openResult = useOpenResult();
   if (!unit) return null;
   const strategy = unit.strategy ? dropListStub(unit.strategy) : null;
   const acronym = entityLabel(unit.entity);
-  const results = achievedFirst(matched ?? unit.results);
+  const results = achievementOrder(matched ?? unit.results);
   return (
     <Drawer
       open
       onClose={onClose}
       onBack={onBack}
-      backLabel="All results"
+      backLabel={backLabel}
+      trail={trail}
       returnFocus={returnFocus}
       eyebrow={story.title}
       title={unitDisplayName(unit)}
@@ -364,10 +457,7 @@ export function ProgrammePanel({
         {unit.objective && (
           <section>
             <Label>Objective</Label>
-            <p
-              className="mt-3 border-s-4 ps-5 text-xl leading-snug font-light text-foreground sm:text-2xl"
-              style={{ borderColor: story.color }}
-            >
+            <p className="mt-3 text-xl leading-snug font-light text-foreground sm:text-2xl">
               {unit.objective}
             </p>
           </section>
@@ -382,13 +472,17 @@ export function ProgrammePanel({
           budget={budget}
           mandates={mandates}
         />
-        {strategy && (
-          <section>
-            <Label>How it works</Label>
-            <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-foreground/85">
-              {strategy}
-            </p>
-          </section>
+        {text ? (
+          <Strategy text={text} />
+        ) : (
+          strategy && (
+            <section>
+              <Label>How it works</Label>
+              <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-foreground/85">
+                {strategy}
+              </p>
+            </section>
+          )
         )}
         <section>
           <Label>
@@ -396,13 +490,18 @@ export function ProgrammePanel({
               ? `${results.length} ${results.length === 1 ? "result" : "results"}`
               : `${results.length} of ${unit.results.length} results match`}
           </Label>
-          <ul className="mt-4 grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {results.map((result) => (
-              <li key={result.id}>
+              <li
+                key={result.id}
+                data-nav-key={`result:${result.id}`}
+                className={resultRowCell}
+              >
                 <ResultCard
                   result={result}
                   context={context}
                   edition={edition}
+                  onOpen={openResult}
                   showProgramme={false}
                 />
               </li>

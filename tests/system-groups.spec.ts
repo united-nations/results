@@ -20,8 +20,14 @@ const percent = (share: number) =>
     maximumFractionDigits: 1,
   }).format(share);
 
-const mosaic = (page: Page, lens: "goal" | "function" | "System Chart group") =>
-  page.getByRole("group", { name: new RegExp(`^Spending by ${lens}`) });
+/** Card titles: the CEB code, or a short name (see entityTitle). */
+const title = (code: string) =>
+  code === "Peacekeeping Operations" ? "Peacekeeping" : code;
+
+const mosaic = (
+  page: Page,
+  lens: "goal" | "function" | "type of organization",
+) => page.getByRole("group", { name: new RegExp(`^Spending by ${lens}`) });
 const tiles = (page: Page, lens: Parameters<typeof mosaic>[1]) =>
   mosaic(page, lens).getByRole("button");
 const cardNames = (page: Page) =>
@@ -36,7 +42,7 @@ async function open(page: Page, search = "") {
   await page.waitForLoadState("networkidle");
 }
 
-test("the three groupings switch the mosaic, and pillars rearrange the same goals", async ({
+test("the three groupings switch the mosaic, and the five Ps rearrange the same goals", async ({
   page,
 }) => {
   await open(page);
@@ -45,28 +51,40 @@ test("the three groupings switch the mosaic, and pillars rearrange the same goal
   await expect(tiles(page, "goal")).toHaveCount(snapshot.goals.length);
   for (const goal of snapshot.goals) {
     const label =
-      goal.number === 0 ? /^Not linked to a Goal\./ : `Goal ${goal.number}:`;
+      goal.number === 0 ? /^Other mandated work\./ : `Goal ${goal.number}:`;
     await expect(
       mosaic(page, "goal").getByRole("button", { name: label }).first(),
     ).toHaveAccessibleName(new RegExp(`${percent(goal.share)} of 2025`));
   }
 
-  const pillars = page.getByRole("button", { name: "Group Goals by pillar" });
+  const pillars = page.getByRole("button", {
+    name: "Group by the five Ps of the 2030 Agenda",
+  });
   await pillars.click();
   await expect(pillars).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/pillars=1/);
+  await expect(
+    page.getByText(/common reading, not an official UN list/),
+  ).toBeVisible();
   await expect(tiles(page, "goal")).toHaveCount(snapshot.goals.length);
 
   await lens.getByRole("radio", { name: "By function" }).click();
   await expect(tiles(page, "function")).toHaveCount(functions.functions.length);
   await expect(
-    page.getByRole("button", { name: "Group Goals by pillar" }),
+    page.getByRole("button", {
+      name: "Group by the five Ps of the 2030 Agenda",
+    }),
   ).toHaveCount(0);
 
-  await lens.getByRole("radio", { name: "By System Chart" }).click();
-  await expect(tiles(page, "System Chart group")).toHaveCount(
+  await lens.getByRole("radio", { name: "By type of organization" }).click();
+  await expect(tiles(page, "type of organization")).toHaveCount(
     snapshot.categories.length,
   );
+  await expect(
+    mosaic(page, "type of organization").getByRole("button", {
+      name: /UN Secretariat and peacekeeping\./,
+    }),
+  ).toHaveCount(1);
 });
 
 test("a Goal lists every organization that spends on it, largest first, and is in the URL", async ({
@@ -90,7 +108,9 @@ test("a Goal lists every organization that spends on it, largest first, and is i
   const spenders = entities
     .filter((entity) => entity.sdgSpending["16"] > 0)
     .sort((a, b) => b.sdgSpending["16"] - a.sdgSpending["16"]);
-  expect(await cardNames(page)).toEqual(spenders.map((entity) => entity.code));
+  expect(await cardNames(page)).toEqual(
+    spenders.map((entity) => title(entity.code)),
+  );
   await page.getByRole("button", { name: "All organizations" }).click();
   await expect(peace).toHaveAttribute("aria-pressed", "false");
   await expect(page).not.toHaveURL(/group=/);
@@ -109,7 +129,7 @@ test("a Goal lists every organization that spends on it, largest first, and is i
         (entity) =>
           (functions.entities[entity.code]?.spending[item.key] ?? 0) > 0,
       )
-      .map((entity) => entity.code);
+      .map((entity) => title(entity.code));
     expect((await cardNames(page)).sort()).toEqual(expected.sort());
   }
 });
@@ -129,7 +149,7 @@ test("a shared link opens the same Goal and organization panel", async ({
   ).toHaveAttribute("aria-pressed", "true");
 });
 
-test("the UN Secretariat card links to this site's Secretariat results", async ({
+test("the UN Secretariat card links to this site's Secretariat results; its panel says why the total differs", async ({
   page,
 }) => {
   await open(page);
@@ -139,9 +159,21 @@ test("the UN Secretariat card links to this site's Secretariat results", async (
   await expect(
     card.getByRole("link", { name: "Secretariat results" }),
   ).toHaveAttribute("href", /\/secretariat\/results\/$/);
-  await expect(card).toContainText(
-    "CEB scope differs from the programme budget",
+  await expect(card).toContainText("Departments and offices");
+  await expect(card).not.toContainText("CEB scope");
+  await expect(page.getByText("Plans not yet linked")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Peacekeeping", exact: true }),
+  ).toBeVisible();
+
+  await card
+    .getByRole("button", { name: "UN Secretariat", exact: true })
+    .click();
+  const panel = page.getByRole("dialog");
+  await expect(panel).toContainText(
+    /The Secretariat pages show \$[\d.]+B for 2025: the programme budget/,
   );
+  await expect(panel).not.toContainText("UNODC");
 });
 
 test("search filters organizations across groupings, reports no match and fits a 320px screen", async ({
@@ -154,7 +186,7 @@ test("search filters organizations across groupings, reports no match and fits a
   await search.fill("wfp");
   await expect(status).toHaveText("1 organization");
   expect(await cardNames(page)).toEqual(["WFP"]);
-  for (const label of ["By function", "By System Chart", "By goal"]) {
+  for (const label of ["By function", "By type of organization", "By goal"]) {
     await page
       .getByRole("radiogroup", { name: "Group spending by" })
       .getByRole("radio", { name: label })

@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import { normalizeSearchText } from "@/lib/search-text";
 import { cn } from "@/lib/utils";
 
-type Option = { code: string; name: string; indicators: boolean };
+/** `indicators` undefined: no tag (the Entry point view has no indicators). */
+type Option = { code: string; name: string; indicators?: boolean };
 
 /** Search field with a list of countries (ARIA combobox): type to filter,
  * ArrowUp/ArrowDown to move, Enter to open, Escape to close. Each option
@@ -112,16 +113,18 @@ export function CountrySearch({
               )}
             >
               <span>{option.name}</span>
-              <span
-                className={cn(
-                  "shrink-0 text-xs",
-                  option.indicators
-                    ? "font-semibold text-[var(--data-navy)]"
-                    : "text-muted-foreground",
-                )}
-              >
-                {option.indicators ? "Indicators" : "Plan and money"}
-              </span>
+              {option.indicators !== undefined && (
+                <span
+                  className={cn(
+                    "shrink-0 text-xs",
+                    option.indicators
+                      ? "font-semibold text-[var(--data-navy)]"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {option.indicators ? "Indicators" : "Plan and money"}
+                </span>
+              )}
             </li>
           ))}
           {matches.length === 0 && (

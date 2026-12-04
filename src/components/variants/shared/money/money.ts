@@ -12,7 +12,8 @@
  *   (their money is in the rest).
  * - All funding sources (regular budget, other assessed, voluntary) unless a
  *   view offers "Regular budget".
- * - Swiss francs (ITC) are kept apart, shown as printed, never converted.
+ * - Swiss francs (ITC) are converted at the UN budget rate (chf-rate.ts),
+ *   so every figure is one US dollar amount.
  * - Peacekeeping operations have their own budget and are not in this money.
  * - A zero row counts as not reported: every function returns null rather
  *   than a zero Money, so no view shows "$0".
@@ -27,6 +28,7 @@
 
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { programmeUnitKey } from "@/lib/secretariat-context";
+import { chfToUsd, expenditureYear } from "./chf-rate";
 import {
   resultGroupBudget,
   type BudgetChf,
@@ -34,15 +36,17 @@ import {
   type SecretariatBudget,
 } from "@/lib/secretariat-budget";
 
-/** 2025 expenditure by funding source. US dollars, except `chf`. */
+/** 2025 expenditure by funding source, in US dollars. */
 export type Money = {
-  /** All sources in US dollars, without the Swiss franc part. */
+  /** All sources in US dollars (ITC's Swiss francs converted at the UN
+   * budget rate). */
   usd: number;
   regular: number;
   otherAssessed: number;
-  /** Extrabudgetary (voluntary), US dollar part. */
+  /** Extrabudgetary (voluntary), US dollars. */
   voluntary: number;
-  /** Extrabudgetary in Swiss francs, as printed. */
+  /** Always 0 since the CHF conversion (kept so that callers compile;
+   * formatMoney then shows no "+ CHF"). */
   chf: number;
 };
 
@@ -98,19 +102,23 @@ export function subtractMoney(a: Money, b: Money): Money {
   };
 }
 
-/** One allocation of the expenditure data as Money. */
+/** One allocation of the expenditure data as Money, in US dollars only:
+ * ITC's Swiss francs are converted at the UN budget rate (chf-rate.ts),
+ * not at the operational rate of the JSON's `chf.usdForLayout`. */
 export function allocationMoney(allocation: {
   amount: number;
   values: BudgetFundingValues;
   chf?: BudgetChf;
 }): Money {
-  const chfInUsd = allocation.chf?.usdForLayout ?? 0;
+  const operational = allocation.chf?.usdForLayout ?? 0;
+  const converted = allocation.chf ? chfToUsd(allocation.chf.amount) : 0;
   return {
-    usd: allocation.amount - chfInUsd,
+    usd: allocation.amount - operational + converted,
     regular: allocation.values.regular_budget ?? 0,
     otherAssessed: allocation.values.other_assessed ?? 0,
-    voluntary: (allocation.values.extrabudgetary ?? 0) - chfInUsd,
-    chf: allocation.chf?.amount ?? 0,
+    voluntary:
+      (allocation.values.extrabudgetary ?? 0) - operational + converted,
+    chf: 0,
   };
 }
 
@@ -125,11 +133,21 @@ export function chfOf(money: Money | null, basis: MoneyBasis) {
   return money && basis === "all" ? money.chf : 0;
 }
 
+/** The CHF rate is chosen for one spending year: fail loudly when the
+ * expenditure data is of another year. */
+export function checkBudgetYear(budget: SecretariatBudget) {
+  if (budget.year !== expenditureYear)
+    throw new Error(
+      `Money: expenditure data of ${budget.year}, but the CHF rate is set for ${expenditureYear} spending (chf-rate.ts)`,
+    );
+}
+
 /** The whole budget line of an office (all its entity rows), or null. */
 export function officeLine(
   budget: SecretariatBudget,
   entityId: string,
 ): Money | null {
+  checkBudgetYear(budget);
   return sumMoney(
     Object.entries(budget.entities)
       .filter(([key]) => key.startsWith(`${entityId}|`))
@@ -153,6 +171,7 @@ export function sectionMoney(
   budget: SecretariatBudget,
   sectionId: string,
 ): Money | null {
+  checkBudgetYear(budget);
   const allocation = budget.sections[sectionId];
   return allocation ? sumMoney([allocationMoney(allocation)]) : null;
 }

@@ -13,7 +13,15 @@ import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
-import { buildStories } from "./model";
+import { ActionPill } from "@/components/look";
+import { buildProgrammeUnits } from "../shared/units";
+import { BudgetPanel, Trail, resultTrail } from "./BudgetPanel";
+import { BackLink } from "./Drawer";
+import { ResultNavProvider, type OpenResult } from "./ResultNav";
+import { ResultDetailPanel } from "../shared/card";
+import { programmeUnitKey } from "@/lib/secretariat-context";
+import type { StoriesData } from "./data";
+import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -36,6 +44,36 @@ const numberWords = [
   "Nine",
   "Ten",
 ];
+
+type NavEntry = {
+  level: BudgetLevel;
+  /** The row this level was left from (its data-nav-key). */
+  focus?: string;
+};
+
+function sameLevel(a: BudgetLevel, b: BudgetLevel) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The row (data-nav-key) that holds the focused element, if any. */
+function rowKey() {
+  const active = document.activeElement;
+  return active instanceof HTMLElement
+    ? (active.closest<HTMLElement>("[data-nav-key]")?.dataset.navKey ??
+        undefined)
+    : undefined;
+}
+
+function focusRow(key: string) {
+  const row = document.querySelector<HTMLElement>(
+    `[role="dialog"] [data-nav-key="${CSS.escape(key)}"]`,
+  );
+  const target =
+    row?.matches("button, a") === true
+      ? row
+      : row?.querySelector<HTMLElement>("button, a[href]");
+  target?.focus();
+}
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,6 +105,90 @@ export default function View(props: VariantProps) {
   );
 
   const { filterOptions } = props;
+  // Strategy paragraphs from ./data.ts (server data of this view); null
+  // until the loader is wired, then the panels use the short lead.
+  const texts = (props.data as StoriesData | undefined)?.units ?? null;
+
+  // The budget browser (D4): every programme unit with results.
+  const allUnits = useMemo(
+    () => buildProgrammeUnits(results, context),
+    [results, context],
+  );
+  const tree = useMemo(() => budgetTree(allUnits, budget), [allUnits, budget]);
+  const unitByKey = useMemo(
+    () => new Map(allUnits.map((unit) => [unit.key, unit])),
+    [allUnits],
+  );
+  const resultById = useMemo(
+    () => new Map(results.map((result) => [result.id, result])),
+    [results],
+  );
+  // One path of panels for the whole view (F6): budget levels and results.
+  // Each entry keeps the row it was left from, so Back puts focus there.
+  // `leave` closes a chapter panel the first result was opened from.
+  const [nav, setNav] = useState<{
+    stack: NavEntry[];
+    opener: HTMLElement | null;
+    leave?: () => void;
+  } | null>(null);
+  const navRef = useRef(nav);
+  useEffect(() => {
+    navRef.current = nav;
+  }, [nav]);
+  // Forward to a level, or back to it when it is already on the path.
+  const go = useCallback((level: BudgetLevel) => {
+    const from = rowKey();
+    navRef.current?.leave?.();
+    setNav((value) => {
+      if (!value) return value;
+      const known = value.stack.findIndex((entry) =>
+        sameLevel(entry.level, level),
+      );
+      if (known >= 0)
+        return {
+          ...value,
+          leave: undefined,
+          stack: value.stack.slice(0, known + 1),
+        };
+      const stack = value.stack.map((entry, index) =>
+        index === value.stack.length - 1 ? { ...entry, focus: from } : entry,
+      );
+      return { ...value, leave: undefined, stack: [...stack, { level }] };
+    });
+  }, []);
+  const back = useCallback(
+    () =>
+      setNav((value) =>
+        value && value.stack.length > 1
+          ? { ...value, stack: value.stack.slice(0, -1) }
+          : value,
+      ),
+    [],
+  );
+  const openResult = useCallback<OpenResult>(
+    (result, opener, leave) => {
+      const level: BudgetLevel = { kind: "result", id: result.id };
+      if (navRef.current) go(level);
+      else setNav({ stack: [{ level }], opener, leave });
+    },
+    [go],
+  );
+  const openBudget = useCallback(
+    (level: BudgetLevel, opener: HTMLElement | null) =>
+      setNav({ stack: [{ level }], opener }),
+    [],
+  );
+  // After Back, focus the row the reader left from (once the new panel
+  // has taken focus itself).
+  const top = nav?.stack.at(-1);
+  useEffect(() => {
+    const key = top?.focus;
+    if (!key) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => focusRow(key));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [top]);
   const filter = useSentenceFilter({
     results,
     filterOptions,
@@ -113,12 +235,31 @@ export default function View(props: VariantProps) {
     [stories, matches],
   );
   const empty = stories.filter((story) => !shown.includes(story));
+  const matchIds = useMemo(
+    () =>
+      filter.isSet ? new Set(filter.matches.map((result) => result.id)) : null,
+    [filter.isSet, filter.matches],
+  );
   const scopeNote = useMemo(() => {
     const all = allSecretariatMoney(budget);
     return all ? resultsScopeNote(all) : null;
   }, [budget]);
   // "Other work" is a chapter, not a story (no photo, no report chapter).
   const photoStories = stories.filter((story) => story.photo).length;
+  const shownAreas = shown.filter((story) => story.photo);
+  const shownOther = shown.find((story) => !story.photo);
+  const filteredLead =
+    shown.length === 0
+      ? "No priority area"
+      : shown.length === 1
+        ? shown[0].title
+        : [
+            shownAreas.length > 0 &&
+              `${numberWords[shownAreas.length] ?? shownAreas.length} ${shownAreas.length === 1 ? "priority area" : "priority areas"}`,
+            shownOther?.title,
+          ]
+            .filter(Boolean)
+            .join(" and ");
 
   // A chapter chip changes the whole sentence; keep that chapter where the
   // reader sees it while the chapters above it change.
@@ -229,137 +370,191 @@ export default function View(props: VariantProps) {
   }, []);
 
   return (
-    <div ref={root} className={styles.root}>
-      <StoryNav
-        stories={shown}
-        current={current}
-        visible={barVisible}
-        onJump={jump}
-        context={context}
-      />
+    <ResultNavProvider open={openResult}>
+      <div ref={root} className={styles.root}>
+        <StoryNav
+          stories={shown}
+          current={current}
+          visible={barVisible}
+          onJump={jump}
+          context={context}
+        />
 
-      <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
-        <Eyebrow>The year in review</Eyebrow>
-        {filter.isSet && filter.ready ? (
-          // With a filter the title says what is left (one chapter: its
-          // name and count; none: so).
-          <DisplayTitle
-            lead={
-              shown.length === 0
-                ? "No story"
-                : shown.length === 1
-                  ? `${shown[0].title}:`
-                  : `${numberWords[shown.length] ?? shown.length} stories`
-            }
-            className="mt-3 max-w-5xl"
-          >
-            {" "}
-            {shown.length === 0
-              ? "has results that fit this sentence"
-              : `${filter.matches.length.toLocaleString("en")} ${shown.length === 1 ? "" : "matching "}${filter.matches.length === 1 ? "result" : "results"}`}
-          </DisplayTitle>
-        ) : (
-          <DisplayTitle
-            lead={`${numberWords[photoStories] ?? photoStories} stories`}
-            className="mt-3 max-w-5xl"
-          >
-            {" "}
-            of what was achieved, for whom, and by which programmes
-          </DisplayTitle>
-        )}
-      </header>
+        <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
+          <Eyebrow>The year in review</Eyebrow>
+          {filter.isSet && filter.ready ? (
+            // With a filter the title says what is left (one chapter: its
+            // name and count; none: so).
+            // With a filter the title says what is left (F5): the priority
+            // areas only, "and Other work" when it matches too; one area: its
+            // name; none: so.
+            <DisplayTitle lead={filteredLead} className="mt-3 max-w-5xl">
+              {" "}
+              {shown.length === 0
+                ? "has results that fit this sentence"
+                : `· ${filter.matches.length.toLocaleString("en")} ${shown.length === 1 ? "" : "matching "}${filter.matches.length === 1 ? "result" : "results"}`}
+            </DisplayTitle>
+          ) : (
+            <DisplayTitle
+              lead={`${numberWords[photoStories] ?? photoStories} priority areas`}
+              className="mt-3 max-w-5xl"
+            >
+              {/* No break before the dash (S2). */}
+              {
+                "\u00a0— the results, who they serve, and the programmes behind them"
+              }
+            </DisplayTitle>
+          )}
+        </header>
 
-      {/* The compact sentence (C4), sticky under the site header. */}
-      <div
-        className="sticky z-30 py-2"
-        style={{
-          top: belowHeader,
-          borderImage:
-            "linear-gradient(var(--background), var(--background)) fill 0 / / 0 100vmax",
-        }}
-      >
-        <SentenceFilter filter={filter} variant="compact" />
-      </div>
+        {/* The compact sentence (C4), sticky under the site header. */}
+        <div
+          className="sticky z-30 py-2"
+          style={{
+            top: belowHeader,
+            borderImage:
+              "linear-gradient(var(--background), var(--background)) fill 0 / / 0 100vmax",
+          }}
+        >
+          <SentenceFilter filter={filter} variant="compact" />
+        </div>
 
-      <div
-        ref={mosaic}
-        className={
-          filter.isSet ? "pt-6 pb-10 sm:pt-8" : "pt-6 pb-16 sm:pt-8 sm:pb-24"
-        }
-      >
-        {filter.isSet ? (
-          shown.length > 0 && (
-            <MosaicStrip
-              stories={shown}
-              counts={filter.ready ? counts : null}
-              onJump={jump}
-            />
-          )
-        ) : (
-          <>
+        <div
+          ref={mosaic}
+          className={
+            filter.isSet ? "pt-6 pb-10 sm:pt-8" : "pt-6 pb-16 sm:pt-8 sm:pb-24"
+          }
+        >
+          {filter.isSet ? (
+            shown.length > 0 && (
+              <MosaicStrip
+                stories={shown}
+                counts={filter.ready ? counts : null}
+                onJump={jump}
+              />
+            )
+          ) : (
+            // "Other work" has its chapter below; no extra line here.
             <Mosaic
               stories={stories.filter((story) => story.photo)}
               onJump={jump}
             />
-            {stories
-              .filter((story) => !story.photo)
-              .map((story) => (
-                <p key={story.id} className="mt-4 text-sm text-foreground/75">
-                  And {story.results.length} results without a main priority
-                  area:{" "}
-                  <a
-                    href={`#${story.id}`}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      jump(story.id);
-                    }}
-                    className="rounded-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {story.title}
-                  </a>
-                </p>
-              ))}
-          </>
-        )}
-      </div>
-
-      {shown.map((story, index) => (
-        <Story
-          key={story.id}
-          story={story}
-          match={matches.get(story.id) ?? null}
-          filter={filter}
-          eager={index === 0 && filter.isSet}
-          scopeNote={index === 0 ? scopeNote : null}
-          onAnchor={keepInView}
-          edition={edition}
-          budget={budget}
-          mandates={mandates}
-          context={context}
-        />
-      ))}
-
-      {filter.isSet && empty.length > 0 && (
-        <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
-          <span>
-            {shown.length === 0
-              ? "No area has matching results."
-              : `${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
-          </span>
-          {shown.length > 0 && (
-            <span className="text-foreground/80">
-              {empty.map((story) => story.title).join(" · ")}
-            </span>
           )}
-          <button
-            type="button"
-            onClick={() => filter.reset()}
-            className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        </div>
+
+        {shown.map((story, index) => (
+          <Story
+            key={story.id}
+            story={story}
+            match={matches.get(story.id) ?? null}
+            filter={filter}
+            eager={index === 0 && filter.isSet}
+            scopeNote={index === 0 ? scopeNote : null}
+            texts={texts}
+            onBudget={openBudget}
+            onAnchor={keepInView}
+            edition={edition}
+            budget={budget}
+            mandates={mandates}
+            context={context}
+          />
+        ))}
+
+        {filter.isSet && empty.length > 0 && (
+          <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
+            <span>
+              {shown.length === 0
+                ? "No area has matching results."
+                : `${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
+            </span>
+            {shown.length > 0 && (
+              <span className="text-foreground/80">
+                {empty.map((story) => story.title).join(" · ")}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => filter.reset()}
+              className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Show all results
+            </button>
+          </p>
+        )}
+        <section
+          aria-labelledby="budget-entry"
+          className="mt-16 border-t border-foreground/20 pt-8"
+        >
+          <h2
+            id="budget-entry"
+            className="text-2xl font-bold tracking-tight text-foreground"
           >
-            Show all results
-          </button>
-        </p>
-      )}
-    </div>
+            The same results by budget section
+          </h2>
+          <p className="mt-2 max-w-[65ch] text-base text-foreground/75">
+            The programme budget orders the work in parts and sections, then by
+            office, programme and subprogramme. Walk down that structure to each
+            programme&apos;s objective, strategy, money and results.
+          </p>
+          <ActionPill
+            variant="primary"
+            className="mt-5"
+            onClick={(event) =>
+              openBudget({ kind: "budget" }, event.currentTarget)
+            }
+          >
+            Browse by budget section
+          </ActionPill>
+        </section>
+
+        {nav &&
+          top &&
+          (top.level.kind === "result" ? (
+            (() => {
+              const result = resultById.get(top.level.id);
+              if (!result) throw new Error(`Unknown result ${top.level.id}`);
+              const unit = unitByKey.get(programmeUnitKey(result));
+              if (!unit)
+                throw new Error(`No programme unit for result ${result.id}`);
+              return (
+                <ResultDetailPanel
+                  result={result}
+                  context={context}
+                  edition={edition}
+                  open
+                  onOpenChange={(next) => !next && setNav(null)}
+                  onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (nav.opener?.isConnected) nav.opener.focus();
+                  }}
+                  trail={
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      {nav.stack.length > 1 && <BackLink onBack={back} />}
+                      <Trail steps={resultTrail(unit)} onStep={go} />
+                    </div>
+                  }
+                />
+              );
+            })()
+          ) : (
+            <BudgetPanel
+              stack={nav.stack.map((entry) => entry.level)}
+              tree={tree}
+              units={allUnits}
+              stories={stories}
+              texts={texts}
+              matches={matchIds}
+              returnFocus={nav.opener}
+              onOpen={go}
+              onBack={back}
+              onClose={() => setNav(null)}
+              edition={edition}
+              budget={budget}
+              mandates={mandates}
+              context={context}
+            />
+          ))}
+      </div>
+    </ResultNavProvider>
   );
 }

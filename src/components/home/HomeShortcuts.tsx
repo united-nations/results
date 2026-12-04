@@ -1,9 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
-  ClipboardList,
-  Globe2,
   MapPinned,
   ShieldCheck,
   type LucideIcon,
@@ -11,8 +8,12 @@ import {
 import { SectionTitle } from "@/components/look";
 import { beneficiaryIcon } from "@/components/look/beneficiary";
 import type { HomeData } from "./home-data";
-import { deliverablesText, resultSplit } from "./labels";
+import { resultCount } from "./labels";
 import styles from "./home.module.css";
+
+/** The default results view, filtered to one group of people. */
+const forHref = (group: string) =>
+  `/secretariat/results/?for=${encodeURIComponent(group)}`;
 
 type Shortcut = {
   href: string;
@@ -22,9 +23,11 @@ type Shortcut = {
   accent: string;
 };
 
-/** Direct ways into common questions, each with what is behind it. */
+/** Direct ways into common questions, each a filtered results view with
+ * the number of results behind it. (The big buttons above already lead to
+ * deliverables, organizations and country teams.) */
 export function HomeShortcuts({ data }: { data: HomeData }) {
-  const { shortcuts, secretariat, system, areas, edition } = data;
+  const { shortcuts, areas } = data;
   const peace = areas.find(
     (area) =>
       area.priority === "Maintenance of international peace and security",
@@ -32,49 +35,46 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
   if (!peace) throw new Error("Peace and security area is missing");
   const items: Shortcut[] = [
     {
-      href: `/secretariat/results/?view=n5-finder&for=${encodeURIComponent(shortcuts.who)}`,
+      href: forHref(shortcuts.who),
       title: "Results for women and girls",
-      text: resultSplit(shortcuts.whoResults, edition),
+      text: `${resultCount(shortcuts.whoResults)} that serve women and girls`,
       icon: beneficiaryIcon(shortcuts.who),
       accent: "#c5192d",
     },
     {
-      href: "/secretariat/results/?view=n5-finder&in=region%3AAfrica",
+      href: "/secretariat/results/?in=region%3AAfrica",
       title: "Results in Africa",
-      text: resultSplit(shortcuts.africaResults, edition),
+      text: `${resultCount(shortcuts.africaResults)} with work in African countries`,
       icon: MapPinned,
       accent: "#d77b1c",
     },
     {
-      href: `/secretariat/results/?view=n6-stories&about=${peace.slug}`,
+      href: `/secretariat/results/?about=${peace.slug}`,
       title: peace.name,
-      text: resultSplit(
-        { all: peace.results, achieved: peace.achieved },
-        edition,
-      ),
+      text: `${resultCount(peace.results)} in the priority area`,
       icon: ShieldCheck,
       accent: peace.color,
     },
     {
-      href: "/secretariat/deliverables",
-      title: "Deliverables",
-      text: deliverablesText(secretariat.deliverables),
-      icon: ClipboardList,
-      accent: "#15827f",
+      href: forHref(shortcuts.youth.group),
+      title: "Results for youth",
+      text: `${resultCount(shortcuts.youth.results)} that serve young people`,
+      icon: beneficiaryIcon(shortcuts.youth.group),
+      accent: "#26bde2",
     },
     {
-      href: "/system/",
-      title: "Organizations by Goal",
-      text: `${system.organizations} UN organizations: money by goal, with links to plans`,
-      icon: Building2,
-      accent: "#19486a",
+      href: forHref(shortcuts.vulnerable.group),
+      title: "Results for refugees and other vulnerable groups",
+      text: `${resultCount(shortcuts.vulnerable.results)} for refugees, minorities and other groups in vulnerable situations`,
+      icon: beneficiaryIcon(shortcuts.vulnerable.group),
+      accent: "#00689d",
     },
     {
-      href: "/system/country-teams",
-      title: "Country teams",
-      text: `${system.countryTeams.plans} plans of UN country teams in ${system.countryTeams.countries} countries and territories`,
-      icon: Globe2,
-      accent: "#4c9f38",
+      href: forHref(shortcuts.developing.group),
+      title: "Results for developing countries",
+      text: `${resultCount(shortcuts.developing.results)} for least developed, landlocked and small island developing countries, and others`,
+      icon: beneficiaryIcon(shortcuts.developing.group),
+      accent: "#dd1367",
     },
   ];
   return (

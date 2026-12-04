@@ -1,6 +1,5 @@
 import { formatBudget as money } from "@un-eosg/ui/format-budget";
 import { withBasePath } from "@/lib/paths";
-import { moneyScope } from "@/components/variants/shared/money";
 import type { UninfoAnnualExpenditure } from "@/lib/uninfo";
 
 const percent = (value: number) =>
@@ -60,7 +59,8 @@ export function UninfoScopeComparison({
                       : "font-semibold text-foreground tabular-nums"
                   }
                 >
-                  ({row.year})
+                  ({row.year}
+                  {row.year !== data.year && ", latest year available"})
                 </span>
               </span>
             </dt>
@@ -84,9 +84,6 @@ export function UninfoScopeComparison({
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-muted-foreground">
-        UN system spending: {moneyScope.ceb}.
-      </p>
       <details className="group mt-auto pt-4 text-xs text-muted-foreground">
         <summary className="w-fit cursor-pointer rounded-full font-semibold text-[var(--link)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]">
           Why the numbers differ, and sources

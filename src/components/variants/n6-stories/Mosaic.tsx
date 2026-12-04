@@ -1,15 +1,49 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
-import { spendingClaim, type Story } from "./model";
+import type { Story } from "./model";
 import styles from "./stories.module.css";
 
 /** Tiles that the editorial grid shows large (see stories.module.css). */
 const large = new Set([0, 4]);
+
+/** A tile lead shows only when it fits whole: a lead cut by the line
+ * clamp can stop mid-number ("… and 11…"), S4. The chapter repeats it. */
+function useWholeLeads() {
+  const list = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element) return;
+    const check = () => {
+      for (const lead of element.querySelectorAll<HTMLElement>(
+        "[data-tile-lead]",
+      )) {
+        lead.style.display = "";
+        // A clamped box keeps its height; the text inside is taller.
+        const cut = lead.scrollHeight > lead.clientHeight + 1;
+        // The tile is too short for the lead: the content (bottom aligned)
+        // would start in the top fifth, where the shade is too light for
+        // white text.
+        const link = lead.parentElement!;
+        const number = link.querySelector("[data-tile-number]");
+        const box = link.getBoundingClientRect();
+        const over =
+          !!number &&
+          number.getBoundingClientRect().top < box.top + box.height * 0.2;
+        if (cut || over) lead.style.display = "none";
+      }
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return list;
+}
 
 /** The opening: one photo tile per priority area, in an editorial grid. */
 export function Mosaic({
@@ -22,8 +56,9 @@ export function Mosaic({
   muted?: Set<string>;
   onJump: (id: string) => void;
 }) {
+  const list = useWholeLeads();
   return (
-    <ul className={styles.mosaic} aria-label="Priority areas">
+    <ul ref={list} className={styles.mosaic} aria-label="Priority areas">
       {stories.map((story, index) => {
         const big = large.has(index);
         const dim = muted?.has(story.id) ?? false;
@@ -63,7 +98,10 @@ export function Mosaic({
                 />
               )}
               <span className={styles.tileShade} aria-hidden="true" />
-              <span className="text-xs font-medium tracking-[0.18em] text-white/75 tabular-nums">
+              <span
+                data-tile-number
+                className="text-xs font-medium tracking-[0.18em] text-white/75 tabular-nums"
+              >
                 {String(story.number).padStart(2, "0")}
               </span>
               <span
@@ -79,7 +117,7 @@ export function Mosaic({
                       : "text-lg leading-tight sm:text-[1.375rem]",
                 )}
               >
-                {story.title}
+                <span className="[text-wrap:balance]">{story.title}</span>
                 <ArrowRight
                   aria-hidden="true"
                   className={cn(
@@ -91,16 +129,15 @@ export function Mosaic({
               </span>
               {story.headline && (
                 <span
+                  data-tile-lead
                   className={cn(
                     "mt-2 font-light text-white/90 max-sm:hidden",
                     big
                       ? "line-clamp-3 max-w-[34rem] text-base sm:text-lg lg:text-xl lg:leading-snug"
-                      : "line-clamp-2 text-[0.9375rem] leading-snug",
+                      : "line-clamp-4 text-[0.9375rem] leading-snug",
                   )}
                 >
                   {story.headline}
-                  {spendingClaim(story.headline) &&
-                    " (annual report figure, including peacekeeping)"}
                 </span>
               )}
               {dim && (

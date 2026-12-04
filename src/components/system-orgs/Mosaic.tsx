@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   countPhrase,
@@ -115,11 +115,66 @@ export function Mosaic({
   }, []);
 
   const { tiles, bands } = layout(groups, byPillar, size.width, size.height);
-  /* Small tiles show only a number or icon: on hover or focus a label
+
+  /* Tiles whose name would touch the figures ("tight") show only the Goal
+   * number (or icon) and the share. Measured after each new layout, before
+   * paint (and again when the web fonts are ready): the first render of a
+   * layout shows every name, the layout effect finds the tight tiles and
+   * renders again. */
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => {
+      if (live) setFontsReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const layoutKey = `${size.width}x${size.height}|${fontsReady}|${byPillar}|${groups.map((group) => group.id).join()}`;
+  const [fit, setFit] = useState<{ key: string; tight: Set<string> }>({
+    key: "",
+    tight: new Set(),
+  });
+  const tight = fit.key === layoutKey ? fit.tight : null;
+  useLayoutEffect(() => {
+    if (tight || !box.current) return;
+    /* Tiles move with a CSS transition, so measure hidden copies that
+     * have the final size at once. */
+    const probes = [
+      ...box.current.querySelectorAll<HTMLElement>("[data-group]"),
+    ].map((tile) => {
+      const probe = tile.cloneNode(true) as HTMLElement;
+      probe.style.visibility = "hidden";
+      probe.style.transition = "none";
+      probe.setAttribute("aria-hidden", "true");
+      box.current!.appendChild(probe);
+      return probe;
+    });
+    const found = new Set<string>();
+    for (const probe of probes) {
+      const top = probe.querySelector("[data-part=top]");
+      const figures = probe.querySelector("[data-part=figures]");
+      if (
+        top &&
+        figures &&
+        figures.getBoundingClientRect().top -
+          top.getBoundingClientRect().bottom <
+          6
+      )
+        found.add(probe.dataset.group!);
+    }
+    for (const probe of probes) probe.remove();
+    setFit({ key: layoutKey, tight: found });
+  }, [layoutKey, tight]);
+
+  /* Small and tight tiles do not show the name: on hover or focus a label
    * names them ("6 Clean water · $1.2B"). */
   const [hint, setHint] = useState<string | null>(null);
   const hinted = tiles.find(
-    (tile) => tile.group.id === hint && isSmall(tile.rect),
+    (tile) =>
+      tile.group.id === hint &&
+      (isSmall(tile.rect) || tight?.has(tile.group.id)),
   );
 
   return (
@@ -172,9 +227,12 @@ export function Mosaic({
           (selected !== null && !isSelected) ||
           (matches !== null && !matches.has(group.id));
         const Icon = group.icon;
+        const isTight = tight?.has(group.id) ?? false;
         return (
           <button
             key={group.id}
+            data-group={group.id}
+            data-tight={isTight || undefined}
             type="button"
             aria-pressed={isSelected}
             aria-label={`${groupLabel(group)}. ${money(group.spending)}, ${percent(group.share)} of ${year} expenditure; ${countPhrase(group)}.`}
@@ -208,19 +266,30 @@ export function Mosaic({
               </span>
             ) : (
               <>
-                <span aria-hidden className={styles.tileTop}>
+                <span aria-hidden data-part="top" className={styles.tileTop}>
                   {group.kicker && group.lens === "goal" && (
                     <span className={styles.tileKicker}>{group.kicker}</span>
                   )}
-                  <span className={styles.tileName}>{group.short}</span>
+                  {!isTight ? (
+                    <span className={styles.tileName}>{group.short}</span>
+                  ) : (
+                    !(group.lens === "goal" && group.kicker) &&
+                    Icon && <Icon strokeWidth={2} />
+                  )}
                 </span>
-                <span aria-hidden className={styles.tileFigures}>
+                <span
+                  aria-hidden
+                  data-part="figures"
+                  className={styles.tileFigures}
+                >
                   <span className={styles.tileShare}>
                     {percent(group.share)}
                   </span>
-                  <span className={styles.tileMoney}>
-                    {money(group.spending)}
-                  </span>
+                  {!isTight && (
+                    <span className={styles.tileMoney}>
+                      {money(group.spending)}
+                    </span>
+                  )}
                 </span>
               </>
             )}

@@ -1,10 +1,17 @@
 "use client";
 
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import Image from "next/image";
-import { ArrowRight, Users } from "lucide-react";
-import { ResultCard } from "../shared/card";
+import { ArrowRight, Info, Users } from "lucide-react";
+import { ResultCard, has2025Achievement, resultRowCell } from "../shared/card";
 import {
   ActionPill,
   Chip,
@@ -15,12 +22,13 @@ import {
 } from "@/components/look";
 import type { SentenceFilterState } from "../shared/sentence";
 import {
-  filteredMoneyNote,
+  allSecretariatMoney,
+  chfNote,
   formatMoneyOn,
-  moneyScope,
   moneyValue,
+  moneyWords,
   peacekeepingNote,
-  selectionMoney,
+  sectionOnlyMoney,
   separateOrganizationsNote,
 } from "../shared/money";
 import type { ExplorerResult } from "@/lib/result-explorer";
@@ -34,13 +42,18 @@ import {
   featuredResults,
   mentionsPeacekeeping,
   noOwnMoneyTexts,
-  reported,
+  officeRests,
+  searchMatch,
   spendingClaim,
+  sectionShareBase,
   storyMoney,
+  type BudgetLevel,
   type Story as StoryData,
 } from "./model";
-import { LeadFeature } from "./LeadFeature";
-import { ProgrammePanel, type AreaTotal } from "./ProgrammePanel";
+import { Trail, unitTrail } from "./BudgetPanel";
+import type { UnitText } from "./data";
+import { ResultNavProvider, useOpenResult } from "./ResultNav";
+import { ProgrammePanel } from "./ProgrammePanel";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
 import { ResultsPanel } from "./ResultsPanel";
 import { Reveal, revealData, useShown } from "./Reveal";
@@ -188,12 +201,11 @@ function Hero({
             </p>
           )}
           {story.headline && (
+            // One source line in every chapter; a report spending figure
+            // is explained under "About these figures" (S3).
             <p className="mt-3 text-xs text-white/65">
-              {spendingClaim(story.headline)
-                ? // The report's own figure; not comparable with the
-                  // programme money below (C1).
-                  `${spendingClaim(story.headline)} (Annual Report ${priorityAreaPhotoReport.year} of the Secretary-General).`
-                : `Annual Report ${priorityAreaPhotoReport.year} of the Secretary-General`}
+              Annual Report {priorityAreaPhotoReport.year} of the
+              Secretary-General
             </p>
           )}
         </div>
@@ -229,6 +241,8 @@ export function Story({
   filter,
   eager,
   scopeNote,
+  texts,
+  onBudget,
   onAnchor,
   edition,
   budget,
@@ -244,6 +258,10 @@ export function Story({
   eager: boolean;
   /** What the chapter money leaves out (C1); given to the first chapter. */
   scopeNote: string | null;
+  /** Strategy texts of the programme units (server data); null: none. */
+  texts: Record<string, UnitText> | null;
+  /** Opens the budget browser at a level (from a programme's path). */
+  onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
   /** Called before a chip changes the filter, to keep this chapter in view. */
   onAnchor: (id: string) => void;
 } & Shared) {
@@ -254,9 +272,14 @@ export function Story({
   const ready = filter.ready;
   const [moreChips, setMoreChips] = useState(false);
   const [allTiles, setAllTiles] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutId = useId();
   const [sort, setSort] = useState<Sort>("size");
   const [panel, setPanel] = useState<Panel | null>(null);
   const [resultsOpener, setResultsOpener] = useState<HTMLElement | null>(null);
+  const openResult = useOpenResult();
+  // Following the budget path from a result closes this chapter's panel.
+  const leave = useCallback(() => setPanel(null), []);
   const year = edition - 2;
 
   // Chips: the chapter's groups. Without a "for", each shows how many of
@@ -276,10 +299,28 @@ export function Story({
     filter.set({ who: value });
   };
 
-  const featured = useMemo(
-    () => featuredResults(results, 3, edition - 2),
-    [results, edition],
-  );
+  // With a filter and a small set, every matching result shows, so the
+  // count on the chosen chip is what the reader sees.
+  const featuredCount = match && results.length <= 6 ? results.length : 3;
+  // A free-text search: results that show the searched words on the card
+  // come first (S6); the others say where the words are.
+  const query = filter.state.query.trim();
+  const featured = useMemo(() => {
+    if (!query) return featuredResults(results, featuredCount, edition - 2);
+    const visible = results.filter(
+      (result) => searchMatch(result, query).shown,
+    );
+    const first = featuredResults(visible, featuredCount, edition - 2);
+    return [
+      ...first,
+      ...featuredResults(
+        results.filter((result) => !visible.includes(result)),
+        featuredCount - first.length,
+        edition - 2,
+      ),
+    ];
+  }, [results, featuredCount, edition, query]);
+  const allIn2025 = featured.every(has2025Achievement);
 
   // Money by the shared rule (as in the Zoom map): programmes carry their
   // own share, offices their whole budget line; never a single result.
@@ -288,58 +329,36 @@ export function Story({
     () => noOwnMoneyTexts(budget, story),
     [budget, story],
   );
-  // Chapter total: without a filter every office here counts its whole
-  // line; with one, only the programmes with matching results (and the
-  // office rest where a matching programme has no money of its own).
-  const total = useMemo(
-    () =>
-      reported(
-        selectionMoney({
-          budget,
-          results,
-          universe: story.results,
-          filtered: Boolean(match),
-        }),
-      ),
-    [budget, results, story.results, match],
-  );
-  const areaTotal = useMemo<AreaTotal | null>(() => {
-    const whole = reported(
-      selectionMoney({
-        budget,
-        results: story.results,
-        universe: story.results,
-        filtered: false,
-      }),
-    );
-    return whole
-      ? {
-          money: whole,
-          programmes: story.units.length,
-          title: story.title,
-          peacekeeping: mentionsPeacekeeping(story),
-        }
-      : null;
-  }, [budget, story]);
-  const tiles = useMemo<TileUnit[]>(() => {
+  const { tiles, extraRows } = useMemo(() => {
     const ids = new Set(results.map((result) => result.id));
-    const list = units
-      .map((unit) => ({
-        unit,
-        count: unit.results.filter((result) => ids.has(result.id)).length,
-        money: money.units.get(unit.key) ?? null,
-        noMoney: noMoney.get(unit.key) ?? "",
-      }))
-      .filter(({ count }) => count > 0);
-    return list.sort(
+    const shown = units.filter((unit) =>
+      unit.results.some((result) => ids.has(result.id)),
+    );
+    // Office money not split by programme: once, so the tiles add up.
+    const rests = officeRests({
+      units: shown,
+      offices: (entityId) => money.offices.get(entityId),
+      own: (unit) => money.units.get(unit.key) ?? null,
+      sections: sectionOnlyMoney(budget, results),
+      filtered: Boolean(match),
+    });
+    const list: TileUnit[] = shown.map((unit) => ({
+      unit,
+      count: unit.results.filter((result) => ids.has(result.id)).length,
+      money: money.units.get(unit.key) ?? null,
+      noMoney: rests.words.get(unit.key) ?? noMoney.get(unit.key) ?? "",
+      rest: rests.carry.get(unit.key) ?? null,
+    }));
+    const tileMoney = (tile: TileUnit) =>
+      moneyValue(tile.money ?? tile.rest?.money ?? null, "all");
+    list.sort(
       (a, b) =>
-        (sort === "money"
-          ? moneyValue(b.money, "all") - moneyValue(a.money, "all")
-          : b.count - a.count) ||
+        (sort === "money" ? tileMoney(b) - tileMoney(a) : b.count - a.count) ||
         b.count - a.count ||
         a.unit.name.localeCompare(b.unit.name),
     );
-  }, [results, units, money, noMoney, sort]);
+    return { tiles: list, extraRows: rests.extra };
+  }, [results, units, money, noMoney, sort, match, budget]);
   const matchedOf = (unit: ProgrammeUnit) => {
     if (!match) return null;
     const ids = new Set(results.map((result) => result.id));
@@ -351,6 +370,8 @@ export function Story({
     /^(unhcr|unrwa)$/i.test(unit.entity.code ?? ""),
   );
   const headingId = `${story.id}-heading`;
+  const reportClaim = story.headline ? spendingClaim(story.headline) : null;
+  const allSpending = formatMoneyOn(allSecretariatMoney(budget));
   const style = {
     ...areaStyle(story.name, context),
     // The page already pads scrolling by the site header height; leave
@@ -363,255 +384,283 @@ export function Story({
   const shownTiles = allTiles ? tiles : tiles.slice(0, tilePreview);
 
   return (
-    <section
-      id={story.id}
-      data-story
-      aria-labelledby={headingId}
-      style={style}
-      className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
-    >
-      <Hero story={story} headingId={headingId} eager={eager} />
-
-      <div
-        className={cn(pageContainer, "mt-8 space-y-10 sm:mt-10 sm:space-y-12")}
+    <ResultNavProvider leave={leave}>
+      <section
+        id={story.id}
+        data-story
+        aria-labelledby={headingId}
+        style={style}
+        className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
       >
-        {chips.length > 0 && (
-          <Rail label="Who it serves" color={story.color}>
-            <div
-              role="group"
-              aria-label="Show results for one group (changes the sentence above)"
-              className={cn(styles.areaChips, "flex flex-wrap gap-2")}
-            >
-              <Chip
-                selected={who === null}
-                icon={Users}
-                onClick={() => chooseWho(null)}
-                className="shrink-0"
+        <Hero story={story} headingId={headingId} eager={eager} />
+
+        <div
+          className={cn(
+            pageContainer,
+            "mt-8 space-y-10 sm:mt-10 sm:space-y-12",
+          )}
+        >
+          {chips.length > 0 && (
+            <Rail label="Who it serves" color={story.color}>
+              <div
+                role="group"
+                aria-label="Show results for one group (changes the sentence above)"
+                className={cn(styles.areaChips, "flex flex-wrap gap-2")}
               >
-                Everyone
-              </Chip>
-              {visibleChips.map(({ value, count }) => (
                 <Chip
-                  key={value}
-                  selected={who === value}
-                  icon={beneficiaryIcon(value)}
-                  count={ready ? count : undefined}
-                  onClick={() => chooseWho(who === value ? null : value)}
-                  title={value}
+                  selected={who === null}
+                  icon={Users}
+                  onClick={() => chooseWho(null)}
                   className="shrink-0"
                 >
-                  {value === who && filter.display.who
-                    ? filter.display.who
-                    : beneficiaryLabel(value)}
+                  Everyone
                 </Chip>
-              ))}
-              {hiddenChips > 0 && (
-                <button
-                  type="button"
-                  aria-expanded={moreChips}
-                  onClick={() => setMoreChips((value) => !value)}
-                  className={cn(
-                    "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
-                    focusRing,
-                  )}
-                >
-                  {moreChips ? "Fewer" : `+${hiddenChips} more`}
-                </button>
-              )}
-            </div>
-          </Rail>
-        )}
+                {visibleChips.map(({ value, count }) => (
+                  <Chip
+                    key={value}
+                    selected={who === value}
+                    icon={beneficiaryIcon(value)}
+                    count={ready ? count : undefined}
+                    onClick={() => chooseWho(who === value ? null : value)}
+                    title={value}
+                    className="shrink-0"
+                  >
+                    {value === who && filter.display.who
+                      ? filter.display.who
+                      : beneficiaryLabel(value)}
+                  </Chip>
+                ))}
+                {hiddenChips > 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={moreChips}
+                    onClick={() => setMoreChips((value) => !value)}
+                    className={cn(
+                      "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
+                      focusRing,
+                    )}
+                  >
+                    {moreChips ? "Fewer" : `+${hiddenChips} more`}
+                  </button>
+                )}
+              </div>
+            </Rail>
+          )}
 
-        {featured.length > 0 && (
-          <Rail
-            label={match ? "Matching results" : "What was achieved"}
-            color={story.color}
-            actions={
-              results.length > featured.length ? (
-                <ActionPill
-                  variant="primary"
-                  icon={ArrowRight}
-                  aria-haspopup="dialog"
-                  onClick={(event) => {
-                    setResultsOpener(event.currentTarget);
-                    setPanel({ kind: "results", opener: event.currentTarget });
-                  }}
-                >
-                  See all {ready ? `${results.length} ` : ""}
-                  {match ? "matching " : ""}results
-                </ActionPill>
-              ) : null
-            }
-          >
-            <ul className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {featured.map((result, index) => (
-                <li
-                  key={result.id}
-                  className={
-                    index === 0 ? "h-full md:col-span-2 lg:col-span-1" : ""
-                  }
-                >
-                  {index === 0 ? (
-                    <LeadFeature
-                      result={result}
-                      context={context}
-                      edition={edition}
-                    />
-                  ) : (
+          {featured.length > 0 && (
+            <Rail
+              label={
+                match
+                  ? "Matching results"
+                  : allIn2025
+                    ? "Results in 2025"
+                    : "Selected results"
+              }
+              color={story.color}
+              actions={
+                results.length > featured.length ? (
+                  <ActionPill
+                    variant="primary"
+                    icon={ArrowRight}
+                    aria-haspopup="dialog"
+                    onClick={(event) => {
+                      setResultsOpener(event.currentTarget);
+                      setPanel({
+                        kind: "results",
+                        opener: event.currentTarget,
+                      });
+                    }}
+                  >
+                    See all {ready ? `${results.length} ` : ""}
+                    {match ? "matching " : ""}results
+                  </ActionPill>
+                ) : null
+              }
+            >
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {featured.map((result) => (
+                  <li key={result.id} className={resultRowCell}>
                     <ResultCard
                       result={result}
                       context={context}
                       edition={edition}
+                      onOpen={openResult}
+                      note={query ? searchMatch(result, query).note : null}
                     />
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Rail>
-        )}
+                  </li>
+                ))}
+              </ul>
+            </Rail>
+          )}
 
-        {tiles.length > 0 && (
-          <Rail
-            label="The programmes behind it"
-            color={story.color}
-            actions={
-              <SortMenu
-                label="Sort programmes"
-                value={sort}
-                onChange={(value) => setSort(value as Sort)}
-                options={[
-                  { value: "size", label: "most results" },
-                  { value: "money", label: "most money" },
-                ]}
-                align="end"
-              />
-            }
-          >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-              <p className="max-w-4xl text-sm text-foreground/75">
-                {!ready ? null : match ? (
-                  <>
-                    {tiles.length} matching{" "}
-                    {tiles.length === 1 ? "programme" : "programmes"}
-                    {total && (
-                      <>
-                        :{" "}
-                        <span className="font-semibold text-foreground tabular-nums">
-                          {formatMoneyOn(total)}
-                        </span>{" "}
-                      </>
-                    )}
-                    .{" "}
-                    <span className="text-foreground/60">
-                      {moneyScope.matching} (all funding sources).{" "}
-                      {filteredMoneyNote}
-                    </span>
-                  </>
-                ) : (
-                  total && (
-                    <>
-                      The offices of these {story.units.length} programmes:{" "}
-                      <span className="font-semibold text-foreground tabular-nums">
-                        {formatMoneyOn(total)}
-                      </span>
-                      .{" "}
-                      <span className="text-foreground/60">
-                        {moneyScope.results} (all funding sources).
-                      </span>
-                    </>
-                  )
-                )}
-                {ready && mentionsPeacekeeping(story) && ` ${peacekeepingNote}`}
-                {ready && separateOrganizations && (
-                  <span className="text-foreground/60">
-                    {" "}
-                    {separateOrganizationsNote}
-                  </span>
-                )}
-                {ready && scopeNote && (
-                  <span className="text-foreground/60"> {scopeNote}</span>
-                )}
-              </p>
-            </div>
-            <ProgrammeTiles
-              units={shownTiles}
-              phoneLimit={allTiles ? undefined : tilePreviewPhone}
-              showCounts={ready}
-              year={year}
-              onOpen={(unit, opener) =>
-                setPanel({
-                  kind: "programme",
-                  unit,
-                  opener,
-                  fromResults: false,
-                })
+          {tiles.length > 0 && (
+            <Rail
+              label="The programmes behind it"
+              color={story.color}
+              actions={
+                <SortMenu
+                  label="Sort programmes"
+                  value={sort}
+                  onChange={(value) => setSort(value as Sort)}
+                  options={[
+                    { value: "size", label: "most results" },
+                    { value: "money", label: "most money" },
+                  ]}
+                  align="end"
+                />
               }
-            />
-            {tiles.length > tilePreviewPhone && (
-              // A wrapper hides it: ActionPill's own display would win.
-              <div
-                className={cn(
-                  "mt-5",
-                  !allTiles && tiles.length <= tilePreview && "sm:hidden",
+            >
+              <ProgrammeTiles
+                units={shownTiles}
+                extra={shownTiles.length === tiles.length ? extraRows : []}
+                phoneLimit={allTiles ? undefined : tilePreviewPhone}
+                showCounts={ready}
+                year={year}
+                onOpen={(unit, opener) =>
+                  setPanel({
+                    kind: "programme",
+                    unit,
+                    opener,
+                    fromResults: false,
+                  })
+                }
+              />
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {tiles.length > tilePreviewPhone && (
+                  // A wrapper hides it: ActionPill's own display would win.
+                  <div
+                    className={cn(
+                      !allTiles && tiles.length <= tilePreview && "sm:hidden",
+                    )}
+                  >
+                    {/* Primary: the tint button would vanish on the band. */}
+                    <ActionPill
+                      variant="primary"
+                      aria-expanded={allTiles}
+                      onClick={() => setAllTiles((value) => !value)}
+                    >
+                      {allTiles
+                        ? "Show fewer programmes"
+                        : `Show all ${tiles.length} programmes`}
+                    </ActionPill>
+                  </div>
                 )}
-              >
-                <ActionPill
-                  aria-expanded={allTiles}
-                  onClick={() => setAllTiles((value) => !value)}
-                >
-                  {allTiles
-                    ? "Show fewer programmes"
-                    : `Show all ${tiles.length} programmes`}
-                </ActionPill>
+                {ready && (
+                  <button
+                    type="button"
+                    aria-expanded={aboutOpen}
+                    aria-controls={aboutId}
+                    onClick={() => setAboutOpen((value) => !value)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
+                      focusRing,
+                    )}
+                  >
+                    <Info aria-hidden="true" className="size-4" />
+                    About these figures
+                  </button>
+                )}
               </div>
-            )}
-          </Rail>
-        )}
-      </div>
+              {ready && aboutOpen && (
+                // The notes on the money, out of the way until asked for.
+                <div
+                  id={aboutId}
+                  className="mt-3 max-w-3xl space-y-1.5 text-sm text-foreground/75"
+                >
+                  <p>
+                    Money is {moneyWords("all", year)}, for each programme. An
+                    office&apos;s money that is not split by programme shows
+                    once, so the figures add up.
+                  </p>
+                  {reportClaim && (
+                    // The report's own figure; not comparable with the
+                    // programme money here (C1).
+                    <p>
+                      {reportClaim}
+                      {allSpending
+                        ? `; the ${allSpending} on this site does not include peacekeeping`
+                        : ""}{" "}
+                      (Annual Report {priorityAreaPhotoReport.year} of the
+                      Secretary-General).
+                    </p>
+                  )}
+                  {mentionsPeacekeeping(story) && <p>{peacekeepingNote}</p>}
+                  {separateOrganizations && <p>{separateOrganizationsNote}</p>}
+                  {scopeNote && <p>{scopeNote}</p>}
+                  {units.some((unit) => unit.entity.id === "itc") && (
+                    <p>{chfNote}</p>
+                  )}
+                </div>
+              )}
+            </Rail>
+          )}
+        </div>
 
-      <ResultsPanel
-        story={story}
-        open={panel?.kind === "results"}
-        results={results}
-        units={units}
-        forWhom={who ? filter.display.who : null}
-        // Back to "See all" on close; not while handing over to a programme.
-        returnFocus={panel?.kind === "programme" ? null : resultsOpener}
-        onClose={() => setPanel(null)}
-        onUnit={(unit) =>
-          panel &&
-          setPanel({
-            kind: "programme",
-            unit,
-            opener: panel.opener,
-            fromResults: true,
-          })
-        }
-        edition={edition}
-        context={context}
-      />
-      {panel?.kind === "programme" && (
-        <ProgrammePanel
+        <ResultsPanel
           story={story}
-          unit={panel.unit}
-          matched={matchedOf(panel.unit)}
-          areaTotal={areaTotal}
-          unitMoney={money.units.get(panel.unit.key) ?? null}
-          office={money.offices.get(panel.unit.entity.id) ?? null}
-          noMoney={noMoney.get(panel.unit.key) ?? ""}
-          returnFocus={panel.opener}
-          onBack={
-            panel.fromResults
-              ? () => setPanel({ kind: "results", opener: panel.opener })
-              : undefined
-          }
+          open={panel?.kind === "results"}
+          results={results}
+          units={units}
+          forWhom={who ? filter.display.who : null}
+          query={query}
+          // Back to "See all" on close; not while handing over to a programme.
+          returnFocus={panel?.kind === "programme" ? null : resultsOpener}
           onClose={() => setPanel(null)}
+          onUnit={(unit) =>
+            panel &&
+            setPanel({
+              kind: "programme",
+              unit,
+              opener: panel.opener,
+              fromResults: true,
+            })
+          }
           edition={edition}
-          budget={budget}
-          mandates={mandates}
           context={context}
         />
-      )}
-    </section>
+        {panel?.kind === "programme" && (
+          <ProgrammePanel
+            story={story}
+            unit={panel.unit}
+            matched={matchedOf(panel.unit)}
+            areaTotal={
+              // One base everywhere: the programme's budget section (S8).
+              panel.unit.section
+                ? sectionShareBase(
+                    budget,
+                    panel.unit.section,
+                    mentionsPeacekeeping(story),
+                  )
+                : null
+            }
+            unitMoney={money.units.get(panel.unit.key) ?? null}
+            office={money.offices.get(panel.unit.entity.id) ?? null}
+            noMoney={noMoney.get(panel.unit.key) ?? ""}
+            text={texts?.[panel.unit.key] ?? null}
+            trail={
+              <Trail
+                steps={unitTrail(panel.unit)}
+                onStep={(level) => {
+                  const opener = panel.opener;
+                  setPanel(null);
+                  onBudget(level, opener);
+                }}
+              />
+            }
+            returnFocus={panel.opener}
+            onBack={
+              panel.fromResults
+                ? () => setPanel({ kind: "results", opener: panel.opener })
+                : undefined
+            }
+            onClose={() => setPanel(null)}
+            edition={edition}
+            budget={budget}
+            mandates={mandates}
+            context={context}
+          />
+        )}
+      </section>
+    </ResultNavProvider>
   );
 }

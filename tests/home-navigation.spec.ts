@@ -2,15 +2,14 @@ import { test, expect, type Page } from "@playwright/test";
 
 const title = "What the UN does, for whom, and what it achieves";
 
-/** The two "ways in" cards: the UN Secretariat and the UN System. */
+/** The two parts of the home page with ways in: the hero (UN Secretariat)
+ * and the UN System band. */
 function worlds(page: Page) {
-  const region = page.getByRole("region", { name: /^Two ways in/ });
-  const cards = region.getByRole("article");
   return {
-    cards,
-    // Each card starts with its eyebrow.
-    secretariat: cards.filter({ hasText: /^UN Secretariat/ }),
-    system: cards.filter({ hasText: /^UN System/ }),
+    secretariat: page.getByRole("region", { name: title }),
+    system: page.getByRole("region", {
+      name: "The UN System and the 17 Goals",
+    }),
   };
 }
 
@@ -33,7 +32,7 @@ for (const width of [1440, 390, 320]) {
         .first(),
     ).toHaveAttribute("href", "/");
 
-    // Nine priority-area photos, each with its credit, each opening Stories.
+    // Nine priority-area photos, each with its credit, each opening its chapter.
     const mosaic = page.getByRole("list", {
       name: "The nine priority areas of the UN Secretariat",
     });
@@ -42,38 +41,54 @@ for (const width of [1440, 390, 320]) {
     for (const link of await mosaic.getByRole("link").all()) {
       await expect(link).toHaveAttribute(
         "href",
-        /^\/secretariat\/results\/\?view=n6-stories&about=/,
+        /^\/secretariat\/results\/\?about=/,
       );
       await expect(link).toHaveAccessibleName(/Photo: .+/);
     }
 
-    const { cards, secretariat, system } = worlds(page);
-    await expect(cards).toHaveCount(2);
+    // Under the hero: the UN System band, one link per Goal.
+    const goals = page.getByRole("list", {
+      name: "The 17 Sustainable Development Goals",
+    });
+    await expect(goals.getByRole("link")).toHaveCount(17);
+    for (const [index, link] of (await goals.getByRole("link").all()).entries())
+      await expect(link).toHaveAttribute(
+        "href",
+        `/system/?group=sdg-${index + 1}`,
+      );
+    // Square Goal tiles; no name is cut off, also on small phones.
+    const cut = await goals.getByRole("link").evaluateAll((links) =>
+      links
+        .filter((link) => {
+          const name = link.lastElementChild as HTMLElement;
+          return (
+            name.scrollWidth > name.clientWidth + 1 ||
+            link.scrollHeight > link.clientHeight + 1 ||
+            Math.abs(link.clientWidth - link.clientHeight) > 1
+          );
+        })
+        .map((link) => link.textContent),
+    );
+    expect(cut).toEqual([]);
+    const { secretariat, system } = worlds(page);
     await expect(
-      secretariat.getByRole("link", { name: /^Read the stories/ }),
-    ).toHaveAttribute("href", "/secretariat/results/?view=n6-stories");
+      secretariat.getByRole("link", { name: /^Explore the results/ }),
+    ).toHaveAttribute("href", "/secretariat/results/");
+    // Only the default results view is linked; never the prototype views.
+    await expect(page.locator('a[href*="view="]')).toHaveCount(0);
     await expect(
-      secretariat.getByRole("link", { name: /^Find results/ }),
-    ).toHaveAttribute("href", "/secretariat/results/?view=n5-finder");
-    await expect(
-      secretariat.getByRole("link", { name: /^Deliverables/ }),
+      secretariat.getByRole("link", { name: /^Explore the deliverables/ }),
     ).toHaveAttribute("href", /^\/secretariat\/deliverables\/?$/);
     await expect(
       system.getByRole("link", { name: /^Organizations by Goal/ }),
     ).toHaveAttribute("href", /^\/system\/(organizations\/?)?$/);
     await expect(
-      system.getByRole("link", { name: /^Country teams/ }),
+      system.getByRole("link", { name: /^Country-team plans/ }),
     ).toHaveAttribute("href", /^\/system\/country-teams\/?$/);
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
-    if (width >= 1024) {
-      const left = await secretariat.boundingBox();
-      const right = await system.boundingBox();
-      expect(Math.abs(left!.y - right!.y)).toBeLessThan(2);
-      expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
-    }
     await page.screenshot({
       path: `/tmp/results-home-${width}.png`,
       fullPage: true,
@@ -88,14 +103,14 @@ test("homepage entries open the four section pages and reload at the same destin
   for (const [world, link, href, tab, navigation] of [
     [
       "secretariat",
-      /^Read the stories/,
-      /\/secretariat\/results\/\?view=n6-stories$/,
+      /^Explore the results/,
+      /\/secretariat\/results\/$/,
       /^Results/,
       "UN Secretariat pages",
     ],
     [
       "secretariat",
-      /^Deliverables/,
+      /^Explore the deliverables/,
       /\/secretariat\/deliverables\/$/,
       /^Deliverables/,
       "UN Secretariat pages",
@@ -109,7 +124,7 @@ test("homepage entries open the four section pages and reload at the same destin
     ],
     [
       "system",
-      /^Country teams/,
+      /^Country-team plans/,
       /\/system\/country-teams\/$/,
       /^Country teams/,
       "UN System pages",

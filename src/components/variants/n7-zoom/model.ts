@@ -359,7 +359,7 @@ export function shownChildren(
         b.matching - a.matching ||
         b.node.results.length - a.node.results.length,
     );
-  // Swiss francs size their tile at par: only a layout aid, never a value.
+  // `chf` is 0 since money converts ITC's francs at the UN budget rate.
   const sizeOf = (kid: Size) => kid.value + kid.chf;
   const total = kids.reduce((sum, kid) => sum + sizeOf(kid), 0);
   if (minShare <= 0 || total <= 0)

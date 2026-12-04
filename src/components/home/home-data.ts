@@ -11,7 +11,12 @@ import {
   budgetEntities,
   budgetSections,
 } from "@/lib/programme-budget";
-import { hasUnitFigure, resultHighlight } from "@/lib/result-highlight";
+import {
+  declined,
+  hasUnitFigure,
+  resultAchievement,
+  resultHighlight,
+} from "@/lib/result-highlight";
 import { resultThumbnail } from "@/lib/result-thumbnail";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
@@ -100,6 +105,7 @@ function explorerResults(): ExplorerResult[] {
           : undefined,
         thumbnail: resultThumbnail(result, budgetEdition),
         highlight: resultHighlight(result, kind, budgetEdition),
+        achievement: resultAchievement(result, kind, budgetEdition),
         priority: priorities.get(reference.entity) ?? "Other",
       };
     });
@@ -144,15 +150,12 @@ const featuredTitles = [
 
 /** Site rule E6 for featured results: an achieved figure with a unit
  * (shared rule), whose latest actual value is in the reported year, and that
- * is either a single achievement or higher than the year before. */
+ * did not decline (shared `declined`, which knows "lower is better"). */
 function featurable(result: ExplorerResult, year: number) {
   const highlight = result.highlight;
   if (!hasUnitFigure(result) || highlight?.kind !== "figure") return false;
-  const actual = [...highlight.actual].sort((a, b) => a.year - b.year);
-  const last = actual.at(-1);
-  if (!last || last.year !== year) return false;
-  const before = actual.at(-2);
-  return !before || last.value > before.value;
+  const last = [...highlight.actual].sort((a, b) => a.year - b.year).at(-1);
+  return last?.year === year && !declined(highlight);
 }
 
 export function homeData() {
@@ -174,7 +177,6 @@ export function homeData() {
       slug: slugify(name),
       color: areaColor(priority, context),
       results: own.length,
-      achieved: own.filter((result) => result.kind === "performance").length,
       photo: {
         src: photo.src,
         alt: photo.caption,
@@ -193,21 +195,21 @@ export function homeData() {
       );
     return result;
   });
-  // Secretariat money: all budget sections (S-all), 2025 expenditure; the
-  // ITC part stays in Swiss francs (see shared/money).
+  // Secretariat money: all budget sections (S-all), 2025 expenditure, one
+  // US dollar figure (shared/money converts ITC's Swiss francs).
   const money = allSecretariatMoney(secretariatBudget);
   if (!money) throw new Error("No Secretariat expenditure for the home page");
 
-  /** All and achieved results that match. */
-  const count = (match: (result: ExplorerResult) => boolean) => {
-    const matching = results.filter(match);
-    return {
-      all: matching.length,
-      achieved: matching.filter((result) => result.kind === "performance")
-        .length,
-    };
-  };
+  /** Number of results that match. */
+  const count = (match: (result: ExplorerResult) => boolean) =>
+    results.filter(match).length;
   const who = "Women and girls";
+  /** Results for one group of people, as the results view filters it. */
+  const forGroup = (group: string) => {
+    const results = count((result) => result.beneficiaries.includes(group));
+    if (!results) throw new Error(`No results for ${group}`);
+    return { group, results };
+  };
 
   // Goal 0 is the "Non-SDG" row, shown apart as nonSdgSpending.
   const goals = systemEntities.goals
@@ -216,6 +218,12 @@ export function homeData() {
       number: goal.number,
       name: goal.name,
       spending: goal.spending,
+      // Organizations with 2025 spending on this Goal (CEB).
+      organizations: systemEntities.entities.filter(
+        (entity) =>
+          (entity.sdgSpending as Record<string, number>)[String(goal.number)] >
+          0,
+      ).length,
     }))
     .sort((a, b) => a.number - b.number);
 
@@ -224,9 +232,19 @@ export function homeData() {
     reportedYear,
     secretariat: {
       results: results.length,
-      achieved: achieved.length,
-      planned: results.length - achieved.length,
-      offices: new Set(results.map((result) => result.reference.entity)).size,
+      // Results with what was achieved in the reported year (figure,
+      // measure or narrative; see resultAchievement).
+      achieved: results.filter((result) => result.achievement).length,
+      // Offices, departments and missions that report results or
+      // deliverables. Deliverable groups without an office of their own
+      // (ids "source-…": cross-cutting tables, special political missions
+      // as a group) are not offices and are left out.
+      offices: new Set([
+        ...results.map((result) => result.reference.entity),
+        ...deliverables.records
+          .map((record) => record.entity.id)
+          .filter((id) => !id.startsWith("source-")),
+      ]).size,
       deliverables: deliverables.records.length,
       money: { year: secretariatBudget.year, ...money },
     },
@@ -243,6 +261,11 @@ export function homeData() {
       africaResults: count((result) =>
         placeKeys(result, regions).has("region:Africa"),
       ),
+      youth: forGroup("Youth"),
+      vulnerable: forGroup(
+        "Refugees, minorities and other groups in vulnerable situations",
+      ),
+      developing: forGroup("LDCs, LLDCs, SIDS and other developing countries"),
     },
     system: {
       year: systemEntities.year,
@@ -251,7 +274,14 @@ export function homeData() {
       notByGoal: systemEntities.nonSdgSpending,
       goals,
       countryTeams: {
-        plans: Object.keys(plans.plans).length,
+        // The latest plan of each country, as the country-teams page
+        // counts them; a multi-country plan counts once. (The manifest
+        // also lists earlier plans.)
+        latestPlans: new Set(
+          Object.values(plans.countries).map(
+            (country) => country.latest_plan_id,
+          ),
+        ).size,
         countries: Object.keys(plans.countries).length,
         reportedYear: uninfoExpenditure.year,
         reported: uninfoExpenditure.uninfoExpenditure,

@@ -180,7 +180,11 @@ export function OfficeBody({
           />
         )}
         <Link
-          href="/secretariat/results/?view=n5-finder"
+          href={
+            known
+              ? `/secretariat/results/?by=entity:${encodeURIComponent(first.entity.id.toLowerCase())}`
+              : "/secretariat/results/"
+          }
           className="inline-flex items-center gap-1 font-medium text-un-blue-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-un-blue"
         >
           Results
@@ -238,7 +242,7 @@ export function OfficeBody({
               key={subcategory}
               heading={subcategory ? subcategoryName(subcategory) : "Other"}
             >
-              <ul className="flex flex-col gap-2 border-s-3 border-(--area) ps-4 text-[15px] leading-relaxed font-light">
+              <ul className="flex flex-col gap-2 text-[15px] leading-relaxed font-light">
                 {items.map((item) => (
                   <li key={item.id}>{capitalize(narrativeBody(item))}</li>
                 ))}
