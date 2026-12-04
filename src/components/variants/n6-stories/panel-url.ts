@@ -29,3 +29,43 @@ export function panelPatch(
     programme: level?.kind === "unit" ? level.key : null,
   };
 }
+
+function sameLevel(a: BudgetLevel, b: BudgetLevel) {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export type PanelSync =
+  | { action: "keep" }
+  | { action: "close" }
+  | { action: "open"; level: PanelLevel };
+
+/** What Back/Forward (popstate) does to the panels, so the screen matches
+ * the URL: open the panel the URL names (as a new stack) unless it is
+ * already on top; close a result or programme panel the URL no longer
+ * names; keep anything else (budget and section levels have no key). */
+export function panelOnPopstate(
+  search: string,
+  top: BudgetLevel | undefined,
+): PanelSync {
+  const level = panelFromSearch(search);
+  if (level)
+    return top && sameLevel(top, level)
+      ? { action: "keep" }
+      : { action: "open", level };
+  return top?.kind === "result" || top?.kind === "unit"
+    ? { action: "close" }
+    : { action: "keep" };
+}
+
+/** Id of the element that gets focus when a panel opened from the URL
+ * (no opener) closes: the heading of the chapter of its priority area,
+ * else the main content. */
+export function fallbackFocusId(
+  priority: string | null | undefined,
+  chapters: readonly { id: string; name: string }[],
+) {
+  const chapter = priority
+    ? chapters.find((entry) => entry.name === priority)
+    : undefined;
+  return chapter ? `${chapter.id}-heading` : "main-content";
+}

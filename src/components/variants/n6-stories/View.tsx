@@ -32,7 +32,12 @@ import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { chapterAbout, landedUrl, landingChapter } from "./landing";
 import { setPageCarry } from "@/components/site/page-carry";
-import { panelFromSearch, panelPatch } from "./panel-url";
+import {
+  fallbackFocusId,
+  panelFromSearch,
+  panelOnPopstate,
+  panelPatch,
+} from "./panel-url";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -212,6 +217,36 @@ export default function View(props: VariantProps) {
   useEffect(() => {
     if (urlRead) updateUrlParams(panelPatch(topLevel));
   }, [urlRead, topLevel]);
+  // Back/Forward: open or close the panel to match the URL. Only popstate,
+  // not our own replace writes or the filter's pushes (no popstate), so
+  // this does not loop; the write above then finds the URL unchanged.
+  useEffect(() => {
+    const onPopState = () => {
+      const sync = panelOnPopstate(
+        window.location.search,
+        navRef.current?.stack.at(-1)?.level,
+      );
+      if (sync.action === "open")
+        setNav({ stack: [{ level: sync.level }], opener: null });
+      else if (sync.action === "close") setNav(null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  // Without an opener (opened from the URL), focus goes to the chapter
+  // heading of the panel's priority area on close, else the main content.
+  const fallbackFocus = useCallback(
+    (level: BudgetLevel) => {
+      const priority =
+        level.kind === "result"
+          ? resultById.get(level.id)?.priority
+          : level.kind === "unit"
+            ? unitByKey.get(level.key)?.priority
+            : null;
+      return document.getElementById(fallbackFocusId(priority, stories));
+    },
+    [resultById, unitByKey, stories],
+  );
 
   // After Back, focus the row the reader left from (once the new panel
   // has taken focus itself).
@@ -594,6 +629,7 @@ export default function View(props: VariantProps) {
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
                     if (nav.opener?.isConnected) nav.opener.focus();
+                    else fallbackFocus(top.level)?.focus();
                   }}
                   trail={
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -612,7 +648,7 @@ export default function View(props: VariantProps) {
               stories={stories}
               texts={texts}
               matches={matchIds}
-              returnFocus={nav.opener}
+              returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
               onOpen={go}
               onBack={back}
               onClose={() => setNav(null)}

@@ -24,7 +24,7 @@ import {
 import { sectionMandatesHref } from "@/lib/secretariat-mandates";
 import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
-import { Drawer } from "./Drawer";
+import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
 import { dropListStub, tint, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
@@ -418,7 +418,7 @@ export function ProgrammePanel({
   trail?: ReactNode;
   /** Strategy paragraphs from the server data; null: use the short lead. */
   text: UnitText | null;
-  returnFocus?: HTMLElement | null;
+  returnFocus?: ReturnFocus;
   areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;

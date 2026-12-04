@@ -145,7 +145,9 @@ function Hero({
         </p>
         <h2
           id={headingId}
-          className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight text-foreground sm:text-5xl"
+          // Focus target when a panel opened from a link closes.
+          tabIndex={-1}
+          className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight text-foreground outline-none sm:text-5xl"
         >
           {story.title}
         </h2>
@@ -191,7 +193,9 @@ function Hero({
           </p>
           <h2
             id={headingId}
-            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight sm:text-5xl"
+            // Focus target when a panel opened from a link closes.
+            tabIndex={-1}
+            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight outline-none sm:text-5xl"
           >
             {story.title}
           </h2>

@@ -14,7 +14,7 @@ import {
 import { entityLabel, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
 import type { UnitText } from "./data";
-import { Drawer } from "./Drawer";
+import { Drawer, type ReturnFocus } from "./Drawer";
 import {
   officeRests,
   sectionShareBase,
@@ -503,7 +503,7 @@ export function BudgetPanel({
   texts: Record<string, UnitText> | null;
   /** Ids of the results that pass the filter; null: no filter. */
   matches: Set<string> | null;
-  returnFocus: HTMLElement | null;
+  returnFocus: ReturnFocus;
   onOpen: (level: BudgetLevel) => void;
   onBack: () => void;
   onClose: () => void;
