@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { ProgrammePage } from "@/components/look/ProgrammePage";
 import { Src } from "@/components/look/SourceOverlay";
 import type { ProgrammeBackbone } from "@/components/look/programme-backbone";
-import { priorityAreaPhoto } from "@/lib/priority-area-context";
 import { resultsProgrammeLinks } from "@/lib/programme-backbone";
 import { withBasePath } from "@/lib/paths";
 
@@ -23,9 +22,6 @@ export function ProgrammeRoute({ backbone }: { backbone: ProgrammeBackbone }) {
     : undefined;
   if (sp && !subprogramme) return <Missing backbone={backbone} sp={sp} />;
   const record = subprogramme ?? entity;
-  const photo = record.priority
-    ? priorityAreaPhoto(record.priority.name)
-    : undefined;
   return (
     <ProgrammePage
       record={record}
@@ -38,11 +34,8 @@ export function ProgrammeRoute({ backbone }: { backbone: ProgrammeBackbone }) {
       meta={backbone}
       host="results"
       links={links}
-      photo={
-        photo
-          ? { src: withBasePath(photo.src), credit: photo.credit }
-          : undefined
-      }
+      home={withBasePath("/")}
+      asset={withBasePath}
     />
   );
 }
