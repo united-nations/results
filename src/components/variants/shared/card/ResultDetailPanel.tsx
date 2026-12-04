@@ -106,7 +106,7 @@ export function ResultDetailPanel({
   const where = resultWhere(result.locations, context);
   const highlight = result.highlight;
   const subprogramme = result.reference.context.subprogramme;
-  const [fullText, setFullText] = useState(false);
+  const [fullText, setFullText] = useState(true);
   const titles = resultTitles(result);
   return (
     <SidePanel
