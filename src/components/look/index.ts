@@ -43,3 +43,4 @@ export {
   typeScale,
   type StatusKey,
 } from "./tokens";
+export { Facets, FacetLink } from "./Facets";

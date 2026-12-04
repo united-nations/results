@@ -4,7 +4,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Landmark } from "lucide-react";
-import { SidePanel } from "@/components/look";
+import { FacetLink, Facets, SidePanel } from "@/components/look";
+import { Src, srcAttrs } from "@/components/look/SourceOverlay";
+import {
+  mandatesSystemDirectoryUrl,
+  openOrganizationUrl,
+} from "@/lib/sister-sites";
 import {
   moneyScope,
   separateOrganizationsNote,
@@ -57,15 +62,36 @@ export function EntityPanel({
       open={entity !== null}
       onOpenChange={onOpenChange}
       color={entityColor(shown)}
-      eyebrow={categoryLabel(shown.category)}
-      title={<PanelTitle entity={shown} />}
-      meta={officialName(shown)}
+      eyebrow={
+        <Src kind="data" from={`${ENTITIES} → entities[].category`}>
+          {categoryLabel(shown.category)}
+        </Src>
+      }
+      title={
+        <Src
+          kind="data"
+          from={`${ENTITIES} → entities[].code, name`}
+          note="Display names: entityTitle/plainName in system-orgs/model.ts."
+        >
+          <PanelTitle entity={shown} />
+        </Src>
+      }
+      meta={
+        officialName(shown) && (
+          <Src kind="data" from={`${ENTITIES} → entities[].name`}>
+            {officialName(shown)}
+          </Src>
+        )
+      }
       style={toneStyle(entityColor(shown))}
     >
       <PanelBody entity={shown} secretariatTotal={secretariatTotal} />
     </SidePanel>
   );
 }
+
+const ENTITIES = "data/system-entities.json";
+const PANEL = "system-orgs/EntityPanel.tsx (repo copy)";
 
 function PanelTitle({ entity }: { entity: Entity }) {
   const name = plainName(entity);
@@ -108,17 +134,43 @@ function PanelBody({
       <div className={styles.panelStats}>
         <EntityLogo entity={entity} size="lg" logo />
         <div>
-          <span className={styles.panelBig}>{money(entity.spending)}</span>
-          <span className={styles.panelBigLabel}>{year} expenditure</span>
+          <span
+            className={styles.panelBig}
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].spending`,
+              "CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).",
+            )}
+          >
+            {money(entity.spending)}
+          </span>
+          <span className={styles.panelBigLabel} {...srcAttrs("repo", PANEL)}>
+            {year} expenditure
+          </span>
         </div>
         <div>
-          <span className={styles.panelBig}>
+          <span
+            className={styles.panelBig}
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].spending / totalSpending`,
+              "Share computed in the browser from one dataset.",
+            )}
+          >
             {percent(entity.spending / total)}
           </span>
-          <span className={styles.panelBigLabel}>of the UN system</span>
+          <span className={styles.panelBigLabel} {...srcAttrs("repo", PANEL)}>
+            of the UN system
+          </span>
         </div>
       </div>
-      <p className={styles.panelScope}>
+      <p
+        className={styles.panelScope}
+        {...srcAttrs(
+          "repo",
+          "system-orgs/model.ts moneyScope, secretariatScopeNote",
+        )}
+      >
         {moneyScope.ceb}, {year}.
         {entity.code === "UN Secretariat" &&
           ` ${secretariatScopeNote(secretariatTotal)}`}
@@ -127,11 +179,24 @@ function PanelBody({
       </p>
 
       {entity.description && (
-        <p className={styles.panelLead}>{entity.description}</p>
+        <p
+          className={styles.panelLead}
+          {...srcAttrs(
+            "data",
+            `${ENTITIES} → entities[].description`,
+            "Description from the UN System Chart (systemchart.un.org).",
+          )}
+        >
+          {entity.description}
+        </p>
       )}
 
       <section aria-labelledby="panel-docs">
-        <h3 id="panel-docs" className={styles.panelHeading}>
+        <h3
+          id="panel-docs"
+          className={styles.panelHeading}
+          {...srcAttrs("repo", PANEL)}
+        >
           Plans and results
         </h3>
         {internal.length > 0 && (
@@ -143,8 +208,21 @@ function PanelBody({
                     <Landmark aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{link.label}</span>
-                    <span className={styles.docHost}>On this site</span>
+                    <span
+                      className={styles.docTitle}
+                      {...srcAttrs(
+                        link.label === "Full programme page" ? "agent" : "repo",
+                        "system-orgs/model.ts secretariatLinks",
+                      )}
+                    >
+                      {link.label}
+                    </span>
+                    <span
+                      className={styles.docHost}
+                      {...srcAttrs("repo", PANEL)}
+                    >
+                      On this site
+                    </span>
                   </span>
                   <ArrowRight aria-hidden className={styles.docGo} />
                 </Link>
@@ -187,7 +265,11 @@ function PanelBody({
 
       {goals.length > 0 && (
         <section aria-labelledby="panel-goals">
-          <h3 id="panel-goals" className={styles.panelHeading}>
+          <h3
+            id="panel-goals"
+            className={styles.panelHeading}
+            {...srcAttrs("repo", PANEL)}
+          >
             Spending by goal, {year}
           </h3>
           <ul className={styles.goalRows}>
@@ -207,11 +289,21 @@ function PanelBody({
                     –
                   </span>
                 )}
-                <span className={styles.goalRowName}>
+                <span
+                  className={styles.goalRowName}
+                  {...srcAttrs("repo", "system-orgs/model.ts goalShortNames")}
+                >
                   {goal.number ? `${goal.number} · ` : ""}
                   {goalShortNames[goal.number]}
                 </span>
-                <span className={styles.goalRowFigures}>
+                <span
+                  className={styles.goalRowFigures}
+                  {...srcAttrs(
+                    "data",
+                    `${ENTITIES} → entities[].sdgSpending`,
+                    "Percent computed in the browser from the same organization's goal split.",
+                  )}
+                >
                   {money(amount)}
                   <span>{Math.round((amount / goalSum) * 100) || "<1"}%</span>
                 </span>
@@ -226,7 +318,11 @@ function PanelBody({
 
       {functions.length > 0 && (
         <section aria-labelledby="panel-functions">
-          <h3 id="panel-functions" className={styles.panelHeading}>
+          <h3
+            id="panel-functions"
+            className={styles.panelHeading}
+            {...srcAttrs("repo", PANEL)}
+          >
             Spending by function, {year}
           </h3>
           <span aria-hidden className={styles.functionBar}>
@@ -248,8 +344,23 @@ function PanelBody({
                   className={styles.legendDot}
                   style={{ background: look?.color }}
                 />
-                <span className="flex-1">{item.label}</span>
-                <span className="tabular-nums">
+                <span
+                  className="flex-1"
+                  {...srcAttrs(
+                    "data",
+                    "data/system-entity-functions-2025.json → functions[].label",
+                  )}
+                >
+                  {item.label}
+                </span>
+                <span
+                  className="tabular-nums"
+                  {...srcAttrs(
+                    "data",
+                    "data/system-entity-functions-2025.json",
+                    "Percent computed in the browser from the same organization's function split.",
+                  )}
+                >
                   {money(amount)} ·{" "}
                   {Math.round((amount / functionSum) * 100) || "<1"}%
                 </span>
@@ -259,7 +370,31 @@ function PanelBody({
         </section>
       )}
 
-      <p className={styles.panelSource}>
+      <div
+        className="mt-8"
+        {...srcAttrs(
+          "repo",
+          "look/Facets.tsx, look/sites.ts, lib/sister-sites.ts (commit ef3175a)",
+        )}
+      >
+        <Facets
+          id="panel-sites"
+          facets={{
+            mandates: (
+              <FacetLink href={mandatesSystemDirectoryUrl}>
+                UN System directory
+              </FacetLink>
+            ),
+            open: (
+              <FacetLink href={openOrganizationUrl(entity.code, year)}>
+                Revenue, expenditure and staff
+              </FacetLink>
+            ),
+          }}
+        />
+      </div>
+
+      <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
         Expenditure: {moneyScope.ceb}, published by{" "}
         <a href={openUnPage} target="_blank" rel="noreferrer">
           Open UN
