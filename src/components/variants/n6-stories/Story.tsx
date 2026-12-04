@@ -592,8 +592,26 @@ export function Story({
                       {allSpending
                         ? `; the ${allSpending} on this site does not include peacekeeping`
                         : ""}{" "}
-                      (Annual Report {priorityAreaPhotoReport.year} of the
-                      Secretary-General, linked above).
+                      (
+                      {story.headline && story.photo ? (
+                        // The same condition as the source line under the
+                        // headline, which links this chapter of the PDF.
+                        <>
+                          Annual Report {priorityAreaPhotoReport.year} of the
+                          Secretary-General, linked above
+                        </>
+                      ) : (
+                        <a
+                          href={story.reportHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-2"
+                        >
+                          Annual Report {priorityAreaPhotoReport.year} of the
+                          Secretary-General
+                        </a>
+                      )}
+                      ).
                     </p>
                   )}
                   {mentionsPeacekeeping(story) && <p>{peacekeepingNote}</p>}
