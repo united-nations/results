@@ -191,7 +191,10 @@ function Header({
             Programme budget {meta.edition}
           </Src>
         </p>
-        <h1 className={styles.title}>
+        <h1
+          className={styles.title}
+          data-long={(sp ? sp.title : entity.name).length > 90 ? "" : undefined}
+        >
           {sp ? (
             <>
               <Src kind="data" from={at(sp, "number")} className={styles.lead}>
