@@ -12,6 +12,9 @@ import { DisplayTitle, Eyebrow } from "@/components/look";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
+import { slugify } from "../shared/sentence/sentence-filter";
+import { urlChangeEvent } from "../shared/sentence/url-state";
+import { areaShortName } from "@/components/look/area";
 import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
 import { ActionPill } from "@/components/look";
 import { buildProgrammeUnits } from "../shared/units";
@@ -22,6 +25,7 @@ import { ResultDetailPanel } from "../shared/card";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
+import { landedUrl, landingChapter } from "./landing";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -189,11 +193,14 @@ export default function View(props: VariantProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, [top]);
+  // The chapters are the topics: `about` is not a filter here, a link
+  // with it lands on that chapter (below).
   const filter = useSentenceFilter({
     results,
     filterOptions,
     context,
     edition,
+    topicChoice: false,
   });
   // Each chapter shows only what fits the sentence; null: nothing is set.
   const matches = useMemo(() => {
@@ -329,19 +336,40 @@ export default function View(props: VariantProps) {
   }, []);
 
   // A link with ?about=<area> (the home tiles) lands on that chapter, once
-  // the filter has read the URL. The page pads anchors by the header height
-  // (scroll-padding); the chapter's scroll-margin adds only the bar.
+  // the filter has read the URL; all chapters stay. Then `?about=x` becomes
+  // `#chapter` (replace, no history entry). The page pads anchors by the
+  // header height (scroll-padding); the chapter's scroll-margin adds only
+  // the bar.
+  const chapterSlugs = useMemo(
+    () =>
+      stories.map((story) => ({
+        id: story.id,
+        slugs: [
+          slugify(areaShortName(story.name, context)),
+          slugify(story.name),
+          // Older links used the previous short names.
+          ...context.priorities
+            .filter((priority) => priority.name === story.name)
+            .map((priority) => slugify(priority.shortName)),
+        ],
+      })),
+    [stories, context],
+  );
   const landed = useRef(false);
-  const topic = filter.state.topic;
   useEffect(() => {
     if (landed.current || !filter.ready) return;
     landed.current = true;
-    if (!topic) return;
-    const story = stories.find((item) => item.name === topic);
-    const element = story && document.getElementById(story.id);
-    if (!element) return;
-    element.scrollIntoView({ behavior: "instant", block: "start" });
-  }, [filter.ready, topic, stories]);
+    if (!new URLSearchParams(window.location.search).has("about")) return;
+    const id = landingChapter(window.location.search, chapterSlugs);
+    const element = id ? document.getElementById(id) : null;
+    element?.scrollIntoView({ behavior: "instant", block: "start" });
+    history.replaceState(
+      null,
+      "",
+      landedUrl(window.location, element ? id : null),
+    );
+    window.dispatchEvent(new Event(urlChangeEvent));
+  }, [filter.ready, chapterSlugs]);
 
   useEffect(() => {
     const update = () => {

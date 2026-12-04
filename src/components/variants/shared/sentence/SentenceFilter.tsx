@@ -375,7 +375,13 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
       id: "who",
       name: "Beneficiaries",
       word: "For",
-      joiner: "for",
+      // Without the status and topic blanks, this blank starts the sentence.
+      joiner:
+        filter.statusChoice || filter.topicChoice
+          ? "for"
+          : source === "hero"
+            ? "Show results for"
+            : "Results for",
       text: display.who,
       set: Boolean(state.who),
       width: "25rem",
@@ -427,9 +433,12 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
   ];
   // The achieved/planned split is no longer the main structure; only views
   // that ask for it (statusChoice) show the "Show [all results]" blank.
-  return filter.statusChoice
-    ? specs
-    : specs.filter((blank) => blank.id !== "kind");
+  // Views whose chapters are the topics have no topic blank (topicChoice).
+  return specs.filter(
+    (blank) =>
+      (blank.id !== "kind" || filter.statusChoice) &&
+      (blank.id !== "topic" || filter.topicChoice),
+  );
 }
 
 /** The five blanks with the words between them (hero, compact). */

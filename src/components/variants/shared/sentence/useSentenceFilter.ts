@@ -40,7 +40,7 @@ import {
   sanitizeSentence,
   isBudgetLine,
   type SentenceValues,
-  sentenceParamKeys,
+  sentenceKeys,
   sentencePatch,
   sentenceToParams,
   slugify,
@@ -112,6 +112,8 @@ export type SentenceFilter = {
   description: string;
   /** Whether the sentence offers the achieved/planned choice. */
   statusChoice: boolean;
+  /** Whether the sentence offers the topic choice ("about"). */
+  topicChoice: boolean;
   /** The description to use inside a sentence: "all results about Peace
    * and Security by DPPA" (do not lower-case `description`: names). */
   phrase: string;
@@ -150,9 +152,18 @@ export const otherTopicLabel = "Other (no main priority area)";
 
 const noSubscribe = () => () => {};
 
-/** Drops the achieved/planned choice unless the view offers it. */
-function withoutStatus(state: SentenceState, statusChoice: boolean) {
-  return statusChoice || state.kind === null ? state : { ...state, kind: null };
+/** Drops the achieved/planned and topic choices unless the view offers
+ * them. */
+function offered(
+  state: SentenceState,
+  statusChoice: boolean,
+  topicChoice: boolean,
+) {
+  const kind = statusChoice ? state.kind : null;
+  const topic = topicChoice ? state.topic : null;
+  return kind === state.kind && topic === state.topic
+    ? state
+    : { ...state, kind, topic };
 }
 
 /** One label set with the other views (shared/look). */
@@ -170,6 +181,7 @@ export function useSentenceFilter({
   url = true,
   onCommit,
   statusChoice = false,
+  topicChoice = true,
 }: {
   results: ExplorerResult[];
   filterOptions: ExplorerOptions;
@@ -187,6 +199,11 @@ export function useSentenceFilter({
    * in the URL (`show`). Default false: the split is no longer the main
    * structure; `show` in old URLs is ignored and cleaned out. */
   statusChoice?: boolean;
+  /** Offer the topic choice ("about [any topic]") and read and write it as
+   * `about` in the URL. Default true. False for a view whose chapters are
+   * the topics: `about` is then not a filter, and the hook leaves it in the
+   * URL for the view to read (e.g. to scroll to that chapter). */
+  topicChoice?: boolean;
 }): SentenceFilter {
   const entityNames = useMemo((): EntityNames => {
     const map: EntityNames = new Map();
@@ -248,6 +265,10 @@ export function useSentenceFilter({
       from: (slug: string) => fromSlug.get(slug),
     };
   }, [filterOptions, context]);
+  const paramKeys = useMemo(
+    () => sentenceKeys({ topic: topicChoice }),
+    [topicChoice],
+  );
   const search = useUrlSearch();
   // False while prerendering and hydrating: the URL is not read yet, so
   // counts are not known (the static HTML has no query string).
@@ -264,34 +285,48 @@ export function useSentenceFilter({
     (hydrated &&
       !(
         deferredSearch === "" &&
-        sentenceParamKeys.some((key) => new URLSearchParams(search).has(key))
+        paramKeys.some((key) => new URLSearchParams(search).has(key))
       ));
   const state = useMemo(() => {
-    if (!url) return withoutStatus(local, statusChoice);
+    if (!url) return offered(local, statusChoice, topicChoice);
     const params = new URLSearchParams(search);
-    const named = sentenceParamKeys.some((key) => params.has(key));
+    const named = paramKeys.some((key) => params.has(key));
     return named || !initial
-      ? withoutStatus(
-          sanitizeSentence(paramsToSentence(params, topicSlugs.from), values),
+      ? offered(
+          sanitizeSentence(
+            paramsToSentence(params, topicSlugs.from, { topic: topicChoice }),
+            values,
+          ),
           statusChoice,
+          topicChoice,
         )
-      : local;
-  }, [url, search, local, initial, topicSlugs, values, statusChoice]);
+      : offered(local, statusChoice, topicChoice);
+  }, [
+    url,
+    search,
+    local,
+    initial,
+    topicSlugs,
+    values,
+    statusChoice,
+    topicChoice,
+    paramKeys,
+  ]);
   // Clean unknown values out of the URL (replace, no history entry).
   useEffect(() => {
     if (!url) return;
     const params = new URLSearchParams(search);
-    if (!sentenceParamKeys.some((key) => params.has(key))) return;
+    if (!paramKeys.some((key) => params.has(key))) return;
     const clean = sentenceToParams(state, topicSlugs.to);
     if (
-      sentenceParamKeys.some(
+      paramKeys.some(
         (key) =>
           params.getAll(key).join("\u0000") !==
           clean.getAll(key).join("\u0000"),
       )
     )
-      updateUrlParams(sentencePatch(clean));
-  }, [url, search, state, topicSlugs]);
+      updateUrlParams(sentencePatch(clean, paramKeys));
+  }, [url, search, state, topicSlugs, paramKeys]);
   // History: a completed change adds one entry, so Back undoes it. The
   // first live step of a change (typing, ticking offices in an open
   // popover) pushes an entry, later steps replace it, and the commit
@@ -327,17 +362,18 @@ export function useSentenceFilter({
       change: (current: SentenceState) => SentenceState,
       { commit: done = true, source = "api" }: ChangeOptions = {},
     ) => {
-      const next = withoutStatus(change(stateRef.current), statusChoice);
+      const next = offered(change(stateRef.current), statusChoice, topicChoice);
       stateRef.current = next;
       setLocal(next);
       if (url)
-        updateUrlParams(sentencePatch(sentenceToParams(next, topicSlugs.to)), {
-          push: !pending.current,
-        });
+        updateUrlParams(
+          sentencePatch(sentenceToParams(next, topicSlugs.to), paramKeys),
+          { push: !pending.current },
+        );
       pending.current = true;
       if (done) commit(source);
     },
-    [url, topicSlugs, commit, statusChoice],
+    [url, topicSlugs, commit, statusChoice, topicChoice, paramKeys],
   );
   const deferred = useDeferredValue(state);
   const achievedYear = edition - 2;
@@ -644,6 +680,7 @@ export function useSentenceFilter({
     description,
     phrase,
     statusChoice,
+    topicChoice,
     isSet: isSentenceSet(state),
     display: {
       kind: kindDisplay,
