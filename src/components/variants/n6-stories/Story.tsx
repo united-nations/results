@@ -588,17 +588,8 @@ export function Story({
                       {allSpending
                         ? `; the ${allSpending} on this site does not include peacekeeping`
                         : ""}{" "}
-                      (
-                      <a
-                        href={story.reportHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                      >
-                        Annual Report {priorityAreaPhotoReport.year} of the
-                        Secretary-General
-                      </a>
-                      ).
+                      (Annual Report {priorityAreaPhotoReport.year} of the
+                      Secretary-General, linked above).
                     </p>
                   )}
                   {mentionsPeacekeeping(story) && <p>{peacekeepingNote}</p>}

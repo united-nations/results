@@ -51,7 +51,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         <ul className="grid gap-2 lg:col-span-5">
           <HomeEntry
             primary
-            href="/system/"
+            href="/system/organizations/"
             title="Organizations by Goal"
             text="Which organizations work on each Goal, and how much they spend"
           />
@@ -71,7 +71,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           return (
             <li key={goal.number}>
               <Link
-                href={`/system/?group=sdg-${goal.number}`}
+                href={`/system/organizations/?group=sdg-${goal.number}`}
                 className={styles.goal}
                 style={
                   {
