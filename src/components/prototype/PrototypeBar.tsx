@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { carryParams } from "@/lib/carry-params";
 import { cn } from "@/lib/utils";
 
 export type PrototypeOption = {
@@ -15,10 +16,13 @@ export type PrototypeOption = {
 
 export type PrototypeGroup = { id: string; label: string };
 
-/** The `?view=` selection shared by the bar and the page content. */
+/** The `?view=` selection shared by the bar and the page content. A switch
+ * keeps only the `carry` parameters (e.g. the sentence filter), never the
+ * keys of open panels. */
 export function useVariantSelection<T extends { id: string }>(
   options: readonly T[],
   defaultId: string,
+  carry: readonly string[] = [],
 ) {
   const params = useSearchParams();
   const router = useRouter();
@@ -31,12 +35,16 @@ export function useVariantSelection<T extends { id: string }>(
     (id: string) => {
       const next = new URLSearchParams();
       if (id !== defaultId) next.set("view", id);
+      for (const [key, value] of new URLSearchParams(
+        carryParams(window.location.search, carry),
+      ))
+        next.append(key, value);
       const query = next.toString();
       router.replace(`${pathname}${query ? `?${query}` : ""}`, {
         scroll: false,
       });
     },
-    [defaultId, pathname, router],
+    [defaultId, pathname, router, carry],
   );
   return { active, select };
 }
@@ -45,12 +53,15 @@ type BarProps = {
   options: readonly PrototypeOption[];
   groups: readonly PrototypeGroup[];
   defaultId: string;
+  /** Query parameters a switch keeps (see useVariantSelection). */
+  carry?: readonly string[];
 };
 
 function LiveBar(props: BarProps) {
   const { active, select } = useVariantSelection(
     props.options,
     props.defaultId,
+    props.carry,
   );
   return <BarView {...props} active={active} select={select} />;
 }

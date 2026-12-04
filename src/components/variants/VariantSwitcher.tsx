@@ -6,6 +6,7 @@ import {
   useVariantSelection,
 } from "@/components/prototype/PrototypeBar";
 import { defaultVariant, variants } from "./registry";
+import { sentenceParamKeys } from "./shared/sentence/sentence-filter";
 import type { VariantProps } from "./types";
 
 const groups = [
@@ -28,6 +29,7 @@ export function ResultsPrototypeBar() {
       options={options}
       groups={groups}
       defaultId={defaultVariant}
+      carry={sentenceParamKeys}
     />
   );
 }

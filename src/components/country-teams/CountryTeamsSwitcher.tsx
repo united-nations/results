@@ -38,6 +38,9 @@ const groups = [
   { id: "new", label: "New concepts" },
 ] as const;
 
+/** A switch keeps the chosen country. */
+const carry = ["country"] as const;
+
 export const defaultCountryTeamsView: CountryTeamsDetail = "entry";
 
 export function CountryTeamsPrototypeBar() {
@@ -46,6 +49,7 @@ export function CountryTeamsPrototypeBar() {
       options={views}
       groups={groups}
       defaultId={defaultCountryTeamsView}
+      carry={carry}
     />
   );
 }
