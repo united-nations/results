@@ -54,7 +54,7 @@ for (const width of [1440, 390, 320]) {
     for (const [index, link] of (await goals.getByRole("link").all()).entries())
       await expect(link).toHaveAttribute(
         "href",
-        `/system/?group=sdg-${index + 1}`,
+        `/system/organizations/?group=sdg-${index + 1}`,
       );
     // Square Goal tiles; no name is cut off, also on small phones.
     const cut = await goals.getByRole("link").evaluateAll((links) =>
