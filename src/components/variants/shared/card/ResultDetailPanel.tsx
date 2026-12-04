@@ -106,7 +106,14 @@ export function ResultDetailPanel({
   const where = resultWhere(result.locations, context);
   const highlight = result.highlight;
   const subprogramme = result.reference.context.subprogramme;
+  // The full text shows by default, again for each result the panel
+  // moves to (the panel stays mounted between results).
   const [fullText, setFullText] = useState(true);
+  const [textOf, setTextOf] = useState(result.id);
+  if (textOf !== result.id) {
+    setTextOf(result.id);
+    setFullText(true);
+  }
   const titles = resultTitles(result);
   return (
     <SidePanel
