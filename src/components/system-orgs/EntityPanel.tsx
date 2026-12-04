@@ -4,7 +4,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Landmark } from "lucide-react";
-import { SidePanel } from "@/components/look";
+import { FacetLink, Facets, SidePanel } from "@/components/look";
+import {
+  mandatesSystemDirectoryUrl,
+  openOrganizationUrl,
+} from "@/lib/sister-sites";
 import {
   moneyScope,
   separateOrganizationsNote,
@@ -258,6 +262,24 @@ function PanelBody({
           </ul>
         </section>
       )}
+
+      <div className="mt-8">
+        <Facets
+          id="panel-sites"
+          facets={{
+            mandates: (
+              <FacetLink href={mandatesSystemDirectoryUrl}>
+                UN System directory
+              </FacetLink>
+            ),
+            open: (
+              <FacetLink href={openOrganizationUrl(entity.code, year)}>
+                Revenue, expenditure and staff
+              </FacetLink>
+            ),
+          }}
+        />
+      </div>
 
       <p className={styles.panelSource}>
         Expenditure: {moneyScope.ceb}, published by{" "}
