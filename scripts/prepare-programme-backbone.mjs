@@ -303,9 +303,8 @@ const ownerKeyOf = (node) => {
 };
 
 // ---- Subprogrammes ----------------------------------------------------------
-// Working groups keyed by entity, section, number and title.
-const groups = new Map();
 const slotKey = (entity, section, number) => `${entity}|${section}|${number}`;
+// Working groups, by entity, section and subprogramme number.
 const slots = new Map(); // slotKey -> [group]
 const unmatched = { mandates: [], open: [] };
 /** Titles that name the same subprogramme: equal after normalising, equal
@@ -929,6 +928,24 @@ const snapshot = {
   subprogrammes: out.subprogrammes,
   bySectionNumber: out.bySectionNumber,
 };
+// A small index for this site's panels: Results entity id (and
+// "<entity id>:<programme id>") -> backbone entity key and subprogramme "sp".
+const resultsIndex = {};
+for (const entity of Object.values(out.entities))
+  if (entity.facets.results)
+    resultsIndex[entity.facets.results.entityId] = { entity: entity.key };
+for (const record of Object.values(out.subprogrammes)) {
+  const facet = record.facets.results;
+  if (facet?.programmeId)
+    resultsIndex[`${facet.entityId}:${facet.programmeId}`] = {
+      entity: record.entity,
+      sp: record.sp,
+    };
+}
+writeFileSync(
+  "data/programme-backbone-results-index.json",
+  `${JSON.stringify(resultsIndex, null, 2)}\n`,
+);
 const text = `${JSON.stringify(snapshot)}\n`;
 writeFileSync("data/programme-backbone.json", text);
 const digest = sha(text);

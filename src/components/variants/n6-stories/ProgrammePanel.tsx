@@ -1,10 +1,19 @@
 "use client";
 
 import { useId, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { Src } from "@/components/look/SourceOverlay";
+import { programmePageHref } from "@/lib/programme-backbone";
 import type { BudgetTextBlock } from "@/lib/budget-text";
 import type { UnitText } from "./data";
 import { leadIn } from "./lead-in";
-import { ArrowUpRight, ChevronDown, Landmark, ScrollText } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  Landmark,
+  ScrollText,
+} from "lucide-react";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
@@ -385,6 +394,35 @@ function Strategy({ text }: { text: UnitText }) {
   );
 }
 
+/** Links to the shared programme page (mandates, resources and results in
+ * one place) of this subprogramme and of its entity. */
+function ProgrammePageLinks({ unit }: { unit: ProgrammeUnit }) {
+  const own = programmePageHref(unit.entity.id, unit.subprogrammeId);
+  const entity = unit.subprogrammeId ? programmePageHref(unit.entity.id) : null;
+  if (!own && !entity) return null;
+  const link = `inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`;
+  return (
+    <p className="flex flex-wrap gap-x-6 gap-y-2">
+      {own && (
+        <Link href={own} className={link}>
+          <Src kind="agent" from="ProgrammePanel.tsx (round 8)">
+            Full programme page
+          </Src>
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      )}
+      {entity && (
+        <Link href={entity} className={link}>
+          <Src kind="agent" from="ProgrammePanel.tsx (round 8)">
+            All subprogrammes of {entityLabel(unit.entity)}
+          </Src>
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      )}
+    </p>
+  );
+}
+
 /** Everything about one programme unit: the only place in this view with
  * objective, strategy, office, money and mandates. */
 export function ProgrammePanel({
@@ -472,6 +510,7 @@ export function ProgrammePanel({
           budget={budget}
           mandates={mandates}
         />
+        <ProgrammePageLinks unit={unit} />
         {text ? (
           <Strategy text={text} />
         ) : (
