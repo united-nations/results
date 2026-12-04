@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  chapterAbout,
   landedUrl,
   landingChapter,
 } from "../src/components/variants/n6-stories/landing.ts";
@@ -52,4 +53,18 @@ test("after landing, ?about=x becomes #chapter and other parameters stay", () =>
     landedUrl(at("?about=unknown", "#top"), null),
     "/secretariat/results/#top",
   );
+});
+
+test("the chapter in view gives the about that Deliverables reads", () => {
+  const withArea = [
+    { ...chapters[0], area: true },
+    { ...chapters[1], area: false },
+  ];
+  assert.equal(
+    chapterAbout("story-peace-and-security", withArea),
+    "peace-and-security",
+  );
+  // "Other work" is not a priority area; no chapter in view.
+  assert.equal(chapterAbout("story-other-work", withArea), null);
+  assert.equal(chapterAbout(null, withArea), null);
 });

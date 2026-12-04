@@ -30,7 +30,8 @@ import { ResultDetailPanel } from "../shared/card";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
-import { landedUrl, landingChapter } from "./landing";
+import { chapterAbout, landedUrl, landingChapter } from "./landing";
+import { setPageCarry } from "@/components/site/page-carry";
 import { panelFromSearch, panelPatch } from "./panel-url";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
@@ -373,6 +374,8 @@ export default function View(props: VariantProps) {
     () =>
       stories.map((story) => ({
         id: story.id,
+        // Priority areas have a photo chapter; "Other work" does not.
+        area: Boolean(story.photo),
         slugs: [
           slugify(areaShortName(story.name, context)),
           slugify(story.name),
@@ -399,6 +402,14 @@ export default function View(props: VariantProps) {
     );
     window.dispatchEvent(new Event(urlChangeEvent));
   }, [filter.ready, chapterSlugs]);
+
+  // The Deliverables tab carries the area of the chapter in view (`about`
+  // is not in this view's URL).
+  const currentAbout = chapterAbout(current, chapterSlugs);
+  useEffect(() => {
+    setPageCarry(currentAbout ? { about: currentAbout } : null);
+    return () => setPageCarry(null);
+  }, [currentAbout]);
 
   useEffect(() => {
     const update = () => {

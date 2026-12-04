@@ -14,16 +14,23 @@ export function carryParams(search: string, keys: readonly string[]) {
   return text ? `?${text}` : "";
 }
 
-/** `href` with the carried parameters of `search` added. `href` has no
- * query string of its own; a hash stays at the end. */
+/** `href` with the carried parameters of `search` added. `page` gives
+ * values the page holds outside its URL (e.g. the chapter in view on the
+ * Stories view); for the `keys` it names, they replace those of `search`.
+ * `href` has no query string of its own; a hash stays at the end. */
 export function withCarried(
   href: string,
   search: string,
   keys: readonly string[],
+  page: Readonly<Record<string, string>> = {},
 ) {
   if (/\?/.test(href)) throw new Error(`withCarried: ${href} has a query`);
+  const params = new URLSearchParams(carryParams(search, keys));
+  for (const [key, value] of Object.entries(page))
+    if (keys.includes(key)) params.set(key, value);
+  const query = params.toString();
   const hash = href.indexOf("#");
   const path = hash < 0 ? href : href.slice(0, hash);
   const tail = hash < 0 ? "" : href.slice(hash);
-  return `${path}${carryParams(search, keys)}${tail}`;
+  return `${path}${query ? `?${query}` : ""}${tail}`;
 }
