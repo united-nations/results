@@ -158,7 +158,7 @@ ${(Object.keys(SRC_KINDS) as SrcKind[])
 .src-card[data-pinned]{pointer-events:auto}
 .src-card b{display:block;margin-bottom:2px}
 .src-card code{font-size:12px;word-break:break-all;background:#f4f4f4;padding:1px 3px;border-radius:3px}
-.src-legend{position:fixed;left:12px;bottom:12px;z-index:2147483645;background:#fff;color:#111;border:1px solid #d0d0d0;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.15);padding:8px 10px;font:12px/1.5 system-ui,sans-serif}
+.src-legend{position:fixed;right:12px;bottom:12px;z-index:2147483645;background:#fff;color:#111;border:1px solid #d0d0d0;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.15);padding:8px 10px;font:12px/1.5 system-ui,sans-serif}
 .src-legend span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 `;
 
