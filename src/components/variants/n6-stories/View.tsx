@@ -190,9 +190,10 @@ export default function View(props: VariantProps) {
       setNav({ stack: [{ level }], opener }),
     [],
   );
-  // The panel on top is in the URL (?result=<id>), written with replace
-  // like ?org and ?country elsewhere. A shared link opens it on load; an
-  // unknown id fails below, as any unknown result does.
+  // The panel on top is in the URL (?result=<id>, or ?programme=<unitKey>
+  // for a programme in the budget panel), written with replace like ?org
+  // and ?country elsewhere. A shared link opens it on load; an unknown id
+  // or key fails below, as any unknown result or programme does.
   const search = useUrlSearch();
   const hydrated = useSyncExternalStore(
     noSubscribe,
