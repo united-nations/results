@@ -7,13 +7,18 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { DisplayTitle, Eyebrow } from "@/components/look";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { slugify } from "../shared/sentence/sentence-filter";
-import { urlChangeEvent } from "../shared/sentence/url-state";
+import {
+  updateUrlParams,
+  urlChangeEvent,
+  useUrlSearch,
+} from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
 import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
 import { ActionPill } from "@/components/look";
@@ -26,6 +31,7 @@ import { programmeUnitKey } from "@/lib/secretariat-context";
 import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { landedUrl, landingChapter } from "./landing";
+import { panelFromSearch, panelPatch } from "./panel-url";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -78,6 +84,8 @@ function focusRow(key: string) {
       : row?.querySelector<HTMLElement>("button, a[href]");
   target?.focus();
 }
+
+const noSubscribe = () => () => {};
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -182,9 +190,29 @@ export default function View(props: VariantProps) {
       setNav({ stack: [{ level }], opener }),
     [],
   );
+  // The panel on top is in the URL (?result=<id>), written with replace
+  // like ?org and ?country elsewhere. A shared link opens it on load; an
+  // unknown id fails below, as any unknown result does.
+  const search = useUrlSearch();
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const [urlRead, setUrlRead] = useState(false);
+  if (hydrated && !urlRead) {
+    setUrlRead(true);
+    const level = panelFromSearch(search);
+    if (level) setNav({ stack: [{ level }], opener: null });
+  }
+  const top = nav?.stack.at(-1);
+  const topLevel = top?.level;
+  useEffect(() => {
+    if (urlRead) updateUrlParams(panelPatch(topLevel));
+  }, [urlRead, topLevel]);
+
   // After Back, focus the row the reader left from (once the new panel
   // has taken focus itself).
-  const top = nav?.stack.at(-1);
   useEffect(() => {
     const key = top?.focus;
     if (!key) return;
