@@ -444,7 +444,7 @@ function mandatesFacet(symbols, query, scope) {
       const [body, year, title] = documents[symbol];
       return {
         symbol,
-        title: title ?? null,
+        title: cleanTitle(title),
         year: year ?? null,
         body: body ?? null,
       };
@@ -456,6 +456,17 @@ function mandatesFacet(symbols, query, scope) {
     )
     .slice(0, 5);
   return { count: unique.length, byBody, examples, query, scope };
+}
+/** Registry titles for display: the catalogue separator " : " becomes ": ",
+ * runs of spaces collapse, a final full stop drops. The words stay. */
+function cleanTitle(title) {
+  if (!title) return null;
+  const clean = title
+    .replace(/\s+/g, " ")
+    .replace(/ : /g, ": ")
+    .replace(/\s*\.$/, "")
+    .trim();
+  return clean || null;
 }
 const mandatesQuery = (fields) => {
   const params = new URLSearchParams({
@@ -494,6 +505,10 @@ function resourceLine(node, label) {
       values && Object.keys(values).length
         ? {
             values,
+            // Open UN's own node total (all funding sources of this one
+            // node, basis derived_available_funding_sum), as its zoom panel
+            // shows it.
+            amount: typeof spent.amount === "number" ? spent.amount : null,
             ...(spent.chf ? { chf: spent.chf } : {}),
             completeness: spent.completeness ?? null,
           }
@@ -542,6 +557,8 @@ function resourcesFacet(nodes, labelOf) {
                 ])
                 .filter(([, value]) => typeof value === "number"),
             ),
+            // Two nodes: Open UN prints no single total; none is made here.
+            amount: null,
             completeness:
               main.expenditure?.completeness ??
               other.expenditure?.completeness ??
@@ -565,15 +582,33 @@ const resourceMeta = {
   expenditure: {
     year: expenditure.meta.year,
     label: `${expenditure.meta.year} expenditure`,
+    totalLabel: `${expenditure.meta.year} expenditure, all funding sources`,
     scope: expenditure.meta.scopeLabel,
     currency: expenditure.meta.currency,
+    // The labels of Open UN's zoom panel (src/components/zoom-treemap/
+    // PpbPanel.tsx FUNDING_LABELS); checked against that file below.
     fundingSources: {
       regular_budget: "Regular budget",
-      other_assessed: "Other assessed",
-      extrabudgetary: "Extrabudgetary",
+      other_assessed: "Other assessed contributions",
+      extrabudgetary: "Voluntary (extrabudgetary) contributions",
     },
   },
 };
+
+{
+  // The funding-source names must be Open UN's, word for word.
+  const panel = readFileSync(
+    resolve(openRoot, "src/components/zoom-treemap/PpbPanel.tsx"),
+    "utf8",
+  );
+  for (const [key, label] of Object.entries(
+    resourceMeta.expenditure.fundingSources,
+  ))
+    assert.ok(
+      panel.includes(`${key}: ${JSON.stringify(label)}`),
+      `Open UN PpbPanel.tsx has no label ${key}: "${label}"`,
+    );
+}
 
 const deliverables = deliverablesIn.json.records;
 function resultsFacet(entity, contents, programmeId) {
@@ -593,7 +628,7 @@ function resultsFacet(entity, contents, programmeId) {
     .filter(({ result }) => result.title)
     .map((item, index) => ({ ...item, index }))
     .sort((a, b) => order[a.kind] - order[b.kind] || a.index - b.index)
-    .slice(0, 3)
+    .slice(0, 4)
     .map(({ kind, result }) => ({
       title: heading(result.title),
       kind,
