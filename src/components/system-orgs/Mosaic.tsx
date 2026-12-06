@@ -12,6 +12,9 @@ import {
   year,
   type Group,
 } from "./model";
+import { SrcAggregate } from "@/components/sources/Sourced";
+import { partsId } from "@/lib/sources/parts";
+import { groupAggregate } from "./sources";
 import { squarifyGapped, type Rect } from "./treemap";
 import styles from "./orgs.module.css";
 
@@ -300,9 +303,13 @@ export function Mosaic({
                     {percent(group.share)}
                   </span>
                   {!isTight && (
-                    <span className={styles.tileMoney}>
+                    <SrcAggregate
+                      className={styles.tileMoney}
+                      partsId={partsId("system-groups", group.id)}
+                      build={() => groupAggregate(group)}
+                    >
                       {money(group.spending)}
-                    </span>
+                    </SrcAggregate>
                   )}
                 </span>
               </>

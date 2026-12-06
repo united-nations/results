@@ -5,8 +5,10 @@ import reportsFile from "../../data/annual-reports-2025.json";
 import extractedFile from "../../data/system-results-2025.json";
 import {
   joinSystemResults,
+  withPdfSha256,
   type AnnualReports,
   type ExtractedResults,
+  type ExtractedSource,
   type UnImpacts,
 } from "./system-results";
 
@@ -14,7 +16,13 @@ import {
  * inferred types are wider (string for unions), hence the casts. */
 export const unImpacts = impactsFile as unknown as UnImpacts;
 export const annualReports = reportsFile as unknown as AnnualReports;
-const extracted = extractedFile as unknown as ExtractedResults;
+const extractedData = extractedFile as unknown as ExtractedResults & {
+  sources: ExtractedSource[];
+};
+/* Each result carries the sha256 of its PDF (Sources overlay). */
+const extracted: ExtractedResults = {
+  results: withPdfSha256(extractedData.results, extractedData.sources),
+};
 
 /** Results of each organization of the Organizations page (server only;
  * SystemEntityDocuments passes them to the client explorer as props). */

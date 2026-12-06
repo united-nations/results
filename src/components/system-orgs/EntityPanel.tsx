@@ -3,8 +3,22 @@
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Landmark } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Landmark,
+  ScrollText,
+  Wallet,
+} from "lucide-react";
 import { SidePanel } from "@/components/look";
+import { sisterSites, type SisterSiteId } from "@/components/look/sites";
+import { Src, SrcAggregate } from "@/components/sources/Sourced";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { partsId } from "@/lib/sources/parts";
+import {
+  mandatesSystemDirectoryUrl,
+  openOrganizationUrl,
+} from "@/lib/sister-sites";
 import {
   moneyScope,
   separateOrganizationsNote,
@@ -40,7 +54,7 @@ import type {
 } from "@/lib/system-results";
 import { documentLinks, EntityLogo } from "./EntityCard";
 import { HighlightText } from "./HighlightText";
-import { ResultItem } from "./ResultItem";
+import { ResultItem, resultsCount } from "./ResultItem";
 import styles from "./orgs.module.css";
 
 /** 640px side panel of one organization (the site's SidePanel): who it
@@ -71,9 +85,27 @@ export function EntityPanel({
       open={entity !== null}
       onOpenChange={onOpenChange}
       color={entityColor(shown)}
-      eyebrow={categoryLabel(shown.category)}
-      title={<PanelTitle entity={shown} />}
-      meta={officialName(shown)}
+      eyebrow={
+        <Src kind="data" from={`${ENTITIES} → entities[].category`}>
+          {categoryLabel(shown.category)}
+        </Src>
+      }
+      title={
+        <Src
+          kind="data"
+          from={`${ENTITIES} → entities[].code, name`}
+          note="Display names: entityTitle/plainName in system-orgs/model.ts."
+        >
+          <PanelTitle entity={shown} />
+        </Src>
+      }
+      meta={
+        officialName(shown) && (
+          <Src kind="data" from={`${ENTITIES} → entities[].name`}>
+            {officialName(shown)}
+          </Src>
+        )
+      }
       style={toneStyle(entityColor(shown))}
     >
       <PanelBody
@@ -84,6 +116,40 @@ export function EntityPanel({
       />
     </SidePanel>
   );
+}
+
+const ENTITIES = "data/system-entities.json";
+const PANEL = "system-orgs/EntityPanel.tsx (repo copy)";
+const SISTERS =
+  "system-orgs/EntityPanel.tsx sisterLinks, lib/sister-sites.ts (across-sites draft)";
+
+/** "Across the sites": the organization on the sister sites, as link
+ * buttons after its reports and plans (Mandates, then Resources, the order
+ * of look/sites.ts). */
+function sisterLinks(entity: Entity) {
+  const links: {
+    site: SisterSiteId;
+    href: string;
+    label: string;
+    icon: typeof Wallet;
+  }[] = [
+    {
+      site: "mandates",
+      href: mandatesSystemDirectoryUrl,
+      label: "UN System directory",
+      icon: ScrollText,
+    },
+    {
+      site: "open",
+      href: openOrganizationUrl(entity.code, year),
+      label: "Revenue, expenditure and staff",
+      icon: Wallet,
+    },
+  ];
+  return links.map((link) => ({
+    ...link,
+    siteName: sisterSites.find((site) => site.id === link.site)!.name,
+  }));
 }
 
 function PanelTitle({ entity }: { entity: Entity }) {
@@ -136,17 +202,43 @@ function PanelBody({
       <div className={styles.panelStats}>
         <EntityLogo entity={entity} size="lg" />
         <div>
-          <span className={styles.panelBig}>{money(entity.spending)}</span>
-          <span className={styles.panelBigLabel}>{year} expenditure</span>
+          <span
+            className={styles.panelBig}
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].spending`,
+              "CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).",
+            )}
+          >
+            {money(entity.spending)}
+          </span>
+          <span className={styles.panelBigLabel} {...srcAttrs("repo", PANEL)}>
+            {year} expenditure
+          </span>
         </div>
         <div>
-          <span className={styles.panelBig}>
+          <span
+            className={styles.panelBig}
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].spending / totalSpending`,
+              "Share computed in the browser from one dataset.",
+            )}
+          >
             {percent(entity.spending / total)}
           </span>
-          <span className={styles.panelBigLabel}>of the UN system</span>
+          <span className={styles.panelBigLabel} {...srcAttrs("repo", PANEL)}>
+            of the UN system
+          </span>
         </div>
       </div>
-      <p className={styles.panelScope}>
+      <p
+        className={styles.panelScope}
+        {...srcAttrs(
+          "repo",
+          "system-orgs/model.ts moneyScope, secretariatScopeNote",
+        )}
+      >
         {moneyScope.ceb}, {year}.
         {entity.code === "UN Secretariat" &&
           ` ${secretariatScopeNote(secretariatTotal)}`}
@@ -156,7 +248,11 @@ function PanelBody({
 
       {goals.length > 0 && (
         <section aria-labelledby="panel-goals">
-          <h3 id="panel-goals" className={styles.panelHeading}>
+          <h3
+            id="panel-goals"
+            className={styles.panelHeading}
+            {...srcAttrs("repo", PANEL)}
+          >
             Spending by goal, {year}
           </h3>
           <ul className={styles.goalRows}>
@@ -176,11 +272,21 @@ function PanelBody({
                     –
                   </span>
                 )}
-                <span className={styles.goalRowName}>
+                <span
+                  className={styles.goalRowName}
+                  {...srcAttrs("repo", "system-orgs/model.ts goalShortNames")}
+                >
                   {goal.number ? `${goal.number} · ` : ""}
                   {goalShortNames[goal.number]}
                 </span>
-                <span className={styles.goalRowFigures}>
+                <span
+                  className={styles.goalRowFigures}
+                  {...srcAttrs(
+                    "data",
+                    `${ENTITIES} → entities[].sdgSpending`,
+                    "Percent computed in the browser from the same organization's goal split.",
+                  )}
+                >
                   {money(amount)}
                   <span>{Math.round((amount / goalSum) * 100) || "<1"}%</span>
                 </span>
@@ -195,7 +301,11 @@ function PanelBody({
 
       {functions.length > 0 && (
         <section aria-labelledby="panel-functions">
-          <h3 id="panel-functions" className={styles.panelHeading}>
+          <h3
+            id="panel-functions"
+            className={styles.panelHeading}
+            {...srcAttrs("repo", PANEL)}
+          >
             Spending by function, {year}
           </h3>
           <span aria-hidden className={styles.functionBar}>
@@ -217,8 +327,23 @@ function PanelBody({
                   className={styles.legendDot}
                   style={{ background: look?.color }}
                 />
-                <span className="flex-1">{item.label}</span>
-                <span className="tabular-nums">
+                <span
+                  className="flex-1"
+                  {...srcAttrs(
+                    "data",
+                    "data/system-entity-functions-2025.json → functions[].label",
+                  )}
+                >
+                  {item.label}
+                </span>
+                <span
+                  className="tabular-nums"
+                  {...srcAttrs(
+                    "data",
+                    "data/system-entity-functions-2025.json",
+                    "Percent computed in the browser from the same organization's function split.",
+                  )}
+                >
                   {money(amount)} ·{" "}
                   {Math.round((amount / functionSum) * 100) || "<1"}%
                 </span>
@@ -229,7 +354,11 @@ function PanelBody({
       )}
 
       <section aria-labelledby="panel-docs">
-        <h3 id="panel-docs" className={styles.panelHeading}>
+        <h3
+          id="panel-docs"
+          className={styles.panelHeading}
+          {...srcAttrs("repo", PANEL)}
+        >
           Reports and plans
         </h3>
         {internal.length > 0 && (
@@ -241,8 +370,21 @@ function PanelBody({
                     <Landmark aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{link.label}</span>
-                    <span className={styles.docHost}>On this site</span>
+                    <span
+                      className={styles.docTitle}
+                      {...srcAttrs(
+                        link.label === "Full programme page" ? "agent" : "repo",
+                        "system-orgs/model.ts secretariatLinks",
+                      )}
+                    >
+                      {link.label}
+                    </span>
+                    <span
+                      className={styles.docHost}
+                      {...srcAttrs("repo", PANEL)}
+                    >
+                      On this site
+                    </span>
                   </span>
                   <ArrowRight aria-hidden className={styles.docGo} />
                 </Link>
@@ -250,44 +392,93 @@ function PanelBody({
             ))}
           </ul>
         )}
-        {docs.length ? (
-          <ul className={styles.docList}>
-            {docs.map((doc) => (
-              <li key={doc.label}>
-                <a
-                  href={doc.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.docCard}
-                >
-                  <span className={styles.docIcon}>
-                    <doc.icon aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{doc.label}</span>
-                    <span className={styles.docHost}>
-                      {new URL(doc.href).hostname.replace(/^www\./, "")}
-                    </span>
-                  </span>
-                  <ArrowUpRight aria-hidden className={styles.docGo} />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : secretariatLinks[entity.code]?.length ? null : (
-          <p className={styles.panelNote}>
+        {docs.length === 0 && internal.length === 0 && (
+          <p className={`${styles.panelNote} mb-2.5`}>
             No annual report, strategic plan or results framework is linked for{" "}
             {entity.code} yet.
           </p>
         )}
+        <ul className={styles.docList}>
+          {docs.map((doc) => (
+            <li key={doc.label}>
+              <a
+                href={doc.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.docCard}
+              >
+                <span className={styles.docIcon}>
+                  <doc.icon aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={styles.docTitle}
+                    {...srcAttrs(
+                      "repo",
+                      "system-orgs/EntityCard.tsx documentLinks",
+                    )}
+                  >
+                    {doc.label}
+                  </span>
+                  <span
+                    className={styles.docHost}
+                    {...srcAttrs("data", doc.from)}
+                  >
+                    {new URL(doc.href).hostname.replace(/^www\./, "")}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden className={styles.docGo} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+          {sisterLinks(entity).map((link) => (
+            <li key={link.site}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.docCard}
+              >
+                <span className={styles.docIcon}>
+                  <link.icon aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={styles.docTitle}
+                    {...srcAttrs("agent", SISTERS)}
+                  >
+                    {link.label}
+                  </span>
+                  <span
+                    className={styles.docHost}
+                    {...srcAttrs("repo", "look/sites.ts sisterSites")}
+                  >
+                    {link.siteName}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden className={styles.docGo} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {entity.description && (
-        <p className={styles.panelLead}>{entity.description}</p>
+        <p
+          className={styles.panelLead}
+          {...srcAttrs(
+            "data",
+            `${ENTITIES} → entities[].description`,
+            "Description from the UN System Chart (systemchart.un.org).",
+          )}
+        >
+          {entity.description}
+        </p>
       )}
 
-      <p className={styles.panelSource}>
+      <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
         Expenditure: {moneyScope.ceb}, published by{" "}
         <a href={openUnPage} target="_blank" rel="noreferrer">
           Open UN
@@ -336,7 +527,11 @@ function PanelResults({
         <Results2025 results={results.results2025} />
       )}
       <section aria-labelledby="panel-highlights">
-        <h3 id="panel-highlights" className={styles.panelHeading}>
+        <h3
+          id="panel-highlights"
+          className={styles.panelHeading}
+          {...srcAttrs("repo", PANEL)}
+        >
           2024 highlights
         </h3>
         {highlights.length ? (
@@ -345,7 +540,14 @@ function PanelResults({
               <div key={department} className="mb-4">
                 <ul className={styles.panelQuotes}>
                   {records.map((record) => (
-                    <li key={record.id}>
+                    <li
+                      key={record.id}
+                      {...srcAttrs(
+                        "quote",
+                        `data/un-impacts-2024.json → records[id=${record.id}]`,
+                        `Sentence from the ${record.report} 2024 annual report, as compiled by ${highlightsSource.attribution}; no page reference.`,
+                      )}
+                    >
                       {department && (
                         <span className={styles.department}>{department}</span>
                       )}
@@ -364,7 +566,7 @@ function PanelResults({
                 )}
               </div>
             ))}
-            <p className={styles.panelSource}>
+            <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
               One sentence each from the 2024 annual reports, without a page
               reference.{" "}
               <ExternalLink href={highlightsSource.url} className="underline">
@@ -386,11 +588,19 @@ function PanelResults({
 /** Reviewed results from the report for 2025, each with its page and
  * its verbatim quote. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
+  const code = results[0].code;
   return (
     <section aria-labelledby="panel-results-2025">
-      <h3 id="panel-results-2025" className={styles.panelHeading}>
+      <SrcAggregate
+        as="h3"
+        id="panel-results-2025"
+        className={styles.panelHeading}
+        partsId={partsId("system-results-2025", code)}
+        from={`data/system-results-2025.json → results[code="${code}"]`}
+        build={() => resultsCount(code, results, "Results in 2025")}
+      >
         Results in 2025
-      </h3>
+      </SrcAggregate>
       <ul className={styles.panelResults}>
         {results.map((result) => (
           <li key={result.id}>
@@ -398,7 +608,7 @@ function Results2025({ results }: { results: ExtractedResult[] }) {
           </li>
         ))}
       </ul>
-      <p className={`${styles.panelSource} mt-3`}>
+      <p className={`${styles.panelSource} mt-3`} {...srcAttrs("repo", PANEL)}>
         From the organization’s report for 2025, checked by a second reader.
         “With partners”: achieved with governments or other organizations;
         “Collective”: a figure for a whole group, the organization’s share not

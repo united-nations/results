@@ -16,3 +16,7 @@ data/oict-result-tags-2027.json
 
 # Preserve compact UN INFO API snapshots.
 data/uninfo/
+
+# Compact programme backbone snapshot and its registry extract.
+data/programme-backbone.json
+data/programme-backbone-mandates-ppb2027.json

@@ -10,6 +10,8 @@ import { beneficiaryIcon } from "@/components/look/beneficiary";
 import type { HomeData } from "./home-data";
 import { resultCount } from "./labels";
 import styles from "./home.module.css";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY, HOME_DATA } from "./sources";
 
 /** The default results view, filtered to one group of people. */
 const forHref = (group: string) =>
@@ -80,7 +82,11 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
   return (
     <section aria-labelledby="home-shortcuts" className="mt-20 sm:mt-28">
       <div className={`${styles.band} px-5 py-8 sm:px-10 sm:py-12`}>
-        <SectionTitle id="home-shortcuts" light=" a question">
+        <SectionTitle
+          id="home-shortcuts"
+          light=" a question"
+          {...srcAttrs("repo", HOME_COPY)}
+        >
           Start with
         </SectionTitle>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
@@ -95,10 +101,20 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
                   <Icon />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg leading-snug font-bold">
+                  <span
+                    className="block text-lg leading-snug font-bold"
+                    {...srcAttrs("repo", HOME_COPY)}
+                  >
                     {title}
                   </span>
-                  <span className="mt-1 block text-sm leading-snug text-muted-foreground">
+                  <span
+                    className="mt-1 block text-sm leading-snug text-muted-foreground"
+                    {...srcAttrs(
+                      "data",
+                      `${HOME_DATA} shortcuts (results filtered by beneficiary tag, place or area)`,
+                      "Count from data; the words around it are repo copy.",
+                    )}
+                  >
                     {text}
                   </span>
                 </span>

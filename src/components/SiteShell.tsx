@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { Masthead } from "./site/Masthead";
+import { SourceOverlayLoader } from "./sources/SourceOverlayLoader";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 /** Page frame of this site: skip link, prototype tooling, the project
  * header (UN lockup unchanged), an optional full-bleed intro, the main
- * column and the unchanged UN footer. No authentication or data access. */
+ * column and the unchanged UN footer, plus the Sources overlay (off unless
+ * ?sources=1). No authentication or data access. */
 export function SiteShell({
   children,
   activeHref,
@@ -44,6 +46,9 @@ export function SiteShell({
         </div>
       </main>
       <SiteFooter />
+      {/* Developer overlay: where each element comes from (?sources=1).
+          Mounted here, not in app/layout.tsx, which is a template file. */}
+      <SourceOverlayLoader />
     </>
   );
 }

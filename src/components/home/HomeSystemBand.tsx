@@ -8,6 +8,8 @@ import {
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import styles from "./home.module.css";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY } from "./sources";
 
 /** Under the hero: the UN System in one warm band. First the big numbers
  * and the ways in, then the 17 Goals as square tiles in their official
@@ -19,10 +21,12 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
   const teams = system.countryTeams;
   const figures = [
     [
+      "data/system-entities.json → entities.length",
       system.organizations.toLocaleString("en"),
       "UN System organizations: funds, programmes, specialized agencies and the Secretariat",
     ],
     [
+      "public/data/uninfo/plans/manifest.json (latest plan per country)",
       teams.countries.toLocaleString("en"),
       "countries and territories with a UN country-team plan",
     ],
@@ -32,23 +36,35 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
       aria-labelledby="home-system-band"
       className={`${styles.band} mt-14 px-4 py-6 sm:mt-20 sm:px-8 sm:py-8`}
     >
-      <Eyebrow>And across the UN System</Eyebrow>
+      <Eyebrow {...srcAttrs("repo", HOME_COPY)}>
+        And across the UN System
+      </Eyebrow>
       <h2
         id="home-system-band"
         className="mt-2 text-[1.375rem] leading-tight font-light tracking-tight sm:text-[1.625rem]"
+        {...srcAttrs("repo", HOME_COPY)}
       >
         <strong className="font-bold">The UN System</strong> and the 17 Goals
       </h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
         <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2 lg:col-span-7">
-          {figures.map(([value, label]) => (
+          {figures.map(([from, value, label]) => (
             <div key={label} className={styles.figureItem}>
-              <dt>{label}</dt>
-              <dd className={styles.figure}>{value}</dd>
+              <dt {...srcAttrs("repo", HOME_COPY)}>{label}</dt>
+              <dd className={styles.figure} {...srcAttrs("data", from)}>
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
-        <ul className="grid gap-2 lg:col-span-5">
+        <ul
+          className="grid gap-2 lg:col-span-5"
+          {...srcAttrs(
+            "repo",
+            HOME_COPY,
+            "The plan count in the second entry comes from the UN INFO manifest.",
+          )}
+        >
           <HomeEntry
             primary
             href="/system/organizations/"
@@ -82,8 +98,19 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
                 title={`${goal.organizations} organizations spent money on this Goal in ${system.year} (CEB data)`}
                 aria-label={`Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations spent money on this Goal in ${system.year}`}
               >
-                <span className={styles.goalNumber}>{goal.number}</span>
-                <span className={styles.goalName}>
+                <span
+                  className={styles.goalNumber}
+                  {...srcAttrs(
+                    "data",
+                    "data/system-entities.json → goals[].number",
+                  )}
+                >
+                  {goal.number}
+                </span>
+                <span
+                  className={styles.goalName}
+                  {...srcAttrs("repo", "system-orgs/model.ts goalShortNames")}
+                >
                   {goalShortNames[goal.number]}
                 </span>
               </Link>

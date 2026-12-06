@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { ArrowUpRight, Landmark, ScrollText } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Landmark, ScrollText } from "lucide-react";
+import { Src } from "@/components/sources/Sourced";
+import { programmePageHref } from "@/lib/programme-backbone";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
@@ -384,6 +387,35 @@ function OfficeOverviewText({
   );
 }
 
+/** Links to the shared programme page (mandates, resources and results in
+ * one place) of this subprogramme and of its entity. */
+function ProgrammePageLinks({ unit }: { unit: ProgrammeUnit }) {
+  const own = programmePageHref(unit.entity.id, unit.subprogrammeId);
+  const entity = unit.subprogrammeId ? programmePageHref(unit.entity.id) : null;
+  if (!own && !entity) return null;
+  const link = `inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`;
+  return (
+    <p className="flex flex-wrap gap-x-6 gap-y-2">
+      {own && (
+        <Link href={own} className={link}>
+          <Src kind="agent" from="ProgrammePanel.tsx (round 8)">
+            Full programme page
+          </Src>
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      )}
+      {entity && (
+        <Link href={entity} className={link}>
+          <Src kind="agent" from="ProgrammePanel.tsx (round 8)">
+            All subprogrammes of {entityLabel(unit.entity)}
+          </Src>
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      )}
+    </p>
+  );
+}
+
 type ProgrammePanelProps = {
   story: Story;
   unit: ProgrammeUnit | null;
@@ -495,6 +527,7 @@ function ProgrammePanelBody({
           budget={budget}
           mandates={mandates}
         />
+        <ProgrammePageLinks unit={unit} />
         {strategy.length > 0 && (
           <section>
             <Label>How it works</Label>
