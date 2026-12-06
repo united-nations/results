@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { Masthead } from "./site/Masthead";
-import { SourceOverlay } from "./look/SourceOverlay";
+import { SourceOverlayLoader } from "./sources/SourceOverlayLoader";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +48,7 @@ export function SiteShell({
       <SiteFooter />
       {/* Developer overlay: where each element comes from (?sources=1).
           Mounted here, not in app/layout.tsx, which is a template file. */}
-      <SourceOverlay />
+      <SourceOverlayLoader />
     </>
   );
 }

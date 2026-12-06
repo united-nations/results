@@ -3,9 +3,18 @@
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Landmark } from "lucide-react";
-import { FacetLink, Facets, SidePanel } from "@/components/look";
-import { Src, srcAttrs } from "@/components/look/SourceOverlay";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Landmark,
+  ScrollText,
+  Wallet,
+} from "lucide-react";
+import { SidePanel } from "@/components/look";
+import { sisterSites, type SisterSiteId } from "@/components/look/sites";
+import { Src, SrcAggregate } from "@/components/sources/Sourced";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { partsId } from "@/lib/sources/parts";
 import {
   mandatesSystemDirectoryUrl,
   openOrganizationUrl,
@@ -45,7 +54,7 @@ import type {
 } from "@/lib/system-results";
 import { documentLinks, EntityLogo } from "./EntityCard";
 import { HighlightText } from "./HighlightText";
-import { ResultItem } from "./ResultItem";
+import { ResultItem, resultsCount } from "./ResultItem";
 import styles from "./orgs.module.css";
 
 /** 640px side panel of one organization (the site's SidePanel): who it
@@ -111,6 +120,37 @@ export function EntityPanel({
 
 const ENTITIES = "data/system-entities.json";
 const PANEL = "system-orgs/EntityPanel.tsx (repo copy)";
+const SISTERS =
+  "system-orgs/EntityPanel.tsx sisterLinks, lib/sister-sites.ts (across-sites draft)";
+
+/** "Across the sites": the organization on the sister sites, as link
+ * buttons after its reports and plans (Mandates, then Resources, the order
+ * of look/sites.ts). */
+function sisterLinks(entity: Entity) {
+  const links: {
+    site: SisterSiteId;
+    href: string;
+    label: string;
+    icon: typeof Wallet;
+  }[] = [
+    {
+      site: "mandates",
+      href: mandatesSystemDirectoryUrl,
+      label: "UN System directory",
+      icon: ScrollText,
+    },
+    {
+      site: "open",
+      href: openOrganizationUrl(entity.code, year),
+      label: "Revenue, expenditure and staff",
+      icon: Wallet,
+    },
+  ];
+  return links.map((link) => ({
+    ...link,
+    siteName: sisterSites.find((site) => site.id === link.site)!.name,
+  }));
+}
 
 function PanelTitle({ entity }: { entity: Entity }) {
   const name = plainName(entity);
@@ -352,37 +392,77 @@ function PanelBody({
             ))}
           </ul>
         )}
-        {docs.length ? (
-          <ul className={styles.docList}>
-            {docs.map((doc) => (
-              <li key={doc.label}>
-                <a
-                  href={doc.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.docCard}
-                >
-                  <span className={styles.docIcon}>
-                    <doc.icon aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{doc.label}</span>
-                    <span className={styles.docHost}>
-                      {new URL(doc.href).hostname.replace(/^www\./, "")}
-                    </span>
-                  </span>
-                  <ArrowUpRight aria-hidden className={styles.docGo} />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : internal.length ? null : (
-          <p className={styles.panelNote}>
+        {docs.length === 0 && internal.length === 0 && (
+          <p className={`${styles.panelNote} mb-2.5`}>
             No annual report, strategic plan or results framework is linked for{" "}
             {entity.code} yet.
           </p>
         )}
+        <ul className={styles.docList}>
+          {docs.map((doc) => (
+            <li key={doc.label}>
+              <a
+                href={doc.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.docCard}
+              >
+                <span className={styles.docIcon}>
+                  <doc.icon aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={styles.docTitle}
+                    {...srcAttrs(
+                      "repo",
+                      "system-orgs/EntityCard.tsx documentLinks",
+                    )}
+                  >
+                    {doc.label}
+                  </span>
+                  <span
+                    className={styles.docHost}
+                    {...srcAttrs("data", doc.from)}
+                  >
+                    {new URL(doc.href).hostname.replace(/^www\./, "")}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden className={styles.docGo} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+          {sisterLinks(entity).map((link) => (
+            <li key={link.site}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.docCard}
+              >
+                <span className={styles.docIcon}>
+                  <link.icon aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span
+                    className={styles.docTitle}
+                    {...srcAttrs("agent", SISTERS)}
+                  >
+                    {link.label}
+                  </span>
+                  <span
+                    className={styles.docHost}
+                    {...srcAttrs("repo", "look/sites.ts sisterSites")}
+                  >
+                    {link.siteName}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden className={styles.docGo} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {entity.description && (
@@ -397,30 +477,6 @@ function PanelBody({
           {entity.description}
         </p>
       )}
-
-      <div
-        className="mt-8"
-        {...srcAttrs(
-          "repo",
-          "look/Facets.tsx, look/sites.ts, lib/sister-sites.ts (commit ef3175a)",
-        )}
-      >
-        <Facets
-          id="panel-sites"
-          facets={{
-            mandates: (
-              <FacetLink href={mandatesSystemDirectoryUrl}>
-                UN System directory
-              </FacetLink>
-            ),
-            open: (
-              <FacetLink href={openOrganizationUrl(entity.code, year)}>
-                Revenue, expenditure and staff
-              </FacetLink>
-            ),
-          }}
-        />
-      </div>
 
       <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
         Expenditure: {moneyScope.ceb}, published by{" "}
@@ -471,7 +527,11 @@ function PanelResults({
         <Results2025 results={results.results2025} />
       )}
       <section aria-labelledby="panel-highlights">
-        <h3 id="panel-highlights" className={styles.panelHeading}>
+        <h3
+          id="panel-highlights"
+          className={styles.panelHeading}
+          {...srcAttrs("repo", PANEL)}
+        >
           2024 highlights
         </h3>
         {highlights.length ? (
@@ -480,7 +540,14 @@ function PanelResults({
               <div key={department} className="mb-4">
                 <ul className={styles.panelQuotes}>
                   {records.map((record) => (
-                    <li key={record.id}>
+                    <li
+                      key={record.id}
+                      {...srcAttrs(
+                        "quote",
+                        `data/un-impacts-2024.json → records[id=${record.id}]`,
+                        `Sentence from the ${record.report} 2024 annual report, as compiled by ${highlightsSource.attribution}; no page reference.`,
+                      )}
+                    >
                       {department && (
                         <span className={styles.department}>{department}</span>
                       )}
@@ -499,7 +566,7 @@ function PanelResults({
                 )}
               </div>
             ))}
-            <p className={styles.panelSource}>
+            <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
               One sentence each from the 2024 annual reports, without a page
               reference.{" "}
               <ExternalLink href={highlightsSource.url} className="underline">
@@ -521,11 +588,19 @@ function PanelResults({
 /** Reviewed results from the report for 2025, each with its page and
  * its verbatim quote. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
+  const code = results[0].code;
   return (
     <section aria-labelledby="panel-results-2025">
-      <h3 id="panel-results-2025" className={styles.panelHeading}>
+      <SrcAggregate
+        as="h3"
+        id="panel-results-2025"
+        className={styles.panelHeading}
+        partsId={partsId("system-results-2025", code)}
+        from={`data/system-results-2025.json → results[code="${code}"]`}
+        build={() => resultsCount(code, results, "Results in 2025")}
+      >
         Results in 2025
-      </h3>
+      </SrcAggregate>
       <ul className={styles.panelResults}>
         {results.map((result) => (
           <li key={result.id}>
@@ -533,7 +608,7 @@ function Results2025({ results }: { results: ExtractedResult[] }) {
           </li>
         ))}
       </ul>
-      <p className={`${styles.panelSource} mt-3`}>
+      <p className={`${styles.panelSource} mt-3`} {...srcAttrs("repo", PANEL)}>
         From the organization’s report for 2025, checked by a second reader.
         “With partners”: achieved with governments or other organizations;
         “Collective”: a figure for a whole group, the organization’s share not

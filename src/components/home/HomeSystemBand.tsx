@@ -8,7 +8,8 @@ import {
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import styles from "./home.module.css";
-import { HOME_COPY, mark } from "./sources";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY } from "./sources";
 
 /** Under the hero: the UN System in one warm band. First the big numbers
  * and the ways in, then the 17 Goals as square tiles in their official
@@ -35,11 +36,13 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
       aria-labelledby="home-system-band"
       className={`${styles.band} mt-14 px-4 py-6 sm:mt-20 sm:px-8 sm:py-8`}
     >
-      <Eyebrow {...mark("repo", HOME_COPY)}>And across the UN System</Eyebrow>
+      <Eyebrow {...srcAttrs("repo", HOME_COPY)}>
+        And across the UN System
+      </Eyebrow>
       <h2
         id="home-system-band"
         className="mt-2 text-[1.375rem] leading-tight font-light tracking-tight sm:text-[1.625rem]"
-        {...mark("repo", HOME_COPY)}
+        {...srcAttrs("repo", HOME_COPY)}
       >
         <strong className="font-bold">The UN System</strong> and the 17 Goals
       </h2>
@@ -47,8 +50,8 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2 lg:col-span-7">
           {figures.map(([from, value, label]) => (
             <div key={label} className={styles.figureItem}>
-              <dt {...mark("repo", HOME_COPY)}>{label}</dt>
-              <dd className={styles.figure} {...mark("data", from)}>
+              <dt {...srcAttrs("repo", HOME_COPY)}>{label}</dt>
+              <dd className={styles.figure} {...srcAttrs("data", from)}>
                 {value}
               </dd>
             </div>
@@ -56,7 +59,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         </dl>
         <ul
           className="grid gap-2 lg:col-span-5"
-          {...mark(
+          {...srcAttrs(
             "repo",
             HOME_COPY,
             "The plan count in the second entry comes from the UN INFO manifest.",
@@ -97,7 +100,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
               >
                 <span
                   className={styles.goalNumber}
-                  {...mark(
+                  {...srcAttrs(
                     "data",
                     "data/system-entities.json → goals[].number",
                   )}
@@ -106,7 +109,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
                 </span>
                 <span
                   className={styles.goalName}
-                  {...mark("repo", "system-orgs/model.ts goalShortNames")}
+                  {...srcAttrs("repo", "system-orgs/model.ts goalShortNames")}
                 >
                   {goalShortNames[goal.number]}
                 </span>

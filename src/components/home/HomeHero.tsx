@@ -6,7 +6,8 @@ import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import "@/components/look/tokens.css";
 import styles from "./home.module.css";
-import { HOME_COPY, HOME_DATA, mark } from "./sources";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY, HOME_DATA } from "./sources";
 
 const priorityAreas = "/secretariat/results/";
 
@@ -36,14 +37,16 @@ export function HomeHero({ data }: { data: HomeData }) {
   ];
   return (
     <section aria-labelledby="home-title">
-      <Eyebrow {...mark("repo", HOME_COPY)}>United Nations · Results</Eyebrow>
+      <Eyebrow {...srcAttrs("repo", HOME_COPY)}>
+        United Nations · Results
+      </Eyebrow>
       <DisplayTitle
         as="h1"
         id="home-title"
         size="hero"
         lead="What the UN does,"
         className="mt-4 max-w-5xl"
-        {...mark("repo", HOME_COPY)}
+        {...srcAttrs("repo", HOME_COPY)}
       >
         {" "}
         for whom, and what it achieves
@@ -51,7 +54,7 @@ export function HomeHero({ data }: { data: HomeData }) {
       <div className="mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
         <p
           className={`${styles.lead} max-w-xl lg:col-span-4`}
-          {...mark("repo", HOME_COPY)}
+          {...srcAttrs("repo", HOME_COPY)}
         >
           What the UN Secretariat set out to do in its nine priority areas, and
           what it achieved, year by year.
@@ -61,7 +64,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             {figures.map(([from, value, label]) => (
               <div key={label} className={styles.figureItem}>
                 <dt
-                  {...mark(
+                  {...srcAttrs(
                     "repo",
                     HOME_COPY,
                     "Sentence from the repo; numbers in it come from home-data.ts.",
@@ -69,13 +72,13 @@ export function HomeHero({ data }: { data: HomeData }) {
                 >
                   {label}
                 </dt>
-                <dd className={styles.figure} {...mark("data", from)}>
+                <dd className={styles.figure} {...srcAttrs("data", from)}>
                   {value}
                 </dd>
               </div>
             ))}
           </dl>
-          <ul className="mt-6 grid gap-2" {...mark("repo", HOME_COPY)}>
+          <ul className="mt-6 grid gap-2" {...srcAttrs("repo", HOME_COPY)}>
             <HomeEntry
               primary
               href={priorityAreas}
@@ -112,7 +115,7 @@ export function HomeHero({ data }: { data: HomeData }) {
                 <span
                   className={styles.tileCredit}
                   aria-hidden
-                  {...mark(
+                  {...srcAttrs(
                     "data",
                     "data/priority-area-photos.json → photos[].credit",
                   )}
@@ -126,7 +129,7 @@ export function HomeHero({ data }: { data: HomeData }) {
                 >
                   <span
                     className={styles.tileName}
-                    {...mark(
+                    {...srcAttrs(
                       "data",
                       "data/priority-area-photos.json → photos[].webTitle",
                     )}
@@ -135,7 +138,7 @@ export function HomeHero({ data }: { data: HomeData }) {
                   </span>
                   <span
                     className={styles.tileCount}
-                    {...mark(
+                    {...srcAttrs(
                       "data",
                       `${HOME_DATA} areas[].results (data/ppb-2027.json)`,
                     )}
@@ -148,7 +151,7 @@ export function HomeHero({ data }: { data: HomeData }) {
           </ul>
           <figcaption
             className="mt-3 text-xs leading-relaxed text-muted-foreground"
-            {...mark("repo", HOME_COPY)}
+            {...srcAttrs("repo", HOME_COPY)}
           >
             The nine priority areas of the Secretariat. Photos:{" "}
             <a

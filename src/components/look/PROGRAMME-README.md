@@ -25,10 +25,12 @@ lists the entity's subprogrammes.
 | `programme.module.css`         | its styles (look tokens with fallbacks)                          |
 | `programme-backbone.ts`        | types, `backboneLinks()`, `formatUsd()`, priority-area colours   |
 | `sites.ts`                     | facet and site names (Mandates / Resources / Results; "Open UN") |
-| `SourceOverlay.tsx`            | `<Src>` marks for the Sources overlay (`?sources=1`)             |
 | `data/programme-backbone.json` | the snapshot (+ `programme-backbone.json.sha256`)                |
 
-These five component files import nothing from the host site. Keep the
+These four component files import nothing from the host site except the
+Sources overlay API (`<Src>` from `@/components/sources/Sourced`,
+`srcAttrs` from `@/lib/sources/attrs`), which each site keeps at the same
+paths (Open UN has the reference copy, branch `open/r1-sources`). Keep the
 copies identical on the three sites until they move into `@un-eosg/ui`.
 
 ## Props
@@ -108,7 +110,8 @@ one line per duty station. Nothing is summed.
 ## Copying the component
 
 1. Copy `ProgrammePage.tsx`, `programme.module.css`,
-   `programme-backbone.ts`, `sites.ts` and `SourceOverlay.tsx` into
+   `programme-backbone.ts` and `sites.ts` (the site needs the Sources
+   overlay files at `src/components/sources/` and `src/lib/sources/`) into
    - Mandates: `website/src/components/look/`
    - Open UN: `src/components/look/`
 2. Copy `data/programme-backbone.json` and its `.sha256` (check the

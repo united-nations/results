@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Src } from "@/components/look/SourceOverlay";
+import { Src } from "@/components/sources/Sourced";
 import { programmePageHref } from "@/lib/programme-backbone";
 import type { BudgetTextBlock } from "@/lib/budget-text";
 import type { UnitText } from "./data";

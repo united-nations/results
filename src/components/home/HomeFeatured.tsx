@@ -7,7 +7,8 @@ import type { SecretariatContext } from "@/lib/secretariat-context";
 import { Eyebrow, SectionTitle } from "@/components/look";
 import { ResultCard } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
-import { HOME_COPY, HOME_DATA, mark } from "./sources";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY, HOME_DATA } from "./sources";
 
 /** A few achieved results with real figures. A card opens the full result
  * in the shared side panel; the links go on to all results. */
@@ -28,12 +29,12 @@ export function HomeFeatured({
     <section aria-labelledby="home-featured" className="mt-20 sm:mt-28">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
-          <Eyebrow {...mark("repo", HOME_COPY)}>Achieved in {year}</Eyebrow>
+          <Eyebrow {...srcAttrs("repo", HOME_COPY)}>Achieved in {year}</Eyebrow>
           <SectionTitle
             id="home-featured"
             className="mt-3"
             light=" to show for them"
-            {...mark("repo", HOME_COPY)}
+            {...srcAttrs("repo", HOME_COPY)}
           >
             Results, with the numbers
           </SectionTitle>
@@ -41,7 +42,7 @@ export function HomeFeatured({
         <Link
           href="/secretariat/results/"
           className={styles.more}
-          {...mark("data", `${HOME_DATA} secretariat.results (count)`)}
+          {...srcAttrs("data", `${HOME_DATA} secretariat.results (count)`)}
         >
           All {total.toLocaleString("en")} results
           <ArrowRight aria-hidden />
@@ -49,7 +50,7 @@ export function HomeFeatured({
       </div>
       <ul
         className="mt-8 grid gap-5 md:grid-cols-3"
-        {...mark(
+        {...srcAttrs(
           "data",
           `${HOME_DATA} featured (data/ppb-2027.json results with figures)`,
           "Titles and figures from the programme budget; cards not marked inside.",

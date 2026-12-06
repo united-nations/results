@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SourcesToggle } from "@/components/look/SourceOverlay";
+import { SourcesToggle } from "@/components/sources/SourceOverlayLoader";
 import { carryParams } from "@/lib/carry-params";
 import { cn } from "@/lib/utils";
 

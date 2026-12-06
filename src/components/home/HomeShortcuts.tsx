@@ -10,7 +10,8 @@ import { beneficiaryIcon } from "@/components/look/beneficiary";
 import type { HomeData } from "./home-data";
 import { resultCount } from "./labels";
 import styles from "./home.module.css";
-import { HOME_COPY, HOME_DATA, mark } from "./sources";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { HOME_COPY, HOME_DATA } from "./sources";
 
 /** The default results view, filtered to one group of people. */
 const forHref = (group: string) =>
@@ -84,7 +85,7 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
         <SectionTitle
           id="home-shortcuts"
           light=" a question"
-          {...mark("repo", HOME_COPY)}
+          {...srcAttrs("repo", HOME_COPY)}
         >
           Start with
         </SectionTitle>
@@ -102,13 +103,13 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
                 <span className="min-w-0 flex-1">
                   <span
                     className="block text-lg leading-snug font-bold"
-                    {...mark("repo", HOME_COPY)}
+                    {...srcAttrs("repo", HOME_COPY)}
                   >
                     {title}
                   </span>
                   <span
                     className="mt-1 block text-sm leading-snug text-muted-foreground"
-                    {...mark(
+                    {...srcAttrs(
                       "data",
                       `${HOME_DATA} shortcuts (results filtered by beneficiary tag, place or area)`,
                       "Count from data; the words around it are repo copy.",

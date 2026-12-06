@@ -49,7 +49,10 @@ import {
   type Group,
   type Lens,
 } from "./model";
+import { SrcAggregate } from "@/components/sources/Sourced";
+import { partsId } from "@/lib/sources/parts";
 import { Mosaic } from "./Mosaic";
+import { groupAggregate, systemTotalAggregate } from "./sources";
 import { EntityCard } from "./EntityCard";
 import { EntityPanel } from "./EntityPanel";
 import styles from "./orgs.module.css";
@@ -176,7 +179,14 @@ export function OrganizationsExplorer({
         <Eyebrow>UN system organizations · {year}</Eyebrow>
         <DisplayTitle
           id="orgs-title"
-          lead={`$${(total / 1e9).toFixed(1)} billion`}
+          lead={
+            <SrcAggregate
+              partsId={partsId("system-entities", "total")}
+              build={systemTotalAggregate}
+            >
+              ${(total / 1e9).toFixed(1)} billion
+            </SrcAggregate>
+          }
           className={styles.headline}
         >
           {" "}
@@ -486,7 +496,13 @@ function GroupHeader({
           <p className={styles.groupDescription}>{group.description}</p>
         )}
         <p className={styles.groupStats}>
-          <strong>{money(group.spending)}</strong>
+          <SrcAggregate
+            as="strong"
+            partsId={partsId("system-groups", group.id)}
+            build={() => groupAggregate(group)}
+          >
+            {money(group.spending)}
+          </SrcAggregate>
           <span>{percent(group.share)} of the UN system</span>
           <span>{countPhrase(group)}</span>
         </p>

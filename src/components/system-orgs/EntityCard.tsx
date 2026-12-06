@@ -14,7 +14,11 @@ import {
   highlightLabel,
   type OrgResults,
 } from "@/lib/system-results";
-import { ResultItem } from "./ResultItem";
+import { SrcAggregate } from "@/components/sources/Sourced";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { partsId } from "@/lib/sources/parts";
+import { ResultItem, resultsCount } from "./ResultItem";
+import { groupAmountFrom } from "./sources";
 import { HighlightText } from "./HighlightText";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -125,6 +129,8 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
           href: results.annualReportUrl,
           label: "Annual report",
           icon: BookOpen,
+          /** Citation for the Sources overlay. */
+          from: "data/annual-reports-2025.json → reports[].url (checked by hand)",
         },
       ]
     : []),
@@ -134,7 +140,16 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
       ["resultsFramework", "Results framework", Target],
     ] as const
   ).flatMap(([field, label, icon]) =>
-    entity[field] ? [{ href: entity[field] as string, label, icon }] : [],
+    entity[field]
+      ? [
+          {
+            href: entity[field] as string,
+            label,
+            icon,
+            from: `data/system-entities.json → entities[].${field}`,
+          },
+        ]
+      : [],
   ),
 ];
 
@@ -185,7 +200,12 @@ export function EntityCard({
       <div className={styles.cardMoney}>
         {here > 0 && group ? (
           <>
-            <span className={styles.cardAmount}>{money(here)}</span>
+            <span
+              className={styles.cardAmount}
+              {...srcAttrs("data", groupAmountFrom(group, entity))}
+            >
+              {money(here)}
+            </span>
             <span className={styles.cardMoneyLabel}>
               on {group.short.toLowerCase()} in {year} · of{" "}
               {money(entity.spending)} in all
@@ -193,7 +213,16 @@ export function EntityCard({
           </>
         ) : (
           <>
-            <span className={styles.cardAmount}>{money(entity.spending)}</span>
+            <span
+              className={styles.cardAmount}
+              {...srcAttrs(
+                "data",
+                "data/system-entities.json → entities[].spending",
+                `${entity.code}; CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).`,
+              )}
+            >
+              {money(entity.spending)}
+            </span>
             <span className={styles.cardMoneyLabel}>{year} expenditure</span>
           </>
         )}
@@ -260,7 +289,23 @@ function CardResult({ results }: { results: OrgResults }) {
             ))}
           </ul>
           {more2025 > 0 && (
-            <p className={styles.cardMore}>{more2025} more in the profile</p>
+            <SrcAggregate
+              as="p"
+              className={styles.cardMore}
+              partsId={partsId("system-results-2025", results.code, "more")}
+              from="data/system-results-2025.json (results not on the card)"
+              build={() =>
+                resultsCount(
+                  results.code,
+                  results.results2025.filter(
+                    (result) => !shown.includes(result),
+                  ),
+                  "2025 results not on the card",
+                )
+              }
+            >
+              {more2025} more in the profile
+            </SrcAggregate>
           )}
         </div>
       )}
@@ -270,7 +315,14 @@ function CardResult({ results }: { results: OrgResults }) {
           data-secondary={shown.length ? "" : undefined}
         >
           <span className={styles.blockLabel}>{highlightLabel}</span>
-          <p className={styles.cardQuote}>
+          <p
+            className={styles.cardQuote}
+            {...srcAttrs(
+              "quote",
+              `data/un-impacts-2024.json → records[id=${lead.id}]`,
+              `Sentence from the ${lead.report} 2024 annual report; no page reference.`,
+            )}
+          >
             {lead.department && (
               <span className={styles.department}>{lead.department}</span>
             )}

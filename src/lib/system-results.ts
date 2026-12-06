@@ -110,9 +110,46 @@ export type ExtractedResult = {
   confidence: "high" | "medium" | "low";
   sdgs: number[];
   reviewed: boolean;
+  /** sha256 of the PDF at `reportUrl` (sources[].report.pdfSha256), added
+   * by withPdfSha256 for the Sources overlay. */
+  pdfSha256?: string;
 };
 
 export type ExtractedResults = { results: ExtractedResult[] };
+
+/** The sources block of data/system-results-2025.json (one per report). */
+export type ExtractedSource = {
+  code: string;
+  file: string;
+  sha256: string;
+  report: { url: string; pdfSha256: string; symbol?: string | null };
+};
+
+/** Each result with the sha256 of its PDF, by report URL. Throws when a
+ * result's PDF has no source entry. */
+export function withPdfSha256(
+  results: readonly ExtractedResult[],
+  sources: readonly ExtractedSource[],
+): ExtractedResult[] {
+  const digests = new Map(
+    sources.map((source) => [source.report.url, source.report.pdfSha256]),
+  );
+  return results.map((result) => {
+    const pdfSha256 = digests.get(result.reportUrl);
+    if (!pdfSha256)
+      throw new Error(
+        `system-results-2025: no sources[].report.pdfSha256 for ${result.id} (${result.reportUrl})`,
+      );
+    return { ...result, pdfSha256 };
+  });
+}
+
+/** Citation of a result's PDF page for the Sources overlay. */
+export function resultPageFrom(result: ExtractedResult) {
+  if (!result.pdfSha256)
+    throw new Error(`${result.id}: no pdfSha256 (see withPdfSha256)`);
+  return `${result.reportUrl} · PDF p. ${result.page} · sha256 ${result.pdfSha256}`;
+}
 
 /** What the Organizations page shows of an organization's results. */
 export type OrgResults = {

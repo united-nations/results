@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { ProgrammePage } from "@/components/look/ProgrammePage";
-import { Src } from "@/components/look/SourceOverlay";
+import { Src } from "@/components/sources/Sourced";
 import type { ProgrammeBackbone } from "@/components/look/programme-backbone";
 import { resultsProgrammeLinks } from "@/lib/programme-backbone";
 import { withBasePath } from "@/lib/paths";

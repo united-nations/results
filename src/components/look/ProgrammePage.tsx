@@ -4,7 +4,9 @@
  * Mandates and Open UN; the host's own facet comes first and open, the
  * other two are short summaries that link to their site. Figures from
  * different datasets sit side by side and are never added.
- * Copy rules: PROGRAMME-README.md. Imports only from this folder. */
+ * Copy rules: PROGRAMME-README.md. Imports only from this folder and the
+ * Sources overlay API (@/components/sources, @/lib/sources), which every
+ * site keeps at the same paths. */
 
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -24,7 +26,8 @@ import {
   type ResultsFacet,
 } from "./programme-backbone";
 import { sisterSites } from "./sites";
-import { Src, type SrcKind } from "./SourceOverlay";
+import { Src } from "@/components/sources/Sourced";
+import { srcAttrs } from "@/lib/sources/attrs";
 import styles from "./programme.module.css";
 
 const FILE = "data/programme-backbone.json";
@@ -33,17 +36,6 @@ const SELF = "ProgrammePage.tsx (agent copy)";
 type FacetId = ProgrammeHost;
 const facetOrder: FacetId[] = ["mandates", "open", "results"];
 const site = (id: FacetId) => sisterSites.find((entry) => entry.id === id)!;
-
-/** Source attributes to spread on an element (the Sources overlay). A
- * server-safe twin of srcAttrs() in SourceOverlay.tsx: that file is a client
- * module, so a server tree (Mandates) cannot call its functions. */
-function mark(kind: SrcKind, from: string, note?: string) {
-  return {
-    "data-src-kind": kind,
-    "data-src-from": from,
-    ...(note ? { "data-src-note": note } : {}),
-  } as Record<string, string>;
-}
 
 /** Where a record's fields live in the snapshot, for the Sources overlay. */
 function at(record: BackboneEntity | BackboneSubprogramme, field: string) {
@@ -173,7 +165,7 @@ function Breadcrumbs({
     <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
       <ol>
         <li>
-          <a href={home} {...mark("agent", "look/sites.ts (site name)")}>
+          <a href={home} {...srcAttrs("agent", "look/sites.ts (site name)")}>
             {site(host).name}
           </a>
         </li>
@@ -182,7 +174,7 @@ function Breadcrumbs({
             areaHref ? (
               <a
                 href={areaHref}
-                {...mark("data", at(record, "priority.short"), areaNote)}
+                {...srcAttrs("data", at(record, "priority.short"), areaNote)}
               >
                 {area.short}
               </a>
@@ -205,19 +197,19 @@ function Breadcrumbs({
           {sp ? (
             <a
               href={links.programme(entity.key)}
-              {...mark("data", at(entity, "code"))}
+              {...srcAttrs("data", at(entity, "code"))}
             >
               {entity.code}
             </a>
           ) : (
-            <span aria-current="page" {...mark("data", at(entity, "code"))}>
+            <span aria-current="page" {...srcAttrs("data", at(entity, "code"))}>
               {entity.code}
             </span>
           )}
         </li>
         {sp && (
           <li>
-            <span aria-current="page" {...mark("data", at(sp, "number"))}>
+            <span aria-current="page" {...srcAttrs("data", at(sp, "number"))}>
               Subprogramme {sp.number}
             </span>
           </li>
@@ -251,7 +243,7 @@ function Header({
   return (
     <header className={styles.header} data-photo={photo ? "" : undefined}>
       {photo && (
-        <figure className={styles.photo} {...mark("repo", photoFrom)}>
+        <figure className={styles.photo} {...srcAttrs("repo", photoFrom)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, shared component */}
           <img src={asset(photo.file)} alt={photo.caption} />
           <Src
@@ -523,7 +515,7 @@ function Mandates({
         />
         <p
           className={styles.summary}
-          {...mark(
+          {...srcAttrs(
             "agent",
             SELF,
             "Separators; the figures inside are marked one by one.",
@@ -559,7 +551,7 @@ function Mandates({
       />
       <div
         className={styles.bar}
-        {...mark("data", at(record, "facets.mandates.byBody"))}
+        {...srcAttrs("data", at(record, "facets.mandates.byBody"))}
         role="img"
         aria-label={parts
           .map(([key, name]) => `${name}: ${facet.byBody[key]}`)
@@ -996,7 +988,7 @@ function Results({
         />
         <p
           className={styles.summary}
-          {...mark(
+          {...srcAttrs(
             "agent",
             SELF,
             "Separators; the figures inside are marked one by one.",
@@ -1034,7 +1026,7 @@ function Results({
       </div>
       <p
         className={styles.summary}
-        {...mark(
+        {...srcAttrs(
           "agent",
           SELF,
           "Separators; the figures inside are marked one by one.",
