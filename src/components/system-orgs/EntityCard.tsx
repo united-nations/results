@@ -30,10 +30,13 @@ export function EntityLogo({
   entity,
   size = "md",
   logo = false,
+  color,
 }: {
   entity: Entity;
   size?: "sm" | "md" | "lg";
   logo?: boolean;
+  /** Tint colour; default: the organization's largest Goal. */
+  color?: string;
 }) {
   const text = monogram(entity);
   return (
@@ -41,7 +44,7 @@ export function EntityLogo({
       className={styles.logo}
       data-size={size}
       data-image={logo && entity.logo ? "" : undefined}
-      style={toneStyle(entityColor(entity))}
+      style={toneStyle(color ?? entityColor(entity))}
     >
       {logo && entity.logo ? (
         <img

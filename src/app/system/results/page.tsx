@@ -25,12 +25,8 @@ export default function SystemResults() {
             site: unImpacts.site,
             sourceUrl: unImpacts.source.url,
             revision: unImpacts.source.revision,
-            licence: `Licence: ${unImpacts.licence.toLowerCase()}`,
           },
-          reports: {
-            checkedOn: checkedOn.at(-1) as string,
-            file: annualReports.source.file,
-          },
+          reports: { checkedOn: checkedOn.at(-1) as string },
         }}
       />
       <RelatedResources

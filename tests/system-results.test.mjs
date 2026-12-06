@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   describeReport,
   hasReport2025,
+  highlightLabel,
   highlightsLabel,
   highlightsNote,
   joinSystemResults,
@@ -54,9 +55,21 @@ test("join: Secretariat departments under their cards, with their reports", () =
 });
 
 test("labels: 2024 highlights are never labelled 2025", () => {
-  assert.match(highlightsLabel, /2024/);
-  assert.doesNotMatch(highlightsLabel, /2025/);
-  assert.doesNotMatch(highlightsNote, /2025/);
+  for (const label of [highlightsLabel, highlightLabel, highlightsNote])
+    assert.doesNotMatch(label, /2025/);
+  assert.match(highlightLabel, /^2024 highlight$/);
+});
+
+test("strip and cards never show the same sentence", () => {
+  assert.equal(joined.strip.length, impacts.strip.length);
+  const strip = new Set(joined.strip.map((record) => record.id));
+  for (const item of joined.entities) {
+    if (item.lead) assert.ok(!strip.has(item.lead.id), item.code);
+    if (item.highlights2024.some((record) => !strip.has(record.id)))
+      assert.ok(item.lead, `${item.code} has no lead sentence`);
+  }
+  assert.ok(card("UNICEF").lead);
+  assert.doesNotMatch(card("UNICEF").lead.text, /millions of/);
 });
 
 test("reports: a link only where a URL was verified, plain notes otherwise", () => {
@@ -65,15 +78,24 @@ test("reports: a link only where a URL was verified, plain notes otherwise", () 
     assert.equal(view.document?.url ?? null, report.url);
     if (report.status === "not_found") assert.equal(view.document, null);
     if (report.status === "not_yet_2025")
-      assert.match(view.note, /not yet published/);
+      assert.match(view.note, /No report for 2025 yet/);
     if (report.status === "no_own_report")
       assert.match(view.note, /^No own annual report/);
     if (!report.url && report.status === "pdf_2025")
       assert.match(view.note, /not yet verified/);
+    if (view.heading === "Report for 2025")
+      assert.equal(report.covers2025, true);
   }
+  assert.equal(describeReport(card("WHO").report).heading, "Latest report");
+  assert.deepEqual(describeReport(card("Peacekeeping Operations").report), {
+    heading: "No verified report",
+    document: null,
+    note: "No own annual report and no verified report (checked 6 Dec 2026).",
+  });
   assert.equal(hasReport2025(card("UNICEF").report), true);
   assert.equal(hasReport2025(card("IOM").report), false); // no verified URL
   assert.equal(hasReport2025(card("UNESCO").report), false); // not yet
+  assert.equal(hasReport2025(card("WHO").report), false); // 2024-25
 });
 
 test("2025 extraction slot: results attach to their card; unknown cards throw", () => {
@@ -87,16 +109,17 @@ test("2025 extraction slot: results attach to their card; unknown cards throw", 
     text: "text",
     period: "2025",
     level: "output",
-    reviewed: false,
+    reviewed: true,
   };
-  const withOne = joinSystemResults({
+  const withTwo = joinSystemResults({
     cards,
     impacts,
     reports,
-    extracted: { results: [result] },
+    extracted: { results: [result, { ...result, id: "x", reviewed: false }] },
   });
+  // Only reviewed results reach the page.
   assert.deepEqual(
-    withOne.entities.find((item) => item.code === "UNICEF").results2025,
+    withTwo.entities.find((item) => item.code === "UNICEF").results2025,
     [result],
   );
   assert.throws(() =>

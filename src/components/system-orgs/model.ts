@@ -165,6 +165,9 @@ const categoryLooks: Record<
 };
 
 export const categoryLabel = (key: string) => categoryLooks[key]?.one ?? key;
+/** Colour of a System Chart type (no Goal meaning). */
+export const categoryColor = (key: string) =>
+  categoryLooks[key]?.color ?? goalColors[0];
 
 /* Plain names for official names that are long or opaque. The official
  * name stays visible in the side panel. */

@@ -1,12 +1,10 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { SidePanel } from "@/components/look";
-import { withBasePath } from "@/lib/paths";
 import {
   highlightsNote,
   type ExtractedResult,
@@ -14,10 +12,7 @@ import {
 } from "@/lib/system-results";
 import {
   categoryLabel,
-  entityColor,
   entityTitle,
-  goalShortNames,
-  goalSplit,
   plainName,
   toneStyle,
   year,
@@ -25,15 +20,15 @@ import {
 import orgs from "../system-orgs/orgs.module.css";
 import { HighlightText } from "./HighlightText";
 import { ReportLink } from "./ReportLink";
-import type { Card } from "./model";
+import { cardColor, type Card } from "./model";
 import styles from "./system-results.module.css";
 
 /** Cards whose highlights come from Secretariat departments: link to the
  * Secretariat results of this site. */
 const secretariatCards = new Set(["UN Secretariat", "Peacekeeping Operations"]);
 
-/** Side panel of one organization (?org=): its annual report, its 2025
- * results once extracted, its 2024 highlights and the Goals it spends on. */
+/** Side panel of one organization (?org=): its annual report, its reviewed
+ * 2025 results once extracted, and its 2024 highlights. */
 export function EntityResultPanel({
   card,
   attribution,
@@ -50,11 +45,12 @@ export function EntityResultPanel({
   if (!shown) return null;
   const { entity } = shown;
   const name = plainName(entity);
+  const color = cardColor(entity);
   return (
     <SidePanel
       open={card !== null}
       onOpenChange={onOpenChange}
-      color={entityColor(entity)}
+      color={color}
       eyebrow={categoryLabel(entity.category)}
       title={
         <>
@@ -65,7 +61,7 @@ export function EntityResultPanel({
         </>
       }
       meta={entity.name !== name ? entity.name : undefined}
-      style={toneStyle(entityColor(entity))}
+      style={toneStyle(color)}
     >
       <PanelBody card={shown} attribution={attribution} />
     </SidePanel>
@@ -80,7 +76,6 @@ function PanelBody({
   attribution: { text: string; site: string };
 }) {
   const { entity, results } = card;
-  const goals = goalSplit(entity).filter(({ goal }) => goal.number > 0);
   const byDepartment = new Map<string, Highlight[]>();
   for (const record of results.highlights2024) {
     const key = record.department ?? "";
@@ -111,7 +106,7 @@ function PanelBody({
 
       <section aria-labelledby="results-panel-highlights">
         <h3 id="results-panel-highlights" className={orgs.panelHeading}>
-          Highlights from 2024 annual reports
+          2024 highlights
         </h3>
         {results.highlights2024.length ? (
           <>
@@ -137,60 +132,31 @@ function PanelBody({
           </>
         ) : (
           <p className={orgs.panelNote}>
-            No highlights were compiled for {entityTitle(entity)}.
+            No 2024 highlights for {entityTitle(entity)}.
           </p>
-        )}
-        {secretariatCards.has(entity.code) && (
-          <div className={styles.panelLinks}>
-            <Link href="/secretariat/results/" className={orgs.docPill}>
-              Secretariat results {year}, by priority area
-              <ArrowRight aria-hidden className={orgs.docArrow} />
-            </Link>
-          </div>
         )}
       </section>
 
-      {goals.length > 0 && (
-        <section aria-labelledby="results-panel-goals">
-          <h3 id="results-panel-goals" className={orgs.panelHeading}>
-            Spends on these Goals (CEB {year})
-          </h3>
-          <ul className={styles.panelGoals}>
-            {goals.slice(0, 8).map(({ goal }) =>
-              goal.icon ? (
-                <li key={goal.number}>
-                  <img
-                    src={withBasePath(goal.icon)}
-                    alt={`Goal ${goal.number}: ${goalShortNames[goal.number]}`}
-                    title={`Goal ${goal.number}: ${goalShortNames[goal.number]}`}
-                    width={48}
-                    height={48}
-                    loading="lazy"
-                  />
-                </li>
-              ) : null,
-            )}
-          </ul>
-          <p className={`${orgs.panelSource} mt-2`}>
-            Largest Goals by {year} spending (CEB data). They describe spending,
-            not the highlights.
-          </p>
-          <div className={styles.panelLinks}>
-            <Link
-              href={`/system/organizations/?org=${encodeURIComponent(entity.code)}`}
-              className={orgs.docPill}
-            >
-              Money by Goal on the Organizations page
-              <ArrowRight aria-hidden className={orgs.docArrow} />
-            </Link>
-          </div>
-        </section>
-      )}
+      <div className={styles.panelLinks}>
+        {secretariatCards.has(entity.code) && (
+          <Link href="/secretariat/results/" className={orgs.docPill}>
+            Secretariat results {year}, by priority area
+            <ArrowRight aria-hidden className={orgs.docArrow} />
+          </Link>
+        )}
+        <Link
+          href={`/system/organizations/?org=${encodeURIComponent(entity.code)}`}
+          className={orgs.docPill}
+        >
+          Spending and plans on the Organizations page
+          <ArrowRight aria-hidden className={orgs.docArrow} />
+        </Link>
+      </div>
     </div>
   );
 }
 
-/** Results taken from the 2025 annual report, each with its page. */
+/** Reviewed results from the 2025 annual report, each with its page. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
   return (
     <section aria-labelledby="results-panel-2025">

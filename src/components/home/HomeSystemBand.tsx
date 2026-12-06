@@ -58,7 +58,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           <HomeEntry
             href="/system/results/"
             title="Results and annual reports"
-            text="Highlights from 2024 annual reports, and each organization’s report for 2025"
+            text="Highlights from 2024 annual reports, and links to the organizations’ annual reports"
           />
           <HomeEntry
             href="/system/country-teams"
