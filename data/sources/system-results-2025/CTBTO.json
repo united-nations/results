@@ -1,0 +1,305 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "CTBTO",
+    "name": "Preparatory Commission for the Comprehensive Nuclear-Test-Ban Treaty Organization"
+  },
+  "report": {
+    "title": "CTBTO Preparatory Commission Annual Report 2025 (based on CTBT/ES/2025/5 and Corr.1)",
+    "symbol": "CTBT/ES/2025/5",
+    "url": "https://www.ctbto.org/sites/default/files/2026-07/e-AR2025-OV.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "4d71905fbf259ef2834f8d0628b2928b9e7079802d8c95a9da09641c86de6cbd",
+    "pdfPages": 34
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; read message, contents and the highlights and main text of chapters 1-6; management chapters and tables skimmed",
+    "pagesRead": "1-26",
+    "inputTokensApprox": 32000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy layout of the Executive Secretary's annual report (CTBT/ES/2025/5). Clear 2025 figures for the verification system (stations certified, recapitalization, data centres, training), mostly outputs of a technical secretariat; the Treaty is not in force, so outcome-level results are few. Several PDF pages are two-page spreads, so printed page numbers are not given.",
+  "results": [
+    {
+      "id": "CTBTO-2025-01",
+      "rank": 1,
+      "page": 6,
+      "section": "1. International Monitoring System",
+      "quote": "As of the end of 2025, 293 IMS stations had been installed2 and certified3, with a further eight installed but not yet certified, two under construction and five under initial contract negotiation. During 2025, one infrasound station was certified and construction commenced on another.",
+      "statement": "By the end of 2025, 293 International Monitoring System stations were installed and certified; one infrasound station was certified during 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 293,
+          "valueText": "293",
+          "unit": "IMS stations installed and certified",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 1,
+          "valueText": "one infrasound station",
+          "unit": "IMS stations certified in 2025",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "'installed2' and 'certified3' are footnote markers in the text layer. Network total when complete: 321 stations (same page).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-02",
+      "rank": 2,
+      "page": 6,
+      "section": "1. International Monitoring System",
+      "quote": "During 2025, five next generation systems were installed and one system was revalidated.",
+      "statement": "During 2025, five next-generation noble gas monitoring systems were installed and one system was revalidated.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "five",
+          "unit": "next-generation noble gas systems installed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "'Noble gas' from the preceding sentence of the same paragraph.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-03",
+      "rank": 3,
+      "page": 8,
+      "section": "Recapitalization",
+      "quote": "In 2025, the Commission progressed or completed 62 recapitalization projects at certified IMS facilities around the world.",
+      "statement": "In 2025, the Commission progressed or completed 62 recapitalization projects at certified International Monitoring System facilities worldwide.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 62,
+          "valueText": "62",
+          "unit": "recapitalization projects progressed or completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "'Progressed or completed' mixes finished and ongoing work; 13 completed per the table on p. 9.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-04",
+      "rank": 4,
+      "page": 14,
+      "section": "National Data Centres for All",
+      "quote": "In 2025, the Secretariat assisted Somalia and Latvia in establishing NDCs, bringing the total number of States Signatories supported through NDCs4All to 17.",
+      "statement": "In 2025, the Secretariat helped Somalia and Latvia establish National Data Centres, bringing States supported through NDCs4All to 17.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Somalia", "Latvia"],
+      "metrics": [
+        {
+          "value": 17,
+          "valueText": "17",
+          "unit": "States Signatories supported through NDCs4All",
+          "valueType": "actual",
+          "period": "since 2022",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["SO", "LV"],
+      "geographyText": "Somalia and Latvia",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-05",
+      "rank": 5,
+      "page": 14,
+      "section": "Civil and scientific applications",
+      "quote": "In 2025, Cuba and Peru became the 21st and 22nd States respectively to sign a tsunami warning agreement with the Commission.",
+      "statement": "In 2025, Cuba and Peru became the 21st and 22nd States to sign a tsunami warning agreement with the Commission.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 22,
+          "valueText": "22nd",
+          "unit": "States with a tsunami warning agreement",
+          "valueType": "actual",
+          "period": "cumulative to 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["CU", "PE"],
+      "geographyText": "Cuba and Peru",
+      "sdgs": [11, 13],
+      "theme": "disaster risk reduction",
+      "beneficiaries": ["coastal populations"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-06",
+      "rank": 6,
+      "page": 20,
+      "section": "5. Integrated capacity development",
+      "quote": "In 2025, around 560 NDC technical staff, station operators and experts participated in 24 capacity building events.",
+      "statement": "In 2025, around 560 National Data Centre staff, station operators and experts took part in 24 CTBTO capacity building events.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 560,
+          "valueText": "around 560",
+          "unit": "NDC staff, station operators and experts trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 24,
+          "valueText": "24",
+          "unit": "capacity building events",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 4],
+      "theme": "capacity building",
+      "beneficiaries": ["technical experts"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Highlights box on the same page says 'over 500 participants'; 24.2% women (136).",
+      "review": {
+        "score": 7,
+        "changes": "none; \"CTBTO\" in statement is the Commission named as subject on the same page"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-07",
+      "rank": 7,
+      "page": 20,
+      "section": "5. Integrated capacity development",
+      "quote": "Donation and installation of 10 CBS equipment packages",
+      "statement": "The CTBTO donated and installed 10 capacity building system (CBS) equipment packages.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 10,
+          "valueText": "10",
+          "unit": "capacity building system equipment packages installed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["MX", "JM", "TN", "ZA", "YE", "SZ", "LB", "GM", "SB", "DJ"],
+      "geographyText": "Mexico, Jamaica, Tunisia, South Africa, Yemen, Eswatini, Lebanon, the Gambia, Solomon Islands and Djibouti",
+      "sdgs": [16, 17],
+      "theme": "capacity building",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Countries from the same page ('During 2025, CBSs were installed and commissioned in ...'). 'For National Data Centres' from the chapter text.",
+      "review": {
+        "score": 7,
+        "changes": "none; year and countries from the same page (\"During 2025, CBSs were installed and commissioned in ...\")"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "CTBTO-2025-08",
+      "rank": 8,
+      "page": 7,
+      "section": "Agreements for monitoring facilities",
+      "quote": "In 2025, the Commission concluded negotiations on a facility agreement with Indonesia and the agreement entered into force.",
+      "statement": "In 2025, the Commission concluded a facility agreement with Indonesia, and the agreement entered into force.",
+      "level": "outcome",
+      "attribution": "direct",
+      "partners": ["Indonesia"],
+      "metrics": [],
+      "locations": ["ID"],
+      "geographyText": "Indonesia",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "50 of 89 host States have signed such agreements, 42 in force (same page). Single-country result 1 of 1.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

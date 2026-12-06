@@ -1,0 +1,365 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNU",
+    "name": "United Nations University"
+  },
+  "report": {
+    "title": "United Nations University Annual Report 2025",
+    "symbol": null,
+    "url": "https://unu.edu/sites/default/files/2026-05/UNU_AR2025_EN.pdf",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "pdfSha256": "3b50aa0e05d9d038b42cae879a22b9d8e1e325a1182d739855dc5d190d47304e",
+    "pdfPages": 14,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 1, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text per page, full read (infographic numbers on pp. 5, 10-13 are separated from labels)",
+    "pagesRead": "1-14",
+    "inputTokensApprox": 18000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Short glossy report: activity lists by institute (projects, publications, events) with few quantified effects. Corporate figures (events, publications, trainees) are in infographics; outcome claims are qualitative and rarely state which countries or how many. No governing-body report for 2025 was found in the batch notes.",
+  "results": [
+    {
+      "id": "UNU-2025-01",
+      "rank": 1,
+      "page": 12,
+      "section": "Shaping Policy Discourse",
+      "quote": "UNU-developed frameworks were formally adopted for integrating disaster risk finance into National Adaptation Plans globally",
+      "statement": "UNU-developed frameworks were formally adopted for integrating disaster risk finance into National Adaptation Plans globally.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [13, 11],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "low",
+      "flags": [
+        "no_metric",
+        "attribution_unclear",
+        "vague_quantity",
+        "sdg_inferred"
+      ],
+      "note": "Who adopted the frameworks, and how many countries, is not stated. p. 4 says the disaster risk finance guidance was 'developed with UNDP'; p. 8 (UNU-EHS) calls it guidance on integrating climate and disaster risk finance into NAPs.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "attribution joint -> supported: others adopted UNU-developed frameworks; UNDP partner is not on the cited pages"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-02",
+      "rank": 2,
+      "page": 8,
+      "section": "Planet: Building Capacity",
+      "quote": "The institute’s Water Information Management Systems have strengthened drought early warning and water resource planning across six Caribbean countries.",
+      "statement": "UNU-INWEH's Water Information Management Systems have strengthened drought early warning and water resource planning in six Caribbean countries.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Inter-American Development Bank", "UNEP"],
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "six Caribbean countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "six Caribbean countries",
+      "sdgs": [6, 13],
+      "theme": "water",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "'Have strengthened' suggests a multi-year effect. Partners from p. 4 (IDB, UNEP). Countries not named.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-03",
+      "rank": 3,
+      "page": 7,
+      "section": "Prosperity: Building Capacity",
+      "quote": "The institute also helped the Zambia Revenue Authority launch Africa’s third secure tax data lab (following South Africa and Uganda), which will help policymakers generate evidence for fairer, more effective fiscal policy.",
+      "statement": "UNU-WIDER helped the Zambia Revenue Authority launch Africa's third secure tax data lab, after South Africa and Uganda.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Zambia Revenue Authority"],
+      "metrics": [],
+      "locations": ["ZM"],
+      "geographyText": "Zambia",
+      "sdgs": [17, 16],
+      "theme": "financing for development",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Single-country story (1 of 2).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-04",
+      "rank": 4,
+      "page": 12,
+      "section": "Fostering Global Conversations",
+      "quote": "In 2025, UNU organized and co-organized 1,154 events, ranging from high-level diplomatic forums to practitioner workshops.",
+      "statement": "UNU organized or co-organized 1,154 events in 2025, from high-level diplomatic forums to practitioner workshops.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1154,
+          "valueText": "1,154 events",
+          "unit": "events organized or co-organized",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "research and knowledge",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["policymakers", "practitioners"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-05",
+      "rank": 5,
+      "page": 12,
+      "section": "Non-degree Training Programmes and Activities (infographic)",
+      "quote": "47 Long-term (>2 months) 32,006 Participants* 199 Short-term (<2 months) 246 52% Conducted Entirely or Partially Online 67% From Developing Countries 126 70% Women Research Fellows Non-degree Training Programmes and Activities",
+      "statement": "UNU ran 246 non-degree training programmes and activities with 32,006 participants.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 32006,
+          "valueText": "32,006 Participants",
+          "unit": "training participants (estimates per footnote)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 246,
+          "valueText": "246",
+          "unit": "non-degree training programmes and activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 17],
+      "theme": "capacity building",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["professionals"],
+      "confidence": "low",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Infographic text layer, labels and numbers interleaved; reading inferred from the order of the text layer and the sum 47 + 199 = 246 (layout mode shows only the labels): 246 non-degree training programmes and activities (47 long-term, 199 short-term), 32,006 participants, 52% conducted online; the page notes that gender and nationality data are estimates. The year is implied by the report, not printed next to the figure. Statement uses the infographic label.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: 52% online share (no metric, uncertain infographic pairing) removed"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-06",
+      "rank": 6,
+      "page": 12,
+      "section": "Sharing Knowledge",
+      "quote": "Some 9,000 UNU publications — including more than 250 published in 2025 — can be downloaded free of charge through the online UNU Collections repository.",
+      "statement": "UNU published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 250,
+          "valueText": "more than 250",
+          "unit": "publications published in 2025",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "research and knowledge",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["researchers", "policymakers"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "The infographic on the same page gives 1,754 'publications', which includes articles, videos/podcasts and op-eds; the two counts differ in scope.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-07",
+      "rank": 7,
+      "page": 7,
+      "section": "Prosperity: Building Capacity",
+      "quote": "UNU-EGOV helped to assess digital social protection systems and cross-border benefit portability across CARICOM’s 14 member states, and trained participants from 24 countries on inclusive digital service design and cybersecurity governance.",
+      "statement": "UNU-EGOV trained participants from 24 countries on inclusive digital service design and cybersecurity governance.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 24,
+          "valueText": "24 countries",
+          "unit": "countries of trainees",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 9],
+      "theme": "digital governance",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials"],
+      "confidence": "medium",
+      "flags": ["vague_quantity", "sdg_inferred"],
+      "note": "Number of trainees not given. The CARICOM assessment in the same sentence is joint with ILO and ISSA (p. 4).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-08",
+      "rank": 8,
+      "page": 9,
+      "section": "Peace & Partnerships: Building Capacity",
+      "quote": "conducted a thematic review of 41 UN Peacebuilding Fund projects to identify practical lessons for youth-focused peacebuilding programming",
+      "statement": "UNU-CPR reviewed 41 UN Peacebuilding Fund projects to identify practical lessons for youth-focused peacebuilding programming.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["UN Peacebuilding Support Office"],
+      "metrics": [
+        {
+          "value": 41,
+          "valueText": "41 UN Peacebuilding Fund projects",
+          "unit": "projects reviewed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "peacebuilding",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["young people"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "p. 4 lists it as the 2025 Peacebuilding Fund Thematic Review on Youth, Peace and Security with UN PBSO.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-09",
+      "rank": 9,
+      "page": 6,
+      "section": "People: Featured Achievements",
+      "quote": "UNU-MERIT (in partnership with Samuel Hall and UNICEF Afghanistan) conducted an independent evaluation of the Mother and Child Cash Transfer Programme across four provinces.",
+      "statement": "UNU-MERIT, with Samuel Hall and UNICEF Afghanistan, independently evaluated the Mother and Child Cash Transfer Programme across four Afghan provinces.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNICEF", "Samuel Hall"],
+      "metrics": [
+        {
+          "value": 4,
+          "valueText": "four provinces",
+          "unit": "provinces covered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["AF"],
+      "geographyText": "four provinces of Afghanistan",
+      "sdgs": [1, 2],
+      "theme": "social protection",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["women and girls", "children"],
+      "confidence": "high",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Single-country story (2 of 2).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNU-2025-10",
+      "rank": 10,
+      "page": 6,
+      "section": "People: Building Capacity",
+      "quote": "UNU-VIE installed solar-powered irrigation systems for smallholder farmers in Mali and The Gambia, improving water access and crop productivity while expanding renewable energy use in vulnerable communities.",
+      "statement": "UNU-VIE installed solar-powered irrigation systems for smallholder farmers in Mali and The Gambia, improving water access and crop productivity.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["ML", "GM"],
+      "geographyText": "Mali and The Gambia",
+      "sdgs": [2, 7],
+      "theme": "food and agriculture",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["farmers"],
+      "confidence": "medium",
+      "flags": ["no_metric", "vague_quantity", "sdg_inferred"],
+      "note": "Number of systems and farmers not given; productivity gain asserted, not measured.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

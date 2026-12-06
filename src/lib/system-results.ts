@@ -1,0 +1,221 @@
+/* UN System results: types, join and labels. Pure (no data imports), so
+ * that node --test can check it; src/lib/system-results-data.ts feeds it
+ * the committed data files. */
+
+/** One sentence of data/un-impacts-2024.json (scripts/prepare-un-impacts.mjs). */
+export type Highlight = {
+  id: number;
+  /** Name as in the source (e.g. "OCHA", "UN Women"). */
+  entity: string;
+  /** Organization card of this site; null: no card ("Other UN bodies"). */
+  code: string | null;
+  /** Secretariat department or office (under "UN Secretariat" or
+   * "Peacekeeping Operations"). */
+  department?: string;
+  /** Acronym of the annual-report row that belongs to the sentence. */
+  report: string;
+  /** Start of the sentence that names the organization. */
+  highlight: string;
+  text: string;
+  searchText: string;
+};
+
+export type UnImpacts = {
+  site: string;
+  compiledBy: string;
+  attribution: string;
+  method: string;
+  licence: string;
+  reportYear: number;
+  source: {
+    repository: string;
+    file: string;
+    revision: string;
+    url: string;
+    sha256: string;
+  };
+  /** Id of the sentence each card (or body) shows first. */
+  leads: number[];
+  records: Highlight[];
+};
+
+export type ReportStatus =
+  "pdf_2025" | "landing_2025" | "not_yet_2025" | "no_own_report" | "not_found";
+export type UrlKind = "pdf" | "undocs" | "landing";
+export type DocType =
+  | "annual_report"
+  | "executive_board_report"
+  | "biennial_report"
+  | "sg_report"
+  | "session_report"
+  | "budget_performance_report"
+  | "programme_budget_section"
+  | "other";
+
+/** One row of data/annual-reports-2025.json (scripts/prepare-annual-reports.mjs). */
+export type AnnualReport = {
+  acronym: string;
+  /** Organization card of this site, or null. */
+  code: string | null;
+  name: string;
+  status: ReportStatus;
+  title: string | null;
+  /** Short period label (scripts/lib/annual-report-map.mjs). */
+  period: string | null;
+  /** True when the document covers calendar 2025 (or a fiscal year that
+   * ends in December 2025). */
+  covers2025: boolean;
+  /** Why the row's URL is not shown, when the review doubts it. */
+  withheld?: string;
+  /** Only verified URLs; null when none was verified. */
+  url: string | null;
+  urlKind: UrlKind | null;
+  docType: DocType | null;
+  publisher: string | null;
+  checkedOn: string;
+};
+
+export type AnnualReports = {
+  reportYear: number;
+  method: string;
+  source: { file: string; review: string; sha256: string };
+  reports: AnnualReport[];
+};
+
+export type Attribution = "direct" | "supported" | "joint" | "collective";
+export type ResultLevel = "activity" | "output" | "outcome" | "impact";
+
+/** One result from an organization's 2025 annual report
+ * (data/system-results-2025.json, scripts/prepare-system-results-2025.mjs):
+ * a plain statement with the verbatim quote and the PDF page it comes from. */
+export type ExtractedResult = {
+  id: string;
+  /** Organization card of this site. */
+  code: string;
+  /** 1 = the organization's most important result (editorial). */
+  rank: number;
+  /** The PDF the result was taken from (#page= works on it). */
+  reportUrl: string;
+  /** 1-based PDF page index. */
+  page: number;
+  quote: string;
+  statement: string;
+  level: ResultLevel;
+  attribution: Attribution;
+  partners?: string[];
+  /** Period of the figure when it is not 2025 ("2024–25"); else null. */
+  periodLabel: string | null;
+  flags: string[];
+  metrics: unknown[];
+  confidence: "high" | "medium" | "low";
+  sdgs: number[];
+  reviewed: boolean;
+};
+
+export type ExtractedResults = { results: ExtractedResult[] };
+
+/** What the Organizations page shows of an organization's results. */
+export type OrgResults = {
+  code: string;
+  highlights2024: Highlight[];
+  /** The sentence the card shows (hand-picked or by rule); null when the
+   * organization has no highlights. */
+  lead: Highlight | null;
+  /** Verified URL of its annual report, or null (no button). */
+  annualReportUrl: string | null;
+  /** Verified report links of the Secretariat departments that have
+   * highlights (UN Secretariat, Peacekeeping Operations). */
+  departmentReports: { department: string; url: string }[];
+  /** Only reviewed results. */
+  results2025: ExtractedResult[];
+};
+
+/** Joins the data files by card code. Throws when a card has no report row
+ * or a highlight or result points to an unknown card or row. */
+export function joinSystemResults({
+  cards,
+  impacts,
+  reports,
+  extracted,
+}: {
+  cards: readonly string[];
+  impacts: Pick<UnImpacts, "records" | "leads">;
+  reports: Pick<AnnualReports, "reports">;
+  extracted: ExtractedResults;
+}): OrgResults[] {
+  const known = new Set(cards);
+  const byAcronym = new Map(reports.reports.map((row) => [row.acronym, row]));
+  const ids = new Set(impacts.records.map((record) => record.id));
+  for (const record of impacts.records) {
+    if (record.code !== null && !known.has(record.code))
+      throw new Error(`Highlight ${record.id}: unknown card ${record.code}`);
+    if (!byAcronym.has(record.report))
+      throw new Error(`Highlight ${record.id}: no report row ${record.report}`);
+  }
+  for (const id of impacts.leads)
+    if (!ids.has(id)) throw new Error(`Lead id ${id} is not a highlight`);
+  const leads = new Set(impacts.leads);
+  for (const result of extracted.results)
+    if (!known.has(result.code))
+      throw new Error(`Result ${result.id}: unknown card ${result.code}`);
+
+  return cards.map((code) => {
+    const report = reports.reports.find((row) => row.code === code);
+    if (!report) throw new Error(`No annual-report row for ${code}`);
+    const highlights2024 = impacts.records.filter(
+      (record) => record.code === code,
+    );
+    const departmentReports = new Map<string, string>();
+    for (const record of highlights2024) {
+      if (!record.department || record.report === report.acronym) continue;
+      const url = byAcronym.get(record.report)?.url;
+      if (url) departmentReports.set(record.department, url);
+    }
+    return {
+      code,
+      highlights2024,
+      lead: highlights2024.find((record) => leads.has(record.id)) ?? null,
+      annualReportUrl: report.url,
+      departmentReports: [...departmentReports].map(([department, url]) => ({
+        department,
+        url,
+      })),
+      results2025: extracted.results
+        .filter((result) => result.code === code && result.reviewed)
+        .sort((a, b) => a.rank - b.rank),
+    };
+  });
+}
+
+/** Small label of a result that the organization did not achieve alone;
+ * none for direct results. */
+export const attributionLabels: Record<Attribution, string | null> = {
+  direct: null,
+  supported: "With partners",
+  joint: "With partners",
+  collective: "Collective",
+};
+
+/** Results for a card, best first: direct before others, outcome and
+ * impact before output and activity, 2025-only before other periods, then
+ * the organization's own rank. */
+export function cardResults(results: readonly ExtractedResult[], count = 2) {
+  const score = (result: ExtractedResult) =>
+    (result.attribution === "direct" ? 0 : 4) +
+    (result.level === "outcome" || result.level === "impact" ? 0 : 2) +
+    (result.periodLabel ? 1 : 0);
+  return [...results]
+    .sort((a, b) => score(a) - score(b) || a.rank - b.rank)
+    .slice(0, count);
+}
+
+/** Label of one 2024 sentence. Never say 2025 here. */
+export const highlightLabel = "2024 highlight";
+
+/** Credit of the 2024 highlights (data/un-impacts-2024.json). */
+export type HighlightsSource = {
+  attribution: string;
+  site: string;
+  /** The source file at its revision. */
+  url: string;
+};

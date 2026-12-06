@@ -1,0 +1,501 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "WHO",
+    "name": "World Health Organization"
+  },
+  "report": {
+    "title": "Results Report 2025 - Programme budget 2024-2025: performance assessment (A79/13)",
+    "symbol": "A79/13",
+    "url": "https://apps.who.int/gb/ebwha/pdf_files/WHA79/A79_13-en.pdf",
+    "periodCovered": "Programme budget 2024–2025 (end of biennium)",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "31f872f4513ef91fdfc224e683e7bd5d221729e9f5f4ef7baa81bd8cee3db12e",
+    "pdfPages": 13,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 5, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of the 13-page summary for the Health Assembly",
+    "pagesRead": "1-13",
+    "inputTokensApprox": 10000,
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "13-page Director-General summary of the end-of-biennium Results Report; the full evidence base is an online report with no PDF. Gives Triple Billion estimates (global, GPW 13 cumulative) and a few output figures, mostly without a stated year, so nearly all results are 2024-25 biennium figures.",
+  "results": [
+    {
+      "id": "WHO-2025-01",
+      "rank": 1,
+      "page": 8,
+      "section": "para. 18",
+      "quote": "Despite challenges in reaching the polio eradication goal, reported wild polio cases fell by 56% in 2025, with similar declines in circulating vaccine-derived poliovirus cases.",
+      "statement": "Reported wild polio cases fell by 56% in 2025, with similar declines in circulating vaccine-derived poliovirus cases.",
+      "level": "impact",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 56,
+          "valueText": "56%",
+          "unit": "fall in reported wild polio cases",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Global eradication effort; WHO's share not stated and partners not named in the quote.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-02",
+      "rank": 2,
+      "page": 12,
+      "section": "para. 25",
+      "quote": "The Secretariat supported Member State negotiations leading to the adoption of the WHO Pandemic Agreement and of the amendments to the International Health Regulations (2005), by providing legal advice on procedural and substantive issues.",
+      "statement": "WHO supported Member State negotiations, with legal advice, that led to adoption of the WHO Pandemic Agreement and amendments to the International Health Regulations (2005).",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Adopted by the Seventy-eighth World Health Assembly (May 2025), see para. 18 on p. 7.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-03",
+      "rank": 3,
+      "page": 3,
+      "section": "para. 9",
+      "quote": "While the billion target remains unmet, progress has been substantial: an estimated 567 million more people gained access to essential health services without catastrophic health spending",
+      "statement": "An estimated 567 million more people gained access to essential health services without catastrophic health spending, although the billion target remains unmet.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 567,
+          "valueText": "567 million",
+          "unit": "more people with access to essential health services without catastrophic spending",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "GPW 13 (2019-2025)",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Triple Billion dashboard estimate for the world, not WHO's own delivery; period is GPW 13.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-04",
+      "rank": 4,
+      "page": 8,
+      "section": "para. 18",
+      "quote": "WHO’s global surveillance systems assessed 5.4 million potential signals, verifying 693 threats with governments and partners, helping prevent disease spread.",
+      "statement": "WHO's global surveillance systems assessed 5.4 million potential signals and verified 693 threats with governments and partners.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5.4,
+          "valueText": "5.4 million",
+          "unit": "potential public health signals assessed",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 693,
+          "valueText": "693 threats",
+          "unit": "public health threats verified",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Period not stated in the sentence; report covers the 2024-2025 biennium.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-05",
+      "rank": 5,
+      "page": 10,
+      "section": "para. 22",
+      "quote": "The Secretariat supported a three-year multistakeholder process culminating in the adoption of the 2025 political declaration on noncommunicable diseases and mental health by 175 Member States.",
+      "statement": "WHO supported a three-year multistakeholder process that led 175 Member States to adopt the 2025 political declaration on noncommunicable diseases and mental health.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 175,
+          "valueText": "175 Member States",
+          "unit": "Member States adopting the declaration",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-06",
+      "rank": 6,
+      "page": 8,
+      "section": "para. 18",
+      "quote": "Through the Pandemic Fund, WHO also helped 70 countries to strengthen key pandemic preparedness capacities, including in the form of surveillance systems, laboratory networks, workforce development and multisectoral coordination.",
+      "statement": "Through the Pandemic Fund, WHO helped 70 countries strengthen pandemic preparedness capacities, including surveillance systems, laboratory networks and workforce development.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["Pandemic Fund"],
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "70 countries",
+          "unit": "countries helped to strengthen pandemic preparedness",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-07",
+      "rank": 7,
+      "page": 8,
+      "section": "para. 18",
+      "quote": "the International Coordination Group on Vaccine Provision approved 103.9 million doses for 113 emergency requests for treating meningitis, cholera, yellow fever and Ebola virus disease.",
+      "statement": "The International Coordination Group on Vaccine Provision approved 103.9 million vaccine doses for 113 emergency requests for meningitis, cholera, yellow fever and Ebola.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["International Coordination Group on Vaccine Provision"],
+      "metrics": [
+        {
+          "value": 103.9,
+          "valueText": "103.9 million doses",
+          "unit": "vaccine doses approved for emergencies",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 113,
+          "valueText": "113 emergency requests",
+          "unit": "emergency requests",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "ICG is a multi-agency mechanism; listed by WHO under partnerships and networks.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-08",
+      "rank": 8,
+      "page": 5,
+      "section": "para. 13",
+      "quote": "By early 2026, 25 countries had introduced malaria vaccines, reaching over 10 million children and reducing child mortality by 13% and severe malaria hospitalizations by 22% in pilot settings.",
+      "statement": "By early 2026, 25 countries had introduced malaria vaccines, reaching over 10 million children.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "25 countries",
+          "unit": "countries that introduced malaria vaccines",
+          "valueType": "actual",
+          "period": "by early 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 10,
+          "valueText": "over 10 million children",
+          "unit": "children reached with malaria vaccines",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "by early 2026",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["children"],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Country introductions; WHO's role (guidance) not stated in the sentence. Mortality figures are from pilot settings and are not used.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-09",
+      "rank": 9,
+      "page": 9,
+      "section": "para. 19",
+      "quote": "An estimated 1.75 billion more people are living healthier lives, largely surpassing the 1 billion target.",
+      "statement": "An estimated 1.75 billion more people are living healthier lives, well above the 1 billion target.",
+      "level": "impact",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 1.75,
+          "valueText": "1.75 billion",
+          "unit": "more people living healthier lives",
+          "scale": "billion",
+          "valueType": "actual",
+          "period": "GPW 13 (2019-2025)",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Triple Billion dashboard estimate driven by environment and risk factors; not WHO's own delivery.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-10",
+      "rank": 10,
+      "page": 5,
+      "section": "para. 13",
+      "quote": "Through the Build Better Before initiative, the proportion of countries with emergency mental health and psychosocial support systems rose from 28% to 48%.",
+      "statement": "Through the Build Better Before initiative, the share of countries with emergency mental health and psychosocial support systems rose from 28% to 48%.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 48,
+          "valueText": "48%",
+          "unit": "countries with emergency mental health and psychosocial support systems",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 28,
+          "valueText": "28%",
+          "unit": "countries with emergency mental health and psychosocial support systems",
+          "percent": true,
+          "valueType": "baseline",
+          "period": "baseline (not stated)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Baseline and end years not stated.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-11",
+      "rank": 11,
+      "page": 8,
+      "section": "para. 18",
+      "quote": "in the Gaza Strip, despite extremely complex logistics constraints, WHO coordinated and managed supply – organizing the transport and shipment of 952 trucks of emergency health supply into the Gaza Strip.",
+      "statement": "WHO organized the transport of 952 trucks of emergency health supplies into the Gaza Strip despite complex logistics constraints.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 952,
+          "valueText": "952 trucks",
+          "unit": "trucks of emergency health supplies",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["PS"],
+      "geographyText": "Gaza Strip",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WHO-2025-12",
+      "rank": 12,
+      "page": 10,
+      "section": "para. 22",
+      "quote": "WHO also trained over 4000 public health professionals and supported global commitments to reduce the health impacts of air pollution.",
+      "statement": "WHO trained over 4000 public health professionals.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 4000,
+          "valueText": "over 4000 public health professionals",
+          "unit": "public health professionals trained",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["health workers"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed to one fact (air-pollution commitments removed)"
+      },
+      "reviewed": true
+    }
+  ]
+}

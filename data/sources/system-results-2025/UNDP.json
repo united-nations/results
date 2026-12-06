@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNDP",
+    "name": "United Nations Development Programme"
+  },
+  "report": {
+    "title": "Annual report of the Administrator for 2025",
+    "symbol": "DP/2026/15",
+    "url": "https://documents.un.org/api/symbol/access?s=DP/2026/15&l=en&t=pdf",
+    "periodCovered": "2025 (final year of Strategic Plan 2022-2025; mixes 2025 and cumulative figures)",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "0931a59bc3496c402222f3813752c655d75fd741deb511c3a9677cb83cf96594",
+    "pdfPages": 16,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 1, pass 1; re-check of pilot against rules.md)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of all pages; pilot results re-checked: statements trimmed to the quote, money-raised result dropped, attribution per decision tree",
+    "pagesRead": "1-16",
+    "inputTokensApprox": 22000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board annual report: dense, every paragraph has figures, corporate aggregates are easy to find. Main risk: the report labels the same figures '2025' in the text and '2022-2025' in the tables, so the period of the top figures is not certain without the statistical annex (DP/2026/15/Add.2).",
+  "results": [
+    {
+      "id": "UNDP-2025-01",
+      "rank": 1,
+      "page": 1,
+      "section": "Summary",
+      "quote": "In 2025, UNDP served 1.1 billion people in 170 countries, supporting expanded access to services, governance, and economic opportunities.",
+      "statement": "UNDP served 1.1 billion people in 170 countries, supporting access to services, governance and economic opportunities.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1.1,
+          "valueText": "1.1 billion",
+          "unit": "people served",
+          "scale": "billion",
+          "valueType": "actual",
+          "period": "2025 (Table 4 labels it 2022-2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 170,
+          "valueText": "170",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "170 countries",
+      "sdgs": [1, 16],
+      "theme": "poverty and inclusion",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "double_counting_risk",
+        "sdg_inferred"
+      ],
+      "note": "Headline aggregate across all programmes; p. 6 Table 4 puts the same 1.1 billion under 2022-2025. Ask entity or check Add.2 before publishing. Attribution set to direct: UNDP is the grammatical subject ('UNDP served').",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-02",
+      "rank": 2,
+      "page": 2,
+      "section": "para. 3",
+      "quote": "In 2025, poverty and inequality programmes reached 572 million people in over 120 countries.",
+      "statement": "UNDP poverty and inequality programmes reached 572 million people in more than 120 countries in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 572,
+          "valueText": "572 million",
+          "unit": "people reached by poverty and inequality programmes",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 120,
+          "valueText": "over 120",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "over 120 countries",
+      "sdgs": [1, 10],
+      "theme": "poverty and inclusion",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people"],
+      "confidence": "medium",
+      "flags": ["vague_quantity", "sdg_inferred"],
+      "note": "'Reached' is not defined; likely includes indirect reach.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-03",
+      "rank": 3,
+      "page": 7,
+      "section": "para. 40",
+      "quote": "In 2025 alone, 95 million registered voters were reached across 18 elections in 18 countries.",
+      "statement": "UNDP electoral support reached 95 million registered voters in 18 elections in 18 countries in 2025.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 95,
+          "valueText": "95 million",
+          "unit": "registered voters reached",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 18,
+          "valueText": "18 elections",
+          "unit": "elections",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "18 countries",
+      "sdgs": [16],
+      "theme": "governance and elections",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["voters"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-04",
+      "rank": 4,
+      "page": 2,
+      "section": "para. 4",
+      "quote": "In Ukraine, UNDP helped restore and maintain energy services for over 6.6 million people.",
+      "statement": "In Ukraine, UNDP helped restore and maintain energy services for more than 6.6 million people.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 6.6,
+          "valueText": "over 6.6 million",
+          "unit": "people with restored energy services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["UA"],
+      "geographyText": "Ukraine",
+      "sdgs": [7],
+      "theme": "crisis response and recovery",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["people in crisis settings"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Year from the paragraph's first sentence ('In 2025, ...').",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-05",
+      "rank": 5,
+      "page": 2,
+      "section": "para. 4",
+      "quote": "In Afghanistan, over 16 million people (5.7 million women) received primary health care, covering disease prevention, treatment, safety measures, and vaccination.",
+      "statement": "In Afghanistan, more than 16 million people, 5.7 million of them women, received primary health care, including disease prevention, treatment and vaccination.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "over 16 million",
+          "unit": "people receiving primary health care",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 5.7,
+          "valueText": "5.7 million women",
+          "unit": "women receiving primary health care",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["AF"],
+      "geographyText": "Afghanistan",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["people", "women and girls"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "Passive sentence; UNDP role not stated in the quote. Probably the Global Fund/ABADEI health programme with partners.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-06",
+      "rank": 6,
+      "page": 9,
+      "section": "para. 59",
+      "quote": "In 2025, 2.6 million people benefited from jobs and improved livelihoods in crisis or post-crisis settings, 48 per cent of them women.",
+      "statement": "In 2025, 2.6 million people in crisis or post-crisis settings benefited from jobs and improved livelihoods; 48 per cent were women.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 2.6,
+          "valueText": "2.6 million",
+          "unit": "people with jobs or improved livelihoods",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 48,
+          "valueText": "48 per cent",
+          "unit": "share women",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "crisis or post-crisis settings",
+      "sdgs": [8, 16],
+      "theme": "crisis response and recovery",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["people in crisis settings", "women and girls"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-07",
+      "rank": 7,
+      "page": 9,
+      "section": "para. 59",
+      "quote": "Upwards of 5.2 million temporary and permanent migrants benefited from integrated interventions—this includes 208,500 refugees, 1.2 million internally displaced people, 314,500 returnees and 3.5 million host community members.",
+      "statement": "More than 5.2 million migrants, including refugees, internally displaced people, returnees and host community members, benefited from integrated interventions.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 5.2,
+          "valueText": "Upwards of 5.2 million",
+          "unit": "displaced people, refugees, returnees and host community members supported",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "geographyText": "crisis settings",
+      "sdgs": [10, 16],
+      "theme": "displacement",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": [
+        "refugees",
+        "internally displaced people",
+        "host communities"
+      ],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Table 2 says '2025, not measured cumulatively'. Para. 58 gives 25.9 million for 2022-2025.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "attribution direct -> supported (passive 'benefited from interventions', same as UNDP-2025-06)"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-08",
+      "rank": 8,
+      "page": 3,
+      "section": "Table 2",
+      "quote": "13.3 million people obtained legal identity, 51 per cent of them women.",
+      "statement": "13.3 million people obtained legal identity, 51 per cent of them women.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 13.3,
+          "valueText": "13.3 million",
+          "unit": "people who obtained legal identity",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2022-2025 (para. 3 says 2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 51,
+          "valueText": "51 per cent",
+          "unit": "share women",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2022-2025 (para. 3 says 2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "sdgs": [16],
+      "theme": "governance and rule of law",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people", "women and girls"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "table_or_infographic"
+      ],
+      "note": "SDG 16.9 is the report's implicit target. Period conflict: para. 3 'in 2025'; Table 2 '2022-2025'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-09",
+      "rank": 9,
+      "page": 5,
+      "section": "para. 22",
+      "quote": "On climate, UNDP directly supported 107 countries to strengthen their national climate pledges through the Climate Promise.",
+      "statement": "Through the Climate Promise, UNDP directly supported 107 countries to strengthen their national climate pledges.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 107,
+          "valueText": "107 countries",
+          "unit": "countries supported on NDCs",
+          "valueType": "actual",
+          "period": "not stated (Climate Promise since 2019)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Do not use the next sentence (70 per cent of developing-country NDCs) as a UNDP result: it is a global figure. Attribution 'supported': the countries strengthened their pledges with UNDP support.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-10",
+      "rank": 10,
+      "page": 5,
+      "section": "para. 24",
+      "quote": "Some 358.7 million hectares were protected or improved to benefit 19.5 million people and raise resilience in 6.5 million.",
+      "statement": "Some 358.7 million hectares were protected or improved, benefiting 19.5 million people.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 358.7,
+          "valueText": "358.7 million hectares",
+          "unit": "hectares of protected area created or under improved management",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "about"
+        },
+        {
+          "value": 19.5,
+          "valueText": "19.5 million people",
+          "unit": "people benefiting",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 14],
+      "theme": "nature and biodiversity",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["communities"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-11",
+      "rank": 11,
+      "page": 3,
+      "section": "Table 2",
+      "quote": "36 million people accessed clean, affordable energy.",
+      "statement": "36 million people gained access to clean, affordable energy.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 36,
+          "valueText": "36 million",
+          "unit": "people who gained access to clean energy",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [7],
+      "theme": "energy",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "table_or_infographic"],
+      "note": "Table 2 (UNDP Strategic Plan results, 2022-2025). Table 1 on the same page gives 76.5 million 'impacted' against a 500 million moonshot; different measure, not used.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNDP-2025-12",
+      "rank": 12,
+      "page": 8,
+      "section": "para. 49",
+      "quote": "The UNDP partnership with the Global Fund has saved an estimated 11.7 million lives since 2003, including 4.7 million between 2022 and 2025.",
+      "statement": "The UNDP-Global Fund partnership saved an estimated 4.7 million lives in 2022-2025 and 11.7 million since 2003.",
+      "level": "impact",
+      "attribution": "joint",
+      "partners": ["Global Fund"],
+      "metrics": [
+        {
+          "value": 4.7,
+          "valueText": "4.7 million",
+          "unit": "lives saved (estimated)",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "about"
+        },
+        {
+          "value": 11.7,
+          "valueText": "11.7 million",
+          "unit": "lives saved (estimated)",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2003-2025",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": null,
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people living with HIV, TB or malaria"],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "joint_or_collective",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Modelled estimate, shared with Global Fund and national programmes.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

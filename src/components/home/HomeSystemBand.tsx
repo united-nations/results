@@ -52,8 +52,8 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           <HomeEntry
             primary
             href="/system/organizations/"
-            title="Organizations by Goal"
-            text="Which organizations work on each Goal, and how much they spend"
+            title="Organizations and their results"
+            text="What each organization reports it achieved, how much it spends and on which Goals"
           />
           <HomeEntry
             href="/system/country-teams"

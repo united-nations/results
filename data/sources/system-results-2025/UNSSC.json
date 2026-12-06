@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNSSC",
+    "name": "United Nations System Staff College"
+  },
+  "report": {
+    "title": "UNSSC 2025 Annual Report: Learning for a transforming United Nations",
+    "symbol": null,
+    "url": "https://www.unssc.org/sites/default/files/media/files/UNSSC%202025%20Annual%20Report.pdf",
+    "periodCovered": "2025",
+    "reportType": "results_report_small_entity",
+    "pdfPages": 44,
+    "pageLabelOffset": 0,
+    "pdfSha256": "cb1ccbcedaddcd0501372d70f9a7c75145dc9ed45a6b83d1c3d433792cee4ebc"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-7, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text, full read of narrative pages; financial tables skimmed",
+    "pagesRead": "1-35,43",
+    "inputTokensApprox": 25000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy report of a small learning entity. A one-page snapshot gives clean 2025 reach figures; the rest are short programme stories whose outcomes rest on participant self-reports, often without period or sample size.",
+  "results": [
+    {
+      "id": "UNSSC-2025-01",
+      "rank": 1,
+      "page": 7,
+      "section": "Learning snapshot",
+      "quote": "TOTAL BENEFICIARIES 54,224 PARTICIPANTS IN ACTIVITIES OR EVENTS DIRECTLY DELIVERED BY THE COLLEGE 45,177",
+      "statement": "UNSSC reached 54,224 beneficiaries, including 45,177 participants in activities or events it delivered directly.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 54224,
+          "valueText": "54,224",
+          "unit": "total beneficiaries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 45177,
+          "valueText": "45,177",
+          "unit": "participants in activities delivered directly",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17, 4],
+      "theme": "training and capacity development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN personnel"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "double_counting_risk", "sdg_inferred"],
+      "note": "Participations, not unique people (as for UNITAR).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-02",
+      "rank": 2,
+      "page": 7,
+      "section": "Learning snapshot",
+      "quote": "THE NUMBER OF LEARNERS TRAINED BY UNSSC-CERTIFIED TRAINERS IN THE AREA OF UN STAFF SAFETY AND SECURITY 9,047",
+      "statement": "UNSSC-certified trainers trained 9,047 learners in UN staff safety and security.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["UNSSC-certified trainers"],
+      "metrics": [
+        {
+          "value": 9047,
+          "valueText": "9,047",
+          "unit": "learners trained in UN staff safety and security",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "safety and security",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN personnel"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-03",
+      "rank": 3,
+      "page": 13,
+      "section": "Creating virtual spaces",
+      "quote": "In 2025, the platform offered a growing collection of 230 modules, 27 learning paths, and specialized certifications, and served over 60,000 learners across 204 duty stations, with more than 33,000 module enrollments and nearly 20,000 course completions.",
+      "statement": "In 2025, the Blue Line learning platform served over 60,000 learners across 204 duty stations, with nearly 20,000 course completions.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 60000,
+          "valueText": "over 60,000 learners",
+          "unit": "learners served",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 20000,
+          "valueText": "nearly 20,000 course completions",
+          "unit": "course completions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "under"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "204 duty stations",
+      "sdgs": [17, 4],
+      "theme": "training and capacity development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN personnel"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "'Blue Line' is named in the preceding sentence on the same page.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-04",
+      "rank": 4,
+      "page": 12,
+      "section": "Enhancing personal and organizational resilience",
+      "quote": "In total, we delivered over 2,600 co- aching sessions and 1,000 assessments, supporting personnel (including executive leaders) from 16 UN entities",
+      "statement": "UNSSC delivered over 2,600 coaching sessions and 1,000 assessments for personnel, including executive leaders, from 16 UN entities.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2600,
+          "valueText": "over 2,600 co- aching sessions",
+          "unit": "coaching sessions delivered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 16,
+          "valueText": "16 UN entities",
+          "unit": "UN entities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "leadership development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN personnel", "UN leaders"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-05",
+      "rank": 5,
+      "page": 17,
+      "section": "Cultivating leadership excellence and accountability (LEAP)",
+      "quote": "The impact evaluation highlights this profound behavioural change: 90 per cent of participants have shifted their team culture towards problem ownership ra- ther than blame",
+      "statement": "An impact evaluation of the UNRWA-UNSSC leadership programme found 90 per cent of participants shifted their team culture towards problem ownership rather than blame.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["UNRWA"],
+      "metrics": [
+        {
+          "value": 90,
+          "valueText": "90 per cent",
+          "unit": "participants who shifted team culture towards problem ownership",
+          "percent": true,
+          "valueType": "actual",
+          "period": "programme period",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["JO", "LB", "SY"],
+      "geographyText": "UNRWA fields in Jordan, Lebanon and Syria",
+      "sdgs": [16],
+      "theme": "leadership development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UNRWA senior area staff"],
+      "confidence": "low",
+      "flags": [
+        "self_assessed_rating",
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "joint_or_collective"
+      ],
+      "note": "Programme name and countries from earlier on the same page; evaluation period not stated.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-06",
+      "rank": 6,
+      "page": 14,
+      "section": "UN Country Team Leadership Course",
+      "quote": "Ninety-four per cent of alumni report continued use of course tools",
+      "statement": "Ninety-four per cent of UN Country Team Leadership Course alumni report continued use of course tools.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 94,
+          "valueText": "Ninety-four per cent",
+          "unit": "alumni reporting continued use of course tools",
+          "percent": true,
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "leadership development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["resident coordinators", "UN country team leaders"],
+      "confidence": "low",
+      "flags": [
+        "self_assessed_rating",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Course name from the same page; survey period and alumni cohort not stated.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-07",
+      "rank": 7,
+      "page": 28,
+      "section": "Mainstreaming two key peace and security agendas",
+      "quote": "UNSSC led the instructional design and delivery, equipping 24 youth leaders and practi- tioners from the region with practical knowledge of the YPS–WPS agendas, facilitation skills, and tools",
+      "statement": "UNSSC led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "UN joint regional programme 'Youth 4 Inclusion, Equality & Trust'",
+        "Peacebuilding Fund"
+      ],
+      "metrics": [
+        {
+          "value": 24,
+          "valueText": "24 youth leaders",
+          "unit": "youth leaders and practitioners trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Western Balkans (named on the same page)",
+      "sdgs": [16, 5],
+      "theme": "women, peace and security",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["youth"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: \"trained ... as trainers\" not in quote; now follows the quote. geographyText corrected to Western Balkans (on the cited page)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-09",
+      "rank": 8,
+      "page": 33,
+      "section": "Fostering the change needed under UN80",
+      "quote": "The reflection papers became a re- ference for many organizations and UN80 working groups.",
+      "statement": "UNSSC reflection papers on mergers, downsizing and relocations became a reference for many organizations and UN80 working groups.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "UN reform",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN organizations"],
+      "confidence": "low",
+      "flags": ["vague_quantity", "sdg_inferred", "no_metric"],
+      "note": "Topic of the papers from the same page (UNLOCK forum on mergers, downsizing and relocations); foreword (p. 3) also cites the papers.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNSSC-2025-10",
+      "rank": 9,
+      "page": 43,
+      "section": "UN system clients and partners",
+      "quote": "In 2025, UNSSC worked with 45 UN system entities across the United Nations Secretariat, funds and programmes, specialized agencies, missions, and other UN organizations.",
+      "statement": "In 2025, UNSSC worked with 45 UN system entities, from the Secretariat to funds, programmes, specialized agencies and missions.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 45,
+          "valueText": "45 UN system entities",
+          "unit": "UN system entities served",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "training and capacity development",
+      "priorityArea": "Effective functioning of the organization",
+      "beneficiaries": ["UN organizations"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

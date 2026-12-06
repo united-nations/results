@@ -1,0 +1,394 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNV",
+    "name": "United Nations Volunteers"
+  },
+  "report": {
+    "title": "United Nations Volunteers: annual report of the Administrator",
+    "symbol": "DP/2026/23",
+    "url": "https://documents.un.org/doc/undoc/gen/n26/078/17/pdf/n2607817.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "4eeb7f5738d8fb2d2eed407f6c7c67489eb9569776e79ba32b70fc79ded2109e",
+    "pdfPages": 10,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-6, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; full read of all 10 pages",
+    "pagesRead": "1-10",
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board annual report of the Administrator: 10 pages, numbered paragraphs, mostly volunteer counts per host entity and short country examples. Most substantive results are delivered inside host UN entities' programmes, so they are joint.",
+  "results": [
+    {
+      "id": "UNV-2025-01",
+      "rank": 1,
+      "page": 2,
+      "section": "para. 2",
+      "quote": "In 2025, UNV delivered results at unprecedented scale, with 17,169 United Nations Volunteers from 182 nationalities. This historic surge—17 per cent higher than 2024 and more than double 2019 levels",
+      "statement": "In 2025, 17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 17169,
+          "valueText": "17,169 United Nations Volunteers",
+          "unit": "UN Volunteers serving",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 17,
+          "valueText": "17 per cent higher than 2024",
+          "unit": "increase in UN Volunteers over 2024",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact",
+          "percent": true
+        }
+      ],
+      "sdgs": [17],
+      "theme": "volunteerism",
+      "beneficiaries": ["United Nations entities"],
+      "confidence": "high",
+      "geographyText": "172 countries and territories (para. 2)",
+      "note": "Same page: volunteers supported 59 UN entities in 172 countries and territories.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-02",
+      "rank": 2,
+      "page": 9,
+      "section": "para. 38",
+      "quote": "In 2025, UNV supported Member States to increase volunteering into national development plans and Voluntary National Reviews. During the year, 35 Member States presented these reviews, of which 23 acknowledged the positive impact of volunteers on the Sustainable Development Goals, 16 substantially integrated volunteer contributions in national development strategies",
+      "statement": "UNV supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "16 substantially integrated volunteer contributions",
+          "unit": "Member States integrating volunteer contributions in national development strategies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "volunteerism",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "note": "The report does not say how many of these States UNV supported directly.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "statement no longer claims all 16 States had UNV support; attribution_unclear removed (para. 38 frames UNV support)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-03",
+      "rank": 3,
+      "page": 6,
+      "section": "para. 21",
+      "quote": "In 2025, UNV enabled productive assignments for 325 United Nations Volunteers with disabilities across 24 United Nations entities, a 15 per cent increase from 2024.",
+      "statement": "UNV enabled assignments for 325 UN Volunteers with disabilities across 24 UN entities in 2025, a 15 per cent increase from 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 325,
+          "valueText": "325 United Nations Volunteers with disabilities",
+          "unit": "UN Volunteers with disabilities on assignment",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [10],
+      "theme": "disability inclusion",
+      "beneficiaries": ["persons with disabilities"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-04",
+      "rank": 4,
+      "page": 6,
+      "section": "para. 20",
+      "quote": "The ratio of women in the five missions with the largest participation of United Nations Volunteers (UNMISS, MINUSCA, MONUSCO, UNVMC and UNAMA) increased from 43 per cent prior to the start of the current Strategic Framework to over 46 per cent in 2025.",
+      "statement": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent in 2025.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 46,
+          "valueText": "over 46 per cent",
+          "unit": "share of women among UN Volunteers in five largest missions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over",
+          "percent": true
+        },
+        {
+          "value": 43,
+          "valueText": "43 per cent",
+          "unit": "share of women before the 2022-2025 Strategic Framework",
+          "valueType": "baseline",
+          "period": "before 2022",
+          "cumulative": false,
+          "qualifier": "exact",
+          "percent": true
+        }
+      ],
+      "locations": ["SS", "CF", "CD", "CO", "AF"],
+      "geographyText": "UNMISS, MINUSCA, MONUSCO, UNVMC and UNAMA",
+      "sdgs": [5],
+      "theme": "gender equality",
+      "beneficiaries": ["women"],
+      "confidence": "medium",
+      "note": "Overall share of women among UN Volunteers was 60 per cent (same paragraph). Baseline is pre-2022.",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-05",
+      "rank": 5,
+      "page": 9,
+      "section": "para. 39",
+      "quote": "UNV provided technical support to 18 United Nations country teams9 for the integration of volunteerism in common country assessments and sustainable development cooperation frameworks.",
+      "statement": "UNV gave technical support to 18 UN country teams to integrate volunteerism in common country assessments and cooperation frameworks.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 18,
+          "valueText": "18 United Nations country teams",
+          "unit": "UN country teams supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "volunteerism",
+      "beneficiaries": ["UN country teams"],
+      "confidence": "high",
+      "geographyText": "18 countries listed in footnote 9",
+      "note": "Quote includes footnote marker '9'. Year from paragraph context (2025 report).",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-06",
+      "rank": 6,
+      "page": 9,
+      "section": "para. 36",
+      "quote": "The International Labour Organization (ILO) and UNV hosted regional workshops for national statistical offices from 38 Member States on measuring volunteer work.",
+      "statement": "ILO and UNV held regional workshops on measuring volunteer work for national statistical offices from 38 Member States.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ILO"],
+      "metrics": [
+        {
+          "value": 38,
+          "valueText": "38 Member States",
+          "unit": "Member States whose statistical offices took part",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "statistics",
+      "beneficiaries": ["national statistical offices"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-07",
+      "rank": 7,
+      "page": 6,
+      "section": "para. 22(f)",
+      "quote": "Across nine countries in Europe and Central Asia, 127 United Nations Volunteers worked with UNDP, UNODC, UNESCO, UN-Habitat, OHCHR, and UN-Women under the Tech for Resilience initiative to co-create open-source digital solutions for resilience, recovery, and inclusion.",
+      "statement": "127 UN Volunteers in nine Europe and Central Asia countries worked with UNDP, UNODC, UNESCO, UN-Habitat, OHCHR and UN-Women to co-create open-source digital solutions.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "UNDP",
+        "UNODC",
+        "UNESCO",
+        "UN-Habitat",
+        "OHCHR",
+        "UN-Women"
+      ],
+      "metrics": [
+        {
+          "value": 127,
+          "valueText": "127 United Nations Volunteers",
+          "unit": "UN Volunteers in the Tech for Resilience initiative",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "nine countries in Europe and Central Asia",
+      "sdgs": [9, 11],
+      "theme": "digital",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "note": "Number of digital solutions not stated.",
+      "flags": ["sdg_inferred", "vague_quantity", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-08",
+      "rank": 8,
+      "page": 7,
+      "section": "para. 26(e)",
+      "quote": "In Guatemala, Online Volunteers mapped 50,000 rural roads across 22 departments using satellite imagery and open-mapping tools.",
+      "statement": "In Guatemala, UNV Online Volunteers mapped 50,000 rural roads across 22 departments using satellite imagery and open-mapping tools.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 50000,
+          "valueText": "50,000 rural roads",
+          "unit": "rural roads mapped",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["GT"],
+      "geographyText": "Guatemala, 22 departments",
+      "sdgs": [9],
+      "theme": "digital",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "note": "Single-country story; the host UN entity is not named.",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed: Online Volunteers is UNV's own service; direct"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-09",
+      "rank": 9,
+      "page": 4,
+      "section": "para. 9(a)",
+      "quote": "United Nations Volunteers in Angola helped disseminate health and protection messages for adolescents and youth on HIV, early pregnancy and gender‑based violence, reaching over 66,000 young people aged 10–24.",
+      "statement": "In Angola, UN Volunteers helped spread HIV, early pregnancy and gender-based violence messages to over 66,000 young people aged 10–24.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNFPA"],
+      "metrics": [
+        {
+          "value": 66000,
+          "valueText": "over 66,000 young people",
+          "unit": "young people reached with health and protection messages",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["AO"],
+      "geographyText": "Angola",
+      "sdgs": [3, 5],
+      "theme": "health",
+      "beneficiaries": ["adolescents", "young people"],
+      "confidence": "medium",
+      "note": "Single-country story under UNFPA (para. 9 heading: UNFPA engaged 1,075 UN Volunteers). 'with UNFPA' comes from the paragraph lead on the same page, not the quote itself.",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNV-2025-10",
+      "rank": 10,
+      "page": 8,
+      "section": "para. 32",
+      "quote": "UNV exceeded its deployment speed target for national United Nations Volunteers, achieving a median deployment time of 17 days in 2025, well below the 29‑day benchmark in the Strategic Framework.",
+      "statement": "UNV deployed national UN Volunteers in a median of 17 days in 2025, well below its 29-day benchmark.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 17,
+          "valueText": "17 days",
+          "unit": "median deployment time for national UN Volunteers",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "operations",
+      "beneficiaries": ["United Nations entities"],
+      "confidence": "high",
+      "note": "Operational/internal result (the one allowed).",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

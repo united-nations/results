@@ -1,0 +1,438 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNITAR",
+    "name": "United Nations Institute for Training and Research"
+  },
+  "report": {
+    "title": "UNITAR Results Report 2025",
+    "symbol": null,
+    "url": "https://unitar.org/sites/default/files/media/publication/doc/UNITAR_Annual%20Report%202025_final.pdf",
+    "periodCovered": "2025",
+    "reportType": "results_report_small_entity",
+    "pdfSha256": "3e9573f3f8ff0dbd860c0333e8530438dfc891b74a1f528186dd8e93e7f81ab9",
+    "pdfPages": 22,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 4, pass 1; re-check of pilot)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text (layout mode interleaves columns), full read in pilot; re-checked every result against rules.md run 1",
+    "pagesRead": "1-22",
+    "inputTokensApprox": 12000,
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Small-entity results report: clear corporate reach figures with endnotes that define them (participations, not unique people), plus many self-reported 'applied the knowledge' survey percentages. Good yield of outputs; outcomes rest on self-assessment surveys.",
+  "results": [
+    {
+      "id": "UNITAR-2025-01",
+      "rank": 1,
+      "page": 4,
+      "section": "Expanding Reach Through Training and Knowledge-Sharing",
+      "quote": "with 577,018 individuals reached in 2025 - a three per cent increase from the previous year.",
+      "statement": "UNITAR reached 577,018 individuals in 2025, a three per cent increase from the previous year.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 577018,
+          "valueText": "577,018",
+          "unit": "participants reached (participations, not unique people)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 17],
+      "theme": "training and capacity development",
+      "beneficiaries": ["government officials", "civil society", "learners"],
+      "confidence": "high",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "Endnote i (p. 21): counts participations, not unique beneficiaries; of 371,703 learning-related beneficiaries 219,549 are unique.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-02",
+      "rank": 2,
+      "page": 5,
+      "section": "Delivering Results Through Learning",
+      "quote": "In 2025, 77 per cent of respondents confirmed that they had successfully transferred or applied the knowledge and skills acquired through UNITAR training activities.",
+      "statement": "In 2025, 77 per cent of surveyed respondents said they had applied the knowledge and skills from UNITAR training.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 77,
+          "valueText": "77 per cent",
+          "unit": "surveyed learners who applied knowledge",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4],
+      "theme": "training and capacity development",
+      "beneficiaries": ["learners"],
+      "confidence": "medium",
+      "flags": ["self_assessed_rating", "sdg_inferred"],
+      "note": "Random sample of 326 responses, excludes UN CC:Learn (endnote vi).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-03",
+      "rank": 3,
+      "page": 6,
+      "section": "A Growing Portfolio in Applied Research",
+      "quote": "The United Nations Satellite Centre produced over 790 maps and geospatial products, supporting partners in more than 41 countries impacted by conflict or natural disasters.",
+      "statement": "The UN Satellite Centre (UNOSAT) produced more than 790 maps and geospatial products for partners in over 41 countries hit by conflict or disasters.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 790,
+          "valueText": "over 790",
+          "unit": "maps and geospatial products",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 41,
+          "valueText": "more than 41 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "geographyText": "more than 41 countries",
+      "sdgs": [11, 13],
+      "theme": "disaster risk and humanitarian support",
+      "beneficiaries": ["humanitarian partners"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-04",
+      "rank": 4,
+      "page": 18,
+      "section": "United Nations Satellite Centre",
+      "quote": "During the Myanmar earthquake response, geospatial analysis supported the UN Office for the Coordination of Humanitarian Affairs (OCHA) in prioritizing 700 sites from over 2,000 assessed locations",
+      "statement": "During the Myanmar earthquake response, UNITAR geospatial analysis helped OCHA prioritise 700 sites from over 2,000 assessed locations.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["OCHA"],
+      "metrics": [
+        {
+          "value": 700,
+          "valueText": "700 sites",
+          "unit": "sites prioritised",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["MM"],
+      "geographyText": "Myanmar",
+      "sdgs": [11],
+      "theme": "disaster risk and humanitarian support",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["humanitarian partners"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "The same sentence goes on to a US$275 million Flash Addendum aimed at 1.1 million people; that is an appeal target, so it is left out (rules: no targets).",
+      "review": {
+        "score": 7,
+        "changes": "beneficiaries limited to groups named in the quote"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-05",
+      "rank": 5,
+      "page": 11,
+      "section": "From Climate Learning to Climate Action",
+      "quote": "In 2025, UN CC:Learn further consolidated its role as UNITAR’s flagship climate change learning programme, demonstrating how learning translates into behavioural change and innovation in climate action. Since its launch in 2014, the platform surpassed one million registrations, with nearly 200,000 new learners joining in 2025 from 197 countries, and close to 150,000 certificates of completion awarded.",
+      "statement": "UN CC:Learn, UNITAR's flagship climate change learning programme, gained nearly 200,000 new learners from 197 countries in 2025.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["One UN Climate Change Learning Partnership (36 agencies)"],
+      "metrics": [
+        {
+          "value": 200000,
+          "valueText": "nearly 200,000",
+          "unit": "new learners",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "197 countries",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": ["learners"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "vague_quantity", "sdg_inferred"],
+      "note": "UN CC:Learn is the One UN Climate Change Learning Partnership (36 agencies, stated elsewhere in the report), hence joint. The 150,000 certificates are not clearly 2025 only and are left out.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-06",
+      "rank": 6,
+      "page": 10,
+      "section": "Driving SDG Implementation for Local Impact",
+      "quote": "The CIFAL Global Network reached 162,246 participants through 406 capacity- building activities across Africa, the Americas, Asia and Europe",
+      "statement": "UNITAR's CIFAL Global Network reached 162,246 participants through 406 capacity-building activities across Africa, the Americas, Asia and Europe.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 162246,
+          "valueText": "162,246",
+          "unit": "participants",
+          "valueType": "actual",
+          "period": "2025 (report year; not stated in the sentence)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 406,
+          "valueText": "406",
+          "unit": "capacity-building activities",
+          "valueType": "actual",
+          "period": "2025 (report year; not stated in the sentence)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 17],
+      "theme": "training and capacity development",
+      "beneficiaries": ["government officials", "youth", "civil society"],
+      "confidence": "high",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "Part of the 577,018 total (UNITAR-2025-01); do not add.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-07",
+      "rank": 7,
+      "page": 10,
+      "section": "Building Effective Multilateral Engagement at UN Headquarters",
+      "quote": "In 2025, UNITAR’s diplomatic training activities at the UN Headquarters in New York reached over 8,000 diplomats and other delegates across 93 capacity-building events.",
+      "statement": "UNITAR diplomatic training at UN Headquarters in New York reached more than 8,000 diplomats and delegates in 93 events in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 8000,
+          "valueText": "over 8,000",
+          "unit": "diplomats and delegates trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 17],
+      "theme": "multilateral diplomacy",
+      "beneficiaries": ["diplomats", "Member States"],
+      "confidence": "high",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-08",
+      "rank": 8,
+      "page": 16,
+      "section": "Strengthening Gender-Responsive Peace Operations",
+      "quote": "170 military gender advisers from 33 troop-contributing countries strengthened their ability to advise commanders on gender-responsive planning and field operations. Following the training, 98 per cent of participants reported applying advisory tools",
+      "statement": "170 military gender advisers from 33 troop-contributing countries strengthened their advisory skills; 98 per cent reported applying the advisory tools after the training.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 170,
+          "valueText": "170",
+          "unit": "military gender advisers trained",
+          "valueType": "actual",
+          "period": "2025 (not stated explicitly)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 98,
+          "valueText": "98 per cent",
+          "unit": "participants who applied the tools",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "33 troop-contributing countries",
+      "sdgs": [5, 16],
+      "theme": "peace operations",
+      "beneficiaries": ["military personnel"],
+      "confidence": "medium",
+      "flags": ["self_assessed_rating"],
+      "priorityArea": "Maintenance of international peace and security",
+      "review": {
+        "score": 7,
+        "changes": "beneficiaries limited to groups named in the quote"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-09",
+      "rank": 9,
+      "page": 15,
+      "section": "Building Stronger National Training Systems for Effective Police Deployment",
+      "quote": "More than 500 officers and instructors from 18 contributing countries enhanced their operational readiness through scenario- based training aligned with UN policing standards. Following the programme, national training centres integrated these methodologies into their pre- deployment training systems",
+      "statement": "More than 500 officers and instructors from 18 countries took UN-standard police training; national training centres then built the methods into pre-deployment training.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 500,
+          "valueText": "More than 500",
+          "unit": "police officers and instructors trained",
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "geographyText": "18 police-contributing countries",
+      "sdgs": [16],
+      "theme": "peace operations",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["police officers"],
+      "confidence": "medium",
+      "flags": ["vague_quantity"],
+      "note": "Number of training centres that integrated the methods is not given.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-10",
+      "rank": 10,
+      "page": 13,
+      "section": "Reinforcing Road Safety Capacities",
+      "quote": "providing comprehensive training to 45 automobile clubs and 22 road safety related government institutions from 27 countries. As a result, training participants from Latin America designed, and are currently implementing, 12 targeted interventions that improve road safety.",
+      "statement": "UNITAR trained 45 automobile clubs and 22 road safety institutions from 27 countries; Latin American participants are implementing 12 road safety interventions.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 67,
+          "valueText": "45 automobile clubs and 22 road safety related government institutions",
+          "unit": "organisations trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 12,
+          "valueText": "12 targeted interventions",
+          "unit": "road safety interventions being implemented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "27 countries in Latin America and Asia-Pacific",
+      "sdgs": [3, 11],
+      "theme": "road safety",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": [],
+      "review": {
+        "score": 7,
+        "changes": "beneficiaries limited to groups named in the quote"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAR-2025-11",
+      "rank": 11,
+      "page": 5,
+      "section": "Delivering Results Through Learning",
+      "quote": "UNITAR awarded certificates of participation and completion to 142,893iv learners taking part in events with objective assessment of knowledge.",
+      "statement": "UNITAR awarded certificates of participation and completion to 142,893 learners in events with objective assessment of knowledge.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 142893,
+          "valueText": "142,893",
+          "unit": "learners certified",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4],
+      "theme": "training and capacity development",
+      "beneficiaries": ["learners"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "127,887 completion and 15,006 participation certificates (endnote iv).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

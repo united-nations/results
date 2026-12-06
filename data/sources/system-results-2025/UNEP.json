@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNEP",
+    "name": "United Nations Environment Programme"
+  },
+  "report": {
+    "title": "Our Planet. Our Purpose: UNEP Annual Report 2025",
+    "symbol": null,
+    "url": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
+    "periodCovered": "2025 (some land figures use the fiscal year ending June 2025)",
+    "reportType": "glossy_annual_report",
+    "pdfSha256": "e458835fe5046d948331160b2afdd9c4a7c958f0f00e062527c6966bdb0eaeac",
+    "pdfPages": 52,
+    "pageLabelOffset": -2
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 2, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text, full read; English bitstream of the same wedocs record (batch URL pointed to the Russian edition)",
+    "pagesRead": "1-52",
+    "inputTokensApprox": 20000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy annual report: short narrative sections per subprogramme with many 'supported N countries' counts and a few outcome figures (methane leaks repaired, area under improved management). Many figures are expected benefits or programme totals rather than 2025 results; no indicator tables.",
+  "results": [
+    {
+      "id": "UNEP-2025-01",
+      "rank": 1,
+      "page": 23,
+      "pagePrinted": "21",
+      "section": "Nature and Land Action: Raising incomes, improving lives",
+      "quote": "UNEP led on-the-ground work across 148 countries to conserve, sustainably manage and restore natural spaces. As a result of that work, at least 170,000 square kilometres of terrestrial and marine areas were under improved management during the 2025 fiscal year, which ended in June.",
+      "statement": "As a result of UNEP work across 148 countries, at least 170,000 square kilometres of land and marine areas were under improved management in the 2025 fiscal year.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 170000,
+          "valueText": "at least 170,000 square kilometres",
+          "unit": "square kilometres of terrestrial and marine areas under improved management",
+          "valueType": "actual",
+          "period": "fiscal year 2025 (to June 2025)",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 148,
+          "valueText": "148 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "148 countries",
+      "sdgs": [15, 14],
+      "theme": "biodiversity",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Fiscal year ended June 2025. The next sentence says 2.3 million people are 'expected to benefit' (a projection, not used). p. 6 highlight: 'either become protected or are being more sustainably managed'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-02",
+      "rank": 2,
+      "page": 14,
+      "pagePrinted": "12",
+      "section": "Climate Action: Curbing greenhouse gas emissions",
+      "quote": "Using satellite observations, UNEP’s International Methane Emissions Observatory detected methane leaks from oil and gas installations in 36 countries. Alerts to governments led to the repair of at least 19 leaks, which combined had been pumping out 1,200 tonnes of methane every 24 hours.",
+      "statement": "Alerts from UNEP's International Methane Emissions Observatory to governments led to the repair of at least 19 leaks emitting 1,200 tonnes of methane every 24 hours.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 19,
+          "valueText": "at least 19 leaks",
+          "unit": "methane leaks repaired after UNEP alerts",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 1200,
+          "valueText": "1,200 tonnes",
+          "unit": "tonnes of methane per 24 hours from the repaired leaks",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "36 countries",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": ["governments"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Section opens 'Throughout 2025'. Repairs are made by operators/governments after UNEP alerts.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: detection in 36 countries (second fact, no metric) removed"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-03",
+      "rank": 3,
+      "page": 14,
+      "pagePrinted": "12",
+      "section": "Climate Action: Curbing greenhouse gas emissions",
+      "quote": "With support from the UNEP-convened Climate and Clean Air Coalition (CCAC), 35 nations developed roadmaps for reducing methane emissions, and 25 countries integrated methane reduction targets into the latest round of their national climate pledges.",
+      "statement": "With support from the UNEP-convened Climate and Clean Air Coalition, 35 nations developed methane reduction roadmaps and 25 countries put methane targets into their national climate pledges.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Climate and Clean Air Coalition"],
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "25 countries",
+          "unit": "countries integrating methane targets into national climate pledges",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 35,
+          "valueText": "35 nations",
+          "unit": "nations with methane reduction roadmaps",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "CCAC is a coalition convened (and its secretariat hosted) by UNEP; UNEP's own share is not given. No year in the sentence; section covers 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-04",
+      "rank": 4,
+      "page": 22,
+      "pagePrinted": "20",
+      "section": "Bolstering the governance of the natural world",
+      "quote": "In 2025, the organization supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework",
+      "statement": "In 2025, UNEP supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "70 nations",
+          "unit": "nations supported on national biodiversity strategies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 14],
+      "theme": "biodiversity",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-05",
+      "rank": 5,
+      "page": 15,
+      "pagePrinted": "13",
+      "section": "Adapting to climate change",
+      "quote": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
+      "statement": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 90,
+          "valueText": "90 climate adaptation projects",
+          "unit": "climate adaptation projects led",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 54,
+          "valueText": "54 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "54 countries",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": ["communities"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "The projects 'collectively aim to benefit 4.6 million people' (target, not used).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-06",
+      "rank": 6,
+      "page": 9,
+      "pagePrinted": "7",
+      "section": "Coming together",
+      "quote": "Representatives from 186 nations travelled to Nairobi, Kenya for the seventh edition of the UN Environment Assembly. The world’s top decision-making body on the environment passed 11 resolutions and three decisions designed to make the planet more resilient.",
+      "statement": "Representatives of 186 nations met at the seventh UN Environment Assembly in Nairobi, which passed 11 resolutions and three decisions.",
+      "level": "output",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 11,
+          "valueText": "11 resolutions",
+          "unit": "resolutions adopted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 186,
+          "valueText": "186 nations",
+          "unit": "nations represented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["KE"],
+      "geographyText": "Nairobi, Kenya (global meeting)",
+      "sdgs": [17],
+      "theme": "environmental governance",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Normative output of UNEP's governing body, adopted by Member States; UNEP convened it (p. 7: 'UNEP brought 186 countries together'). December 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-07",
+      "rank": 7,
+      "page": 17,
+      "pagePrinted": "15",
+      "section": "Generating climate-related financing",
+      "quote": "Through the UN-REDD Programme, UNEP supported 17 tropical countries as they put in place social and environmental safeguards that are prerequisites to accessing a combined US$3 billion in results-based payments in return for protecting forests.",
+      "statement": "Through the UN-REDD Programme, UNEP supported 17 tropical countries to put in place forest safeguards that are prerequisites to accessing a combined US$3 billion in results-based payments.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["UN-REDD Programme"],
+      "metrics": [
+        {
+          "value": 17,
+          "valueText": "17 tropical countries",
+          "unit": "countries putting forest safeguards in place",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 13],
+      "theme": "climate",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "UN-REDD is a joint programme (FAO, UNDP, UNEP); partners are not named in the quote. The US$3 billion is access potential, not money received, so it is not a metric.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-08",
+      "rank": 8,
+      "page": 17,
+      "pagePrinted": "15",
+      "section": "Backing the Paris Agreement",
+      "quote": "UNEP supported 18 countries as they strengthened their national climate reporting systems. This allowed nations to better track greenhouse gas emissions, develop more ambitious climate policies and open up access to new climate-related financing. UNEP also assisted 24 countries as they prepared their climate transparency reports",
+      "statement": "UNEP supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 18,
+          "valueText": "18 countries",
+          "unit": "countries strengthening climate reporting systems",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 24,
+          "valueText": "24 countries",
+          "unit": "countries assisted with climate transparency reports",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-09",
+      "rank": 9,
+      "page": 33,
+      "pagePrinted": "31",
+      "section": "Making mining more sustainable",
+      "quote": "The UNEP-led planetGOLD programme, which aims to improve production practices and working conditions at these smaller mines, expanded to 26 countries. It has supported more than 13,700 miners and helped prevent the release of nearly 38 tonnes of mercury",
+      "statement": "The UNEP-led planetGOLD programme has supported more than 13,700 miners and helped prevent the release of nearly 38 tonnes of mercury.",
+      "level": "impact",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 38,
+          "valueText": "nearly 38 tonnes",
+          "unit": "tonnes of mercury release prevented",
+          "valueType": "actual",
+          "period": "programme to date",
+          "cumulative": true,
+          "qualifier": "about"
+        },
+        {
+          "value": 13700,
+          "valueText": "more than 13,700 miners",
+          "unit": "miners supported",
+          "valueType": "actual",
+          "period": "programme to date",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "26 countries",
+      "sdgs": [12, 3],
+      "theme": "pollution",
+      "beneficiaries": ["artisanal and small-scale miners"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "'Has supported' reads as programme-to-date, not 2025 only.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: expansion to 26 countries (third fact) removed"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNEP-2025-10",
+      "rank": 10,
+      "page": 38,
+      "pagePrinted": "36",
+      "section": "Disasters and Conflicts",
+      "quote": "UNEP and the UN Development Programme removed 22,000 tonnes of debris from 27 key access roads in the Gaza Strip, where two years of conflict have left the enclave covered in rubble. The debris clearance eased the delivery of humanitarian aid and supported the safe movement of Gazans, benefitting an estimated 200,000 people.",
+      "statement": "UNEP and UNDP removed 22,000 tonnes of debris from 27 key access roads in the Gaza Strip, easing aid delivery and benefitting an estimated 200,000 people.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNDP"],
+      "metrics": [
+        {
+          "value": 22000,
+          "valueText": "22,000 tonnes",
+          "unit": "tonnes of debris removed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 200000,
+          "valueText": "an estimated 200,000 people",
+          "unit": "people benefiting",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": ["PS"],
+      "geographyText": "Gaza Strip",
+      "sdgs": [11, 16],
+      "theme": "disasters and conflicts",
+      "beneficiaries": ["people in Gaza"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Single-country story. No year in the sentence; report covers 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

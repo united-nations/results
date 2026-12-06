@@ -1,0 +1,357 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UN-Habitat",
+    "name": "United Nations Human Settlements Programme"
+  },
+  "report": {
+    "title": "UN-Habitat Annual Report 2025: Housing at the centre of urban futures",
+    "symbol": null,
+    "url": "https://unhabitat.org/sites/default/files/2026/05/annual_report_2025.pdf",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "pdfSha256": "6598205b2d2f712f08003894d01375b1a60bbad27177c2a7b3538a229251c84d",
+    "pdfPages": 48,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text, full read (photo and map pages skipped)",
+    "pagesRead": "1-48",
+    "inputTokensApprox": 16000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Short glossy report: one infographic of 2025 figures per focus area, plus regional paragraphs and stories. In the text layer the infographic numbers are separated from their labels, so quotes are the raw text-layer sequence and the number-label pairing was checked by order and against the 'Our impact' page (p. 13). Most headline figures are framed as UN-Habitat 'achievements' or 'contributed to'; methods and unique counts are not given.",
+  "results": [
+    {
+      "id": "UN-Habitat-2025-01",
+      "rank": 1,
+      "page": 18,
+      "section": "Reducing inequality",
+      "quote": "2,760,000+ 3 million 37,000+ people gained access to basic services",
+      "statement": "In 2025, more than 2,760,000 people gained access to basic services.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2760000,
+          "valueText": "2,760,000+",
+          "unit": "people gaining access to basic services",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [6, 11],
+      "theme": "basic services",
+      "beneficiaries": ["urban residents"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "First number pairs with first label (same on p. 13: 'people have gained access to basic services such as clean water'). Page heading: 'In 2025, UN-Habitat reduced inequality through the following achievements'.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: removed \"a UN-Habitat result under reducing inequality\" (not in quote); \"In 2025\" and UN-Habitat role taken from the infographic heading on the cited page"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-02",
+      "rank": 2,
+      "page": 18,
+      "section": "Reducing inequality",
+      "quote": "37,000+ people gained access to basic services people in UN-Habitat partner cities gained convenient access to open public space households gained secure tenure rights to land with officially recognized documentation In 2025, UN-Habitat reduced inequality through the following achievements:",
+      "statement": "In 2025, more than 37,000 households gained secure tenure rights to land with officially recognized documentation.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 37000,
+          "valueText": "37,000+",
+          "unit": "households gaining documented secure land tenure",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 11],
+      "theme": "land and housing",
+      "beneficiaries": ["households"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Third number pairs with third label in the text layer; pairing confirmed on p. 13.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-03",
+      "rank": 3,
+      "page": 13,
+      "section": "Our impact",
+      "quote": "Our impact 816,000 more 93 Voluntary37,000+ 93 more270,000+ 2,760,000+ people benefitted from access to safe, equitable public transport",
+      "statement": "In 2025, 816,000 more people benefited from access to safe, equitable public transport.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 816000,
+          "valueText": "816,000 more",
+          "unit": "people with access to safe, equitable public transport",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11],
+      "theme": "urban mobility",
+      "beneficiaries": ["urban residents"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Page ends: 'In 2025, UN-Habitat achieved the following milestones'. Figure appears only on this page.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-04",
+      "rank": 4,
+      "page": 26,
+      "section": "Acting for climate change and nature",
+      "quote": "270,000+ 13,000 35 people benefited from climate change adaptation actions",
+      "statement": "In 2025, more than 270,000 people benefited from climate change adaptation actions.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 270000,
+          "valueText": "270,000+",
+          "unit": "people benefiting from climate adaptation actions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 11],
+      "theme": "climate",
+      "beneficiaries": ["urban residents"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Page heading: 'In 2025, UN-Habitat supported climate change action through the following'.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-05",
+      "rank": 5,
+      "page": 26,
+      "section": "Acting for climate change and nature",
+      "quote": "35 people benefited from climate change adaptation actions students and practitioners enrolled in the UN-Habitat Learn Platform Member States have improved access to policy-relevant data on housing, land and basic services, to support their decision-making In 2025, UN-Habitat supported climate change action through the following:",
+      "statement": "In 2025, 35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 35,
+          "valueText": "35",
+          "unit": "Member States with improved access to housing, land and basic services data",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 17],
+      "theme": "urban data",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Text layer: '270,000+ 13,000 35' then three labels; 35 is the third number, third label.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-06",
+      "rank": 6,
+      "page": 30,
+      "section": "Building resilience to crises",
+      "quote": "93 cities 1,300+ 9 City are implementing disaster risk reduction strategies in line with the Sendai Framework for Disaster Risk Reduction",
+      "statement": "93 cities are implementing disaster risk reduction strategies in line with the Sendai Framework for Disaster Risk Reduction.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 93,
+          "valueText": "93 cities",
+          "unit": "cities implementing Sendai-aligned disaster risk reduction strategies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 13],
+      "theme": "resilience",
+      "beneficiaries": ["cities"],
+      "confidence": "low",
+      "flags": ["table_or_infographic", "attribution_unclear", "sdg_inferred"],
+      "note": "p. 13 gives '93 more' for the same label, so it is unclear if 93 is new in 2025 or the total. Page heading: 'In 2025, UN-Habitat contributed to the following outcomes'.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-07",
+      "rank": 7,
+      "page": 30,
+      "section": "Building resilience to crises",
+      "quote": "1,300+ 9 City are implementing disaster risk reduction strategies in line with the Sendai Framework for Disaster Risk Reduction land title deeds were issued in support of displaced communities Recovery Plans were developed, providing long-term approaches for cities to restore infrastructure and revive economies after disasters In 2025, UN-Habitat contributed to the following outcomes:",
+      "statement": "In 2025, more than 1,300 land title deeds were issued in support of displaced communities.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 1300,
+          "valueText": "1,300+",
+          "unit": "land title deeds issued for displaced communities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 11],
+      "theme": "land and housing",
+      "beneficiaries": ["displaced people"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Probably the same as 'over 1,300 conflict-affected households' in Iraq (p. 32).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-08",
+      "rank": 8,
+      "page": 22,
+      "section": "Promoting prosperity",
+      "quote": "14 cities 80 cities 93 Voluntary implemented participatory approaches, ensuring meaningful engagement in urban management processes joined the SDG Cities Global Community, accelerating sustainable development and improving well-being for all Local Reviews were developed and published globally, accelerating the process of localizing the SDGs Promoting prosperity In 2025, UN-Habitat contributed to the following outcomes:",
+      "statement": "In 2025, UN-Habitat contributed to 93 Voluntary Local Reviews being developed and published globally, accelerating the localization of the SDGs.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 93,
+          "valueText": "93 Voluntary",
+          "unit": "Voluntary Local Reviews developed and published",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 17],
+      "theme": "SDG localization",
+      "beneficiaries": ["local governments"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Infographic pairing by order (third number, third label; same order on p. 13). The 80 cities joining the SDG Cities Global Community was a second fact and was removed in verify.",
+      "review": {
+        "score": 7,
+        "changes": "two facts (93 VLRs, 80 cities) -> kept only the 93 Voluntary Local Reviews; level output -> outcome (reviews produced by local governments)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-09",
+      "rank": 9,
+      "page": 20,
+      "section": "Africa",
+      "quote": "Through UN-Habitat support, in Sierra Leone, the Town and Country Planning Act 2025 was enacted, modernizing the spatial planning and governance framework.",
+      "statement": "With UN-Habitat support, Sierra Leone enacted the Town and Country Planning Act 2025, modernizing its spatial planning and governance framework.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Sierra Leone"],
+      "metrics": [],
+      "locations": ["SL"],
+      "geographyText": "Sierra Leone",
+      "sdgs": [11, 16],
+      "theme": "urban planning",
+      "beneficiaries": ["urban residents"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Habitat-2025-10",
+      "rank": 10,
+      "page": 5,
+      "section": "Foreword",
+      "quote": "Between 2020 and 2025, 41.2 million people transitioned out of slum-like conditions, 53 million people gained access to improved water and sanitation, and over 465,000 households secured tenure rights to land.",
+      "statement": "Between 2020 and 2025, 41.2 million people transitioned out of slum-like conditions.",
+      "level": "impact",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 41.2,
+          "valueText": "41.2 million",
+          "unit": "people transitioned out of slum-like conditions",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2020-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 1],
+      "theme": "land and housing",
+      "beneficiaries": ["slum dwellers"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "joint_or_collective"
+      ],
+      "note": "Strategic Plan 2020-2025 total. The foreword (p. 5) does not name UN-Habitat as the actor; p. 15 says \"UN-Habitat achieved\" these results. Method and UN-Habitat share not given.",
+      "review": {
+        "score": 7,
+        "changes": "attribution supported -> collective: the quote names no actor; flag joint_or_collective added, attribution_unclear removed"
+      },
+      "reviewed": true
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "WIPO",
+    "name": "World Intellectual Property Organization"
+  },
+  "report": {
+    "title": "WIPO Performance Report (WPR) 2024/25",
+    "symbol": "WO/PBC/40/6 Rev.",
+    "url": "https://www.wipo.int/edocs/mdocs/govbody/en/wo_pbc_40/wo_pbc_40_6_rev.pdf",
+    "periodCovered": "2024-2025 biennium",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "38b393e0e3408a9cc04add4f7eecd79299041b1b22daa4e5804fa5b28d509dc1",
+    "pdfPages": 142,
+    "pageLabelOffset": -2
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 2, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; targeted read of contents, financial overview, 'achievements at a glance' boxes and the matching Expected Result narratives; annexes not read | verify: dropped WIPO-2025-05 (PCT filing volume is demand by applicants (context/volume statistic), not a WIPO delivery; statement also added 'WIPO's Patent Cooperation Treaty' not in the quote)",
+    "pagesRead": "1-17,22,31-32,41,44,48-50,54,57",
+    "inputTokensApprox": 35000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Biennial self-assessed performance report against 84 KPIs. Each Strategic Pillar opens with an 'achievements at a glance' box; figures are 2024-25 biennium totals or end-2025 stocks and cannot be split by year. Two-column layout interleaves sidebars with body text, so some figures are quoted from indicator tables.",
+  "results": [
+    {
+      "id": "WIPO-2025-01",
+      "rank": 1,
+      "page": 22,
+      "pagePrinted": "20",
+      "section": "ER 2.1",
+      "quote": "WIPO achieved a historic milestone with the successful conclusion of the two diplomatic conferences resulting in the adoption of the WIPO Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge (GRATK), in Geneva in May 2024, and the Riyadh Design Law Treaty (RDLT) in the Kingdom of Saudi Arabia in November 2024.",
+      "statement": "Two WIPO diplomatic conferences adopted the Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge (May 2024) and the Riyadh Design Law Treaty (November 2024).",
+      "level": "output",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [9, 17],
+      "theme": "intellectual property",
+      "beneficiaries": [
+        "Member States",
+        "Indigenous Peoples and local communities"
+      ],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "no_metric",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Both treaties adopted in 2024, inside the 2024-25 biennium; by end-2025 GRATK had 44 signatories and 2 ratifications, RDLT 28 signatories (same page).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-02",
+      "rank": 2,
+      "page": 22,
+      "pagePrinted": "20",
+      "section": "ER 2.1",
+      "quote": "Beyond these landmark adoptions, we sustained strong treaty momentum across the biennium, with 51 ratifications/accessions",
+      "statement": "WIPO-administered treaties received 51 ratifications or accessions across the 2024-25 biennium.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 51,
+          "valueText": "51 ratifications/accessions",
+          "unit": "treaty ratifications and accessions",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 17],
+      "theme": "intellectual property",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Continues: 'from 30 Member States and one regional organization, including five Least Developed Countries' (a footnote marker breaks the text layer, so the quote stops early). Statement says '2024-25' from 'the biennium'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-03",
+      "rank": 3,
+      "page": 22,
+      "pagePrinted": "20",
+      "section": "ER 2.1, Copyright and related rights",
+      "quote": "WIPO’s fastest growing treaty – the Marrakesh Treaty – reached a major milestone in 2025 when Kazakhstan became the 100th party to accede to the agreement , expanding access to published works for persons with print disabilities.",
+      "statement": "The Marrakesh Treaty reached 100 parties in 2025 when Kazakhstan acceded, expanding access to published works for persons with print disabilities.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 100,
+          "valueText": "100th party",
+          "unit": "parties to the Marrakesh Treaty",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 10],
+      "theme": "intellectual property",
+      "beneficiaries": ["persons with print disabilities"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "Membership is a stock since 2013; the 2025 event is the 100th accession.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-04",
+      "rank": 4,
+      "page": 32,
+      "pagePrinted": "30",
+      "section": "ER 3.1, dispute resolution",
+      "quote": "The WIPO Arbitration and Mediation Center (AMC) supported resolution of 2,319 IP, innovation, and technology disputes during the biennium, an 88% increase compared to the prior biennium.",
+      "statement": "The WIPO Arbitration and Mediation Center supported resolution of 2,319 IP, innovation and technology disputes in the biennium, an 88% increase on the prior biennium.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2319,
+          "valueText": "2,319",
+          "unit": "IP, innovation and technology disputes resolved with WIPO support",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 9],
+      "theme": "intellectual property",
+      "beneficiaries": ["businesses", "rights holders"],
+      "confidence": "high",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Separate from 12,450 domain name cases (p. 31).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-06",
+      "rank": 5,
+      "page": 44,
+      "pagePrinted": "42",
+      "section": "ER 4.3",
+      "quote": "During 2024/25, the WIPO Academy reinforced its position as a leading global provider of IP education. Enrollments increased by 36% to over 300,000 participants, reflecting strong and sustained demand for accessible, high-quality learning. Participation remained broad -based, with women accounting for 55% of enrollees",
+      "statement": "WIPO Academy enrollments rose 36% to over 300,000 participants in 2024/25; women accounted for 55% of enrollees.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 300000,
+          "valueText": "over 300,000 participants",
+          "unit": "WIPO Academy enrollments",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 55,
+          "valueText": "55%",
+          "unit": "share of enrollees who are women",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "capacity building",
+      "beneficiaries": ["women", "youth", "SMEs"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "double_counting_risk",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Enrollments, not unique learners.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-07",
+      "rank": 6,
+      "page": 49,
+      "pagePrinted": "47",
+      "section": "ER 4.4, TISC",
+      "quote": "TISCs responded to over 4.5 million inquiries during the biennium.",
+      "statement": "WIPO-supported Technology and Innovation Support Centers (TISCs) responded to over 4.5 million inquiries during the biennium.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 4.5,
+          "valueText": "over 4.5 million inquiries",
+          "unit": "inquiries answered by TISCs",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9],
+      "theme": "innovation",
+      "beneficiaries": ["innovators", "researchers"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "TISCs are national centres in a WIPO-supported network of 1,757 centres in 94 countries (same page).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-08",
+      "rank": 7,
+      "page": 50,
+      "pagePrinted": "48",
+      "section": "ER 4.5",
+      "quote": "By the end of the biennium, 91 IP Offices were using WIPO’s IP Office Suite – an increase of 26% since 2015.",
+      "statement": "By the end of 2024-25, 91 intellectual property offices were using WIPO's IP Office Suite, 26% more than in 2015.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 91,
+          "valueText": "91 IP Offices",
+          "unit": "national IP offices using WIPO's IP Office Suite",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 16],
+      "theme": "intellectual property",
+      "beneficiaries": ["IP offices"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WIPO-2025-09",
+      "rank": 8,
+      "page": 54,
+      "pagePrinted": "52",
+      "section": "ER 4.4 indicator table",
+      "quote": "ABC: No. of accessible titles delivered to 830,623 (end 2023) 35% increase (biennium) 465,325 in 2024/25 (+56%)",
+      "statement": "The Accessible Books Consortium (ABC) delivered 465,325 accessible titles in 2024/25, a 56% increase.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["ABC Authorized Entities"],
+      "metrics": [
+        {
+          "value": 465325,
+          "valueText": "465,325",
+          "unit": "accessible titles delivered to persons with print disabilities",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 10],
+      "theme": "intellectual property",
+      "beneficiaries": ["persons with print disabilities"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "table_or_infographic",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Delivered through ABC Authorized Entities (p. 49); 2025 data for one entity extrapolated after a cybersecurity incident (footnote 56).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

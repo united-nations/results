@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IMO",
+    "name": "International Maritime Organization"
+  },
+  "report": {
+    "title": "IMO Annual Report 2025",
+    "symbol": null,
+    "url": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "pdfPages": 62,
+    "pageLabelOffset": -4,
+    "pdfSha256": "f537f5351aa22841fd6bd6bd7f5dd9dc5cb9c7bb56ef98d44f830b663a62142d"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text, full read (PDF is the download of the English Adobe InDesign online edition linked from imo.org/en/about/pages/annual-report.aspx)",
+    "pagesRead": "1-62",
+    "inputTokensApprox": 35000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy annual report of a standard-setting body: mostly normative outputs (conventions, amendments, guidelines adopted by committees) and meeting/service statistics; few quantified results, mainly technical cooperation training counts in infographics.",
+  "results": [
+    {
+      "id": "IMO-2025-01",
+      "rank": 1,
+      "page": 34,
+      "pagePrinted": "30",
+      "section": "Environment: New era for ship recycling",
+      "quote": "IMO’s Hong Kong International Convention for the Safe and Environmentally Sound Recycling of Ships entered into force on 26 June 2025, establishing mandatory regulations to govern the way ships are recycled.",
+      "statement": "IMO's Hong Kong Convention on safe and environmentally sound ship recycling entered into force on 26 June 2025, making its regulations mandatory.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Contracting States"],
+      "sdgs": [14, 8, 12],
+      "theme": "ship recycling",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["ship recycling workers"],
+      "confidence": "medium",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred", "joint_or_collective"],
+      "note": "Entry into force follows ratification by States; IMO adopted the treaty (2009).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution supported -> collective: entry into force follows ratifications by States; the quote gives no IMO support."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-02",
+      "rank": 2,
+      "page": 15,
+      "pagePrinted": "11",
+      "section": "IMO treaties",
+      "quote": "Overall, 62 new deposits of instruments received during 2025, boosting the number of ratifications for individual treaties .",
+      "statement": "During 2025, 62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 62,
+          "valueText": "62 new deposits of instruments",
+          "unit": "treaty instruments deposited",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 16],
+      "theme": "treaty participation",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement said 'IMO received'; the quote has no actor: statement made passive.",
+          "Attribution supported -> collective: deposits are Member State actions."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-03",
+      "rank": 3,
+      "page": 25,
+      "pagePrinted": "21",
+      "section": "Safety and well-being of seafarers: Pilot safety",
+      "quote": "The Maritime Safety Committee (MSC 110) adopted key amendments to the International Convention on Safety of Life at Sea (SOLAS) to enhance the safety of pilot transfer arrangements .",
+      "statement": "IMO's Maritime Safety Committee adopted SOLAS amendments to make pilot transfer arrangements safer.",
+      "level": "output",
+      "attribution": "direct",
+      "sdgs": [8, 14],
+      "theme": "maritime safety",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["maritime pilots", "seafarers"],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Expected to enter into force on 1 January 2028 (same page).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-04",
+      "rank": 4,
+      "page": 26,
+      "pagePrinted": "22",
+      "section": "Fair treatment for seafarers",
+      "quote": "The Legal Committee (LEG 112) adopted guidelines to protect seafarers from unfair treatment when detained in foreign jurisdictions in connection with alleged crimes committed at sea, intended to protect seafarers’ rights and ensure they are treated with fairness and dignity, across all jurisdictions . ▶ The Guidelines on fair treatment of seafarers detained in connection with alleged crimes, developed with the International Labour Organization (ILO)",
+      "statement": "IMO's Legal Committee adopted guidelines, developed with ILO, to protect seafarers detained abroad over alleged crimes at sea from unfair treatment.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ILO"],
+      "sdgs": [8, 16],
+      "theme": "seafarers' rights",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["seafarers"],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "joint_or_collective", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-06",
+      "rank": 5,
+      "page": 32,
+      "pagePrinted": "28",
+      "section": "Review of short-term GHG reduction measures",
+      "quote": "MEPC 83 adopted: ▶ Resolution MEPC .400(83) – Amendments to the 2021 Guidelines on the operational carbon intensity reduction factors relative to reference lines (CII reduction factors guidelines, G3), to include newly defined CII reduction factors for 2027 to 2030",
+      "statement": "IMO's Marine Environment Protection Committee adopted new ship carbon intensity (CII) reduction factors for 2027 to 2030.",
+      "level": "output",
+      "attribution": "direct",
+      "sdgs": [13, 14],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "The draft IMO Net-Zero Framework was approved by MEPC 83, but adoption was adjourned for 12 months at MEPC/ES.2 (Oct 2025); not used as a result.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-08",
+      "rank": 6,
+      "page": 54,
+      "pagePrinted": "50",
+      "section": "Technical Cooperation 2025 in numbers",
+      "quote": "154 Strategy officials 1,766 Trainees 22 WMU/IMLI fellows 1,942 Total people trained People trained (ITCP)",
+      "statement": "IMO's Integrated Technical Cooperation Programme (ITCP) trained 1,942 people.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1942,
+          "valueText": "1,942 Total people trained",
+          "unit": "people trained under the ITCP",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 4],
+      "theme": "capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["maritime officials"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Infographic; year from the page title 'Technical Cooperation 2025 in numbers'; the label 'People trained (ITCP)' attributes it to IMO's programme. Page 55 repeats the same infographic.",
+      "review": {
+        "score": 7,
+        "changes": ["Statement trimmed to the total; sub-counts removed."]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-09",
+      "rank": 7,
+      "page": 51,
+      "pagePrinted": "47",
+      "section": "E-Learning in 2025",
+      "quote": "E-Learning in 2025 (as of 31 December 2025) 19,000 participants from 192 countries enrolled",
+      "statement": "As of 31 December 2025, 19,000 participants from 192 countries were enrolled in IMO e-learning courses.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 19000,
+          "valueText": "19,000 participants",
+          "unit": "e-learning participants enrolled",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 192,
+          "valueText": "192 countries",
+          "unit": "countries of e-learning participants",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [4, 14],
+      "theme": "capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["maritime professionals"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["table_or_infographic", "vague_quantity", "sdg_inferred"],
+      "note": "Unclear whether enrolments are 2025-only or cumulative since the portal opened.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-10",
+      "rank": 8,
+      "page": 46,
+      "pagePrinted": "42",
+      "section": "IMO events, 12-14 November",
+      "quote": "Thirty Member States strengthened their capacity to address marine plastic litter from sea-based sources by engaging with the latest research, technologies and policy approaches .",
+      "statement": "Thirty Member States strengthened their capacity to address marine plastic litter from sea-based sources.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 30,
+          "valueText": "Thirty Member States",
+          "unit": "Member States trained on marine plastic litter",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14],
+      "theme": "marine pollution",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "OceanLitter Programme Global Task Force Training & Workshop, 12-14 November 2025 (event heading).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

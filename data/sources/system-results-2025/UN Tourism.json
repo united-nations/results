@@ -1,0 +1,438 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UN Tourism",
+    "name": "World Tourism Organization"
+  },
+  "report": {
+    "title": "Implementation of the General Programme of Work for 2024-2025",
+    "symbol": "A/26/4(b)",
+    "url": "https://ga.untourism.int/assets/docs/A26_4_b_Implementation_PoW_24-25_En_1.pdf",
+    "periodCovered": "2024-2025 biennium (document dated 7 October 2025)",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "d5ff569092b2ca078c34f7060919b04355219150cde4822940b9c266f30a2739",
+    "pdfPages": 96,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 4, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; full read of the 'Key facts and achievements' table (pp. 3-15); annexes (project tables, publication and event lists) skimmed only",
+    "pagesRead": "1-19",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "General Assembly biennial implementation report: a bullet table of activities and counts for 2024-25 up to Oct 2025, mostly outputs (events, publications, guidelines), with a few normative outcomes (adoption by states or the UN Statistical Commission). Few figures are split by year, and many are cumulative.",
+  "results": [
+    {
+      "id": "UNTourism-2025-01",
+      "rank": 1,
+      "page": 6,
+      "section": "Priority 1: Excellence in data to empower tourism",
+      "quote": "Adoption of a new tourism employment indicator (8.9.2) to monitor the Sustainable Development Goals (SDGs) by the UN Statistical Commission: for the first time—global data on tourism employment monitored within the SDG monitoring process.",
+      "statement": "The UN Statistical Commission adopted a new tourism employment indicator (8.9.2), so global tourism employment data are monitored in the SDG process for the first time.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["UN Statistical Commission"],
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [8, 17],
+      "theme": "statistics and data",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "period_differs_from_2025", "sdg_inferred"],
+      "note": "Listed as a UN Tourism achievement; the quote does not state UN Tourism's role in the adoption. Date not given (biennium 2024-25).",
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed: page lists the adoption as a deliverable of UN Tourism's programme of work; kept as supported"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-02",
+      "rank": 2,
+      "page": 6,
+      "section": "Priority 1: Tourism in the UN and global statistical system",
+      "quote": "MST Framework adopted by the UN Tourism General Assembly at its 25th session (October 2023) and subsequently endorsed by the UN Statistical Commission at its 55th session (March 2024). 35 countries taking active part",
+      "statement": "The UN Statistical Commission endorsed the MST Framework in March 2024, with 35 countries taking an active part.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["UN Statistical Commission"],
+      "metrics": [
+        {
+          "value": 35,
+          "valueText": "35 countries",
+          "unit": "countries taking active part in MST",
+          "valueType": "actual",
+          "period": "2024-2025 (to Oct 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8, 12, 17],
+      "theme": "statistics and data",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "MST = Measuring the Sustainability of Tourism. Endorsement is March 2024, not 2025.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed to one fact (GA adoption in 2023 removed)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-03",
+      "rank": 3,
+      "page": 10,
+      "section": "Priority 2: Measuring the Sustainability of Tourism",
+      "quote": "31 MST pilots in countries and subnational destinations: Austria, Canada, Costa Rica, Croatia, Denmark, Egypt, Fiji, Finland, Germany, Indonesia, Italy, Kyrgyzstan, Mexico",
+      "statement": "UN Tourism lists 31 pilots of the MST framework in countries and subnational destinations, including Austria, Canada, Costa Rica and Egypt.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 31,
+          "valueText": "31 MST pilots",
+          "unit": "MST pilots in countries and subnational destinations",
+          "valueType": "actual",
+          "period": "not stated (as at Oct 2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "28 countries and 3 subnational regions",
+      "sdgs": [8, 12],
+      "theme": "statistics and data",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Pilots are run by countries; the period in which they started is not stated, so treated as cumulative.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-04",
+      "rank": 4,
+      "page": 9,
+      "section": "Priority 2: One Planet – Climate Action",
+      "quote": "Baku COP29 Declaration on Enhanced Climate Action in Tourism: endorsed by more than 60 states",
+      "statement": "More than 60 states endorsed the Baku COP29 Declaration on Enhanced Climate Action in Tourism.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 60,
+          "valueText": "more than 60 states",
+          "unit": "states endorsing the declaration",
+          "valueType": "actual",
+          "period": "2024 (COP29)",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 8],
+      "theme": "climate",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "COP29 was in November 2024. The quote does not state UN Tourism's role.",
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed: page lists the declaration under UN Tourism's climate action work; kept as supported"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-05",
+      "rank": 5,
+      "page": 10,
+      "section": "Priority 2: Ethics",
+      "quote": "5 Member States (Albania, Ecuador, Lebanon, Nigeria, and Seychelles) have acceded to the Framework Convention on Tourism Ethics",
+      "statement": "Five Member States (Albania, Ecuador, Lebanon, Nigeria and Seychelles) have acceded to the Framework Convention on Tourism Ethics.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "5 Member States",
+          "unit": "Member States acceded to the Convention",
+          "valueType": "actual",
+          "period": "not stated (as at Oct 2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["AL", "EC", "LB", "NG", "SC"],
+      "geographyText": "Albania, Ecuador, Lebanon, Nigeria, Seychelles",
+      "sdgs": [16, 8],
+      "theme": "governance and ethics",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Next page adds that Albania and Seychelles also acceded to the Optional Protocol. Accession dates are not given, so possibly before 2024.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-06",
+      "rank": 6,
+      "page": 13,
+      "section": "Priority 4: Capacity building to attract FDI",
+      "quote": "Since October 2024 until September 2025, UN Tourism has launched 23 Tourism Doing Business – Investment Guidelines for specific countries",
+      "statement": "From October 2024 to September 2025, UN Tourism launched 23 country Tourism Doing Business investment guidelines.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 23,
+          "valueText": "23",
+          "unit": "country investment guidelines launched",
+          "valueType": "actual",
+          "period": "Oct 2024-Sep 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Africa (4), Americas (12), Asia & the Pacific (1), Europe (5), Middle East (1)",
+      "sdgs": [8, 17],
+      "theme": "investment",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-07",
+      "rank": 7,
+      "page": 13,
+      "section": "Priority 3: Online Education",
+      "quote": "A total of 23.683 scholarships distributed in total (8,000 scholarships delivered between 2024/2025).",
+      "statement": "The UN Tourism Online Academy delivered 8,000 scholarships in 2024-2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 8000,
+          "valueText": "8,000 scholarships",
+          "unit": "scholarships delivered",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 8],
+      "theme": "education and training",
+      "beneficiaries": ["students"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "two facts reduced to one: registered-students figure removed from statement, metrics and quote; cumulative flag removed"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-08",
+      "rank": 8,
+      "page": 5,
+      "section": "Objective 1: Diversification of services",
+      "quote": "Technical cooperation in 2024-2025: 41 projects in 28 countries, covering a wide range of areas: Human Capital Development, Strategic Planning & Promotion, Safety of Destinations, and Data- Driven Decisions and Silk Road Synergies",
+      "statement": "UN Tourism ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 41,
+          "valueText": "41 projects",
+          "unit": "technical cooperation projects",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 28,
+          "valueText": "28 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "28 countries (Annex I)",
+      "sdgs": [8, 17],
+      "theme": "technical cooperation",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Annex I says the table covers activities completed since 2023, ongoing and in the pipeline; the 41 may include ongoing projects.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-09",
+      "rank": 9,
+      "page": 15,
+      "section": "Priority 5: Legal, normative and regulatory frameworks",
+      "quote": "29 Member States adhering to the International Code for the Protection of Tourists, with five of them having submitted their initial reports on the implementation of its principles and recommendations at the national level.",
+      "statement": "29 Member States adhere to the International Code for the Protection of Tourists; five have submitted initial national implementation reports.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 29,
+          "valueText": "29 Member States",
+          "unit": "Member States adhering to the Code",
+          "valueType": "actual",
+          "period": "not stated (as at Oct 2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 5,
+          "valueText": "five",
+          "unit": "Member States that submitted initial reports",
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 8],
+      "theme": "governance and ethics",
+      "beneficiaries": ["tourists", "Member States"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-10",
+      "rank": 10,
+      "page": 13,
+      "section": "Priority 3: Tourism Education Quality Assurance Programme",
+      "quote": "2024: 39 new programmes accredited TedQual, and 13 in 2025",
+      "statement": "UN Tourism accredited 39 new tourism education programmes under TedQual in 2024 and 13 in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 39,
+          "valueText": "39 new programmes",
+          "unit": "programmes accredited",
+          "valueType": "actual",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 13,
+          "valueText": "13 in 2025",
+          "unit": "programmes accredited",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4],
+      "theme": "education and training",
+      "beneficiaries": ["academic institutions"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNTourism-2025-11",
+      "rank": 11,
+      "page": 9,
+      "section": "Priority 2: One Planet – Climate Action",
+      "quote": "Glasgow Declaration on Climate Action in Tourism: As of December 2024, almost 400 climate action plans have been developed by its 910 signatory organizations which include 525 businesses, 99 destinations (among which, 16 at national level) and 286 supporting organizations.",
+      "statement": "As of December 2024, the 910 signatories of the Glasgow Declaration on Climate Action in Tourism had developed almost 400 climate action plans.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 400,
+          "valueText": "almost 400",
+          "unit": "climate action plans developed",
+          "valueType": "actual",
+          "period": "as at Dec 2024",
+          "cumulative": true,
+          "qualifier": "about"
+        },
+        {
+          "value": 910,
+          "valueText": "910",
+          "unit": "signatory organizations",
+          "valueType": "actual",
+          "period": "as at Dec 2024",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 12],
+      "theme": "climate",
+      "beneficiaries": ["businesses", "destinations"],
+      "confidence": "low",
+      "flags": [
+        "joint_or_collective",
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Coalition figure; plans are made by signatories. The declaration dates from 2021, so totals are cumulative.",
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed: coalition figure, collective attribution is decided"
+      },
+      "reviewed": true
+    }
+  ]
+}

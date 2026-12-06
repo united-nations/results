@@ -1,0 +1,366 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNFCCC",
+    "name": "United Nations Framework Convention on Climate Change Secretariat"
+  },
+  "report": {
+    "title": "2025 UNFCCC delivery highlights. Annual report by the secretariat",
+    "symbol": "FCCC/SBI/2026/6",
+    "url": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfPages": 18,
+    "pageLabelOffset": 0,
+    "pdfSha256": "12f0792c4d1eba6b259025789cd58677388c3705075ed66849bf2a88f12e9511"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read",
+    "pagesRead": "1-18",
+    "inputTokensApprox": 20000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Concise secretariat report to the SBI: mostly servicing and support activities with clear 2025 counts; outcomes are Party decisions and submissions that the secretariat supported, so attribution is mostly 'supported' or 'collective'.",
+  "results": [
+    {
+      "id": "UNFCCC-2025-01",
+      "rank": 1,
+      "page": 10,
+      "section": "para. 27",
+      "quote": "By the end of 2025, 128 Parties had submitted BTRs, of which 50 had undergone technical expert review.",
+      "statement": "By the end of 2025, 128 Parties had submitted biennial transparency reports, 50 of which had undergone technical expert review.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 128,
+          "valueText": "128 Parties",
+          "unit": "Parties that submitted biennial transparency reports",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 50,
+          "valueText": "50 had undergone technical expert review",
+          "unit": "biennial transparency reports reviewed",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "First BTRs were due end 2024; figure is a running total. Secretariat supports reporting and organizes the reviews.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-02",
+      "rank": 2,
+      "page": 10,
+      "section": "para. 27",
+      "quote": "the secretariat organized, in collaboration with partners, 21 in-person technical support events, attended by 740 experts from 118 developing countries, and 19 virtual events addressing different technical aspects of the ETF, attended by around 2,250 participants.",
+      "statement": "The secretariat and partners held 21 in-person ETF support events for 740 experts from 118 developing countries, and 19 virtual events with around 2,250 participants.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["unnamed partners"],
+      "metrics": [
+        {
+          "value": 740,
+          "valueText": "740 experts from 118 developing countries",
+          "unit": "experts trained in person on the enhanced transparency framework",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2250,
+          "valueText": "around 2,250 participants",
+          "unit": "participants in virtual ETF events",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "sdgs": [13, 17],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials", "developing countries"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": ["Statement restored 'with partners' from the quote."]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-03",
+      "rank": 3,
+      "page": 10,
+      "section": "para. 27",
+      "quote": "the secretariat expanded its training for reviewers (including for the voluntary review of BTR adaptation components), with more than 1,300 experts certified as at 31 December 2025.",
+      "statement": "The secretariat expanded reviewer training, with more than 1,300 experts certified as at 31 December 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1300,
+          "valueText": "more than 1,300 experts certified",
+          "unit": "review experts certified",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [13],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["experts"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-04",
+      "rank": 4,
+      "page": 9,
+      "section": "para. 26",
+      "quote": "the secretariat coordinated technical work leading to the finalization of 100 potential adaptation indicators, of which 59 were adopted at CMA 7",
+      "statement": "The secretariat coordinated technical work on 100 potential adaptation indicators, 59 of which Parties adopted at CMA 7.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 59,
+          "valueText": "59 were adopted",
+          "unit": "adaptation indicators adopted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 100,
+          "valueText": "100 potential adaptation indicators",
+          "unit": "adaptation indicators finalized",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13],
+      "theme": "climate adaptation",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "Belém Adaptation Indicators under the global goal on adaptation (table 1, p. 7).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-05",
+      "rank": 5,
+      "page": 9,
+      "section": "para. 25",
+      "quote": "Under Article 6, paragraph 2, the secretariat updated the reference manual for the accounting, reporting and review of cooperative approaches,10 completed 5 reviews of initial reports and launched 11 additional reviews of initial reports, covering more than 30 Parties.",
+      "statement": "Under Article 6, paragraph 2, the secretariat completed 5 reviews of initial reports and launched 11 more, covering more than 30 Parties.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "5 reviews",
+          "unit": "Article 6.2 initial report reviews completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 11,
+          "valueText": "11 additional reviews",
+          "unit": "Article 6.2 initial report reviews launched",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13, 17],
+      "theme": "carbon markets",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties", "experts"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "'approaches,10' in the quote is a footnote marker in the text layer.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: removed the 155 experts trained; kept the reviews.",
+          "Statement added 'Under Article 6.2' (not in quote): quote extended to the start of the sentence (contains footnote marker '10')."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-07",
+      "rank": 6,
+      "page": 5,
+      "section": "para. 17",
+      "quote": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events (e.g. webinars, technical meetings and workshops) and resources (e.g. publications and e-learning modules).",
+      "statement": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 350,
+          "valueText": "more than 350 activities",
+          "unit": "capacity-building activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [13, 17],
+      "theme": "capacity-building",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties", "non-Party stakeholders"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-08",
+      "rank": 7,
+      "page": 12,
+      "section": "para. 32",
+      "quote": "The RCCs provided coordination support and expert contributions to more than 300 capacity-building events; provided technical assistance in relation to NDCs, long-term low-emission development strategies, operationalizing Article 6 of the Paris Agreement, and transparency- and adaptation-related matters; and developed over 90 knowledge products.",
+      "statement": "The UNFCCC regional collaboration centres provided coordination support and expert contributions to more than 300 capacity-building events.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 300,
+          "valueText": "more than 300 capacity-building events",
+          "unit": "capacity-building events supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [13, 17],
+      "theme": "capacity-building",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "May overlap with the 350 activities in result 07.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: removed the 90 knowledge products and the technical assistance; kept the 300 events."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-09",
+      "rank": 8,
+      "page": 11,
+      "section": "para. 29",
+      "quote": "the secretariat conducted two technical workshops and supported the engagement of Parties and observers at those workshops. This work led to the adoption at the Belém Conference of the Belém gender action plan for 2026–2034, designed to drive sustained, long-term and gender-responsive climate policy and action at all levels.",
+      "statement": "Two secretariat technical workshops led to the adoption at the Belém Conference of the Belém gender action plan for 2026–2034.",
+      "level": "outcome",
+      "attribution": "supported",
+      "sdgs": [13, 5],
+      "theme": "gender and climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties", "women"],
+      "confidence": "medium",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "The adoption is the result; 2026-2034 is the plan's period, not a target of the entity.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement said 'Secretariat support led to Parties adopting'; quote did not name the secretariat: quote extended with the preceding clause on the same page; statement trimmed."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-10",
+      "rank": 9,
+      "page": 8,
+      "section": "para. 23",
+      "quote": "At the Belém Conference the secretariat provided substantive and technical support to negotiators, with deliberations resulting in the adoption of 13 finance-related decisions as part of the Belém Political Package",
+      "statement": "With secretariat support to negotiators, the Belém Conference adopted 13 finance-related decisions as part of the Belém Political Package.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 13,
+          "valueText": "13 finance-related decisions",
+          "unit": "finance-related decisions adopted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13, 17],
+      "theme": "climate finance",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Parties"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

@@ -1,0 +1,497 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UN Women",
+    "name": "United Nations Entity for Gender Equality and the Empowerment of Women"
+  },
+  "report": {
+    "title": "Report of the Under-Secretary-General/Executive Director of UN-Women on the implementation of the Strategic Plan 2022-2025 (Annual Report of the Executive Director)",
+    "symbol": "UNW/2026/2",
+    "url": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+    "periodCovered": "2022-2025 (cumulative), with 2025 figures in brackets",
+    "reportType": "governing_body_annual_report",
+    "pdfPages": 31,
+    "pageLabelOffset": 0,
+    "pdfSha256": "b09898496c82bc49d5d828e3d117b82d6fcad0b07a2582e1632bcb8a6c1460bc"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of the Executive Board report",
+    "pagesRead": "1-25",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Final Executive Board report on a four-year Strategic Plan: headline figures are cumulative 2022-2025 with the 2025 share in brackets, so 2025 values can be taken directly; most results are 'supported' contributions to legal, policy and service changes by Governments and partners.",
+  "results": [
+    {
+      "id": "UN-Women-2025-01",
+      "rank": 1,
+      "page": 12,
+      "section": "para. 39",
+      "quote": "UN-Women supported the adoption or amendment of 394 laws to advance gender equality and women’s empowerment (69 in 2025), a significant result amid shifting global priorities and reduced funding.",
+      "statement": "UN-Women supported the adoption or amendment of 394 laws to advance gender equality and women's empowerment, 69 of them in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 69,
+          "valueText": "69 in 2025",
+          "unit": "laws adopted or amended",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 394,
+          "valueText": "394 laws",
+          "unit": "laws adopted or amended",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 16],
+      "theme": "gender equality",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "Para. 10: totals are cumulative over the Strategic Plan 2022-2025 unless stated otherwise.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-02",
+      "rank": 2,
+      "page": 17,
+      "section": "para. 58",
+      "quote": "Over 14 million women and girls (over 2.9 million in 2025) accessed services, goods, resources and information, including 7.4 million in crisis-affected settings (1.9 million in 2025).",
+      "statement": "Over 2.9 million women and girls accessed services, goods, resources and information in 2025, including 1.9 million in crisis-affected settings.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 2.9,
+          "valueText": "over 2.9 million in 2025",
+          "unit": "women and girls who accessed services, goods, resources and information",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 1.9,
+          "valueText": "1.9 million in 2025",
+          "unit": "women and girls in crisis-affected settings reached",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 1],
+      "theme": "gender equality",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "Para. 58 says the support was delivered with national stakeholders, UN partners and women-led organizations; 2022-2025 total is over 14 million.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-03",
+      "rank": 3,
+      "page": 7,
+      "section": "para. 23",
+      "quote": "Over the Strategic Plan period, UN-Women supported the implementation of legal and policy frameworks on ending violence against women, including 180 laws (32 in 2025) and 213 strategies, policies and action plans aligned with international standards (98 in 2025)",
+      "statement": "UN-Women supported implementation of 32 laws and 98 strategies, policies and action plans on ending violence against women in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 32,
+          "valueText": "32 in 2025",
+          "unit": "laws on ending violence against women supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 98,
+          "valueText": "98 in 2025",
+          "unit": "strategies, policies and action plans on ending violence against women supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 16],
+      "theme": "ending violence against women",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "The 32 laws may overlap with the 69 laws in result 01.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-04",
+      "rank": 4,
+      "page": 8,
+      "section": "para. 27",
+      "quote": "From 2022 to 2025, partnerships with Member States at national, regional and global levels to develop and implement National Action Plans resulted in the adoption of 59 new plans (36 with monitoring indicators), bringing total coverage to 117 countries and territories.",
+      "statement": "From 2022 to 2025, partnerships with Member States led to the adoption of 59 new National Action Plans, bringing total coverage to 117 countries and territories.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 59,
+          "valueText": "59 new plans",
+          "unit": "National Action Plans adopted",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 117,
+          "valueText": "117 countries and territories",
+          "unit": "countries and territories covered by National Action Plans",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16, 5],
+      "theme": "women, peace and security",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Section D, Impact 4: Women, Peace and Security; the plans are women, peace and security National Action Plans.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-05",
+      "rank": 5,
+      "page": 14,
+      "section": "para. 45",
+      "quote": "In 2025, eight countries incorporated gender targets into national financing frameworks, and five Governments conducted gender financing assessments.",
+      "statement": "In 2025, eight countries incorporated gender targets into national financing frameworks.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 8,
+          "valueText": "eight countries",
+          "unit": "countries that incorporated gender targets into national financing frameworks",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 17],
+      "theme": "financing for gender equality",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "Preceding sentence: 'UN-Women continued to support national financing frameworks that advance gender equality'.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: removed the five gender financing assessments; kept the eight countries."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-06",
+      "rank": 6,
+      "page": 9,
+      "section": "para. 30",
+      "quote": "In 2025, 73 per cent of humanitarian needs and response plans integrated gender equality measures on women’s livelihoods, sexual and reproductive health, and gender-based violence, up from 54 per cent in 2021.",
+      "statement": "In 2025, 73 per cent of humanitarian needs and response plans integrated gender equality measures, up from 54 per cent in 2021.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 73,
+          "valueText": "73 per cent",
+          "unit": "humanitarian needs and response plans integrating gender equality measures",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 54,
+          "valueText": "54 per cent in 2021",
+          "unit": "humanitarian needs and response plans integrating gender equality measures",
+          "percent": true,
+          "valueType": "baseline",
+          "period": "2021",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5],
+      "theme": "humanitarian action",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["crisis-affected women and girls"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "System-wide humanitarian figure; UN-Women contributes as IASC member and GiHA lead.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-07",
+      "rank": 7,
+      "page": 23,
+      "section": "para. 78",
+      "quote": "Country reports on the United Nations Country Teams System-wide Action Plan (UNCT-SWAP) increased by 105 per cent, rising from 61 countries in 2021 to 125 in 2025.",
+      "statement": "Country reports on the UN Country Teams System-wide Action Plan rose from 61 countries in 2021 to 125 in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Resident Coordinators", "UN country teams"],
+      "metrics": [
+        {
+          "value": 125,
+          "valueText": "125 in 2025",
+          "unit": "countries reporting on the UNCT-SWAP",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 61,
+          "valueText": "61 countries in 2021",
+          "unit": "countries reporting on the UNCT-SWAP",
+          "valueType": "baseline",
+          "period": "2021",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 17],
+      "theme": "UN system coordination",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["UN country teams"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "Preceding sentence: improvements 'driven by Resident Coordinators and United Nations country teams with support from UN-Women'. UN system accountability item: counts as this entity's one operational/internal result (UN-Women's coordination mandate).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-08",
+      "rank": 8,
+      "page": 21,
+      "section": "para. 70",
+      "quote": "The Entity has increased the amount of data available to measure SDG 5 by over 60 per cent since 2022, driven by over 260 data-collection initiatives (110 in 2025).",
+      "statement": "UN-Women increased the data available to measure SDG 5 by over 60 per cent since 2022, with 110 data-collection initiatives in 2025.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 60,
+          "valueText": "over 60 per cent",
+          "unit": "increase in data available to measure SDG 5",
+          "percent": true,
+          "valueType": "actual",
+          "period": "since 2022",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 110,
+          "valueText": "110 in 2025",
+          "unit": "data-collection initiatives",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [5, 17],
+      "theme": "gender statistics",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["national statistical offices"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-09",
+      "rank": 9,
+      "page": 12,
+      "section": "para. 40",
+      "quote": "The Entity supported national partners across 20 countries to strengthen electoral laws and policies to attain parity and trained over 19,000 diverse women leaders, candidates and office holders, including women who are young, Indigenous, displaced and/or living with disabilities, to enhance their leadership skills.",
+      "statement": "UN-Women trained over 19,000 women leaders, candidates and office holders to enhance their leadership skills.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 19000,
+          "valueText": "over 19,000 diverse women leaders, candidates and office holders",
+          "unit": "women leaders, candidates and office holders trained",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [5, 16],
+      "theme": "women's political participation",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["women leaders", "women candidates"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "No year given; para. 10 says totals are cumulative 2022-2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-10",
+      "rank": 10,
+      "page": 10,
+      "section": "Box: Women affected by conflict and crises",
+      "quote": "In Afghanistan, UN-Women maintains its largest portfolio and delivers in one of the world’s most extreme and restrictive contexts for women’s rights. In 2025, UN-Women helped safeguard access to life-saving services for more than 350,000 women and girls.",
+      "statement": "In 2025, UN-Women helped safeguard access to life-saving services for more than 350,000 women and girls in Afghanistan.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 350000,
+          "valueText": "more than 350,000 women and girls",
+          "unit": "women and girls whose access to life-saving services was safeguarded",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["AF"],
+      "geographyText": "Afghanistan",
+      "sdgs": [5, 3],
+      "theme": "humanitarian action",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Para. 10: country examples are 2025 results.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'in Afghanistan', which was not in the quote: quote extended with the preceding sentence on the same page."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-11",
+      "rank": 11,
+      "page": 10,
+      "section": "Box: Women affected by conflict and crises",
+      "quote": "In the State of Palestine, UN-Women and over 25 local organizations reached over 323,000 people (252,000 women and girls) with direct services, including protection, cash, livelihood support and essential items.",
+      "statement": "In the State of Palestine, UN-Women and over 25 local organizations reached over 323,000 people, 252,000 of them women and girls, with direct services.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["over 25 local organizations"],
+      "metrics": [
+        {
+          "value": 323000,
+          "valueText": "over 323,000 people",
+          "unit": "people reached with direct services",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 252000,
+          "valueText": "252,000 women and girls",
+          "unit": "women and girls reached with direct services",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["PS"],
+      "geographyText": "State of Palestine",
+      "sdgs": [5, 1],
+      "theme": "humanitarian action",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["women and girls", "crisis-affected people"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "No year in the quote; para. 10 says country examples are 2025 results. Delivered with local (non-UN) organizations.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

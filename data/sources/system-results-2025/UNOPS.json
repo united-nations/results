@@ -1,0 +1,463 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNOPS",
+    "name": "United Nations Office for Project Services"
+  },
+  "report": {
+    "title": "Implementation of the restated UNOPS Strategic Plan, 2022-2025: Report of the Executive Director for 2025",
+    "symbol": "DP/OPS/2026/6",
+    "url": "https://documents.un.org/api/symbol/access?s=DP%2FOPS%2F2026%2F6&l=en&t=pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfPages": 17,
+    "pageLabelOffset": 0,
+    "pdfSha256": "7446cf9a60e2aedc5f8fa3cfc8c9ef06bac8dde19fb8adef20bad07ee2890de6"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-7, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of DP/OPS/2026/6; glossy Annual Report 2025 (43 pp.) read for cross-checks only",
+    "pagesRead": "1-17",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board report of a fee-for-service implementer: clear 2025 output counts (projects, facilities, labour days, procurement, contracts) and KPI scores, plus short case boxes. Outcomes come only from case studies whose periods and attribution are vague, and hosted partnerships report collective figures.",
+  "results": [
+    {
+      "id": "UNOPS-2025-01",
+      "rank": 1,
+      "page": 5,
+      "section": "para. 10",
+      "quote": "In 2025, UNOPS implemented more than 1,100 projects across over 130 countries for a value of about $2.7 billion",
+      "statement": "In 2025, UNOPS implemented more than 1,100 projects across over 130 countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1100,
+          "valueText": "more than 1,100 projects",
+          "unit": "projects implemented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 130,
+          "valueText": "over 130 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "project implementation",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "$2.7 billion delivery value left out as money spent.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-02",
+      "rank": 2,
+      "page": 9,
+      "section": "Box 2",
+      "quote": "Project outputs completed during the year included 53 hospitals and health clinics, 64 schools, one police training facility and 103 kilometres of road.",
+      "statement": "UNOPS completed 53 hospitals and health clinics and 64 schools in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 53,
+          "valueText": "53 hospitals and health clinics",
+          "unit": "hospitals and health clinics completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 64,
+          "valueText": "64 schools",
+          "unit": "schools completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 4, 9],
+      "theme": "infrastructure",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Glossy report (p. 6) says 'constructed, designed or rehabilitated' for the same figures.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-03",
+      "rank": 3,
+      "page": 9,
+      "section": "Box 2",
+      "quote": "Project outputs completed during the year included 53 hospitals and health clinics, 64 schools, one police training facility and 103 kilometres of road.",
+      "statement": "UNOPS completed 103 kilometres of road in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 103,
+          "valueText": "103 kilometres of road",
+          "unit": "kilometres of road completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9],
+      "theme": "infrastructure",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-04",
+      "rank": 4,
+      "page": 11,
+      "section": "para. 45",
+      "quote": "The number of labour days created for local workers increased from 23.2 million in 2024 to 26.3 million in 2025, largely due to the scale-up of labour-intensive public works in South Sudan.",
+      "statement": "UNOPS projects created 26.3 million labour days for local workers in 2025, up from 23.2 million in 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 26.3,
+          "valueText": "26.3 million",
+          "unit": "labour days created for local workers",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 23.2,
+          "valueText": "23.2 million",
+          "unit": "labour days created for local workers",
+          "scale": "million",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8, 1],
+      "theme": "decent work",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["local workers"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Box 2 (p. 9, not the cited page) says \"UNOPS contributed to creating 26 million days of paid work for local people\"; women undertook 10 million days.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: \"days of paid work\" came from p. 9, not the cited page; now \"labour days\" as in the quote"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-05",
+      "rank": 5,
+      "page": 9,
+      "section": "Box 2",
+      "quote": "Fifty-three per cent of the goods and services procured were sourced from suppliers registered in the same country as the project",
+      "statement": "UNOPS sourced 53 per cent of the goods and services it procured from suppliers registered in the same country as the project.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 53,
+          "valueText": "Fifty-three per cent",
+          "unit": "share of procurement from suppliers in the project country",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8, 12],
+      "theme": "procurement",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["local suppliers"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-06",
+      "rank": 6,
+      "page": 9,
+      "section": "Box 2",
+      "quote": "To develop capacity in the supply chain, UNOPS conducted training for more than 1,800 micro, small and medium enterprises and women-owned businesses.",
+      "statement": "UNOPS trained more than 1,800 micro, small and medium enterprises and women-owned businesses to develop supply-chain capacity.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1800,
+          "valueText": "more than 1,800 micro, small and medium enterprises",
+          "unit": "enterprises trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8, 5],
+      "theme": "private sector development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["small businesses", "women-owned businesses"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-07",
+      "rank": 7,
+      "page": 9,
+      "section": "Box 2",
+      "quote": "It provided employment contracts and paid salaries to 9,811 partner personnel.",
+      "statement": "UNOPS provided employment contracts and paid salaries for 9,811 personnel on behalf of partners.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 9811,
+          "valueText": "9,811 partner personnel",
+          "unit": "partner personnel contracted and paid",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "operational services",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["UN partners"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-08",
+      "rank": 8,
+      "page": 6,
+      "section": "Box 1, South Sudan",
+      "quote": "The Enhancing Community Resilience and Local Governance project improved access to basic services across 20 counties, benefiting over 738,000 people. Implemented with the International Organization for Migration (IOM)",
+      "statement": "A UNOPS project implemented with IOM improved access to basic services across 20 counties in South Sudan, benefiting over 738,000 people.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["IOM"],
+      "metrics": [
+        {
+          "value": 738000,
+          "valueText": "over 738,000 people",
+          "unit": "people benefiting from improved access to basic services",
+          "valueType": "actual",
+          "period": "project period",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["SS"],
+      "geographyText": "20 counties, South Sudan",
+      "sdgs": [3, 4, 6],
+      "theme": "basic services",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["communities"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "double_counting_risk",
+        "cumulative_multi_year",
+        "joint_or_collective"
+      ],
+      "note": "Project period not stated. Glossy report (p. 31) describes the same project as protecting 'more than 60,000 people from devastating floods' with 345 infrastructure projects - different figure. 'South Sudan' is the box label.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-09",
+      "rank": 9,
+      "page": 6,
+      "section": "Box 1, Ecuador",
+      "quote": "UNOPS supported the Quito public transport authority to modernize urban mobility, replacing a 30-year- old fleet with 60 electric trolleybuses. The life-cycle procurement approach generated $3.5 million in savings, enabling the purchase of 10 additional units. Fleet reliability increased to 95 per cent for 3.2 million monthly users",
+      "statement": "UNOPS supported Quito's transport authority to replace a 30-year-old fleet with 60 electric trolleybuses; fleet reliability rose to 95 per cent for 3.2 million monthly users.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Quito public transport authority"],
+      "metrics": [
+        {
+          "value": 95,
+          "valueText": "95 per cent",
+          "unit": "fleet reliability",
+          "percent": true,
+          "valueType": "actual",
+          "period": "project period",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 3.2,
+          "valueText": "3.2 million monthly users",
+          "unit": "monthly users",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "project period",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["EC"],
+      "geographyText": "Quito, Ecuador",
+      "sdgs": [11, 13],
+      "theme": "urban mobility",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["public transport users"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025"],
+      "note": "Internal case study; year of delivery not stated. Same box also reports 8,640 tons of CO2 eliminated annually.",
+      "review": {
+        "score": 7,
+        "changes": "none; \"Ecuador\" is the case label on the cited page"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-10",
+      "rank": 10,
+      "page": 7,
+      "section": "Box 1, ATscale",
+      "quote": "ATscale-supported programmes have provided over 1.68 million people with assistive technology products and services.",
+      "statement": "Programmes supported by ATscale, a partnership hosted by UNOPS, have provided over 1.68 million people with assistive technology products and services.",
+      "level": "output",
+      "attribution": "collective",
+      "partners": ["ATscale (Global Partnership for Assistive Technology)"],
+      "metrics": [
+        {
+          "value": 1.68,
+          "valueText": "over 1.68 million people",
+          "unit": "people provided with assistive technology",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "since start",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 10],
+      "theme": "disability inclusion",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["persons with disabilities"],
+      "confidence": "low",
+      "flags": [
+        "attribution_unclear",
+        "cumulative_multi_year",
+        "joint_or_collective"
+      ],
+      "note": "'hosted by UNOPS' is in the preceding sentence on the same page. UNOPS share of the partnership's result unknown.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNOPS-2025-11",
+      "rank": 11,
+      "page": 8,
+      "section": "Box 1, NDC Partnership",
+      "quote": "To date, it has assisted 108 developing countries, mobilized $2 billion in technical assistance, and supported 101 countries in the 2025 cycle of nationally determined contributions.",
+      "statement": "The NDC Partnership, hosted by UNOPS, supported 101 countries in the 2025 cycle of nationally determined contributions.",
+      "level": "output",
+      "attribution": "collective",
+      "partners": [
+        "NDC Partnership",
+        "UNDP",
+        "FAO",
+        "Asian Development Bank",
+        "World Bank"
+      ],
+      "metrics": [
+        {
+          "value": 101,
+          "valueText": "101 countries",
+          "unit": "countries supported in the 2025 NDC cycle",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "joint_or_collective"],
+      "note": "'Hosted by UNOPS' and steering committee members are in the preceding sentences (p. 8).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

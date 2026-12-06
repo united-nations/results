@@ -1,0 +1,364 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNFPA",
+    "name": "United Nations Population Fund"
+  },
+  "report": {
+    "title": "UNFPA Annual Report 2025",
+    "symbol": null,
+    "url": "https://www.unfpa.org/sites/default/files/pub-pdf/unfpa-ar2025-EN-v260608.pdf",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "pdfSha256": "6c9f29b697f9269b94f7285a6ebcd4e7574eb29049db490f31a5ee95455b8d00",
+    "pdfPages": 28,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text, full read; glossy chosen over the Executive Board report DP/FPA/2026/4 (coordinator decision) because the EB report gives almost only 2022-2025 totals",
+    "pagesRead": "1-28",
+    "inputTokensApprox": 8000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Very short glossy report: a one-page 'Delivering worldwide in 2025' infographic of 2025 figures, a contraceptive supply table, then 2022-2025 totals and financial tables. Six of the ten headline figures are modelled impacts of UNFPA-supplied contraceptives. No outcome evidence beyond these; policy results are only in the Executive Board report DP/FPA/2026/4.",
+  "results": [
+    {
+      "id": "UNFPA-2025-01",
+      "rank": 1,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "41.7 million women, adolescents and youth benefited from sexual and reproductive health services.",
+      "statement": "In 2025, 41.7 million women, adolescents and youth benefited from UNFPA sexual and reproductive health services.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 41.7,
+          "valueText": "41.7 million",
+          "unit": "women, adolescents and youth benefiting from SRH services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 5],
+      "theme": "sexual and reproductive health",
+      "beneficiaries": ["women", "adolescents", "youth"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "double_counting_risk", "sdg_inferred"],
+      "note": "Page heading: 'Results from UNFPA's 2025 programmes'. Foreword (p. 2) says 'more than 40 million people'. Beneficiary counts, not necessarily unique people.",
+      "review": {
+        "score": 7,
+        "changes": "none; \"UNFPA\" and \"2025\" from the page heading \"Results from UNFPA's 2025 programmes\" on p. 4"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-02",
+      "rank": 2,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "73.4 million couple years of protection were provided by UNFPA-procured contraceptives.*",
+      "statement": "In 2025, UNFPA-procured contraceptives provided 73.4 million couple years of protection.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 73.4,
+          "valueText": "73.4 million",
+          "unit": "couple years of protection",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 5],
+      "theme": "sexual and reproductive health",
+      "beneficiaries": ["women and couples"],
+      "confidence": "high",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-03",
+      "rank": 3,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "17 million unintended pregnancies were prevented.*",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 17 million unintended pregnancies.",
+      "level": "impact",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 17,
+          "valueText": "17 million",
+          "unit": "unintended pregnancies prevented (modelled)",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 5],
+      "theme": "sexual and reproductive health",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Asterisked on p. 4: '* Global impact of contraceptives supplied by UNFPA.' Modelled estimate from contraceptive supply, not counted.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-04",
+      "rank": 4,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "38,000 maternal deaths were averted.*",
+      "statement": "In 2025, contraceptives supplied by UNFPA averted an estimated 38,000 maternal deaths.",
+      "level": "impact",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 38000,
+          "valueText": "38,000",
+          "unit": "maternal deaths averted (modelled)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "maternal health",
+      "beneficiaries": ["women"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Asterisked on p. 4: '* Global impact of contraceptives supplied by UNFPA.' Modelled estimate from contraceptive supply, not counted.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-05",
+      "rank": 5,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "5.2 million unsafe abortions were prevented.*",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 5.2 million unsafe abortions.",
+      "level": "impact",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5.2,
+          "valueText": "5.2 million",
+          "unit": "unsafe abortions prevented (modelled)",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "sexual and reproductive health",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Asterisked on p. 4: '* Global impact of contraceptives supplied by UNFPA.' Modelled estimate from contraceptive supply, not counted.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-06",
+      "rank": 6,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "118,000 HIV infections were prevented by the provision of female and male condoms.*",
+      "statement": "In 2025, UNFPA's provision of female and male condoms prevented an estimated 118,000 HIV infections.",
+      "level": "impact",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 118000,
+          "valueText": "118,000",
+          "unit": "HIV infections prevented (modelled)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "HIV prevention",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Asterisked on p. 4: '* Global impact of contraceptives supplied by UNFPA.' Modelled estimate from contraceptive supply, not counted. Same page: 5.1 million sexually transmitted infections prevented.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-07",
+      "rank": 7,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "14,000 women and girls living with obstetric fistula received treatment.",
+      "statement": "In 2025, 14,000 women and girls living with obstetric fistula received treatment through UNFPA programmes.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 14000,
+          "valueText": "14,000",
+          "unit": "women and girls treated for obstetric fistula",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 5],
+      "theme": "maternal health",
+      "beneficiaries": ["women and girls"],
+      "confidence": "high",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-08",
+      "rank": 8,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "260,000 girls were saved from female genital mutilation.",
+      "statement": "In 2025, 260,000 girls were saved from female genital mutilation through UNFPA programmes.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 260000,
+          "valueText": "260,000",
+          "unit": "girls saved from female genital mutilation",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [5],
+      "theme": "harmful practices",
+      "beneficiaries": ["girls"],
+      "confidence": "low",
+      "flags": ["table_or_infographic", "attribution_unclear", "sdg_inferred"],
+      "note": "Method not given. The 2022-2025 equivalent (p. 6) is footnoted as a result of the UNFPA-UNICEF Joint Programme to Eliminate FGM; the 2025 figure is not footnoted.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-09",
+      "rank": 9,
+      "page": 4,
+      "section": "Delivering worldwide in 2025",
+      "quote": "11.6 million marginalized girls were reached with life-skills programmes.",
+      "statement": "In 2025, 11.6 million marginalized girls were reached with life-skills programmes.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 11.6,
+          "valueText": "11.6 million",
+          "unit": "marginalized girls reached with life-skills programmes",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [5, 4],
+      "theme": "adolescent girls",
+      "beneficiaries": ["girls"],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "attribution_unclear", "sdg_inferred"],
+      "note": "Likely includes the UNFPA-UNICEF Global Programme to End Child Marriage; the 2025 page does not say.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNFPA-2025-10",
+      "rank": 10,
+      "page": 2,
+      "section": "A year in review",
+      "quote": "In crisis settings, UNFPA safely assisted half a million childbirths.",
+      "statement": "In 2025, UNFPA safely assisted half a million childbirths in crisis settings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 0.5,
+          "valueText": "half a million",
+          "unit": "childbirths safely assisted in crisis settings",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "maternal health",
+      "beneficiaries": ["women in crisis settings"],
+      "confidence": "medium",
+      "flags": ["vague_quantity", "sdg_inferred"],
+      "note": "Preceding sentence: 'Last year alone, ...' (2025). Rounded figure.",
+      "review": {
+        "score": 7,
+        "changes": "none; \"2025\" from the preceding sentence \"Last year alone\" on p. 2"
+      },
+      "reviewed": true
+    }
+  ]
+}
