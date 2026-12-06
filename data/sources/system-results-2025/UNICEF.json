@@ -1,0 +1,553 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNICEF",
+    "name": "United Nations Children's Fund"
+  },
+  "report": {
+    "title": "Annual report for 2025 of the Executive Director of UNICEF",
+    "symbol": "E/ICEF/2026/10",
+    "url": "https://www.unicef.org/executiveboard/media/38016/file/2026-10-EDAR-EN-ODS-2026-06-04.PDF",
+    "periodCovered": "2025 (final year of Strategic Plan 2022-2025)",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "ff18bfcf4fa78db7ee852890dc9f4426c22b5b0ef87d869be82a93c9a0ac4d41",
+    "pdfPages": 17,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 1, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text per page; read summary, overview and the five Goal Area sections (pp. 1-12); organizational sections pp. 13-17 not read. Pilot (glossy AR 2025) used for selection; figures re-taken from the Executive Board report.",
+    "pagesRead": "1-12",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Director's report to the Executive Board (reissued 4 June 2026). Dense numbered paragraphs with the same headline figures as the glossy Annual Report 2025, but each figure states its year, its 2022 baseline or its 2022-2025 total, so periods are clearer. Many figures are reach through national programmes ('UNICEF-supported').",
+  "results": [
+    {
+      "id": "UNICEF-2025-01",
+      "rank": 1,
+      "page": 4,
+      "section": "para. 13",
+      "quote": "As the world’s largest purchaser of vaccines, UNICEF delivered 3.2 billion doses to 103 countries in 2025",
+      "statement": "UNICEF, the world's largest purchaser of vaccines, delivered 3.2 billion vaccine doses to 103 countries in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 3.2,
+          "valueText": "3.2 billion doses",
+          "unit": "vaccine doses delivered",
+          "scale": "billion",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 103,
+          "valueText": "103 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Same sentence: procurement of $2.4 billion and 12.2 billion doses in 2022-2025 (not used).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-02",
+      "rank": 2,
+      "page": 4,
+      "section": "para. 12",
+      "quote": "More than 38.6 million children were vaccinated against measles in 29 countries in humanitarian settings, exceeding the target of 27 million",
+      "statement": "More than 38.6 million children in humanitarian settings in 29 countries were vaccinated against measles, exceeding the target of 27 million.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 38.6,
+          "valueText": "More than 38.6 million",
+          "unit": "children vaccinated against measles in humanitarian settings",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 29,
+          "valueText": "29 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "29 countries in humanitarian settings",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Vaccination by national programmes and partners with UNICEF support. Same sentence: 512.4 million since 2022 (cumulative, not used).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-03",
+      "rank": 3,
+      "page": 5,
+      "section": "para. 21",
+      "quote": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries in 2025 (up from 182 million in 57 countries in 2022), 9 million of whom received life-saving treatment for severe wasting (up from 7 million).",
+      "statement": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries in 2025; 9 million received life-saving treatment for severe wasting.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 9,
+          "valueText": "9 million",
+          "unit": "children treated for severe wasting",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 255,
+          "valueText": "255 million children",
+          "unit": "children reached with wasting services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 3],
+      "theme": "nutrition",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children"],
+      "confidence": "medium",
+      "flags": ["double_counting_risk", "vague_quantity", "sdg_inferred"],
+      "note": "'Reached' includes population-level prevention measures; the 9 million treated is the firmer figure.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-04",
+      "rank": 4,
+      "page": 6,
+      "section": "para. 28",
+      "quote": "Across 90 countries, 27.8 million out‑of‑school children, including adolescents (nearly half in sub-Saharan Africa and 51 per cent girls) were supported with access to education",
+      "statement": "Across 90 countries, 27.8 million out-of-school children and adolescents, 51 per cent girls, were supported with access to education.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 27.8,
+          "valueText": "27.8 million",
+          "unit": "out-of-school children supported with access to education",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 51,
+          "valueText": "51 per cent girls",
+          "unit": "share girls",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4],
+      "theme": "education",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children", "adolescents", "women and girls"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Paragraph opens 'In 2025'. Continues: 178 million across 132 countries in 2022-2025 (cumulative, not used).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-05",
+      "rank": 5,
+      "page": 10,
+      "section": "para. 51",
+      "quote": "Over 17 million people (including 1.1 million with disabilities) gained access to at least basic sanitation services, over 34 million (2.4 million with disabilities) to safe water, and over 15 million (893,000 with disabilities) to basic hygiene.",
+      "statement": "Over 34 million people gained access to safe water and over 17 million to at least basic sanitation services.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 34,
+          "valueText": "over 34 million",
+          "unit": "people gaining access to safe water",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 17,
+          "valueText": "Over 17 million",
+          "unit": "people gaining access to at least basic sanitation",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [6],
+      "theme": "water and sanitation",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people", "persons with disabilities"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Preceding sentence: 'In 2025, UNICEF made strong progress in direct support for safe WASH services.'",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: hygiene figure (third fact, no metric) removed"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-06",
+      "rank": 6,
+      "page": 2,
+      "section": "para. 4",
+      "quote": "over 1.6 billion polio vaccine doses were delivered in 2025, contributing to a 68 per cent reduction in cases since 2022",
+      "statement": "Over 1.6 billion polio vaccine doses delivered in 2025 contributed to a 68 per cent reduction in polio cases since 2022.",
+      "level": "impact",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 68,
+          "valueText": "68 per cent",
+          "unit": "reduction in polio cases",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children"],
+      "confidence": "low",
+      "flags": ["joint_or_collective", "cumulative_multi_year", "sdg_inferred"],
+      "note": "Doses are UNICEF's delivery; the 68 per cent fall in cases is a global outcome to which the doses contributed ('contributing to'). The report names no partners here.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "one fact: doses metric removed (output, subset of UNICEF-2025-01); result is the collective case reduction",
+          "confidence low (collective + cumulative)"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-07",
+      "rank": 7,
+      "page": 8,
+      "section": "para. 42",
+      "quote": "In partnership with the United Nations Population Fund (UNFPA), the Global Programme to End Child Marriage and the Joint Programme on the Elimination of Female Genital Mutilation supported a multisectoral approach to address harmful practices at scale. In 2025, over 894,000 girls and women in 19 countries accessed prevention and protection services related to female genital mutilation, more than doubling reach since 2022. Nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions",
+      "statement": "With UNFPA, through the Global Programme to End Child Marriage, nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions in 2025.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNFPA"],
+      "metrics": [
+        {
+          "value": 10.4,
+          "valueText": "Nearly 10.4 million",
+          "unit": "adolescent girls reached with child marriage prevention and care",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "under"
+        },
+        {
+          "value": 50,
+          "valueText": "50 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [5],
+      "theme": "gender equality",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["women and girls", "adolescents"],
+      "confidence": "high",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": [
+          "qualifier 'nearly' set to under (consistent with 'almost')"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-08",
+      "rank": 8,
+      "page": 9,
+      "section": "para. 43",
+      "quote": "In 2025, UNICEF supported 4.5 million children affected by violence in accessing health, social work, justice and law enforcement services across 112 countries.",
+      "statement": "In 2025, UNICEF supported 4.5 million children affected by violence to access health, social work, justice and law enforcement services in 112 countries.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 4.5,
+          "valueText": "4.5 million",
+          "unit": "children affected by violence supported to access services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 112,
+          "valueText": "112 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 5],
+      "theme": "child protection",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-09",
+      "rank": 9,
+      "page": 12,
+      "section": "para. 67",
+      "quote": "UNICEF-supported cash programmes reached almost 70 million households.",
+      "statement": "UNICEF-supported cash programmes reached almost 70 million households.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "almost 70 million",
+          "unit": "households reached by UNICEF-supported cash programmes",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "under"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 10],
+      "theme": "social protection",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["households"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "Mostly government cash transfer programmes that UNICEF supports. UNICEF's own delivery: $559 million (not used: money spent).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-10",
+      "rank": 10,
+      "page": 7,
+      "section": "para. 33",
+      "quote": "Fourteen Governments produced accessible digital textbooks using UNICEF open-source, artificial intelligence-powered tools, reaching nearly 2 million children, including 442,826 children with disabilities, and over 90,000 teachers by the end of 2025.",
+      "statement": "Fourteen Governments used UNICEF's open-source AI tools to produce accessible digital textbooks, reaching nearly 2 million children, including 442,826 with disabilities, by end-2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 2,
+          "valueText": "nearly 2 million children",
+          "unit": "children reached with accessible digital textbooks",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "by end of 2025",
+          "cumulative": false,
+          "qualifier": "under"
+        },
+        {
+          "value": 442826,
+          "valueText": "442,826 children with disabilities",
+          "unit": "children with disabilities reached",
+          "valueType": "actual",
+          "period": "by end of 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 10],
+      "theme": "education",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children", "persons with disabilities"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "period_differs_from_2025"],
+      "note": "'By the end of 2025' may include earlier years; not marked cumulative because the start is not stated.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "'by the end of 2025' may span earlier years: flag period_differs_from_2025 added",
+          "qualifier 'nearly' set to under"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-11",
+      "rank": 11,
+      "page": 11,
+      "section": "para. 56",
+      "quote": "Renewable energy solutions expanded to 121 countries in 2025, with 1,767 solar-powered water systems installed in 70 countries, for a total of 8,529 since 2022.",
+      "statement": "In 2025, 1,767 solar-powered water systems were installed in 70 countries.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 1767,
+          "valueText": "1,767 solar-powered water systems",
+          "unit": "solar-powered water systems installed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 70,
+          "valueText": "70 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [6, 7],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["communities"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "8,529 since 2022 (cumulative, not used).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: 'UNICEF' renewable energy in 121 countries was an added attribution and a second fact"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICEF-2025-12",
+      "rank": 12,
+      "page": 12,
+      "section": "para. 63",
+      "quote": "Nationally owned systems to routinely measure monetary and multidimensional child poverty were in place in 94 and 87 countries, respectively, up from 68 and 72 in 2024.",
+      "statement": "Nationally owned systems to routinely measure monetary child poverty were in place in 94 countries, up from 68 in 2024; multidimensional, 87, up from 72.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 94,
+          "valueText": "94",
+          "unit": "countries with routine monetary child poverty measurement",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 87,
+          "valueText": "87",
+          "unit": "countries with routine multidimensional child poverty measurement",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1],
+      "theme": "poverty",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children", "governments"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "Para. 62 says UNICEF supported national child poverty measurement; para. 63 does not name UNICEF's role. Status as of 2025 (stock).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

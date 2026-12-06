@@ -1,0 +1,506 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IAEA",
+    "name": "International Atomic Energy Agency"
+  },
+  "report": {
+    "title": "IAEA Annual Report 2025",
+    "symbol": "GC(70)/3",
+    "url": "https://www.iaea.org/sites/default/files/gc/gc70-3_0.pdf",
+    "periodCovered": "1 January-31 December 2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "098dc9dafd030f51f01aeecc48f5062d78807a3815d92dc9605d159bb86a604d",
+    "pdfPages": 135,
+    "pageLabelOffset": -4
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 1, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text per page; read foreword, 'In Focus 2025' (pp. 18-39), Nuclear Verification key outputs (pp. 106-117) and Technical Cooperation (pp. 118-131); programme chapters pp. 40-105 not read",
+    "pagesRead": "1-39,106-135",
+    "inputTokensApprox": 55000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Board of Governors' annual report to the General Conference (GC(70)/3), designed as a glossy. 'In Focus 2025' and the 'key outputs' pages give clean 2025 figures; infographics separate numbers from labels in the text layer. Many figures are network stocks (ZODIAC, NUTEC) rather than 2025 flows; outcomes in countries are mostly told as single-country examples.",
+  "results": [
+    {
+      "id": "IAEA-2025-01",
+      "rank": 1,
+      "page": 111,
+      "section": "Nuclear Verification: Key outputs",
+      "quote": "Over the course of 2025, the Agency carried out 2899 verification activities (3155 in 2024) that required 14 132 days in the field (14 777 in 2024). On the basis of these verification activities, the Agency was able to draw conclusions for 179 of the 190 States",
+      "statement": "In 2025, the IAEA carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 179,
+          "valueText": "179 of the 190 States",
+          "unit": "States with safeguards conclusions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2899,
+          "valueText": "2899 verification activities",
+          "unit": "verification activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "nuclear verification",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Broader conclusion (all nuclear material in peaceful activities) for 75 States; no conclusion for nuclear material at Iranian facilities affected by the June 2025 attacks (p. 111).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "statement trimmed: field-days figure (not a metric) removed; 'safeguards conclusions' wording reduced to the quote"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-02",
+      "rank": 2,
+      "page": 123,
+      "section": "Technical Cooperation: Programme delivery",
+      "quote": "In total, the Agency supported participation in the TC programme in 20 835 instances, with women representing 38% of all participants.",
+      "statement": "The IAEA supported 20 835 instances of participation in its technical cooperation programme; women were 38% of all participants.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 20835,
+          "valueText": "20 835 instances",
+          "unit": "instances of participation (fellowships, training, meetings, expert assignments)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 38,
+          "valueText": "38%",
+          "unit": "share women",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 17],
+      "theme": "technical cooperation",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["professionals", "women and girls"],
+      "confidence": "high",
+      "flags": ["double_counting_risk"],
+      "note": "'Instances', not unique people. Same page: 151 countries and territories took part; 1257 fellowships, 738 scientific visits, 194 training courses.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-03",
+      "rank": 3,
+      "page": 20,
+      "section": "In Focus 2025: Rays of Hope",
+      "quote": "In 19 Latin American countries, 20 newly installed mammography machines strengthened breast cancer services.",
+      "statement": "In 19 Latin American countries, 20 newly installed mammography machines strengthened breast cancer services.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 20,
+          "valueText": "20 newly installed mammography machines",
+          "unit": "mammography machines installed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 19,
+          "valueText": "19 Latin American countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "19 Latin American countries",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["women and girls"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "p. 126 speaks of 32 mammography units for 19 countries 'well under way', with up to 250 000 women expected to benefit (target, not used).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-04",
+      "rank": 4,
+      "page": 128,
+      "section": "Major initiatives: Rays of Hope",
+      "quote": "Malawi opened its first public radiotherapy centre in July at the Kamuzu Central Hospital in Lilongwe and has since treated over 100 patients.",
+      "statement": "Malawi opened its first public radiotherapy centre in July at Kamuzu Central Hospital in Lilongwe and has since treated more than 100 patients.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 100,
+          "valueText": "over 100 patients",
+          "unit": "cancer patients treated",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["MW"],
+      "geographyText": "Lilongwe, Malawi",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["cancer patients"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "The preceding sentences put this under Rays of Hope (TC support); the year 2025 is the report year. Single-country story (1 of 2).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-05",
+      "rank": 5,
+      "page": 31,
+      "section": "In Focus 2025: Ukraine",
+      "quote": "On 23 October, the 750 kV Dniprovska power line was reconnected to the ZNPP after the plant had been relying on its emergency diesel generators for a month. The repairs to this line and to the 330 kV Ferosplavna 1 backup line, observed by Agency staff, were enabled by temporary and localized ceasefire zones on both sides of the front line negotiated by the Director General.",
+      "statement": "Local ceasefires negotiated by the Director General enabled repairs that reconnected the 750 kV Dniprovska power line to the ZNPP on 23 October, after a month on diesel generators.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["UA"],
+      "geographyText": "Zaporizhzhya nuclear power plant, Ukraine",
+      "sdgs": [16, 7],
+      "theme": "nuclear safety and security",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["people in crisis settings"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "ZNPP = Zaporizhzhya nuclear power plant. Single-country story (2 of 2). Other 2025 Ukraine figures (p. 31): EUR 21.8 million of equipment to 36 organizations; 81 staff rotations.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-06",
+      "rank": 6,
+      "page": 21,
+      "section": "In Focus 2025: ZODIAC",
+      "quote": "In 2025, the Zoonotic Disease Integrated Action (ZODIAC) initiative continued to enhance Member States’ capacity to rapidly detect and respond to outbreaks. By the end of that year, 152 Member States had designated ZODIAC National Coordinators, and 130 Member States had ZODIAC National Laboratories (ZNLs).",
+      "statement": "By the end of 2025, 152 Member States had designated ZODIAC National Coordinators and 130 had ZODIAC National Laboratories.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 130,
+          "valueText": "130 Member States",
+          "unit": "Member States with ZODIAC National Laboratories",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 152,
+          "valueText": "152 Member States",
+          "unit": "Member States with ZODIAC National Coordinators",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 15],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "Network stock since the 2020 launch, not 2025 additions.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-07",
+      "rank": 7,
+      "page": 128,
+      "section": "Major initiatives: Atoms4Food",
+      "quote": "Since its launch in 2023, 39 countries have joined Atoms4Food, and the first Atoms4Food assessment mission was conducted in Burkina Faso in May. Subsequent missions were carried out in Pakistan (August), Benin (November) and Peru (November), in collaboration with the relevant FAO Regional Offices. Albania, Cambodia, Georgia, Pakistan, the Philippines, Türkiye and Uzbekistan joined the initiative in 2025, and 6 regional courses delivered training to over 500 professionals from 29 Member States.",
+      "statement": "Under Atoms4Food, 6 regional courses trained over 500 professionals from 29 Member States in 2025.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["FAO"],
+      "metrics": [
+        {
+          "value": 500,
+          "valueText": "over 500 professionals",
+          "unit": "professionals trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 29,
+          "valueText": "29 Member States",
+          "unit": "Member States",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2],
+      "theme": "food and agriculture",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["professionals"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "p. 23: Atoms4Food is 'a joint initiative of the Agency and the Food and Agriculture Organization'. Seven countries joined in 2025.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "one fact: cumulative '39 countries joined since 2023' removed",
+          "statement no longer says the initiative is 'run with FAO regional offices' (quote links FAO only to the missions)"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-08",
+      "rank": 8,
+      "page": 22,
+      "section": "In Focus 2025: NUTEC Plastics",
+      "quote": "The NUTEC Plastics Global Marine Monitoring Network grew to 107 contributing laboratories.",
+      "statement": "The NUTEC Plastics Global Marine Monitoring Network grew to 107 contributing laboratories.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 107,
+          "valueText": "107 contributing laboratories",
+          "unit": "laboratories in the marine microplastics monitoring network",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [14, 12],
+      "theme": "environment",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["scientists"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "note": "Network total, growth in 2025 not stated. Same page: over 400 scientists trained since 2020.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-09",
+      "rank": 9,
+      "page": 30,
+      "section": "In Focus 2025: Partnerships with IFIs",
+      "quote": "A major milestone was reached in June, when the Director General and the President of the World Bank Group (WBG) signed a landmark agreement framework aimed at areas such as expanding the WBG’s understanding of nuclear energy, extending the lifespan of existing nuclear power plants (NPPs), and advancing small modular reactors. This agreement marked the World Bank’s first concrete step in decades to re-engage with nuclear power.",
+      "statement": "In June, the IAEA and the World Bank Group signed an agreement framework that marked the World Bank's first concrete step in decades to re-engage with nuclear power.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["World Bank Group"],
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [7, 17],
+      "theme": "energy",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": ["no_metric", "joint_or_collective", "sdg_inferred"],
+      "note": "Policy change by a partner institution; the IAEA's share is the agreement itself. Memoranda with ADB, OPEC Fund and CAF followed (same page).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-10",
+      "rank": 10,
+      "page": 114,
+      "section": "Safeguards: cooperation with State and regional authorities",
+      "quote": "In 2025, the Agency conducted more than 20 training events for personnel responsible for overseeing and implementing State (or regional) systems of accounting for and control of nuclear material (SSACs/RSACs). These activities, comprising a mix of in-person and virtual courses as well as scientific visits, allowed the Agency to train more than 380 experts from 79 States on safeguards-related topics.",
+      "statement": "Through more than 20 training events in 2025, the IAEA trained more than 380 experts from 79 States on safeguards-related topics.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 380,
+          "valueText": "more than 380 experts",
+          "unit": "national safeguards experts trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 79,
+          "valueText": "79 States",
+          "unit": "States",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "nuclear verification",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-11",
+      "rank": 11,
+      "page": 129,
+      "section": "Legislative assistance",
+      "quote": "The Agency provided 14 Member States with bilateral legislative drafting assistance in the form of comments and advice on draft and enacted national nuclear legislation.",
+      "statement": "The IAEA gave 14 Member States bilateral legislative drafting assistance, commenting on draft and enacted national nuclear legislation.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 Member States",
+          "unit": "Member States assisted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": [
+        "AM",
+        "CO",
+        "CI",
+        "DO",
+        "EC",
+        "SV",
+        "FJ",
+        "LR",
+        "PH",
+        "LC",
+        "SC",
+        "TH",
+        "TM",
+        "VN"
+      ],
+      "geographyText": "14 Member States (listed on p. 130)",
+      "sdgs": [16],
+      "theme": "rule of law",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["governments"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Year from section context ('In 2025' in surrounding paragraphs). Countries from the p. 130 infographic.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IAEA-2025-12",
+      "rank": 12,
+      "page": 127,
+      "section": "Interregional projects",
+      "quote": "In 2025, 42 events and activities were implemented under interregional projects dedicated to strengthening Member State capacity for nuclear power infrastructure development and the deployment of small modular reactors, engaging 683 participants from 66 Member States.",
+      "statement": "In 2025, 42 IAEA interregional events on nuclear power infrastructure and small modular reactors engaged 683 participants from 66 Member States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 683,
+          "valueText": "683 participants",
+          "unit": "participants",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 66,
+          "valueText": "66 Member States",
+          "unit": "Member States",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [7],
+      "theme": "energy",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials", "professionals"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

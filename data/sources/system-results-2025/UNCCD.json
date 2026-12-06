@@ -1,0 +1,474 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNCCD",
+    "name": "United Nations Convention to Combat Desertification"
+  },
+  "report": {
+    "title": "Report on the performance of Convention institutions and subsidiary bodies (2025-2026) (ICCD/COP(17)/INF.4)",
+    "symbol": "ICCD/COP(17)/INF.4",
+    "url": "https://www.unccd.int/sites/default/files/2026-08/2611561E.pdf",
+    "periodCovered": "2025–2026 biennium (status as at end of May 2026, some later)",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "fa06d77567447036f1c05f3e9dc4c52e6031a31a2219715779fceddbfd8faa77",
+    "pdfPages": 24,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 5, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read",
+    "pagesRead": "1-24",
+    "inputTokensApprox": 35000,
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Biennial secretariat/Global Mechanism performance note to COP 17 with a results-framework table and programme narratives. Figures run from COP 16 (Dec 2024) to mid-2026 and cannot be split by year; many indicators are outreach, process or pipeline (projects under preparation, funds leveraged), so few results are attributable 2025 achievements.",
+  "results": [
+    {
+      "id": "UNCCD-2025-01",
+      "rank": 1,
+      "page": 21,
+      "section": "para. 86 (Global Mechanism)",
+      "quote": "the results of the GM support to the development of project-related documents (i.e. pre-concept notes, concept notes, project proposals, prefeasibility studies, investment plans and project appraisal reports) through partnerships are as follows: (a) 22 projects approved for implementation (16 national, 5 regional and 1 global)",
+      "statement": "Global Mechanism support to preparing project documents led to 22 projects approved for implementation: 16 national, 5 regional and 1 global.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Partners in the Partnership for Project Preparation"],
+      "metrics": [
+        {
+          "value": 22,
+          "valueText": "22 projects",
+          "unit": "land and drought projects approved for implementation",
+          "valueType": "actual",
+          "period": "Nov 2024-May 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 13],
+      "theme": "land and drought",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Approval is by funding partners; para. 87 gives a combined budget of about USD 1.48 billion (not used as a result). Period from para. 86-87.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-02",
+      "rank": 2,
+      "page": 20,
+      "section": "para. 79 (Global Mechanism)",
+      "quote": "As at 31 July 2026, 14 of the 18 participating countries have completed refining and validating their revised LDN targets, with the other 4 in the final stages of completion.",
+      "statement": "As at 31 July 2026, 14 of 18 participating countries had refined and validated their revised land degradation neutrality targets; the other 4 were nearly done.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["participating country governments"],
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 of the 18 participating countries",
+          "unit": "countries that refined and validated LDN targets",
+          "valueType": "actual",
+          "period": "as at 31 July 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15],
+      "theme": "land and drought",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "LDN Target Setting Programme 2.0, run by the Global Mechanism.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-03",
+      "rank": 3,
+      "page": 20,
+      "section": "para. 80 (Global Mechanism)",
+      "quote": "Reports from projects show that the GGW initiative has so far resulted in 1.66 million hectares under restoration (of a target of 100 million hectares)",
+      "statement": "Project reports show the Great Green Wall initiative has so far put 1.66 million hectares under restoration, against a target of 100 million hectares.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Pan-African Agency of the Great Green Wall"],
+      "metrics": [
+        {
+          "value": 1.66,
+          "valueText": "1.66 million hectares",
+          "unit": "hectares under restoration",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "cumulative to date",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Great Green Wall, Africa (Sahel)",
+      "sdgs": [15, 13],
+      "theme": "land and drought",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Initiative-wide figure; the GM helped build the Great Green Wall Observatory that reports it. Start year not stated.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-04",
+      "rank": 4,
+      "page": 23,
+      "section": "para. 105 (G20 Global Land Initiative)",
+      "quote": "the ICO launched GeoGLI in July 2025, a major geospatial platform that brings together data related to land management from trusted international sources. It provides easy access to more than 160 continuously updated global geospatial layers",
+      "statement": "The G20 Global Land Initiative office launched GeoGLI in July 2025, a geospatial platform with more than 160 continuously updated global layers on land.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 160,
+          "valueText": "more than 160",
+          "unit": "global geospatial layers",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15],
+      "theme": "land and drought",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "The Initiative Coordination Office is located within the UNCCD secretariat (para. 94).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-05",
+      "rank": 5,
+      "page": 23,
+      "section": "para. 103 (G20 Global Land Initiative)",
+      "quote": "On education and capacity-building, the ICO developed two university training courses on agricultural and urban restoration. The agricultural restoration course is currently taught in over 600 institutions and the urban restoration course in almost 200 institutions; in total, they reach well over 1,000 faculty members and close to 25,000 students.",
+      "statement": "Two university restoration courses developed by the G20 Global Land Initiative office reach close to 25,000 students; the agricultural course is taught in over 600 institutions.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 600,
+          "valueText": "over 600 institutions",
+          "unit": "institutions teaching the agricultural restoration course",
+          "valueType": "actual",
+          "period": "current (2026)",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 25000,
+          "valueText": "close to 25,000 students",
+          "unit": "students reached",
+          "valueType": "actual",
+          "period": "current (2026)",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 4],
+      "theme": "land and drought",
+      "beneficiaries": ["students"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Courses developed by the G20 GLI Initiative Coordination Office (para. 103).",
+      "review": {
+        "score": 7,
+        "changes": "statement reduced to the two figures held as metrics"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-06",
+      "rank": 6,
+      "page": 16,
+      "section": "para. 58 (Communications)",
+      "quote": "As a result of the outreach, the number of CSOs accredited to the UNCCD has increased significantly since the last session of the COP. For COP 16, 437 requests for accreditation were achieved; for COP 17, the number of requests as at 31 May 2026 was 890.",
+      "statement": "Following UNCCD outreach, accreditation requests from civil society organizations rose from 437 for COP 16 to 890 for COP 17.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 890,
+          "valueText": "890",
+          "unit": "accreditation requests for COP 17",
+          "valueType": "actual",
+          "period": "as at 31 May 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 437,
+          "valueText": "437",
+          "unit": "accreditation requests for COP 16",
+          "valueType": "baseline",
+          "period": "COP 16 (2024)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17, 15],
+      "theme": "partnerships",
+      "beneficiaries": ["civil society"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-07",
+      "rank": 7,
+      "page": 13,
+      "section": "para. 32 (Global Policy Advocacy)",
+      "quote": "Capacity-building and knowledge-sharing expanded through communities of learning and practice, whose membership grew globally from around 150 in 2024 to 450 in 2026",
+      "statement": "Membership of UNCCD communities of learning and practice grew from around 150 in 2024 to 450 in 2026.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 450,
+          "valueText": "450",
+          "unit": "members of drought communities of learning and practice",
+          "valueType": "actual",
+          "period": "2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 150,
+          "valueText": "around 150",
+          "unit": "members",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 15],
+      "theme": "land and drought",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Para. 8 and the results table (p. 6) identify these as the communities of learning and practice on drought.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-08",
+      "rank": 8,
+      "page": 13,
+      "section": "para. 33 (Global Policy Advocacy)",
+      "quote": "The UNCCD Women Delegates Fund became active, supporting 14 women delegates to participate in a two-day in-person negotiation training in prior to CRIC 23.",
+      "statement": "The UNCCD Women Delegates Fund supported 14 women delegates to attend a two-day in-person negotiation training before CRIC 23.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 women delegates",
+          "unit": "women delegates trained in negotiation",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [5, 15],
+      "theme": "gender equality",
+      "beneficiaries": ["women and girls", "government officials"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "CRIC 23 was held in December 2025 (para. 25).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-09",
+      "rank": 9,
+      "page": 23,
+      "section": "para. 98 (G20 Global Land Initiative)",
+      "quote": "So far, the ICO, together with the United Nations System Staff College, has organized three sessions of the Global Changemaker Academy for Parliamentarians, training and networking 82 parliamentarians from 49 countries",
+      "statement": "With the UN System Staff College, the G20 Global Land Initiative office has trained 82 parliamentarians from 49 countries in three Changemaker Academy sessions.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["United Nations System Staff College"],
+      "metrics": [
+        {
+          "value": 82,
+          "valueText": "82 parliamentarians",
+          "unit": "parliamentarians trained",
+          "valueType": "actual",
+          "period": "to date",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 49,
+          "valueText": "49 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "to date",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 16],
+      "theme": "land and drought",
+      "beneficiaries": ["parliamentarians"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-10",
+      "rank": 10,
+      "page": 8,
+      "section": "Results table, outcome 7",
+      "quote": "282 individuals from 181 countries trained through 5 in-person",
+      "statement": "282 individuals from 181 countries were trained through 5 in-person workshops.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 282,
+          "valueText": "282 individuals",
+          "unit": "individuals trained",
+          "valueType": "actual",
+          "period": "2025-2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 181,
+          "valueText": "181 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025-2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 17],
+      "theme": "land and drought",
+      "beneficiaries": ["government officials"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "table_or_infographic",
+        "sdg_inferred"
+      ],
+      "note": "Table row for indicator 'Number of capacity-building events and individuals trained in reporting modalities'; the text layer splits the row, so the quote stops before 'workshops'.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCCD-2025-11",
+      "rank": 11,
+      "page": 20,
+      "section": "para. 84 (Global Mechanism)",
+      "quote": "The PFI has worked globally across Central Asia, the South Caucasus, the Horn of Africa and East Africa, South-East Asia, Latin America and the Caribbean, and the Western Balkans. In this biennium, pilots were launched in Bosnia and Herzegovina, Indonesia, Ireland and Timor-Leste, and Central Asia, in collaboration with UNDP, FAO, the World Bank and others.",
+      "statement": "Peace Forest Initiative pilots were launched this biennium in Bosnia and Herzegovina, Indonesia, Ireland, Timor-Leste and Central Asia, with UNDP, FAO and the World Bank.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNDP", "FAO", "World Bank"],
+      "metrics": [],
+      "locations": ["BA", "ID", "IE", "TL"],
+      "geographyText": "Bosnia and Herzegovina, Indonesia, Ireland, Timor-Leste, Central Asia",
+      "sdgs": [15, 16],
+      "theme": "land and drought",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": [
+        "no_metric",
+        "joint_or_collective",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "PFI = Peace Forest Initiative (para. 84).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

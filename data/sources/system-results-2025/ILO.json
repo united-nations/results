@@ -1,0 +1,454 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ILO",
+    "name": "International Labour Organization"
+  },
+  "report": {
+    "title": "ILO programme implementation 2024-25",
+    "symbol": "GB.356/PFA/1",
+    "url": "https://www.ilo.org/sites/default/files/2026-02/GB356-PFA-1-%5BPROGRAM-260206-003%5D-Web-EN.pdf",
+    "periodCovered": "2024-2025 biennium",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "cd7be0990d4ea60dabbbc098d3cbb2d92d42be3e764e460c01fc8ca53d41f191",
+    "pdfPages": 125,
+    "pageLabelOffset": 3
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-6, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "Pilot file re-checked against rules.md: statements trimmed to facts in the quote, period_differs_from_2025 flag added to biennium figures; pypdf layout text; targeted read of 'Global overview of results' and outcome 'Highlights' boxes",
+    "pagesRead": "1-3,24-30,45,50,57,61,67,71,76,81",
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Biennial programme implementation report for the Governing Body: 125 pages, but each policy outcome opens with a 'Highlights' box of 4-6 quantified results, so a targeted read works. All figures cover the 2024-25 biennium and cannot be split by year; most are 'with ILO support' country results (supported/outcome). Appendix II has target-vs-achieved tables for every indicator, useful for a verifier.",
+  "results": [
+    {
+      "id": "ILO-2025-01",
+      "rank": 1,
+      "page": 25,
+      "section": "para. 45",
+      "quote": "Overall, the ILO contributed to the achievement of 1,196 country results during the biennium under the eight policy outcomes, 5 per cent above the target set in the Programme and Budget.",
+      "statement": "During the biennium the ILO contributed to 1,196 country results under its eight policy outcomes, 5 per cent above the Programme and Budget target.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 1196,
+          "valueText": "1,196 country results",
+          "unit": "country results (policy, institutional change or ratification)",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "153 Member States and five territories (para. 52)",
+      "sdgs": [8],
+      "theme": "decent work",
+      "beneficiaries": ["governments", "employers' and workers' organizations"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "self_assessed_rating",
+        "period_differs_from_2025"
+      ],
+      "note": "'Result' is defined in footnote 3 (same page) as an improvement in capacities, policies or legislation produced with ILO support. SDG 8 from para. 50 (89 per cent of results).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-02",
+      "rank": 2,
+      "page": 45,
+      "section": "Outcome 1 highlights",
+      "quote": "During 2024–25, 56 Member States registered 101 new ratifications, demonstrating continued commitment to international labour standards.",
+      "statement": "56 Member States registered 101 new ratifications during 2024–25.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 101,
+          "valueText": "101 new ratifications",
+          "unit": "ratifications of ILO Conventions and Protocols",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 56,
+          "valueText": "56 Member States",
+          "unit": "Member States",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8],
+      "theme": "international labour standards",
+      "beneficiaries": ["workers", "Member States"],
+      "confidence": "high",
+      "flags": [
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "note": "Sovereign acts by States; ILO promotes ratification. Appendix I lists them by year, so a 2025-only count is possible.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-03",
+      "rank": 3,
+      "page": 71,
+      "section": "Outcome 6 highlights",
+      "quote": "In June 2025, the International Labour Conference adopted the Biological Hazards in the Working Environment Convention, 2025 (No. 192) , and the Biological Hazards in the Working Environment Recommendation, 2025 (No. 209).",
+      "statement": "In June 2025 the International Labour Conference adopted a new Convention (No. 192) and Recommendation on biological hazards at work.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [8, 3],
+      "theme": "occupational safety and health",
+      "beneficiaries": ["workers"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Normative output of ILO's own tripartite organ; dated 2025.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-04",
+      "rank": 4,
+      "page": 76,
+      "section": "Outcome 7 highlights",
+      "quote": "ILO-supported reforms significantly expanded social protection coverage, reaching approximately 39 million people, including 14 million workers in Indonesia through increases to unemployment benefits, 6 million additional beneficiaries of social health protection in Côte d’Ivoire, and 3 million people benefiting from the pension reform in Chile.",
+      "statement": "ILO-supported reforms expanded social protection coverage to about 39 million people, including 14 million workers in Indonesia.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 39,
+          "valueText": "approximately 39 million",
+          "unit": "people with expanded social protection coverage",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "including Indonesia, Côte d'Ivoire, Chile",
+      "sdgs": [1, 3],
+      "theme": "social protection",
+      "beneficiaries": ["workers", "people"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "note": "Government reforms; ILO technical support. SDGs 1 and 3 from para. 51.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-05",
+      "rank": 5,
+      "page": 50,
+      "section": "Outcome 2 highlights",
+      "quote": "Through the Better Work programme, 2,200 factories employing 3.6 million workers (65 per cent women) across 11 countries improved compliance, productivity, gender equality, and industrial relations.",
+      "statement": "Through the Better Work programme, 2,200 factories employing 3.6 million workers (65 per cent women) in 11 countries improved compliance, productivity, gender equality and industrial relations.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 2200,
+          "valueText": "2,200 factories",
+          "unit": "factories with improved compliance",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 3.6,
+          "valueText": "3.6 million workers",
+          "unit": "workers employed in those factories",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "11 countries",
+      "sdgs": [8, 5],
+      "theme": "decent work",
+      "beneficiaries": ["workers", "women and girls"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "note": "Better Work is an ILO-IFC partnership; IFC is not named on this page.",
+      "review": {
+        "score": 7,
+        "changes": "attribution joint→supported: IFC is not named on the page; 'labour compliance' replaced by the quote's wording"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-06",
+      "rank": 6,
+      "page": 71,
+      "section": "Outcome 6 highlights",
+      "quote": "Wage-setting systems were strengthened in 21 countries, benefiting more than 15 million low-paid workers.",
+      "statement": "Wage-setting systems were strengthened in 21 countries, benefiting more than 15 million low-paid workers.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 15,
+          "valueText": "more than 15 million",
+          "unit": "low-paid workers benefiting",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 21,
+          "valueText": "21 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "21 countries",
+      "sdgs": [8, 10],
+      "theme": "wages",
+      "beneficiaries": ["low-paid workers"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "vague_quantity",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "note": "'Benefiting' = workers covered by the system, not measured wage gains. Highlights box of an ILO outcome; the bullet itself does not name ILO support, so the statement does not either.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-07",
+      "rank": 7,
+      "page": 67,
+      "section": "Outcome 5 highlights",
+      "quote": "Six countries adopted comprehensive national care policies, expanding access to quality services and social protection for more than 25 million care workers.",
+      "statement": "Six countries adopted comprehensive national care policies, expanding services and social protection for more than 25 million care workers.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "Six countries",
+          "unit": "countries adopting national care policies",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 25,
+          "valueText": "more than 25 million",
+          "unit": "care workers covered",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "sdgs": [5, 8],
+      "theme": "gender equality",
+      "beneficiaries": ["care workers", "women and girls"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "note": "Highlights box of an ILO outcome; the bullet itself does not name ILO support, so the statement does not either.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-08",
+      "rank": 8,
+      "page": 67,
+      "section": "Outcome 5 highlights",
+      "quote": "Twenty-two countries introduced laws, policies or institutional reforms to prevent and address violence and harassment in the world of work",
+      "statement": "Twenty-two countries introduced laws, policies or institutional reforms to prevent and address violence and harassment at work.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 22,
+          "valueText": "Twenty-two countries",
+          "unit": "countries with new measures on violence and harassment at work",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "sdgs": [5, 8],
+      "theme": "gender equality",
+      "beneficiaries": ["workers", "women and girls"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "note": "Highlights box of an ILO outcome; the bullet itself does not name ILO support, so the statement does not either.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-09",
+      "rank": 9,
+      "page": 71,
+      "section": "Outcome 6 highlights",
+      "quote": "Migrant resource centres in Africa, Asia, Europe and the Pacific assisted more than 300,000 potential, current and returning migrant workers with information, services and legal support, securing compensation totalling nearly US$2.5 million for abuses suffered during migration.",
+      "statement": "Migrant resource centres assisted more than 300,000 migrant workers and secured nearly US$2.5 million in compensation for abuses suffered during migration.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 300000,
+          "valueText": "more than 300,000",
+          "unit": "migrant workers assisted",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 2.5,
+          "valueText": "nearly US$2.5 million",
+          "unit": "USD compensation secured",
+          "scale": "million",
+          "currency": "USD",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Africa, Asia, Europe and the Pacific",
+      "sdgs": [10, 8],
+      "theme": "labour migration",
+      "beneficiaries": ["migrant workers"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "note": "Centres are run by partners; ILO role is implied by placement. Highlights box of an ILO outcome; the bullet itself does not name ILO support, so the statement does not either.",
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed: highlights box of an ILO outcome, same basis as ILO-2025-06 to -08; kept as supported"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-10",
+      "rank": 10,
+      "page": 57,
+      "section": "Outcome 3 highlights",
+      "quote": "More than 700,000 people benefited from ILO-supported skills development, lifelong learning and capacity-building initiatives",
+      "statement": "More than 700,000 people benefited from ILO-supported skills development, lifelong learning and capacity-building initiatives.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 700000,
+          "valueText": "More than 700,000",
+          "unit": "people in skills programmes",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 8],
+      "theme": "skills and employment",
+      "beneficiaries": ["workers", "youth"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ILO-2025-11",
+      "rank": 11,
+      "page": 57,
+      "section": "Outcome 3 highlights",
+      "quote": "Through ILO employment-intensive investment programmes, 1.6 million workdays were generated, combining on-the-job training and decent-work safeguards to deliver immediate employment while rehabilitating essential community infrastructure.",
+      "statement": "ILO employment-intensive investment programmes generated 1.6 million workdays while rehabilitating essential community infrastructure.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1.6,
+          "valueText": "1.6 million workdays",
+          "unit": "workdays generated",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8],
+      "theme": "skills and employment",
+      "beneficiaries": ["workers"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "period_differs_from_2025"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNCDF",
+    "name": "United Nations Capital Development Fund"
+  },
+  "report": {
+    "title": "UNCDF annual report on results for 2025",
+    "symbol": "DP/2026/22",
+    "url": "https://documents.un.org/doc/undoc/gen/n26/078/29/pdf/n2607829.pdf",
+    "periodCovered": "2025 (also reviews the Strategic Framework 2022-2025)",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "2a337bd8c97c56d8ee9cdc67de960764e01d711ad00e04fc9f275b01a49ddd0b",
+    "pdfPages": 15,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 2, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of all pages",
+    "pagesRead": "1-15",
+    "inputTokensApprox": 22000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board annual results report with numbered paragraphs. Corporate 2025 aggregates are few (people reached, finance unlocked); most figures are single-country programme results, and section II gives cumulative 2022-2025 totals.",
+  "results": [
+    {
+      "id": "UNCDF-2025-01",
+      "rank": 1,
+      "page": 4,
+      "section": "para. 17",
+      "quote": "During the year, UNCDF operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions, two third of whom were women.",
+      "statement": "UNCDF operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions; two thirds were women.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 3.3,
+          "valueText": "approximately 3.3 million",
+          "unit": "people reached through UNCDF-enabled solutions",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 67,
+          "valueText": "67 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "67 countries, including 36 LDCs and 16 SIDS",
+      "sdgs": [1, 8, 5],
+      "theme": "inclusive finance",
+      "beneficiaries": ["people", "women"],
+      "confidence": "medium",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "'Reached through UNCDF-enabled solutions' is reach via partner financial service providers, not unique direct beneficiaries.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-02",
+      "rank": 2,
+      "page": 12,
+      "section": "para. 78",
+      "quote": "In 2025, UNCDF disbursed $6 million in loans, committed $3.1 million in guarantees. These financial instruments helped mobilize $32 million and catalyze an additional $18 million, unlocking a total of $50 million for 19 countries in 2025.",
+      "statement": "In 2025, UNCDF loans and guarantees helped unlock a total of $50 million for 19 countries.",
+      "level": "activity",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 50,
+          "valueText": "$50 million",
+          "unit": "USD of finance unlocked",
+          "scale": "million",
+          "currency": "USD",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 19,
+          "valueText": "19 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "19 countries",
+      "sdgs": [17, 8],
+      "theme": "financing for development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Leveraged third-party finance from UNCDF's own capital instruments (its mandate), not UNCDF funds raised or spent. p. 9 para. 51 gives 'over $32 million' mobilized by guarantees and loans.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "money result kept under the allocation-fund exception, so level outcome -> activity",
+          "statement trimmed to the total (mobilized/catalysed split removed)"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-03",
+      "rank": 3,
+      "page": 6,
+      "section": "para. 31",
+      "quote": "More than $10 million was delivered to subnational governments in seven countries, supporting 189 completed investments ranging from climate-resilient water supply and irrigation to nature-based solutions and renewable energy.",
+      "statement": "More than $10 million was delivered to subnational governments in seven countries, supporting 189 completed investments, from climate-resilient water supply and irrigation to renewable energy.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 189,
+          "valueText": "189 completed investments",
+          "unit": "completed local climate adaptation investments",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 10,
+          "valueText": "More than $10 million",
+          "unit": "USD delivered to subnational governments",
+          "scale": "million",
+          "currency": "USD",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "geographyText": "seven countries (LoCAL operates in 23 countries in Africa and Asia-Pacific)",
+      "sdgs": [13, 11],
+      "theme": "climate",
+      "beneficiaries": ["local governments"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "LoCAL (Local Climate Adaptive Living Facility) is a UNCDF facility; the investments are made by subnational governments with its performance-based grants. Year 2025 is set in the preceding sentence of the same paragraph.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-04",
+      "rank": 4,
+      "page": 3,
+      "section": "para. 10",
+      "quote": "During the previous strategic planning cycle, UNCDF contributed to the adoption and strengthening of over 150 policy and regulatory frameworks that underpin inclusive finance, subnational fiscal systems and sustainable investment at the local level.",
+      "statement": "During the previous strategic planning cycle, UNCDF contributed to adopting and strengthening over 150 policy and regulatory frameworks for inclusive finance, subnational fiscal systems and local investment.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 150,
+          "valueText": "over 150",
+          "unit": "policy and regulatory frameworks adopted or strengthened",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17, 8],
+      "theme": "financing for development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "'2022-2025' comes from the section heading (Strategic Framework 2022-2025); the quote says 'previous strategic planning cycle'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-05",
+      "rank": 5,
+      "page": 5,
+      "section": "para. 25",
+      "quote": "In Ethiopia, Tanzania, Uganda, Cameroon, Gabon, Zambia the program advanced reforms in digital public infrastructure, competition through interoperability, and consumer protection. Over 100 regulators were trained to develop regulations that reduce systemic risk",
+      "statement": "In six countries, the UNCDF program advanced reforms in digital public infrastructure, interoperability and consumer protection, and trained over 100 regulators.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 100,
+          "valueText": "Over 100 regulators",
+          "unit": "regulators trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["ET", "TZ", "UG", "CM", "GA", "ZM"],
+      "geographyText": "Ethiopia, Tanzania, Uganda, Cameroon, Gabon, Zambia",
+      "sdgs": [8, 9],
+      "theme": "digital finance",
+      "beneficiaries": ["regulators"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Period is the reporting year by section (Programmatic achievements of 2025); the paragraph itself has no year.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-06",
+      "rank": 6,
+      "page": 7,
+      "section": "para. 36",
+      "quote": "In 2025, with European Union funding, the programme supported 14 cities across five ASEAN countries, delivering two blended finance pilots and completing feasibility studies for 12 cities.",
+      "statement": "The UNCDF programme supported 14 cities across five ASEAN countries, delivering two blended finance pilots and completing feasibility studies for 12 cities.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["ASEAN Secretariat", "European Union"],
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 cities",
+          "unit": "cities supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2,
+          "valueText": "two blended finance pilots",
+          "unit": "blended finance pilots delivered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "five ASEAN countries",
+      "sdgs": [11, 17],
+      "theme": "urban development",
+      "beneficiaries": ["cities"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Programme run in partnership with the ASEAN Secretariat.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-07",
+      "rank": 7,
+      "page": 9,
+      "section": "para. 49",
+      "quote": "In Afghanistan, working in partnership with UNDP, UNCDF expanded a portfolio guarantee facility that increased the leverage and capacity of the Afghanistan Credit Guarantee Facility. This enabled partner institutions to continue and expand lending to micro and small enterprises despite severe liquidity constraints. Nearly 13,000 MSMEs accessed guaranteed financing across 15 provinces, with women accounting for almost one quarter of borrowers.",
+      "statement": "In Afghanistan, with UNDP, UNCDF expanded a guarantee facility; nearly 13,000 MSMEs accessed guaranteed financing across 15 provinces, almost one quarter of borrowers women.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["UNDP", "Afghanistan Credit Guarantee Facility"],
+      "metrics": [
+        {
+          "value": 13000,
+          "valueText": "Nearly 13,000 MSMEs",
+          "unit": "MSMEs that accessed guaranteed financing",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": ["AF"],
+      "geographyText": "15 provinces of Afghanistan",
+      "sdgs": [8, 5],
+      "theme": "inclusive finance",
+      "beneficiaries": ["small businesses", "women"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Single-country story.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-08",
+      "rank": 8,
+      "page": 6,
+      "section": "para. 26",
+      "quote": "Through targeted awareness campaigns, merchant incentives and consumer cash-back schemes, UNCDF helped onboard more than 900 merchants, expanding the acceptance network nearly twentyfold and restoring transaction functionality across neighborhoods and informal commercial clusters.",
+      "statement": "UNCDF helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold and restoring transaction functionality across neighbourhoods.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["PalPay (Bank of Palestine)"],
+      "metrics": [
+        {
+          "value": 900,
+          "valueText": "more than 900 merchants",
+          "unit": "merchants onboarded to digital payments",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["PS"],
+      "geographyText": "Gaza",
+      "sdgs": [8, 1],
+      "theme": "digital finance",
+      "beneficiaries": ["merchants", "households", "small businesses"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "'Gaza' and the partner PalPay are named on p. 5 (start of para. 26); the period is implied by the section on 2025. Single-country story.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNCDF-2025-09",
+      "rank": 9,
+      "page": 3,
+      "section": "para. 8",
+      "quote": "cumulative results show a positive contribution or support to more than 590,000 enterprises over the period as a whole.",
+      "statement": "Cumulative results over the strategic framework period show UNCDF contribution or support to more than 590,000 enterprises.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 590000,
+          "valueText": "more than 590,000 enterprises",
+          "unit": "enterprises supported",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [8],
+      "theme": "inclusive finance",
+      "beneficiaries": ["small businesses"],
+      "confidence": "low",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "vague_quantity",
+        "sdg_inferred"
+      ],
+      "note": "'Contribution or support' is a loose measure; the period is the Strategic Framework 2022-2025 named in the same paragraph.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

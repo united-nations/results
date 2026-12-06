@@ -1,0 +1,291 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ICC",
+    "name": "International Criminal Court"
+  },
+  "report": {
+    "title": "Report of the International Criminal Court on its activities in 2025/26 (note by the Secretary-General)",
+    "symbol": "A/81/329",
+    "url": "https://documents.un.org/doc/undoc/gen/n26/210/13/pdf/n2621013.pdf",
+    "periodCovered": "1 August 2025 - 31 July 2026",
+    "reportType": "secretary_general_report",
+    "pdfSha256": "cc004a174f2661542c0e6c22373a75483c0dc726ef65e7917fad9bdf120f9140",
+    "pdfPages": 18,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-6, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; full read of all 18 pages",
+    "pagesRead": "1-18",
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Annual report of the ICC to the General Assembly, transmitted by an SG note. Reporting year is 1 August 2025 - 31 July 2026, not the calendar year. Mostly case-by-case judicial milestones (country-specific) plus a few Court-wide victim and reparations figures.",
+  "results": [
+    {
+      "id": "ICC-2025-01",
+      "rank": 1,
+      "page": 7,
+      "section": "para. 30",
+      "quote": "On 6 October 2025, Trial Chamber I convicted Mr. Abd-Al-Rahman on 27 counts of crimes against humanity and war crimes. This represented a landmark as the first conviction of an individual pursuant to a referral to the Court by the Security Council",
+      "statement": "On 6 October 2025 the ICC convicted Mr. Abd-Al-Rahman on 27 counts of crimes against humanity and war crimes, its first conviction from a Security Council referral.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 27,
+          "valueText": "27 counts",
+          "unit": "counts of crimes against humanity and war crimes",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["SD"],
+      "geographyText": "Darfur, Sudan",
+      "sdgs": [16],
+      "theme": "international justice",
+      "beneficiaries": ["victims"],
+      "confidence": "high",
+      "note": "Name 'Ali' from the case heading on the same page. Sentenced to 20 years on 9 December 2025 (p. 8). Single-country case result 1 of 2.",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-02",
+      "rank": 2,
+      "page": 4,
+      "section": "para. 9",
+      "quote": "A total of over 23,500 victims participated in cases before the Court during the reporting period, including more than 7,000 victims who participated during the reparations stage.",
+      "statement": "Over 23,500 victims participated in ICC cases during the reporting period, including more than 7,000 at the reparations stage.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 23500,
+          "valueText": "over 23,500 victims",
+          "unit": "victims participating in cases",
+          "valueType": "actual",
+          "period": "1 Aug 2025-31 Jul 2026",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 7000,
+          "valueText": "more than 7,000 victims",
+          "unit": "victims participating at the reparations stage",
+          "valueType": "actual",
+          "period": "1 Aug 2025-31 Jul 2026",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "international justice",
+      "beneficiaries": ["victims"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-03",
+      "rank": 3,
+      "page": 5,
+      "section": "para. 11",
+      "quote": "As at March 2026, 7,396 victims have received individualized reparations, and more than 95,000 victims have benefited from collective reparations measures.",
+      "statement": "As at March 2026, 7,396 victims had received individualized reparations and more than 95,000 had benefited from collective reparations measures.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 7396,
+          "valueText": "7,396 victims",
+          "unit": "victims who received individualized reparations",
+          "valueType": "actual",
+          "period": "as at March 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 95000,
+          "valueText": "more than 95,000 victims",
+          "unit": "victims benefiting from collective reparations",
+          "valueType": "actual",
+          "period": "as at March 2026",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "international justice",
+      "beneficiaries": ["victims"],
+      "confidence": "medium",
+      "note": "Cumulative across six reparations orders; implemented by the Trust Fund for Victims, a Rome Statute body. Not split by year.",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "level outcome→output: reparations delivered to victims"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-04",
+      "rank": 4,
+      "page": 2,
+      "section": "Summary",
+      "quote": "The case of Joseph Kony was also committed to trial by the Pre-Trial Chamber, following the conclusion of the first in absentia confirmation proceedings before the Court.",
+      "statement": "The ICC committed Joseph Kony to trial after the Court's first in absentia confirmation proceedings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["UG"],
+      "geographyText": "Uganda",
+      "sdgs": [16],
+      "theme": "international justice",
+      "beneficiaries": ["victims"],
+      "confidence": "high",
+      "note": "Para. 19 (p. 6) dates the confirmation decision 6 November 2025. Single-country case result 2 of 2.",
+      "flags": ["sdg_inferred", "no_metric"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-05",
+      "rank": 5,
+      "page": 5,
+      "section": "para. 11",
+      "quote": "Beyond reparations, other programmes for the benefit of victims have reached 497,406 victims since 2008, of whom 74% are women.",
+      "statement": "Beyond reparations, other programmes for the benefit of victims have reached 497,406 victims since 2008, 74 per cent of them women.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 497406,
+          "valueText": "497,406 victims",
+          "unit": "victims reached by Trust Fund for Victims programmes",
+          "valueType": "actual",
+          "period": "since 2008",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 74,
+          "valueText": "74%",
+          "unit": "share of women among victims reached",
+          "valueType": "actual",
+          "period": "since 2008",
+          "cumulative": true,
+          "qualifier": "exact",
+          "percent": true
+        }
+      ],
+      "sdgs": [16, 5],
+      "theme": "international justice",
+      "beneficiaries": ["victims", "women"],
+      "confidence": "medium",
+      "note": "The quote does not name the Trust Fund for Victims; para. 10-12 on the same pages attribute these programmes to it.",
+      "locations": "global",
+      "flags": ["sdg_inferred", "cumulative_multi_year"],
+      "review": {
+        "score": 7,
+        "changes": "'ICC' removed from statement: the quote does not name the Court"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-07",
+      "rank": 6,
+      "page": 4,
+      "section": "para. 8",
+      "quote": "During the reporting period, the Chambers issued 374 written decisions, in addition to oral and email decisions, and 32 hearings were held.",
+      "statement": "During the reporting period, ICC Chambers issued 374 written decisions and held 32 hearings.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 374,
+          "valueText": "374 written decisions",
+          "unit": "written decisions issued",
+          "valueType": "actual",
+          "period": "1 Aug 2025-31 Jul 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 32,
+          "valueText": "32 hearings",
+          "unit": "hearings held",
+          "valueType": "actual",
+          "period": "1 Aug 2025-31 Jul 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "international justice",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICC-2025-08",
+      "rank": 7,
+      "page": 16,
+      "section": "para. 98",
+      "quote": "The Office transmitted 383 requests for assistance (including 177 notifications for mission), including to States Parties, other States, international and regional organizations, and other public or private entities",
+      "statement": "The ICC Office of the Prosecutor sent 383 requests for assistance to States, international and regional organizations and other entities.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 383,
+          "valueText": "383 requests for assistance",
+          "unit": "requests for assistance transmitted",
+          "valueType": "actual",
+          "period": "1 Aug 2025-31 Jul 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "operations",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "note": "Operational result (the one allowed). 'Office' = Office of the Prosecutor, from the start of para. 98.",
+      "locations": "global",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNICRI",
+    "name": "United Nations Interregional Crime and Justice Research Institute"
+  },
+  "report": {
+    "title": "Report of the United Nations Interregional Crime and Justice Research Institute: report of the Board of Trustees (note by the Secretary-General)",
+    "symbol": "E/CN.15/2026/9",
+    "url": "https://unicri.org/sites/default/files/2026-09/EN-Ecosoc-2025.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "93ad5de99d71d9750e99e5a90c4148da787e796fd2b1db1e67442b4dbb4c7b81",
+    "pdfPages": 17,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-6, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; full read of all 17 pages",
+    "pagesRead": "1-17",
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Board of Trustees report to ECOSOC via the CCPCJ (17 pages, numbered paragraphs) covering work in 2025. Mostly qualitative capacity-building narratives; few figures, so several results have no metric or are cumulative network figures.",
+  "results": [
+    {
+      "id": "UNICRI-2025-01",
+      "rank": 1,
+      "page": 6,
+      "section": "para. 26",
+      "quote": "A total of 46 countries had finalized national chemical, biological, radiological and nuclear action plans, with 12 formally adopting them",
+      "statement": "46 countries had finalized national chemical, biological, radiological and nuclear action plans, and 12 had formally adopted them.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["European Union"],
+      "metrics": [
+        {
+          "value": 46,
+          "valueText": "46 countries",
+          "unit": "countries with finalized national CBRN action plans",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 12,
+          "valueText": "12 formally adopting them",
+          "unit": "countries formally adopting national CBRN action plans",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "CBRN security",
+      "beneficiaries": ["governments"],
+      "confidence": "low",
+      "note": "Figure for the EU CBRN Risk Mitigation Centres of Excellence Initiative as a whole (15 years, same paragraph), which UNICRI co-implements; UNICRI's share unknown.",
+      "locations": "global",
+      "flags": ["sdg_inferred", "cumulative_multi_year", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "attribution_unclear removed (initiative-wide figure, collective); confidence medium→low (cumulative and collective)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-02",
+      "rank": 2,
+      "page": 12,
+      "section": "para. 70",
+      "quote": "was made available on the AI for Safer Children Global Hub, a secure platform that is continually maintained and updated by UNICRI for a growing community of over 1,200 investigators in 123 countries.",
+      "statement": "UNICRI maintains the AI for Safer Children Global Hub, a secure platform for a growing community of over 1,200 investigators in 123 countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1200,
+          "valueText": "over 1,200 investigators",
+          "unit": "investigators using the AI for Safer Children Global Hub",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 123,
+          "valueText": "123 countries",
+          "unit": "countries of hub users",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "child protection",
+      "beneficiaries": ["law enforcement officials", "children"],
+      "confidence": "medium",
+      "note": "Platform supports investigations of technology-facilitated child sexual exploitation and abuse (same paragraph).",
+      "locations": "global",
+      "flags": ["sdg_inferred", "cumulative_multi_year"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-03",
+      "rank": 3,
+      "page": 9,
+      "section": "para. 45",
+      "quote": "The Institute improved the prevention, investigation and prosecution of corruption offences and enhanced the tracing, seizure and confiscation of assets linked to such offences in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "statement": "UNICRI improved corruption prevention, investigation and prosecution and asset tracing, seizure and confiscation in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["DZ", "EG", "JO", "LB", "LY", "MA", "PS", "TN"],
+      "geographyText": "Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia",
+      "sdgs": [16],
+      "theme": "anti-corruption",
+      "beneficiaries": ["prosecutors", "law enforcement officials"],
+      "confidence": "low",
+      "note": "No measure of improvement given.",
+      "flags": ["sdg_inferred", "vague_quantity", "no_metric"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-04",
+      "rank": 4,
+      "page": 8,
+      "section": "para. 43",
+      "quote": "By providing support to countries of the European Union Eastern Partnership, including Armenia, Azerbaijan, Georgia, the Republic of Moldova and Ukraine, UNICRI enabled them to adopt and implement modern asset recovery policies and practices.",
+      "statement": "With UNICRI support, Armenia, Azerbaijan, Georgia, the Republic of Moldova and Ukraine adopted and implemented modern asset recovery policies and practices.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["AM", "AZ", "GE", "MD", "UA"],
+      "geographyText": "EU Eastern Partnership countries",
+      "sdgs": [16],
+      "theme": "anti-corruption",
+      "beneficiaries": ["governments"],
+      "confidence": "low",
+      "note": "Policies are not named; 'including' means the list may be partial.",
+      "flags": ["sdg_inferred", "vague_quantity", "no_metric"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-05",
+      "rank": 5,
+      "page": 6,
+      "section": "para. 27",
+      "quote": "In Georgia, Kazakhstan, Kyrgyzstan, the Republic of Moldova, Tajikistan, Ukraine and Uzbekistan, the Institute supported the development of sustainable national training systems, including the adoption by official institutions of specialized curricula",
+      "statement": "In Georgia, Kazakhstan, Kyrgyzstan, the Republic of Moldova, Tajikistan, Ukraine and Uzbekistan, UNICRI supported sustainable national training systems, including adoption of specialized curricula.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["GE", "KZ", "KG", "MD", "TJ", "UA", "UZ"],
+      "geographyText": "Georgia, Kazakhstan, Kyrgyzstan, Republic of Moldova, Tajikistan, Ukraine, Uzbekistan",
+      "sdgs": [16],
+      "theme": "CBRN security",
+      "beneficiaries": ["front-line agencies"],
+      "confidence": "medium",
+      "note": "CBRN training context from the section heading on the same page.",
+      "flags": ["sdg_inferred", "no_metric"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-06",
+      "rank": 6,
+      "page": 4,
+      "section": "para. 15",
+      "quote": "The Institute’s capacity to design, implement and evaluate specialized learning programmes, supported by a growing network of institutional and expert partnerships, enabled the delivery of over 60 in-person and online training activities.",
+      "statement": "UNICRI delivered over 60 in-person and online training activities.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 60,
+          "valueText": "over 60 in-person and online training activities",
+          "unit": "training activities delivered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "capacity-building",
+      "beneficiaries": ["justice sector officials"],
+      "confidence": "medium",
+      "note": "Year from para. 5 and 11 (report covers 2025). Number of participants not given.",
+      "locations": "global",
+      "flags": ["sdg_inferred", "vague_quantity"],
+      "review": {
+        "score": 7,
+        "changes": "level output→activity: count of training events, no people reached"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-07",
+      "rank": 7,
+      "page": 7,
+      "section": "para. 33",
+      "quote": "UNICRI also supported the launch of the third edition of the Executive Master’s programme in Chemical, Biological, Radiological and Nuclear Risk and Threat Management, under which 25 mid-career professionals from 11 African countries were trained in advanced threat and risk management.",
+      "statement": "Under a CBRN Executive Master's programme whose third edition UNICRI helped launch, 25 mid-career professionals from 11 African countries were trained in threat and risk management.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "25 mid-career professionals",
+          "unit": "professionals trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 11,
+          "valueText": "11 African countries",
+          "unit": "countries of trainees",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "11 African countries",
+      "sdgs": [16, 4],
+      "theme": "CBRN security",
+      "beneficiaries": ["professionals"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-08",
+      "rank": 8,
+      "page": 4,
+      "section": "para. 13",
+      "quote": "Translating such research into practice, the Institute also developed a wide range of action-oriented research and technical tools to support practitioners and policymakers. Those included 14 products",
+      "statement": "UNICRI developed 14 action-oriented research and technical tools for practitioners and policymakers.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 products",
+          "unit": "research and technical tools",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16],
+      "theme": "research",
+      "beneficiaries": ["practitioners", "policymakers"],
+      "confidence": "high",
+      "note": "Listed in para. 13 (e.g. AI literacy guide for parents, CBRN toolkit, investigative guidelines on counterfeit goods). Para. 12 lists six further research publications in 2025.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-09",
+      "rank": 9,
+      "page": 6,
+      "section": "para. 28",
+      "quote": "In South-East Asia, a regional tabletop exercise on crisis communication supported eight countries in improving strategic communication practices, enhancing coordination among competent authorities and strengthening engagement with the media during emergency situations.",
+      "statement": "A UNICRI regional tabletop exercise on crisis communication helped eight South-East Asian countries improve strategic communication and coordination during emergency situations.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 8,
+          "valueText": "eight countries",
+          "unit": "countries supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "South-East Asia",
+      "sdgs": [16, 3],
+      "theme": "CBRN security",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "note": "Context of chemical and biological incidents from the lead sentence of para. 28.",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNICRI-2025-10",
+      "rank": 10,
+      "page": 7,
+      "section": "para. 31",
+      "quote": "UNICRI co-organized Africa Shield 2025, a landmark counterproliferation workshop involving 100 participants from 13 countries.",
+      "statement": "UNICRI co-organized Africa Shield 2025, a counterproliferation workshop with 100 participants from 13 countries.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 100,
+          "valueText": "100 participants",
+          "unit": "workshop participants",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 13,
+          "valueText": "13 countries",
+          "unit": "countries represented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Africa",
+      "sdgs": [16],
+      "theme": "CBRN security",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "note": "Co-organizers are not named.",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "attribution joint→direct: UNICRI is subject and no co-organizer is named; joint and unclear flags removed"
+      },
+      "reviewed": true
+    }
+  ]
+}

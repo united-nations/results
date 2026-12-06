@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ITLOS",
+    "name": "International Tribunal for the Law of the Sea"
+  },
+  "report": {
+    "title": "Annual report of the International Tribunal for the Law of the Sea for 2025",
+    "symbol": "SPLOS/36/2",
+    "url": "https://www.itlos.org/fileadmin/user_upload/Annual_Report_2025_en.pdf",
+    "periodCovered": "1 January-31 December 2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "cccbdd04d89aaafc26871688112f4420db2e37eb10416ac01e812b964fb9c68a",
+    "pdfPages": 24,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 1, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text per page, full read",
+    "pagesRead": "1-24",
+    "inputTokensApprox": 16000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Report to the Meeting of States Parties: mostly composition, procedure, finance and administration. Results are limited to judicial activity (hearings, orders), publications and capacity-building (interns, workshops); no outcome data.",
+  "results": [
+    {
+      "id": "ITLOS-2025-01",
+      "rank": 1,
+      "page": 6,
+      "section": "para. 24",
+      "quote": "In 2025, the Special Chamber of the Tribunal constituted to deal with The M/T “Heroic Idun” (No. 2) Case (Marshall Islands/Equatorial Guinea) held several judicial meetings in relation to the case. It met on 1 and 2 October 2025 for deliberations in advance of the oral proceedings, which took place from 6 to 14 October 2025.",
+      "statement": "A Special Chamber of the Tribunal heard The M/T “Heroic Idun” (No. 2) Case (Marshall Islands/Equatorial Guinea), with oral proceedings from 6 to 14 October 2025.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["MH", "GQ"],
+      "geographyText": "Marshall Islands/Equatorial Guinea",
+      "sdgs": [16, 14],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Para. 32 (p. 7): 12 public sittings. No judgment was delivered in 2025; the 'Zheng He' case (No. 33) had only procedural orders in 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-02",
+      "rank": 2,
+      "page": 21,
+      "section": "para. 99",
+      "quote": "The fourth workshop was designed for legal advisers from African States. Representatives from the following 28 States participated in the workshop",
+      "statement": "Representatives of 28 African States took part in the Tribunal's fourth workshop for legal advisers.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["Republic of Korea"],
+      "metrics": [
+        {
+          "value": 28,
+          "valueText": "28 States",
+          "unit": "States represented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": [
+        "DZ",
+        "BJ",
+        "BF",
+        "BI",
+        "CV",
+        "TD",
+        "CI",
+        "EG",
+        "ER",
+        "ET",
+        "GH",
+        "GN",
+        "GW",
+        "LR",
+        "ML",
+        "MR",
+        "NE",
+        "NG",
+        "RW",
+        "ST",
+        "SN",
+        "SL",
+        "SO",
+        "SS",
+        "SD",
+        "TG",
+        "TN",
+        "UG"
+      ],
+      "geographyText": "28 African States",
+      "sdgs": [16, 14],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Funded by the Republic of Korea; held 7-12 September 2025 at the seat of the Tribunal (para. 99).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-03",
+      "rank": 3,
+      "page": 20,
+      "section": "para. 97",
+      "quote": "A workshop organized by the Tribunal in cooperation with the Government of Viet Nam and with the financial support of the Korea Maritime Institute was held in Hanoi from 4 to 6 May 2025 on the theme “The role of the International Tribunal for the Law of the Sea in the settlement of disputes relating to the law of the sea”. The workshop was attended by representatives of 14 States of the region",
+      "statement": "The Tribunal and Viet Nam held a regional workshop in Hanoi in May 2025 on dispute settlement, attended by representatives of 14 States.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["Government of Viet Nam", "Korea Maritime Institute"],
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 States",
+          "unit": "States represented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": [
+        "BD",
+        "BT",
+        "BN",
+        "KH",
+        "IN",
+        "ID",
+        "LA",
+        "MY",
+        "PH",
+        "SG",
+        "LK",
+        "TH",
+        "TL",
+        "VN"
+      ],
+      "geographyText": "14 States of the Asia-Pacific region",
+      "sdgs": [16, 14],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-04",
+      "rank": 4,
+      "page": 20,
+      "section": "para. 92",
+      "quote": "In 2025, 18 interns from 16 States (Brazil, Cameroon, China, France, Germany, Ghana, Greece, Indonesia, Iran (Islamic Republic of), Kenya, Slovakia, Slovenia, Spain, Togo, Uruguay and Venezuela (Bolivarian Republic of)) participated in the programme at the Tribunal.",
+      "statement": "In 2025, 18 interns from 16 States took part in the Tribunal's internship programme.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 18,
+          "valueText": "18 interns",
+          "unit": "interns",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 16,
+          "valueText": "16 States",
+          "unit": "States of origin",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": [
+        "BR",
+        "CM",
+        "CN",
+        "FR",
+        "DE",
+        "GH",
+        "GR",
+        "ID",
+        "IR",
+        "KE",
+        "SK",
+        "SI",
+        "ES",
+        "TG",
+        "UY",
+        "VE"
+      ],
+      "sdgs": [16, 4],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["young professionals"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Cumulative since 1997: 451 interns from 114 States (para. 91).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-05",
+      "rank": 5,
+      "page": 21,
+      "section": "para. 98",
+      "quote": "The International Foundation for the Law of the Sea held the seventeenth summer academy on the Tribunal’s premises from 13 July to 8 August 2025. An open event on the theme “Protection and exploitation of the ocean: something old, something new, something borrowed, something blue” was held in the second week of the academy. A total of 41 participants from 35 countries attended lectures on issues relating to the law of the sea and maritime law. The lectures were given by judges of the Tribunal and the Registrar",
+      "statement": "At the Foundation for the Law of the Sea's summer academy on Tribunal premises, judges and the Registrar lectured 41 participants from 35 countries.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["International Foundation for the Law of the Sea"],
+      "metrics": [
+        {
+          "value": 41,
+          "valueText": "41 participants",
+          "unit": "participants",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 35,
+          "valueText": "35 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "35 countries",
+      "sdgs": [16, 14],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["students and young professionals"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Organised by the Foundation, not by the Tribunal; the Tribunal provides premises and lecturers.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-06",
+      "rank": 6,
+      "page": 19,
+      "section": "para. 84",
+      "quote": "In 2025, the following volumes were published: (a) Yearbook 2024, vol. 28; (b) Reports of Judgments, Advisory Opinions and Orders 2024, vol. 21; (c) Pleadings, Minutes of Public Sittings and Documents 2024, vol. 35.",
+      "statement": "In 2025 the Tribunal published its Yearbook 2024, its Reports of Judgments, Advisory Opinions and Orders 2024, and its Pleadings volume for 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITLOS-2025-07",
+      "rank": 7,
+      "page": 13,
+      "section": "para. 40",
+      "quote": "On 25 September 2025, during its sixtieth session, the Tribunal amended its guidelines concerning the preparation and presentation of cases before the Tribunal. The amendments, which were made in particular in the light of the Tribunal’s practice as well as technological developments, entered into force forthwith.",
+      "statement": "The Tribunal amended its guidelines on preparing and presenting cases on 25 September 2025, reflecting its practice and technological developments; they took effect immediately.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "law of the sea",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Procedural/internal result (the one operational result allowed).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

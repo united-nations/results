@@ -1,0 +1,366 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNAIDS",
+    "name": "Joint United Nations Programme on HIV/AIDS"
+  },
+  "report": {
+    "title": "2025 Performance Monitoring Report",
+    "symbol": "UNAIDS/PCB (58)/26.9",
+    "url": "https://open.unaids.org/sites/default/files/2026/PCB58_Performance_monitoring_report.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "3288213bd2819ae661b01c13749d837d45ac8bd647cf0fa5ad7841c2bc2e4b84",
+    "pdfPages": 87,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-6, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text (layout text interleaves sidebar boxes); read key messages, funding-shift chapter and overview (pp. 5-12), Outcome 1 (pp. 17-30) in full; numbered paragraphs with figures scanned for pp. 31-63; Annex 1 indicator tables not read",
+    "pagesRead": "1-30,39,44-45,57,61-62",
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Programme Coordinating Board performance monitoring report for 2025 (87 pages, numbered paragraphs plus sidebar boxes). Results are the Joint Programme's: most are delivered by the 11 Cosponsors (joint, double counting with their own reports) or are country achievements with Joint Programme support; Secretariat-only results are fewer.",
+  "results": [
+    {
+      "id": "UNAIDS-2025-01",
+      "rank": 1,
+      "page": 6,
+      "section": "para. 7",
+      "quote": "In 2025, the Joint Programme led the development of the 2026─2031 Global AIDS Strategy through extensive consultation with people living with, at risk of and affected by HIV and with partners at multiple levels of society. The new Strategy, which was adopted by the UNAIDS Programme Coordinating Board in December 2025",
+      "statement": "In 2025 UNAIDS led the development of the 2026–2031 Global AIDS Strategy, adopted by its Programme Coordinating Board in December 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["people living with HIV"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred", "no_metric"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-02",
+      "rank": 2,
+      "page": 61,
+      "section": "para. 231",
+      "quote": "Support provided to 193 countries for quality and timely reporting against GAM indicators, resulted in 158 countries submitting GAM reports in 2025.",
+      "statement": "UNAIDS support to 193 countries for Global AIDS Monitoring reporting resulted in 158 countries submitting reports in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 158,
+          "valueText": "158 countries",
+          "unit": "countries submitting Global AIDS Monitoring reports",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 193,
+          "valueText": "193 countries",
+          "unit": "countries supported for GAM reporting",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3, 17],
+      "theme": "health data",
+      "beneficiaries": ["governments"],
+      "confidence": "high",
+      "note": "Para. 231 says the Secretariat coordinated the 2025 GAM process.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-04",
+      "rank": 3,
+      "page": 25,
+      "section": "para. 74",
+      "quote": "In October 2025, WHO validated the Maldives as the first country to achieve triple elimination of vertical transmission of HIV, syphilis and hepatitis B",
+      "statement": "In October 2025, WHO validated the Maldives as the first country to achieve triple elimination of vertical transmission of HIV, syphilis and hepatitis B.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["WHO"],
+      "metrics": [],
+      "locations": ["MV"],
+      "geographyText": "Maldives",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["children", "pregnant women"],
+      "confidence": "high",
+      "note": "National achievement validated by WHO (a Cosponsor); para. 73 credits Joint Programme support for progress towards certification in general. Single-country story 1 of 2.",
+      "flags": [
+        "double_counting_risk",
+        "sdg_inferred",
+        "no_metric",
+        "joint_or_collective"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-05",
+      "rank": 4,
+      "page": 26,
+      "section": "para. 75",
+      "quote": "By the end of 2025, a total of 23 countries and territories had reached full validation or the path to elimination for vertical transmission of HIV.",
+      "statement": "By the end of 2025, 23 countries and territories had reached full validation or the path to elimination of vertical HIV transmission.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 23,
+          "valueText": "23 countries and territories",
+          "unit": "countries and territories validated or on the path to elimination of vertical HIV transmission",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["children", "pregnant women"],
+      "confidence": "medium",
+      "note": "Cumulative status count; the number newly validated in 2025 is not given.",
+      "locations": "global",
+      "flags": ["sdg_inferred", "cumulative_multi_year", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-07",
+      "rank": 5,
+      "page": 57,
+      "section": "para. 212",
+      "quote": "In 74 countries, well-coordinated Joint Programme support, led by the Secretariat, contributed to the review, assessment and/or update of their national HIV strategic plans, ensuring that they were aligned with the Global AIDS Strategy.",
+      "statement": "In 74 countries, Joint Programme support led by the UNAIDS Secretariat contributed to reviewing or updating national HIV strategic plans in line with the Global AIDS Strategy.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 74,
+          "valueText": "74 countries",
+          "unit": "countries reviewing or updating national HIV strategic plans",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-08",
+      "rank": 6,
+      "page": 8,
+      "section": "para. 14",
+      "quote": "The newly developed UNAIDS Rapid AIDS Response Financing Tool further provided governments and partners with strategic information on HIV financing gaps and where to place domestic mobilized resources. As of December 2025, 32 countries and two regional programmes have used the tool",
+      "statement": "As of December 2025, 32 countries and two regional programmes had used the new UNAIDS Rapid AIDS Response Financing Tool to identify HIV financing gaps.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 32,
+          "valueText": "32 countries",
+          "unit": "countries using the Rapid AIDS Response Financing Tool",
+          "valueType": "actual",
+          "period": "as at Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3, 17],
+      "theme": "health financing",
+      "beneficiaries": ["governments"],
+      "confidence": "high",
+      "note": "Para. 157 (p. 44): e.g. Malawi then allocated US$ 11 million to hire 6000 health workers.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-09",
+      "rank": 7,
+      "page": 28,
+      "section": "para. 81",
+      "quote": "The Secretariat partnered with key global and LGBTQI+ networks and supported 66 local LGBTQI+-led organizations in 32 countries.",
+      "statement": "The UNAIDS Secretariat supported 66 local LGBTQI+-led organizations in 32 countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 66,
+          "valueText": "66 local LGBTQI+-led organizations",
+          "unit": "LGBTQI+-led organizations supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 32,
+          "valueText": "32 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3, 10],
+      "theme": "community-led responses",
+      "beneficiaries": ["LGBTQI+ people", "key populations"],
+      "confidence": "high",
+      "note": "Para. 81 frames this under community-led service delivery in 2025.",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-10",
+      "rank": 8,
+      "page": 39,
+      "section": "para. 131",
+      "quote": "In 2025, UNESCO support to countries to strengthen high-quality CSE as a core aspect of HIV prevention through its Strategy on Education for Health and Well-being, which reached 32.6 million learners with life skills-based HIV and sexuality education, of whom over 50% were girls",
+      "statement": "In 2025 UNESCO support reached 32.6 million learners with life skills-based HIV and sexuality education, over half of them girls.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNESCO"],
+      "metrics": [
+        {
+          "value": 32.6,
+          "valueText": "32.6 million learners",
+          "unit": "learners reached with life skills-based HIV and sexuality education",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact",
+          "scale": "million"
+        }
+      ],
+      "sdgs": [4, 3],
+      "theme": "education",
+      "beneficiaries": ["learners", "girls"],
+      "confidence": "medium",
+      "note": "Mostly sub-Saharan Africa (27.1 million via the O3 Programme). 'Cosponsor' framing from para. 37.",
+      "locations": "global",
+      "flags": ["double_counting_risk", "sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-11",
+      "rank": 9,
+      "page": 22,
+      "section": "para. 61",
+      "quote": "including in 23 countries where UNDP served as interim Global Fund Principal Recipient. In those countries, UNDP-supported programmes provided life-saving ART to 1.7 million people",
+      "statement": "In 23 countries where UNDP was interim Global Fund Principal Recipient, UNDP-supported programmes provided antiretroviral therapy to 1.7 million people.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNDP", "Global Fund"],
+      "metrics": [
+        {
+          "value": 1.7,
+          "valueText": "1.7 million people",
+          "unit": "people receiving antiretroviral therapy",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact",
+          "scale": "million"
+        }
+      ],
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["people living with HIV"],
+      "confidence": "medium",
+      "note": "Same figure likely in UNDP's report.",
+      "locations": "global",
+      "flags": ["double_counting_risk", "sdg_inferred", "joint_or_collective"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNAIDS-2025-12",
+      "rank": 10,
+      "page": 10,
+      "section": "para. 23",
+      "quote": "By December 2025, 25 countries had either developed or were in the process of finalizing national commitments to ensure and measure progress towards transition from donor funding and sustainability of national HIV responses.",
+      "statement": "By December 2025, 25 countries had developed or were finalizing national commitments for the transition from donor funding to sustainable national HIV responses.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "25 countries",
+          "unit": "countries with national HIV sustainability commitments developed or being finalized",
+          "valueType": "actual",
+          "period": "as at Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [3, 17],
+      "theme": "health financing",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "note": "Includes countries still finalizing. Figure 2 (p. 12): 25 countries supported for HIV response sustainability roadmaps.",
+      "locations": "global",
+      "flags": ["sdg_inferred", "vague_quantity"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IARC",
+    "name": "International Agency for Research on Cancer"
+  },
+  "report": {
+    "title": "IARC Biennial Report 2024–2025",
+    "symbol": "SC/62/2; GC/68/2",
+    "url": "https://events.iarc.who.int/event/120/attachments/259/2045/SC62_2_IARC_Biennial_Report_ENG_2024-2025.pdf",
+    "periodCovered": "2024–2025",
+    "reportType": "biennial_performance_report",
+    "pdfSha256": "d50e28794b7f5ab63cc9ade2854596ca4a26ebfc7e2727fa823f63669092f3b7",
+    "pdfPages": 159,
+    "pageLabelOffset": -5
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 4, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; targeted read: introduction, contents, branch introductions, Learning and Capacity-Building, Office of the Director, Initiatives; keyword search of branch reports for counts and policy uptake",
+    "pagesRead": "1-17,41-44,56,60,66-67,73-75,80,88-90",
+    "inputTokensApprox": 45000,
+    "verifier": "claude-opus-5-5 (verify pass B)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Research-agency biennial report: mostly scientific findings and publications for 2024-25, not split by year. Results are outputs (data volumes, Monographs and Handbooks, codes, training) and a few policy-uptake outcomes in single countries; many 'findings' are research results or projections, not results, and were left out.",
+  "results": [
+    {
+      "id": "IARC-2025-01",
+      "rank": 1,
+      "page": 56,
+      "pagePrinted": "51",
+      "section": "Early Detection, Prevention, and Infections Branch",
+      "quote": "In Brazil, the model estimated that reallocating resources to female catch-up vaccination while adopting a single-dose strategy could prevent a significant number of additional cervical cancers (Man et al., 2024). These results were instrumental in Brazil’s policy shift to a single-dose schedule.",
+      "statement": "IARC modelling of a single-dose vaccination strategy was instrumental in Brazil's policy shift to a single-dose schedule.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Brazil"],
+      "metrics": [],
+      "locations": ["BR"],
+      "geographyText": "Brazil",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["girls and women"],
+      "confidence": "medium",
+      "flags": ["no_metric", "period_differs_from_2025"],
+      "note": "Date of Brazil's policy change not given; modelling paper is 2024.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-02",
+      "rank": 2,
+      "page": 90,
+      "pagePrinted": "85",
+      "section": "IARC Initiatives: Risk Assessment and Early Detection Team",
+      "quote": "In France, a modelling study informed a national screening pilot programme",
+      "statement": "An IARC modelling study informed a national screening pilot programme in France.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["FR"],
+      "geographyText": "France",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["people at risk of lung cancer"],
+      "confidence": "medium",
+      "flags": ["no_metric", "period_differs_from_2025"],
+      "note": "The same sentence estimates 10 000 deaths could be prevented over 5 years; that is a model projection, not a result, and is left out.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-03",
+      "rank": 3,
+      "page": 6,
+      "pagePrinted": "1",
+      "section": "Introduction: Data for action",
+      "quote": "The 12th volume of Cancer Incidence in Five Continents (CI5-XII) presents high-quality standardized data from 460 cancer registries in 65 countries for the period 2013–2017.",
+      "statement": "IARC's Cancer Incidence in Five Continents, Volume XII, presents standardized data from 460 cancer registries in 65 countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 460,
+          "valueText": "460 cancer registries",
+          "unit": "cancer registries with data published",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 65,
+          "valueText": "65 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 17],
+      "theme": "health",
+      "beneficiaries": ["researchers", "policy-makers"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Published in the 2024-25 biennium; the data cover 2013-2017.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-04",
+      "rank": 4,
+      "page": 66,
+      "pagePrinted": "61",
+      "section": "Evidence Synthesis and Classification Branch: Publications",
+      "quote": "During the 2024–2025 biennium, the following IARC Monographs volumes were published: • Volume 133: Anthracene, 2-Bromopropane, Butyl Methacrylate, and Dimethyl Hydrogen Phosphite (July 2024) • Volume 134: Aspartame, Methyleugenol, and Isoeugenol (September 2024; the monograph on Aspartame was first published online in April 2024) • Volume 135: Perfluorooctanoic Acid (PFOA) and Perfluorooctanesulfonic Acid (PFOS) (February 2025) • Volume 136: Talc and Acrylonitrile (September 2025",
+      "statement": "IARC published Monographs Volumes 133 to 136 in 2024-2025, covering agents including aspartame, PFOA, PFOS, talc and acrylonitrile.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["regulators", "researchers"],
+      "confidence": "high",
+      "flags": ["no_metric", "period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-05",
+      "rank": 5,
+      "page": 41,
+      "pagePrinted": "36",
+      "section": "Environment and Lifestyle Epidemiology Branch",
+      "quote": "The WCACF was conceptualized as both inspired by and learning from the experience of producing the European Code Against Cancer fourth edition (ECAC4) (https://cancer-code-europe.iarc.fr/index.php/en/). In 2021, the Europe’s Beating Cancer Plan reaffirmed IARC’s role to update the ECAC to produce the fifth edition (ECAC5), which was launched in October 2025",
+      "statement": "IARC updated the European Code Against Cancer; the fifth edition (ECAC5) was launched in October 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": null,
+      "geographyText": "European Union",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["general public", "policy-makers"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Mandated by Europe's Beating Cancer Plan (European Commission).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-06",
+      "rank": 6,
+      "page": 67,
+      "pagePrinted": "62",
+      "section": "IARC Handbooks Programme: Volume 20",
+      "quote": "In collaboration with the WHO Regional Office for Europe, IHB developed a two- part volume on alcohol control (Volumes 20A and 20B) (Figure 1A). Volume 20B: Alcohol Policies, for which the Working Group meeting took place in October 2024, provides evaluations on the effectiveness of individual-level and population-level interventions in reducing alcohol consumption",
+      "statement": "With the WHO Regional Office for Europe, the IARC Handbooks developed a two-part volume on alcohol control, evaluating interventions to reduce alcohol consumption.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["WHO Regional Office for Europe"],
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["policy-makers"],
+      "confidence": "high",
+      "flags": [
+        "no_metric",
+        "joint_or_collective",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "Same page: the full volume was launched on 14 October 2025 in Copenhagen.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-07",
+      "rank": 7,
+      "page": 75,
+      "pagePrinted": "70",
+      "section": "Learning and Capacity-Building Branch: Learning events",
+      "quote": "More than 1900 scientists and health professionals benefited from these learning events during the biennium.",
+      "statement": "More than 1,900 scientists and health professionals benefited from IARC learning events in 2024-2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1900,
+          "valueText": "More than 1900",
+          "unit": "scientists and health professionals trained",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 4],
+      "theme": "education and training",
+      "beneficiaries": ["scientists", "health professionals"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "double_counting_risk",
+        "sdg_inferred"
+      ],
+      "note": "Preceding sentences: more than 50 courses, in particular for LMICs. Participations, possibly not unique people.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-08",
+      "rank": 8,
+      "page": 73,
+      "pagePrinted": "68",
+      "section": "Learning and Capacity-Building Branch: Research training and fellowship programme",
+      "quote": "A total of 320 Early Career and Visiting Scientists from about 60 different countries were hosted at IARC during the biennium",
+      "statement": "IARC hosted 320 early career and visiting scientists from about 60 countries in 2024-2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 320,
+          "valueText": "320",
+          "unit": "early career and visiting scientists hosted",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 60,
+          "valueText": "about 60 different countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3, 4],
+      "theme": "education and training",
+      "beneficiaries": ["scientists"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Same paragraph: 47% came from LMICs.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-09",
+      "rank": 9,
+      "page": 60,
+      "pagePrinted": "55",
+      "section": "Early Detection, Prevention, and Infections Branch",
+      "quote": "EPR developed and pilot-tested IN- TERVENER, a web-based tool designed to help cancer screening programme managers systematically identify pri- oritized barriers and select evidence- based interventions to address them (Mosquera et al., 2025). INTERVENER was applied in 27 countries in Latin America and the Caribbean",
+      "statement": "IARC developed INTERVENER, a web tool to help screening programme managers find barriers and select interventions, and applied it in 27 Latin American and Caribbean countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 27,
+          "valueText": "27 countries",
+          "unit": "countries where the tool was applied",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "27 countries in Latin America and the Caribbean",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["screening programme managers"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-10",
+      "rank": 10,
+      "page": 60,
+      "pagePrinted": "55",
+      "section": "Early Detection, Prevention, and Infections Branch",
+      "quote": "the Cancer Screening in Five Continents (CanScreen5) project has expanded its global reach, now including participation from 114 countries",
+      "statement": "IARC's Cancer Screening in Five Continents (CanScreen5) project now includes participation from 114 countries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 114,
+          "valueText": "114 countries",
+          "unit": "countries participating",
+          "valueType": "actual",
+          "period": "as at report date (2025)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": [
+        "cumulative_multi_year",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IARC-2025-11",
+      "rank": 11,
+      "page": 89,
+      "pagePrinted": "84",
+      "section": "Office of the Director: Strategic engagement",
+      "quote": "the Agency successfully welcomed three new Participating States during the 2024–2025 biennium: the Kingdom of Saudi Arabia and Egypt in May 2024 and Portugal in May 2025.",
+      "statement": "IARC welcomed three new Participating States in 2024-2025: Saudi Arabia and Egypt in May 2024 and Portugal in May 2025.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three new Participating States",
+          "unit": "new Participating States",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["SA", "EG", "PT"],
+      "geographyText": "Saudi Arabia, Egypt, Portugal",
+      "sdgs": [17, 3],
+      "theme": "governance and partnerships",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Institutional result (membership); counts as the one operational/internal result.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

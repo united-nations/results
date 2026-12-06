@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ITU",
+    "name": "International Telecommunication Union"
+  },
+  "report": {
+    "title": "Four-year report on the implementation of the Strategic Plan and the activities of the Union (C26/35)",
+    "symbol": "C26/35",
+    "url": "https://www.itu.int/dms_pub/itu-s/md/26/cl/c/S26-CL-C-0035!!PDF-E.pdf",
+    "periodCovered": "October 2022-March 2026",
+    "reportType": "other",
+    "pdfPages": 104,
+    "pdfSha256": "8dfae3f6fc1b0dbae8616b419daa414185ea6cc72818f9545ae3265cb4d7432d"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-7, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; targeted read: foreword, executive summary, insights, sections 4.1-4.8, search of other pages for 2025 figures",
+    "pagesRead": "3-20,43-63,84,89-90",
+    "inputTokensApprox": 45000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Four-year Council report (Oct 2022-Mar 2026) that replaces the yearly activity report. Rich in standards, training and project counts, but most figures are multi-year totals; only some (projects, Recommendations, completion rates) are given for 2025 alone.",
+  "results": [
+    {
+      "id": "ITU-2025-01",
+      "rank": 1,
+      "page": 60,
+      "pagePrinted": "39",
+      "section": "4.7 Provision of technical assistance",
+      "quote": "During 2025 alone, ITU (through BDT) implemented or helped implement 106 projects in total, valued at CHF 79.7 million.",
+      "statement": "In 2025, ITU's Telecommunication Development Bureau implemented or helped implement 106 projects.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 106,
+          "valueText": "106 projects",
+          "unit": "development projects implemented",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "all regions (table p. 61)",
+      "sdgs": [9, 17],
+      "theme": "digital connectivity",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "'implemented or helped implement' mixes direct and supported delivery. CHF 79.7 million portfolio value not used as a metric (money, and not USD).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-02",
+      "rank": 2,
+      "page": 48,
+      "pagePrinted": "27",
+      "section": "Table 4: ITU-T publications 2022-2025",
+      "quote": "Table 4: ITU-T publications 2022-2025 Publication type 2022 2023 2024 2025 Recommendations (new and revised) 255 286 412 272",
+      "statement": "ITU-T published 272 new and revised Recommendations in 2025, after 412 in 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 272,
+          "valueText": "272",
+          "unit": "new and revised ITU-T Recommendations",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 412,
+          "valueText": "412",
+          "unit": "new and revised ITU-T Recommendations",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9],
+      "theme": "standards",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Recommendations are approved by ITU-T study groups of the membership; ITU-T is part of ITU.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: \"approved\" and \"(international standards)\" not in quote; now \"published\" as in the table title"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-03",
+      "rank": 3,
+      "page": 58,
+      "pagePrinted": "37",
+      "section": "4.6 Capacity development and digital skills",
+      "quote": "Completion rates have consistently exceeded industry benchmarks, rising from 68 per cent for face-to-face courses and 28 per cent for online courses in 2023, to 90 per cent and 45 per cent, respectively, in 2025.",
+      "statement": "ITU Academy completion rates rose from 68 to 90 per cent for face-to-face courses and from 28 to 45 per cent for online courses between 2023 and 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 90,
+          "valueText": "90 per cent",
+          "unit": "face-to-face course completion rate",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 45,
+          "valueText": "45 per cent",
+          "unit": "online course completion rate",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "training and capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["ICT professionals"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "level outcome -> output (course completion by participants is a training output)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-04",
+      "rank": 4,
+      "page": 58,
+      "pagePrinted": "37",
+      "section": "4.6 Capacity development and digital skills",
+      "quote": "Between March 2022 and December 2025, the ITU Academy tripled its community, expanding from 26 000 to 83 000 users.",
+      "statement": "The ITU Academy tripled its community from 26,000 to 83,000 users between March 2022 and December 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 83,
+          "valueText": "83 000 users",
+          "unit": "ITU Academy users",
+          "scale": "thousand",
+          "valueType": "actual",
+          "period": "Mar 2022-Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 26,
+          "valueText": "26 000",
+          "unit": "ITU Academy users",
+          "scale": "thousand",
+          "valueType": "baseline",
+          "period": "Mar 2022",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "training and capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["ICT professionals", "policymakers"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "note": "Registered users, not trained people; foreword (p. 3) says '83 000 learners by 2025'.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-05",
+      "rank": 5,
+      "page": 59,
+      "pagePrinted": "38",
+      "section": "4.6 Digital Transformation Centres",
+      "quote": "Since the start of the DTC initiative in 2020 until the end of December 2025, over 610 000 (53 per cent female) participants have been provided with basic and intermediate digital skills training.",
+      "statement": "Since 2020, Digital Transformation Centres trained over 610,000 people in basic and intermediate digital skills, 53 per cent of them women.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["Cisco", "national Digital Transformation Centres"],
+      "metrics": [
+        {
+          "value": 610,
+          "valueText": "over 610 000",
+          "unit": "participants trained in digital skills",
+          "scale": "thousand",
+          "valueType": "actual",
+          "period": "2020-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 53,
+          "valueText": "53 per cent",
+          "unit": "share of participants who are female",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2020-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "Africa, Americas, Arab States and Asia-Pacific (15 DTCs)",
+      "sdgs": [4, 5, 9],
+      "theme": "digital skills",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["citizens", "women"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "note": "Training delivered by national DTC institutions under the ITU-Cisco initiative.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-06",
+      "rank": 6,
+      "page": 84,
+      "pagePrinted": "63",
+      "section": "5.4 Emergency telecommunications",
+      "quote": "During this period, ITU-D supported more than 25 countries in the development and implementation of National Emergency Telecommunication Plans (NETPs), completing a total of 41 NETPs.",
+      "statement": "ITU supported more than 25 countries to develop National Emergency Telecommunication Plans, completing 41 plans in 2022-2025.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "metrics": [
+        {
+          "value": 41,
+          "valueText": "41 NETPs",
+          "unit": "National Emergency Telecommunication Plans completed",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 25,
+          "valueText": "more than 25 countries",
+          "unit": "countries supported",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [11, 13, 9],
+      "theme": "disaster risk reduction",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "note": "'During this period' = 2022 to 2025 (previous sentence).",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-07",
+      "rank": 7,
+      "page": 90,
+      "pagePrinted": "69",
+      "section": "Giga",
+      "quote": "Since 2019, Giga has mapped more than 2.2 million schools in across 218 countries",
+      "statement": "Since 2019, the joint ITU-UNICEF Giga initiative has mapped more than 2.2 million schools across 218 countries.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["UNICEF"],
+      "metrics": [
+        {
+          "value": 2.2,
+          "valueText": "more than 2.2 million schools",
+          "unit": "schools mapped",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "since 2019",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 218,
+          "valueText": "218 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "since 2019",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "education",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["students", "schools"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year",
+        "joint_or_collective"
+      ],
+      "note": "Two figures for one thing: the foreword (p. 4) and p. 14 give \"more than 2 million schools in over 140 countries\"; 218 exceeds the number of UN Member States (probably countries and territories). \"ITU-UNICEF\" is from the preceding sentence on the same page.",
+      "review": {
+        "score": 7,
+        "changes": "none to text; note now states the conflict (2.2 million in 218 countries vs 2 million in over 140) and confidence set to low"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-08",
+      "rank": 8,
+      "page": 50,
+      "pagePrinted": "29",
+      "section": "4.3.3 Bridging the standardization gap",
+      "quote": "Sixty-two capacity building events were held during the reporting period, in person and online, reaching over 1,000 participants in 2025 alone.",
+      "statement": "ITU's standardization capacity-building events reached over 1,000 participants in 2025 alone.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1000,
+          "valueText": "over 1,000 participants",
+          "unit": "participants in standardization capacity-building events",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "developing countries",
+      "sdgs": [9, 17],
+      "theme": "standards",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["delegates from developing countries"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "The 62 events cover the whole reporting period (Oct 2022-Mar 2026); only the 1,000 participants are for 2025. Section heading on the cited page: Bridging the standardization gap.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: removed the 62 events, which cover the whole 2022-2026 reporting period without a flag"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-10",
+      "rank": 9,
+      "page": 49,
+      "pagePrinted": "28",
+      "section": "AI Standards Exchange Database",
+      "quote": "At the time of the launch of the AI Standards Exchange Database at the AI for Good Global Summit 2025 on 11 July 2025, there were some 700 AI standards and related publications from ITU, ISO, IEC, IEEE and IETF.",
+      "statement": "The AI Standards Exchange Database was launched on 11 July 2025 with some 700 AI standards and related publications from ITU, ISO, IEC, IEEE and IETF.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ISO", "IEC", "IEEE", "IETF"],
+      "metrics": [
+        {
+          "value": 700,
+          "valueText": "some 700 AI standards",
+          "unit": "AI standards and publications listed",
+          "valueType": "actual",
+          "period": "11 Jul 2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 17],
+      "theme": "artificial intelligence",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["standards developers"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "note": "Partners are non-UN standards bodies; the same page says the database was established by the World Standards Cooperation (ITU, ISO, IEC) in partnership with IEEE, IETF and the AI Standards Hub.",
+      "review": {
+        "score": 7,
+        "changes": "statement fixed: quote does not say who launched the database; now \"launched ... with some 700 AI standards ... from ITU, ISO, IEC, IEEE and IETF\""
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ITU-2025-11",
+      "rank": 10,
+      "page": 52,
+      "pagePrinted": "31",
+      "section": "4.4.1 Cybersecurity / Child Online Protection",
+      "quote": "As of March 2026, ITU has supported the development of national COP frameworks or related assessments in 16 countries.",
+      "statement": "ITU has supported 16 countries to develop national child online protection frameworks or related assessments.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "16 countries",
+          "unit": "countries with national child online protection frameworks or assessments supported",
+          "valueType": "actual",
+          "period": "as of Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 9],
+      "theme": "child protection",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "vague_quantity",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "note": "Start year not stated; 'frameworks or related assessments' mixes outcome and output.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}
