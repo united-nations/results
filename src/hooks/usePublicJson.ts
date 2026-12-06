@@ -12,16 +12,25 @@ export function usePublicJson<T>(path: string) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const request = new AbortController();
-    fetch(withBasePath(path), { signal: request.signal })
+    const url = withBasePath(path);
+    fetch(url, { signal: request.signal })
       .then((response) => {
-        if (!response.ok) throw new Error("Could not load data");
+        if (!response.ok)
+          throw new Error(
+            `Could not load ${url}: HTTP ${response.status} ${response.statusText}`,
+          );
         return response.json() as Promise<T>;
       })
       .then((data) => {
         if (!request.signal.aborted) setResult({ path, data });
       })
-      .catch(() => {
-        if (!request.signal.aborted) setResult({ path, failed: true });
+      .catch((error: unknown) => {
+        // A request cancelled on unmount or a new path is not a failure.
+        if (request.signal.aborted) return;
+        // The reader gets a message with "Try again"; the real error (HTTP
+        // status, URL, JSON parse error) goes to the console, not away.
+        console.error(`usePublicJson: loading ${url} failed`, error);
+        setResult({ path, failed: true });
       });
     return () => request.abort();
   }, [path, attempt]);

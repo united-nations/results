@@ -8,6 +8,7 @@ import {
   attributions,
   cardCodes,
   levels,
+  noPageLinks,
   periodLabels,
 } from "./system-results-2025-map.mjs";
 
@@ -93,6 +94,7 @@ export function buildSystemResults2025({ files, cards, directory }) {
         rank: result.rank,
         reportUrl: report.url,
         page: result.page,
+        ...(code in noPageLinks ? { pageLink: false } : {}),
         quote: result.quote.trim(),
         statement: result.statement.trim(),
         level: result.level,
@@ -107,6 +109,8 @@ export function buildSystemResults2025({ files, cards, directory }) {
       });
     }
   }
+  for (const code of Object.keys(noPageLinks))
+    assert.ok(known.has(code), `noPageLinks: unknown organization ${code}`);
   results.sort((a, b) =>
     a.code === b.code ? a.rank - b.rank : a.code.localeCompare(b.code),
   );

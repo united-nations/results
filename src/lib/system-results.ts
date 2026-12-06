@@ -98,6 +98,9 @@ export type ExtractedResult = {
   reportUrl: string;
   /** 1-based PDF page index. */
   page: number;
+  /** false: the report URL does not open at #page=N (IMO's Adobe online
+   * edition), so the page shows the number without a link. */
+  pageLink?: false;
   quote: string;
   statement: string;
   level: ResultLevel;

@@ -5,7 +5,7 @@
   "source": {
     "file": "data/sources/annual-report-links-2025.csv",
     "review": "data/sources/annual-report-links-2025.review.md",
-    "sha256": "9cb5f31c64def7b24b2d48864c226c58c3f5423ddd83c5842fc3c2274c8e7ca4"
+    "sha256": "55a34635147f844419c77bbb7f7b889a0ee48772f9b8ee1b22719d2b50c41945"
   },
   "reports": [
     {
@@ -73,8 +73,8 @@
       "title": "IOM Annual Report 2025 (Council doc C/117/4 Annual Report for 2025)",
       "period": "2025",
       "covers2025": true,
-      "url": null,
-      "urlKind": null,
+      "url": "https://governingbodies.iom.int/system/files/en/scpf/38th/c-117-4-annual-report-for-2025.pdf",
+      "urlKind": "pdf",
       "docType": "annual_report",
       "publisher": "IOM",
       "checkedOn": "2026-12-06"

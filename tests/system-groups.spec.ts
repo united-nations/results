@@ -58,21 +58,18 @@ test("the three groupings switch the mosaic, and the five Ps rearrange the same 
   }
 
   const pillars = page.getByRole("button", {
-    name: "Group by the five Ps of the 2030 Agenda",
+    name: "Group goals",
   });
   await pillars.click();
   await expect(pillars).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/pillars=1/);
-  await expect(
-    page.getByText(/common reading, not an official UN list/),
-  ).toBeVisible();
   await expect(tiles(page, "goal")).toHaveCount(snapshot.goals.length);
 
   await lens.getByRole("radio", { name: "By function" }).click();
   await expect(tiles(page, "function")).toHaveCount(functions.functions.length);
   await expect(
     page.getByRole("button", {
-      name: "Group by the five Ps of the 2030 Agenda",
+      name: "Group goals",
     }),
   ).toHaveCount(0);
 

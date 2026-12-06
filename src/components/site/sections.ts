@@ -20,7 +20,6 @@ export type SubSection = {
 
 export type SiteSection = {
   id: "secretariat" | "system";
-  href: string;
   label: string;
   /** Who belongs to the section, in plain words. */
   scope: string;
@@ -35,7 +34,6 @@ export type SiteSection = {
 export const siteSections: readonly SiteSection[] = [
   {
     id: "secretariat",
-    href: "/secretariat/results/",
     label: "UN Secretariat",
     scope: "Departments, offices and missions",
     segments: areaSegments,
@@ -58,7 +56,6 @@ export const siteSections: readonly SiteSection[] = [
   },
   {
     id: "system",
-    href: "/system/organizations/",
     label: "UN System",
     scope: "Funds, programmes, agencies and country teams",
     segments: sdgSegments,

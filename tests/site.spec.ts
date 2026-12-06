@@ -206,10 +206,25 @@ test("public pages share navigation, branded footer and keyboard skip link", asy
     page.getByRole("heading", { level: 1, name: "UN Secretariat" }),
   ).toBeVisible();
   const header = page.getByRole("banner");
+  const secretariat = header.getByRole("button", {
+    name: "UN Secretariat",
+    exact: true,
+  });
+  await expect(secretariat).toHaveAttribute("aria-current", "true");
+  // The section label opens its pages; it does not navigate.
+  await secretariat.click();
+  await expect(secretariat).toHaveAttribute("aria-expanded", "true");
+  await expect(page).toHaveURL(/\/secretariat\/results\/$/);
   await expect(
-    header.getByRole("link", { name: "UN Secretariat", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await header.getByRole("link", { name: "UN System", exact: true }).click();
+    header.getByRole("link", { name: /^Deliverables/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(secretariat).toHaveAttribute("aria-expanded", "false");
+  await expect(secretariat).toBeFocused();
+  const system = header.getByRole("button", { name: "UN System", exact: true });
+  await system.press("Enter");
+  await expect(system).toHaveAttribute("aria-expanded", "true");
+  await header.getByRole("link", { name: /^Organizations/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "UN System" }),
   ).toBeVisible();

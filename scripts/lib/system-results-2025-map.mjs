@@ -76,5 +76,11 @@ export const periodLabels = {
     "2025–26",
 };
 
+/** Organizations whose report URL does not open at a page with #page=N,
+ * so the site shows the page number without a link. Value: why. */
+export const noPageLinks = {
+  IMO: "The report is the PDF of an Adobe InDesign online edition (indd.adobe.com), which does not open at #page=N.",
+};
+
 export const attributions = ["direct", "supported", "joint", "collective"];
 export const levels = ["activity", "output", "outcome", "impact"];

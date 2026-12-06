@@ -15,6 +15,7 @@ import {
   statementLead,
 } from "./describe";
 import { FigureSummary } from "./FigureChart";
+import { Highlight } from "./Highlight";
 import { ResultDetailPanel } from "./ResultDetailPanel";
 import { resultWhere } from "./world";
 import styles from "./card.module.css";
@@ -26,7 +27,9 @@ export type ResultCardProps = {
   edition: number;
   /** Called on click instead of opening the built-in detail panel. */
   onOpen?: (result: ExplorerResult) => void;
-  size?: "md" | "lg";
+  /** "sm": a compact card (smaller type, the number and its label without
+   * a graphic), e.g. for the related results in the result panel. */
+  size?: "sm" | "md" | "lg";
   /** "onPhoto": frosted card for use on a photo background. */
   tone?: "light" | "onPhoto";
   /** False hides the programme name in the footer, for places where a
@@ -35,12 +38,28 @@ export type ResultCardProps = {
   /** A short line under the fact, e.g. where a search matched text the
    * card does not show. */
   note?: string | null;
+  /** The free-text search: its words are marked in the title, the fact
+   * and the quoted part of the note, and in the built-in panel. */
+  query?: string | null;
   className?: string;
 };
 
 /** Class for the list item of a card in a row grid (not masonry): the
  * title, fact and footer of the cards in one row line up (subgrid). */
 export const resultRowCell = styles.rowCell;
+
+/** A note with a quoted excerpt ("Match in the full text: “…”"): the
+ * search words are marked in the quote only, not in the lead words. */
+function NoteText({ note, query }: { note: string; query?: string | null }) {
+  const quote = note.indexOf("“");
+  if (quote < 0) return <Highlight text={note} query={query} />;
+  return (
+    <>
+      {note.slice(0, quote)}
+      <Highlight text={note.slice(quote)} query={query} />
+    </>
+  );
+}
 
 /** A result as a calm card: status and who it serves, the title, one real
  * figure or statement, and the programme and place. The card takes its
@@ -54,6 +73,7 @@ export function ResultCard({
   tone = "light",
   showProgramme = true,
   note,
+  query,
   className,
 }: ResultCardProps) {
   const [open, setOpen] = useState(false);
@@ -95,22 +115,34 @@ export function ResultCard({
         )}
 
         <span id={`${id}-title`} className={styles.title}>
-          {title}
+          <Highlight text={title} query={query} />
         </span>
 
         <span id={`${id}-fact`} className={styles.fact}>
           {highlight?.kind === "figure" && (
-            <FigureSummary figure={highlight} edition={edition} size={size} />
+            <FigureSummary
+              figure={highlight}
+              edition={edition}
+              size={size}
+              query={query}
+            />
           )}
           {highlight?.kind === "statement" && (
             <span className={styles.statement}>
               <span className={styles.statementLead}>
                 {statementLead(highlight)}:
               </span>{" "}
-              {highlight.text.split("\n").join(" · ")}
+              <Highlight
+                text={highlight.text.split("\n").join(" · ")}
+                query={query}
+              />
             </span>
           )}
-          {note && <span className={styles.note}>{note}</span>}
+          {note && (
+            <span className={styles.note}>
+              <NoteText note={note} query={query} />
+            </span>
+          )}
         </span>
 
         <span id={`${id}-meta`} className={styles.footer}>
@@ -145,6 +177,7 @@ export function ResultCard({
           result={result}
           context={context}
           edition={edition}
+          query={query}
           open={open}
           onOpenChange={setOpen}
           onCloseAutoFocus={(event) => {

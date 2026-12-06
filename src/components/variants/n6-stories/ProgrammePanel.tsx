@@ -1,10 +1,7 @@
 "use client";
 
-import { useId, useMemo, useState, type ReactNode } from "react";
-import type { BudgetTextBlock } from "@/lib/budget-text";
-import type { UnitText } from "./data";
-import { leadIn } from "./lead-in";
-import { ArrowUpRight, ChevronDown, Landmark, ScrollText } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { ArrowUpRight, Landmark, ScrollText } from "lucide-react";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
@@ -26,8 +23,12 @@ import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
-import { dropListStub, tint, unitDisplayName, type Story } from "./model";
+import { searchMatch, tint, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
+import type { BudgetEntity } from "@/lib/programme-budget";
+import { useEntityFile, unitContents } from "../shared/card/entity-file";
+import { SourceText } from "../shared/card/SourceText";
+import { sourceGroups } from "../shared/card/text";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -307,105 +308,83 @@ function Money({
   );
 }
 
-function TextBlock({ block }: { block: BudgetTextBlock }) {
-  if (block.kind === "list")
-    return (
-      <ul className="list-disc space-y-1.5 ps-5 marker:text-foreground/40">
-        {block.items.map((item) => (
-          <li key={item.text}>
-            {item.text}
-            {item.children.length > 0 && (
-              <ul className="mt-1 list-[circle] space-y-1 ps-5">
-                {item.children.map((child) => (
-                  <li key={child}>{child}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-    );
-  if (block.kind === "heading")
-    return <p className="font-semibold text-foreground">{block.text}</p>;
-  return <p>{block.text}</p>;
-}
-
-/** The strategy as readable paragraphs: the first one, then "Read more"
- * for the rest that the page has, then a link to the document. */
-function Strategy({ text }: { text: UnitText }) {
-  const [open, setOpen] = useState(false);
-  // The first block; with a lead-in that ends in ":", also its list (F8).
-  const first =
-    leadIn(text.strategy[0]) && text.strategy[1]?.kind === "list" ? 2 : 1;
-  const blocks = open ? text.strategy : text.strategy.slice(0, first);
-  const hidden = text.strategy.length - first;
-  const id = useId();
+/** Loading or failure line of the budget texts (objective, strategy). */
+function TextState({ failed, retry }: { failed?: boolean; retry: () => void }) {
   return (
-    <section>
-      <Label>How it works</Label>
-      <div
-        id={id}
-        className="mt-3 max-w-[65ch] space-y-3 text-base leading-relaxed text-foreground/85"
-      >
-        {blocks.map((block, index) => (
-          <TextBlock key={index} block={block} />
-        ))}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-        {hidden > 0 && (
+    <p role="status" className="text-sm text-muted-foreground">
+      {failed ? (
+        <>
+          The budget text could not be loaded.{" "}
           <button
             type="button"
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => setOpen((value) => !value)}
-            className={`inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
+            className={`underline underline-offset-4 ${focusRing}`}
+            onClick={retry}
           >
-            {open ? "Show less" : "Read more"}
-            <ChevronDown
-              aria-hidden="true"
-              className={open ? "size-4 rotate-180" : "size-4"}
-            />
+            Try again
           </button>
-        )}
-        {text.source && (open || hidden === 0) && (
-          <a
-            href={text.source}
-            target="_blank"
-            rel="noreferrer"
-            className={`inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
-          >
-            {text.more
-              ? "Continue in the budget document"
-              : "Open the budget document"}
-            <ArrowUpRight aria-hidden="true" className="size-4" />
-          </a>
-        )}
+        </>
+      ) : (
+        "Loading the budget text…"
+      )}
+    </p>
+  );
+}
+
+/** The overview of a whole office (the overall orientation of its budget
+ * section, before the subprogrammes), in full as in the budget, for the
+ * panels of its subprogrammes and the budget section level. Nothing when
+ * the budget has no such text. */
+export function OfficeOverview({
+  entityId,
+  label,
+  query,
+  className,
+}: {
+  entityId: string;
+  /** Heading above the text; none when null. */
+  label: ReactNode;
+  query?: string | null;
+  className?: string;
+}) {
+  const file = useEntityFile(entityId);
+  if (!file.entity) return file.failed ? <TextState {...file} /> : null;
+  return (
+    <OfficeOverviewText
+      entity={file.entity}
+      label={label}
+      query={query}
+      className={className}
+    />
+  );
+}
+
+function OfficeOverviewText({
+  entity,
+  label,
+  query,
+  className,
+}: {
+  entity: BudgetEntity;
+  label: ReactNode;
+  query?: string | null;
+  className?: string;
+}) {
+  const contents = unitContents(entity);
+  const objectives = sourceGroups(contents, "objectives");
+  const strategy = sourceGroups(contents, "strategy");
+  if (!objectives.length && !strategy.length) return null;
+  return (
+    <section className={className}>
+      {label && <Label>{label}</Label>}
+      <div className={label ? "mt-3 space-y-3" : "space-y-3"}>
+        <SourceText groups={objectives} query={query} />
+        <SourceText groups={strategy} query={query} />
       </div>
     </section>
   );
 }
 
-/** Everything about one programme unit: the only place in this view with
- * objective, strategy, office, money and mandates. */
-export function ProgrammePanel({
-  story,
-  unit,
-  matched,
-  onClose,
-  onBack,
-  backLabel = "All results",
-  trail,
-  text,
-  returnFocus,
-  areaTotal,
-  unitMoney,
-  office,
-  noMoney,
-  edition,
-  budget,
-  mandates,
-  context,
-}: {
+type ProgrammePanelProps = {
   story: Story;
   unit: ProgrammeUnit | null;
   /** Results that pass the current filter (all when unfiltered). */
@@ -416,20 +395,55 @@ export function ProgrammePanel({
   backLabel?: string;
   /** The budget path above this programme (D4). */
   trail?: ReactNode;
-  /** Strategy paragraphs from the server data; null: use the short lead. */
-  text: UnitText | null;
   returnFocus?: ReturnFocus;
   areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;
   noMoney: string;
+  /** The free-text search: its words are marked on the result cards and
+   * in the budget texts. */
+  query?: string | null;
 } & Shared &
-  WithContext) {
+  WithContext;
+
+/** Everything about one programme unit: the only place in this view with
+ * objective, strategy, office, money and mandates. The objective and
+ * strategy are the budget's own texts in full (no summary). */
+export function ProgrammePanel(props: ProgrammePanelProps) {
+  return props.unit ? (
+    <ProgrammePanelBody {...props} unit={props.unit} />
+  ) : null;
+}
+
+function ProgrammePanelBody({
+  story,
+  unit,
+  matched,
+  onClose,
+  onBack,
+  backLabel = "All results",
+  trail,
+  returnFocus,
+  areaTotal,
+  unitMoney,
+  office,
+  noMoney,
+  edition,
+  budget,
+  mandates,
+  context,
+  query,
+}: ProgrammePanelProps & { unit: ProgrammeUnit }) {
   const openResult = useOpenResult();
-  if (!unit) return null;
-  const strategy = unit.strategy ? dropListStub(unit.strategy) : null;
+  // The budget texts of the unit, in full, from the office's budget file.
+  const file = useEntityFile(unit.entity.id);
   const acronym = entityLabel(unit.entity);
   const results = achievementOrder(matched ?? unit.results);
+  const contents = file.entity
+    ? unitContents(file.entity, unit.subprogrammeId)
+    : [];
+  const objectives = sourceGroups(contents, "objectives");
+  const strategy = sourceGroups(contents, "strategy");
   return (
     <Drawer
       open
@@ -454,12 +468,21 @@ export function ProgrammePanel({
       }
     >
       <div className="space-y-10">
-        {unit.objective && (
+        {!file.entity && <TextState {...file} />}
+        {objectives.length > 0 && (
           <section>
-            <Label>Objective</Label>
-            <p className="mt-3 text-xl leading-snug font-light text-foreground sm:text-2xl">
-              {unit.objective}
-            </p>
+            <Label>
+              {objectives.length > 1 || objectives[0].paragraphs.length > 1
+                ? "Objectives"
+                : "Objective"}
+            </Label>
+            <SourceText
+              key={unit.key}
+              groups={objectives}
+              query={query}
+              lead
+              className="mt-3"
+            />
           </section>
         )}
         <Money
@@ -472,17 +495,24 @@ export function ProgrammePanel({
           budget={budget}
           mandates={mandates}
         />
-        {text ? (
-          <Strategy text={text} />
-        ) : (
-          strategy && (
-            <section>
-              <Label>How it works</Label>
-              <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-foreground/85">
-                {strategy}
-              </p>
-            </section>
-          )
+        {strategy.length > 0 && (
+          <section>
+            <Label>How it works</Label>
+            <SourceText
+              key={unit.key}
+              groups={strategy}
+              query={query}
+              className="mt-3"
+            />
+          </section>
+        )}
+        {unit.subprogrammeId && file.entity && (
+          <OfficeOverviewText
+            key={unit.key}
+            entity={file.entity}
+            label={`About ${acronym}`}
+            query={query}
+          />
         )}
         <section>
           <Label>
@@ -503,6 +533,8 @@ export function ProgrammePanel({
                   edition={edition}
                   onOpen={openResult}
                   showProgramme={false}
+                  note={query ? searchMatch(result, query).note : null}
+                  query={query}
                 />
               </li>
             ))}

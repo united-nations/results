@@ -145,7 +145,7 @@ test("homepage entries open the four section pages and reload at the same destin
       page
         .getByRole("banner")
         .getByRole("navigation", { name: "Main" })
-        .getByRole("link", { name: section, exact: true }),
+        .getByRole("button", { name: section, exact: true }),
     ).toHaveAttribute("aria-current", "true");
     await expect(
       page.getByRole("link", { name: "Evaluations", exact: true }),

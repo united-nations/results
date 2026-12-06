@@ -59,7 +59,6 @@ export function ResultsPanel({
       eyebrow={`Chapter ${String(story.number).padStart(2, "0")}`}
       title={story.title}
       color={story.color}
-      photo={story.photo}
       subtitle={
         <p>
           {results.length} {results.length === 1 ? "result" : "results"}
@@ -102,6 +101,7 @@ export function ResultsPanel({
                     edition={edition}
                     onOpen={openResult}
                     note={query ? searchMatch(result, query).note : null}
+                    query={query}
                   />
                 </li>
               ))}

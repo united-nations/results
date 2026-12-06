@@ -4,7 +4,8 @@ import styles from "./orgs.module.css";
 
 /** One result from a 2025 annual report: the plain statement, small labels
  * for shared credit and for a period other than 2025, and a "p. N" link to
- * the PDF page it comes from. `quote`: the verbatim quote behind a small
+ * the PDF page it comes from (plain "p. N" where the report URL cannot open
+ * at a page). `quote`: the verbatim quote behind a small
  * disclosure (side panel). */
 export function ResultItem({
   result,
@@ -22,13 +23,17 @@ export function ResultItem({
         {result.periodLabel && (
           <span className={styles.resultTag}>{result.periodLabel}</span>
         )}
-        <ExternalLink
-          href={`${result.reportUrl}#page=${result.page}`}
-          className={styles.pageLink}
-          newTabLabel="page of the report, opens in new tab"
-        >
-          p. {result.page}
-        </ExternalLink>
+        {result.pageLink === false ? (
+          <span className={styles.pageNumber}>p. {result.page}</span>
+        ) : (
+          <ExternalLink
+            href={`${result.reportUrl}#page=${result.page}`}
+            className={styles.pageLink}
+            newTabLabel="page of the report, opens in new tab"
+          >
+            p. {result.page}
+          </ExternalLink>
+        )}
       </p>
       {quote && (
         <details className={styles.resultQuote}>

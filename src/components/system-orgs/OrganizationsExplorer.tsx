@@ -4,6 +4,7 @@
 import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
+  Info,
   Landmark,
   Layers,
   Search,
@@ -37,7 +38,6 @@ import {
   money,
   nonGoalDescription,
   nonGoalName,
-  fivePsNote,
   openUnPage,
   secretariatScopeNote,
   percent,
@@ -112,6 +112,10 @@ export function OrganizationsExplorer({
     () => new Map(results.map((item) => [item.code, item])),
     [results],
   );
+  const withResults = results.filter((item) => item.results2025.length);
+  const withHighlightOnly = results.filter(
+    (item) => !item.results2025.length && item.lead,
+  );
   /* Search text: names, goals, function, type and the 2024 highlights. */
   const searchIndex = useMemo(
     () =>
@@ -176,12 +180,18 @@ export function OrganizationsExplorer({
         <Eyebrow>UN system organizations · {year}</Eyebrow>
         <DisplayTitle
           id="orgs-title"
-          lead={`$${(total / 1e9).toFixed(1)} billion`}
+          lead="What UN organizations achieved"
           className={styles.headline}
         >
           {" "}
-          spent across the UN system in {year}
+          in {year}
         </DisplayTitle>
+        <p className={styles.lede}>
+          Results from the annual reports of {withResults.length} organizations,
+          each with the page it comes from, and a highlight from 2024 for{" "}
+          {withHighlightOnly.length} more. For context: together they spent{" "}
+          {money(total)} in {year}, and the overview below shows on which Goals.
+        </p>
       </header>
 
       <div className={styles.controls}>
@@ -213,13 +223,11 @@ export function OrganizationsExplorer({
             selected={byPillar}
             onClick={() => updateUrlParams({ pillars: byPillar ? null : "1" })}
           >
-            Group by the five Ps of the 2030 Agenda
+            Group goals
           </Chip>
         )}
       </div>
-      {lens === "goal" && byPillar && (
-        <p className={styles.note}>{fivePsNote}</p>
-      )}
+      {lens === "goal" && <GoalsExplainer />}
 
       <Mosaic
         groups={groups}
@@ -391,11 +399,14 @@ export function OrganizationsExplorer({
           </li>
           <li>{secretariatScopeNote(secretariatTotal)}</li>
           <li>
-            “Results in 2025” come from each organization’s report for 2025: a
+            “Result in 2025” comes from each organization’s report for 2025: a
             plain statement with the page and the verbatim quote it comes from,
-            checked by a second reader. They show first where they exist. “With
-            partners” marks results achieved with governments or other
-            organizations; “Collective” a figure for a whole group.
+            checked by a second reader. A card shows one result (where possible
+            one the organization achieved itself, at outcome level); the profile
+            shows all. “With partners” marks results achieved with governments
+            or other organizations; “Collective” a figure for a whole group.
+            IMO’s report is an online edition that cannot open at a page, so its
+            page numbers have no link.
           </li>
           <li>
             “2024 highlights” are one sentence each from the organizations’ 2024
@@ -411,7 +422,7 @@ export function OrganizationsExplorer({
             “Annual report” links only reports whose link was checked by hand.
           </li>
           <li>
-            Groups, descriptions and logos come from the{" "}
+            Groups, descriptions and most logos come from the{" "}
             <a
               href="https://systemchart.un.org"
               target="_blank"
@@ -419,15 +430,16 @@ export function OrganizationsExplorer({
             >
               UN System Chart
             </a>
-            ; Goal artwork from the{" "}
+            ; other logos from the organizations’ websites or Wikimedia Commons,
+            each with its source and terms recorded. Goal artwork from the{" "}
             <a href={snapshot.iconsSource} target="_blank" rel="noreferrer">
               United Nations
             </a>
             .
           </li>
           <li>
-            The five Ps (People, Planet, Prosperity, Peace, Partnership) are
-            named in the preamble of the{" "}
+            “Group goals” follows the five Ps (People, Planet, Prosperity,
+            Peace, Partnership), named in the preamble of the{" "}
             <a
               href="https://sdgs.un.org/2030agenda"
               target="_blank"
@@ -451,6 +463,39 @@ export function OrganizationsExplorer({
         }}
       />
     </section>
+  );
+}
+
+/** A quiet disclosure next to the Goal overview: what the Sustainable
+ * Development Goals are, in plain words, with the official site. */
+function GoalsExplainer() {
+  return (
+    <details className={styles.explainer}>
+      <summary>
+        <Info aria-hidden className={styles.explainerIcon} />
+        What are the Sustainable Development Goals?
+        <ChevronDown aria-hidden className={styles.aboutChevron} />
+      </summary>
+      <div className={styles.explainerBody}>
+        <p>
+          In 2015, all UN Member States agreed on 17 Sustainable Development
+          Goals (SDGs), also called the Global Goals, as the core of the 2030
+          Agenda for Sustainable Development. They are a shared plan to end
+          poverty and hunger, protect the planet, and make sure that all people
+          can live in peace and prosperity by 2030.
+        </p>
+        <p>
+          Each Goal has targets that countries measure their progress against.
+          UN organizations help countries reach them and report which Goals
+          their spending supports. The overview below shows that spending.
+        </p>
+        <p>
+          <a href="https://sdgs.un.org/goals" target="_blank" rel="noreferrer">
+            The 17 Goals on the UN website
+          </a>
+        </p>
+      </div>
+    </details>
   );
 }
 

@@ -67,3 +67,56 @@ export function squarify(values: number[], frame: Rect): Rect[] {
   if (row.length) layRow(row);
   return out;
 }
+
+/** Squarified treemap with a gap of `gap` between neighbours, whose
+ * VISIBLE rectangles (the cells net of the gaps) have areas proportional
+ * to `values`. A fixed gap takes a larger share from a small cell than
+ * from a large one, so the cells are laid out on corrected weights,
+ * found by a few rounds of fixed-point iteration (stops at 0.1 % error).
+ * Returns the visible rect of each value, in input order; together with
+ * the gaps they fill `frame` exactly. */
+export function squarifyGapped(
+  values: number[],
+  frame: Rect,
+  gap: number,
+): Rect[] {
+  /* Cells are laid out on the frame grown by `gap`; the visible part of
+   * a cell is the cell less `gap` on the right and the bottom. */
+  const grown = { ...frame, w: frame.w + gap, h: frame.h + gap };
+  const visible = (cell: Rect): Rect => ({
+    x: cell.x,
+    y: cell.y,
+    w: Math.max(0, cell.w - gap),
+    h: Math.max(0, cell.h - gap),
+  });
+  const targets = values.map((value) => Math.max(0, value));
+  const total = targets.reduce((sum, value) => sum + value, 0);
+  let weights = targets;
+  let best = squarify(weights, grown).map(visible);
+  if (!total || gap <= 0) return best;
+  let bestError = Infinity;
+  for (let round = 0; round < 60; round += 1) {
+    const rects = squarify(weights, grown).map(visible);
+    const areas = rects.map((rect) => rect.w * rect.h);
+    const shown = areas.reduce((sum, area) => sum + area, 0);
+    let error = 0;
+    const next = weights.map((weight, index) => {
+      if (!targets[index]) return 0;
+      const target = (targets[index] / total) * shown;
+      const area = areas[index];
+      if (area <= 0) {
+        error = Infinity;
+        return weight * 2;
+      }
+      error = Math.max(error, Math.abs(area - target) / target);
+      return weight * (target / area);
+    });
+    if (error < bestError) {
+      best = rects;
+      bestError = error;
+    }
+    if (error < 0.001) break;
+    weights = next;
+  }
+  return best;
+}

@@ -287,22 +287,6 @@ export function tint(color: string, percent: number) {
   return `color-mix(in oklab, ${color} ${percent}%, white)`;
 }
 
-/** Strategy leads can end in the stub of a cut list: "… It will." or
- * "… Specifically, the subprogramme will." End at the sentence before;
- * null when nothing but the stub is left. */
-export function dropListStub(text: string): string | null {
-  const isStub = (sentence: string) =>
-    sentence.endsWith(":") ||
-    /\b(?:will|to|include|includes|including|following|are|is)\.$/iu.test(
-      sentence,
-    ) ||
-    sentence.split(/\s+/).length <= 3;
-  const trimmed = text.trim();
-  const match = trimmed.match(/^([\s\S]*[.!?])\s+([^.!?]+[.:]?)$/u);
-  if (!match) return isStub(trimmed) ? null : trimmed;
-  return isStub(match[2].trim()) ? match[1] : trimmed;
-}
-
 /** The chapter headline names peacekeeping, whose budgets are not in the
  * money shown here. */
 export function mentionsPeacekeeping(story: Pick<Story, "headline">) {

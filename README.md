@@ -112,8 +112,11 @@ it with `node scripts/compare-programmes-sections.mjs ../open ../programme-budge
 The entity directory uses `data/system-entities.json`, a local 2025 snapshot of
 Open UN's CEB SDG expenditure, entity expenditure totals and organization
 grouping. Source URLs pinned to repository commits are recorded in the snapshot.
-Descriptions and available logos come from the UN System Chart; missing logos
-use a generic icon. The earlier `data/systemchart-entity-documents.json` snapshot
+Descriptions and available logos come from the UN System Chart. Logos the
+System Chart does not have were researched and saved under
+`public/images/org-logos/`, each with its source, licence or terms and date in
+`data/sources/org-logos.json` (ready to go into the System Chart Airtable);
+organizations without any logo show their acronym. The earlier `data/systemchart-entity-documents.json` snapshot
 is retained as an input for its cleaned strategic plan and results framework
 links. Annual reports are intentionally inactive placeholders, and the five
 impact statements per entity are explicitly labelled illustrative copy.

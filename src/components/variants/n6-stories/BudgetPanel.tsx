@@ -13,7 +13,6 @@ import {
 } from "../shared/money";
 import { entityLabel, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
-import type { UnitText } from "./data";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import {
   officeRests,
@@ -26,7 +25,11 @@ import {
   type OfficeRest,
   type Story,
 } from "./model";
-import { ProgrammePanel, type AreaTotal } from "./ProgrammePanel";
+import {
+  OfficeOverview,
+  ProgrammePanel,
+  type AreaTotal,
+} from "./ProgrammePanel";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
 
@@ -433,12 +436,15 @@ function SectionLevelBody({
   units,
   budget,
   year,
+  query,
   onOpen,
 }: {
   section: BudgetSectionNode;
   units: ProgrammeUnit[];
   budget: Shared["budget"];
   year: number;
+  /** The free-text search: its words are marked in the overview. */
+  query?: string | null;
   onOpen: (level: BudgetLevel) => void;
 }) {
   const several = section.offices.length > 1;
@@ -448,6 +454,10 @@ function SectionLevelBody({
         // An office header only where it groups rows: more than one office
         // in the section, and more than one unit in this office.
         const header = several && office.units.length > 1;
+        // The office overview (in full, as in the budget) where it is about
+        // this office alone: under its header, or above the rows of a
+        // one-office section.
+        const overview = header || !several;
         return (
           <section key={office.entity.id}>
             {header && (
@@ -457,7 +467,15 @@ function SectionLevelBody({
                   ` · ${entityLabel(office.entity)}`}
               </h3>
             )}
-            <ul className={cn("space-y-2", header && "mt-3")}>
+            {overview && (
+              <OfficeOverview
+                entityId={office.entity.id}
+                label={null}
+                query={query}
+                className={header ? "mt-2" : undefined}
+              />
+            )}
+            <ul className={cn("space-y-2", (header || overview) && "mt-4")}>
               <UnitRows
                 units={office.units}
                 all={units}
@@ -483,7 +501,6 @@ export function BudgetPanel({
   tree,
   units,
   stories,
-  texts,
   matches,
   returnFocus,
   onOpen,
@@ -493,6 +510,7 @@ export function BudgetPanel({
   budget,
   mandates,
   context,
+  query,
 }: {
   /** The levels so far; the last one shows (never a result). */
   stack: BudgetLevel[];
@@ -500,13 +518,14 @@ export function BudgetPanel({
   /** Every programme unit with results (all chapters). */
   units: ProgrammeUnit[];
   stories: Story[];
-  texts: Record<string, UnitText> | null;
   /** Ids of the results that pass the filter; null: no filter. */
   matches: Set<string> | null;
   returnFocus: ReturnFocus;
   onOpen: (level: BudgetLevel) => void;
   onBack: () => void;
   onClose: () => void;
+  /** The free-text search: its words are marked on the result cards. */
+  query?: string | null;
 } & Shared) {
   const level = stack.at(-1)!;
   const year = edition - 2;
@@ -543,7 +562,6 @@ export function BudgetPanel({
         unitMoney={money.own}
         office={money.office}
         noMoney={money.noMoney}
-        text={texts?.[unit.key] ?? null}
         trail={<Trail steps={unitTrail(unit)} onStep={onOpen} />}
         onBack={back}
         backLabel="Back"
@@ -553,6 +571,7 @@ export function BudgetPanel({
         budget={budget}
         mandates={mandates}
         context={context}
+        query={query}
       />
     );
   }
@@ -585,6 +604,7 @@ export function BudgetPanel({
           section={section}
           units={units}
           budget={budget}
+          query={query}
           year={year}
           onOpen={onOpen}
         />

@@ -17,6 +17,29 @@ export function formatBudgetHeading(heading: string) {
 
 const paragraphNumber =
   /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|\d{1,3}\.)\s+(?=[\p{Lu}“‘"'(])/u;
+/** The roman numeral after `index` items: nextRoman[4] is "v". */
+const nextRoman = [
+  "i",
+  "ii",
+  "iii",
+  "iv",
+  "v",
+  "vi",
+  "vii",
+  "viii",
+  "ix",
+  "x",
+  "xi",
+  "xii",
+  "xiii",
+  "xiv",
+  "xv",
+  "xvi",
+  "xvii",
+  "xviii",
+  "xix",
+  "xx",
+];
 const listMarker = /^\(([a-z]|[ivxlcdm]{2,})\)\s+/i;
 const inlineAlpha = /(:\s+)\(a\)\s+.+;\s*\(b\)\s+/i;
 const inlineRoman = /(:\s+)\(i\)\s+.+;\s*\(ii\)\s+/i;
@@ -67,11 +90,15 @@ export function formatBudgetText(
       const item = current.at(-1);
       // Lower-roman bullets follow a lettered item ending in a colon.
       // A standalone '(i)' following '(h)' is the ninth lettered bullet.
+      // In an open roman list, a single '(v)' or '(x)' is roman when it is
+      // the next numeral ('(x)' after '(ix)') and not the next letter.
       const nested =
         item &&
-        ((letter === "i" && lastLetter !== "h" && item.text.endsWith(":")) ||
-          (/^[ivxlcdm]{2,}$/.test(letter) && item.children.length > 0) ||
-          (letter === "v" && item.children.length > 0 && lastLetter !== "u"));
+        (item.children.length > 0
+          ? /^[ivxlcdm]{2,}$/.test(letter) ||
+            (letter === nextRoman[item.children.length] &&
+              letter.charCodeAt(0) !== lastLetter.charCodeAt(0) + 1)
+          : letter === "i" && lastLetter !== "h" && item.text.endsWith(":"));
       if (nested) {
         item.children.push(text);
       } else {

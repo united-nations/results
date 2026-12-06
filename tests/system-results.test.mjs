@@ -60,7 +60,8 @@ test("annual report button: only a verified URL, none for withheld rows", () => 
     assert.equal(item.annualReportUrl, row.url);
   }
   assert.match(card("UNICEF").annualReportUrl, /^https:\/\//);
-  assert.equal(card("IOM").annualReportUrl, null); // not verified
+  // Verified by the 2025 results extraction, which downloaded the PDF.
+  assert.match(card("IOM").annualReportUrl, /governingbodies\.iom\.int/);
   assert.equal(card("Peacekeeping Operations").annualReportUrl, null); // DPO
 });
 

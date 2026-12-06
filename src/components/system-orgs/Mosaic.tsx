@@ -12,13 +12,17 @@ import {
   year,
   type Group,
 } from "./model";
-import { squarify, type Rect } from "./treemap";
+import { squarifyGapped, type Rect } from "./treemap";
 import styles from "./orgs.module.css";
 
 type Placed = { group: Group; rect: Rect };
 type Band = { name: string; rect: Rect; spending: number };
 
+/** Space between tiles; with "Group goals" on, also the padding of a
+ * group band around its tiles. */
 const GAP = 3;
+/** Space between the group bands ("Group goals"). */
+const BAND_GAP = 10;
 const BAND = 26;
 
 function layout(
@@ -29,9 +33,10 @@ function layout(
 ): { tiles: Placed[]; bands: Band[] } {
   const frame = { x: 0, y: 0, w: width, h: height };
   if (!byPillar) {
-    const rects = squarify(
+    const rects = squarifyGapped(
       groups.map((group) => group.spending),
       frame,
+      GAP,
     );
     return {
       tiles: groups.map((group, index) => ({ group, rect: rects[index] })),
@@ -48,17 +53,21 @@ function layout(
       spending: members.reduce((sum, group) => sum + group.spending, 0),
     };
   });
-  const outer = squarify(
+  /* Bands BAND_GAP apart; the visible area of each band is proportional
+   * to its spending (squarifyGapped). Inside a band: its label strip, a
+   * GAP padding, and tiles GAP apart. */
+  const outer = squarifyGapped(
     sets.map((set) => set.spending),
     frame,
+    BAND_GAP,
   );
   const tiles: Placed[] = [];
   const bands: Band[] = [];
   sets.forEach((set, index) => {
     const rect = outer[index];
-    const band = rect.h > 90 && rect.w > 70 ? BAND : 0;
+    const band = hasLabel(rect) ? BAND : 0;
     bands.push({ name: set.pillar.name, rect, spending: set.spending });
-    const inner = squarify(
+    const inner = squarifyGapped(
       set.members.map((group) => group.spending),
       {
         x: rect.x + GAP,
@@ -66,6 +75,7 @@ function layout(
         w: Math.max(0, rect.w - 2 * GAP),
         h: Math.max(0, rect.h - band - 2 * GAP),
       },
+      GAP,
     );
     set.members.forEach((group, memberIndex) =>
       tiles.push({ group, rect: inner[memberIndex] }),
@@ -73,6 +83,9 @@ function layout(
   });
   return { tiles, bands };
 }
+
+/** A band shows its label (and leaves room for it) when it is large. */
+const hasLabel = (rect: Rect) => rect.h > 90 && rect.w > 70;
 
 /** The opening graphic: one tile per goal, function or System Chart group,
  * its area proportional to 2025 expenditure. Tiles are toggle buttons that
@@ -181,6 +194,7 @@ export function Mosaic({
     <div
       ref={box}
       className={styles.mosaic}
+      data-pillars={byPillar || undefined}
       style={{ height: size.height }}
       role="group"
       aria-label={label}
@@ -197,7 +211,7 @@ export function Mosaic({
             height: band.rect.h,
           }}
         >
-          {band.rect.h > 90 && band.rect.w > 70 && (
+          {hasLabel(band.rect) && (
             <span className={styles.bandLabel}>
               {band.name}
               {band.rect.w > 150 && (
@@ -212,8 +226,8 @@ export function Mosaic({
         </div>
       ))}
       {tiles.map(({ group, rect }) => {
-        const w = rect.w - GAP;
-        const h = rect.h - GAP;
+        const w = rect.w;
+        const h = rect.h;
         const size =
           w >= 170 && h >= 130
             ? "lg"
@@ -320,4 +334,4 @@ export function Mosaic({
   );
 }
 
-const isSmall = (rect: Rect) => rect.w - GAP < 92 || rect.h - GAP < 72;
+const isSmall = (rect: Rect) => rect.w < 92 || rect.h < 72;

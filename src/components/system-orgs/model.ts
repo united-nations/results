@@ -21,6 +21,7 @@ import { formatBudget } from "@un-eosg/ui/format-budget";
 import { normalizeSearchText } from "@/lib/search-text";
 import snapshot from "../../../data/system-entities.json";
 import functionSnapshot from "../../../data/system-entity-functions-2025.json";
+import orgLogos from "../../../data/sources/org-logos.json";
 
 export { snapshot, functionSnapshot };
 export const money = formatBudget;
@@ -99,9 +100,7 @@ export const goalShortNames: Record<number, string> = {
 /* The five Ps (People, Planet, Prosperity, Peace, Partnership) are named
  * in the preamble of the 2030 Agenda (A/RES/70/1). The resolution does not
  * assign Goals to them; this Goal → P grouping is a common reading, not an
- * official UN list (see fivePsNote). */
-export const fivePsNote =
-  "The five Ps come from the preamble of the 2030 Agenda (A/RES/70/1). Placing each Goal under one P is a common reading, not an official UN list.";
+ * official UN list (the "About these numbers" list says so). */
 export type Pillar = { name: string; goals: number[]; icon: LucideIcon };
 export const pillars: Pillar[] = [
   { name: "People", goals: [1, 2, 3, 4, 5], icon: Users },
@@ -189,6 +188,20 @@ const plainNames: Record<string, string> = {
 export const plainName = (entity: Entity) =>
   plainNames[entity.code] ??
   entity.name.replace(/^United Nations\b/, "UN").replace(/'/g, "’");
+
+/* Logos researched for organizations without a UN System Chart logo
+ * (data/sources/org-logos.json: source, licence or terms, date). */
+const researchedLogos = new Map(
+  orgLogos.logos.flatMap((entry) =>
+    entry.status === "researched" && entry.file
+      ? [[entry.entity, entry.file] as const]
+      : [],
+  ),
+);
+/** Logo of an organization: the UN System Chart logo (in the snapshot),
+ * else a researched one, else null (the card shows a monogram). */
+export const logoOf = (entity: Entity): string | null =>
+  entity.logo ?? researchedLogos.get(entity.code) ?? null;
 
 /** Title of a card and of the side panel: the acronym, or a short name
  * where CEB uses a long one. The URL (?org=) keeps the CEB code. */

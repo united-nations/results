@@ -1,6 +1,6 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- Local snapshot logos. */
+/* eslint-disable @next/next/no-img-element -- Local logos and Goal artwork. */
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,7 +17,6 @@ import {
 import { ResultItem } from "./ResultItem";
 import { HighlightText } from "./HighlightText";
 import { withBasePath } from "@/lib/paths";
-import { cn } from "@/lib/utils";
 import {
   entityColor,
   entityTitle,
@@ -25,6 +24,7 @@ import {
   goalShortNames,
   goalSplit,
   inkOn,
+  logoOf,
   money,
   monogram,
   plainName,
@@ -36,29 +36,28 @@ import {
 } from "./model";
 import styles from "./orgs.module.css";
 
-/** Acronym monogram on the tint of the organization's largest Goal (all
- * cards use it, so that the grid reads as one set). `logo` shows the
- * System Chart logo instead, where one exists (panel). */
+/** The organization's logo (UN System Chart, or researched: see
+ * data/sources/org-logos.json); the acronym monogram on the tint of its
+ * largest Goal where no logo is known. */
 export function EntityLogo({
   entity,
   size = "md",
-  logo = false,
 }: {
   entity: Entity;
   size?: "sm" | "md" | "lg";
-  logo?: boolean;
 }) {
+  const logo = logoOf(entity);
   const text = monogram(entity);
   return (
     <span
       className={styles.logo}
       data-size={size}
-      data-image={logo && entity.logo ? "" : undefined}
+      data-image={logo ? "" : undefined}
       style={toneStyle(entityColor(entity))}
     >
-      {logo && entity.logo ? (
+      {logo ? (
         <img
-          src={withBasePath(entity.logo)}
+          src={withBasePath(logo)}
           alt=""
           width={72}
           height={72}
@@ -77,32 +76,8 @@ export function EntityLogo({
   );
 }
 
-/** Thin bar of an organization's 2025 spending split by goal. */
-export function GoalSplitBar({
-  entity,
-  className,
-}: {
-  entity: Entity;
-  className?: string;
-}) {
-  const split = goalSplit(entity);
-  const sum = split.reduce((total, item) => total + item.amount, 0);
-  return (
-    <span aria-hidden className={cn(styles.splitBar, className)}>
-      {split.map(({ goal, amount }) => (
-        <span
-          key={goal.number}
-          style={{
-            flexGrow: amount / sum,
-            background: goalColors[goal.number],
-          }}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** Small square goal badge with its number in the goal colour. */
+/** Small square goal badge with its number in the goal colour (used where
+ * a Goal has no artwork: "Other mandated work"). */
 export function GoalBadge({ goal }: { goal: number }) {
   const color = goalColors[goal];
   return (
@@ -138,11 +113,16 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
   ),
 ];
 
-/** An organization: monogram, acronym and plain name, then its results
- * (a reviewed 2025 result, else its 2024 highlight), its 2025 spending and
- * top goals, and link buttons (annual report, plans, this site's
- * Secretariat pages). The acronym opens the side panel; the whole card is
- * its click target. */
+/** One organization, in the same four rows on every card (the rows line up
+ * across a grid row, see .card in orgs.module.css):
+ * 1. logo, acronym and plain name;
+ * 2. one result: the best reviewed result from its report for 2025, else
+ *    its 2024 highlight (labelled), else a short note;
+ * 3. one line of money and its three largest Goals as small icons;
+ * 4. small text links.
+ * The result is the focal point; the head is quiet, money and Goals are
+ * secondary, the links tertiary. Everything else is in the side panel. The acronym opens the panel; the
+ * whole card is its click target. */
 export function EntityCard({
   entity,
   group,
@@ -154,15 +134,13 @@ export function EntityCard({
   results?: OrgResults;
   onOpen: (entity: Entity) => void;
 }) {
-  const split = goalSplit(entity);
-  const sum = split.reduce((total, item) => total + item.amount, 0);
   const name = plainName(entity);
   const here = group && group.lens !== "system" ? group.amountOf(entity) : 0;
   const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
+  const goals = goalSplit(entity).slice(0, 3);
   return (
     <article className={styles.card} style={toneStyle(entityColor(entity))}>
-      <GoalSplitBar entity={entity} className={styles.cardBar} />
       <div className={styles.cardHead}>
         <EntityLogo entity={entity} />
         <div className="min-w-0">
@@ -181,106 +159,130 @@ export function EntityCard({
           )}
         </div>
       </div>
-      {results && <CardResult results={results} />}
-      <div className={styles.cardMoney}>
-        {here > 0 && group ? (
-          <>
-            <span className={styles.cardAmount}>{money(here)}</span>
-            <span className={styles.cardMoneyLabel}>
-              on {group.short.toLowerCase()} in {year} · of{" "}
-              {money(entity.spending)} in all
-            </span>
-          </>
-        ) : (
-          <>
-            <span className={styles.cardAmount}>{money(entity.spending)}</span>
-            <span className={styles.cardMoneyLabel}>{year} expenditure</span>
-          </>
+
+      <CardResult entity={entity} results={results} />
+
+      <div className={styles.cardFacts}>
+        <p className={styles.cardMoney}>
+          {here > 0 && group ? (
+            <>
+              <strong>{money(here)}</strong> on {group.short.toLowerCase()}{" "}
+              <span className={styles.cardMoneyRest}>
+                of {money(entity.spending)} spent in {year}
+              </span>
+            </>
+          ) : (
+            <>
+              <strong>{money(entity.spending)}</strong> spent in {year}
+            </>
+          )}
+        </p>
+        {goals.length > 0 && (
+          <ul
+            className={styles.cardGoals}
+            aria-label={`Largest Goals by ${year} spending`}
+          >
+            {goals.map(({ goal }) => (
+              <li key={goal.number} title={goalName(goal.number)}>
+                {goal.icon ? (
+                  <img
+                    src={withBasePath(goal.icon)}
+                    alt={goalName(goal.number)}
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    className={styles.cardGoalIcon}
+                  />
+                ) : (
+                  <>
+                    <GoalBadge goal={goal.number} />
+                    <span className="sr-only">{goalName(goal.number)}</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-      {split.length > 0 && (
-        <ul className={styles.cardGoals} aria-label="Largest goals">
-          {split.slice(0, 3).map(({ goal, amount }) => (
-            <li key={goal.number}>
-              <GoalBadge goal={goal.number} />
-              <span className={styles.cardGoalName}>
-                {goalShortNames[goal.number]}
-              </span>
-              <span className={styles.cardGoalShare}>
-                {Math.round((amount / sum) * 100) || "<1"}%
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(internal.length > 0 || docs.length > 0) && (
-        <div className={styles.cardDocs}>
-          {internal.map((link) => (
-            <Link key={link.href} href={link.href} className={styles.docPill}>
-              {link.label}
-              <ArrowRight aria-hidden className={styles.docArrow} />
-            </Link>
-          ))}
-          {docs.map((doc) => (
-            <a
-              key={doc.label}
-              href={doc.href}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.docPill}
-              aria-label={`${doc.label} of ${entity.code} (opens in a new tab)`}
-            >
-              {doc.label}
-              <ArrowUpRight aria-hidden className={styles.docArrow} />
-            </a>
-          ))}
-        </div>
-      )}
+
+      <div className={styles.cardDocs}>
+        {internal.map((link) => (
+          <Link key={link.href} href={link.href} className={styles.cardLink}>
+            {link.label}
+            <ArrowRight aria-hidden className={styles.docArrow} />
+          </Link>
+        ))}
+        {docs.map((doc) => (
+          <a
+            key={doc.label}
+            href={doc.href}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.cardLink}
+            aria-label={`${doc.label} of ${entity.code} (opens in a new tab)`}
+          >
+            {doc.label}
+            <ArrowUpRight aria-hidden className={styles.docArrow} />
+          </a>
+        ))}
+      </div>
     </article>
   );
 }
 
-/** The results on a card: up to two results from the report for 2025
- * (best first, see cardResults), then the 2024 highlight, each labelled. */
-function CardResult({ results }: { results: OrgResults }) {
-  const shown = cardResults(results.results2025);
-  const more2025 = results.results2025.length - shown.length;
-  const lead = results.lead;
-  const more2024 = results.highlights2024.length - 1;
-  return (
-    <>
-      {shown.length > 0 && (
-        <div className={styles.cardResult}>
-          <span className={styles.blockLabel}>Results in 2025</span>
-          <ul className={styles.cardResults}>
-            {shown.map((result) => (
-              <li key={result.id}>
-                <ResultItem result={result} />
-              </li>
-            ))}
-          </ul>
-          {more2025 > 0 && (
-            <p className={styles.cardMore}>{more2025} more in the profile</p>
-          )}
-        </div>
-      )}
-      {lead && (
-        <div
-          className={styles.cardResult}
-          data-secondary={shown.length ? "" : undefined}
-        >
-          <span className={styles.blockLabel}>{highlightLabel}</span>
-          <p className={styles.cardQuote}>
-            {lead.department && (
-              <span className={styles.department}>{lead.department}</span>
-            )}
-            <HighlightText record={lead} />
+const goalName = (number: number) =>
+  number ? `Goal ${number}: ${goalShortNames[number]}` : goalShortNames[0];
+
+/** Row 2 of a card: one result, labelled. A reviewed 2025 result when
+ * there is one (best first, see cardResults), else the 2024 highlight,
+ * else a note. The number of further results points to the panel. */
+function CardResult({
+  entity,
+  results,
+}: {
+  entity: Entity;
+  results?: OrgResults;
+}) {
+  const [best] = cardResults(results?.results2025 ?? [], 1);
+  const lead = results?.lead ?? null;
+  if (best) {
+    const more = (results?.results2025.length ?? 1) - 1;
+    return (
+      <div className={styles.cardResult}>
+        <span className={styles.blockLabel}>Result in {year}</span>
+        <ResultItem result={best} />
+        {more > 0 && (
+          <p className={styles.cardMore}>
+            {more} more {more === 1 ? "result" : "results"} in the profile
           </p>
-          {more2024 > 0 && !shown.length && (
-            <p className={styles.cardMore}>{more2024} more in the profile</p>
+        )}
+      </div>
+    );
+  }
+  if (lead) {
+    const more = (results?.highlights2024.length ?? 1) - 1;
+    return (
+      <div className={styles.cardResult} data-secondary="">
+        <span className={styles.blockLabel}>{highlightLabel}</span>
+        <p className={styles.cardQuote}>
+          {lead.department && (
+            <span className={styles.department}>{lead.department}</span>
           )}
-        </div>
-      )}
-    </>
+          <HighlightText record={lead} />
+        </p>
+        {more > 0 && (
+          <p className={styles.cardMore}>
+            {more} more {more === 1 ? "highlight" : "highlights"} in the profile
+          </p>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className={styles.cardResult} data-empty="">
+      <p className={styles.cardEmpty}>
+        No results from {entity.code}’s reports are compiled here yet.
+      </p>
+    </div>
   );
 }

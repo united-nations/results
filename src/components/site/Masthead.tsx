@@ -111,8 +111,10 @@ const canHover = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-/** A top-level section: the label links to the section, the chevron (and
- * hovering, on devices that can hover) opens a panel with its pages. */
+/** A top-level section. The label is a disclosure button: a click, Enter or
+ * Space opens a panel with the section's pages, and the reader then picks
+ * one. Hovering also opens the panel on devices that can hover; a click
+ * after a hover keeps it open. Escape closes it. */
 function NavGroup({
   section,
   active,
@@ -127,26 +129,36 @@ function NavGroup({
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  /** True while the panel is open only because the pointer is over it. */
+  const byHover = useRef(false);
 
   const schedule = (next: boolean, delay: number) => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setOpen(next), delay);
+    timer.current = window.setTimeout(() => {
+      byHover.current = next;
+      setOpen(next);
+    }, delay);
   };
+  const close = useCallback(() => {
+    window.clearTimeout(timer.current);
+    byHover.current = false;
+    setOpen(false);
+  }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
+      if (!root.current?.contains(event.target as Node)) close();
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  }, [open, close]);
 
   const onKeyDown = (event: ReactKeyboardEvent) => {
     if (event.key === "Escape" && open) {
       event.stopPropagation();
-      setOpen(false);
+      close();
       toggle.current?.focus();
     }
   };
@@ -158,41 +170,42 @@ function NavGroup({
       data-active={active || undefined}
       data-open={open || undefined}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse" && canHover()) schedule(true, 90);
+        if (event.pointerType !== "mouse" || !canHover()) return;
+        if (open) window.clearTimeout(timer.current);
+        else schedule(true, 90);
       }}
       onPointerLeave={(event) => {
-        if (event.pointerType === "mouse" && canHover()) schedule(false, 200);
+        if (event.pointerType !== "mouse" || !canHover()) return;
+        if (open && !byHover.current) return;
+        schedule(false, 200);
       }}
       onBlur={(event) => {
         if (!root.current?.contains(event.relatedTarget as Node | null))
-          setOpen(false);
+          close();
       }}
       onKeyDown={onKeyDown}
     >
-      <span className={styles.navPill}>
-        <Link
-          href={section.href}
-          aria-current={active ? "true" : undefined}
-          className={styles.navLink}
-          onClick={() => setOpen(false)}
-        >
-          {section.label}
-        </Link>
-        <button
-          ref={toggle}
-          type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          aria-label={`${section.label} pages`}
-          className={styles.navToggle}
-          onClick={() => {
-            window.clearTimeout(timer.current);
-            setOpen((value) => !value);
-          }}
-        >
-          <ChevronDown aria-hidden />
-        </button>
-      </span>
+      <button
+        ref={toggle}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-current={active ? "true" : undefined}
+        className={styles.navToggle}
+        onClick={() => {
+          window.clearTimeout(timer.current);
+          if (open && byHover.current) {
+            // Opened by hovering: the click keeps it open.
+            byHover.current = false;
+            return;
+          }
+          byHover.current = false;
+          setOpen((value) => !value);
+        }}
+      >
+        {section.label}
+        <ChevronDown aria-hidden />
+      </button>
       {active && (
         <ColorStrip
           segments={section.segments}
@@ -211,7 +224,7 @@ function NavGroup({
           <SectionPages
             section={section}
             currentPath={currentPath}
-            onNavigate={() => setOpen(false)}
+            onNavigate={close}
           />
         </div>
       </div>

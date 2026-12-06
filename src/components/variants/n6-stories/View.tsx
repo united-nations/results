@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { DisplayTitle, Eyebrow } from "@/components/look";
+import { cn } from "@/lib/utils";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
@@ -28,7 +29,6 @@ import { BackLink } from "./Drawer";
 import { ResultNavProvider, type OpenResult } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
 import { programmeUnitKey } from "@/lib/secretariat-context";
-import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { chapterAbout, landedUrl, landingChapter } from "./landing";
 import { setPageCarry } from "@/components/site/page-carry";
@@ -38,7 +38,7 @@ import {
   panelOnPopstate,
   panelPatch,
 } from "./panel-url";
-import { Mosaic, MosaicStrip } from "./Mosaic";
+import { AreaStrip } from "./AreaStrip";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
 import styles from "./stories.module.css";
@@ -123,9 +123,6 @@ export default function View(props: VariantProps) {
   );
 
   const { filterOptions } = props;
-  // Strategy paragraphs from ./data.ts (server data of this view); null
-  // until the loader is wired, then the panels use the short lead.
-  const texts = (props.data as StoriesData | undefined)?.units ?? null;
 
   // The budget browser (D4): every programme unit with results.
   const allUnits = useMemo(
@@ -286,15 +283,11 @@ export default function View(props: VariantProps) {
       ]),
     );
   }, [stories, filter.isSet, filter.matches]);
-  // With a filter: only chapters with matches, most matches first.
+  // With a filter: only chapters with matches, still in report order (the
+  // strip above them keeps that order too).
   const shown = useMemo(() => {
     if (!filter.isSet) return stories;
-    return stories
-      .filter((story) => matches.get(story.id)?.results.length)
-      .toSorted(
-        (a, b) =>
-          matches.get(b.id)!.results.length - matches.get(a.id)!.results.length,
-      );
+    return stories.filter((story) => matches.get(story.id)?.results.length);
   }, [stories, matches, filter.isSet]);
   const counts = useMemo(
     () =>
@@ -307,6 +300,10 @@ export default function View(props: VariantProps) {
     [stories, matches],
   );
   const empty = stories.filter((story) => !shown.includes(story));
+  // Until the filter has read the URL, nothing is muted (no flash).
+  const muted = new Set(
+    filter.isSet && filter.ready ? empty.map((story) => story.id) : [],
+  );
   const matchIds = useMemo(
     () =>
       filter.isSet ? new Set(filter.matches.map((result) => result.id)) : null,
@@ -367,11 +364,11 @@ export default function View(props: VariantProps) {
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
 
-  // The chapter bar appears once the reader has passed the mosaic.
-  const mosaic = useRef<HTMLDivElement>(null);
+  // The chapter dots appear once the reader has passed the strip.
+  const strip = useRef<HTMLDivElement>(null);
   const [barVisible, setBarVisible] = useState(false);
   useEffect(() => {
-    const element = mosaic.current;
+    const element = strip.current;
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) =>
@@ -510,39 +507,25 @@ export default function View(props: VariantProps) {
           )}
         </header>
 
-        {/* The compact sentence (C4), sticky under the site header. */}
+        {/* The compact sentence (C4), sticky under the site header, on a
+            full-width band of the page colour with a hairline below, like
+            the header (no shadow; see .stickyBar). */}
         <div
-          className="sticky z-30 py-2"
-          style={{
-            top: belowHeader,
-            borderImage:
-              "linear-gradient(var(--background), var(--background)) fill 0 / / 0 100vmax",
-          }}
+          className={cn(styles.stickyBar, "sticky z-30 py-2")}
+          style={{ top: belowHeader }}
         >
           <SentenceFilter filter={filter} variant="compact" />
         </div>
 
-        <div
-          ref={mosaic}
-          className={
-            filter.isSet ? "pt-6 pb-10 sm:pt-8" : "pt-6 pb-16 sm:pt-8 sm:pb-24"
-          }
-        >
-          {filter.isSet ? (
-            shown.length > 0 && (
-              <MosaicStrip
-                stories={shown}
-                counts={filter.ready ? counts : null}
-                onJump={jump}
-              />
-            )
-          ) : (
-            // "Other work" has its chapter below; no extra line here.
-            <Mosaic
-              stories={stories.filter((story) => story.photo)}
-              onJump={jump}
-            />
-          )}
+        {/* One compact pill per chapter, the same with and without a
+            filter; the large photo tiles are on the home page. */}
+        <div ref={strip} className="pt-6 pb-10 sm:pt-8">
+          <AreaStrip
+            stories={stories}
+            counts={filter.ready ? counts : null}
+            muted={muted}
+            onJump={jump}
+          />
         </div>
 
         {shown.map((story, index) => (
@@ -553,7 +536,6 @@ export default function View(props: VariantProps) {
             filter={filter}
             eager={index === 0 && filter.isSet}
             scopeNote={index === 0 ? scopeNote : null}
-            texts={texts}
             onBudget={openBudget}
             onAnchor={keepInView}
             edition={edition}
@@ -624,6 +606,9 @@ export default function View(props: VariantProps) {
                   result={result}
                   context={context}
                   edition={edition}
+                  query={filter.state.query}
+                  related={unit.results}
+                  onOpenResult={(next) => openResult(next, null)}
                   open
                   onOpenChange={(next) => !next && setNav(null)}
                   onCloseAutoFocus={(event) => {
@@ -646,8 +631,8 @@ export default function View(props: VariantProps) {
               tree={tree}
               units={allUnits}
               stories={stories}
-              texts={texts}
               matches={matchIds}
+              query={filter.state.query}
               returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
               onOpen={go}
               onBack={back}

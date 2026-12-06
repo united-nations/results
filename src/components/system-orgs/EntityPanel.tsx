@@ -134,7 +134,7 @@ function PanelBody({
         highlightsSource={highlightsSource}
       />
       <div className={styles.panelStats}>
-        <EntityLogo entity={entity} size="lg" logo />
+        <EntityLogo entity={entity} size="lg" />
         <div>
           <span className={styles.panelBig}>{money(entity.spending)}</span>
           <span className={styles.panelBigLabel}>{year} expenditure</span>

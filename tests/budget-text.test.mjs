@@ -62,3 +62,21 @@ test("inline source outlines become bullets without stripping legal citations", 
     "Under article 5 (a) of the agreement, guidance continues.",
   );
 });
+
+test("formatBudgetText keeps a single (x) after (ix) in the roman list, and (i) after (h) a letter", () => {
+  const roman = [
+    "1.1 It will:\n(a) A;\n(b) B;\n(c) Respond by:",
+    ...["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi"].map(
+      (numeral) => `(${numeral}) item ${numeral};`,
+    ),
+  ].join("\n");
+  const [, list] = formatBudgetText([roman]);
+  assert.deepEqual(
+    list.items.map((item) => item.children.length),
+    [0, 0, 11],
+  );
+  const letters = formatBudgetText([
+    "1.2 It will:\n(a) A;\n(b) B;\n(c) C;\n(d) D;\n(e) E;\n(f) F;\n(g) G;\n(h) H:\n(i) I.",
+  ]);
+  assert.equal(letters[1].items.length, 9);
+});

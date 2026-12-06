@@ -60,29 +60,22 @@
   display: flex;
   align-items: center;
 }
-.navLink,
+/* The section label opens its pages; the chevron says that it does. */
 .navToggle {
   display: inline-flex;
   align-items: center;
+  gap: 0.25rem;
   height: 2.5rem;
+  border-radius: 999px;
+  padding-inline: 1rem 0.75rem;
   color: color-mix(in oklab, var(--foreground) 78%, transparent);
   font-size: 0.9375rem;
   font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
   transition:
     background-color 150ms ease-out,
     color 150ms ease-out;
-}
-.navLink {
-  border-radius: 999px 0 0 999px;
-  padding-inline: 1rem 0.5rem;
-  white-space: nowrap;
-}
-.navToggle {
-  justify-content: center;
-  width: 2rem;
-  border-radius: 0 999px 999px 0;
-  padding-inline-end: 0.25rem;
-  cursor: pointer;
 }
 .navToggle svg {
   width: 1rem;
@@ -92,31 +85,18 @@
 .navGroup[data-open] .navToggle svg {
   transform: rotate(180deg);
 }
-.navGroup:hover .navLink,
 .navGroup:hover .navToggle,
-.navGroup[data-open] .navLink,
 .navGroup[data-open] .navToggle {
   background: #f3f0ea;
   color: var(--foreground);
 }
-.navGroup[data-active] .navLink,
 .navGroup[data-active] .navToggle {
   color: var(--foreground);
   font-weight: 700;
 }
-/* One focus ring around the whole pill (label + chevron), never over the
-   label; the focused half also gets the hover fill. */
-.navPill {
-  display: flex;
-  border-radius: 999px;
-}
-.navPill:has(:focus-visible) {
+.navToggle:focus-visible {
   outline: 2px solid var(--color-un-blue);
   outline-offset: 2px;
-}
-.navLink:focus-visible,
-.navToggle:focus-visible {
-  outline: none;
   background: #f3f0ea;
   color: var(--foreground);
 }

@@ -5,6 +5,7 @@ import {
   type ResultHighlight,
 } from "@/lib/result-highlight";
 import { BigNumber } from "@/components/look/primitives";
+import { Highlight } from "./Highlight";
 import styles from "./card.module.css";
 
 type Figure = Extract<ResultHighlight, { kind: "figure" }>;
@@ -175,9 +176,12 @@ export function FigureProgress({
 /** Small line chart of a result figure: actual values as a filled line,
  * planned values as hollow dots, the final target as a larger ring. The x
  * axis spans only the years with data; the y axis starts at zero so heights
- * compare honestly. Set `planned` to false to draw actual values only. The
- * caption names the values, so the chart is hidden from assistive
- * technology. */
+ * compare honestly. Set `planned` to false to draw actual values only.
+ *
+ * The axis labels carry the numbers once: year and value at the first and
+ * the last point (flush with the text edges of the card) and at the report
+ * year when it falls between. No caption repeats them. The chart is hidden
+ * from assistive technology; `figureChartText` gives the same words. */
 export function FigureChart({
   figure,
   edition,
@@ -191,25 +195,16 @@ export function FigureChart({
 }) {
   const { actual, target } = figure;
   const planned = showPlanned ? figure.planned : [];
+  const labels = chartLabels(figure, edition, showPlanned);
+  if (!labels) return null;
+  const { start, end } = labels;
   const all = [...actual, ...planned];
-  if (all.length < 2) return null;
-  const years = all.map((point) => point.year);
-  const start = Math.min(...years);
-  const end = Math.max(...years);
-  if (end === start) return null;
   const max = Math.max(...all.map((point) => point.value), 0) || 1;
-  const x = (year: number) => 4 + ((year - start) / (end - start)) * 92;
+  // Dots stay inside the plot; the end labels sit flush with its edges.
+  const x = (year: number) => 2 + ((year - start) / (end - start)) * 96;
   const y = (value: number) => 92 - (value / max) * 80;
   const line = actual.map((point) => `${x(point.year)},${y(point.value)}`);
   const latest = actual.at(-1);
-  const now = edition - 2;
-  const ticks = [
-    ...new Set([
-      Math.ceil(start),
-      ...(now > start && now < end ? [now] : []),
-      Math.floor(end),
-    ]),
-  ];
   return (
     <span className={styles.chart} data-size={size} aria-hidden>
       <span className={styles.plot}>
@@ -255,17 +250,133 @@ export function FigureChart({
         ))}
       </span>
       <span className={styles.ticks}>
-        {ticks.map((year) => (
+        {labels.items.map((label, index) => (
           <span
-            key={year}
+            key={label.year}
             className={styles.tick}
-            data-now={year === now || undefined}
-            style={{ left: `${x(year)}%` }}
+            data-edge={
+              index === 0
+                ? "start"
+                : index === labels.items.length - 1
+                  ? "end"
+                  : undefined
+            }
+            style={
+              index > 0 && index < labels.items.length - 1
+                ? { left: `${x(label.year)}%` }
+                : undefined
+            }
           >
-            {year}
+            <span className={styles.tickYear}>
+              {label.planned ? `Target ${label.period}` : label.period}
+            </span>
+            {label.value && (
+              <span
+                className={styles.tickValue}
+                data-latest={label.latest || undefined}
+                data-planned={label.planned || undefined}
+              >
+                {label.value}
+              </span>
+            )}
           </span>
         ))}
       </span>
+    </span>
+  );
+}
+
+type ChartLabel = {
+  year: number;
+  period: string;
+  value: string | null;
+  latest: boolean;
+  planned: boolean;
+};
+
+/** The axis labels of FigureChart (null when no chart is drawn): the first
+ * and last year, and the report year when it falls between, each with the
+ * value of that year (the actual value; else the planned one). */
+function chartLabels(figure: Figure, edition: number, showPlanned: boolean) {
+  const planned = showPlanned ? figure.planned : [];
+  const all = [...figure.actual, ...planned];
+  if (all.length < 2) return null;
+  const years = all.map((point) => point.year);
+  const start = Math.min(...years);
+  const end = Math.max(...years);
+  if (end === start) return null;
+  const now = edition - 2;
+  const shownYears = [
+    ...new Set([start, ...(now > start && now < end ? [now] : []), end]),
+  ];
+  const latest = figure.actual.at(-1);
+  const points = shownYears.map((year) => {
+    const actual = figure.actual.find((point) => point.year === year);
+    const plan = planned.find((point) => point.year === year);
+    return { year, point: actual ?? plan, planned: !actual && !!plan };
+  });
+  const compact = points.some(
+    ({ point }) => point && Math.abs(point.value) >= 1_000_000,
+  );
+  const orLess = figure.lowerIsBetter
+    ? figure.percent
+      ? " or lower"
+      : " or fewer"
+    : "";
+  const items: ChartLabel[] = points.map(({ year, point, planned }) => ({
+    year,
+    period: point?.period ?? String(year),
+    value: point
+      ? `${figureValueText(figure, point.value, compact)}${planned ? orLess : ""}`
+      : null,
+    latest: !!point && point === latest,
+    planned,
+  }));
+  return { start, end, items };
+}
+
+/** The words of FigureChart's axis, for a screen-reader text:
+ * "2023: 128; 2025: 98". */
+export function figureChartText(
+  figure: Figure,
+  edition: number,
+  showPlanned = true,
+) {
+  const labels = chartLabels(figure, edition, showPlanned);
+  return labels
+    ? labels.items
+        .filter((label) => label.value)
+        .map(
+          (label) =>
+            `${label.planned ? "target " : ""}${label.period}: ${label.value}`,
+        )
+        .join("; ")
+    : null;
+}
+
+/** True when FigureChart draws a chart for these points. */
+function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
+  return chartLabels(figure, edition, showPlanned) !== null;
+}
+
+/** The share of the target, or a neutral note, for a figure whose chart
+ * already names the values (panel). Null when there is nothing to add. */
+function FigureNote({ figure }: { figure: Figure }) {
+  const latest = figure.actual.at(-1);
+  const { target } = figure;
+  if (!latest || !target) return null;
+  if (targetBelowValue(figure))
+    return (
+      <span className={styles.caption}>
+        The {target.period} target is lower than the {latest.period} value; the
+        budget does not explain the change.
+      </span>
+    );
+  if (figureMode(figure) !== "progress" || figure.percent) return null;
+  return (
+    <span className={styles.caption}>
+      <strong>{Math.round((latest.value / target.value) * 100)}%</strong> of the{" "}
+      {target.period} target reached in {latest.period}
     </span>
   );
 }
@@ -278,15 +389,42 @@ export function FigureSummary({
   size = "md",
   numberSize,
   detail = false,
+  query,
 }: {
   figure: Figure;
   edition: number;
-  size?: "md" | "lg";
+  /** "sm" (compact card): the number and its label only, no graphic or
+   * caption. */
+  size?: "sm" | "md" | "lg";
   numberSize?: "sm" | "md" | "lg";
-  /** Panel use: full caption with notes (see FigureCaption). */
+  /** Panel use: full caption with notes (see FigureCaption), and the
+   * chart with planned values wherever the values have a shape. */
   detail?: boolean;
+  /** Search words to mark in the label. */
+  query?: string | null;
 }) {
   const mode = figureMode(figure);
+  const compact = size === "sm";
+  const graphicSize = size === "lg" ? "lg" : "md";
+  // The panel draws the full chart (actual and planned values) wherever
+  // the values have a shape; the card draws a line for a trend only. A
+  // chart names its values on the axis, so no caption repeats them.
+  const fullChart =
+    !compact &&
+    detail &&
+    mode !== "value" &&
+    figureHasShape(figure) &&
+    chartDrawn(figure, edition, true);
+  const trendChart =
+    !compact &&
+    !fullChart &&
+    mode === "trend" &&
+    chartDrawn(figure, edition, false);
+  const chartText = fullChart
+    ? figureChartText(figure, edition, true)
+    : trendChart
+      ? figureChartText(figure, edition, false)
+      : null;
   return (
     <span className={styles.figure} data-size={size}>
       <span
@@ -303,7 +441,7 @@ export function FigureSummary({
               percent={figure.percent}
               scale={figure.scale}
               currency={figure.currency}
-              size={numberSize ?? (size === "lg" ? "lg" : "md")}
+              size={numberSize ?? (compact ? "sm" : graphicSize)}
               className={styles.targetNumber}
             />
           </span>
@@ -313,23 +451,37 @@ export function FigureSummary({
             percent={figure.percent}
             scale={figure.scale}
             currency={figure.currency}
-            size={numberSize ?? (size === "lg" ? "lg" : "md")}
+            size={numberSize ?? (compact ? "sm" : graphicSize)}
           />
         )}
         <span className={styles.figureLabel} title={figure.fullLabel}>
-          {figure.label}
+          <Highlight text={figure.label} query={query} />
         </span>
       </span>
-      {mode === "progress" && <FigureProgress figure={figure} size={size} />}
-      {mode === "trend" && (
-        <FigureChart
-          figure={figure}
-          edition={edition}
-          size={size}
-          planned={false}
-        />
+      {compact ? null : fullChart ? (
+        <>
+          <FigureChart figure={figure} edition={edition} size={graphicSize} />
+          <span className="sr-only">{chartText}</span>
+          <FigureNote figure={figure} />
+        </>
+      ) : trendChart ? (
+        <>
+          <FigureChart
+            figure={figure}
+            edition={edition}
+            size={graphicSize}
+            planned={false}
+          />
+          <span className="sr-only">{chartText}</span>
+        </>
+      ) : (
+        <>
+          {mode === "progress" && (
+            <FigureProgress figure={figure} size={graphicSize} />
+          )}
+          <FigureCaption figure={figure} detail={detail} />
+        </>
       )}
-      <FigureCaption figure={figure} detail={detail} />
     </span>
   );
 }

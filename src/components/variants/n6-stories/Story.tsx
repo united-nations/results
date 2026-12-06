@@ -51,7 +51,6 @@ import {
   type Story as StoryData,
 } from "./model";
 import { Trail, unitTrail } from "./BudgetPanel";
-import type { UnitText } from "./data";
 import { ResultNavProvider, useOpenResult } from "./ResultNav";
 import { ProgrammePanel } from "./ProgrammePanel";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
@@ -253,7 +252,6 @@ export function Story({
   filter,
   eager,
   scopeNote,
-  texts,
   onBudget,
   onAnchor,
   edition,
@@ -270,8 +268,6 @@ export function Story({
   eager: boolean;
   /** What the chapter money leaves out (C1); given to the first chapter. */
   scopeNote: string | null;
-  /** Strategy texts of the programme units (server data); null: none. */
-  texts: Record<string, UnitText> | null;
   /** Opens the budget browser at a level (from a programme's path). */
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
   /** Called before a chip changes the filter, to keep this chapter in view. */
@@ -498,6 +494,7 @@ export function Story({
                       edition={edition}
                       onOpen={openResult}
                       note={query ? searchMatch(result, query).note : null}
+                      query={query}
                     />
                   </li>
                 ))}
@@ -653,6 +650,7 @@ export function Story({
             story={story}
             unit={panel.unit}
             matched={matchedOf(panel.unit)}
+            query={query}
             areaTotal={
               // One base everywhere: the programme's budget section (S8).
               panel.unit.section
@@ -666,7 +664,6 @@ export function Story({
             unitMoney={money.units.get(panel.unit.key) ?? null}
             office={money.offices.get(panel.unit.entity.id) ?? null}
             noMoney={noMoney.get(panel.unit.key) ?? ""}
-            text={texts?.[panel.unit.key] ?? null}
             trail={
               <Trail
                 steps={unitTrail(panel.unit)}
