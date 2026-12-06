@@ -58,22 +58,23 @@ export function buildUnImpacts({ text, revision, cards }) {
   );
   assert.deepEqual(unused, [], `Map names without records: ${unused}`);
 
-  const strip = featured.map(([id, code]) => {
-    const record = records.find((item) => item.id === id);
-    if (!record) throw new Error(`Featured id ${id} not in the source`);
-    assert.equal(record.code, code, `Featured id ${id} is not ${code}`);
-    return id;
-  });
-  /* One lead sentence per card (and per body without a card), never one
-   * of the strip. */
+  const chosen = new Map(
+    featured.map(([id, code]) => {
+      const record = records.find((item) => item.id === id);
+      if (!record) throw new Error(`Featured id ${id} not in the source`);
+      assert.equal(record.code, code, `Featured id ${id} is not ${code}`);
+      return [code, record];
+    }),
+  );
+  assert.equal(chosen.size, featured.length, "Two featured ids for a card");
+  /* One lead sentence per card (and per body without a card). */
   const groups = new Map();
   for (const record of records) {
     const key = record.code ?? `body:${record.report}`;
     groups.set(key, [...(groups.get(key) ?? []), record]);
   }
-  const leads = [...groups.values()]
-    .map((group) => leadRule(group.filter((r) => !strip.includes(r.id))))
-    .filter(Boolean)
+  const leads = [...groups]
+    .map(([key, group]) => chosen.get(key) ?? leadRule(group))
     .map((record) => record.id)
     .sort((a, b) => a - b);
 
@@ -94,7 +95,6 @@ export function buildUnImpacts({ text, revision, cards }) {
       url: `https://github.com/kleinlennart/un-impacts/blob/${revision}/${impactsFile}`,
       sha256: createHash("sha256").update(text).digest("hex"),
     },
-    strip,
     leads,
     records,
   };

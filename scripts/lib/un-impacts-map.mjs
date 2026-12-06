@@ -1,7 +1,7 @@
 // Used by scripts/prepare-un-impacts.mjs and its tests.
 /* Source name → where the sentence shows on this site.
  * code: the organization card (Results code); null when the body has no
- *   card (it shows under "Other UN bodies").
+ *   card on the Organizations page (its sentences are kept, not shown).
  * department: the Secretariat department or office the sentence is about,
  *   for sentences shown under "UN Secretariat" or "Peacekeeping".
  * report: acronym of the row in data/annual-reports-2025.json whose report
@@ -66,10 +66,9 @@ export const nameMap = {
   "Spotlight Initiative": { code: null, report: "Spotlight Initiative" },
 };
 
-/** The highlights strip of the page, in this order: the clearest, most
- * concrete sentence of the largest organizations, chosen by hand (source
- * id → expected card, checked by the script). The cards then show another
- * sentence (leadRule), so no sentence shows twice. */
+/** The sentence a card shows first, chosen by hand for the largest
+ * organizations: the clearest, most concrete one (source id → expected
+ * card, checked by the script). Other cards use leadRule. */
 export const featured = [
   [85, "UNICEF"], // 1.5 billion polio vaccine doses
   [116, "WFP"], // 160 million people with food assistance
@@ -87,7 +86,7 @@ const concrete =
   /(\$\s?\d[\d.,]*\s?(M|K|million|billion)?\b)|(\d[\d.,]*\+?\s?(K|million|billion)?\s+(\S+\s+){0,3}?(people|persons|individuals|children|women|girls|refugees|households|families|patients|survivors|victims|voters|beneficiaries|doses|tonnes|tons|farmers|students|peacekeepers|staff|workers)\b)/i;
 const vague = /millions of|several/i;
 
-/** The sentence a card shows: the lowest id with a concrete count and
+/** The sentence a card shows when it is not in `featured`: the lowest id with a concrete count and
  * without vague words; else the lowest id without vague words; else the
  * lowest id. `records` must be sorted by id. */
 export function leadRule(records) {

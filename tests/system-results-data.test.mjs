@@ -57,7 +57,7 @@ test("csv: quoted fields parse; stray quotes and broken rows throw", () => {
   assert.throws(() => parseCsv("a,a\n1,2\n"), /duplicate header/);
 });
 
-test("un-impacts: 126 records with source, attribution, strip and leads", () => {
+test("un-impacts: 126 records with source, attribution and card leads", () => {
   assert.equal(impacts.records.length, 126);
   assert.equal(impacts.reportYear, 2024);
   assert.match(revision, /^[0-9a-f]{40}$/);
@@ -68,12 +68,12 @@ test("un-impacts: 126 records with source, attribution, strip and leads", () => 
   );
   const ids = impacts.records.map((record) => record.id);
   assert.equal(new Set(ids).size, ids.length, "duplicate id");
-  assert.deepEqual(
-    impacts.strip,
-    featured.map(([id]) => id),
-  );
-  for (const id of impacts.leads)
-    assert.ok(!impacts.strip.includes(id), `lead ${id} is in the strip`);
+  // Hand-picked leads win over the rule; one lead per card or body.
+  for (const [id] of featured) assert.ok(impacts.leads.includes(id), id);
+  const leadOwners = impacts.records
+    .filter((record) => impacts.leads.includes(record.id))
+    .map((record) => record.code ?? record.report);
+  assert.equal(new Set(leadOwners).size, leadOwners.length);
   // Rebuilding from the same text gives the committed file.
   const rebuilt = buildUnImpacts({
     text: impactsCsv(impactsRows),

@@ -35,7 +35,5 @@ writeFileSync(
 );
 const byId = new Map(output.records.map((record) => [record.id, record]));
 console.log(`${output.records.length} records at ${revision.slice(0, 7)}`);
-console.log("Strip:");
-for (const id of output.strip) console.log(`  ${byId.get(id).text}`);
 console.log("Card leads:");
 for (const id of output.leads) console.log(`  ${byId.get(id).text}`);
