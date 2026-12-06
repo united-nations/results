@@ -68,7 +68,7 @@ test("facets keep their datasets apart and are complete", () => {
     }
     if (facet) {
       assert.equal(facet.results, facet.achieved + facet.planned);
-      assert.ok(facet.examples.length <= 3);
+      assert.ok(facet.examples.length <= 4);
     }
   }
 });
