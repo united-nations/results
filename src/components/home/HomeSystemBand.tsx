@@ -56,6 +56,11 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
             text="Which organizations work on each Goal, and how much they spend"
           />
           <HomeEntry
+            href="/system/results/"
+            title="Results and annual reports"
+            text="Highlights from 2024 annual reports, and each organization’s report for 2025"
+          />
+          <HomeEntry
             href="/system/country-teams"
             title="Country-team plans"
             text={`${teams.latestPlans} latest plans: what the UN sets out to do, country by country`}

@@ -67,6 +67,12 @@ export const siteSections: readonly SiteSection[] = [
         icon: Building2,
       },
       {
+        href: "/system/results/",
+        label: "Results",
+        description: "Highlights and annual reports",
+        icon: BadgeCheck,
+      },
+      {
         href: "/system/country-teams/",
         label: "Country teams",
         description: "Frameworks by country",

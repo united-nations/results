@@ -102,7 +102,13 @@ function PanelBody({
   const functions = functionSplit(entity);
   const functionSum = functions.reduce((sum, item) => sum + item.amount, 0);
   const docs = documentLinks(entity);
-  const internal = secretariatLinks[entity.code] ?? [];
+  const internal = [
+    {
+      href: `/system/results/?org=${encodeURIComponent(entity.code)}`,
+      label: "Results and annual report",
+    },
+    ...(secretariatLinks[entity.code] ?? []),
+  ];
   return (
     <div className={styles.panelStack}>
       <div className={styles.panelStats}>
@@ -177,7 +183,7 @@ function PanelBody({
               </li>
             ))}
           </ul>
-        ) : internal.length ? null : (
+        ) : secretariatLinks[entity.code]?.length ? null : (
           <p className={styles.panelNote}>
             No strategic plan or results framework is linked for {entity.code}{" "}
             yet.
