@@ -229,12 +229,13 @@ The script currently selects 2025.
 The Organizations page leads each card and side panel with the
 organization's results: a 2024 highlight sentence from its annual report (or,
 once reviewed, results from its report for 2025), and an "Annual report"
-button where a verified link exists. Two explicit preparation steps make this
+button where a verified link exists. Three explicit preparation steps make this
 data:
 
 ```bash
 node scripts/prepare-un-impacts.mjs ../un-impacts <revision>
 node scripts/prepare-annual-reports.mjs data/sources/annual-report-links-2025.csv
+node scripts/prepare-system-results-2025.mjs
 ```
 
 The first reads `data/input/impacts.csv` from a local checkout of
@@ -252,9 +253,14 @@ It keeps all 178 bodies; the page uses only the URL of the 46 organizations.
 `scripts/lib/annual-report-map.mjs` maps each period text to a short label
 (`covers2025` only for calendar 2025), strips review notes from titles and
 withholds doubtful URLs (DPO/UNMAS); an unmapped period throws.
-`data/system-results-2025.json` is the empty slot for results extracted from
-the 2025 reports (page and quote per result; type `ExtractedResult` in
-`src/lib/system-results.ts`). `tests/system-results*.test.mjs` check the
+Results from the 2025 reports come from verified extraction files (one per
+organization, with page, verbatim quote and PDF sha256) in
+`data/sources/system-results-2025/`;
+`node scripts/prepare-system-results-2025.mjs` merges the reviewed results
+into `data/system-results-2025.json` (type `ExtractedResult` in
+`src/lib/system-results.ts`). It throws on a file that is not pass "verify",
+an unknown organization or a period without a label in
+`scripts/lib/system-results-2025-map.mjs`. `tests/system-results*.test.mjs` check the
 files. Official SDG artwork is stored locally in
 `public/images/sdgs/01.jpg` through `17.jpg`, downloaded from
 `https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-01.jpg` (substitute each
