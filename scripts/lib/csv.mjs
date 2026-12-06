@@ -1,46 +1,63 @@
 /** Parses RFC 4180 CSV text (quoted fields, "" escapes, CRLF or LF) into
- * objects keyed by the header row. Throws on a row with the wrong number
- * of fields or an unterminated quote. */
+ * objects keyed by the header row. Throws on a quote inside an unquoted
+ * field, text after a closing quote, an unterminated quote, a duplicate
+ * header or a row with the wrong number of fields. */
 export function parseCsv(text) {
   const rows = [];
   let row = [];
   let field = "";
-  let quoted = false;
-  let i = 0;
+  /* start: at the start of a field; plain: in an unquoted field;
+   * quoted: inside quotes; closed: right after the closing quote. */
+  let state = "start";
+  let line = 1;
   const source = text.replace(/^﻿/, "");
-  while (i < source.length) {
+  const fail = (message) => {
+    throw new Error(`CSV line ${line}: ${message}`);
+  };
+  const endField = () => {
+    row.push(field);
+    field = "";
+    state = "start";
+  };
+  for (let i = 0; i < source.length; i++) {
     const char = source[i];
-    if (quoted) {
-      if (char === '"' && source[i + 1] === '"') {
-        field += '"';
-        i += 2;
-        continue;
+    if (state === "quoted") {
+      if (char === '"') {
+        if (source[i + 1] === '"') {
+          field += '"';
+          i += 1;
+        } else state = "closed";
+      } else {
+        if (char === "\n") line += 1;
+        field += char;
       }
-      if (char === '"') quoted = false;
-      else field += char;
-      i += 1;
       continue;
     }
-    if (char === '"' && field === "") quoted = true;
-    else if (char === ",") {
-      row.push(field);
-      field = "";
-    } else if (char === "\n" || char === "\r") {
+    if (char === ",") endField();
+    else if (char === "\n" || char === "\r") {
       if (char === "\r" && source[i + 1] === "\n") i += 1;
-      row.push(field);
+      endField();
       rows.push(row);
       row = [];
-      field = "";
-    } else field += char;
-    i += 1;
+      line += 1;
+    } else if (state === "closed") fail("text after a closing quote");
+    else if (char === '"') {
+      if (state === "plain") fail("quote inside an unquoted field");
+      state = "quoted";
+    } else {
+      field += char;
+      state = "plain";
+    }
   }
-  if (quoted) throw new Error("CSV: unterminated quoted field");
-  if (field !== "" || row.length) {
-    row.push(field);
+  if (state === "quoted") fail("unterminated quoted field");
+  if (state !== "start" || field !== "" || row.length) {
+    endField();
     rows.push(row);
   }
   const [header, ...body] = rows;
   if (!header) throw new Error("CSV: no header row");
+  if (new Set(header).size !== header.length)
+    throw new Error("CSV: duplicate header");
   return body.map((values, index) => {
     if (values.length !== header.length)
       throw new Error(

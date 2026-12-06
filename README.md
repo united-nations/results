@@ -231,7 +231,7 @@ from their 2024 annual reports and a link to each annual report for 2025, plus
 a table of the other UN bodies. Two explicit preparation steps make its data:
 
 ```bash
-node scripts/prepare-un-impacts.mjs ../un-impacts [revision]
+node scripts/prepare-un-impacts.mjs ../un-impacts <revision>
 node scripts/prepare-annual-reports.mjs data/sources/annual-report-links-2025.csv
 ```
 
@@ -241,9 +241,14 @@ Klein; the licence is still to be confirmed with him) and writes
 `data/un-impacts-2024.json` with the revision and sha256. The map in
 `scripts/lib/un-impacts-map.mjs` assigns every name to a card; Secretariat
 departments go to "UN Secretariat" or "Peacekeeping Operations". An unknown
-name throws. The second reads the reviewed CSV in `data/sources/` (notes in
+name throws. The same file lists the hand-picked sentences of the highlights
+strip (`featured`) and the rule that picks the sentence of each card, never
+one of the strip. The second reads the reviewed CSV in `data/sources/` (notes in
 the `.review.md` next to it) and writes `data/annual-reports-2025.json`
 without the `notes` column, because candidate URLs there are not verified.
+`scripts/lib/annual-report-map.mjs` turns each period text into a short label
+(only calendar 2025 counts as "Report for 2025"), strips review notes from
+titles and withholds doubtful URLs (DPO/UNMAS); an unmapped period throws.
 `data/system-results-2025.json` is the empty slot for results extracted from
 the 2025 reports (page and quote per result; type `ExtractedResult` in
 `src/lib/system-results.ts`). `tests/system-results*.test.mjs` check the

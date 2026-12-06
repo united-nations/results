@@ -65,3 +65,38 @@ export const nameMap = {
   ITC: { code: null, report: "ITC" },
   "Spotlight Initiative": { code: null, report: "Spotlight Initiative" },
 };
+
+/** The highlights strip of the page, in this order: the clearest, most
+ * concrete sentence of the largest organizations, chosen by hand (source
+ * id → expected card, checked by the script). The cards then show another
+ * sentence (leadRule), so no sentence shows twice. */
+export const featured = [
+  [85, "UNICEF"], // 1.5 billion polio vaccine doses
+  [116, "WFP"], // 160 million people with food assistance
+  [66, "UNDP"], // 51 million people with renewable energy
+  [80, "UNHCR"], // 37 million displaced people
+  [121, "WHO"], // mental health services for 70 million people
+  [43, "UN Secretariat"], // OHCHR: release of 3,000 detained people
+  [2, "Peacekeeping Operations"], // DPO: 61,000 peacekeepers
+  [77, "UNFPA"], // services to 54 million women and young people
+];
+
+/** A count of people, doses, tonnes or money: "51 million people",
+ * "$116 million", "4.8 million metric tonnes", "158,000 households". */
+const concrete =
+  /(\$\s?\d[\d.,]*\s?(M|K|million|billion)?\b)|(\d[\d.,]*\+?\s?(K|million|billion)?\s+(\S+\s+){0,3}?(people|persons|individuals|children|women|girls|refugees|households|families|patients|survivors|victims|voters|beneficiaries|doses|tonnes|tons|farmers|students|peacekeepers|staff|workers)\b)/i;
+const vague = /millions of|several/i;
+
+/** The sentence a card shows: the lowest id with a concrete count and
+ * without vague words; else the lowest id without vague words; else the
+ * lowest id. `records` must be sorted by id. */
+export function leadRule(records) {
+  return (
+    records.find(
+      (record) => concrete.test(record.text) && !vague.test(record.text),
+    ) ??
+    records.find((record) => !vague.test(record.text)) ??
+    records[0] ??
+    null
+  );
+}
