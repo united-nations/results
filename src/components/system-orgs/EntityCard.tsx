@@ -2,7 +2,15 @@
 
 /* eslint-disable @next/next/no-img-element -- Local snapshot logos. */
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, FileText, Target } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Target,
+} from "lucide-react";
+import { highlightLabel, type OrgResults } from "@/lib/system-results";
+import { HighlightText } from "./HighlightText";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import {
@@ -30,13 +38,10 @@ export function EntityLogo({
   entity,
   size = "md",
   logo = false,
-  color,
 }: {
   entity: Entity;
   size?: "sm" | "md" | "lg";
   logo?: boolean;
-  /** Tint colour; default: the organization's largest Goal. */
-  color?: string;
 }) {
   const text = monogram(entity);
   return (
@@ -44,7 +49,7 @@ export function EntityLogo({
       className={styles.logo}
       data-size={size}
       data-image={logo && entity.logo ? "" : undefined}
-      style={toneStyle(color ?? entityColor(entity))}
+      style={toneStyle(entityColor(entity))}
     >
       {logo && entity.logo ? (
         <img
@@ -106,33 +111,49 @@ export function GoalBadge({ goal }: { goal: number }) {
   );
 }
 
-export const documentLinks = (entity: Entity) =>
-  (
+/** Link buttons of an organization: its annual report (only a verified
+ * URL), strategic plan and results framework. */
+export const documentLinks = (entity: Entity, results?: OrgResults) => [
+  ...(results?.annualReportUrl
+    ? [
+        {
+          href: results.annualReportUrl,
+          label: "Annual report",
+          icon: BookOpen,
+        },
+      ]
+    : []),
+  ...(
     [
       ["strategicPlan", "Strategic plan", FileText],
       ["resultsFramework", "Results framework", Target],
     ] as const
   ).flatMap(([field, label, icon]) =>
     entity[field] ? [{ href: entity[field] as string, label, icon }] : [],
-  );
+  ),
+];
 
-/** An organization: monogram, acronym and plain name, 2025 spending, its
- * top goals and links to its plans (or to this site's Secretariat pages).
- * The acronym opens the side panel; the whole card is its click target. */
+/** An organization: monogram, acronym and plain name, then its results
+ * (a reviewed 2025 result, else its 2024 highlight), its 2025 spending and
+ * top goals, and link buttons (annual report, plans, this site's
+ * Secretariat pages). The acronym opens the side panel; the whole card is
+ * its click target. */
 export function EntityCard({
   entity,
   group,
+  results,
   onOpen,
 }: {
   entity: Entity;
   group: Group | null;
+  results?: OrgResults;
   onOpen: (entity: Entity) => void;
 }) {
   const split = goalSplit(entity);
   const sum = split.reduce((total, item) => total + item.amount, 0);
   const name = plainName(entity);
   const here = group && group.lens !== "system" ? group.amountOf(entity) : 0;
-  const docs = documentLinks(entity);
+  const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
   return (
     <article className={styles.card} style={toneStyle(entityColor(entity))}>
@@ -155,6 +176,7 @@ export function EntityCard({
           )}
         </div>
       </div>
+      {results && <CardResult results={results} />}
       <div className={styles.cardMoney}>
         {here > 0 && group ? (
           <>
@@ -210,5 +232,44 @@ export function EntityCard({
         </div>
       )}
     </article>
+  );
+}
+
+/** The first result of a card: a reviewed result from the report for 2025
+ * (with its page), else the 2024 highlight, labelled as such. */
+function CardResult({ results }: { results: OrgResults }) {
+  const result = results.results2025[0];
+  if (result)
+    return (
+      <div className={styles.cardResult}>
+        <span className={styles.blockLabel}>2025 result</span>
+        <p className={styles.cardQuote}>{result.text}</p>
+        <a
+          href={`${result.reportUrl}#page=${result.page}`}
+          target="_blank"
+          rel="noreferrer"
+          className={styles.pageLink}
+        >
+          Report for 2025, p. {result.page}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    );
+  const lead = results.lead;
+  if (!lead) return null;
+  const more = results.highlights2024.length - 1;
+  return (
+    <div className={styles.cardResult}>
+      <span className={styles.blockLabel}>{highlightLabel}</span>
+      <p className={styles.cardQuote}>
+        {lead.department && (
+          <span className={styles.department}>{lead.department}</span>
+        )}
+        <HighlightText record={lead} />
+      </p>
+      {more > 0 && (
+        <p className={styles.cardMore}>{more} more in the profile</p>
+      )}
+    </div>
   );
 }

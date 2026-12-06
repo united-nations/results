@@ -8,7 +8,7 @@ export function SystemPage({
   topBar,
 }: {
   children: ReactNode;
-  activeView: "organizations" | "results" | "country-teams";
+  activeView: "organizations" | "country-teams";
   topBar?: ReactNode;
 }) {
   const activeHref = `/system/${activeView}/`;

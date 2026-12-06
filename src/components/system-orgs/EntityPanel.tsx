@@ -31,7 +31,15 @@ import {
   year,
   type Entity,
 } from "./model";
+import { ExternalLink } from "@un-eosg/ui/components/external-link";
+import type {
+  ExtractedResult,
+  Highlight,
+  HighlightsSource,
+  OrgResults,
+} from "@/lib/system-results";
 import { documentLinks, EntityLogo } from "./EntityCard";
+import { HighlightText } from "./HighlightText";
 import styles from "./orgs.module.css";
 
 /** 640px side panel of one organization (the site's SidePanel): who it
@@ -39,10 +47,15 @@ import styles from "./orgs.module.css";
  * plan documents or this site's Secretariat pages. */
 export function EntityPanel({
   entity,
+  results,
+  highlightsSource,
   secretariatTotal,
   onOpenChange,
 }: {
   entity: Entity | null;
+  /** Results of the organization shown (by code). */
+  results: ReadonlyMap<string, OrgResults>;
+  highlightsSource: HighlightsSource;
   /** All Secretariat spending on the Secretariat pages, formatted. */
   secretariatTotal: string;
   onOpenChange: (open: boolean) => void;
@@ -62,7 +75,12 @@ export function EntityPanel({
       meta={officialName(shown)}
       style={toneStyle(entityColor(shown))}
     >
-      <PanelBody entity={shown} secretariatTotal={secretariatTotal} />
+      <PanelBody
+        entity={shown}
+        results={results.get(shown.code)}
+        highlightsSource={highlightsSource}
+        secretariatTotal={secretariatTotal}
+      />
     </SidePanel>
   );
 }
@@ -91,9 +109,13 @@ function officialName(entity: Entity) {
 
 function PanelBody({
   entity,
+  results,
+  highlightsSource,
   secretariatTotal,
 }: {
   entity: Entity;
+  results: OrgResults | undefined;
+  highlightsSource: HighlightsSource;
   secretariatTotal: string;
 }) {
   const goals = goalSplit(entity);
@@ -101,16 +123,15 @@ function PanelBody({
   const maxGoal = goals[0]?.amount ?? 0;
   const functions = functionSplit(entity);
   const functionSum = functions.reduce((sum, item) => sum + item.amount, 0);
-  const docs = documentLinks(entity);
-  const internal = [
-    {
-      href: `/system/results/?org=${encodeURIComponent(entity.code)}`,
-      label: "Results and annual report",
-    },
-    ...(secretariatLinks[entity.code] ?? []),
-  ];
+  const docs = documentLinks(entity, results);
+  const internal = secretariatLinks[entity.code] ?? [];
   return (
     <div className={styles.panelStack}>
+      <PanelResults
+        entity={entity}
+        results={results}
+        highlightsSource={highlightsSource}
+      />
       <div className={styles.panelStats}>
         <EntityLogo entity={entity} size="lg" logo />
         <div>
@@ -131,65 +152,6 @@ function PanelBody({
         {alsoSecretariatSection.has(entity.code) &&
           ` ${separateOrganizationsNote}`}
       </p>
-
-      {entity.description && (
-        <p className={styles.panelLead}>{entity.description}</p>
-      )}
-
-      <section aria-labelledby="panel-docs">
-        <h3 id="panel-docs" className={styles.panelHeading}>
-          Plans and results
-        </h3>
-        {internal.length > 0 && (
-          <ul className={`${styles.docList} mb-2.5`}>
-            {internal.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className={styles.docCard}>
-                  <span className={styles.docIcon}>
-                    <Landmark aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{link.label}</span>
-                    <span className={styles.docHost}>On this site</span>
-                  </span>
-                  <ArrowRight aria-hidden className={styles.docGo} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        {docs.length ? (
-          <ul className={styles.docList}>
-            {docs.map((doc) => (
-              <li key={doc.label}>
-                <a
-                  href={doc.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.docCard}
-                >
-                  <span className={styles.docIcon}>
-                    <doc.icon aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={styles.docTitle}>{doc.label}</span>
-                    <span className={styles.docHost}>
-                      {new URL(doc.href).hostname.replace(/^www\./, "")}
-                    </span>
-                  </span>
-                  <ArrowUpRight aria-hidden className={styles.docGo} />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : secretariatLinks[entity.code]?.length ? null : (
-          <p className={styles.panelNote}>
-            No strategic plan or results framework is linked for {entity.code}{" "}
-            yet.
-          </p>
-        )}
-      </section>
 
       {goals.length > 0 && (
         <section aria-labelledby="panel-goals">
@@ -265,6 +227,65 @@ function PanelBody({
         </section>
       )}
 
+      <section aria-labelledby="panel-docs">
+        <h3 id="panel-docs" className={styles.panelHeading}>
+          Reports and plans
+        </h3>
+        {internal.length > 0 && (
+          <ul className={`${styles.docList} mb-2.5`}>
+            {internal.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={styles.docCard}>
+                  <span className={styles.docIcon}>
+                    <Landmark aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={styles.docTitle}>{link.label}</span>
+                    <span className={styles.docHost}>On this site</span>
+                  </span>
+                  <ArrowRight aria-hidden className={styles.docGo} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {docs.length ? (
+          <ul className={styles.docList}>
+            {docs.map((doc) => (
+              <li key={doc.label}>
+                <a
+                  href={doc.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.docCard}
+                >
+                  <span className={styles.docIcon}>
+                    <doc.icon aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={styles.docTitle}>{doc.label}</span>
+                    <span className={styles.docHost}>
+                      {new URL(doc.href).hostname.replace(/^www\./, "")}
+                    </span>
+                  </span>
+                  <ArrowUpRight aria-hidden className={styles.docGo} />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : secretariatLinks[entity.code]?.length ? null : (
+          <p className={styles.panelNote}>
+            No annual report, strategic plan or results framework is linked for{" "}
+            {entity.code} yet.
+          </p>
+        )}
+      </section>
+
+      {entity.description && (
+        <p className={styles.panelLead}>{entity.description}</p>
+      )}
+
       <p className={styles.panelSource}>
         Expenditure: {moneyScope.ceb}, published by{" "}
         <a href={openUnPage} target="_blank" rel="noreferrer">
@@ -281,5 +302,109 @@ function PanelBody({
         .
       </p>
     </div>
+  );
+}
+
+/** The organization's results, first in the panel: reviewed results from
+ * its report for 2025 (with page links) when there are any, then its 2024
+ * highlights, by department for the Secretariat. */
+function PanelResults({
+  entity,
+  results,
+  highlightsSource,
+}: {
+  entity: Entity;
+  results: OrgResults | undefined;
+  highlightsSource: HighlightsSource;
+}) {
+  const highlights = results?.highlights2024 ?? [];
+  const byDepartment = new Map<string, Highlight[]>();
+  for (const record of highlights) {
+    const key = record.department ?? "";
+    byDepartment.set(key, [...(byDepartment.get(key) ?? []), record]);
+  }
+  const departmentReport = new Map(
+    (results?.departmentReports ?? []).map((item) => [
+      item.department,
+      item.url,
+    ]),
+  );
+  return (
+    <>
+      {results && results.results2025.length > 0 && (
+        <Results2025 results={results.results2025} />
+      )}
+      <section aria-labelledby="panel-highlights">
+        <h3 id="panel-highlights" className={styles.panelHeading}>
+          Results: 2024 highlights
+        </h3>
+        {highlights.length ? (
+          <>
+            {[...byDepartment].map(([department, records]) => (
+              <div key={department} className="mb-4">
+                <ul className={styles.panelQuotes}>
+                  {records.map((record) => (
+                    <li key={record.id}>
+                      {department && (
+                        <span className={styles.department}>{department}</span>
+                      )}
+                      <HighlightText record={record} />
+                    </li>
+                  ))}
+                </ul>
+                {department && departmentReport.get(department) && (
+                  <ExternalLink
+                    href={departmentReport.get(department) as string}
+                    className={`${styles.docPill} mt-2`}
+                  >
+                    {department} annual report
+                    <ArrowUpRight aria-hidden className={styles.docArrow} />
+                  </ExternalLink>
+                )}
+              </div>
+            ))}
+            <p className={styles.panelSource}>
+              One sentence each from the 2024 annual reports, without a page
+              reference.{" "}
+              <ExternalLink href={highlightsSource.url} className="underline">
+                {highlightsSource.attribution}
+              </ExternalLink>
+              .
+            </p>
+          </>
+        ) : (
+          <p className={styles.panelNote}>
+            No 2024 highlights are compiled for {entity.code} yet.
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Reviewed results from the report for 2025, each with its page. */
+function Results2025({ results }: { results: ExtractedResult[] }) {
+  return (
+    <section aria-labelledby="panel-results-2025">
+      <h3 id="panel-results-2025" className={styles.panelHeading}>
+        Results from the report for 2025
+      </h3>
+      <ul className={styles.panelQuotes}>
+        {results.map((result) => (
+          <li key={result.id}>
+            <p>{result.text}</p>
+            <blockquote className={styles.resultQuote}>
+              “{result.quote}”
+            </blockquote>
+            <ExternalLink
+              href={`${result.reportUrl}#page=${result.page}`}
+              className={styles.pageLink}
+            >
+              p. {result.page}
+            </ExternalLink>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

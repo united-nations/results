@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   Landmark,
@@ -27,6 +27,7 @@ import {
 } from "@/components/variants/shared/sentence";
 import { withBasePath } from "@/lib/paths";
 import { searchTerms } from "@/lib/search-text";
+import type { HighlightsSource, OrgResults } from "@/lib/system-results";
 import {
   countPhrase,
   entities,
@@ -67,10 +68,6 @@ const lensParam: Record<Lens, string | null> = {
   system: "system",
 };
 
-const searchIndex = new Map(
-  entities.map((entity) => [entity.code, entitySearchText(entity)]),
-);
-
 const FIRST = 12;
 
 /** The page state that can be shared lives in the URL:
@@ -97,8 +94,13 @@ function useUrlState() {
  * Secretariat card shows a different amount. */
 export function OrganizationsExplorer({
   secretariatTotal,
+  results,
+  highlightsSource,
 }: {
   secretariatTotal: string;
+  /** Results and annual report link of each organization. */
+  results: OrgResults[];
+  highlightsSource: HighlightsSource;
 }) {
   const { lens, groups, group, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
@@ -106,6 +108,27 @@ export function OrganizationsExplorer({
   const [showAll, setShowAll] = useState(false);
   const listTop = useRef<HTMLDivElement>(null);
 
+  const byCode = useMemo(
+    () => new Map(results.map((item) => [item.code, item])),
+    [results],
+  );
+  /* Search text: names, goals, function, type and the 2024 highlights. */
+  const searchIndex = useMemo(
+    () =>
+      new Map(
+        entities.map((entity) => [
+          entity.code,
+          [
+            entitySearchText(entity),
+            ...(byCode.get(entity.code)?.highlights2024 ?? []).map(
+              (record) =>
+                `${record.searchText} ${(record.department ?? "").toLowerCase()}`,
+            ),
+          ].join(" "),
+        ]),
+      ),
+    [byCode],
+  );
   const terms = searchTerms(query);
   const matches = (entity: Entity) => {
     const text = searchIndex.get(entity.code) ?? "";
@@ -288,6 +311,7 @@ export function OrganizationsExplorer({
               <EntityCard
                 entity={entity}
                 group={group}
+                results={byCode.get(entity.code)}
                 onOpen={(item) => updateUrlParams({ org: item.code })}
               />
             </li>
@@ -364,6 +388,21 @@ export function OrganizationsExplorer({
           </li>
           <li>{secretariatScopeNote(secretariatTotal)}</li>
           <li>
+            Results on the cards and in the panels are 2024 highlights: one
+            sentence each from the organizations’ 2024 annual reports, shown as
+            written, without a page reference (
+            <a href={highlightsSource.url} target="_blank" rel="noreferrer">
+              {highlightsSource.attribution}
+            </a>
+            ). Highlights of Secretariat departments (OCHA, DPPA, OHCHR, UNODC
+            and others) show under UN Secretariat; DPO and UNMAS under
+            Peacekeeping. Results from the reports for 2025, each with its page,
+            will replace them as they are reviewed.
+          </li>
+          <li>
+            “Annual report” links only reports whose link was checked by hand.
+          </li>
+          <li>
             Groups, descriptions and logos come from the{" "}
             <a
               href="https://systemchart.un.org"
@@ -396,6 +435,8 @@ export function OrganizationsExplorer({
 
       <EntityPanel
         entity={org}
+        results={byCode}
+        highlightsSource={highlightsSource}
         secretariatTotal={secretariatTotal}
         onOpenChange={(open) => {
           if (!open) updateUrlParams({ org: null });

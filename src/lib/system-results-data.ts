@@ -16,8 +16,8 @@ export const unImpacts = impactsFile as unknown as UnImpacts;
 export const annualReports = reportsFile as unknown as AnnualReports;
 const extracted = extractedFile as unknown as ExtractedResults;
 
-/** The joined data of the UN System results page (server only; the page
- * passes it to the client explorer as plain props). */
+/** Results of each organization of the Organizations page (server only;
+ * SystemEntityDocuments passes them to the client explorer as props). */
 export const systemResults = joinSystemResults({
   cards: snapshot.entities.map((entity) => entity.code),
   impacts: unImpacts,

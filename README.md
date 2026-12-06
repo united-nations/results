@@ -224,11 +224,13 @@ node scripts/prepare-system-entities.mjs ../open ../un-system-chart-navigator <o
 This is an explicit preparation step with no database access or runtime writes.
 The script currently selects 2025.
 
-### UN System results
+### Organization results
 
-`/system/results/` shows, for the same 46 organizations, highlight sentences
-from their 2024 annual reports and a link to each annual report for 2025, plus
-a table of the other UN bodies. Two explicit preparation steps make its data:
+The Organizations page leads each card and side panel with the
+organization's results: a 2024 highlight sentence from its annual report (or,
+once reviewed, results from its report for 2025), and an "Annual report"
+button where a verified link exists. Two explicit preparation steps make this
+data:
 
 ```bash
 node scripts/prepare-un-impacts.mjs ../un-impacts <revision>
@@ -241,14 +243,15 @@ Klein; the licence is still to be confirmed with him) and writes
 `data/un-impacts-2024.json` with the revision and sha256. The map in
 `scripts/lib/un-impacts-map.mjs` assigns every name to a card; Secretariat
 departments go to "UN Secretariat" or "Peacekeeping Operations". An unknown
-name throws. The same file lists the hand-picked sentences of the highlights
-strip (`featured`) and the rule that picks the sentence of each card, never
-one of the strip. The second reads the reviewed CSV in `data/sources/` (notes in
+name throws. The same file lists the hand-picked first sentence of the
+largest organizations (`featured`) and the rule that picks it for the others.
+The second reads the reviewed CSV in `data/sources/` (notes in
 the `.review.md` next to it) and writes `data/annual-reports-2025.json`
 without the `notes` column, because candidate URLs there are not verified.
-`scripts/lib/annual-report-map.mjs` turns each period text into a short label
-(only calendar 2025 counts as "Report for 2025"), strips review notes from
-titles and withholds doubtful URLs (DPO/UNMAS); an unmapped period throws.
+It keeps all 178 bodies; the page uses only the URL of the 46 organizations.
+`scripts/lib/annual-report-map.mjs` maps each period text to a short label
+(`covers2025` only for calendar 2025), strips review notes from titles and
+withholds doubtful URLs (DPO/UNMAS); an unmapped period throws.
 `data/system-results-2025.json` is the empty slot for results extracted from
 the 2025 reports (page and quote per result; type `ExtractedResult` in
 `src/lib/system-results.ts`). `tests/system-results*.test.mjs` check the

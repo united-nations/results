@@ -19,12 +19,13 @@ export default function CountryTeams() {
     >
       <CountryTeamsSwitcher manifest={manifest} />
       <p className="mt-12 text-base text-foreground/75">
-        What UN organizations report they achieved, with their annual reports:{" "}
+        What UN organizations report they achieved, what they spend and their
+        annual reports:{" "}
         <Link
-          href="/system/results/"
+          href="/system/organizations/"
           className="font-medium text-un-blue-text underline underline-offset-4"
         >
-          UN System results
+          Organizations
         </Link>
         .
       </p>

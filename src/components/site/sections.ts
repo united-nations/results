@@ -63,14 +63,8 @@ export const siteSections: readonly SiteSection[] = [
       {
         href: "/system/organizations/",
         label: "Organizations",
-        description: "Money by goal, with links to plans",
+        description: "Results, money by goal and reports",
         icon: Building2,
-      },
-      {
-        href: "/system/results/",
-        label: "Results",
-        description: "Highlights and annual reports",
-        icon: BadgeCheck,
       },
       {
         href: "/system/country-teams/",
