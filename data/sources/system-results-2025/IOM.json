@@ -1,0 +1,464 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IOM",
+    "name": "International Organization for Migration"
+  },
+  "report": {
+    "title": "Annual Report for 2025",
+    "symbol": "C/117/4",
+    "url": "https://governingbodies.iom.int/system/files/en/scpf/38th/c-117-4-annual-report-for-2025.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "6cab76724358605f94c236d92e5c66adf48c4b2811fcc1c5d6e0054dfb7679d2",
+    "pdfPages": 41,
+    "pageLabelOffset": -6
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 2, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text; full read of foreword and operations chapter, enablers and staff annexes (pp. 17-41) not read",
+    "pagesRead": "1-16",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass A)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Council annual report with numbered paragraphs and boxes. Dense 2025 reach figures per sector (health, shelter, WASH, cash, protection) and counts of policies and agreements supported; the second half covers internal enablers and staff statistics.",
+  "results": [
+    {
+      "id": "IOM-2025-01",
+      "rank": 1,
+      "page": 7,
+      "pagePrinted": "1",
+      "section": "para. 3",
+      "quote": "In 2025 , IOM’s work on the mobility dimensions of crisis reached over 17.8 million people, including internally displaced persons, refugees, migrants and host communities.",
+      "statement": "IOM's crisis work reached over 17.8 million people in 2025, including internally displaced persons, refugees, migrants and host communities.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 17.8,
+          "valueText": "over 17.8 million",
+          "unit": "people reached by crisis response",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "foreword: 170 countries and territories",
+      "sdgs": [10, 1],
+      "theme": "humanitarian assistance",
+      "beneficiaries": [
+        "internally displaced persons",
+        "refugees",
+        "migrants",
+        "host communities"
+      ],
+      "confidence": "medium",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "Aggregate across sectors; the foreword (p. 4) says 'assist 17.8 million people across 170 countries and territories'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-02",
+      "rank": 2,
+      "page": 8,
+      "pagePrinted": "2",
+      "section": "para. 8",
+      "quote": "IOM’s shelter and settlements programmes delivered context-specific support to ensure safety and dignity and enable recovery. In 2025, these operations reached 7.3 million people in 88 countries and territories.",
+      "statement": "IOM shelter and settlements operations reached 7.3 million people in 88 countries and territories in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 7.3,
+          "valueText": "7.3 million",
+          "unit": "people reached with shelter and settlements support",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 88,
+          "valueText": "88 countries",
+          "unit": "countries and territories",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "88 countries and territories",
+      "sdgs": [11, 1],
+      "theme": "humanitarian assistance",
+      "beneficiaries": ["internally displaced persons"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-03",
+      "rank": 3,
+      "page": 8,
+      "pagePrinted": "2",
+      "section": "para. 10",
+      "quote": "IOM’s WASH programmes provided life-saving assistance that promoted public health and preserved dignity in displacement settings. In 2025, these programmes reached 5.1 million people across camps, transit centres, urban and rural areas, health- care facilities and host communities in 61 countries and territories.",
+      "statement": "IOM WASH programmes reached 5.1 million people in camps, transit centres, health-care facilities and host communities in 61 countries and territories.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5.1,
+          "valueText": "5.1 million",
+          "unit": "people reached with WASH assistance",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 61,
+          "valueText": "61 countries",
+          "unit": "countries and territories",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "61 countries and territories",
+      "sdgs": [6],
+      "theme": "water and sanitation",
+      "beneficiaries": ["displaced people", "host communities"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-04",
+      "rank": 4,
+      "page": 8,
+      "pagePrinted": "2",
+      "section": "para. 6",
+      "quote": "IOM established and maintained emergency health projects across 24 countries, providing 4,152,894 health-care consultations and facilitating 47,745 referrals in crisis settings.",
+      "statement": "IOM emergency health projects in 24 countries provided 4,152,894 health-care consultations and facilitated 47,745 referrals in crisis settings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 4152894,
+          "valueText": "4,152,894",
+          "unit": "health-care consultations in crisis settings",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 47745,
+          "valueText": "47,745",
+          "unit": "referrals",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "24 countries",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["crisis-affected people"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Para. 46 (p. 15) gives a separate figure of 4,400,754 primary health-care consultations for migrant health overall.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-05",
+      "rank": 5,
+      "page": 8,
+      "pagePrinted": "2",
+      "section": "para. 9",
+      "quote": "In 2025, IOM reached over 1.89 million beneficiaries (of these, 1.7 million people were in crisis settings) through cash- based interventions in 94 countries and territories.",
+      "statement": "IOM reached over 1.89 million people with cash-based assistance in 94 countries and territories in 2025, 1.7 million of them in crisis settings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1.89,
+          "valueText": "over 1.89 million",
+          "unit": "people reached with cash-based assistance",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "94 countries and territories",
+      "sdgs": [1],
+      "theme": "humanitarian assistance",
+      "beneficiaries": ["crisis-affected people"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-06",
+      "rank": 6,
+      "page": 7,
+      "pagePrinted": "1",
+      "section": "para. 4",
+      "quote": "Humanitarian country teams drew on DTM data for 95 per cent of humanitarian needs and response plans developed in 2025 (19 out of 20).",
+      "statement": "Humanitarian country teams drew on IOM's DTM displacement data for 95 per cent of humanitarian needs and response plans developed in 2025 (19 of 20).",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 95,
+          "valueText": "95 per cent",
+          "unit": "humanitarian needs and response plans using DTM data",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17, 10],
+      "theme": "data and statistics",
+      "beneficiaries": ["humanitarian country teams"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Use of IOM data by others; the DTM is named as IOM's data system in the same paragraph.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "attribution direct -> supported: humanitarian country teams are the actors using IOM data"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-07",
+      "rank": 7,
+      "page": 10,
+      "pagePrinted": "4",
+      "section": "para. 19",
+      "quote": "Through the Global Solutions Hub on Internal Displacement, with the United Nations Development Programme ( UNDP) and UNHCR as key partners, the Organization contributed to government-led strategies in 16 countries and supported over 16.8 million people to access solutions pathways.",
+      "statement": "Through the Global Solutions Hub on Internal Displacement, with UNDP and UNHCR as key partners, IOM contributed to government-led strategies in 16 countries.",
+      "level": "outcome",
+      "attribution": "joint",
+      "partners": ["UNDP", "UNHCR"],
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "16 countries",
+          "unit": "countries with government-led solutions strategies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "16 countries",
+      "sdgs": [16, 10],
+      "theme": "displacement solutions",
+      "beneficiaries": ["internally displaced persons"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "'Supported ... to access solutions pathways' is a broad measure that likely overlaps with other reach figures.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "one fact: vague 16.8 million 'solutions pathways' reach removed; result is strategies in 16 countries"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-08",
+      "rank": 8,
+      "page": 13,
+      "pagePrinted": "7",
+      "section": "para. 31",
+      "quote": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "statement": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 177,
+          "valueText": "177",
+          "unit": "migration-related policies and laws developed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [10, 16],
+      "theme": "migration governance",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "No year in the sentence; the report covers 2025. 'Development' may not mean adoption.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "level outcome -> output: 'supported the development' of policies = drafted, not adopted"
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-09",
+      "rank": 9,
+      "page": 13,
+      "pagePrinted": "7",
+      "section": "para. 36",
+      "quote": "IOM supported 42 agreements on skills mobility partnerships with private sector actors, education institutions and employment stakeholders, through which 624,801 migrants accessed regular migration pathways for labour or study",
+      "statement": "Through 42 IOM-supported skills mobility partnership agreements, 624,801 migrants accessed regular migration pathways for labour or study.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": [
+        "private sector actors",
+        "education institutions",
+        "employment stakeholders"
+      ],
+      "metrics": [
+        {
+          "value": 624801,
+          "valueText": "624,801",
+          "unit": "migrants who accessed regular pathways for labour or study",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 42,
+          "valueText": "42 agreements",
+          "unit": "skills mobility partnership agreements supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [10, 8],
+      "theme": "labour migration",
+      "beneficiaries": ["migrants", "students", "migrant workers"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "No year in the sentence; next sentence speaks of 'Concrete programme results in 2025'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-10",
+      "rank": 10,
+      "page": 15,
+      "pagePrinted": "9",
+      "section": "para. 48",
+      "quote": "Across all IOM health programming, 1,922,009 people received vaccinations for diseases including measles, polio and hepatitis.",
+      "statement": "Across all IOM health programming, 1,922,009 people received vaccinations for diseases including measles, polio and hepatitis.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1922009,
+          "valueText": "1,922,009",
+          "unit": "people vaccinated",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["migrants", "people"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Paragraph begins 'In 2025'.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IOM-2025-11",
+      "rank": 11,
+      "page": 16,
+      "pagePrinted": "10",
+      "section": "Box 6",
+      "quote": "In 2025, voluntary return and reintegration programmes benefited over 81,785 migrants worldwide – the highest number since 2016.",
+      "statement": "IOM voluntary return and reintegration programmes benefited over 81,785 migrants worldwide in 2025, the highest number since 2016.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 81785,
+          "valueText": "over 81,785",
+          "unit": "migrants assisted with voluntary return and reintegration",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [10],
+      "theme": "migration governance",
+      "beneficiaries": ["migrants", "returnees"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

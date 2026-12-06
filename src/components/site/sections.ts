@@ -13,6 +13,9 @@ export type SubSection = {
   /** One plain line: what the reader finds there. */
   description: string;
   icon: LucideIcon;
+  /** Query parameters the tab link carries from the current page, e.g. the
+   * area (`about`) from Results to Deliverables. */
+  carry?: readonly string[];
 };
 
 export type SiteSection = {
@@ -49,6 +52,7 @@ export const siteSections: readonly SiteSection[] = [
         label: "Deliverables",
         description: "Planned and delivered outputs",
         icon: ListChecks,
+        carry: ["about"],
       },
     ],
   },
@@ -63,7 +67,7 @@ export const siteSections: readonly SiteSection[] = [
       {
         href: "/system/organizations/",
         label: "Organizations",
-        description: "Money by goal, with links to plans",
+        description: "Results, money by goal and reports",
         icon: Building2,
       },
       {

@@ -583,6 +583,74 @@
   font-weight: 600;
   color: var(--tone-ink);
 }
+/* Results first on a card: the 2024 highlight (or a reviewed 2025 result)
+   in its own tinted block with its own label. */
+.cardResult {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--tone-tint);
+}
+/* The 2024 highlight under 2025 results: smaller, on a neutral ground. */
+.cardResult[data-secondary] {
+  background: var(--surface-warm);
+}
+.cardResult[data-secondary] .cardQuote {
+  -webkit-line-clamp: 3;
+  font-size: 0.9375rem;
+}
+.cardResult[data-secondary] .blockLabel {
+  color: var(--muted-foreground);
+}
+.blockLabel {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tone-ink);
+}
+.cardQuote {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  font-weight: 300;
+}
+.cardQuote strong,
+.panelQuotes strong {
+  font-weight: 700;
+  color: var(--tone-ink);
+}
+.cardMore {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.department {
+  display: block;
+  margin-bottom: 0.125rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.pageLink {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .cardGoals {
   display: flex;
   flex-direction: column;
@@ -841,6 +909,79 @@
   background: white;
   font-size: 0.9375rem;
   color: var(--muted-foreground);
+}
+.panelQuotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.panelQuotes li {
+  border-inline-start: 3px solid var(--tone);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: white;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 300;
+}
+/* Results from the 2025 reports (ResultItem). */
+.cardResults {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.cardResults .resultStatement {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.panelResults {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.panelResults > li {
+  border-inline-start: 3px solid var(--tone);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: white;
+}
+.resultStatement {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.resultMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.25rem;
+}
+.resultTag {
+  border-radius: 999px;
+  padding: 0.0625rem 0.5rem;
+  background: var(--surface-warm-strong);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.resultQuote {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.resultQuote summary {
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resultQuote blockquote {
+  margin-top: 0.375rem;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 0.75rem;
 }
 .docList {
   display: grid;

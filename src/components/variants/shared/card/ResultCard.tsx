@@ -7,10 +7,6 @@ import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { cn } from "@/lib/utils";
 import { areaStyle } from "@/components/look/area";
-import {
-  beneficiaryLabel,
-  beneficiaryShortLabel,
-} from "@/components/look/beneficiary";
 import { Pill } from "@/components/look/primitives";
 import {
   resultProgramme,
@@ -68,7 +64,6 @@ export function ResultCard({
   const programme = resultProgramme(result, context);
   const where = resultWhere(result.locations, context);
   const highlight = result.highlight;
-  const [firstGroup, ...otherGroups] = result.beneficiaries;
   const PlaceIcon = where?.kind === "global" ? Globe : MapPin;
 
   return (
@@ -85,38 +80,17 @@ export function ResultCard({
         aria-describedby={[
           status.note && `${id}-status`,
           `${id}-fact`,
-          firstGroup && `${id}-who`,
           `${id}-meta`,
         ]
           .filter(Boolean)
           .join(" ")}
         onClick={() => (onOpen ? onOpen(result) : setOpen(true))}
       >
-        {(status.note || firstGroup) && (
+        {status.note && (
           <span className={styles.top}>
-            {status.note && (
-              <Pill id={`${id}-status`} tone="outline" icon={CircleDashed}>
-                {status.note}
-              </Pill>
-            )}
-            {firstGroup && (
-              <span
-                className={styles.whoTag}
-                title={result.beneficiaries.join("\n")}
-              >
-                <span id={`${id}-who`} className="sr-only">
-                  For {result.beneficiaries.map(beneficiaryLabel).join("; ")}.
-                </span>
-                <span aria-hidden className={styles.whoName}>
-                  {beneficiaryShortLabel(firstGroup)}
-                </span>
-                {otherGroups.length > 0 && (
-                  <span aria-hidden className={styles.whoMore}>
-                    +{otherGroups.length}
-                  </span>
-                )}
-              </span>
-            )}
+            <Pill id={`${id}-status`} tone="outline" icon={CircleDashed}>
+              {status.note}
+            </Pill>
           </span>
         )}
 

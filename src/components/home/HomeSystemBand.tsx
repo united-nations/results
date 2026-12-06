@@ -64,9 +64,9 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         >
           <HomeEntry
             primary
-            href="/system/"
-            title="Organizations by Goal"
-            text="Which organizations work on each Goal, and how much they spend"
+            href="/system/organizations/"
+            title="Organizations and their results"
+            text="What each organization reports it achieved, how much it spends and on which Goals"
           />
           <HomeEntry
             href="/system/country-teams"
@@ -84,7 +84,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           return (
             <li key={goal.number}>
               <Link
-                href={`/system/?group=sdg-${goal.number}`}
+                href={`/system/organizations/?group=sdg-${goal.number}`}
                 className={styles.goal}
                 style={
                   {

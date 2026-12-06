@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNIDO",
+    "name": "United Nations Industrial Development Organization"
+  },
+  "report": {
+    "title": "UNIDO Annual Report 2025: Progress by innovation (IDB.54/2-PBC.42/2)",
+    "symbol": "IDB.54/2-PBC.42/2",
+    "url": "https://www.unido.org/sites/default/files/unido-publications/2026-05/2601980E-UNIDO-AR2025-accessible.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "fa93d61b15938ea4efb0d23aefe500f1cb38593e3657e38ac63a363b2005581d",
+    "pdfPages": 130
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; read foreword, 2025 highlights, 'UNIDO at a glance', chapter openings and regional overviews; project stories and corporate chapters searched for figures",
+    "pagesRead": "1-37,47-48,56,59,65,80,86-107,113,119",
+    "inputTokensApprox": 45000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Annual report that is also the governing-body document (IDB.54/2), but written as a glossy: highlights, then many single-project stories. Corporate-level outcome figures are few (Montreal Protocol emissions avoided); most quantified results are from one country, which limits selection under the max-two-country-stories rule. The report gives two figures for Montreal Protocol emissions avoided in 2025 (151 million tons, p. 15; 133 million, p. 119).",
+  "results": [
+    {
+      "id": "UNIDO-2025-01",
+      "rank": 1,
+      "page": 119,
+      "pagePrinted": "101",
+      "section": "Funding and financial contributions",
+      "quote": "UNIDO activities under the Montreal Protocol during the reporting period avoided 133 million tons of CO₂-equivalent emissions through the phase-out and phase-down of controlled substances.",
+      "statement": "UNIDO activities under the Montreal Protocol avoided 133 million tons of CO2-equivalent emissions in the reporting period by phasing out and down controlled substances.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 133,
+          "valueText": "133 million tons",
+          "unit": "tons of CO2-equivalent emissions avoided",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 12],
+      "theme": "climate",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "'UNIDO at a glance' (p. 15) states 151 million tons of CO2 avoided in 2025 from ODS phase-out and HFC phase-down: two figures for one thing. Projects in 88 countries (same page). Financed by the Multilateral Fund; national ozone units implement.",
+      "review": {
+        "score": 7,
+        "changes": "none; note states the 151 vs 133 million tons conflict (p. 15 vs p. 119)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-02",
+      "rank": 2,
+      "page": 34,
+      "pagePrinted": "16",
+      "section": "Global Green Industrialization Dialogue 2025",
+      "quote": "The GGID deliberations led to the adoption of the Belém Declaration on Global Green Industrialization at the thirtieth Conference of the Parties to the United Nations Framework Convention on Climate Change (COP30).",
+      "statement": "Global Green Industrialization Dialogue deliberations led to the adoption of the Belém Declaration on Global Green Industrialization at COP30.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [9, 13],
+      "theme": "industry and climate",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Hosting by UNIDO is from the same page (\"Hosted by UNIDO, the dialogue ...\"). Brazil, South Africa and the United Kingdom joined UNIDO in a separate joint statement on the Global Green Industrialization Pact, not the Belém Declaration; partners removed in verify.",
+      "review": {
+        "score": 7,
+        "changes": "partners removed: Brazil, South Africa and the United Kingdom co-signed the Pact statement, not the Belém Declaration"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-03",
+      "rank": 3,
+      "page": 9,
+      "pagePrinted": "vii",
+      "section": "2025 Highlights: supply chains",
+      "quote": "The Global Alliance for Responsible and Green Minerals was established with UNIDO serving as the convener to promote more local value addition and fair, sustainable and inclusive mineral supply chains, from extraction to recycling. The Alliance welcomed its first members, Finland and Germany, during the twenty-first session of the UNIDO General Conference.",
+      "statement": "UNIDO convened the new Global Alliance for Responsible and Green Minerals, which welcomed its first members, Finland and Germany.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [12, 9],
+      "theme": "supply chains",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-04",
+      "rank": 4,
+      "page": 30,
+      "pagePrinted": "12",
+      "section": "Sustainable Cities Integrated Approach Pilot, India",
+      "quote": "Together, these pilots mitigated over 5.7 million tons of CO₂ equivalent, anchoring decarbonization in governance systems and proving that urban growth can drive climate-smart industrial transformation.",
+      "statement": "City pilots in India together mitigated over 5.7 million tons of CO2 equivalent.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Guntur", "Jaipur", "Mysore", "Vijayawada"],
+      "metrics": [
+        {
+          "value": 5.7,
+          "valueText": "over 5.7 million tons",
+          "unit": "tons of CO2 equivalent mitigated",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "project lifetime (not stated)",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["IN"],
+      "geographyText": "five Indian cities",
+      "sdgs": [11, 13],
+      "theme": "climate",
+      "beneficiaries": ["urban residents"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Period of the 5.7 Mt not stated (GEF project, multi-year). p. 29 names five pilot cities (Bhopal, Guntur, Jaipur, Mysore, Vijayawada), UNIDO with the Ministry of Housing and Urban Affairs. Single-country story 1 of 2.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: \"Sustainable city pilots\" and \"anchoring decarbonization in governance systems\" removed; programme name is on p. 29, not the cited page"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-05",
+      "rank": 5,
+      "page": 31,
+      "pagePrinted": "13",
+      "section": "Industrial energy efficiency in Ukraine",
+      "quote": "Participating enterprises have already saved more than 45 million kilowatt-hours per year, due to more efficient equipment that reduces maintenance and energy costs, strengthening their competitiveness.",
+      "statement": "Enterprises in Ukraine taking part in the energy management project have saved more than 45 million kilowatt-hours per year through more efficient equipment.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 45,
+          "valueText": "more than 45 million kilowatt-hours",
+          "unit": "kilowatt-hours saved per year",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "annual rate, as of 2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["UA"],
+      "geographyText": "Ukraine",
+      "sdgs": [7, 9],
+      "theme": "energy",
+      "beneficiaries": ["enterprises"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "GEF-funded ISO 50001 project; country is from the section heading, not the quote. Single-country story 2 of 2.",
+      "review": {
+        "score": 7,
+        "changes": "none; \"Ukraine\" is on the cited page (loan guarantee fund for industrial energy efficiency in Ukraine)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-06",
+      "rank": 6,
+      "page": 102,
+      "pagePrinted": "84",
+      "section": "Europe and Central Asia: Partnering with the United Nations",
+      "quote": "In 2025, UNIDO integrated industrial development considerations into 12 new UNSDCF.",
+      "statement": "In 2025, UNIDO integrated industrial development considerations into 12 new UN Sustainable Development Cooperation Frameworks.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 12,
+          "valueText": "12 new UNSDCF",
+          "unit": "new UN Sustainable Development Cooperation Frameworks",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Europe and Central Asia",
+      "sdgs": [9, 17],
+      "theme": "UN coherence",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Under the Europe and Central Asia section; unclear if the 12 are all in that region.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-07",
+      "rank": 7,
+      "page": 93,
+      "pagePrinted": "75",
+      "section": "Industry 4.0 in Côte d'Ivoire and Tunisia",
+      "quote": "UNIDO assessed over 120 enterprises, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps, creating more than 25 youth-led startups",
+      "statement": "UNIDO assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 120,
+          "valueText": "over 120 enterprises",
+          "unit": "enterprises assessed for Industry 4.0 readiness",
+          "valueType": "actual",
+          "period": "since 2021",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["CI", "TN"],
+      "geographyText": "Côte d'Ivoire and Tunisia",
+      "sdgs": [9, 8],
+      "theme": "skills and youth",
+      "beneficiaries": ["young people", "enterprises"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Programme running since 2021 (same page); counts are not split by year. Countries from the page heading on p. 93. The 25 youth-led startups were a second fact and were removed in verify.",
+      "review": {
+        "score": 7,
+        "changes": "two facts (enterprises assessed, startups created) -> kept only the 120 enterprises assessed; countries from the heading on the cited page"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNIDO-2025-08",
+      "rank": 8,
+      "page": 12,
+      "pagePrinted": "x",
+      "section": "2025 Highlights: cross-cutting",
+      "quote": "Together with the United Nations Global Digital Compact, UNIDO identified nearly 700 innovations worldwide that demonstrate how digital tools can drive economic inclusion and sustainable development.",
+      "statement": "With the UN Global Digital Compact, UNIDO identified nearly 700 innovations worldwide showing how digital tools can drive economic inclusion and sustainable development.",
+      "level": "output",
+      "attribution": "joint",
+      "metrics": [
+        {
+          "value": 700,
+          "valueText": "nearly 700",
+          "unit": "digital innovations identified",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 17],
+      "theme": "digitalization",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "partners": ["United Nations Global Digital Compact"],
+      "review": {
+        "score": 7,
+        "changes": "attribution direct -> joint: quote says \"Together with the United Nations Global Digital Compact\"; flag joint_or_collective added"
+      },
+      "reviewed": true
+    }
+  ]
+}

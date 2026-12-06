@@ -1,0 +1,482 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UN",
+    "name": "UN Secretariat",
+    "resultsCode": "UN Secretariat"
+  },
+  "report": {
+    "title": "Report of the Secretary-General on the work of the Organization (A/81/1)",
+    "symbol": "A/81/1",
+    "url": "https://documents.un.org/doc/undoc/gen/n26/103/67/pdf/n2610367.pdf",
+    "periodCovered": "2025 (the report says 'the past year'; dated 20 July 2026, some items run into 2026)",
+    "reportType": "secretary_general_report",
+    "pdfSha256": "59052535419b20d519c8810dc7d6325293cf134bcd1e0954913580a33fecdfeb",
+    "pdfPages": 21,
+    "pageLabelOffset": -2
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read of chapters I-III",
+    "pagesRead": "1-21",
+    "inputTokensApprox": 18000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Short SG report (19 printed pages) with numbered paragraphs, one per priority area. Many quantified outputs, but 'we' covers the whole Secretariat and often UN system partners, so attribution is mostly supported or collective. The period is 'the past year', not stated as the calendar year; one item (BBNJ entry into force, January 2026) is after 2025.",
+  "results": [
+    {
+      "id": "UN-2025-01",
+      "rank": 1,
+      "page": 16,
+      "pagePrinted": "14",
+      "section": "para. 76",
+      "quote": "In support of humanitarian partners worldwide, we coordinated assistance and protection, including responses to famine and other crisis situations, reaching over 98 million people.",
+      "statement": "UN-coordinated humanitarian assistance and protection, including famine responses, reached over 98 million people.",
+      "level": "output",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 98,
+          "valueText": "over 98 million",
+          "unit": "people reached with humanitarian assistance and protection",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 2],
+      "theme": "humanitarian",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["people in crisis"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "System-wide coordinated reach (OCHA coordination); delivered by many agencies and NGOs. Same figure in para. 4.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-02",
+      "rank": 2,
+      "page": 13,
+      "pagePrinted": "11",
+      "section": "para. 54",
+      "quote": "In the Sudan, our Mine Action Service reached 2.6 million people with risk education and cleared 1,000 landmines and unexploded ordnance.",
+      "statement": "In the Sudan, the UN Mine Action Service reached 2.6 million people with risk education.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2.6,
+          "valueText": "2.6 million",
+          "unit": "people reached with explosive ordnance risk education",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["SD"],
+      "geographyText": "the Sudan",
+      "sdgs": [16],
+      "theme": "peace and security",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["civilians"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "The same sentence also reports 1,000 landmines and unexploded ordnance cleared; removed in verify as a second fact.",
+      "review": {
+        "score": 7,
+        "changes": "two facts (risk education, ordnance cleared) -> kept only the 2.6 million people reached with risk education"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-03",
+      "rank": 3,
+      "page": 15,
+      "pagePrinted": "13",
+      "section": "para. 69",
+      "quote": "We directly assisted 66,500 survivors of torture and contemporary forms of slavery and their families in gaining access to effective remedies, to reparations and to justice and protection.",
+      "statement": "The UN directly assisted 66,500 survivors of torture and contemporary forms of slavery, and their families, to access remedies, reparations, justice and protection.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 66500,
+          "valueText": "66,500",
+          "unit": "survivors of torture and contemporary forms of slavery assisted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "human rights",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["survivors of torture", "victims of slavery"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Likely the UN Voluntary Funds for Victims of Torture and on Contemporary Forms of Slavery (OHCHR); the report does not name them.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-04",
+      "rank": 4,
+      "page": 13,
+      "pagePrinted": "11",
+      "section": "para. 55",
+      "quote": "We also provided support, including protection, family tracing, reunification and reintegration, to over 13,000 children who were able to exit armed forces or groups.",
+      "statement": "The UN supported over 13,000 children who exited armed forces or groups with protection, family tracing, reunification and reintegration.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 13000,
+          "valueText": "over 13,000",
+          "unit": "children who exited armed forces or groups supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "child protection",
+      "priorityArea": "Maintenance of international peace and security",
+      "beneficiaries": ["children"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "'We' here likely includes UNICEF and partners on the ground; attribution to the Secretariat alone is uncertain.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-05",
+      "rank": 5,
+      "page": 15,
+      "pagePrinted": "13",
+      "section": "para. 68",
+      "quote": "Our engagement also contributed to 11 additional ratifications of and accessions to core human rights treaties.",
+      "statement": "UN engagement contributed to 11 additional ratifications of and accessions to core human rights treaties.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 11,
+          "valueText": "11 additional",
+          "unit": "ratifications of and accessions to core human rights treaties",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "human rights",
+      "priorityArea": "Promotion and protection of human rights",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-06",
+      "rank": 6,
+      "page": 11,
+      "pagePrinted": "9",
+      "section": "para. 37",
+      "quote": "more than 70 countries, helping to raise the availability of data for gender-related Sustainable Development Goal indicators to 63 per cent by 2025, up from 26 per cent in 2016.",
+      "statement": "Work in more than 70 countries helped raise data availability for gender-related SDG indicators to 63 per cent by 2025, up from 26 per cent in 2016.",
+      "level": "outcome",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 63,
+          "valueText": "63 per cent",
+          "unit": "availability of data for gender-related SDG indicators",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2016-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 26,
+          "valueText": "26 per cent",
+          "unit": "availability of data for gender-related SDG indicators",
+          "percent": true,
+          "valueType": "baseline",
+          "period": "2016",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "geographyText": "more than 70 countries",
+      "sdgs": [5, 17],
+      "theme": "gender equality",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["women and girls"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "joint_or_collective"
+      ],
+      "note": "Sentence starts on p. 10: 'We also invested in gender data systems and national capacity in'. Change since 2016, a global indicator with many contributors.",
+      "review": {
+        "score": 7,
+        "changes": "attribution supported -> collective: global indicator (data availability 26% -> 63%) with many contributors; flag joint_or_collective added"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-07",
+      "rank": 7,
+      "page": 10,
+      "pagePrinted": "8",
+      "section": "para. 36",
+      "quote": "Our support contributed to the adoption or amendment of gender quotas in political forums in Albania, Kyrgyzstan and Zambia, while capacity-building programmes reached more than 3,000 women leaders and candidates.",
+      "statement": "UN support contributed to adopting or amending gender quotas in political forums in Albania, Kyrgyzstan and Zambia.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["AL", "KG", "ZM"],
+      "geographyText": "Albania, Kyrgyzstan and Zambia",
+      "sdgs": [5, 16],
+      "theme": "gender equality",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["women"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-08",
+      "rank": 8,
+      "page": 19,
+      "pagePrinted": "17",
+      "section": "para. 95",
+      "quote": "On global corruption, our asset recovery support enabled the seizure or return of $260 million in assets across six countries.",
+      "statement": "UN asset recovery support enabled the seizure or return of $260 million in assets across six countries.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 260,
+          "valueText": "$260 million",
+          "unit": "USD in assets seized or returned",
+          "scale": "million",
+          "currency": "USD",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 6,
+          "valueText": "six countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "six countries",
+      "sdgs": [16],
+      "theme": "anti-corruption",
+      "priorityArea": "Drug control, crime prevention and combating international terrorism in all its forms and manifestations",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Recovered assets, not UN spending.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-09",
+      "rank": 9,
+      "page": 19,
+      "pagePrinted": "17",
+      "section": "para. 97",
+      "quote": "We supported 33 Member States in improving their counter-terrorism laws in line with international legal instruments.",
+      "statement": "The UN supported 33 Member States in improving their counter-terrorism laws in line with international legal instruments.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 33,
+          "valueText": "33 Member States",
+          "unit": "Member States improving counter-terrorism laws",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "counter-terrorism",
+      "priorityArea": "Drug control, crime prevention and combating international terrorism in all its forms and manifestations",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Says 'supported ... in improving'; does not say the laws were adopted.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-10",
+      "rank": 10,
+      "page": 16,
+      "pagePrinted": "14",
+      "section": "para. 79",
+      "quote": "Nine anticipatory frameworks were activated, releasing $51 million and helping more than 2.5 million people.",
+      "statement": "Nine anticipatory frameworks were activated, helping more than 2.5 million people.",
+      "level": "output",
+      "attribution": "collective",
+      "metrics": [
+        {
+          "value": 2.5,
+          "valueText": "more than 2.5 million",
+          "unit": "people helped through anticipatory action",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 1],
+      "theme": "humanitarian",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["people at risk of disasters"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "note": "Pooled-fund anticipatory frameworks; assistance delivered by many agencies and partners. The $51 million released is money spent, not a result, and was removed from statement and metrics in verify.",
+      "review": {
+        "score": 7,
+        "changes": "removed the $51 million released (money spent) from statement and metrics; attribution direct -> collective (pooled-fund frameworks, delivery by many partners); flag added"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-11",
+      "rank": 11,
+      "page": 14,
+      "pagePrinted": "12",
+      "section": "para. 63",
+      "quote": "We supported 8 additional countries in developing national implementation strategies for the African Continental Free Trade Area, bringing the total number of supported Member States to 45.",
+      "statement": "The UN supported 8 more countries in developing national AfCFTA implementation strategies, bringing the total supported to 45 Member States.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 8,
+          "valueText": "8 additional countries",
+          "unit": "countries supported in developing AfCFTA national strategies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 45,
+          "valueText": "45",
+          "unit": "Member States supported in total",
+          "valueType": "actual",
+          "period": "cumulative to 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Africa",
+      "sdgs": [17, 8],
+      "theme": "trade",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UN-2025-12",
+      "rank": 12,
+      "page": 18,
+      "pagePrinted": "16",
+      "section": "para. 94",
+      "quote": "We also helped to safely dispose of over 191 tons of illicit drugs and chemicals and provided evidence-based treatment for more than 54,000 individuals.",
+      "statement": "The UN provided evidence-based treatment for more than 54,000 individuals.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 54000,
+          "valueText": "more than 54,000",
+          "unit": "individuals given evidence-based drug treatment",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Drug control, crime prevention and combating international terrorism in all its forms and manifestations",
+      "beneficiaries": ["people who use drugs"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Probably UNODC-supported services delivered with national partners.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

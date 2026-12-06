@@ -108,29 +108,6 @@
   gap: 0.5rem;
   min-width: 0;
 }
-.whoTag {
-  /* Stays at the right also when no status pill is shown. */
-  margin-inline-start: auto;
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 500;
-  color: var(--area-ink);
-}
-.whoName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.whoMore {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
-}
-
 /* Titles, programme names and places wrap in full (E10: no "…" on names
    that matter). Only excerpts (figure label, statement) are clamped; the
    panel gives their full text. */

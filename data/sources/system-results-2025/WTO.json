@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "WTO",
+    "name": "World Trade Organization"
+  },
+  "report": {
+    "title": "WTO Annual Report 2026",
+    "symbol": null,
+    "url": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+    "periodCovered": "2025 and early 2026 (to MC14, March 2026)",
+    "reportType": "glossy_annual_report",
+    "pdfPages": 150,
+    "pageLabelOffset": -2,
+    "pdfSha256": "637798f56a8d28a49843a6fa30d7d3c77dcc168d1a5fda7ff3707273737b0a9b"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; targeted read of introduction, MC14 spotlight and the bullet summaries of each chapter section (pp. 1-31, 50-62, 86-107)",
+    "pagesRead": "1-31,50-62,86-107",
+    "inputTokensApprox": 45000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy report of a member-driven organization: chapter bullet boxes give clean 2025 counts (reviews, disputes, training) while the main outcomes are member decisions and treaty acceptances; parts cover early 2026 (MC14) and multi-column layout scrambles some text.",
+  "results": [
+    {
+      "id": "WTO-2025-01",
+      "rank": 1,
+      "page": 61,
+      "pagePrinted": "059",
+      "section": "Fisheries subsidies",
+      "quote": "The WTO Agreement on Fisheries Subsidies entered into force on 15 September 2025, when Brazil, Kenya, Tonga and Viet Nam deposited their instruments of acceptance, bringing the total number of acceptances over the threshold of two-thirds of WTO members needed for entry into force.",
+      "statement": "The WTO Agreement on Fisheries Subsidies entered into force on 15 September 2025, after two-thirds of WTO members had accepted it.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["WTO members"],
+      "sdgs": [14],
+      "theme": "fisheries",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["fishing communities"],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred", "joint_or_collective"],
+      "note": "Entry into force depends on members' acceptances; 120 members had accepted by end-May 2026 (same page).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution supported -> collective: the quote gives no WTO support; entry into force came from members' acceptances."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-02",
+      "rank": 2,
+      "page": 61,
+      "pagePrinted": "059",
+      "section": "Fisheries subsidies",
+      "quote": "The Fish Fund, established to help eligible developing economies and least developed countries (LDCs) meet their obligations under the Agreement, approved its first 26 project grants.",
+      "statement": "The Fish Fund approved its first 26 project grants to help developing economies and LDCs meet their obligations under the Fisheries Subsidies Agreement.",
+      "level": "activity",
+      "attribution": "joint",
+      "partners": ["FAO", "World Bank", "IFAD"],
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "first 26 project grants",
+          "unit": "Fish Fund project grants approved",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 17],
+      "theme": "fisheries",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["developing economies", "least developed countries"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Fund operated by the WTO with FAO, the World Bank and IFAD (p. 62); grants total US$ 2.9 million, approved November 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-03",
+      "rank": 3,
+      "page": 105,
+      "pagePrinted": "103",
+      "section": "Training and technical cooperation",
+      "quote": "Overall, WTO technical assistance activities decreased by 11.3 per cent, reversing an upward trend since the COVID-19 pandemic. Around 13,250 government officials benefited from technical assistance training in 2025, down some 30 per cent on the previous year.",
+      "statement": "Around 13,250 government officials benefited from WTO technical assistance training in 2025, about 30 per cent fewer than the previous year.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 13250,
+          "valueText": "Around 13,250 government officials",
+          "unit": "government officials trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "trade capacity building",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "4,050 in trainer-led activities and 7,300 e-Learning completions (same page); decline due to budget constraints.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'WTO' (not in quote): quote extended with the preceding sentence."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-04",
+      "rank": 4,
+      "page": 88,
+      "pagePrinted": "086",
+      "section": "Trade Policy Reviews",
+      "quote": "The Trade Policy Review Body (TPRB) examined the trade policies of 16 members in 2025",
+      "statement": "The WTO Trade Policy Review Body examined the trade policies of 16 members in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "16 members",
+          "unit": "members whose trade policies were reviewed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17],
+      "theme": "trade transparency",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["WTO members"],
+      "confidence": "high",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "Five of the 16 were LDCs (bullet, same page).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-05",
+      "rank": 5,
+      "page": 92,
+      "pagePrinted": "090",
+      "section": "Dispute settlement",
+      "quote": "Five panel reports were circulated, including one indicating a mutually agreed solution had been reached. Two panel reports were adopted by the Dispute Settlement Body (DSB).",
+      "statement": "Five WTO dispute settlement panel reports were circulated, one of them indicating a mutually agreed solution.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "Five panel reports",
+          "unit": "panel reports circulated",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [16, 17],
+      "theme": "dispute settlement",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["WTO members"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["sdg_inferred"],
+      "note": "Bullet list for 2025; three other reports were appealed into the void (Appellate Body not functioning).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: removed the two reports adopted by the DSB; kept the five circulated."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-06",
+      "rank": 6,
+      "page": 103,
+      "pagePrinted": "101",
+      "section": "Enhanced Integrated Framework",
+      "quote": "Capacity building remained a priority in 2025. Interim facility projects trained over 4,800 individuals, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "statement": "In 2025, Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "Enhanced Integrated Framework partners (51 countries, 26 funding partners, 8 agencies)"
+      ],
+      "metrics": [
+        {
+          "value": 4800,
+          "valueText": "over 4,800 individuals",
+          "unit": "people trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 60,
+          "valueText": "60 per cent of them women",
+          "unit": "share of women among trainees",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [17, 8, 5],
+      "theme": "trade capacity building",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials", "private sector", "women"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "EIF is a multi-agency partnership whose Executive Secretariat is hosted by the WTO.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-07",
+      "rank": 7,
+      "page": 107,
+      "pagePrinted": "105",
+      "section": "The WEIDE Fund",
+      "quote": "In 2025, the WTO Secretariat supported the implementation of the Women Exporters in the Digital Economy (WEIDE) Fund, a joint initiative with the International Trade Centre launched at the 13th Ministerial Conference (MC13) in March 2024. The Fund provides grants and technical assistance to womenled enterprises to support export growth through digitalization. Implementation began in the Dominican Republic, Jordan, Mongolia and Nigeria, with 236 women entrepreneurs selected for support.",
+      "statement": "The WEIDE Fund, a WTO-ITC initiative, began implementation in the Dominican Republic, Jordan, Mongolia and Nigeria, selecting 236 women entrepreneurs for support.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ITC"],
+      "metrics": [
+        {
+          "value": 236,
+          "valueText": "236 women entrepreneurs",
+          "unit": "women entrepreneurs selected for support",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["DO", "JO", "MN", "NG"],
+      "sdgs": [5, 8, 17],
+      "theme": "women's economic empowerment",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["women entrepreneurs"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-08",
+      "rank": 8,
+      "page": 14,
+      "section": "In the Spotlight: 14th Ministerial Conference",
+      "quote": "On Day 2 of the Conference, 66 WTO members, covering approximately 70 per cent of global trade, adopted a pathway to bring into force the Agreement on Electronic Commerce through interim arrangements",
+      "statement": "66 WTO members, covering about 70 per cent of global trade, adopted a pathway to bring the Agreement on Electronic Commerce into force through interim arrangements.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["66 WTO members"],
+      "metrics": [
+        {
+          "value": 66,
+          "valueText": "66 WTO members",
+          "unit": "members adopting the e-commerce pathway",
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 70,
+          "valueText": "approximately 70 per cent of global trade",
+          "unit": "share of global trade covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "sdgs": [17, 9],
+      "theme": "digital trade",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["WTO members"],
+      "confidence": "low",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "CONFLICT: the report gives three counts for the members adopting the e-commerce pathway at MC14: 66 (p. 14, used here), 'over 60' (pp. 7 and 42) and 67 (p. 10). Publish only with this conflict shown or resolved with WTO. March 2026 (MC14, Yaoundé), outside 2025.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Note now states the conflict between the three counts.",
+          "Statement: 'At MC14' removed (not in the quote)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-09",
+      "rank": 9,
+      "page": 31,
+      "pagePrinted": "029",
+      "section": "Joining the WTO",
+      "quote": "In 2025, Ethiopia signed bilateral market access agreements with four members.",
+      "statement": "In 2025, Ethiopia signed bilateral market access agreements with four WTO members.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Ethiopia"],
+      "metrics": [
+        {
+          "value": 4,
+          "valueText": "four members",
+          "unit": "bilateral market access agreements signed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["ET"],
+      "geographyText": "Ethiopia",
+      "sdgs": [17],
+      "theme": "WTO accession",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Ethiopia"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Same page: 'In 2025, the WTO Secretariat organized national training activities for Bhutan, Equatorial Guinea, Ethiopia and Somalia', so 'supported' holds.",
+      "review": {
+        "score": 7,
+        "changes": ["Statement added 'as part of its accession': trimmed."]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-10",
+      "rank": 10,
+      "page": 59,
+      "pagePrinted": "057",
+      "section": "Agriculture",
+      "quote": "In 2025, 376 notifications were submitted, up on the 351 submitted in 2024.",
+      "statement": "WTO members submitted 376 agriculture notifications in 2025, up from 351 in 2024.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["WTO members"],
+      "metrics": [
+        {
+          "value": 376,
+          "valueText": "376 notifications",
+          "unit": "agriculture notifications submitted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 351,
+          "valueText": "351 submitted in 2024",
+          "unit": "agriculture notifications submitted",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [2, 17],
+      "theme": "trade transparency",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["WTO members"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "Notifications to the Committee on Agriculture; the Committee also reviewed a record 666 questions.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

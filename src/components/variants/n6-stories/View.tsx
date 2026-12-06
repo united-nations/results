@@ -7,11 +7,19 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { DisplayTitle, Eyebrow } from "@/components/look";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
+import { slugify } from "../shared/sentence/sentence-filter";
+import {
+  updateUrlParams,
+  urlChangeEvent,
+  useUrlSearch,
+} from "../shared/sentence/url-state";
+import { areaShortName } from "@/components/look/area";
 import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
 import { ActionPill } from "@/components/look";
 import { buildProgrammeUnits } from "../shared/units";
@@ -22,6 +30,14 @@ import { ResultDetailPanel } from "../shared/card";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import type { StoriesData } from "./data";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
+import { chapterAbout, landedUrl, landingChapter } from "./landing";
+import { setPageCarry } from "@/components/site/page-carry";
+import {
+  fallbackFocusId,
+  panelFromSearch,
+  panelOnPopstate,
+  panelPatch,
+} from "./panel-url";
 import { Mosaic, MosaicStrip } from "./Mosaic";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -74,6 +90,8 @@ function focusRow(key: string) {
       : row?.querySelector<HTMLElement>("button, a[href]");
   target?.focus();
 }
+
+const noSubscribe = () => () => {};
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,9 +196,60 @@ export default function View(props: VariantProps) {
       setNav({ stack: [{ level }], opener }),
     [],
   );
+  // The panel on top is in the URL (?result=<id>, or ?programme=<unitKey>
+  // for a programme in the budget panel), written with replace like ?org
+  // and ?country elsewhere. A shared link opens it on load; an unknown id
+  // or key fails below, as any unknown result or programme does.
+  const search = useUrlSearch();
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const [urlRead, setUrlRead] = useState(false);
+  if (hydrated && !urlRead) {
+    setUrlRead(true);
+    const level = panelFromSearch(search);
+    if (level) setNav({ stack: [{ level }], opener: null });
+  }
+  const top = nav?.stack.at(-1);
+  const topLevel = top?.level;
+  useEffect(() => {
+    if (urlRead) updateUrlParams(panelPatch(topLevel));
+  }, [urlRead, topLevel]);
+  // Back/Forward: open or close the panel to match the URL. Only popstate,
+  // not our own replace writes or the filter's pushes (no popstate), so
+  // this does not loop; the write above then finds the URL unchanged.
+  useEffect(() => {
+    const onPopState = () => {
+      const sync = panelOnPopstate(
+        window.location.search,
+        navRef.current?.stack.at(-1)?.level,
+      );
+      if (sync.action === "open")
+        setNav({ stack: [{ level: sync.level }], opener: null });
+      else if (sync.action === "close") setNav(null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  // Without an opener (opened from the URL), focus goes to the chapter
+  // heading of the panel's priority area on close, else the main content.
+  const fallbackFocus = useCallback(
+    (level: BudgetLevel) => {
+      const priority =
+        level.kind === "result"
+          ? resultById.get(level.id)?.priority
+          : level.kind === "unit"
+            ? unitByKey.get(level.key)?.priority
+            : null;
+      return document.getElementById(fallbackFocusId(priority, stories));
+    },
+    [resultById, unitByKey, stories],
+  );
+
   // After Back, focus the row the reader left from (once the new panel
   // has taken focus itself).
-  const top = nav?.stack.at(-1);
   useEffect(() => {
     const key = top?.focus;
     if (!key) return;
@@ -189,11 +258,14 @@ export default function View(props: VariantProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, [top]);
+  // The chapters are the topics: `about` is not a filter here, a link
+  // with it lands on that chapter (below).
   const filter = useSentenceFilter({
     results,
     filterOptions,
     context,
     edition,
+    topicChoice: false,
   });
   // Each chapter shows only what fits the sentence; null: nothing is set.
   const matches = useMemo(() => {
@@ -329,19 +401,50 @@ export default function View(props: VariantProps) {
   }, []);
 
   // A link with ?about=<area> (the home tiles) lands on that chapter, once
-  // the filter has read the URL. The page pads anchors by the header height
-  // (scroll-padding); the chapter's scroll-margin adds only the bar.
+  // the filter has read the URL; all chapters stay. Then `?about=x` becomes
+  // `#chapter` (replace, no history entry). The page pads anchors by the
+  // header height (scroll-padding); the chapter's scroll-margin adds only
+  // the bar.
+  const chapterSlugs = useMemo(
+    () =>
+      stories.map((story) => ({
+        id: story.id,
+        // Priority areas have a photo chapter; "Other work" does not.
+        area: Boolean(story.photo),
+        slugs: [
+          slugify(areaShortName(story.name, context)),
+          slugify(story.name),
+          // Older links used the previous short names.
+          ...context.priorities
+            .filter((priority) => priority.name === story.name)
+            .map((priority) => slugify(priority.shortName)),
+        ],
+      })),
+    [stories, context],
+  );
   const landed = useRef(false);
-  const topic = filter.state.topic;
   useEffect(() => {
     if (landed.current || !filter.ready) return;
     landed.current = true;
-    if (!topic) return;
-    const story = stories.find((item) => item.name === topic);
-    const element = story && document.getElementById(story.id);
-    if (!element) return;
-    element.scrollIntoView({ behavior: "instant", block: "start" });
-  }, [filter.ready, topic, stories]);
+    if (!new URLSearchParams(window.location.search).has("about")) return;
+    const id = landingChapter(window.location.search, chapterSlugs);
+    const element = id ? document.getElementById(id) : null;
+    element?.scrollIntoView({ behavior: "instant", block: "start" });
+    history.replaceState(
+      null,
+      "",
+      landedUrl(window.location, element ? id : null),
+    );
+    window.dispatchEvent(new Event(urlChangeEvent));
+  }, [filter.ready, chapterSlugs]);
+
+  // The Deliverables tab carries the area of the chapter in view (`about`
+  // is not in this view's URL).
+  const currentAbout = chapterAbout(current, chapterSlugs);
+  useEffect(() => {
+    setPageCarry(currentAbout ? { about: currentAbout } : null);
+    return () => setPageCarry(null);
+  }, [currentAbout]);
 
   useEffect(() => {
     const update = () => {
@@ -526,6 +629,7 @@ export default function View(props: VariantProps) {
                   onCloseAutoFocus={(event) => {
                     event.preventDefault();
                     if (nav.opener?.isConnected) nav.opener.focus();
+                    else fallbackFocus(top.level)?.focus();
                   }}
                   trail={
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -544,7 +648,7 @@ export default function View(props: VariantProps) {
               stories={stories}
               texts={texts}
               matches={matchIds}
-              returnFocus={nav.opener}
+              returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
               onOpen={go}
               onBack={back}
               onClose={() => setNav(null)}

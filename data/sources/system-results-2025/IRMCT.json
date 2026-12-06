@@ -1,0 +1,481 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IRMCT",
+    "name": "International Residual Mechanism for Criminal Tribunals",
+    "resultsCode": "IRMCT"
+  },
+  "report": {
+    "title": "Fourteenth annual report of the International Residual Mechanism for Criminal Tribunals",
+    "symbol": "A/81/287-S/2026/631",
+    "url": "https://documents.un.org/api/symbol/access?s=A%2F81%2F287&l=en&t=pdf",
+    "periodCovered": "1 July 2025-30 June 2026",
+    "reportType": "secretary_general_report",
+    "pdfPages": 17,
+    "pageLabelOffset": 0,
+    "pdfSha256": "00dab0cbd9d158fbcc171ff528e3d161ea14939024a293c86d4910cb0d851099"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-7, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read",
+    "pagesRead": "1-17",
+    "inputTokensApprox": 18000,
+    "verifier": "claude-opus-5-5 (verify pass C)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Annual report of a residual tribunal (submitted via SG note), covering July 2025-June 2026, so no figure is a calendar-2025 figure. It yields counts of judicial, prosecutorial, witness-protection and archive services; few outcomes, as the work is residual and largely process.",
+  "results": [
+    {
+      "id": "IRMCT-2025-01",
+      "rank": 1,
+      "page": 12,
+      "section": "para. 53",
+      "quote": "In total, the Office handed over more than 6,000 documents, comprising 209,160 pages, and 171 audiovisual records.",
+      "statement": "The IRMCT Office of the Prosecutor handed over more than 6,000 documents (209,160 pages) and 171 audiovisual records.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "more than 6,000 documents",
+          "unit": "documents handed over",
+          "scale": "thousand",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 209160,
+          "valueText": "209,160 pages",
+          "unit": "pages handed over",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Rwanda and the former Yugoslavia (section C)",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["national prosecutors"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Context on p. 11-12: assistance to national jurisdictions (requests from Member States). Recipient not stated in the quoted sentence.",
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: removed \"to national authorities\" (section heading on p. 11, not the cited page)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-02",
+      "rank": 2,
+      "page": 12,
+      "section": "para. 53",
+      "quote": "The Office responded to 43 direct case assistance requests from six Member States.",
+      "statement": "The Office of the Prosecutor responded to 43 direct case assistance requests from six Member States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 43,
+          "valueText": "43 direct case assistance requests",
+          "unit": "direct case assistance requests answered",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 6,
+          "valueText": "six Member States",
+          "unit": "Member States",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "former Yugoslavia cases",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-03",
+      "rank": 3,
+      "page": 12,
+      "section": "para. 53",
+      "quote": "the Office assisted the Prosecutor General of Rwanda to collect, collate and analyse information and confirm the whereabouts and status of three fugitives.",
+      "statement": "The Office helped Rwanda's Prosecutor General confirm the whereabouts and status of three fugitives.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["Prosecutor General of Rwanda"],
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three fugitives",
+          "unit": "fugitives whose whereabouts and status were confirmed",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["RW"],
+      "geographyText": "Rwanda",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["national prosecutors"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "statement trimmed: removed \"genocide\" (not in quote or on the cited page)"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-04",
+      "rank": 4,
+      "page": 4,
+      "section": "para. 2",
+      "quote": "The President and judges issued a total of 182 decisions and orders",
+      "statement": "The Mechanism's President and judges issued 182 decisions and orders.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 182,
+          "valueText": "182 decisions and orders",
+          "unit": "judicial decisions and orders",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-05",
+      "rank": 5,
+      "page": 14,
+      "section": "para. 67",
+      "quote": "As at 30 June 2026, over 381,772 public judicial records were available through the Unified Court Records database, which was accessed over 39,000 times during the reporting period.",
+      "statement": "Over 381,772 public judicial records were available in the Unified Court Records database, which was accessed over 39,000 times.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 381772,
+          "valueText": "over 381,772 public judicial records",
+          "unit": "public judicial records available online",
+          "valueType": "actual",
+          "period": "as at 30 Jun 2026",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 39,
+          "valueText": "over 39,000 times",
+          "unit": "database accesses",
+          "scale": "thousand",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["general public"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-06",
+      "rank": 6,
+      "page": 14,
+      "section": "para. 71",
+      "quote": "In support of national proceedings, the Unit implemented 32 judicial orders of variations of protective measures regarding 34 witnesses",
+      "statement": "The Witness Support and Protection Unit implemented 32 judicial orders varying protective measures for 34 witnesses in support of national proceedings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 32,
+          "valueText": "32 judicial orders",
+          "unit": "judicial orders implemented",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 34,
+          "valueText": "34 witnesses",
+          "unit": "witnesses",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["witnesses"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-07",
+      "rank": 7,
+      "page": 14,
+      "section": "para. 71",
+      "quote": "Approximately 3,200 witnesses who appeared before the ad hoc Tribunals or the Mechanism currently benefit from protective measures.",
+      "statement": "About 3,200 witnesses who appeared before the ad hoc Tribunals or the Mechanism benefit from protective measures.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 3200,
+          "valueText": "Approximately 3,200 witnesses",
+          "unit": "witnesses under protective measures",
+          "valueType": "actual",
+          "period": "as at 2026",
+          "cumulative": true,
+          "qualifier": "about"
+        }
+      ],
+      "locations": null,
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["witnesses"],
+      "confidence": "medium",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-08",
+      "rank": 8,
+      "page": 15,
+      "section": "para. 75",
+      "quote": "As at 30 June 2026, the Mechanism was overseeing the enforcement of the sentences of 36 individuals in eight enforcement States",
+      "statement": "The Mechanism was overseeing the enforcement of the sentences of 36 convicted individuals in eight States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 36,
+          "valueText": "36 individuals",
+          "unit": "sentences under supervision",
+          "valueType": "actual",
+          "period": "as at 30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 8,
+          "valueText": "eight enforcement States",
+          "unit": "enforcement States",
+          "valueType": "actual",
+          "period": "as at 30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Stock figure at end of period, not new 2025 activity.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-09",
+      "rank": 9,
+      "page": 16,
+      "section": "para. 82",
+      "quote": "Across the branches, 2,417 analogue recordings were digitized, raising the total digitization rate to 99 per cent in The Hague and 88 per cent in Arusha.",
+      "statement": "The Mechanism digitized 2,417 analogue recordings, raising the digitization rate to 99 per cent in The Hague and 88 per cent in Arusha.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2417,
+          "valueText": "2,417 analogue recordings",
+          "unit": "analogue recordings digitized",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 99,
+          "valueText": "99 per cent",
+          "unit": "audiovisual records digitized, The Hague",
+          "percent": true,
+          "valueType": "actual",
+          "period": "as at 30 Jun 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["NL", "TZ"],
+      "geographyText": "The Hague and Arusha branches",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "cumulative_multi_year"
+      ],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-10",
+      "rank": 10,
+      "page": 15,
+      "section": "para. 77",
+      "quote": "During the reporting period, the Registry provided 1,117 records in response to 38 requests for assistance by national authorities or parties to national proceedings",
+      "statement": "The Registry provided 1,117 records in response to 38 requests for assistance from national authorities or parties to national proceedings.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1117,
+          "valueText": "1,117 records",
+          "unit": "records provided",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 38,
+          "valueText": "38 requests",
+          "unit": "requests for assistance answered",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Rwanda and the former Yugoslavia",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["national authorities"],
+      "confidence": "high",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IRMCT-2025-11",
+      "rank": 11,
+      "page": 14,
+      "section": "para. 68",
+      "quote": "Four appeal judgments of the International Criminal Tribunal for Rwanda and one Mechanism review judgment were translated into Kinyarwanda.",
+      "statement": "Four ICTR appeal judgments and one Mechanism review judgment were translated into Kinyarwanda.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 4,
+          "valueText": "Four appeal judgments",
+          "unit": "ICTR appeal judgments translated into Kinyarwanda",
+          "valueType": "actual",
+          "period": "1 Jul 2025-30 Jun 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["RW"],
+      "geographyText": "Rwanda (Kinyarwanda)",
+      "sdgs": [16],
+      "theme": "justice",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["general public"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

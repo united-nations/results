@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CarryLink } from "./CarryLink";
 import { isCurrentPage } from "./sections";
 import styles from "./site.module.css";
 
@@ -10,6 +11,8 @@ export type SectionTab = {
   /** One short line under the label (hidden on narrow screens). */
   description?: string;
   icon?: LucideIcon;
+  /** Query parameters the link carries from the current page. */
+  carry?: readonly string[];
 };
 
 /** Page tabs of a section: a rounded track with a white, raised current tab.
@@ -36,27 +39,38 @@ export function SectionTabs({
         {items.map((item) => {
           const current = isCurrentPage(activeHref, item.href);
           const Icon = item.icon;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={current ? "page" : undefined}
-                className={styles.tab}
-              >
-                {Icon && (
-                  <span className={styles.tabIcon}>
-                    <Icon aria-hidden />
+          const linkProps = {
+            "aria-current": current ? ("page" as const) : undefined,
+            className: styles.tab,
+          };
+          const content = (
+            <>
+              {Icon && (
+                <span className={styles.tabIcon}>
+                  <Icon aria-hidden />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className={styles.tabLabel}>{item.label}</span>
+                {item.description && (
+                  <span className={styles.tabDescription}>
+                    {item.description}
                   </span>
                 )}
-                <span className="min-w-0">
-                  <span className={styles.tabLabel}>{item.label}</span>
-                  {item.description && (
-                    <span className={styles.tabDescription}>
-                      {item.description}
-                    </span>
-                  )}
-                </span>
-              </Link>
+              </span>
+            </>
+          );
+          return (
+            <li key={item.href}>
+              {item.carry && !current ? (
+                <CarryLink href={item.href} carry={item.carry} {...linkProps}>
+                  {content}
+                </CarryLink>
+              ) : (
+                <Link href={item.href} {...linkProps}>
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}

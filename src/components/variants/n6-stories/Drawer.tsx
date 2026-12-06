@@ -7,6 +7,11 @@ import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 
 /** Side panel of the Stories view: the site's SidePanel (C5) with a photo
  * or an area-tinted header, an optional "Back" link, then free content. */
+/** Where focus goes when a panel closes: the element that opened it, or a
+ * function that finds a target then (a panel opened from the URL has no
+ * opener). */
+export type ReturnFocus = HTMLElement | null | (() => HTMLElement | null);
+
 export function Drawer({
   open,
   onClose,
@@ -29,7 +34,7 @@ export function Drawer({
   color: string;
   photo?: PriorityAreaPhoto | null;
   /** The button that opened the panel; focus goes back to it. */
-  returnFocus?: HTMLElement | null;
+  returnFocus?: ReturnFocus;
   /** A "Back" link above the content, e.g. to the list of results. */
   onBack?: () => void;
   backLabel?: string;
@@ -45,7 +50,9 @@ export function Drawer({
         // Never let focus fall to the page body; null while the panel
         // hands over to another panel.
         event.preventDefault();
-        if (returnFocus?.isConnected) returnFocus.focus();
+        const target =
+          typeof returnFocus === "function" ? returnFocus() : returnFocus;
+        if (target?.isConnected) target.focus();
       }}
       eyebrow={eyebrow}
       title={title}

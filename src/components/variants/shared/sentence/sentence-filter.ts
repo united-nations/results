@@ -525,11 +525,21 @@ export function sentenceToParams(
   return params;
 }
 
+/** The query parameters a sentence uses. Without the topic choice (a view
+ * whose chapters are the topics), `about` is not one of them. */
+export function sentenceKeys({ topic = true }: { topic?: boolean } = {}) {
+  return topic
+    ? sentenceParamKeys
+    : sentenceParamKeys.filter((key) => key !== "about");
+}
+
 /** Reads the sentence from query parameters. Unknown values are ignored
- * (`topicFromSlug` returns undefined for an unknown topic). */
+ * (`topicFromSlug` returns undefined for an unknown topic). With
+ * `topic: false`, `about` is ignored. */
 export function paramsToSentence(
   params: URLSearchParams,
   topicFromSlug: (slug: string) => string | undefined,
+  { topic = true }: { topic?: boolean } = {},
 ): SentenceState {
   const show = params.get("show");
   const who = params.get("for");
@@ -542,7 +552,7 @@ export function paramsToSentence(
         : show === "planned"
           ? "planned"
           : null,
-    topic: (about && topicFromSlug(about)) || null,
+    topic: (topic && about && topicFromSlug(about)) || null,
     who: !who
       ? null
       : who === "member-states"
@@ -580,10 +590,14 @@ export function mergeSearch(
   return text ? `?${text}` : "";
 }
 
-/** The sentence parameters as a patch for mergeSearch (absent ones null). */
-export function sentencePatch(params: URLSearchParams) {
+/** The sentence parameters as a patch for mergeSearch (absent ones null).
+ * Only `keys` are patched; other parameters stay as they are. */
+export function sentencePatch(
+  params: URLSearchParams,
+  keys: readonly string[] = sentenceParamKeys,
+) {
   return Object.fromEntries(
-    sentenceParamKeys.map((key) => {
+    keys.map((key) => {
       const values = params.getAll(key);
       return [key, values.length ? values : null];
     }),

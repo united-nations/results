@@ -7,9 +7,10 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import {
-  priorityAreaIntroduction,
   priorityAreaPhoto,
+  priorityAreaPhotoReport,
   priorityAreaReport,
+  priorityAreaReportHref,
   type PriorityAreaPhoto,
 } from "@/lib/priority-area-context";
 import { areaColor, areaShortName } from "@/components/look";
@@ -141,7 +142,6 @@ export function buildStories(
     const storyResults = byPriority.get(priority.name) ?? [];
     if (!storyResults.length) return [];
     const photo = priorityAreaPhoto(priority.name) ?? null;
-    const page = priorityAreaIntroduction(priority.name)?.pdfPage;
     return [
       {
         ...priority,
@@ -153,9 +153,9 @@ export function buildStories(
         headline: photo?.headline ?? null,
         photo,
         goal: realGoal(priority.goals[0]),
-        reportHref: page
-          ? `${priorityAreaReport.source}#page=${page}`
-          : priorityAreaReport.source,
+        // The chapter in the Annual Report 2026 PDF, the report the photo,
+        // headline and source line come from.
+        reportHref: priorityAreaReportHref(priority.name),
         ...storyParts(storyResults, context),
       },
     ];
@@ -177,7 +177,7 @@ export function buildStories(
       headline: "Results without a main priority area.",
       photo: null,
       goal: null,
-      reportHref: priorityAreaReport.source,
+      reportHref: priorityAreaPhotoReport.pdf,
       ...storyParts(other, context),
     },
   ];

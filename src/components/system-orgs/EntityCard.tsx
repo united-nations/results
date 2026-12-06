@@ -2,7 +2,20 @@
 
 /* eslint-disable @next/next/no-img-element -- Local snapshot logos. */
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, FileText, Target } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Target,
+} from "lucide-react";
+import {
+  cardResults,
+  highlightLabel,
+  type OrgResults,
+} from "@/lib/system-results";
+import { ResultItem } from "./ResultItem";
+import { HighlightText } from "./HighlightText";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import {
@@ -103,33 +116,49 @@ export function GoalBadge({ goal }: { goal: number }) {
   );
 }
 
-export const documentLinks = (entity: Entity) =>
-  (
+/** Link buttons of an organization: its annual report (only a verified
+ * URL), strategic plan and results framework. */
+export const documentLinks = (entity: Entity, results?: OrgResults) => [
+  ...(results?.annualReportUrl
+    ? [
+        {
+          href: results.annualReportUrl,
+          label: "Annual report",
+          icon: BookOpen,
+        },
+      ]
+    : []),
+  ...(
     [
       ["strategicPlan", "Strategic plan", FileText],
       ["resultsFramework", "Results framework", Target],
     ] as const
   ).flatMap(([field, label, icon]) =>
     entity[field] ? [{ href: entity[field] as string, label, icon }] : [],
-  );
+  ),
+];
 
-/** An organization: monogram, acronym and plain name, 2025 spending, its
- * top goals and links to its plans (or to this site's Secretariat pages).
- * The acronym opens the side panel; the whole card is its click target. */
+/** An organization: monogram, acronym and plain name, then its results
+ * (a reviewed 2025 result, else its 2024 highlight), its 2025 spending and
+ * top goals, and link buttons (annual report, plans, this site's
+ * Secretariat pages). The acronym opens the side panel; the whole card is
+ * its click target. */
 export function EntityCard({
   entity,
   group,
+  results,
   onOpen,
 }: {
   entity: Entity;
   group: Group | null;
+  results?: OrgResults;
   onOpen: (entity: Entity) => void;
 }) {
   const split = goalSplit(entity);
   const sum = split.reduce((total, item) => total + item.amount, 0);
   const name = plainName(entity);
   const here = group && group.lens !== "system" ? group.amountOf(entity) : 0;
-  const docs = documentLinks(entity);
+  const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
   return (
     <article className={styles.card} style={toneStyle(entityColor(entity))}>
@@ -152,6 +181,7 @@ export function EntityCard({
           )}
         </div>
       </div>
+      {results && <CardResult results={results} />}
       <div className={styles.cardMoney}>
         {here > 0 && group ? (
           <>
@@ -207,5 +237,50 @@ export function EntityCard({
         </div>
       )}
     </article>
+  );
+}
+
+/** The results on a card: up to two results from the report for 2025
+ * (best first, see cardResults), then the 2024 highlight, each labelled. */
+function CardResult({ results }: { results: OrgResults }) {
+  const shown = cardResults(results.results2025);
+  const more2025 = results.results2025.length - shown.length;
+  const lead = results.lead;
+  const more2024 = results.highlights2024.length - 1;
+  return (
+    <>
+      {shown.length > 0 && (
+        <div className={styles.cardResult}>
+          <span className={styles.blockLabel}>Results in 2025</span>
+          <ul className={styles.cardResults}>
+            {shown.map((result) => (
+              <li key={result.id}>
+                <ResultItem result={result} />
+              </li>
+            ))}
+          </ul>
+          {more2025 > 0 && (
+            <p className={styles.cardMore}>{more2025} more in the profile</p>
+          )}
+        </div>
+      )}
+      {lead && (
+        <div
+          className={styles.cardResult}
+          data-secondary={shown.length ? "" : undefined}
+        >
+          <span className={styles.blockLabel}>{highlightLabel}</span>
+          <p className={styles.cardQuote}>
+            {lead.department && (
+              <span className={styles.department}>{lead.department}</span>
+            )}
+            <HighlightText record={lead} />
+          </p>
+          {more2024 > 0 && !shown.length && (
+            <p className={styles.cardMore}>{more2024} more in the profile</p>
+          )}
+        </div>
+      )}
+    </>
   );
 }

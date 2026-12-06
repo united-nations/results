@@ -145,7 +145,9 @@ function Hero({
         </p>
         <h2
           id={headingId}
-          className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight text-foreground sm:text-5xl"
+          // Focus target when a panel opened from a link closes.
+          tabIndex={-1}
+          className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight text-foreground outline-none sm:text-5xl"
         >
           {story.title}
         </h2>
@@ -191,7 +193,9 @@ function Hero({
           </p>
           <h2
             id={headingId}
-            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight sm:text-5xl"
+            // Focus target when a panel opened from a link closes.
+            tabIndex={-1}
+            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight outline-none sm:text-5xl"
           >
             {story.title}
           </h2>
@@ -200,12 +204,20 @@ function Hero({
               {story.headline}
             </p>
           )}
-          {story.headline && (
-            // One source line in every chapter; a report spending figure
-            // is explained under "About these figures" (S3).
+          {story.headline && story.photo && (
+            // One source line in every chapter, linked to the chapter in the
+            // report PDF; a report spending figure is explained under "About
+            // these figures" (S3).
             <p className="mt-3 text-xs text-white/65">
-              Annual Report {priorityAreaPhotoReport.year} of the
-              Secretary-General
+              <a
+                href={story.reportHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+              >
+                Annual Report {priorityAreaPhotoReport.year} of the
+                Secretary-General, page {story.photo.pdfPage} (PDF)
+              </a>
             </p>
           )}
         </div>
@@ -580,8 +592,26 @@ export function Story({
                       {allSpending
                         ? `; the ${allSpending} on this site does not include peacekeeping`
                         : ""}{" "}
-                      (Annual Report {priorityAreaPhotoReport.year} of the
-                      Secretary-General).
+                      (
+                      {story.headline && story.photo ? (
+                        // The same condition as the source line under the
+                        // headline, which links this chapter of the PDF.
+                        <>
+                          Annual Report {priorityAreaPhotoReport.year} of the
+                          Secretary-General, linked above
+                        </>
+                      ) : (
+                        <a
+                          href={story.reportHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline underline-offset-2"
+                        >
+                          Annual Report {priorityAreaPhotoReport.year} of the
+                          Secretary-General
+                        </a>
+                      )}
+                      ).
                     </p>
                   )}
                   {mentionsPeacekeeping(story) && <p>{peacekeepingNote}</p>}

@@ -6,6 +6,7 @@ import {
   useVariantSelection,
 } from "@/components/prototype/PrototypeBar";
 import { defaultDeliverableVariant, deliverableVariants } from "./registry";
+import { filterParamKeys } from "./shared/filter";
 import type { DeliverableViewProps } from "./types";
 
 const groups = [
@@ -29,6 +30,7 @@ export function DeliverablesPrototypeBar() {
       options={options}
       groups={groups}
       defaultId={defaultDeliverableVariant}
+      carry={filterParamKeys}
     />
   );
 }

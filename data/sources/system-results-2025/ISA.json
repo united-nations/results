@@ -1,0 +1,318 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ISA",
+    "name": "International Seabed Authority"
+  },
+  "report": {
+    "title": "Report of the Secretary-General of the International Seabed Authority under article 166, paragraph 4, of the United Nations Convention on the Law of the Sea",
+    "symbol": "ISBA/31/A/2",
+    "url": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+    "periodCovered": "1 April 2025 to 31 March 2026",
+    "reportType": "governing_body_annual_report",
+    "pdfPages": 26,
+    "pageLabelOffset": 0,
+    "pdfSha256": "1ae53698f9cb5be77e51c8cccd4be2e92943e097707ee97eb8cba8dcd10c5c0b"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read",
+    "pagesRead": "1-26",
+    "inputTokensApprox": 28000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Secretary-General's report to the Assembly for April-March: mostly institutional, regulatory and session business; few quantified results beyond contracts, treaty participation and training counts. Period does not match the calendar year.",
+  "results": [
+    {
+      "id": "ISA-2025-01",
+      "rank": 1,
+      "page": 15,
+      "section": "para. 91",
+      "quote": "the secretariat released a further revised consolidated text of the draft regulations on exploitation of mineral resources in the Area on 23 December 2025.",
+      "statement": "On 23 December 2025, the ISA secretariat released a further revised consolidated text of the draft regulations on exploitation of mineral resources in the Area.",
+      "level": "output",
+      "attribution": "direct",
+      "sdgs": [14],
+      "theme": "ocean governance",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Flag period_differs_from_2025 removed: the release date (23 December 2025) is in 2025."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-02",
+      "rank": 2,
+      "page": 14,
+      "section": "para. 83",
+      "quote": "As at 31 March 2026, 31 contracts for exploration were in force (19 for polymetallic nodules, 8 for polymetallic sulphides and 4 for cobalt-rich ferromanganese crusts), including a contract for exploration for polymetallic sulphides signed with the Government of India on 15 September 2025.",
+      "statement": "As at 31 March 2026, 31 exploration contracts were in force, including one for polymetallic sulphides signed with India on 15 September 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 31,
+          "valueText": "31 contracts for exploration",
+          "unit": "exploration contracts in force",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14],
+      "theme": "ocean governance",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["contractors"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: statement now gives the contracts in force, with the India contract as part of the same count."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-03",
+      "rank": 3,
+      "page": 12,
+      "section": "para. 71",
+      "quote": "Acting on the recommendations of the Legal and Technical Commission, the Council approved six applications for the extension for a period of five years of contracts for exploration for polymetallic nodules in the Area",
+      "statement": "The ISA Council approved six applications to extend contracts for exploration for polymetallic nodules by five years.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "six applications",
+          "unit": "exploration contract extensions approved",
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14],
+      "theme": "ocean governance",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["contractors"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Decided at the first part of the thirty-first session, March 2026.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-04",
+      "rank": 4,
+      "page": 12,
+      "section": "para. 67",
+      "quote": "In addition, the Council adopted the standardized procedure for the development, establishment and review of regional environmental management plans, including the standardized procedure and template",
+      "statement": "The ISA Council adopted a standardized procedure and template for developing, establishing and reviewing regional environmental management plans.",
+      "level": "output",
+      "attribution": "direct",
+      "sdgs": [14],
+      "theme": "marine environment",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "metrics": [],
+      "locations": "global",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Thirtieth session of the Council: 17-28 March and 7-18 July 2025 (para. 58).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Flag period_differs_from_2025 removed: adopted at the thirtieth session of the Council (March and July 2025, para. 58)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-05",
+      "rank": 5,
+      "page": 14,
+      "section": "para. 85",
+      "quote": "In fulfilment of their obligation to provide and fund training for personnel from developing member States and the Authority, during the reporting period, 11 contractors provided 70 new training opportunities under 19 programmes",
+      "statement": "In fulfilment of their training obligations, 11 contractors provided 70 new training opportunities under 19 programmes for personnel from developing member States and the Authority.",
+      "level": "output",
+      "attribution": "collective",
+      "partners": ["11 exploration contractors"],
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "70 new training opportunities",
+          "unit": "training opportunities provided by contractors",
+          "valueType": "actual",
+          "period": "1 Apr 2025-31 Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 4],
+      "theme": "capacity-building",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["personnel from developing countries"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "joint_or_collective"
+      ],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'to ISA'; obligation is to train personnel from developing States and the Authority: statement fixed.",
+          "Attribution supported -> collective: contractors deliver under their contracts; ISA's own role is not stated."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-06",
+      "rank": 6,
+      "page": 21,
+      "section": "para. 126",
+      "quote": "The Deep Dive programme successfully delivered comprehensive online training on deep-sea governance, marine resources, scientific research, environmental protection, and extraction technologies through its five core modules. Featuring expert-led lessons with videos, presentations, reading materials, quizzes, and specialized electives, the platform equipped participants with essential knowledge on the part XI legal regime and the work of the Authority. As at 31 March 2026, 276 participants had been certified, comprising 158 men and 118 women from 178 countries",
+      "statement": "As at 31 March 2026, 276 participants, 118 of them women, had been certified by the Deep Dive online training programme on deep-sea governance.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 276,
+          "valueText": "276 participants",
+          "unit": "participants certified",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 118,
+          "valueText": "118 women",
+          "unit": "women certified",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 4],
+      "theme": "capacity-building",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["government officials", "women"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "'178 countries' for 276 participants looks implausible (regional group counts sum to 262); not used as a metric.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'ISA's Deep Dive programme' (not in quote): quote extended with the start of para. 126; statement trimmed to one metric phrase."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-07",
+      "rank": 7,
+      "page": 23,
+      "section": "para. 137, H. African Academy for Deep Sea Diplomacy",
+      "quote": "A total of 26 participants (13 women and 13 men) from 16 African countries representing five subregions in Africa, including least developed countries, landlocked developing countries and small island developing States, participated.",
+      "statement": "A total of 26 participants (13 women and 13 men) from 16 African countries took part in the training programme.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["International Relations Institute of Cameroon"],
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "26 participants",
+          "unit": "African professionals trained",
+          "valueType": "actual",
+          "period": "1 Apr 2025-31 Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "16 African countries",
+      "sdgs": [14, 4],
+      "theme": "capacity-building",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["diplomats", "government officials"],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Programme named at the start of para. 137 (African Academy for Deep Sea Diplomacy, with the International Relations Institute of Cameroon and the ISA Partnership Fund); online phase Sep-Dec 2025, workshop Feb 2026.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'an ISA training programme' (not in the quote). Extending the quote to name the programme would pass 700 characters, so the statement is trimmed and the section field gives the programme name."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-10",
+      "rank": 8,
+      "page": 17,
+      "section": "para. 104",
+      "quote": "During the reporting period, a technology needs assessment was successfully completed for the United Republic of Tanzania, in close cooperation with the Government of the United Republic of Tanzania, with the Deep-Sea Fishing Authority acting as the national focal point.",
+      "statement": "A technology needs assessment was completed for the United Republic of Tanzania, in close cooperation with its Government.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "UN Technology Bank for the Least Developed Countries",
+        "Government of the United Republic of Tanzania"
+      ],
+      "locations": ["TZ"],
+      "geographyText": "United Republic of Tanzania",
+      "sdgs": [14, 9],
+      "theme": "technology",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["government officials"],
+      "confidence": "medium",
+      "metrics": [],
+      "flags": [
+        "period_differs_from_2025",
+        "no_metric",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Joint project with the UN Technology Bank (para. 103); findings presented 24 July 2025.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'ISA' as actor; quote is passive: statement made passive."
+        ]
+      },
+      "reviewed": true
+    }
+  ]
+}

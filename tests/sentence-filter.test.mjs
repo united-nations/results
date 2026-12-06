@@ -292,6 +292,7 @@ const {
   sanitizeSentence,
   mergeSearch,
   paramsToSentence,
+  sentenceKeys,
   sentencePatch,
   sentenceToParams,
   slugify,
@@ -338,6 +339,36 @@ test("URL: the sentence round-trips through query parameters", () => {
     { ...emptySentence, where: unclassified },
   );
   assert.equal(slugify("Peace and Security!"), "peace-and-security");
+});
+
+test("URL: without the topic choice, `about` is not part of the sentence", () => {
+  const params = new URLSearchParams("about=peace-and-security&for=none");
+  const fromSlug = (slug) =>
+    slug === "peace-and-security" ? "Peace" : undefined;
+  // The finder (default): `about` filters.
+  assert.equal(paramsToSentence(params, fromSlug).topic, "Peace");
+  // The Stories view: `about` is ignored, the rest still reads.
+  assert.deepEqual(paramsToSentence(params, fromSlug, { topic: false }), {
+    ...emptySentence,
+    who: unclassified,
+  });
+  assert.ok(sentenceKeys().includes("about"));
+  assert.deepEqual(sentenceKeys({ topic: false }), [
+    "show",
+    "for",
+    "in",
+    "by",
+    "q",
+  ]);
+  // A patch without the topic key leaves `about` in the URL.
+  const patch = sentencePatch(
+    new URLSearchParams("for=none"),
+    sentenceKeys({ topic: false }),
+  );
+  assert.equal(
+    mergeSearch("?about=peace-and-security&q=x", patch),
+    "?about=peace-and-security&for=none",
+  );
 });
 
 test("URL: merging keeps other parameters such as view and zoom", () => {
