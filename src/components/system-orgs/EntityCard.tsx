@@ -9,7 +9,12 @@ import {
   FileText,
   Target,
 } from "lucide-react";
-import { highlightLabel, type OrgResults } from "@/lib/system-results";
+import {
+  cardResults,
+  highlightLabel,
+  type OrgResults,
+} from "@/lib/system-results";
+import { ResultItem } from "./ResultItem";
 import { HighlightText } from "./HighlightText";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -235,41 +240,47 @@ export function EntityCard({
   );
 }
 
-/** The first result of a card: a reviewed result from the report for 2025
- * (with its page), else the 2024 highlight, labelled as such. */
+/** The results on a card: up to two results from the report for 2025
+ * (best first, see cardResults), then the 2024 highlight, each labelled. */
 function CardResult({ results }: { results: OrgResults }) {
-  const result = results.results2025[0];
-  if (result)
-    return (
-      <div className={styles.cardResult}>
-        <span className={styles.blockLabel}>2025 result</span>
-        <p className={styles.cardQuote}>{result.text}</p>
-        <a
-          href={`${result.reportUrl}#page=${result.page}`}
-          target="_blank"
-          rel="noreferrer"
-          className={styles.pageLink}
-        >
-          Report for 2025, p. {result.page}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </div>
-    );
+  const shown = cardResults(results.results2025);
+  const more2025 = results.results2025.length - shown.length;
   const lead = results.lead;
-  if (!lead) return null;
-  const more = results.highlights2024.length - 1;
+  const more2024 = results.highlights2024.length - 1;
   return (
-    <div className={styles.cardResult}>
-      <span className={styles.blockLabel}>{highlightLabel}</span>
-      <p className={styles.cardQuote}>
-        {lead.department && (
-          <span className={styles.department}>{lead.department}</span>
-        )}
-        <HighlightText record={lead} />
-      </p>
-      {more > 0 && (
-        <p className={styles.cardMore}>{more} more in the profile</p>
+    <>
+      {shown.length > 0 && (
+        <div className={styles.cardResult}>
+          <span className={styles.blockLabel}>Results in 2025</span>
+          <ul className={styles.cardResults}>
+            {shown.map((result) => (
+              <li key={result.id}>
+                <ResultItem result={result} />
+              </li>
+            ))}
+          </ul>
+          {more2025 > 0 && (
+            <p className={styles.cardMore}>{more2025} more in the profile</p>
+          )}
+        </div>
       )}
-    </div>
+      {lead && (
+        <div
+          className={styles.cardResult}
+          data-secondary={shown.length ? "" : undefined}
+        >
+          <span className={styles.blockLabel}>{highlightLabel}</span>
+          <p className={styles.cardQuote}>
+            {lead.department && (
+              <span className={styles.department}>{lead.department}</span>
+            )}
+            <HighlightText record={lead} />
+          </p>
+          {more2024 > 0 && !shown.length && (
+            <p className={styles.cardMore}>{more2024} more in the profile</p>
+          )}
+        </div>
+      )}
+    </>
   );
 }

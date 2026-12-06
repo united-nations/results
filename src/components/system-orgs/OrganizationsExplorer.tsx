@@ -26,7 +26,7 @@ import {
   useUrlSearch,
 } from "@/components/variants/shared/sentence";
 import { withBasePath } from "@/lib/paths";
-import { searchTerms } from "@/lib/search-text";
+import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import type { HighlightsSource, OrgResults } from "@/lib/system-results";
 import {
   countPhrase,
@@ -120,6 +120,9 @@ export function OrganizationsExplorer({
           entity.code,
           [
             entitySearchText(entity),
+            ...(byCode.get(entity.code)?.results2025 ?? []).map((result) =>
+              normalizeSearchText(result.statement),
+            ),
             ...(byCode.get(entity.code)?.highlights2024 ?? []).map(
               (record) =>
                 `${record.searchText} ${(record.department ?? "").toLowerCase()}`,
@@ -388,16 +391,21 @@ export function OrganizationsExplorer({
           </li>
           <li>{secretariatScopeNote(secretariatTotal)}</li>
           <li>
-            Results on the cards and in the panels are 2024 highlights: one
-            sentence each from the organizations’ 2024 annual reports, shown as
-            written, without a page reference (
+            “Results in 2025” come from each organization’s report for 2025: a
+            plain statement with the page and the verbatim quote it comes from,
+            checked by a second reader. They show first where they exist. “With
+            partners” marks results achieved with governments or other
+            organizations; “Collective” a figure for a whole group.
+          </li>
+          <li>
+            “2024 highlights” are one sentence each from the organizations’ 2024
+            annual reports, shown as written, without a page reference (
             <a href={highlightsSource.url} target="_blank" rel="noreferrer">
               {highlightsSource.attribution}
             </a>
             ). Highlights of Secretariat departments (OCHA, DPPA, OHCHR, UNODC
             and others) show under UN Secretariat; DPO and UNMAS under
-            Peacekeeping. Results from the reports for 2025, each with its page,
-            will replace them as they are reviewed.
+            Peacekeeping.
           </li>
           <li>
             “Annual report” links only reports whose link was checked by hand.

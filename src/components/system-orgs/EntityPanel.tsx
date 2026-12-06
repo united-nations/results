@@ -40,6 +40,7 @@ import type {
 } from "@/lib/system-results";
 import { documentLinks, EntityLogo } from "./EntityCard";
 import { HighlightText } from "./HighlightText";
+import { ResultItem } from "./ResultItem";
 import styles from "./orgs.module.css";
 
 /** 640px side panel of one organization (the site's SidePanel): who it
@@ -336,7 +337,7 @@ function PanelResults({
       )}
       <section aria-labelledby="panel-highlights">
         <h3 id="panel-highlights" className={styles.panelHeading}>
-          Results: 2024 highlights
+          2024 highlights
         </h3>
         {highlights.length ? (
           <>
@@ -382,29 +383,27 @@ function PanelResults({
   );
 }
 
-/** Reviewed results from the report for 2025, each with its page. */
+/** Reviewed results from the report for 2025, each with its page and
+ * its verbatim quote. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
   return (
     <section aria-labelledby="panel-results-2025">
       <h3 id="panel-results-2025" className={styles.panelHeading}>
-        Results from the report for 2025
+        Results in 2025
       </h3>
-      <ul className={styles.panelQuotes}>
+      <ul className={styles.panelResults}>
         {results.map((result) => (
           <li key={result.id}>
-            <p>{result.text}</p>
-            <blockquote className={styles.resultQuote}>
-              “{result.quote}”
-            </blockquote>
-            <ExternalLink
-              href={`${result.reportUrl}#page=${result.page}`}
-              className={styles.pageLink}
-            >
-              p. {result.page}
-            </ExternalLink>
+            <ResultItem result={result} quote />
           </li>
         ))}
       </ul>
+      <p className={`${styles.panelSource} mt-3`}>
+        From the organization’s report for 2025, checked by a second reader.
+        “With partners”: achieved with governments or other organizations;
+        “Collective”: a figure for a whole group, the organization’s share not
+        known.
+      </p>
     </section>
   );
 }

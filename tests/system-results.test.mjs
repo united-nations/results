@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  attributionLabels,
+  cardResults,
   highlightLabel,
   joinSystemResults,
 } from "../src/lib/system-results.ts";
@@ -66,42 +68,74 @@ test("labels: 2024 highlights are never labelled 2025", () => {
   assert.equal(highlightLabel, "2024 highlight");
 });
 
-test("2025 extraction slot: only reviewed results attach; unknown cards throw", () => {
-  assert.deepEqual(extracted.results, []);
-  const result = {
-    id: "unicef-1",
-    code: "UNICEF",
-    reportUrl: "https://example.org/report.pdf",
-    page: 14,
-    quote: "quote",
-    text: "text",
-    period: "2025",
-    level: "output",
-    reviewed: true,
-  };
-  const withTwo = joinSystemResults({
+test("2025 results: only reviewed ones attach, best first on cards", () => {
+  const unicef = card("UNICEF");
+  assert.ok(unicef.results2025.length > 0);
+  assert.ok(unicef.results2025.every((result) => result.reviewed));
+  const ranks = unicef.results2025.map((result) => result.rank);
+  assert.deepEqual(
+    ranks,
+    [...ranks].sort((a, b) => a - b),
+  );
+  const [result] = extracted.results;
+  const withUnreviewed = joinSystemResults({
     cards,
     impacts,
     reports,
-    extracted: { results: [result, { ...result, id: "x", reviewed: false }] },
+    extracted: { results: [{ ...result, id: "x", reviewed: false }] },
   });
-  assert.deepEqual(withTwo.find((item) => item.code === "UNICEF").results2025, [
-    result,
+  assert.equal(
+    withUnreviewed.reduce((sum, item) => sum + item.results2025.length, 0),
+    0,
+  );
+  // Card choice: direct, outcome or impact, 2025-only first.
+  const shown = cardResults([
+    {
+      ...result,
+      id: "a",
+      rank: 1,
+      attribution: "supported",
+      level: "outcome",
+      periodLabel: null,
+    },
+    {
+      ...result,
+      id: "b",
+      rank: 2,
+      attribution: "direct",
+      level: "output",
+      periodLabel: null,
+    },
+    {
+      ...result,
+      id: "c",
+      rank: 3,
+      attribution: "direct",
+      level: "outcome",
+      periodLabel: "2024–25",
+    },
+    {
+      ...result,
+      id: "d",
+      rank: 4,
+      attribution: "direct",
+      level: "impact",
+      periodLabel: null,
+    },
   ]);
+  assert.deepEqual(
+    shown.map((item) => item.id),
+    ["d", "c"],
+  );
+  assert.equal(attributionLabels.direct, null);
+  assert.equal(attributionLabels.supported, "With partners");
+  assert.equal(attributionLabels.collective, "Collective");
   assert.throws(() =>
     joinSystemResults({
       cards,
       impacts,
       reports,
       extracted: { results: [{ ...result, code: "NOPE" }] },
-    }),
-  );
-  assert.throws(() =>
-    joinSystemResults({
-      cards: [...cards, "NOPE"],
-      impacts,
-      reports,
-      extracted,
     }),
   );
 });

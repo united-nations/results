@@ -82,22 +82,33 @@ export type AnnualReports = {
   reports: AnnualReport[];
 };
 
-/** Slot for the later extraction of results from each 2025 annual report
- * (data/system-results-2025.json): each result with the page and the quote
- * it comes from. The page shows them in the profile once there are any. */
+export type Attribution = "direct" | "supported" | "joint" | "collective";
+export type ResultLevel = "activity" | "output" | "outcome" | "impact";
+
+/** One result from an organization's 2025 annual report
+ * (data/system-results-2025.json, scripts/prepare-system-results-2025.mjs):
+ * a plain statement with the verbatim quote and the PDF page it comes from. */
 export type ExtractedResult = {
   id: string;
   /** Organization card of this site. */
   code: string;
+  /** 1 = the organization's most important result (editorial). */
+  rank: number;
+  /** The PDF the result was taken from (#page= works on it). */
   reportUrl: string;
+  /** 1-based PDF page index. */
   page: number;
   quote: string;
-  text: string;
-  value?: number;
-  unit?: string;
-  period: string;
-  level: "output" | "outcome";
-  goals?: number[];
+  statement: string;
+  level: ResultLevel;
+  attribution: Attribution;
+  partners?: string[];
+  /** Period of the figure when it is not 2025 ("2024–25"); else null. */
+  periodLabel: string | null;
+  flags: string[];
+  metrics: unknown[];
+  confidence: "high" | "medium" | "low";
+  sdgs: number[];
   reviewed: boolean;
 };
 
@@ -169,11 +180,33 @@ export function joinSystemResults({
         department,
         url,
       })),
-      results2025: extracted.results.filter(
-        (result) => result.code === code && result.reviewed,
-      ),
+      results2025: extracted.results
+        .filter((result) => result.code === code && result.reviewed)
+        .sort((a, b) => a.rank - b.rank),
     };
   });
+}
+
+/** Small label of a result that the organization did not achieve alone;
+ * none for direct results. */
+export const attributionLabels: Record<Attribution, string | null> = {
+  direct: null,
+  supported: "With partners",
+  joint: "With partners",
+  collective: "Collective",
+};
+
+/** Results for a card, best first: direct before others, outcome and
+ * impact before output and activity, 2025-only before other periods, then
+ * the organization's own rank. */
+export function cardResults(results: readonly ExtractedResult[], count = 2) {
+  const score = (result: ExtractedResult) =>
+    (result.attribution === "direct" ? 0 : 4) +
+    (result.level === "outcome" || result.level === "impact" ? 0 : 2) +
+    (result.periodLabel ? 1 : 0);
+  return [...results]
+    .sort((a, b) => score(a) - score(b) || a.rank - b.rank)
+    .slice(0, count);
 }
 
 /** Label of one 2024 sentence. Never say 2025 here. */
