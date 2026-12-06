@@ -1,0 +1,414 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "FAO",
+    "name": "Food and Agriculture Organization"
+  },
+  "report": {
+    "title": "Programme Implementation Report 2024-25",
+    "symbol": "C 2027/8",
+    "url": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+    "periodCovered": "2024-2025 biennium",
+    "reportType": "biennial_performance_report",
+    "pdfPages": 119,
+    "pageLabelOffset": -6,
+    "pdfSha256": "b67df632324968b0bf90886b4e9c7b521c857c6d0c130780fde1a5199cdcb90f"
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf plain text; targeted read of foreword, At a Glance and the PPA highlight and 'in numbers' boxes of Chapter II (pp. 5-12, 20-30, 37, 45, 56, 60, 72-84)",
+    "pagesRead": "5-12,20-30,37,45,56,60,72-84",
+    "inputTokensApprox": 40000,
+    "verifier": "claude-opus-5-5 (verify pass D)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Biennial performance report: each programme priority area has an 'in numbers' box and a highlight with 2024-25 figures that cannot be split by year (except emergency reach); attribution is often unstated in the infographics.",
+  "results": [
+    {
+      "id": "FAO-2025-01",
+      "rank": 1,
+      "page": 75,
+      "pagePrinted": "69",
+      "section": "BL3 in numbers",
+      "quote": "36.6 million and 26.6 million People reached with emergency interventions in 2024 and 2025",
+      "statement": "FAO reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 26.6,
+          "valueText": "26.6 million",
+          "unit": "people reached with emergency interventions",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 36.6,
+          "valueText": "36.6 million",
+          "unit": "people reached with emergency interventions",
+          "scale": "million",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [2, 1],
+      "theme": "food security",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["crisis-affected people"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": ["table_or_infographic", "double_counting_risk", "sdg_inferred"],
+      "note": "Infographic without a stated actor, but the same box says 'FAO supports populations facing or at risk of acute food insecurity by delivering urgent agriculture-based livelihood, food security and nutrition assistance', so the page attributes emergency reach to FAO.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-02",
+      "rank": 2,
+      "page": 77,
+      "pagePrinted": "71",
+      "section": "BL3 Highlight, para. 135 c)",
+      "quote": "The La Niña Anticipatory Action and Response Plan developed by FAO guided risk analysis, resource mobilization and implementation ahead of La Niña events, supporting over 1.6 million people in situation of vulnerability across 20 countries",
+      "statement": "FAO's La Niña Anticipatory Action and Response Plan supported over 1.6 million vulnerable people across 20 countries ahead of La Niña events.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 1.6,
+          "valueText": "over 1.6 million people",
+          "unit": "vulnerable people supported with anticipatory action",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [2, 13],
+      "theme": "anticipatory action",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["vulnerable people"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-03",
+      "rank": 3,
+      "page": 77,
+      "pagePrinted": "71",
+      "section": "BL3 Highlight, para. 136 b)",
+      "quote": "Ten countries and three regional organizations integrated anticipatory action into national risk management strategies and policies or developed relevant roadmaps, strengthening government ownership and scaling pathways.",
+      "statement": "Ten countries and three regional organizations integrated anticipatory action into national risk management strategies and policies or developed roadmaps.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 10,
+          "valueText": "Ten countries",
+          "unit": "countries integrating anticipatory action into risk management policies",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13, 2],
+      "theme": "anticipatory action",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "note": "Highlight under BL3; para. 136 a) names an initiative 'facilitated by FAO'. Chapter II presents 'FAO's contribution to results' (para. 6).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Quote has no actor; the report says highlights show FAO's contribution (para. 6), so 'supported' is kept; flag attribution_unclear added."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-04",
+      "rank": 4,
+      "page": 45,
+      "pagePrinted": "39",
+      "section": "BN3 Highlight, para. 85 a)",
+      "quote": "The Codex Alimentarius Commission (CAC) adopted over 1 600 new or revised Codex texts, including numerical standards",
+      "statement": "The Codex Alimentarius Commission adopted over 1,600 new or revised Codex texts, including numerical standards.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["WHO"],
+      "metrics": [
+        {
+          "value": 1600,
+          "valueText": "over 1 600 new or revised Codex texts",
+          "unit": "Codex texts adopted",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "sdgs": [2, 3],
+      "theme": "food safety",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["consumers"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "Infographic on the same page gives 1 620. Codex is the joint FAO/WHO food standards body.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-05",
+      "rank": 5,
+      "page": 27,
+      "pagePrinted": "21",
+      "section": "BP2 Highlight, para. 54 c)",
+      "quote": "Parties to the Port State Measures Agreement reached 85, and over 3 000 inspection reports on 1 000 foreign vessels from 57 flag States were shared on the PSMA Global Information Exchange System.",
+      "statement": "Parties to the Port State Measures Agreement reached 85.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["PSMA Parties"],
+      "metrics": [
+        {
+          "value": 85,
+          "valueText": "85",
+          "unit": "Parties to the Port State Measures Agreement",
+          "valueType": "actual",
+          "period": "as at end of 2024-2025 biennium (date not stated)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14],
+      "theme": "fisheries",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["coastal States"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "note": "PSMA is the FAO treaty against illegal, unreported and unregulated fishing; Parties' accession is collective.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts in one result: removed the inspection reports; kept the number of Parties.",
+          "Metric period corrected: the quote gives no date."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-06",
+      "rank": 6,
+      "page": 27,
+      "pagePrinted": "21",
+      "section": "BP2 Highlight, para. 55 b)",
+      "quote": "Across 16 countries, 10 000 aquatic value chain actors, half of them women, enhanced skills in post-harvest loss reduction, sustainable production and business management.",
+      "statement": "Across 16 countries, 10,000 aquatic value chain actors, half of them women, gained skills in post-harvest loss reduction, sustainable production and business management.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 10000,
+          "valueText": "10 000 aquatic value chain actors",
+          "unit": "aquatic value chain actors trained",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [14, 2, 5],
+      "theme": "fisheries and aquaculture",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["fishers and fish workers", "women"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution direct -> supported: FAO is not the subject; report presents highlights as FAO's contribution (para. 6)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-07",
+      "rank": 7,
+      "page": 56,
+      "pagePrinted": "50",
+      "section": "BE1 Highlight, para. 99 a)",
+      "quote": "FAO supported countries in integrating agrifood system solutions in 127 NDCs (including 42 least-developed countries (LDCs), 37 Small Island Developing States (SIDS), and 105 NAPs",
+      "statement": "FAO supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 127,
+          "valueText": "127 NDCs",
+          "unit": "NDCs integrating agrifood system solutions",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 105,
+          "valueText": "105 NAPs",
+          "unit": "National Adaptation Plans integrating agrifood system solutions",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [13, 2],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-08",
+      "rank": 8,
+      "page": 30,
+      "pagePrinted": "24",
+      "section": "BP3 Highlight, para. 63 b)",
+      "quote": "Through the Emergency Prevention System (EMPRES) early warning and rapid response programme, FAO issued 13 alerts to countries and regions on the spread of Foot-and-Mouth Disease, Rift Valley fever, HPAI, peste des petits ruminants and African swine fever.",
+      "statement": "Through its EMPRES early warning programme, FAO issued 13 alerts to countries and regions on the spread of transboundary animal diseases.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 13,
+          "valueText": "13 alerts",
+          "unit": "animal disease early warning alerts issued",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "sdgs": [2, 3, 15],
+      "theme": "animal health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["livestock keepers"],
+      "confidence": "medium",
+      "locations": "global",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-09",
+      "rank": 9,
+      "page": 37,
+      "pagePrinted": "31",
+      "section": "In focus: Securing land rights",
+      "quote": "In Madagascar, FAO facilitated the digitalizing of a costly centralized system, replacing it with municipal land offices and para-surveyors, which allowed for the issuance of land certificates at considerable cost reduction. More than 1 million parcels were certified, and farmers in over 200 000 households gained access to credit and agricultural inputs for the first time.",
+      "statement": "In Madagascar, FAO-facilitated municipal land offices allowed more than 1 million land parcels to be certified.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Madagascar"],
+      "metrics": [
+        {
+          "value": 1,
+          "valueText": "More than 1 million parcels",
+          "unit": "land parcels certified",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "locations": ["MG"],
+      "geographyText": "Madagascar",
+      "sdgs": [1, 2, 5],
+      "theme": "land tenure",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["farmers", "smallholders"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "attribution_unclear",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "note": "Preceding sentence: 'In Madagascar, FAO facilitated the digitalizing of a costly centralized system ... which allowed for the issuance of land certificates'. Period of the certification programme not stated.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement added 'In Madagascar' (not in quote): quote extended with the preceding sentence.",
+          "Two facts in one result: removed the 200,000 households with first-time credit; kept the 1 million parcels."
+        ]
+      },
+      "reviewed": true
+    }
+  ]
+}

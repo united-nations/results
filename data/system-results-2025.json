@@ -22,6 +22,25 @@
       }
     },
     {
+      "code": "FAO",
+      "acronym": "FAO",
+      "file": "data/sources/system-results-2025/FAO.json",
+      "sha256": "420b1cdd989f40fd0955bc6c9f8ed7c9294d85d1d7494b16f3b249ee02f10896",
+      "report": {
+        "title": "Programme Implementation Report 2024-25",
+        "symbol": "C 2027/8",
+        "url": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+        "periodCovered": "2024-2025 biennium",
+        "pdfSha256": "b67df632324968b0bf90886b4e9c7b521c857c6d0c130780fde1a5199cdcb90f",
+        "pdfPages": 119
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
       "code": "IAEA",
       "acronym": "IAEA",
       "file": "data/sources/system-results-2025/IAEA.json",
@@ -98,6 +117,25 @@
       }
     },
     {
+      "code": "IMO",
+      "acronym": "IMO",
+      "file": "data/sources/system-results-2025/IMO.json",
+      "sha256": "3085a39345de5c2e56af579a95ceccc95929315c04da3f2a2c63288dc4b50a04",
+      "report": {
+        "title": "IMO Annual Report 2025",
+        "symbol": null,
+        "url": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+        "periodCovered": "2025",
+        "pdfSha256": "f537f5351aa22841fd6bd6bd7f5dd9dc5cb9c7bb56ef98d44f830b663a62142d",
+        "pdfPages": 62
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
       "code": "IOM",
       "acronym": "IOM",
       "file": "data/sources/system-results-2025/IOM.json",
@@ -132,6 +170,25 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch-7, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass C)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "ISA",
+      "acronym": "ISA",
+      "file": "data/sources/system-results-2025/ISA.json",
+      "sha256": "1da52405a949a0a8c849fec5f830d6a0f35e4e284dfea01d36c01f07cb045e68",
+      "report": {
+        "title": "Report of the Secretary-General of the International Seabed Authority under article 166, paragraph 4, of the United Nations Convention on the Law of the Sea",
+        "symbol": "ISBA/31/A/2",
+        "url": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+        "periodCovered": "1 April 2025 to 31 March 2026",
+        "pdfSha256": "1ae53698f9cb5be77e51c8cccd4be2e92943e097707ee97eb8cba8dcd10c5c0b",
+        "pdfPages": 26
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -208,6 +265,25 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch 3, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass C)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "UN Women",
+      "acronym": "UN Women",
+      "file": "data/sources/system-results-2025/UN-Women.json",
+      "sha256": "81eb9dcdde259d7ead4ac0d5959ba5659313858987050075eab9476a8ff7c82b",
+      "report": {
+        "title": "Report of the Under-Secretary-General/Executive Director of UN-Women on the implementation of the Strategic Plan 2022-2025 (Annual Report of the Executive Director)",
+        "symbol": "UNW/2026/2",
+        "url": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+        "periodCovered": "2022-2025 (cumulative), with 2025 figures in brackets",
+        "pdfSha256": "b09898496c82bc49d5d828e3d117b82d6fcad0b07a2582e1632bcb8a6c1460bc",
+        "pdfPages": 31
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -322,6 +398,25 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch 2, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass A)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "UNFCCC",
+      "acronym": "UNFCCC",
+      "file": "data/sources/system-results-2025/UNFCCC.json",
+      "sha256": "51aedda511a66c3ce742296f4e075c909abde769bd612b0b4dce41b14b68ad05",
+      "report": {
+        "title": "2025 UNFCCC delivery highlights. Annual report by the secretariat",
+        "symbol": "FCCC/SBI/2026/6",
+        "url": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+        "periodCovered": "2025",
+        "pdfSha256": "12f0792c4d1eba6b259025789cd58677388c3705075ed66849bf2a88f12e9511",
+        "pdfPages": 18
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -552,6 +647,25 @@
         "verifier": "claude-opus-5-5 (verify pass A)",
         "verifiedOn": "2026-12-06"
       }
+    },
+    {
+      "code": "WTO",
+      "acronym": "WTO",
+      "file": "data/sources/system-results-2025/WTO.json",
+      "sha256": "84efdd5006d744d7dd785dea7cd4048989dd2c4771dfc782b9541182076562e9",
+      "report": {
+        "title": "WTO Annual Report 2026",
+        "symbol": null,
+        "url": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+        "periodCovered": "2025 and early 2026 (to MC14, March 2026)",
+        "pdfSha256": "637798f56a8d28a49843a6fa30d7d3c77dcc168d1a5fda7ff3707273737b0a9b",
+        "pdfPages": 150
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (batch-8, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass D)",
+        "verifiedOn": "2026-12-06"
+      }
     }
   ],
   "results": [
@@ -779,6 +893,311 @@
       "metrics": [],
       "confidence": "high",
       "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-01",
+      "code": "FAO",
+      "rank": 1,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 75,
+      "quote": "36.6 million and 26.6 million People reached with emergency interventions in 2024 and 2025",
+      "statement": "FAO reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["table_or_infographic", "double_counting_risk", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 26.6,
+          "valueText": "26.6 million",
+          "unit": "people reached with emergency interventions",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 36.6,
+          "valueText": "36.6 million",
+          "unit": "people reached with emergency interventions",
+          "scale": "million",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 1],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-02",
+      "code": "FAO",
+      "rank": 2,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 77,
+      "quote": "The La Niña Anticipatory Action and Response Plan developed by FAO guided risk analysis, resource mobilization and implementation ahead of La Niña events, supporting over 1.6 million people in situation of vulnerability across 20 countries",
+      "statement": "FAO's La Niña Anticipatory Action and Response Plan supported over 1.6 million vulnerable people across 20 countries ahead of La Niña events.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 1.6,
+          "valueText": "over 1.6 million people",
+          "unit": "vulnerable people supported with anticipatory action",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 13],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-03",
+      "code": "FAO",
+      "rank": 3,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 77,
+      "quote": "Ten countries and three regional organizations integrated anticipatory action into national risk management strategies and policies or developed relevant roadmaps, strengthening government ownership and scaling pathways.",
+      "statement": "Ten countries and three regional organizations integrated anticipatory action into national risk management strategies and policies or developed roadmaps.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "metrics": [
+        {
+          "value": 10,
+          "valueText": "Ten countries",
+          "unit": "countries integrating anticipatory action into risk management policies",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 2],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-04",
+      "code": "FAO",
+      "rank": 4,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 45,
+      "quote": "The Codex Alimentarius Commission (CAC) adopted over 1 600 new or revised Codex texts, including numerical standards",
+      "statement": "The Codex Alimentarius Commission adopted over 1,600 new or revised Codex texts, including numerical standards.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["WHO"],
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 1600,
+          "valueText": "over 1 600 new or revised Codex texts",
+          "unit": "Codex texts adopted",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 3],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-05",
+      "code": "FAO",
+      "rank": 5,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 27,
+      "quote": "Parties to the Port State Measures Agreement reached 85, and over 3 000 inspection reports on 1 000 foreign vessels from 57 flag States were shared on the PSMA Global Information Exchange System.",
+      "statement": "Parties to the Port State Measures Agreement reached 85.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["PSMA Parties"],
+      "periodLabel": "To end of 2025",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 85,
+          "valueText": "85",
+          "unit": "Parties to the Port State Measures Agreement",
+          "valueType": "actual",
+          "period": "as at end of 2024-2025 biennium (date not stated)",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-06",
+      "code": "FAO",
+      "rank": 6,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 27,
+      "quote": "Across 16 countries, 10 000 aquatic value chain actors, half of them women, enhanced skills in post-harvest loss reduction, sustainable production and business management.",
+      "statement": "Across 16 countries, 10,000 aquatic value chain actors, half of them women, gained skills in post-harvest loss reduction, sustainable production and business management.",
+      "level": "output",
+      "attribution": "supported",
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "metrics": [
+        {
+          "value": 10000,
+          "valueText": "10 000 aquatic value chain actors",
+          "unit": "aquatic value chain actors trained",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 2, 5],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-07",
+      "code": "FAO",
+      "rank": 7,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 56,
+      "quote": "FAO supported countries in integrating agrifood system solutions in 127 NDCs (including 42 least-developed countries (LDCs), 37 Small Island Developing States (SIDS), and 105 NAPs",
+      "statement": "FAO supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 127,
+          "valueText": "127 NDCs",
+          "unit": "NDCs integrating agrifood system solutions",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 105,
+          "valueText": "105 NAPs",
+          "unit": "National Adaptation Plans integrating agrifood system solutions",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 2],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-08",
+      "code": "FAO",
+      "rank": 8,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 30,
+      "quote": "Through the Emergency Prevention System (EMPRES) early warning and rapid response programme, FAO issued 13 alerts to countries and regions on the spread of Foot-and-Mouth Disease, Rift Valley fever, HPAI, peste des petits ruminants and African swine fever.",
+      "statement": "Through its EMPRES early warning programme, FAO issued 13 alerts to countries and regions on the spread of transboundary animal diseases.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "2024–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 13,
+          "valueText": "13 alerts",
+          "unit": "animal disease early warning alerts issued",
+          "valueType": "actual",
+          "period": "2024-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 3, 15],
+      "reviewed": true
+    },
+    {
+      "id": "FAO-2025-09",
+      "code": "FAO",
+      "rank": 9,
+      "reportUrl": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+      "page": 37,
+      "quote": "In Madagascar, FAO facilitated the digitalizing of a costly centralized system, replacing it with municipal land offices and para-surveyors, which allowed for the issuance of land certificates at considerable cost reduction. More than 1 million parcels were certified, and farmers in over 200 000 households gained access to credit and agricultural inputs for the first time.",
+      "statement": "In Madagascar, FAO-facilitated municipal land offices allowed more than 1 million land parcels to be certified.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Madagascar"],
+      "periodLabel": "Several years",
+      "flags": [
+        "period_differs_from_2025",
+        "attribution_unclear",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 1,
+          "valueText": "More than 1 million parcels",
+          "unit": "land parcels certified",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "not stated",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [1, 2, 5],
       "reviewed": true
     },
     {
@@ -2008,6 +2427,194 @@
       "reviewed": true
     },
     {
+      "id": "IMO-2025-01",
+      "code": "IMO",
+      "rank": 1,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 34,
+      "quote": "IMO’s Hong Kong International Convention for the Safe and Environmentally Sound Recycling of Ships entered into force on 26 June 2025, establishing mandatory regulations to govern the way ships are recycled.",
+      "statement": "IMO's Hong Kong Convention on safe and environmentally sound ship recycling entered into force on 26 June 2025, making its regulations mandatory.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Contracting States"],
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred", "joint_or_collective"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [14, 8, 12],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-02",
+      "code": "IMO",
+      "rank": 2,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 15,
+      "quote": "Overall, 62 new deposits of instruments received during 2025, boosting the number of ratifications for individual treaties .",
+      "statement": "During 2025, 62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "metrics": [
+        {
+          "value": 62,
+          "valueText": "62 new deposits of instruments",
+          "unit": "treaty instruments deposited",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 16],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-03",
+      "code": "IMO",
+      "rank": 3,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 25,
+      "quote": "The Maritime Safety Committee (MSC 110) adopted key amendments to the International Convention on Safety of Life at Sea (SOLAS) to enhance the safety of pilot transfer arrangements .",
+      "statement": "IMO's Maritime Safety Committee adopted SOLAS amendments to make pilot transfer arrangements safer.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [8, 14],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-04",
+      "code": "IMO",
+      "rank": 4,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 26,
+      "quote": "The Legal Committee (LEG 112) adopted guidelines to protect seafarers from unfair treatment when detained in foreign jurisdictions in connection with alleged crimes committed at sea, intended to protect seafarers’ rights and ensure they are treated with fairness and dignity, across all jurisdictions . ▶ The Guidelines on fair treatment of seafarers detained in connection with alleged crimes, developed with the International Labour Organization (ILO)",
+      "statement": "IMO's Legal Committee adopted guidelines, developed with ILO, to protect seafarers detained abroad over alleged crimes at sea from unfair treatment.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ILO"],
+      "periodLabel": null,
+      "flags": ["no_metric", "joint_or_collective", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [8, 16],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-06",
+      "code": "IMO",
+      "rank": 5,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 32,
+      "quote": "MEPC 83 adopted: ▶ Resolution MEPC .400(83) – Amendments to the 2021 Guidelines on the operational carbon intensity reduction factors relative to reference lines (CII reduction factors guidelines, G3), to include newly defined CII reduction factors for 2027 to 2030",
+      "statement": "IMO's Marine Environment Protection Committee adopted new ship carbon intensity (CII) reduction factors for 2027 to 2030.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [13, 14],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-08",
+      "code": "IMO",
+      "rank": 6,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 54,
+      "quote": "154 Strategy officials 1,766 Trainees 22 WMU/IMLI fellows 1,942 Total people trained People trained (ITCP)",
+      "statement": "IMO's Integrated Technical Cooperation Programme (ITCP) trained 1,942 people.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 1942,
+          "valueText": "1,942 Total people trained",
+          "unit": "people trained under the ITCP",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 4],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-09",
+      "code": "IMO",
+      "rank": 7,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 51,
+      "quote": "E-Learning in 2025 (as of 31 December 2025) 19,000 participants from 192 countries enrolled",
+      "statement": "As of 31 December 2025, 19,000 participants from 192 countries were enrolled in IMO e-learning courses.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["table_or_infographic", "vague_quantity", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 19000,
+          "valueText": "19,000 participants",
+          "unit": "e-learning participants enrolled",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 192,
+          "valueText": "192 countries",
+          "unit": "countries of e-learning participants",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [4, 14],
+      "reviewed": true
+    },
+    {
+      "id": "IMO-2025-10",
+      "code": "IMO",
+      "rank": 8,
+      "reportUrl": "https://indd.adobe.com/view/publication/06834f90-0bde-417d-87e8-2b2e1ee9e01b/hqi3/publication-web-resources/pdf/IMO_Annua_Report_2025_Final_Clean.pdf",
+      "page": 46,
+      "quote": "Thirty Member States strengthened their capacity to address marine plastic litter from sea-based sources by engaging with the latest research, technologies and policy approaches .",
+      "statement": "Thirty Member States strengthened their capacity to address marine plastic litter from sea-based sources.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 30,
+          "valueText": "Thirty Member States",
+          "unit": "Member States trained on marine plastic litter",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
       "id": "IOM-2025-01",
       "code": "IOM",
       "rank": 1,
@@ -2725,6 +3332,224 @@
       ],
       "confidence": "medium",
       "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-01",
+      "code": "ISA",
+      "rank": 1,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 15,
+      "quote": "the secretariat released a further revised consolidated text of the draft regulations on exploitation of mineral resources in the Area on 23 December 2025.",
+      "statement": "On 23 December 2025, the ISA secretariat released a further revised consolidated text of the draft regulations on exploitation of mineral resources in the Area.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-02",
+      "code": "ISA",
+      "rank": 2,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 14,
+      "quote": "As at 31 March 2026, 31 contracts for exploration were in force (19 for polymetallic nodules, 8 for polymetallic sulphides and 4 for cobalt-rich ferromanganese crusts), including a contract for exploration for polymetallic sulphides signed with the Government of India on 15 September 2025.",
+      "statement": "As at 31 March 2026, 31 exploration contracts were in force, including one for polymetallic sulphides signed with India on 15 September 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "To Mar 2026",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 31,
+          "valueText": "31 contracts for exploration",
+          "unit": "exploration contracts in force",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-03",
+      "code": "ISA",
+      "rank": 3,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 12,
+      "quote": "Acting on the recommendations of the Legal and Technical Commission, the Council approved six applications for the extension for a period of five years of contracts for exploration for polymetallic nodules in the Area",
+      "statement": "The ISA Council approved six applications to extend contracts for exploration for polymetallic nodules by five years.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "Mar 2026",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "six applications",
+          "unit": "exploration contract extensions approved",
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-04",
+      "code": "ISA",
+      "rank": 4,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 12,
+      "quote": "In addition, the Council adopted the standardized procedure for the development, establishment and review of regional environmental management plans, including the standardized procedure and template",
+      "statement": "The ISA Council adopted a standardized procedure and template for developing, establishing and reviewing regional environmental management plans.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-05",
+      "code": "ISA",
+      "rank": 5,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 14,
+      "quote": "In fulfilment of their obligation to provide and fund training for personnel from developing member States and the Authority, during the reporting period, 11 contractors provided 70 new training opportunities under 19 programmes",
+      "statement": "In fulfilment of their training obligations, 11 contractors provided 70 new training opportunities under 19 programmes for personnel from developing member States and the Authority.",
+      "level": "output",
+      "attribution": "collective",
+      "partners": ["11 exploration contractors"],
+      "periodLabel": "Apr 2025 – Mar 2026",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "joint_or_collective"
+      ],
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "70 new training opportunities",
+          "unit": "training opportunities provided by contractors",
+          "valueType": "actual",
+          "period": "1 Apr 2025-31 Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 4],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-06",
+      "code": "ISA",
+      "rank": 6,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 21,
+      "quote": "The Deep Dive programme successfully delivered comprehensive online training on deep-sea governance, marine resources, scientific research, environmental protection, and extraction technologies through its five core modules. Featuring expert-led lessons with videos, presentations, reading materials, quizzes, and specialized electives, the platform equipped participants with essential knowledge on the part XI legal regime and the work of the Authority. As at 31 March 2026, 276 participants had been certified, comprising 158 men and 118 women from 178 countries",
+      "statement": "As at 31 March 2026, 276 participants, 118 of them women, had been certified by the Deep Dive online training programme on deep-sea governance.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "To Mar 2026",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 276,
+          "valueText": "276 participants",
+          "unit": "participants certified",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 118,
+          "valueText": "118 women",
+          "unit": "women certified",
+          "valueType": "actual",
+          "period": "as at 31 Mar 2026",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 4],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-07",
+      "code": "ISA",
+      "rank": 7,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 23,
+      "quote": "A total of 26 participants (13 women and 13 men) from 16 African countries representing five subregions in Africa, including least developed countries, landlocked developing countries and small island developing States, participated.",
+      "statement": "A total of 26 participants (13 women and 13 men) from 16 African countries took part in the training programme.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["International Relations Institute of Cameroon"],
+      "periodLabel": "Apr 2025 – Mar 2026",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "26 participants",
+          "unit": "African professionals trained",
+          "valueType": "actual",
+          "period": "1 Apr 2025-31 Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [14, 4],
+      "reviewed": true
+    },
+    {
+      "id": "ISA-2025-10",
+      "code": "ISA",
+      "rank": 8,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+      "page": 17,
+      "quote": "During the reporting period, a technology needs assessment was successfully completed for the United Republic of Tanzania, in close cooperation with the Government of the United Republic of Tanzania, with the Deep-Sea Fishing Authority acting as the national focal point.",
+      "statement": "A technology needs assessment was completed for the United Republic of Tanzania, in close cooperation with its Government.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "UN Technology Bank for the Least Developed Countries",
+        "Government of the United Republic of Tanzania"
+      ],
+      "periodLabel": "Apr 2025 – Mar 2026",
+      "flags": [
+        "period_differs_from_2025",
+        "no_metric",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [14, 9],
       "reviewed": true
     },
     {
@@ -3958,6 +4783,391 @@
       ],
       "confidence": "low",
       "sdgs": [13, 12],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-01",
+      "code": "UN Women",
+      "rank": 1,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 12,
+      "quote": "UN-Women supported the adoption or amendment of 394 laws to advance gender equality and women’s empowerment (69 in 2025), a significant result amid shifting global priorities and reduced funding.",
+      "statement": "UN-Women supported the adoption or amendment of 394 laws to advance gender equality and women's empowerment, 69 of them in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": "2022–25",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 69,
+          "valueText": "69 in 2025",
+          "unit": "laws adopted or amended",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 394,
+          "valueText": "394 laws",
+          "unit": "laws adopted or amended",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 16],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-02",
+      "code": "UN Women",
+      "rank": 2,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 17,
+      "quote": "Over 14 million women and girls (over 2.9 million in 2025) accessed services, goods, resources and information, including 7.4 million in crisis-affected settings (1.9 million in 2025).",
+      "statement": "Over 2.9 million women and girls accessed services, goods, resources and information in 2025, including 1.9 million in crisis-affected settings.",
+      "level": "output",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 2.9,
+          "valueText": "over 2.9 million in 2025",
+          "unit": "women and girls who accessed services, goods, resources and information",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 1.9,
+          "valueText": "1.9 million in 2025",
+          "unit": "women and girls in crisis-affected settings reached",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 1],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-03",
+      "code": "UN Women",
+      "rank": 3,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 7,
+      "quote": "Over the Strategic Plan period, UN-Women supported the implementation of legal and policy frameworks on ending violence against women, including 180 laws (32 in 2025) and 213 strategies, policies and action plans aligned with international standards (98 in 2025)",
+      "statement": "UN-Women supported implementation of 32 laws and 98 strategies, policies and action plans on ending violence against women in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 32,
+          "valueText": "32 in 2025",
+          "unit": "laws on ending violence against women supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 98,
+          "valueText": "98 in 2025",
+          "unit": "strategies, policies and action plans on ending violence against women supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 16],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-04",
+      "code": "UN Women",
+      "rank": 4,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 8,
+      "quote": "From 2022 to 2025, partnerships with Member States at national, regional and global levels to develop and implement National Action Plans resulted in the adoption of 59 new plans (36 with monitoring indicators), bringing total coverage to 117 countries and territories.",
+      "statement": "From 2022 to 2025, partnerships with Member States led to the adoption of 59 new National Action Plans, bringing total coverage to 117 countries and territories.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "periodLabel": "2022–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 59,
+          "valueText": "59 new plans",
+          "unit": "National Action Plans adopted",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 117,
+          "valueText": "117 countries and territories",
+          "unit": "countries and territories covered by National Action Plans",
+          "valueType": "actual",
+          "period": "as at 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16, 5],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-05",
+      "code": "UN Women",
+      "rank": 5,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 14,
+      "quote": "In 2025, eight countries incorporated gender targets into national financing frameworks, and five Governments conducted gender financing assessments.",
+      "statement": "In 2025, eight countries incorporated gender targets into national financing frameworks.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 8,
+          "valueText": "eight countries",
+          "unit": "countries that incorporated gender targets into national financing frameworks",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-06",
+      "code": "UN Women",
+      "rank": 6,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 9,
+      "quote": "In 2025, 73 per cent of humanitarian needs and response plans integrated gender equality measures on women’s livelihoods, sexual and reproductive health, and gender-based violence, up from 54 per cent in 2021.",
+      "statement": "In 2025, 73 per cent of humanitarian needs and response plans integrated gender equality measures, up from 54 per cent in 2021.",
+      "level": "outcome",
+      "attribution": "collective",
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 73,
+          "valueText": "73 per cent",
+          "unit": "humanitarian needs and response plans integrating gender equality measures",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 54,
+          "valueText": "54 per cent in 2021",
+          "unit": "humanitarian needs and response plans integrating gender equality measures",
+          "percent": true,
+          "valueType": "baseline",
+          "period": "2021",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-07",
+      "code": "UN Women",
+      "rank": 7,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 23,
+      "quote": "Country reports on the United Nations Country Teams System-wide Action Plan (UNCT-SWAP) increased by 105 per cent, rising from 61 countries in 2021 to 125 in 2025.",
+      "statement": "Country reports on the UN Country Teams System-wide Action Plan rose from 61 countries in 2021 to 125 in 2025.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Resident Coordinators", "UN country teams"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 125,
+          "valueText": "125 in 2025",
+          "unit": "countries reporting on the UNCT-SWAP",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 61,
+          "valueText": "61 countries in 2021",
+          "unit": "countries reporting on the UNCT-SWAP",
+          "valueType": "baseline",
+          "period": "2021",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-08",
+      "code": "UN Women",
+      "rank": 8,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 21,
+      "quote": "The Entity has increased the amount of data available to measure SDG 5 by over 60 per cent since 2022, driven by over 260 data-collection initiatives (110 in 2025).",
+      "statement": "UN-Women increased the data available to measure SDG 5 by over 60 per cent since 2022, with 110 data-collection initiatives in 2025.",
+      "level": "outcome",
+      "attribution": "direct",
+      "periodLabel": "Since 2022",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 60,
+          "valueText": "over 60 per cent",
+          "unit": "increase in data available to measure SDG 5",
+          "percent": true,
+          "valueType": "actual",
+          "period": "since 2022",
+          "cumulative": true,
+          "qualifier": "over"
+        },
+        {
+          "value": 110,
+          "valueText": "110 in 2025",
+          "unit": "data-collection initiatives",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-09",
+      "code": "UN Women",
+      "rank": 9,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 12,
+      "quote": "The Entity supported national partners across 20 countries to strengthen electoral laws and policies to attain parity and trained over 19,000 diverse women leaders, candidates and office holders, including women who are young, Indigenous, displaced and/or living with disabilities, to enhance their leadership skills.",
+      "statement": "UN-Women trained over 19,000 women leaders, candidates and office holders to enhance their leadership skills.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "2022–25",
+      "flags": [
+        "period_differs_from_2025",
+        "cumulative_multi_year",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 19000,
+          "valueText": "over 19,000 diverse women leaders, candidates and office holders",
+          "unit": "women leaders, candidates and office holders trained",
+          "valueType": "actual",
+          "period": "2022-2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 16],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-10",
+      "code": "UN Women",
+      "rank": 10,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 10,
+      "quote": "In Afghanistan, UN-Women maintains its largest portfolio and delivers in one of the world’s most extreme and restrictive contexts for women’s rights. In 2025, UN-Women helped safeguard access to life-saving services for more than 350,000 women and girls.",
+      "statement": "In 2025, UN-Women helped safeguard access to life-saving services for more than 350,000 women and girls in Afghanistan.",
+      "level": "output",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 350000,
+          "valueText": "more than 350,000 women and girls",
+          "unit": "women and girls whose access to life-saving services was safeguarded",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 3],
+      "reviewed": true
+    },
+    {
+      "id": "UN-Women-2025-11",
+      "code": "UN Women",
+      "rank": 11,
+      "reportUrl": "https://documents.un.org/api/symbol/access?s=UNW/2026/2&l=en&t=pdf",
+      "page": 10,
+      "quote": "In the State of Palestine, UN-Women and over 25 local organizations reached over 323,000 people (252,000 women and girls) with direct services, including protection, cash, livelihood support and essential items.",
+      "statement": "In the State of Palestine, UN-Women and over 25 local organizations reached over 323,000 people, 252,000 of them women and girls, with direct services.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["over 25 local organizations"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 323000,
+          "valueText": "over 323,000 people",
+          "unit": "people reached with direct services",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 252000,
+          "valueText": "252,000 women and girls",
+          "unit": "women and girls reached with direct services",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 1],
       "reviewed": true
     },
     {
@@ -5953,6 +7163,276 @@
       ],
       "confidence": "medium",
       "sdgs": [11, 16],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-01",
+      "code": "UNFCCC",
+      "rank": 1,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 10,
+      "quote": "By the end of 2025, 128 Parties had submitted BTRs, of which 50 had undergone technical expert review.",
+      "statement": "By the end of 2025, 128 Parties had submitted biennial transparency reports, 50 of which had undergone technical expert review.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": "To Dec 2025",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 128,
+          "valueText": "128 Parties",
+          "unit": "Parties that submitted biennial transparency reports",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        },
+        {
+          "value": 50,
+          "valueText": "50 had undergone technical expert review",
+          "unit": "biennial transparency reports reviewed",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-02",
+      "code": "UNFCCC",
+      "rank": 2,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 10,
+      "quote": "the secretariat organized, in collaboration with partners, 21 in-person technical support events, attended by 740 experts from 118 developing countries, and 19 virtual events addressing different technical aspects of the ETF, attended by around 2,250 participants.",
+      "statement": "The secretariat and partners held 21 in-person ETF support events for 740 experts from 118 developing countries, and 19 virtual events with around 2,250 participants.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["unnamed partners"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 740,
+          "valueText": "740 experts from 118 developing countries",
+          "unit": "experts trained in person on the enhanced transparency framework",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2250,
+          "valueText": "around 2,250 participants",
+          "unit": "participants in virtual ETF events",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [13, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-03",
+      "code": "UNFCCC",
+      "rank": 3,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 10,
+      "quote": "the secretariat expanded its training for reviewers (including for the voluntary review of BTR adaptation components), with more than 1,300 experts certified as at 31 December 2025.",
+      "statement": "The secretariat expanded reviewer training, with more than 1,300 experts certified as at 31 December 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "To Dec 2025",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 1300,
+          "valueText": "more than 1,300 experts certified",
+          "unit": "review experts certified",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-04",
+      "code": "UNFCCC",
+      "rank": 4,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 9,
+      "quote": "the secretariat coordinated technical work leading to the finalization of 100 potential adaptation indicators, of which 59 were adopted at CMA 7",
+      "statement": "The secretariat coordinated technical work on 100 potential adaptation indicators, 59 of which Parties adopted at CMA 7.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 59,
+          "valueText": "59 were adopted",
+          "unit": "adaptation indicators adopted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 100,
+          "valueText": "100 potential adaptation indicators",
+          "unit": "adaptation indicators finalized",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-05",
+      "code": "UNFCCC",
+      "rank": 5,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 9,
+      "quote": "Under Article 6, paragraph 2, the secretariat updated the reference manual for the accounting, reporting and review of cooperative approaches,10 completed 5 reviews of initial reports and launched 11 additional reviews of initial reports, covering more than 30 Parties.",
+      "statement": "Under Article 6, paragraph 2, the secretariat completed 5 reviews of initial reports and launched 11 more, covering more than 30 Parties.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "5 reviews",
+          "unit": "Article 6.2 initial report reviews completed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 11,
+          "valueText": "11 additional reviews",
+          "unit": "Article 6.2 initial report reviews launched",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [13, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-07",
+      "code": "UNFCCC",
+      "rank": 6,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 5,
+      "quote": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events (e.g. webinars, technical meetings and workshops) and resources (e.g. publications and e-learning modules).",
+      "statement": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 350,
+          "valueText": "more than 350 activities",
+          "unit": "capacity-building activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [13, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-08",
+      "code": "UNFCCC",
+      "rank": 7,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 12,
+      "quote": "The RCCs provided coordination support and expert contributions to more than 300 capacity-building events; provided technical assistance in relation to NDCs, long-term low-emission development strategies, operationalizing Article 6 of the Paris Agreement, and transparency- and adaptation-related matters; and developed over 90 knowledge products.",
+      "statement": "The UNFCCC regional collaboration centres provided coordination support and expert contributions to more than 300 capacity-building events.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 300,
+          "valueText": "more than 300 capacity-building events",
+          "unit": "capacity-building events supported",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-09",
+      "code": "UNFCCC",
+      "rank": 8,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 11,
+      "quote": "the secretariat conducted two technical workshops and supported the engagement of Parties and observers at those workshops. This work led to the adoption at the Belém Conference of the Belém gender action plan for 2026–2034, designed to drive sustained, long-term and gender-responsive climate policy and action at all levels.",
+      "statement": "Two secretariat technical workshops led to the adoption at the Belém Conference of the Belém gender action plan for 2026–2034.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [13, 5],
+      "reviewed": true
+    },
+    {
+      "id": "UNFCCC-2025-10",
+      "code": "UNFCCC",
+      "rank": 9,
+      "reportUrl": "https://unfccc.int/sites/default/files/resource/sbi2026_06E.pdf",
+      "page": 8,
+      "quote": "At the Belém Conference the secretariat provided substantive and technical support to negotiators, with deliberations resulting in the adoption of 13 finance-related decisions as part of the Belém Political Package",
+      "statement": "With secretariat support to negotiators, the Belém Conference adopted 13 finance-related decisions as part of the Belém Political Package.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 13,
+          "valueText": "13 finance-related decisions",
+          "unit": "finance-related decisions adopted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 17],
       "reviewed": true
     },
     {
@@ -9703,6 +11183,308 @@
       ],
       "confidence": "medium",
       "sdgs": [4, 10],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-01",
+      "code": "WTO",
+      "rank": 1,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 61,
+      "quote": "The WTO Agreement on Fisheries Subsidies entered into force on 15 September 2025, when Brazil, Kenya, Tonga and Viet Nam deposited their instruments of acceptance, bringing the total number of acceptances over the threshold of two-thirds of WTO members needed for entry into force.",
+      "statement": "The WTO Agreement on Fisheries Subsidies entered into force on 15 September 2025, after two-thirds of WTO members had accepted it.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["WTO members"],
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred", "joint_or_collective"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [14],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-02",
+      "code": "WTO",
+      "rank": 2,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 61,
+      "quote": "The Fish Fund, established to help eligible developing economies and least developed countries (LDCs) meet their obligations under the Agreement, approved its first 26 project grants.",
+      "statement": "The Fish Fund approved its first 26 project grants to help developing economies and LDCs meet their obligations under the Fisheries Subsidies Agreement.",
+      "level": "activity",
+      "attribution": "joint",
+      "partners": ["FAO", "World Bank", "IFAD"],
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "first 26 project grants",
+          "unit": "Fish Fund project grants approved",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [14, 17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-03",
+      "code": "WTO",
+      "rank": 3,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 105,
+      "quote": "Overall, WTO technical assistance activities decreased by 11.3 per cent, reversing an upward trend since the COVID-19 pandemic. Around 13,250 government officials benefited from technical assistance training in 2025, down some 30 per cent on the previous year.",
+      "statement": "Around 13,250 government officials benefited from WTO technical assistance training in 2025, about 30 per cent fewer than the previous year.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 13250,
+          "valueText": "Around 13,250 government officials",
+          "unit": "government officials trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-04",
+      "code": "WTO",
+      "rank": 4,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 88,
+      "quote": "The Trade Policy Review Body (TPRB) examined the trade policies of 16 members in 2025",
+      "statement": "The WTO Trade Policy Review Body examined the trade policies of 16 members in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 16,
+          "valueText": "16 members",
+          "unit": "members whose trade policies were reviewed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-05",
+      "code": "WTO",
+      "rank": 5,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 92,
+      "quote": "Five panel reports were circulated, including one indicating a mutually agreed solution had been reached. Two panel reports were adopted by the Dispute Settlement Body (DSB).",
+      "statement": "Five WTO dispute settlement panel reports were circulated, one of them indicating a mutually agreed solution.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 5,
+          "valueText": "Five panel reports",
+          "unit": "panel reports circulated",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16, 17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-06",
+      "code": "WTO",
+      "rank": 6,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 103,
+      "quote": "Capacity building remained a priority in 2025. Interim facility projects trained over 4,800 individuals, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "statement": "In 2025, Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": [
+        "Enhanced Integrated Framework partners (51 countries, 26 funding partners, 8 agencies)"
+      ],
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 4800,
+          "valueText": "over 4,800 individuals",
+          "unit": "people trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        },
+        {
+          "value": 60,
+          "valueText": "60 per cent of them women",
+          "unit": "share of women among trainees",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [17, 8, 5],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-07",
+      "code": "WTO",
+      "rank": 7,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 107,
+      "quote": "In 2025, the WTO Secretariat supported the implementation of the Women Exporters in the Digital Economy (WEIDE) Fund, a joint initiative with the International Trade Centre launched at the 13th Ministerial Conference (MC13) in March 2024. The Fund provides grants and technical assistance to womenled enterprises to support export growth through digitalization. Implementation began in the Dominican Republic, Jordan, Mongolia and Nigeria, with 236 women entrepreneurs selected for support.",
+      "statement": "The WEIDE Fund, a WTO-ITC initiative, began implementation in the Dominican Republic, Jordan, Mongolia and Nigeria, selecting 236 women entrepreneurs for support.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["ITC"],
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 236,
+          "valueText": "236 women entrepreneurs",
+          "unit": "women entrepreneurs selected for support",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [5, 8, 17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-08",
+      "code": "WTO",
+      "rank": 8,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 14,
+      "quote": "On Day 2 of the Conference, 66 WTO members, covering approximately 70 per cent of global trade, adopted a pathway to bring into force the Agreement on Electronic Commerce through interim arrangements",
+      "statement": "66 WTO members, covering about 70 per cent of global trade, adopted a pathway to bring the Agreement on Electronic Commerce into force through interim arrangements.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["66 WTO members"],
+      "periodLabel": "Mar 2026",
+      "flags": [
+        "period_differs_from_2025",
+        "joint_or_collective",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 66,
+          "valueText": "66 WTO members",
+          "unit": "members adopting the e-commerce pathway",
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 70,
+          "valueText": "approximately 70 per cent of global trade",
+          "unit": "share of global trade covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "Mar 2026",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [17, 9],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-09",
+      "code": "WTO",
+      "rank": 9,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 31,
+      "quote": "In 2025, Ethiopia signed bilateral market access agreements with four members.",
+      "statement": "In 2025, Ethiopia signed bilateral market access agreements with four WTO members.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Government of Ethiopia"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 4,
+          "valueText": "four members",
+          "unit": "bilateral market access agreements signed",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "WTO-2025-10",
+      "code": "WTO",
+      "rank": 10,
+      "reportUrl": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+      "page": 59,
+      "quote": "In 2025, 376 notifications were submitted, up on the 351 submitted in 2024.",
+      "statement": "WTO members submitted 376 agriculture notifications in 2025, up from 351 in 2024.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["WTO members"],
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 376,
+          "valueText": "376 notifications",
+          "unit": "agriculture notifications submitted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 351,
+          "valueText": "351 submitted in 2024",
+          "unit": "agriculture notifications submitted",
+          "valueType": "baseline",
+          "period": "2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 17],
       "reviewed": true
     }
   ]

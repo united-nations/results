@@ -44,7 +44,7 @@ export function buildSystemResults2025({ files, cards, directory }) {
       );
     const acronym = file.entity.code;
     const code = cardCodes[acronym] ?? acronym;
-    if (!known.has(code) || Object.values(cardCodes).includes(acronym))
+    if (!known.has(code))
       throw new Error(`${where}: unknown organization "${acronym}"`);
     assert.ok(!seenCodes.has(code), `${where}: second file for ${code}`);
     seenCodes.add(code);

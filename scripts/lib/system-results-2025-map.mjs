@@ -58,6 +58,7 @@ export const periodLabels = {
   "as at 30 Jun 2026": "To Jun 2026",
   "as at 31 July 2026": "To Jul 2026",
   "as at 2026": "To 2026",
+  "as at end of 2024-2025 biennium (date not stated)": "To end of 2025",
   "current (2026)": "To 2026",
   "not stated": null,
   "to date": null,
