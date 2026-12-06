@@ -16,6 +16,3 @@ data/oict-result-tags-2027.json
 
 # Preserve compact UN INFO API snapshots.
 data/uninfo/
-
-# Keep reviewed source files byte-for-byte (their sha256 is recorded).
-data/sources/

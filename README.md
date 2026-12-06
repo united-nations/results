@@ -222,7 +222,32 @@ node scripts/prepare-system-entities.mjs ../open ../un-system-chart-navigator <o
 ```
 
 This is an explicit preparation step with no database access or runtime writes.
-The script currently selects 2025. Official SDG artwork is stored locally in
+The script currently selects 2025.
+
+### UN System results
+
+`/system/results/` shows, for the same 46 organizations, highlight sentences
+from their 2024 annual reports and a link to each annual report for 2025, plus
+a table of the other UN bodies. Two explicit preparation steps make its data:
+
+```bash
+node scripts/prepare-un-impacts.mjs ../un-impacts [revision]
+node scripts/prepare-annual-reports.mjs data/sources/annual-report-links-2025.csv
+```
+
+The first reads `data/input/impacts.csv` from a local checkout of
+`kleinlennart/un-impacts` (impacts.unfck.org, compiled by hand by Lennart
+Klein; the licence is still to be confirmed with him) and writes
+`data/un-impacts-2024.json` with the revision and sha256. The map in
+`scripts/lib/un-impacts-map.mjs` assigns every name to a card; Secretariat
+departments go to "UN Secretariat" or "Peacekeeping Operations". An unknown
+name throws. The second reads the reviewed CSV in `data/sources/` (notes in
+the `.review.md` next to it) and writes `data/annual-reports-2025.json`
+without the `notes` column, because candidate URLs there are not verified.
+`data/system-results-2025.json` is the empty slot for results extracted from
+the 2025 reports (page and quote per result; type `ExtractedResult` in
+`src/lib/system-results.ts`). `tests/system-results*.test.mjs` check the
+files. Official SDG artwork is stored locally in
 `public/images/sdgs/01.jpg` through `17.jpg`, downloaded from
 `https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-01.jpg` (substitute each
 two-digit goal number). Copied organization logos live in
