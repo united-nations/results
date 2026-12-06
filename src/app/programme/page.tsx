@@ -5,6 +5,7 @@ import { PrototypeBar } from "@/components/prototype/PrototypeBar";
 import { ProgrammeRoute } from "@/components/programme/ProgrammeRoute";
 import type { ProgrammeBackbone } from "@/components/look/programme-backbone";
 import backbone from "../../../data/programme-backbone.json";
+import systemEntities from "../../../data/system-entities.json";
 
 export const metadata: Metadata = { title: "Programme" };
 
@@ -23,7 +24,10 @@ export default function ProgrammePageRoute() {
           </p>
         }
       >
-        <ProgrammeRoute backbone={backbone as unknown as ProgrammeBackbone} />
+        <ProgrammeRoute
+          backbone={backbone as unknown as ProgrammeBackbone}
+          organizations={systemEntities.entities.map((entity) => entity.code)}
+        />
       </Suspense>
     </SiteShell>
   );

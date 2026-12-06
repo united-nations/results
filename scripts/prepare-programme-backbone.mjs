@@ -611,10 +611,31 @@ const resourceMeta = {
 }
 
 const deliverables = deliverablesIn.json.records;
+/** The id of a result on this site (?result=<id>): the same sha256 as
+ * src/lib/budget-result-index.ts. */
+const resultId = (entityId, subprogrammeId, section, kind, result) =>
+  createHash("sha256")
+    .update(
+      JSON.stringify([
+        entityId,
+        subprogrammeId,
+        section.name,
+        section.source,
+        kind,
+        result,
+      ]),
+    )
+    .digest("hex");
+/** `contents`: budget text sections, each with the id of its subprogramme
+ * (undefined for the entity overview). */
 function resultsFacet(entity, contents, programmeId) {
-  const items = contents.flatMap((content) =>
+  const items = contents.flatMap(({ section, subprogrammeId }) =>
     ["performance", "planned"].flatMap((kind) =>
-      content[kind].map((result) => ({ kind, result })),
+      section[kind].map((result) => ({
+        kind,
+        result,
+        id: resultId(entity.id, subprogrammeId, section, kind, result),
+      })),
     ),
   );
   const delivered = deliverables.filter(
@@ -629,7 +650,8 @@ function resultsFacet(entity, contents, programmeId) {
     .map((item, index) => ({ ...item, index }))
     .sort((a, b) => order[a.kind] - order[b.kind] || a.index - b.index)
     .slice(0, 4)
-    .map(({ kind, result }) => ({
+    .map(({ kind, result, id }) => ({
+      id,
       title: heading(result.title),
       kind,
       year:
@@ -724,8 +746,10 @@ for (const record of [...entities.values()].sort((a, b) =>
     }),
     results: record.results
       ? resultsFacet(record.results, [
-          ...record.results.overview,
-          ...record.results.subprogrammes.flatMap((p) => p.sections),
+          ...record.results.overview.map((section) => ({ section })),
+          ...record.results.subprogrammes.flatMap((p) =>
+            p.sections.map((section) => ({ section, subprogrammeId: p.id })),
+          ),
         ])
       : null,
   };
@@ -797,7 +821,10 @@ for (const list of slots.values()) {
       results: g.results
         ? resultsFacet(
             g.results.entity,
-            g.results.programme.sections,
+            g.results.programme.sections.map((section) => ({
+              section,
+              subprogrammeId: g.results.programme.id,
+            })),
             g.results.programme.id,
           )
         : null,

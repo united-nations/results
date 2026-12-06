@@ -89,3 +89,41 @@ test("every Results subprogramme has a record with its results", () => {
       id,
     );
 });
+
+test("each listed result has its id on Results; programme links open a unit", async () => {
+  const { moduleAt } = await import("./moduleAt.mjs");
+  const { indexedBudgetResults } = await moduleAt(
+    "src/lib/budget-result-index.ts",
+  );
+  const { programmeUnitKey } = await moduleAt("src/lib/secretariat-context.ts");
+  const { backboneLinks } = await moduleAt(
+    "src/components/look/programme-backbone.ts",
+  );
+  const entries = [...indexedBudgetResults.values()].flat();
+  const ids = new Set(entries.map((entry) => entry.reference.id));
+  const units = new Set(entries.map((entry) => programmeUnitKey(entry)));
+  const links = backboneLinks({ mandates: "M", open: "O", results: "" });
+  const records = [
+    ...Object.values(backbone.entities),
+    ...Object.values(backbone.subprogrammes),
+  ];
+  let examples = 0;
+  for (const record of records) {
+    const facet = record.facets.results;
+    if (!facet) continue;
+    for (const example of facet.examples) {
+      examples += 1;
+      assert.ok(ids.has(example.id), `${record.key}: ${example.title}`);
+      assert.equal(
+        links.result(example),
+        `/secretariat/results/?result=${example.id}`,
+      );
+    }
+    const href = new URL(links.results(facet), "http://x");
+    const programme = href.searchParams.get("programme");
+    if (programme)
+      assert.ok(units.has(programme), `${record.key}: ${programme}`);
+    else assert.match(href.searchParams.get("by"), /^(entity|programme):/);
+  }
+  assert.ok(examples > 500);
+});

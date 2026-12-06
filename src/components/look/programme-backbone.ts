@@ -58,8 +58,14 @@ export type ResultsFacet = {
   achieved: number;
   planned: number;
   deliverables: number;
-  /** Up to four: achieved results first, then planned. */
-  examples: { title: string; kind: "performance" | "planned"; year: number }[];
+  /** Up to four: achieved results first, then planned. `id`: the result
+   * on Results (`/secretariat/results/?result=<id>`). */
+  examples: {
+    id: string;
+    title: string;
+    kind: "performance" | "planned";
+    year: number;
+  }[];
   entityId: string;
   programmeId?: string;
 };
@@ -138,6 +144,11 @@ export type ProgrammeLinks = {
   mandates: (facet: MandatesFacet) => string | null;
   resources: (line: ResourceLine) => string | null;
   results: (facet: ResultsFacet) => string | null;
+  /** One result of `facet.examples` on Results. */
+  result: (example: ResultsFacet["examples"][number]) => string | null;
+  /** The entity on the Organizations page of Results, if it has a card
+   * there (only Results knows the cards; other hosts leave it out). */
+  organization?: (entity: BackboneEntity) => string | null;
 };
 
 /** The usual link builders: pass each site's origin ("" for this site) and
@@ -167,14 +178,24 @@ export function backboneLinks({
         open,
         `/secretariat/programme-budget/#regular-budget=${encodeURIComponent(line.nodeId)}`,
       ),
+    // A subprogramme with results opens its panel on the Stories view
+    // (?programme=<entity id>:<programme id>); an entity, or a subprogramme
+    // with deliverables only, filters the results (?by=).
     results: (facet) =>
       at(
         results,
-        `/secretariat/results/?by=${
-          facet.programmeId
-            ? `programme:${facet.entityId}:${facet.programmeId}`
-            : `entity:${facet.entityId}`
-        }`,
+        facet.programmeId && facet.results > 0
+          ? `/secretariat/results/?${new URLSearchParams({ programme: `${facet.entityId}:${facet.programmeId}` })}`
+          : `/secretariat/results/?by=${
+              facet.programmeId
+                ? `programme:${facet.entityId}:${facet.programmeId}`
+                : `entity:${facet.entityId}`
+            }`,
+      ),
+    result: (example) =>
+      at(
+        results,
+        `/secretariat/results/?${new URLSearchParams({ result: example.id })}`,
       ),
   };
 }

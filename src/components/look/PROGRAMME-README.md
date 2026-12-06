@@ -78,6 +78,11 @@ Inputs (digest of each in `sources` of the snapshot):
   `src/data/sister-programmes-2027.json` (used as a check: 172 of 172
   node-to-Results mappings agree).
 
+Each result of `facets.results.examples` carries its `id` on Results: the
+sha256 of `[entity id, subprogramme id, section name, section source,
+kind, result]`, as in `src/lib/budget-result-index.ts`
+(`tests/programme-backbone.test.mjs` checks them against that index).
+
 Outputs: `data/programme-backbone.json`, its sha256 in
 `data/programme-backbone.json.sha256`, and
 `data/programme-backbone-results-index.json` (Results ids → keys, for the
@@ -136,8 +141,16 @@ path).
 Targets: Mandates `/secretariat?<facet.query>` (production parameters:
 `ppb_version, budget_document, cited, group, section, entity,
 subprogramme`); Open UN
-`/secretariat/programme-budget/#regular-budget=<node id>`; Results
-`/secretariat/results/?by=programme:<entity id>:<programme id>` (or
-`by=entity:<id>`); the programme page itself `/programme/?entity=&sp=`.
+`/secretariat/programme-budget/#regular-budget=<node id>`; Results: a
+subprogramme with results opens its programme panel on the Stories view,
+`/secretariat/results/?programme=<entity id>:<programme id>`; an entity
+(or a subprogramme with deliverables only) filters the results,
+`/secretariat/results/?by=entity:<id>` (or `by=programme:…`); each listed
+result opens its own panel, `/secretariat/results/?result=<id>`
+(`links.result`); the programme page itself `/programme/?entity=&sp=`.
+`links.organization` (optional) links the entity's card on the Results
+Organizations page (`/system/organizations/?org=<code>`); only Results
+passes it, for the five entities that have a card (UNEP, UNHCR, UNRWA,
+UN-Habitat, UN Women).
 A host may pass its own builders instead, as long as each returns `null`
 when it has no target.

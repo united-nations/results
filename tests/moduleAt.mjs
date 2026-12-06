@@ -1,3 +1,5 @@
+// Loads a TypeScript module of src/ in node --test (from Open UN's
+// src/lib/tests/moduleAt.mjs; here also node: built-ins).
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -15,7 +17,8 @@ function moduleUrl(filename) {
           target: ts.ScriptTarget.ES2022,
         },
       }).outputText;
-  source = source.replace(/from ["']([^"']+)["']/g, (_match, specifier) => {
+  source = source.replace(/from ["']([^"']+)["']/g, (match, specifier) => {
+    if (specifier.startsWith("node:")) return match;
     let dependency = specifier.startsWith("@/")
       ? path.resolve("src", specifier.slice(2))
       : specifier.startsWith(".")

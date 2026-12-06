@@ -338,6 +338,7 @@
 }
 .siteLink:focus-visible,
 .inline:focus-visible,
+.resultLink:focus-visible,
 .row:focus-visible {
   outline: 2px solid var(--focus, #009edb);
   outline-offset: 2px;
@@ -432,6 +433,16 @@
 .resultTitle {
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+.resultLink {
+  color: inherit;
+  text-decoration: none;
+}
+.resultLink:hover .resultTitle {
+  color: var(--pp-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .docs[data-compact] .docTitle {
   font-size: 0.875rem;

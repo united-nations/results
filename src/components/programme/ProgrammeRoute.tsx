@@ -1,17 +1,49 @@
 "use client";
 
+import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProgrammePage } from "@/components/look/ProgrammePage";
 import { Src } from "@/components/sources/Sourced";
-import type { ProgrammeBackbone } from "@/components/look/programme-backbone";
+import type {
+  BackboneEntity,
+  ProgrammeBackbone,
+  ProgrammeLinks,
+} from "@/components/look/programme-backbone";
 import { resultsProgrammeLinks } from "@/lib/programme-backbone";
 import { withBasePath } from "@/lib/paths";
 
 const links = resultsProgrammeLinks;
 
+/** The entity on the Organizations page (`?org=<code>`) when it has a card
+ * there: the codes of the programme budget and of the CEB cards agree
+ * only for the organizations that are both (UNEP, UNHCR, UNRWA,
+ * UN-Habitat, UN Women); other Secretariat entities get no link. */
+function organizationLink(codes: ReadonlySet<string>) {
+  return (entity: BackboneEntity) =>
+    codes.has(entity.code)
+      ? withBasePath(
+          `/system/organizations/?${new URLSearchParams({ org: entity.code })}`,
+        )
+      : null;
+}
+
 /** Finds the record of `?entity=&sp=` (entity case-insensitive) and shows
- * the shared programme page with the Results facet first. */
-export function ProgrammeRoute({ backbone }: { backbone: ProgrammeBackbone }) {
+ * the shared programme page with the Results facet first. `organizations`:
+ * the codes of the cards on the Organizations page. */
+export function ProgrammeRoute({
+  backbone,
+  organizations,
+}: {
+  backbone: ProgrammeBackbone;
+  organizations: readonly string[];
+}) {
+  const pageLinks: ProgrammeLinks = useMemo(
+    () => ({
+      ...links,
+      organization: organizationLink(new Set(organizations)),
+    }),
+    [organizations],
+  );
   const params = useSearchParams();
   const entityParam = params.get("entity")?.trim().toUpperCase() ?? "";
   const sp = params.get("sp")?.trim().toUpperCase() ?? "";
@@ -33,7 +65,7 @@ export function ProgrammeRoute({ backbone }: { backbone: ProgrammeBackbone }) {
       }
       meta={backbone}
       host="results"
-      links={links}
+      links={pageLinks}
       home={withBasePath("/")}
       asset={withBasePath}
     />

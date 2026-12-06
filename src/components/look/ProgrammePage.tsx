@@ -237,6 +237,7 @@ function Header({
     ? [{ section: sp.section, title: sp.sectionTitle }]
     : entity.sections;
   const code = entity.code !== entity.name ? entity.code : null;
+  const organization = links.organization?.(entity) ?? null;
   // Only a photo of the entity's own work (programmePhotos); else none.
   const photo = programmePhotos[entity.key] ?? null;
   const photoFrom = `public${photo?.file ?? ""} (Annual Report 2026 chapter photo; credit and caption: data/priority-area-photos.json in Results; chosen per entity in programme-backbone.ts programmePhotos)`;
@@ -308,6 +309,16 @@ function Header({
             </>
           )}
         </h1>
+        {organization && (
+          <p className={styles.of}>
+            <a href={organization} className={styles.inline}>
+              <Src kind="agent" from={SELF}>
+                {entity.code} among the UN System organizations: 2025 results
+                and expenditure
+              </Src>
+            </a>
+          </p>
+        )}
         {sp && (
           <p className={styles.of}>
             <Src kind="agent" from={SELF}>
@@ -666,7 +677,7 @@ const fundKeys = [
 
 /** The 2025 expenditure of one line by funding source, with Open UN's
  * labels (snapshot resourceMeta.expenditure.fundingSources). */
-function Spent({
+function Expenditure({
   line,
   record,
   index,
@@ -802,7 +813,12 @@ function Resources({
                     , by funding source
                   </Src>
                 </h3>
-                <Spent line={single} record={record} index={0} meta={meta} />
+                <Expenditure
+                  line={single}
+                  record={record}
+                  index={0}
+                  meta={meta}
+                />
               </>
             )}
           </>
@@ -859,7 +875,12 @@ function Resources({
                   , by funding source
                 </Src>
               </h3>
-              <Spent line={single} record={record} index={0} meta={meta} />
+              <Expenditure
+                line={single}
+                record={record}
+                index={0}
+                meta={meta}
+              />
             </>
           )}
         </>
@@ -922,7 +943,7 @@ function Resources({
                         –
                       </Src>
                     )}
-                    <Spent
+                    <Expenditure
                       line={line}
                       record={record}
                       index={index}
@@ -1002,7 +1023,7 @@ function Results({
             {facet.deliverables.toLocaleString("en")} {deliverablesLabel}
           </Src>
         </p>
-        <ResultList facet={facet} record={record} />
+        <ResultList facet={facet} record={record} links={links} />
         <SiteLink href={href} own={own} siteId="results" />
       </>
     );
@@ -1040,7 +1061,7 @@ function Results({
           {facet.planned.toLocaleString("en")} planned
         </Src>
       </p>
-      <ResultList facet={facet} record={record} />
+      <ResultList facet={facet} record={record} links={links} />
       <SiteLink href={href} own={own} siteId="results">
         {own
           ? `See all ${facet.results.toLocaleString("en")} results`
@@ -1051,13 +1072,15 @@ function Results({
 }
 
 /** Up to four results: status (achieved / planned, with the year) and
- * title. */
+ * title, which opens the result on Results. */
 function ResultList({
   facet,
   record,
+  links,
 }: {
   facet: ResultsFacet;
   record: BackboneEntity | BackboneSubprogramme;
+  links: ProgrammeLinks;
 }) {
   if (!facet.examples.length) return null;
   return (
@@ -1072,19 +1095,9 @@ function ResultList({
         </Src>
       </h3>
       <ul className={styles.results}>
-        {facet.examples.map((result) => (
-          <li key={result.title}>
-            <Src
-              kind="data"
-              from={at(record, "facets.results.examples[].kind, year")}
-              note="performance = achieved in the performance year; planned = planned for the budget year."
-              className={styles.tag}
-              as="span"
-            >
-              {result.kind === "performance"
-                ? `Achieved in ${result.year}`
-                : `Planned for ${result.year}`}
-            </Src>
+        {facet.examples.map((result) => {
+          const href = links.result(result);
+          const title = (
             <Src
               kind="data"
               from={at(record, "facets.results.examples[].title")}
@@ -1093,8 +1106,38 @@ function ResultList({
             >
               {result.title}
             </Src>
-          </li>
-        ))}
+          );
+          return (
+            <li key={result.id}>
+              <Src
+                kind="data"
+                from={at(record, "facets.results.examples[].kind, year")}
+                note="performance = achieved in the performance year; planned = planned for the budget year."
+                className={styles.tag}
+                as="span"
+              >
+                {result.kind === "performance"
+                  ? `Achieved in ${result.year}`
+                  : `Planned for ${result.year}`}
+              </Src>
+              {href ? (
+                <a
+                  href={href}
+                  className={styles.resultLink}
+                  {...srcAttrs(
+                    "data",
+                    at(record, "facets.results.examples[].id"),
+                    "The result's id on Results (sha256, src/lib/budget-result-index.ts): ?result= opens it on the Stories view.",
+                  )}
+                >
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
+            </li>
+          );
+        })}
       </ul>
     </>
   );
