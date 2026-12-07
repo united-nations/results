@@ -31,6 +31,7 @@ function Item({ item }: { item: EvaluationItem }) {
           </span>
         )}
         {item.text}
+        <SourceCitation citation={item.citation} original={item.original} />
       </p>
       {item.items.length > 0 && (
         <ul className="ml-5 list-disc space-y-1">
@@ -39,7 +40,6 @@ function Item({ item }: { item: EvaluationItem }) {
           ))}
         </ul>
       )}
-      <SourceCitation citation={item.citation} original={item.original} />
     </li>
   );
 }
@@ -47,8 +47,10 @@ function Item({ item }: { item: EvaluationItem }) {
 function Text({ entry }: { entry: EvaluationText }) {
   return (
     <li className="space-y-1">
-      <p>{entry.text}</p>
-      <SourceCitation citation={entry.citation} original={entry.original} />
+      <p>
+        {entry.text}
+        <SourceCitation citation={entry.citation} original={entry.original} />
+      </p>
     </li>
   );
 }

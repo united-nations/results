@@ -141,11 +141,11 @@ export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
   return steps;
 }
 
-/** From a result: Budget › Part › Section › its programme (a link). */
+/** From a result: Budget › Part › Section, each a link. The programme
+ * step is left out: the result panel names its programme in a link of
+ * its own ("Programme: …" in the header; owner, 7 Dec 2026). */
 export function resultTrail(unit: ProgrammeUnit): TrailStep[] {
-  return unitTrail(unit).map((step) =>
-    step.level ? step : { ...step, level: { kind: "unit", key: unit.key } },
-  );
+  return unitTrail(unit).slice(0, -1);
 }
 
 function sectionTrail(section: BudgetSectionNode): TrailStep[] {

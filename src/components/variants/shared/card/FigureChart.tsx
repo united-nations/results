@@ -1,3 +1,14 @@
+"use client";
+
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import {
   figureDisplayNumber,
   figureValueText,
@@ -150,11 +161,19 @@ export function FigureCaption({
  *
  * The axis labels name year and value at the first and the last point
  * (flush with the text edges of the card) and at the report year when it
- * falls between. Every point names its own year and value on hover. With
- * `interactive` (panel) the chart is one keyboard stop (role "img", its
- * accessible name lists every value) and, on focus or hover, a line under
- * it lists every value. Without it the chart is hidden from assistive
- * technology; `figureChartText` gives the same words for an sr-only text. */
+ * falls between. The plot is cut into one column per year: the pointer
+ * anywhere in a column shows a tooltip in the chart with the values of
+ * that year, a guide line and a larger dot (no list of values under the
+ * chart). The tooltip stays inside the plot (aligned to its start or end
+ * near the edges, and as wide as the plot at most, wrapping between
+ * values). With `interactive` (panel) the chart is one keyboard stop (role
+ * "img"; its accessible name lists every value, for screen readers; a
+ * description names the arrow keys): on focus the tooltip shows the
+ * latest value, and Left/Right, Home/End move it from year to year. A tap
+ * (touch has no hover) shows the year tapped; a tap elsewhere hides it.
+ * Without `interactive` the chart is
+ * hidden from assistive technology; `figureChartText` gives the same
+ * words for an sr-only text. */
 export function FigureChart({
   figure,
   edition,
@@ -168,6 +187,20 @@ export function FigureChart({
   planned?: boolean;
   interactive?: boolean;
 }) {
+  // The year column the keyboard or a tap points at (null: none).
+  const [active, setActive] = useState<number | null>(null);
+  const hintId = useId();
+  const root = useRef<HTMLSpanElement>(null);
+  // A tap or click outside the chart hides its tooltip (a touch screen
+  // does not always move focus away).
+  useEffect(() => {
+    if (active === null) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setActive(null);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [active]);
   const { actual } = figure;
   const planned = showPlanned ? figure.planned : [];
   const labels = chartLabels(figure, edition, showPlanned);
@@ -181,13 +214,46 @@ export function FigureChart({
   const line = actual.map((point) => `${x(point.year)},${y(point.value)}`);
   const points = chartPoints(figure, showPlanned);
   const text = points.map((point) => point.text).join("; ");
+  const columns = chartColumns(points, x);
+  const latestColumn = Math.max(
+    columns.findIndex((column) => column.points.some((point) => point.latest)),
+    0,
+  );
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = columns.length - 1;
+    const from = active ?? latestColumn;
+    const next =
+      event.key === "ArrowLeft"
+        ? Math.max(from - 1, 0)
+        : event.key === "ArrowRight"
+          ? Math.min(from + 1, last)
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    setActive(next);
+  };
   return (
     <span
+      ref={root}
       className={styles.chart}
       data-size={size}
       data-interactive={interactive || undefined}
       {...(interactive
-        ? { role: "img", tabIndex: 0, "aria-label": `Chart: ${text}` }
+        ? {
+            role: "img",
+            tabIndex: 0,
+            "aria-label": `Chart: ${text}`,
+            "aria-describedby": hintId,
+            // A tap sets the column first; keyboard focus starts at the
+            // latest value.
+            onFocus: () => setActive((value) => value ?? latestColumn),
+            onBlur: () => setActive(null),
+            onKeyDown,
+          }
         : { "aria-hidden": true })}
     >
       <span className={styles.plot}>
@@ -216,24 +282,62 @@ export function FigureChart({
             </>
           )}
         </svg>
-        {points.map((point) => {
-          const left = x(point.year);
+        {columns.map((column, index) => {
+          // Positions inside the column, in % of its width.
+          const at = ((column.x - column.left) / column.width) * 100;
+          const top = Math.min(...column.points.map((point) => y(point.value)));
+          // The tooltip, in % of the plot: flush with the plot's start or
+          // end near the edges, else centred on the year and no wider
+          // than twice the distance to the nearer edge.
+          const align =
+            column.x < 33 ? "start" : column.x > 67 ? "end" : undefined;
+          const tipStyle =
+            align === "start"
+              ? { left: 0, top: `${top}%` }
+              : align === "end"
+                ? { right: 0, top: `${top}%` }
+                : {
+                    left: `${column.x}%`,
+                    top: `${top}%`,
+                    maxWidth: `${2 * Math.min(column.x, 100 - column.x)}%`,
+                  };
           return (
-            <span
-              key={point.key}
-              className={styles.point}
-              data-align={left < 20 ? "start" : left > 80 ? "end" : undefined}
-              style={{ left: `${left}%`, top: `${y(point.value)}%` }}
-            >
+            <Fragment key={column.year}>
               <span
-                className={
-                  point.kind === "actual" ? styles.actualDot : styles.plannedDot
-                }
-                data-latest={point.latest || undefined}
-                data-target={point.kind === "target" || undefined}
-              />
-              <span className={styles.pointTip}>{point.text}</span>
-            </span>
+                className={styles.column}
+                data-active={index === active || undefined}
+                style={{ left: `${column.left}%`, width: `${column.width}%` }}
+                onPointerDown={interactive ? () => setActive(index) : undefined}
+              >
+                <span className={styles.guide} style={{ left: `${at}%` }} />
+                {column.points.map((point) => (
+                  <span
+                    key={point.key}
+                    className={styles.point}
+                    style={{ left: `${at}%`, top: `${y(point.value)}%` }}
+                  >
+                    <span
+                      className={
+                        point.kind === "actual"
+                          ? styles.actualDot
+                          : styles.plannedDot
+                      }
+                      data-latest={point.latest || undefined}
+                      data-target={point.kind === "target" || undefined}
+                    />
+                  </span>
+                ))}
+              </span>
+              {/* After its column: the column's hover and active state
+                  show it (CSS). */}
+              <span
+                className={styles.pointTip}
+                data-align={align}
+                style={tipStyle}
+              >
+                {column.points.map((point) => point.text).join(" · ")}
+              </span>
+            </Fragment>
           );
         })}
       </span>
@@ -271,14 +375,35 @@ export function FigureChart({
         ))}
       </span>
       {interactive && (
-        // Every value in one line, shown while the chart has focus or the
-        // pointer (the accessible name says the same).
-        <span className={styles.chartValues} aria-hidden>
-          {text}
+        <span id={hintId} className="sr-only">
+          Use the arrow keys to move between years.
         </span>
       )}
     </span>
   );
+}
+
+/** The hover columns of FigureChart: one per year (the actual and the
+ * planned value of one year share it), from half way to the year before
+ * to half way to the year after, so the whole plot answers the pointer.
+ * `left`, `width` and `x` in % of the plot. */
+function chartColumns(points: ChartPoint[], x: (year: number) => number) {
+  const years = [...new Set(points.map((point) => point.year))];
+  const centres = years.map(x);
+  return years.map((year, index) => {
+    const left = index === 0 ? 0 : (centres[index - 1] + centres[index]) / 2;
+    const right =
+      index === years.length - 1
+        ? 100
+        : (centres[index] + centres[index + 1]) / 2;
+    return {
+      year,
+      x: centres[index],
+      left,
+      width: right - left,
+      points: points.filter((point) => point.year === year),
+    };
+  });
 }
 
 type ChartPoint = {
@@ -431,6 +556,7 @@ export function FigureSummary({
   numberSize,
   detail = false,
   query,
+  source,
 }: {
   figure: Figure;
   edition: number;
@@ -443,6 +569,10 @@ export function FigureSummary({
   detail?: boolean;
   /** Search words to mark in the label. */
   query?: string | null;
+  /** The source icon of the figure (panel), after its label; the label
+   * then shows in full (a clip would hide the icon). Not in a card (a
+   * button cannot hold a button). */
+  source?: ReactNode;
 }) {
   const mode = figureMode(figure);
   const compact = size === "sm";
@@ -504,8 +634,16 @@ export function FigureSummary({
             size={numberSize ?? (compact ? "sm" : graphicSize)}
           />
         )}
-        <span className={styles.figureLabel} title={figure.fullLabel}>
-          <Highlight text={figure.label} query={query} />
+        <span
+          className={styles.figureLabel}
+          data-sourced={source ? true : undefined}
+        >
+          {/* The full label on hover of the words only, not of the
+              source icon and its citation. */}
+          <span title={figure.fullLabel}>
+            <Highlight text={figure.label} query={query} />
+          </span>
+          {source}
         </span>
       </span>
       {compact ? null : fullChart ? (

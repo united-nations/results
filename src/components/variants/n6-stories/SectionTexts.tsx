@@ -61,15 +61,17 @@ export function SectionTexts({
               throw new Error(`Unknown section note kind ${note.kind}`);
             return (
               <div key={note.kind} className="space-y-1">
-                <p>{line(note.paragraph)}</p>
-                <SourceCitation
-                  citation={{
-                    symbol: text.symbol,
-                    locator: `para. ${note.paragraph}`,
-                    pages: [note.paragraphPage],
-                  }}
-                  original={[{ role: "paragraph", raw: note.raw }]}
-                />
+                <p>
+                  {line(note.paragraph)}
+                  <SourceCitation
+                    citation={{
+                      symbol: text.symbol,
+                      locator: `para. ${note.paragraph}`,
+                      pages: [note.paragraphPage],
+                    }}
+                    original={[{ role: "paragraph", raw: note.raw }]}
+                  />
+                </p>
               </div>
             );
           })}

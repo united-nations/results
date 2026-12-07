@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { outlineSource } from "@/lib/budget-citation";
 import { cn } from "@/lib/utils";
@@ -16,22 +16,40 @@ import {
 } from "./text";
 import styles from "./card.module.css";
 
-function Item({ item, query }: { item: SourceItem; query?: string | null }) {
+/** `trailing` (the source icon) goes after the last words of the item:
+ * its tail, else its last child, else its text. */
+function Item({
+  item,
+  query,
+  trailing,
+}: {
+  item: SourceItem;
+  query?: string | null;
+  trailing?: ReactNode;
+}) {
+  const last = item.children.length - 1;
   return (
     <li>
       <span className={styles.sourceMarker}>{item.marker}</span>
       <span>
         <Highlight text={item.text} query={query} />
+        {!item.tail && last < 0 && trailing}
         {item.children.length > 0 && (
           <ol className={styles.sourceList}>
             {item.children.map((child, index) => (
-              <Item key={index} item={child} query={query} />
+              <Item
+                key={index}
+                item={child}
+                query={query}
+                trailing={!item.tail && index === last ? trailing : undefined}
+              />
             ))}
           </ol>
         )}
         {item.tail && (
           <span className={styles.sourceTail}>
             <Highlight text={item.tail} query={query} />
+            {trailing}
           </span>
         )}
       </span>
@@ -39,24 +57,34 @@ function Item({ item, query }: { item: SourceItem; query?: string | null }) {
   );
 }
 
+/** A paragraph or a list; `trailing` (the source icon) after its last
+ * words. */
 function Block({
   block,
   query,
+  trailing,
 }: {
   block: SourceBlock;
   query?: string | null;
+  trailing?: ReactNode;
 }) {
   if (block.kind === "list")
     return (
       <ol className={styles.sourceList}>
         {block.items.map((item, index) => (
-          <Item key={index} item={item} query={query} />
+          <Item
+            key={index}
+            item={item}
+            query={query}
+            trailing={index === block.items.length - 1 ? trailing : undefined}
+          />
         ))}
       </ol>
     );
   return (
     <p>
       <Highlight text={block.text} query={query} />
+      {trailing}
     </p>
   );
 }
@@ -74,8 +102,10 @@ function GroupCitation({ group }: { group: SourceGroup }) {
  * their fixed opening; see sourceGroups). Long texts start collapsed: only the
  * first paragraph shows, clipped to a few lines by CSS, with "Show full
  * text" for the rest; a text with a search word in that rest starts open.
- * Each part of the document ends in its citation (symbol, paragraph
- * numbers, page link) with "Show original" (D8, C2).
+ * Each part of the document ends in its source icon, after its last
+ * words (symbol, paragraph numbers, page link, "Show original"; D8, C2);
+ * while the text is collapsed, the icon follows "Show full text" (the
+ * clip would hide it).
  * `lead`: the larger type of an objective. Renders nothing without text. */
 export function SourceText({
   groups,
@@ -96,7 +126,8 @@ export function SourceText({
     query: string;
     open: boolean;
   } | null>(null);
-  const [clipped, setClipped] = useState(false);
+  // The first paragraph that the CSS clamp cut (see the effect below).
+  const [clippedText, setClippedText] = useState<string | null>(null);
   const first = useRef<HTMLDivElement>(null);
   const parts = groups.map((group) => ({
     ...group,
@@ -120,6 +151,8 @@ export function SourceText({
       .map((part) => [part.title, sourceBlocksText(part.blocks)].join(" "))
       .join(" "),
   );
+  const firstText = groups[0]?.paragraphs[0];
+  const clipped = firstText !== undefined && clippedText === firstText;
   const hiddenMatch =
     allMatches > shownMatches || (clipped && shownMatches > 0);
   const open = choice?.query === search ? choice.open : hiddenMatch;
@@ -128,14 +161,16 @@ export function SourceText({
   // Is the first paragraph cut by the CSS clamp? Then it needs the button
   // too, also when it is the only paragraph. Measured again when the text
   // arrives (the panels load it on demand).
-  const firstText = groups[0]?.paragraphs[0];
   useEffect(() => {
     const element = first.current;
     if (!collapsed || !element) return;
     // The observer also reports once at the start.
-    const observer = new ResizeObserver(() =>
-      setClipped(element.scrollHeight > element.clientHeight + 1),
-    );
+    // Sticky once clipped: the icon at the end of the text could push it
+    // over the clip, and moving the icon out would undo that (a loop).
+    const observer = new ResizeObserver(() => {
+      if (element.scrollHeight > element.clientHeight + 1)
+        setClippedText(firstText ?? null);
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, [collapsed, firstText]);
@@ -151,16 +186,30 @@ export function SourceText({
             {parts[0].title && (
               <p className={styles.sourceTitle}>{parts[0].title}</p>
             )}
-            <Block block={parts[0].blocks[0]} query={query} />
+            {/* Nothing hidden (no toggle): the source icon after the
+                last words, as in the open text. */}
+            <Block
+              block={parts[0].blocks[0]}
+              query={query}
+              trailing={toggle ? undefined : <GroupCitation group={parts[0]} />}
+            />
           </div>
         ) : (
           parts.map((part, index) => (
             <div key={index} className={styles.sourceGroup}>
               {part.title && <p className={styles.sourceTitle}>{part.title}</p>}
               {part.blocks.map((block, at) => (
-                <Block key={at} block={block} query={query} />
+                <Block
+                  key={at}
+                  block={block}
+                  query={query}
+                  trailing={
+                    at === part.blocks.length - 1 ? (
+                      <GroupCitation group={part} />
+                    ) : undefined
+                  }
+                />
               ))}
-              {parts.length > 1 && <GroupCitation group={part} />}
             </div>
           ))
         )}
@@ -181,9 +230,7 @@ export function SourceText({
             />
           </button>
         )}
-        {(collapsed || parts.length === 1) && (
-          <GroupCitation group={parts[0]} />
-        )}
+        {collapsed && toggle && <GroupCitation group={parts[0]} />}
       </div>
     </div>
   );

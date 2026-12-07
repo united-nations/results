@@ -104,6 +104,7 @@ export function ResultsPanel({
                     context={context}
                     edition={edition}
                     onOpen={openResult}
+                    showProgramme={false}
                     note={query ? searchMatch(result, query).note : null}
                     query={query}
                   />

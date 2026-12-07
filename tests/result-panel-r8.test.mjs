@@ -1,0 +1,97 @@
+// Owner feedback on the Secretariat result panel (7 Dec 2026): no
+// programme block in the result panel (a link to the programme instead),
+// long result texts behind "Read more", the source icon at the end of the
+// text it cites, Escape closes an open citation first.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+import test from "node:test";
+import { moduleAt } from "./moduleAt.mjs";
+
+const require = createRequire(import.meta.url);
+const load = (name) => import(pathToFileURL(require.resolve(name)).href);
+const { renderToStaticMarkup } = await load("react-dom/server");
+const { createElement } = await load("react");
+const { SourceText } = await moduleAt(
+  "src/components/variants/shared/card/SourceText.tsx",
+);
+
+const read = (file) => readFileSync(file, "utf8");
+const panel = read("src/components/variants/shared/card/ResultDetailPanel.tsx");
+
+test("result panel: a link to the programme, no programme block", () => {
+  assert.doesNotMatch(panel, /aria-label="The programme"/);
+  assert.doesNotMatch(panel, /<SourceText/);
+  assert.match(panel, /<ProgrammeLink/);
+  assert.match(panel, /\?programme=\$\{encodeURIComponent\(key\)\}/);
+  // The direct links to the other results stay.
+  assert.match(panel, /<RelatedResults/);
+});
+
+test("result panel: long result text behind 'Read more'", () => {
+  assert.match(panel, /export const narrativeCollapseAt = 1400;/);
+  assert.match(panel, /aria-expanded=\{open\}/);
+  assert.match(panel, /\{open \? "Show less" : "Read more"\}/);
+  const css = read("src/components/variants/shared/card/card.module.css");
+  assert.match(css, /\.panelProse\[data-collapsed\] \{[^}]*max-height/);
+});
+
+test("source icon: at the end of the last paragraph of a text", () => {
+  const html = renderToStaticMarkup(
+    createElement(SourceText, {
+      collapsible: false,
+      groups: [
+        {
+          title: null,
+          paragraphs: ["9.87\tThe objective is peace."],
+          source: "A/81/6 (Sect. 9)",
+          symbol: "A/81/6 (Sect. 9)",
+          origin: [{ position: 1, page: 31, text: "9.87\tThe objective." }],
+        },
+      ],
+    }),
+  );
+  assert.match(
+    html,
+    /<p>The objective is peace\.<span class="cite"><span class="citeJoiner">\u2060<\/span><button [^>]*aria-label="Source"/,
+  );
+});
+
+test("source icon: also inline for a short text that can collapse (S1)", () => {
+  // Default `collapsible`: one short paragraph, no "Show full text".
+  const html = renderToStaticMarkup(
+    createElement(SourceText, {
+      groups: [
+        {
+          title: null,
+          paragraphs: ["9.87\tThe objective is peace."],
+          source: "A/81/6 (Sect. 9)",
+          symbol: "A/81/6 (Sect. 9)",
+          origin: [{ position: 1, page: 31, text: "9.87\tThe objective." }],
+        },
+      ],
+    }),
+  );
+  assert.match(html, /<p>The objective is peace\.<span class="cite">/);
+  assert.doesNotMatch(html, /Show full text/);
+  // One icon only (not also in the action row).
+  assert.equal([...html.matchAll(/aria-label="Source"/g)].length, 1);
+});
+
+test("result panel: the programme opens in the side panel; no programme step in the path", () => {
+  const view = read("src/components/variants/n6-stories/View.tsx");
+  assert.match(view, /onOpenProgramme=\{go\}/);
+  const budget = read("src/components/variants/n6-stories/BudgetPanel.tsx");
+  assert.match(budget, /return unitTrail\(unit\)\.slice\(0, -1\);/);
+});
+
+test("source icon: Escape closes an open citation before the panel", () => {
+  const source = read("src/components/variants/shared/card/SourceCitation.tsx");
+  assert.match(
+    source,
+    /window\.addEventListener\("keydown", onKeyDown, true\)/,
+  );
+  assert.match(source, /event\.key !== "Escape"/);
+  assert.match(source, /event\.preventDefault\(\);/);
+});

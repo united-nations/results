@@ -591,6 +591,7 @@ export default function View(props: VariantProps) {
                   related={unit.results}
                   onOpenResult={(next) => openResult(next, null)}
                   onOpenResultId={openResultId}
+                  onOpenProgramme={go}
                   open
                   onOpenChange={(next) => !next && setNav(null)}
                   onCloseAutoFocus={(event) => {

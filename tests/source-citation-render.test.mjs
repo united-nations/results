@@ -23,7 +23,9 @@ const render = (props) =>
 /** The text of the citation line before the toggle button, as the
  * browser shows it in normal flow. */
 const lineText = (html) => {
-  const line = html.match(/<p class="citeLine">([\s\S]*?)(<button|<\/p>)/);
+  const line = html.match(
+    /<span class="citeLine">(<span>[\s\S]*?<\/span>)(<button|<\/span>)/,
+  );
   assert.ok(line, "no citation line in " + html);
   // The line's direct children: one span with all the text.
   assert.match(line[1], /^<span>[\s\S]*<\/span>$/);
