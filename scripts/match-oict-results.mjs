@@ -14,7 +14,7 @@ const normalizeTitle = (value) =>
 const key = (symbol, kind) =>
   `${symbol.replace(/\s+/g, "").toLowerCase()}|${kind}`;
 
-// OICT shortened these titles. Limit prefix matching to the reviewed rows and
+// The tag rows shorten these titles. Limit prefix matching to the reviewed rows and
 // still require the same entity, document, result type and unique budget title.
 const shortened = new Set([4, 162, 205, 775, 779, 787]);
 // Headings were edited in the issued fascicles. These pairs were checked
@@ -45,6 +45,11 @@ const issuedTitles = new Map([
     "Enhanced support for victims through the leveraging of the diverse experiences and knowledge of Victims’ Rights Officers in peacekeeping, humanitarian and development contexts",
   ],
 ]);
+// Offices the budget data now classifies apart from the dashboard export
+// (owner decision D10, 7 Dec 2026): A/81/6 (Sect. 24) Annex VII is the
+// Office of the Victims’ Rights Advocate's own unit; the export names
+// OHCHR for its results.
+const reclassified = new Map([[607, { from: "OHCHR", to: "VRA" }]]);
 const candidates = Map.groupBy(
   snapshot.entities.flatMap((entity) =>
     [
@@ -74,7 +79,7 @@ const areas = ({ ISO2 }) =>
     ),
   ].sort();
 const globalRow = DataENG.find((row) => areas(row).length === 217);
-if (!globalRow) throw new Error("The OICT global map tag set has changed.");
+if (!globalRow) throw new Error("The global map tag set has changed.");
 const globalAreas = areas(globalRow).join(",");
 const unmatched = [];
 const matched = [];
@@ -88,7 +93,13 @@ for (const row of DataENG) {
   const issuedTitle = issuedTitles.get(row.ID);
   if (hits.length === 0 && (issuedTitle || shortened.has(row.ID))) {
     hits = scope.filter((item) => {
-      if (normalizeTitle(item.code ?? "") !== normalizeTitle(row.Entity))
+      const moved = reclassified.get(row.ID);
+      if (moved && normalizeTitle(row.Entity) !== normalizeTitle(moved.from))
+        throw new Error(
+          `Reclassified row ${row.ID} no longer names ${moved.from}`,
+        );
+      const office = moved ? moved.to : row.Entity;
+      if (normalizeTitle(item.code ?? "") !== normalizeTitle(office))
         return false;
       const budgetTitle = normalizeTitle(item.title);
       return issuedTitle
@@ -119,9 +130,13 @@ for (const row of DataENG) {
     locations: codes.join(",") === globalAreas ? "global" : codes,
   });
 }
+// Every dashboard row must reach its result: a lost tag would quietly
+// drop the result from the "For whom" and "Where" filters.
+if (unmatched.length)
+  throw new Error(`Unmatched tag IDs: ${unmatched.join(", ")}`);
 writeFileSync(data("oict-result-tags-2027"), JSON.stringify(matched) + "\n");
 console.log(
-  `Matched ${matched.length} of ${DataENG.length}. Unmatched OICT IDs: ${unmatched.join(", ")}`,
+  `Matched ${matched.length} of ${DataENG.length}. Unmatched tag IDs: ${unmatched.join(", ")}`,
 );
 
 const [openLocations, isoCodes] = process.argv.slice(2);
