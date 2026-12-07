@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Do not scan the data folders for class names: they hold about 800 MB of
+   JSON, which made one CSS pass use 1.45 GB and the build run out of memory. */
+@source not "../../data";
+@source not "../../public/data";
 @import "tw-animate-css";
 @import "@un-eosg/ui/theme.css";
 
