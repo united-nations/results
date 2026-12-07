@@ -1,0 +1,1329 @@
+{
+  "edition": "2027",
+  "note": "Editorial ranking of lead results per priority area. Internal; not shown as text on the site.",
+  "areas": {
+    "sustainable-development": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 15)",
+          "section": "15",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance",
+          "title": "Integrated sustainable mobility and transit-supportive housing to expand equitable access to safe, equitable public transport in cities, particularly city peripheries"
+        },
+        "area": "sustainable-development",
+        "rank": 1,
+        "office": "UN-Habitat",
+        "why": "Access to safe public transport rose from 200,000 to 816,000 people through projects in five African countries; direct effect on people, clear change.",
+        "evidence": {
+          "quote": "Concrete implementation projects – focused on improving pedestrian and cycling infrastructure around public transport corridors and school zones – were carried out in Ethiopia, Ghana, Kenya, Nigeria and Uganda, expanding access to safe, equitable public transport to 816,000 people.",
+          "page": 12
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 13)",
+          "section": "13",
+          "subprogramme": 6,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "transition of textile and clothing small and medium-sized enterprises in Africa and the Asia-Pacific region to sustainable operations"
+        },
+        "area": "sustainable-development",
+        "rank": 2,
+        "office": "ITC",
+        "why": "29,199 jobs maintained or created in textile and clothing SMEs, more than twice the target of 13,000.",
+        "evidence": {
+          "quote": "The programme’s work contributed to 29,199 jobs maintained or created in textile or clothing small and medium-sized enterprises and in 34 sustainability initiatives by those enterprises, which exceeded the planned target of 13,000 jobs maintained or created and 15 sustainability initiatives.",
+          "page": 6
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 14)",
+          "section": "14",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "strengthened resilience of coastal reef ecosystems and local communities"
+        },
+        "area": "sustainable-development",
+        "rank": 3,
+        "office": "UNEP",
+        "why": "1.58 million hectares of coral reef under improved management, above target; large, checkable area (cumulative; about 167,000 ha added in 2025).",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to the improved management of 1,582,942 ha, which exceeded the planned target of 1,483,043 ha.",
+          "page": 21
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 9)",
+          "section": "9",
+          "subprogramme": 9,
+          "component": null,
+          "partKind": "performance",
+          "title": "A new financing framework, the Sevilla Commitment, adopted as a follow-up to the Addis Ababa Action Agenda"
+        },
+        "area": "sustainable-development",
+        "rank": 4,
+        "office": "DESA",
+        "why": "Member States adopted the Sevilla Commitment at the Fourth International Conference on Financing for Development, the main 2025 global development agreement; DESA serviced the conference and its preparation.",
+        "evidence": {
+          "quote": "At the Fourth International Conference on Financing for Development, Member States adopted the Sevilla Commitment (General Assembly resolution 79/323)",
+          "page": 58
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 1)",
+          "section": "1",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "National Governments advanced integrated policy approaches to Sustainable Development Goal acceleration"
+        },
+        "area": "sustainable-development",
+        "rank": 5,
+        "office": "RCS",
+        "why": "61 Governments submitted updated nationally determined contributions after integrated UN support convened by resident coordinators.",
+        "evidence": {
+          "quote": "Resident coordinators supported 107 host Governments in the formulation of such contributions",
+          "page": 132,
+          "figure": {
+            "caption": "Figure 1.XXXII – Performance measure: number of host Governments that submitted updated nationally determined contributions following integrated United Nations support convened by the resident coordinators (annual)",
+            "series": null,
+            "category": "2025 (actual)",
+            "printed": "61",
+            "page": 133
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 22)",
+          "section": "22",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened national accounts in the Arab region for evidence-based policymaking"
+        },
+        "area": "sustainable-development",
+        "rank": 6,
+        "office": "ESCWA",
+        "why": "Syria can again produce internationally comparable GDP statistics; Jordan's GDP now includes the non-formal sector.",
+        "evidence": {
+          "quote": "thereby restoring the country’s ability to produce internationally comparable macroeconomic statistics for the first time in recent years",
+          "page": 25
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 12)",
+          "section": "12",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance",
+          "title": "Enhanced consumer product safety"
+        },
+        "area": "sustainable-development",
+        "rank": 7,
+        "office": "UNCTAD",
+        "why": "Member States adopted the first globally agreed UN principles for consumer product safety.",
+        "evidence": {
+          "quote": "These principles provide the first globally agreed blueprint for modern product safety frameworks.",
+          "page": 25
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 19)",
+          "section": "19",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "member States introduce new policy initiatives and reforms to accelerate financing for sustainable development"
+        },
+        "area": "sustainable-development",
+        "rank": 8,
+        "office": "ESCAP",
+        "why": "Cambodia issued its second green bond and wrote bond issuance targets into its NDC; Mongolia issued climate-risk disclosure guidelines for financial institutions.",
+        "evidence": {
+          "quote": "Cambodia issued its second green bond and integrated the Sustainable Bond Accelerator into its third-generation nationally determined contribution with explicit bond issuance targets",
+          "page": 18
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 21)",
+          "section": "21",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "expanding social protection systems to include informal and independent workers"
+        },
+        "area": "sustainable-development",
+        "rank": 9,
+        "office": "ECLAC",
+        "why": "Paraguay widened its universal old-age pension to informal and self-employed workers; concrete policy for people, but no count of people.",
+        "evidence": {
+          "quote": "the Ministry of Social Development strengthened the design of the Universal Pension for Older Adults, which expanded social protection coverage in old age for informal and self-employed workers who lack coverage under the contributory pension system",
+          "page": 31
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 20)",
+          "section": "20",
+          "subprogramme": 5,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened cross-border cooperation on energy connectivity"
+        },
+        "area": "sustainable-development",
+        "rank": 10,
+        "office": "ECE",
+        "why": "Three Central Asian States put cross-border electricity cooperation into their national energy strategies; the passage covers 2023–2025, so ranked last.",
+        "evidence": {
+          "quote": "Subsequently, three member States in Central Asia (Kazakhstan, Tajikistan and Uzbekistan) integrated cross-border cooperation measures into their national energy strategies, further strengthening the political commitment to expanding electricity trade across the region.",
+          "page": 35
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "peace-and-security": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 5)",
+          "section": "5",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance",
+          "title": "Progress in the implementation of the 2019 Political Agreement for Peace and Reconciliation in the Central African Republic"
+        },
+        "area": "peace-and-security",
+        "rank": 1,
+        "office": "DPO",
+        "why": "MINUSCA-backed disarmament nearly doubled (650 to 1,263 ex-combatants) and the first municipal elections since 1988 took place; concrete, counted and checkable.",
+        "evidence": {
+          "quote": "MINUSCA supported 15 disarmament operations in 11 locations, resulting in the disarmament and demobilization of 1,263 ex-combatants, including 21 women, and the collection of 854 weapons, 135 grenades and 40,241 rounds of ammunition.",
+          "page": 8
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 1)",
+          "section": "1",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "Decrease in the verified number of children in detention"
+        },
+        "area": "peace-and-security",
+        "rank": 2,
+        "office": "OSRSG-CAAC",
+        "why": "Verified children in detention fell from 3,018 (2024) to 1,667 (2025), with handover protocols releasing detained children; a measured outcome for children.",
+        "evidence": {
+          "quote": "the verified number of children in detention declined in 2025, notwithstanding deteriorating political and security conditions across several situations on the children and armed conflict agenda",
+          "page": 56,
+          "figure": {
+            "caption": "Figure 1.XI – Performance measure: verified number of children in detention (annual)",
+            "series": null,
+            "category": "2025 (actual)",
+            "printed": "1667",
+            "page": 56
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 3)/Add.4",
+          "section": "3",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "Political commitment to continued dialogue to resolve remaining disagreement areas"
+        },
+        "area": "peace-and-security",
+        "rank": 3,
+        "office": "CNMC",
+        "why": "Cameroon and Nigeria resolved the last three disputed areas and agreed the full land boundary (Geneva Agreement, 2025); a clear outcome between two countries.",
+        "evidence": {
+          "quote": "These sessions resolved the three remaining areas of disagreement, resulting in an agreement on the full land boundary and laying the groundwork for completing the demarcation process.",
+          "page": 30
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 1)",
+          "section": "1",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "Member States adopt strategic road maps to accelerate action to end violence against children by 2030"
+        },
+        "area": "peace-and-security",
+        "rank": 4,
+        "office": "OSRSG-VAC",
+        "why": "19 countries adopted road maps to end violence against children, almost four times the target of 5.",
+        "evidence": {
+          "quote": "The programme’s work contributed to 19 Pathfinding Global Alliance countries adopting road maps or equivalent strategic frameworks to end violence against children, which exceeded the planned target of five countries.",
+          "page": 80
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 1)",
+          "section": "1",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "decrease in the number of children recruited and used by parties to conflict in situations of armed conflict"
+        },
+        "area": "peace-and-security",
+        "rank": 5,
+        "office": "OSRSG-CAAC",
+        "why": "Verified recruitment and use of children fell from 8,655 (2023) to 7,402 (2024) and 6,565 (2025), a drop of about a quarter; the target of 6,500 was missed by a small margin, so not in the top 3.",
+        "evidence": {
+          "quote": "The programme’s work contributed to a decrease in the number of children recruited or used by parties to conflict in situations of armed conflict to 6,565 children",
+          "page": 57,
+          "figure": {
+            "caption": "Figure 1.XIII – Performance measure: number of children recruited or used by parties to conflict in situations of armed conflict (annual)",
+            "series": "Actual",
+            "category": "2025",
+            "printed": "6565",
+            "page": 57
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 3)",
+          "section": "3",
+          "subprogramme": 6,
+          "component": null,
+          "partKind": "performance",
+          "title": "Member States strengthened national prevention and peacebuilding strategies and approaches"
+        },
+        "area": "peace-and-security",
+        "rank": 6,
+        "office": "DPPA",
+        "why": "Three countries took concrete prevention steps; Mauritania and Papua New Guinea adopted national strategies for 2025–2030.",
+        "evidence": {
+          "quote": "Papua New Guinea adopted its national prevention strategy for the period 2025–2030",
+          "page": 35
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 5)",
+          "section": "5",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened national and regional capacities to mitigate the threats posed by improvised explosive devices"
+        },
+        "area": "peace-and-security",
+        "rank": 7,
+        "office": "DPO",
+        "why": "Measured capacity change against improvised explosive devices: four more training centres gained formal recognition and then trained personnel from neighbouring countries.",
+        "evidence": {
+          "quote": "Through the subprogramme’s support, four additional training centres gained formal recognition in 2025.",
+          "page": 17
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 3)/Add.4",
+          "section": "3",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "consolidated, comprehensive and sustainable reintegration process for former combatants’ transition to civilian life"
+        },
+        "area": "peace-and-security",
+        "rank": 8,
+        "office": "UNVMC",
+        "why": "Colombia: 246 housing units delivered and land delivered to a collective of former combatants in 2025; the mission accompanies a government programme, so ranked last.",
+        "evidence": {
+          "quote": "246 housing units delivered in Meta and Cauca Departments",
+          "page": 82
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "development-in-africa": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 7,
+          "component": "Subregional activities in Eastern Africa",
+          "partKind": "performance",
+          "title": "Somalia launches Centennial Vision 2060 and ratifies the Agreement Establishing the African Continental Free Trade Area"
+        },
+        "area": "development-in-africa",
+        "rank": 1,
+        "office": "ECA",
+        "why": "Somalia's parliament ratified the AfCFTA Agreement and the Government launched Vision 2060, after ECA support; a clear country-level outcome.",
+        "evidence": {
+          "quote": "Somalia’s parliament ratified the Agreement Establishing the African Continental Free Trade Area",
+          "page": 60
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance",
+          "title": "Enhanced readiness of Ethiopia to trade under the African Continental Free Trade Area"
+        },
+        "area": "development-in-africa",
+        "rank": 2,
+        "office": "ECA",
+        "why": "Ethiopia launched its first duty-free exports under the AfCFTA; a concrete trade outcome.",
+        "evidence": {
+          "quote": "Ethiopia also launched its first duty-free exports under the African Continental Free Trade Area",
+          "page": 18
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 11)",
+          "section": "11",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance",
+          "title": "Domestic resource mobilization strategy adopted to finance the second 10-year implementation plan of Agenda 2063"
+        },
+        "area": "development-in-africa",
+        "rank": 3,
+        "office": "OSAA",
+        "why": "The African Union Executive Council endorsed the Domestic Resource Mobilization Strategy for Agenda 2063's second ten-year plan; continental scale (OSAA, for office mix).",
+        "evidence": {
+          "quote": "The African Union Domestic Resource Mobilization Strategy for the second 10-year implementation plan of Agenda 2063 was endorsed by the Executive Council of the African Union",
+          "page": 13
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 7,
+          "component": "Subregional activities in West Africa",
+          "partKind": "performance_and_target",
+          "title": "increased operationalization of national African Continental Free Trade Area strategies"
+        },
+        "area": "development-in-africa",
+        "rank": 4,
+        "office": "ECA",
+        "why": "12 West African countries now implement priority areas of their AfCFTA strategies (from 9), above target.",
+        "evidence": {
+          "quote": "The component’s work contributed to three additional members of ECA (Cabo Verde, Ghana and Liberia) implementing priority areas of their national African Continental Free Trade Area strategies, which exceeded the cumulative planned target of 10 countries.",
+          "page": 52
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 8,
+          "component": null,
+          "partKind": "performance",
+          "title": "Members of ECA move from fragmented to integrated approaches to social protection through the development of national social protection strategies"
+        },
+        "area": "development-in-africa",
+        "rank": 5,
+        "office": "ECA",
+        "why": "1,138 policymakers from 48 countries trained and three national social protection strategies drafted (Cameroon, Senegal, Zimbabwe); drafts only.",
+        "evidence": {
+          "quote": "Cameroon, Senegal and Zimbabwe developed draft national social protection strategies",
+          "page": 71
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 7,
+          "component": "Subregional activities in North Africa",
+          "partKind": "performance_and_target",
+          "title": "members of ECA mobilize finance for sustainable development"
+        },
+        "area": "development-in-africa",
+        "rank": 6,
+        "office": "ECA",
+        "why": "Libya introduced an electronic taxation system; concrete institutional change.",
+        "evidence": {
+          "quote": "Libya introduced an electronic taxation system",
+          "page": 47
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 7,
+          "component": "Subregional activities in West Africa",
+          "partKind": "performance_and_target",
+          "title": "members of ECA assess debt sustainability and develop longer-term fiscal strategies"
+        },
+        "area": "development-in-africa",
+        "rank": 7,
+        "office": "ECA",
+        "why": "Sierra Leone developed a long-term fiscal strategy in 2025: an integrated tax administration system and a transfer-pricing road map.",
+        "evidence": {
+          "quote": "The component’s work contributed to one additional member of ECA (Sierra Leone) developing long-term fiscal strategies to address debt, including digitalization of the taxation system through the introduction of the Integrated Tax Administration System by the National Revenue Authority, as well as the development of a strategic road map to handle transfer pricing, which met the planned target.",
+          "page": 51
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 18)",
+          "section": "18",
+          "subprogramme": 7,
+          "component": "Subregional activities in Central Africa",
+          "partKind": "performance",
+          "title": "Sao Tome and Principe developed and validated its first tourism satellite accounts"
+        },
+        "area": "development-in-africa",
+        "rank": 8,
+        "office": "ECA",
+        "why": "Sao Tome and Principe validated its first tourism satellite accounts; small but concrete and checkable.",
+        "evidence": {
+          "quote": "Sao Tome and Principe validated its first tourism satellite accounts, enabling the country to measure the contribution of tourism to its gross domestic product",
+          "page": 55
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "human-rights": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 24)",
+          "section": "24",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "strengthened effectiveness of national human rights institutions in line with the Paris Principles"
+        },
+        "area": "human-rights",
+        "rank": 1,
+        "office": "OHCHR",
+        "why": "Seven more national human rights institutions established or strengthened in line with the Paris Principles (total 91, target 81); concrete institutions in countries.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to the establishment or strengthening of the effectiveness of an additional 7 national human rights institutions, for a total of 91, in line with the Principles Relating to the Status of National Human Rights Institutions (Paris Principles), which exceeded planned target of 81.",
+          "page": 38
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 24)",
+          "section": "24",
+          "subprogramme": 1,
+          "component": "Human rights mainstreaming",
+          "partKind": "performance_and_target",
+          "title": "international human rights standards on economic, social and cultural rights are integrated into the development of State budgets"
+        },
+        "area": "human-rights",
+        "rank": 2,
+        "office": "OHCHR",
+        "why": "40 Member States integrated economic, social and cultural rights standards into budget processes; wide reach, met target.",
+        "evidence": {
+          "quote": "40 Member States, pursuant to their request for support, integrated international human rights standards related to economic, social and cultural rights into budget processes",
+          "page": 19
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 24)",
+          "section": "24",
+          "subprogramme": 1,
+          "component": "Human rights mainstreaming",
+          "partKind": "performance",
+          "title": "Integration of human rights norms and standards into common country analyses and United Nations Sustainable Development Cooperation Frameworks"
+        },
+        "area": "human-rights",
+        "rank": 3,
+        "office": "OHCHR",
+        "why": "Measured change 2022 to 2025 in UN country planning: analyses of who is left behind rose from 55 to 76.8 per cent.",
+        "evidence": {
+          "quote": "A comparison of inter-agency reviews undertaken in 2022 and 2025 showed clear improvements in integrating human rights into United Nations analyses and planning, with 76.8 per cent of common country analysing who is left behind, up from 55 per cent in 2022",
+          "page": 17,
+          "endPage": 18
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 24)",
+          "section": "24",
+          "subprogramme": 1,
+          "component": "Research and analysis",
+          "partKind": "performance",
+          "title": "Member States promote laws, policies and practices related to drugs that comply with international human rights law"
+        },
+        "area": "human-rights",
+        "rank": 4,
+        "office": "OHCHR",
+        "why": "A Human Rights Council resolution on drug policy and Brazil's racial-justice drug programmes; concrete, checkable.",
+        "evidence": {
+          "quote": "Brazil rolled out programmes to address racial justice in drug use prevention, treatment and rehabilitation",
+          "page": 27
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 24)",
+          "section": "24",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "increased international cooperation to support national mechanisms for implementation, reporting and follow-up"
+        },
+        "area": "human-rights",
+        "rank": 5,
+        "office": "OHCHR",
+        "why": "47 countries shared follow-up practices through the new knowledge hub, more than twice the target of 20; process-like, so ranked last.",
+        "evidence": {
+          "quote": "with 47 countries having shared practices thereon through the national mechanisms for implementation, reporting and follow-up knowledge hub, established in 2025 pursuant to Human Rights Council resolution 51/33, which exceeded the planned target of 20.",
+          "page": 32
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "humanitarian-assistance": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 26)",
+          "section": "26",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance",
+          "title": "Increased access to rehabilitation support for Palestine refugees with disabilities"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 1,
+        "office": "UNRWA",
+        "why": "Persons with disabilities receiving UNRWA rehabilitation rose from 4,630 (2023) to 6,646 (2025), while most Gaza users lost devices.",
+        "evidence": {
+          "quote": "The subprogramme delivers direct rehabilitation services to children and adults with disabilities across UNRWA fields of operation",
+          "page": 7,
+          "figure": {
+            "caption": "Figure 26.I – Performance measure: number of persons with disabilities receiving direct rehabilitation services (annual)",
+            "series": null,
+            "category": "2025 (actual)",
+            "printed": "6 646",
+            "page": 8
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 27)",
+          "section": "27",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "scaled up anticipatory approaches and early warning early action systems"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 2,
+        "office": "OCHA",
+        "why": "Anticipatory action and early warning systems in use in 21 countries (8 in 2023, 15 in 2024).",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to increased use of anticipatory approaches and early warning early action systems to predict and respond ahead of the humanitarian impact of predictable hazards in 21 countries, which exceeded the planned target of 18.",
+          "page": 14
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 25)",
+          "section": "25",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "Global Refugee Forum pledges advance responsibility-sharing and support for refugees and host communities"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 3,
+        "office": "UNHCR",
+        "why": "Fulfilled Global Refugee Forum pledges rose from 506 (2024) to 711 (2025), with more than 60 new pledges at the December 2025 progress review.",
+        "evidence": {
+          "quote": "More than 60 new policy and financial pledges were announced, with significant commitments from States and the private sector.",
+          "page": 6,
+          "figure": {
+            "caption": "Figure 25.I – Performance measure: number of Global Refugee Forum pledges (cumulative)",
+            "series": "Fulfilled pledges",
+            "category": "2025 (actual)",
+            "printed": "711",
+            "page": 6
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 27)",
+          "section": "27",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance",
+          "title": "Reaching people in need amid severe funding shortfalls"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 4,
+        "office": "OCHA",
+        "why": "About 98 million people received life-saving assistance in 2025 (65 per cent of people targeted); a fall from 116 million in 2024 because of funding cuts, delivered by all humanitarian partners. Not a lead card (coordinator decision): the fall needs context.",
+        "evidence": {
+          "quote": "in 2025, humanitarians delivered at least one form of life-sustaining or life-saving assistance to approximately 98 million people (or 65 per cent of people targeted) through country-specific plans and appeals.",
+          "page": 12
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 26)",
+          "section": "26",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "social and emotional development of Palestine refugee children protected"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 5,
+        "office": "UNRWA",
+        "why": "Share of Palestine refugee students with psychosocial needs who got support rose from 31.5 to 79.8 per cent; a share only, and the PPB attributes part of the rise to coordination and reporting.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to 79.8 per cent of students identified with psychosocial needs receiving support, which exceeded the planned target of 34.0 per cent.",
+          "page": 16
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 27)",
+          "section": "27",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Crisis-affected people received data-driven support from humanitarian actors"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 6,
+        "office": "OCHA",
+        "why": "Data alerts informed CERF allocations of more than $46 million in seven countries, benefiting about 2 million people.",
+        "evidence": {
+          "quote": "Humanitarian Data Exchange: Signals is used alongside other information sources to inform Central Emergency Response Fund allocations totalling more than $46 million across seven countries, benefiting approximately 2 million people",
+          "page": 22
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 27)",
+          "section": "27",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "national strategies in place to finance disaster risk reduction"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 7,
+        "office": "UNDRR",
+        "why": "11 countries have disaster risk reduction financing strategies (7 in 2023), above target (UNDRR, for office mix).",
+        "evidence": {
+          "quote": "The programme’s work contributed to 11 countries with disaster risk reduction financing strategies or integrated national financing frameworks with a disaster risk reduction lens, which exceeded the planned target of 10.",
+          "page": 43
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 25)",
+          "section": "25",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "strengthened protection and access to services for refugees and asylum-seekers"
+        },
+        "area": "humanitarian-assistance",
+        "rank": 8,
+        "office": "UNHCR",
+        "why": "412,000 refugees and asylum-seekers created Digital Gateway accounts (cumulative), above target.",
+        "evidence": {
+          "quote": "The programme’s work contributed to 412,000 persons of concern who created digital accounts through the Digital Gateway, which exceeded the planned target of 400,000.",
+          "page": 7
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "justice-and-international-law": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 8)",
+          "section": "8",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Required conditions met for the entry into force of the Agreement on Marine Biological Diversity of Areas beyond National Jurisdiction"
+        },
+        "area": "justice-and-international-law",
+        "rank": 1,
+        "office": "OLA",
+        "why": "The High Seas Treaty (BBNJ) reached the 60 ratifications for entry into force on 19 September 2025; ratifications rose from 15 to 81.",
+        "evidence": {
+          "quote": "The conditions for entry into force were met on 19 September 2025 with the deposit of the sixtieth instrument of ratification by a State, a little over two years after the Agreement was adopted.",
+          "page": 22,
+          "endPage": 23
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 8)",
+          "section": "8",
+          "subprogramme": 6,
+          "component": null,
+          "partKind": "performance",
+          "title": "Opening for signature of the United Nations Convention against Cybercrime; Strengthening International Cooperation for Combating Certain Crimes Committed by Means of Information and Communications Technology Systems and for the Sharing of Evidence in Electronic Form of Serious Crimes"
+        },
+        "area": "justice-and-international-law",
+        "rank": 2,
+        "office": "OLA",
+        "why": "71 States and one regional organization signed the new UN Convention against Cybercrime at its opening in Hanoi.",
+        "evidence": {
+          "quote": "71 States from all regional groups and 1 regional economic integration organization signed the United Nations Convention against Cybercrime",
+          "page": 33
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 8)",
+          "section": "8",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "Competent authorities have access to forensic analysis of open-source information"
+        },
+        "area": "justice-and-international-law",
+        "rank": 3,
+        "office": "IIMM",
+        "why": "Myanmar Mechanism: open-source items available to competent authorities rose to 61,718 (cumulative; 12,828 in 2024) and analyses to 123; an output count of evidence for future trials.",
+        "evidence": {
+          "quote": "The Mechanism analyses and cross-references open-source evidence with other evidence and prepares analysis that is available for sharing with competent authorities.",
+          "page": 60,
+          "figure": {
+            "caption": "Figure 8.II.I – Performance measure: number of information items collected and analysis produced from open sources for use by competent authorities (cumulative)",
+            "series": "Items",
+            "category": "2025 (actual)",
+            "printed": "61718",
+            "page": 61
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 8)",
+          "section": "8",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance",
+          "title": "Special Committee on the Charter of the United Nations and on the Strengthening of the Role of the Organization adopted a substantive report"
+        },
+        "area": "justice-and-international-law",
+        "rank": 4,
+        "office": "OLA",
+        "why": "The Charter Committee adopted a substantive report by consensus for the first time since 2021.",
+        "evidence": {
+          "quote": "Special Committee on the Charter adopted a substantive report (A/80/33) by consensus",
+          "page": 18
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 8)",
+          "section": "8",
+          "subprogramme": 5,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened judicial capacity in applying guidance provided in United Nations Commission on International Trade Law insolvency law texts"
+        },
+        "area": "justice-and-international-law",
+        "rank": 5,
+        "office": "OLA",
+        "why": "Judges from 55 jurisdictions (30 in 2023) joined the insolvency-law initiative, now in all six languages; capacity rather than outcome.",
+        "evidence": {
+          "quote": "with participants attending from 55 jurisdictions, an increase from 30 in 2023",
+          "page": 28
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "disarmament": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 4)",
+          "section": "4",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance",
+          "title": "Increased annual reporting by High Contracting Parties to the Convention on Prohibitions or Restrictions on the Use of Certain Conventional Weapons Which May Be Deemed to Be Excessively Injurious or to Have Indiscriminate Effects"
+        },
+        "area": "disarmament",
+        "rank": 1,
+        "office": "ODA",
+        "why": "States' compliance reporting under the Certain Conventional Weapons Convention rose by about a fifth in one year (54 to 63, 58 to 68, 50 to 60).",
+        "evidence": {
+          "quote": "The subprogramme has undertaken efforts in recent years to promote the implementation of the Convention, including by facilitating increased reporting by the High Contracting Parties",
+          "page": 8,
+          "figure": {
+            "caption": "Figure 4.I – Performance measure: number of annual reports submitted by High Contracting Parties to the Convention on Prohibitions or Restrictions on the Use of Certain Conventional Weapons on compliance, on the implementation of Amended Protocol II and on the implementation of Protocol V",
+            "series": "National reports on compliance",
+            "category": "2025 (actual)",
+            "printed": "63",
+            "page": 9
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 4)",
+          "section": "4",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "improved readiness of the Secretary-General’s Mechanism for Investigation of Alleged Use of Chemical and Biological Weapons"
+        },
+        "area": "disarmament",
+        "rank": 2,
+        "office": "ODA",
+        "why": "80 trained experts on the Secretary-General's roster to investigate alleged chemical and biological weapons use (43 in 2023), above target.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to 80 trained experts who were nominated to the roster of the Secretary-General’s Mechanism for Investigation of Alleged Use of Chemical and Biological Weapons, which exceeded the planned target of 75.",
+          "page": 16
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 4)",
+          "section": "4",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened national disarmament expertise for advancing disarmament efforts"
+        },
+        "area": "disarmament",
+        "rank": 3,
+        "office": "ODA",
+        "why": "Fellowships led to concrete national steps: a Biological Weapons Convention contact point in Zambia and a weapons registration database in Suriname.",
+        "evidence": {
+          "quote": "Fellowships produced concrete national impact, including appointment of a Biological Weapons Convention national contact point (Zambia) and development of a centralized weapons registration database (Suriname)",
+          "page": 27
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 4)",
+          "section": "4",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "empowerment of youth in the field of disarmament and non-proliferation"
+        },
+        "area": "disarmament",
+        "rank": 4,
+        "office": "ODA",
+        "why": "100 youth leaders from 61 countries in the nuclear disarmament youth programme; participation, so ranked low.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to 100 youth leaders from 61 countries participating in the second phase of the Youth Leader Fund for a World without Nuclear Weapons programme, which met the planned target.",
+          "page": 30
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "drugs-crime-and-terrorism": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 16)",
+          "section": "16",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened criminal justice responses to counter terrorist financing in Côte d’Ivoire"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 1,
+        "office": "UNODC",
+        "why": "Côte d'Ivoire's first-ever convictions for terrorist financing, in eight cases; concrete and checkable.",
+        "evidence": {
+          "quote": "In Côte d’Ivoire, the Court of First Instance of Abidjan handed down the country’s first-ever convictions for terrorist financing in eight cases",
+          "page": 34
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 16)",
+          "section": "16",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "enhanced detection of trafficking by air, sea and land"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 2,
+        "office": "UNODC",
+        "why": "Seizures by UNODC-supported units at airports, ports and borders rose from 2,496 to 4,726, well above target.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to 4,726 seizures in cargo, postal mail and from passengers, as reported by UNODC-supported national units, which exceeded the planned target.",
+          "page": 21
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 16)",
+          "section": "16",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance",
+          "title": "Member States investigate, prosecute and adjudicate complex international corruption cases"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 3,
+        "office": "UNODC",
+        "why": "Trained practitioners delivered results: Malaysian police dismantled a scam syndicate with 400 arrests; Kenya opened virtual-asset investigations.",
+        "evidence": {
+          "quote": "Malaysian police dismantled a major scam syndicate, with 400 arrests",
+          "page": 30
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 3)",
+          "section": "3",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance",
+          "title": "A global network for victims of terrorism to advocate for their rights, shape policy and access support"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 4,
+        "office": "OCT",
+        "why": "First global victim-led network of victims of terrorism launched, over 120 members from 50+ countries (OCT, for office mix).",
+        "evidence": {
+          "quote": "The Network was officially launched in April 2025 as the first and only global victim-led network of its kind, bringing together more than 120 victims and victims’ associations from over 50 Member States.",
+          "page": 103
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 16)",
+          "section": "16",
+          "subprogramme": 8,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "navigating challenges to safety at sea through strengthened maritime safety management systems"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 5,
+        "office": "UNODC",
+        "why": "Nine Indian Ocean and Southern African countries prepared ISPS-compliant port facility security plans.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to nine countries preparing port facility security plans that comply with the International Code for the Security of Ships and of Port Facilities",
+          "page": 53
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 3)",
+          "section": "3",
+          "subprogramme": null,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "enhanced national counter-terrorism capabilities through strengthened inter-agency coordination and intelligence analyst skills to prevent and counter terrorism"
+        },
+        "area": "drugs-crime-and-terrorism",
+        "rank": 6,
+        "office": "OCT",
+        "why": "37 countries with enhanced counter-terrorism coordination mechanisms (22 in 2024), above target (OCT).",
+        "evidence": {
+          "quote": "The Office’s work contributed to 15 additional Member States with enhanced national inter-agency coordination mechanisms in support of counter-terrorism efforts, for a total of 37 Member States, which exceeded the planned target of 32 Member States.",
+          "page": 104
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ],
+    "effective-functioning": [
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29A)",
+          "section": "29A",
+          "subprogramme": 3,
+          "component": "Global strategy and policy",
+          "partKind": "performance_and_target",
+          "title": "fewer unrepresented and underrepresented Member States in the desirable ranges system"
+        },
+        "area": "effective-functioning",
+        "rank": 1,
+        "office": "DMSPC",
+        "why": "Unrepresented and underrepresented Member States in Secretariat staffing fell from 59 (2023) to 44 (2025), beating the target of 48.",
+        "evidence": {
+          "quote": "The component’s work contributed to reducing the number of unrepresented and underrepresented Member States under the system of desirable ranges to 44 (as at 30 November 2025), which exceeded the planned target of 48.",
+          "page": 34
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29B)",
+          "section": "29B",
+          "subprogramme": 1,
+          "component": "Healthcare management and occupational safety and health",
+          "partKind": "performance_and_target",
+          "title": "improved quality of patient care"
+        },
+        "area": "effective-functioning",
+        "rank": 2,
+        "office": "DOS",
+        "why": "UN clinics compliant with clinical standards rose from 37 to 77 per cent in two years; quality of care for personnel.",
+        "evidence": {
+          "quote": "The component’s work contributed to 77 per cent of United Nations clinics being compliant with established clinical standards or pathways, which exceeded the planned target of 70 per cent.",
+          "page": 15
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 28)",
+          "section": "28",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance",
+          "title": "Strengthened global support and action for the work of the United Nations"
+        },
+        "area": "effective-functioning",
+        "rank": 3,
+        "office": "DGC",
+        "why": "406,828 visitors at the UN pavilion at Expo 2025, and 96 per cent of 150,000 surveyed reported an improved view of the UN (self-reported).",
+        "evidence": {
+          "quote": "A visitor survey completed by more than 150,000 respondents indicated a significant positive shift in public perceptions, with 96 per cent reporting an improved view of the United Nations",
+          "page": 14
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 30)",
+          "section": "30",
+          "subprogramme": 3,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "improved handling of and timely decision-making on misconduct complaints"
+        },
+        "area": "effective-functioning",
+        "rank": 4,
+        "office": "OIOS",
+        "why": "Misconduct complaints now handled in 7 days (15 in 2023), better than the target of 9.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to the timely handling of incoming complaints of possible misconduct being completed within seven days, which exceeded the planned target of nine days.",
+          "page": 15
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29E)",
+          "section": "29E",
+          "subprogramme": 4,
+          "component": null,
+          "partKind": "performance",
+          "title": "Clients achieve more efficient fixed phone line use"
+        },
+        "area": "effective-functioning",
+        "rank": 5,
+        "office": "UNOG",
+        "why": "Fixed phone lines at the Palais des Nations cut by two thirds (6,896 to 2,327); clear cost reduction, no money value given.",
+        "evidence": {
+          "quote": "As a result, client entities were able to reduce the number of fixed phone lines by 66 per cent between 2023 and 2025.",
+          "page": 17,
+          "figure": {
+            "caption": "Figure 29E.II – Performance measure: number of fixed phone lines in use at the Palais des Nations (annual)",
+            "series": null,
+            "category": "2025 (actual)",
+            "printed": "2327",
+            "page": 17
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29F)",
+          "section": "29F",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "reduced unresolved financial issues in field offices"
+        },
+        "area": "effective-functioning",
+        "rank": 6,
+        "office": "UNOV",
+        "why": "Open accounting items in UNOV field offices cut by 71.6 per cent; no baseline count printed.",
+        "evidence": {
+          "quote": "leading to a 71.6 per cent reduction in open accounting items in field offices",
+          "page": 7
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29D)",
+          "section": "29D",
+          "subprogramme": 1,
+          "component": null,
+          "partKind": "performance",
+          "title": "Improved timeliness in processing accounting journals for clients"
+        },
+        "area": "effective-functioning",
+        "rank": 7,
+        "office": "UNON",
+        "why": "On-time processing of accounting journals at UNON rose from 42 to 76 per cent.",
+        "evidence": {
+          "quote": "As a result, the subprogramme almost doubled the rate at which it processed accounting journals from 2023 to 2025",
+          "page": 7,
+          "figure": {
+            "caption": "Figure 29D.I – Performance measure: percentage of accounting journals processed within established timelines (annual)",
+            "series": null,
+            "category": "2025 (actual)",
+            "printed": "76",
+            "page": 7
+          }
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      },
+      {
+        "key": {
+          "symbol": "A/81/6 (Sect. 29C)",
+          "section": "29C",
+          "subprogramme": 2,
+          "component": null,
+          "partKind": "performance_and_target",
+          "title": "reduced risks through cloud-based authentication for secure access"
+        },
+        "area": "effective-functioning",
+        "rank": 8,
+        "office": "OICT",
+        "why": "6,200 Headquarters workstations moved to cloud-based authentication (3,799 in 2024), above target; lower security risk.",
+        "evidence": {
+          "quote": "The subprogramme’s work contributed to reduced ICT security risks and increased operational resilience by migrating 6,200 user workstations to the cloud, which exceeded the target of 4,500 workstations.",
+          "page": 13
+        },
+        "chosenBy": "agent-curator",
+        "date": "2026-12-07"
+      }
+    ]
+  }
+}
