@@ -10,6 +10,7 @@ import {
   levels,
   noPageLinks,
   periodLabels,
+  webPageTitles,
 } from "./system-results-2025-map.mjs";
 
 const periodFlags = ["period_differs_from_2025", "cumulative_multi_year"];
@@ -28,7 +29,27 @@ export function periodLabel(result, report) {
   );
 }
 
-/** `files`: [{ name, text }] sorted by name; `cards`: card codes. */
+/** Decoded start and end text of a text fragment ("start" or
+ * "start,end", percent-encoded; https://wicg.github.io/scroll-to-text-fragment/).
+ * Throws on a prefix- or -suffix part, which the sources do not use. */
+export function textFragmentParts(fragment) {
+  const parts = fragment.split(",");
+  if (
+    parts.length > 2 ||
+    parts.some((part) => !part || part.endsWith("-") || part.startsWith("-"))
+  )
+    throw new Error(`text fragment "${fragment}": not "start" or "start,end"`);
+  const [start, end = null] = parts.map((part) => decodeURIComponent(part));
+  return { start, end };
+}
+
+/* Text fragments match without regard to case or runs of white space. */
+const fold = (text) => text.replace(/\s+/g, " ").toLowerCase();
+
+/** `files`: [{ name, text }] sorted by name; `cards`: card codes. A report
+ * is a PDF (report.pdfSha256, pdfPages; each result has a PDF page) or a
+ * web report (report.webPages; each result has sourceUrl, the web page
+ * report.webPages[page - 1], and a textFragment found in its quote). */
 export function buildSystemResults2025({ files, cards, directory }) {
   const known = new Set(cards);
   const seenCodes = new Set();
@@ -51,7 +72,22 @@ export function buildSystemResults2025({ files, cards, directory }) {
     seenCodes.add(code);
     const { report } = file;
     assert.match(report.url, /^https:\/\//, `${where}: report URL`);
-    assert.match(report.pdfSha256, /^[0-9a-f]{64}$/, `${where}: PDF sha256`);
+    const web = Array.isArray(report.webPages);
+    if (web) {
+      assert.ok(report.webPages.length > 0, `${where}: web pages`);
+      report.webPages.forEach((page, index) => {
+        assert.equal(page.page, index + 1, `${where}: web page ${index + 1}`);
+        assert.match(page.url, /^https:\/\//, `${where}: web page URL`);
+        assert.match(page.sha256, /^[0-9a-f]{64}$/, `${where}: page sha256`);
+      });
+      assert.ok(!(code in noPageLinks), `${where}: noPageLinks on web report`);
+    } else {
+      assert.match(report.pdfSha256, /^[0-9a-f]{64}$/, `${where}: PDF sha256`);
+      assert.ok(
+        Number.isInteger(report.pdfPages) && report.pdfPages >= 1,
+        `${where}: PDF pages`,
+      );
+    }
     sources.push({
       code,
       acronym,
@@ -62,8 +98,15 @@ export function buildSystemResults2025({ files, cards, directory }) {
         symbol: report.symbol ?? null,
         url: report.url,
         periodCovered: report.periodCovered,
-        pdfSha256: report.pdfSha256,
-        pdfPages: report.pdfPages,
+        ...(web
+          ? {
+              webPages: report.webPages.map(({ page, url, sha256 }) => ({
+                page,
+                url,
+                sha256,
+              })),
+            }
+          : { pdfSha256: report.pdfSha256, pdfPages: report.pdfPages }),
       },
       extraction: {
         extractor: file.extraction.extractor,
@@ -76,13 +119,48 @@ export function buildSystemResults2025({ files, cards, directory }) {
       const id = result.id;
       assert.ok(!seenIds.has(id), `${where}: duplicate id ${id}`);
       seenIds.add(id);
+      const pages = web ? report.webPages.length : report.pdfPages;
       assert.ok(
         Number.isInteger(result.page) &&
           result.page >= 1 &&
-          result.page <= report.pdfPages,
+          result.page <= pages,
         `${id}: page`,
       );
       assert.ok(result.quote?.trim().length >= 20, `${id}: quote`);
+      let citation;
+      if (web) {
+        const { url } = report.webPages[result.page - 1];
+        assert.equal(
+          result.sourceUrl,
+          url,
+          `${id}: sourceUrl is web page ${result.page}`,
+        );
+        assert.ok(result.textFragment, `${id}: textFragment`);
+        const { start, end } = textFragmentParts(result.textFragment);
+        const quote = fold(result.quote);
+        if (!quote.includes(fold(start)))
+          throw new Error(`${id}: text fragment start "${start}" not in quote`);
+        if (end !== null && !quote.includes(fold(end)))
+          throw new Error(`${id}: text fragment end "${end}" not in quote`);
+        if (!(url in webPageTitles))
+          throw new Error(`${id}: no webPageTitles entry for ${url}`);
+        citation = {
+          sourceUrl: url,
+          textFragment: result.textFragment,
+          sourceTitle: webPageTitles[url],
+        };
+      } else {
+        assert.equal(result.sourceUrl, undefined, `${id}: sourceUrl on a PDF`);
+        assert.equal(
+          result.textFragment,
+          undefined,
+          `${id}: textFragment on a PDF`,
+        );
+        citation = {
+          page: result.page,
+          ...(code in noPageLinks ? { pageLink: false } : {}),
+        };
+      }
       assert.ok(result.statement?.trim(), `${id}: statement`);
       if (!levels.includes(result.level))
         throw new Error(`${id}: unknown level "${result.level}"`);
@@ -93,8 +171,7 @@ export function buildSystemResults2025({ files, cards, directory }) {
         code,
         rank: result.rank,
         reportUrl: report.url,
-        page: result.page,
-        ...(code in noPageLinks ? { pageLink: false } : {}),
+        ...citation,
         quote: result.quote.trim(),
         statement: result.statement.trim(),
         level: result.level,
@@ -117,7 +194,7 @@ export function buildSystemResults2025({ files, cards, directory }) {
   return {
     title: "Results from the 2025 annual reports of UN system organizations",
     method:
-      "Extracted from each report with its PDF page and a verbatim quote, then checked by a second reader (pass 'verify'). Only reviewed results are kept.",
+      "Extracted from each report with its PDF page and a verbatim quote, then checked by a second reader (pass 'verify'). Only reviewed results are kept. Web reports (no PDF) cite the web page and a text fragment of the quote in place of the PDF page.",
     sources,
     results,
   };

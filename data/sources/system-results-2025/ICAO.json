@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "ICAO",
+    "name": "International Civil Aviation Organization"
+  },
+  "report": {
+    "title": "Annual Report of the Council to the Assembly 2025",
+    "symbol": null,
+    "url": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "1574a144c1167cf16fe475fe264dd169eebdf441758c0e4fe1b5f517b26296b5",
+    "pdfPages": 27
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text, full read",
+    "pagesRead": "1-27",
+    "inputTokensApprox": 20000,
+    "verifier": "claude-opus-5-5 (verify pass E)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Short Council report to the Assembly with numbered paragraphs by strategic goal. Gives audit counts, training figures and treaty actions for 2025; many results are standards adopted or actions by Member States under ICAO frameworks. Appendices (World of Air Transport, project summaries) are issued separately.",
+  "results": [
+    {
+      "id": "ICAO-2025-01",
+      "rank": 1,
+      "page": 12,
+      "section": "para. 1.4.7",
+      "quote": "Over 30 000 professionals were trained by ICAO in 2025.",
+      "statement": "ICAO trained over 30,000 professionals in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 30000,
+          "valueText": "Over 30 000 professionals",
+          "unit": "professionals trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "training and capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["aviation professionals"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Passive sentence with the agent named ('trained by ICAO'), so attribution stays direct.",
+      "review": {
+        "score": 7,
+        "changes": ["Statement: removed 'aviation', which is not in the quote."]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-02",
+      "rank": 2,
+      "page": 8,
+      "section": "para. 1.2.3",
+      "quote": "Participation in State Action Plans – national strategies for reducing aviation CO₂ emissions – reached a new peak. In 2025, 154 States submitted new or updated plans, covering more than 99 per cent of global revenue tonne-kilometres (RTK), the core metric for airline activity.",
+      "statement": "In 2025, 154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 154,
+          "valueText": "154 States",
+          "unit": "States submitting new or updated State Action Plans",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 99,
+          "valueText": "more than 99 per cent",
+          "unit": "share of global revenue tonne-kilometres covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 9],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "note": "States submit the plans; ICAO Regional Offices support implementation (same paragraph).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution supported -> collective: States submitted; the quote gives no ICAO role.",
+          "Statement: 'global airline activity' -> 'global revenue tonne-kilometres', as in the quote."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-03",
+      "rank": 3,
+      "page": 9,
+      "section": "para. 1.2.7",
+      "quote": "In 2025, 128 States submitted emissions reports through the CORSIA Central Registry (CCR), covering 99 per cent of international aviation CO₂.",
+      "statement": "In 2025, 128 States reported emissions through the CORSIA Central Registry, covering 99 per cent of international aviation CO2.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 128,
+          "valueText": "128 States",
+          "unit": "States submitting CORSIA emissions reports",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 99,
+          "valueText": "99 per cent",
+          "unit": "share of international aviation CO2 covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "note": "Same paragraph: airlines were for the first time required to offset 2024 CO2 emissions under CORSIA. The CORSIA Central Registry is ICAO's system; the reports are State submissions.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution supported -> collective: States submitted; the quote gives no ICAO role."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-04",
+      "rank": 4,
+      "page": 7,
+      "section": "para. 1.1.9",
+      "quote": "In 2025, these programmes resulted in the identification of one new Significant Safety Concern (SSC) and eight new Significant Security Concerns (SSeCs). An SSC or SSeC represents an urgent deficiency that poses an immediate risk to civil aviation safety or security, respectively. Progress was marked by the resolution of three SSeCs",
+      "statement": "In 2025, three Significant Security Concerns, urgent deficiencies posing an immediate risk to aviation security, were resolved.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three SSeCs",
+          "unit": "Significant Security Concerns resolved",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 16],
+      "theme": "aviation safety and security",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "attribution_unclear"],
+      "note": "The quote does not say who resolved the concerns; resolution is by the audited States, monitored by ICAO audit programmes (USOAP CMA, USAP-CMA).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts -> one: kept the three resolved SSeCs; removed the newly identified concerns from the statement and metrics.",
+          "Statement no longer says 'ICAO audit programmes identified' (the identification was a second fact).",
+          "Added attribution_unclear: the quote has no actor for the resolution."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-05",
+      "rank": 5,
+      "page": 7,
+      "section": "para. 1.1.10 (ICAO Universal Safety Oversight Audit Programme and Universal Security Audit Programme)",
+      "quote": "15 audits and six validation missions (including four ICAO Coordinated Validation Missions and two off-site validation activities) under the USOAP CMA; and • 28 audits and two validation missions under the USAP-CMA.",
+      "statement": "In 2025, there were 15 audits and six validation missions under the USOAP CMA, and 28 audits and two validation missions under the USAP-CMA.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 15,
+          "valueText": "15 audits",
+          "unit": "safety oversight audits (USOAP CMA)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 28,
+          "valueText": "28 audits",
+          "unit": "security audits (USAP-CMA)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 16],
+      "theme": "aviation safety and security",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Year from para. 1.1.9 ('In 2025, these programmes resulted in ...'); para. 1.1.10 lists the audits behind those results. The quote has no actor; para. 1.1.9 on the same page names both as ICAO programmes, so attribution stays direct.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement said 'ICAO conducted'; the quote has no actor: statement reworded, section names the ICAO programmes."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-06",
+      "rank": 6,
+      "page": 8,
+      "section": "para. 1.2.5",
+      "quote": "As part of its capacity-building programme for sustainable aviation fuel (SAF), known as the ACT-SAF Programme (Assistance, Capacity-building and Training for Sustainable Aviation Fuels), ICAO surpassed 280 partners, delivered more than 20 training sessions and initiated or completed over 30 feasibility studies in 2025.",
+      "statement": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 20,
+          "valueText": "more than 20 training sessions",
+          "unit": "SAF training sessions delivered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 7],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Same sentence: ICAO surpassed 280 partners and initiated or completed over 30 feasibility studies.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts -> one: removed the 30 feasibility studies from the statement and metrics."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-07",
+      "rank": 7,
+      "page": 12,
+      "section": "para. 1.4.2",
+      "quote": "ICAO partnered with 137 States and 12 international organizations in deploying vital infrastructure and technology through 109 targeted projects.",
+      "statement": "ICAO partnered with 137 States and 12 international organizations to deploy infrastructure and technology through 109 targeted projects.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["137 States", "12 international organizations"],
+      "metrics": [
+        {
+          "value": 109,
+          "valueText": "109 targeted projects",
+          "unit": "technical cooperation projects",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 137,
+          "valueText": "137 States",
+          "unit": "partner States",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [9, 17],
+      "theme": "technical cooperation",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "note": "No year in the sentence; section 1.4 is the 2025 No Country Left Behind section. Project portfolio may span years.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-08",
+      "rank": 8,
+      "page": 12,
+      "section": "para. 1.4.5",
+      "quote": "ICAO increased the global supply of recognized aviation training in 2025, as the TRAINAIR PLUS Programme grew to include 14 new training organizations and corporate partners, expanding to 146 entities from 85 Member States.",
+      "statement": "ICAO's TRAINAIR PLUS Programme added 14 training organizations and corporate partners in 2025, reaching 146 entities from 85 Member States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 new training organizations and corporate partners",
+          "unit": "new TRAINAIR PLUS members",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 146,
+          "valueText": "146 entities",
+          "unit": "TRAINAIR PLUS members",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [4, 9],
+      "theme": "training and capacity development",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["training organizations"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-10",
+      "rank": 9,
+      "page": 13,
+      "section": "para. 1.5.2",
+      "quote": "The Third ICAO Treaty Event contributed to this progress, with seven States depositing instruments of ratification and a total of 16 depositary actions",
+      "statement": "ICAO's Third Treaty Event contributed to seven States depositing instruments of ratification and a total of 16 depositary actions.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "metrics": [
+        {
+          "value": 7,
+          "valueText": "seven States",
+          "unit": "States depositing instruments of ratification",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 16,
+          "valueText": "16 depositary actions",
+          "unit": "treaty depositary actions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "international law",
+      "priorityArea": "Promotion of international justice and law",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Treaties named in the same sentence: 1999 Montréal Convention, 2010 Beijing Convention and Protocol, 2014 Montréal Protocol, 2016 Protocols amending the Chicago Convention.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-11",
+      "rank": 10,
+      "page": 7,
+      "section": "para. 1.1.8",
+      "quote": "Oversight of global aviation safety was further reinforced in 2025 by the adoption of Amendment 2 to Annex 19 – Safety Management, which expanded State safety programme (SSP) and safety management system (SMS) requirements. This amendment extended SMS coverage to Remotely Piloted Aircraft System (RPAS) operators",
+      "statement": "In 2025, Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [9],
+      "theme": "aviation safety and security",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Normative output. The sentence does not name the adopting body; Annex amendments are adopted by the ICAO Council, so attribution stays direct.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement said 'ICAO adopted'; the quote is passive with no actor: statement made passive."
+        ]
+      },
+      "reviewed": true
+    }
+  ]
+}

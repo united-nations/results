@@ -1,6 +1,6 @@
 {
   "title": "Logos of the organizations on /system/organizations/",
-  "method": "'systemchart': the UN System Chart logo file (copied by scripts/prepare-system-entities.mjs). 'researched': no System Chart logo; the official logo was found on Wikimedia Commons (via the organization's Wikidata logo) or on the organization's own website, checked by eye, and saved unchanged under public/images/org-logos/ (four SVGs without a viewBox got one; see their notes). 'missing': no file found; the card shows the acronym. Records are meant to go into the System Chart Airtable (entity_logo_url, entity_logo_page, entity_logo_available).",
+  "method": "'systemchart': the UN System Chart logo file (copied by scripts/prepare-system-entities.mjs). 'researched': no System Chart logo; the official logo was found on Wikimedia Commons (via the organization's Wikidata logo) or on the organization's own website, checked by eye, and saved unchanged under public/images/org-logos/ (four SVGs without a viewBox got one, and the white margins of IOM, IMO, UNHCR and Unitaid were trimmed; see their notes). 'missing': no file found; the card shows the acronym. Records are meant to go into the System Chart Airtable (entity_logo_url, entity_logo_page, entity_logo_available).",
   "retrieved": "2026-12-06",
   "logos": [
     {
@@ -126,22 +126,22 @@
       "licence": "Public domain",
       "terms": "Wikimedia Commons marks this file as Public domain and trademarked. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
       "retrieved": "2026-12-06",
-      "sha256": "578fbd7c829c7602cd12f7830a33632e83b1356db08949c84d64a7d516936c7f",
-      "note": "Logo introduced in 2025 (source on Commons: imo.org news item)."
+      "sha256": "8ce53d4a15eaf2f4efedbe1c2bfcda3b810141cc4cb128c9c1394e9dba2c1c80",
+      "note": "Logo introduced in 2025 (source on Commons: imo.org news item). Only change to the downloaded file: on 2026-12-06 the empty margin was cropped to the drawing plus an even 103 px border (3759 x 1513 px, now 3638 x 1389 px)."
     },
     {
       "entity": "IOM",
       "name": "International Organization for Migration",
       "status": "researched",
-      "file": "/images/org-logos/IOM.jpg",
+      "file": "/images/org-logos/IOM.png",
       "source": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Logo_der_International_Organization_for_Migration_%28IOM%29.jpg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Logo_der_International_Organization_for_Migration_(IOM).jpg",
       "publisher": "Wikimedia Commons",
       "licence": "Public domain",
       "terms": "Wikimedia Commons marks this file as Public domain. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
       "retrieved": "2026-12-06",
-      "sha256": "6246f1aaea76a19a66ed70579b9d3b56e84f6ac60fbf7a0eca335daa8e7bd09f",
-      "note": "Low resolution (180 x 110 px). iom.int refuses automated requests (HTTP 403); a better file should come from IOM's brand page."
+      "sha256": "e6b6cae58fca76e196020e26b60c3e6675926f75a81e54ec3774b1b4b0ebe49c",
+      "note": "Low resolution (180 x 110 px). iom.int refuses automated requests (HTTP 403); a better file should come from IOM's brand page. Only change to the downloaded file: on 2026-12-06 the white margin was cropped to the drawing plus an even 5 px border (now 172 x 70 px), saved as PNG so the pixels stay unchanged."
     },
     {
       "entity": "IRMCT",
@@ -406,8 +406,8 @@
       "licence": null,
       "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
       "retrieved": null,
-      "sha256": "d77a27a47f91e70eda07f96dabcb706ee617d065f159a71145e964403bf1d882",
-      "note": "Copied by scripts/prepare-system-entities.mjs."
+      "sha256": "471f457ee4235ffe5e6ddab95b183b6c63899b76ddf151ed8f7415def4f8d557",
+      "note": "Copied by scripts/prepare-system-entities.mjs. The script added viewBox=\"0 0 1473 669\" (equal to its width and height), so the logo scales inside the card slot (without it, browsers crop it)."
     },
     {
       "entity": "UNHCR",
@@ -420,8 +420,8 @@
       "licence": "Public domain",
       "terms": "Wikimedia Commons marks this file as Public domain and insignia. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
       "retrieved": "2026-12-06",
-      "sha256": "179ffb2f27fa0b6cbc69bc3959b728c56bea52f9c58f4aacf696a35c3064be4d",
-      "note": null
+      "sha256": "bdf69061d32bf8843758ab320f16909a4081758bd71c81916e862b32a3b14600",
+      "note": "Only change to the downloaded file: on 2026-12-06 the viewBox was tightened from \"0 0 2048 600\" to the drawing plus an even 58-unit border (\"-17 17 2044 573\"), so the logo has no empty margin."
     },
     {
       "entity": "UNICEF",
@@ -469,15 +469,15 @@
       "entity": "UNITAID",
       "name": "Unitaid",
       "status": "researched",
-      "file": "/images/org-logos/UNITAID.jpg",
+      "file": "/images/org-logos/UNITAID.png",
       "source": "https://unitaid.org/uploads/logo-240x240.jpg",
       "sourcePage": "https://unitaid.org/",
       "publisher": "Organization website",
       "licence": null,
       "terms": "Taken from the organization's own website. No licence is stated; the logo is the organization's emblem or trademark and is used here only to identify the organization.",
       "retrieved": "2026-12-06",
-      "sha256": "68429cacde2bf09e5ba5b0b9c01840fd4bd580247534d659120a9665ef12f332",
-      "note": "Square logo (240 x 240 px) that unitaid.org links as its site icon. Not on Wikimedia Commons."
+      "sha256": "bc4bf464d9d2166a0e801051b620012a1088f19fde06702cd63bdaef3fc5251e",
+      "note": "Square logo (240 x 240 px) that unitaid.org links as its site icon. Not on Wikimedia Commons. Only change to the downloaded file: on 2026-12-06 the white margin was cropped to the drawing plus an even 6 px border (now 222 x 151 px), saved as PNG so the pixels stay unchanged."
     },
     {
       "entity": "UNITAR",
@@ -644,8 +644,8 @@
       "licence": null,
       "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
       "retrieved": null,
-      "sha256": "6cf47cce5e58083c7309e7d6d883bee959421d48cd24a070d72e236aeb70de1d",
-      "note": "Copied by scripts/prepare-system-entities.mjs."
+      "sha256": "5bea1c80b371026719371ab593b41446b03cd6d177cdbe845134dbb3979643ec",
+      "note": "Copied by scripts/prepare-system-entities.mjs. The script added viewBox=\"0 0 300 90\" (equal to its width and height), so the logo scales inside the card slot (without it, browsers crop it)."
     }
   ]
 }

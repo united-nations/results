@@ -49,3 +49,24 @@ test("logo records match their files and state their source", () => {
     }
   }
 });
+
+test("every SVG logo has a viewBox, so it scales inside the card slot", () => {
+  for (const entry of manifest.logos) {
+    if (!entry.file?.endsWith(".svg")) continue;
+    const text = readFileSync(publicFile(entry.file), "utf8");
+    const root = text.match(/<svg\b[^>]*>/)?.[0];
+    assert.ok(root, `${entry.entity}: no <svg> root`);
+    assert.match(root, /\sviewBox=/, `${entry.entity}: no viewBox`);
+  }
+});
+
+test("trimmed logos say so in their note", () => {
+  for (const code of ["IOM", "IMO", "UNHCR", "UNITAID"]) {
+    const entry = manifest.logos.find((logo) => logo.entity === code);
+    assert.match(
+      entry.note,
+      /margin was (?:cropped|trimmed)|viewBox was tightened/,
+      code,
+    );
+  }
+});

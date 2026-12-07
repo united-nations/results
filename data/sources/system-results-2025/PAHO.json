@@ -1,0 +1,405 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "PAHO",
+    "name": "Pan American Health Organization"
+  },
+  "report": {
+    "title": "Driving innovation, delivering impact: 2025 Annual Report of the Pan American Health Organization",
+    "symbol": null,
+    "url": "https://www.paho.org/pub/en/annual-report-2025/",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "webPages": [
+      {
+        "page": 1,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/",
+        "sha256": "ff093f6055f4c23304c4ea33e7e6658bcdc637c1039409f6f521f0392059111b"
+      },
+      {
+        "page": 2,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+        "sha256": "768418e15c1f1b2b942fe6011f50682bc89edb072c9ca58a6e43e82569ab9959"
+      },
+      {
+        "page": 3,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/paho-in-action.html",
+        "sha256": "da74f4ae5924fac002442f81861406315cc3af360d84d4b8643d421d5d8dc510"
+      },
+      {
+        "page": 4,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+        "sha256": "d519e6f1a04fd70493d4ecb330bfe64bfc7ccd35aed36efedc9dad3134a2264d"
+      },
+      {
+        "page": 5,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+        "sha256": "fd92b080016de5d12c2740f18c82cbe54ca9e99716cb0ab2019fcc943b9e57ff"
+      },
+      {
+        "page": 6,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+        "sha256": "96d9c19a3389b1c1336a23eabba3ee0c94e5ba15e9b12e1b540e434bad30516d"
+      },
+      {
+        "page": 7,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/paho-forward.html",
+        "sha256": "a78f62193d540f45ac7cf6e57fa95f72be2162790d8b58166c301c7862ac7006"
+      },
+      {
+        "page": 8,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/elimination-timeline.html",
+        "sha256": "fa6b43e51c68668c646975b761b31fa568d39a01f207b65f99ede2a94023a2e2",
+        "note": "saved after JavaScript rendering"
+      }
+    ]
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "Web report, no PDF. Read txt/PAHO.txt (one 'page' per saved web page; page N = report.webPages[N-1]) in full. Each quote checked in the saved HTML: it is the text of one <p> or <li> (inline <strong>/<span> only), not in a carousel, hover card or collapsed panel, so a #:~:text= link can find it. Validated with work-r3/schema-web.json (adds sourceUrl and webPages; pdfSha256/pdfPages optional). Verify pass F: each quote checked as one continuous run in one <p>/<li> of the saved HTML; textFragment added per result.",
+    "pagesRead": "1-8",
+    "inputTokensApprox": 30000,
+    "verifier": "claude-opus-5-5 (verify pass F)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy web report in six sections. Many figures sit in infographic tiles, carousels, hover cards or collapsed panels, which a text-fragment link cannot target, so quotes come from prose paragraphs. Elimination milestones are country achievements that PAHO supported; PAHO's own share is rarely stated.",
+  "results": [
+    {
+      "id": "PAHO-2025-01",
+      "rank": 1,
+      "page": 2,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "section": "Director's message",
+      "quote": "Our Regional Revolving Funds procured more than USD 900 million in vaccines, health technologies, and supplies, delivered over 230 million vaccine doses",
+      "statement": "PAHO's Regional Revolving Funds delivered over 230 million vaccine doses.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 230,
+          "valueText": "over 230 million vaccine doses",
+          "unit": "vaccine doses delivered through the Regional Revolving Funds",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Region of the Americas",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Flagship-initiatives page (page 5) dashboard gives 234 million doses and 85 million people in 33 countries and 9 territories, but as separate infographic elements (not quotable as one run). HTML has non-breaking spaces in 'USD 900 million' and '230 million'; check that the text-fragment link matches.",
+      "textFragment": "Our%20Regional%20Revolving%20Funds%20procured,vaccine%20doses",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Removed the USD 900 million procurement value (second fact, and money spent is not a result); statement and metrics now give the 230 million doses only.",
+          "textFragment uses a start/end pair that avoids the non-breaking spaces in \"USD 900 million\" and \"230 million\"."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-02",
+      "rank": 2,
+      "page": 4,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+      "section": "From signals to response: 2025 in numbers",
+      "quote": "PAHO's surveillance system analyzed 2.1 million signals from multiple sources in 2025. This process, combined with 78 events officially reported by National IHR Focal Points, resulted in the detection of 157 public health events.",
+      "statement": "In 2025, PAHO's surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2.1,
+          "valueText": "2.1 million signals",
+          "unit": "signals analyzed by PAHO surveillance",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 157,
+          "valueText": "157 public health events",
+          "unit": "public health events detected",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Region of the Americas",
+      "sdgs": [3],
+      "theme": "health emergencies",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Same page: 27 epidemiological alerts. Director's message (page 2) words it as '2.1 million alerts'.",
+      "textFragment": "PAHO%27s%20surveillance%20system%20analyzed%202.1%20million,157%20public%20health%20events.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-03",
+      "rank": 3,
+      "page": 2,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "section": "Director's message",
+      "quote": "Suriname became the first country in the Amazon basin to be certified malaria-free.",
+      "statement": "Suriname became the first country in the Amazon basin to be certified malaria-free.",
+      "level": "impact",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["SR"],
+      "geographyText": "Suriname",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["people"],
+      "confidence": "medium",
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "note": "Page 5 (Elimination Initiative, hover card): certified in June 2025; twenty countries in the Region have now eliminated malaria. The quote does not state PAHO's part; the report lists it as a regional achievement of the Elimination Initiative.",
+      "textFragment": "Suriname%20became%20the%20first%20country%20in%20the%20Amazon%20basin%20to%20be%20certified%20malaria%2Dfree.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-04",
+      "rank": 4,
+      "page": 2,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "section": "Director's message",
+      "quote": "Brazil eliminated mother-to-child transmission of HIV, adding to the Region’s leadership in disease elimination.",
+      "statement": "Brazil eliminated mother-to-child transmission of HIV, adding to the Region's leadership in disease elimination.",
+      "level": "impact",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["BR"],
+      "geographyText": "Brazil",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["children", "women and girls"],
+      "confidence": "medium",
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "note": "Page 5: validated in December 2025; twelve countries have now achieved this. PAHO's part is not stated in the quote.",
+      "textFragment": "Brazil%20eliminated%20mother%2Dto%2Dchild%20transmission%20of%20HIV%2C%20adding%20to%20the%20Region%E2%80%99s%20leadership%20in%20disease%20elimination.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-06",
+      "rank": 5,
+      "page": 5,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+      "section": "Regional Revolving Funds, advancing regional manufacturing",
+      "quote": "By 2025, regional manufacturers were able to supply 26% of the volume and 30% of the value of regional demand.",
+      "statement": "By 2025, regional manufacturers were able to supply 26% of the volume and 30% of the value of regional demand.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "26% of the volume",
+          "unit": "share of regional vaccine demand (volume) supplied by regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 30,
+          "valueText": "30% of the value",
+          "unit": "share of regional vaccine demand (value) supplied by regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Latin America and the Caribbean",
+      "sdgs": [3, 9],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "Baseline in the previous paragraph: in 2020 regional producers supplied 1.5% of the volume and 0.3% of the value of vaccines procured through PAHO's Regional Revolving Funds.",
+      "textFragment": "By%202025%2C%20regional%20manufacturers%20were%20able,value%20of%20regional%20demand.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-07",
+      "rank": 6,
+      "page": 5,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+      "section": "Regional innovation and production of health technologies",
+      "quote": "In 2025, the Regional Revolving Funds (RRFs) procured about 25% of the demand for influenza vaccines from regional manufacturers.",
+      "statement": "In 2025, the Regional Revolving Funds procured about 25% of influenza vaccine demand from regional manufacturers.",
+      "level": "outcome",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "about 25%",
+          "unit": "share of influenza vaccine demand procured from regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "locations": null,
+      "geographyText": "Latin America and the Caribbean",
+      "sdgs": [3, 9],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Same paragraph: agreements to supply up to 65% from 2026 onward (target, not used).",
+      "textFragment": "In%202025%2C%20the%20Regional%20Revolving%20Funds%20%28RRFs%29%20procured,vaccines%20from%20regional%20manufacturers.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement: \"PAHO's\" removed; the quote says \"the Regional Revolving Funds (RRFs)\"."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-08",
+      "rank": 7,
+      "page": 2,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "section": "Director's message",
+      "quote": "A landmark achievement in 2025 was the agreement signed in January by the Government of Argentina, Sinergium Biotech, Pfizer, and PAHO for regional production of the PCV20 pneumococcal vaccine.",
+      "statement": "In January 2025, the Government of Argentina, Sinergium Biotech, Pfizer and PAHO signed an agreement for regional production of the PCV20 pneumococcal vaccine.",
+      "level": "activity",
+      "attribution": "joint",
+      "partners": ["Government of Argentina", "Sinergium Biotech", "Pfizer"],
+      "metrics": [],
+      "locations": ["AR"],
+      "geographyText": "Argentina",
+      "sdgs": [3, 9],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "joint_or_collective", "sdg_inferred"],
+      "note": "Partners are a government and companies, not UN entities; 'joint' because PAHO is one of four signatories.",
+      "textFragment": "A%20landmark%20achievement%20in%202025%20was,the%20PCV20%20pneumococcal%20vaccine.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Level output -> activity (signing an agreement).",
+          "Statement: \"Argentina\" -> \"the Government of Argentina\", as in the quote.",
+          "Confidence high -> medium (joint)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-09",
+      "rank": 8,
+      "page": 4,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+      "section": "Hurricane Melissa: resilience by design",
+      "quote": "The Santa Cruz Health Centre in southwest Jamaica and all the other three smart health facilities remained fully operational throughout the Category 4 hurricane.",
+      "statement": "The Santa Cruz Health Centre in Jamaica and three other smart health facilities remained fully operational throughout the Category 4 hurricane.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["JM"],
+      "geographyText": "Jamaica",
+      "sdgs": [3, 11],
+      "theme": "health emergencies",
+      "beneficiaries": ["people"],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred", "attribution_unclear"],
+      "note": "Next sentence: retrofitted to smart hospital standards under PAHO's initiative, handed over January 2024. Section heading: Hurricane Melissa. HTML has two spaces in 'three  smart' (collapsed in rendering).",
+      "textFragment": "The%20Santa%20Cruz%20Health%20Centre%20in%20southwest%20Jamaica,throughout%20the%20Category%204%20hurricane.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Added attribution_unclear: the quote does not name PAHO; the PAHO smart-hospital link is in the next sentence."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-10",
+      "rank": 9,
+      "page": 6,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+      "section": "Mental health",
+      "quote": "In 2025, PAHO officially launched its Regional Suicide Prevention Initiative, aimed at reducing suicide mortality in the Americas with a focus on countries with the highest suicide rates.",
+      "statement": "In 2025, PAHO launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": null,
+      "geographyText": "Region of the Americas",
+      "sdgs": [3],
+      "theme": "mental health",
+      "beneficiaries": ["people"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Launched 11 September 2025 (next sentence).",
+      "textFragment": "In%202025%2C%20PAHO%20officially%20launched%20its,the%20highest%20suicide%20rates.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-11",
+      "rank": 10,
+      "page": 6,
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+      "section": "Climate change",
+      "quote": "At the request of the Government of Brazil, PAHO provided direct support to the Ministry of Health in shaping the health agenda at COP30, held in Belém, Brazil, in November 2025.",
+      "statement": "At Brazil's request, PAHO supported the Ministry of Health in shaping the health agenda at COP30 in Belém in November 2025.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["BR"],
+      "geographyText": "Brazil",
+      "sdgs": [13, 3],
+      "theme": "climate",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Outcome on the same page (infographic, not one text run): 80+ countries and organizations endorsed the Belém Health Action Plan; USD 300 million committed by a funders' coalition.",
+      "textFragment": "At%20the%20request%20of%20the%20Government,Brazil%2C%20in%20November%202025.",
+      "review": {
+        "score": 7,
+        "changes": "none"
+      },
+      "reviewed": true
+    }
+  ]
+}

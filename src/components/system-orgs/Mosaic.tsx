@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   countPhrase,
@@ -15,18 +15,15 @@ import {
 import { SrcAggregate } from "@/components/sources/Sourced";
 import { partsId } from "@/lib/sources/parts";
 import { groupAggregate } from "./sources";
-import { squarifyGapped, type Rect } from "./treemap";
+import { bandLayout, bandSpacing, squarifyGapped, type Rect } from "./treemap";
 import styles from "./orgs.module.css";
 
 type Placed = { group: Group; rect: Rect };
 type Band = { name: string; rect: Rect; spending: number };
 
-/** Space between tiles; with "Group goals" on, also the padding of a
- * group band around its tiles. */
-const GAP = 3;
-/** Space between the group bands ("Group goals"). */
-const BAND_GAP = 10;
-const BAND = 26;
+/** Space between tiles (also inside the "Group goals" bands; their
+ * spacing is bandSpacing in treemap.ts). */
+const GAP = bandSpacing.gap;
 
 function layout(
   groups: Group[],
@@ -56,39 +53,29 @@ function layout(
       spending: members.reduce((sum, group) => sum + group.spending, 0),
     };
   });
-  /* Bands BAND_GAP apart; the visible area of each band is proportional
-   * to its spending (squarifyGapped). Inside a band: its label strip, a
-   * GAP padding, and tiles GAP apart. */
-  const outer = squarifyGapped(
-    sets.map((set) => set.spending),
+  /* Bands bandSpacing.bandGap apart. The tile area of each band is
+   * proportional to its spending; its label strip and padding come on top
+   * (bandLayout). */
+  const placed = bandLayout(
+    sets.map((set) => set.members.map((group) => group.spending)),
     frame,
-    BAND_GAP,
   );
-  const tiles: Placed[] = [];
-  const bands: Band[] = [];
-  sets.forEach((set, index) => {
-    const rect = outer[index];
-    const band = hasLabel(rect) ? BAND : 0;
-    bands.push({ name: set.pillar.name, rect, spending: set.spending });
-    const inner = squarifyGapped(
-      set.members.map((group) => group.spending),
-      {
-        x: rect.x + GAP,
-        y: rect.y + band + GAP,
-        w: Math.max(0, rect.w - 2 * GAP),
-        h: Math.max(0, rect.h - band - 2 * GAP),
-      },
-      GAP,
-    );
-    set.members.forEach((group, memberIndex) =>
-      tiles.push({ group, rect: inner[memberIndex] }),
-    );
-  });
+  const tiles: Placed[] = sets.flatMap((set, index) =>
+    set.members.map((group, member) => ({
+      group,
+      rect: placed.tiles[index][member],
+    })),
+  );
+  const bands: Band[] = sets.map((set, index) => ({
+    name: set.pillar.name,
+    rect: placed.bands[index],
+    spending: set.spending,
+  }));
   return { tiles, bands };
 }
 
 /** A band shows its label (and leaves room for it) when it is large. */
-const hasLabel = (rect: Rect) => rect.h > 90 && rect.w > 70;
+const hasLabel = bandSpacing.hasLabel;
 
 /** The opening graphic: one tile per goal, function or System Chart group,
  * its area proportional to 2025 expenditure. Tiles are toggle buttons that
@@ -130,7 +117,10 @@ export function Mosaic({
     return () => observer.disconnect();
   }, []);
 
-  const { tiles, bands } = layout(groups, byPillar, size.width, size.height);
+  const { tiles, bands } = useMemo(
+    () => layout(groups, byPillar, size.width, size.height),
+    [groups, byPillar, size.width, size.height],
+  );
 
   /* Tiles whose name would touch the figures ("tight") show only the Goal
    * number (or icon) and the share. Measured after each new layout, before

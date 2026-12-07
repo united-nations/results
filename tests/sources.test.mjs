@@ -239,24 +239,41 @@ test("each CEB function's amounts sum to the function total", () => {
   }
 });
 
-test("every 2025 result cites its PDF page and the PDF's sha256", () => {
+test("every 2025 result cites its PDF page and sha256, or its web page and text fragment", () => {
   const file = json("data/system-results-2025.json");
   const cited = withPdfSha256(file.results, file.sources);
   assert.equal(cited.length, file.results.length);
-  for (const result of cited) {
+  const pdf = cited.filter((result) => !result.sourceUrl);
+  const web = cited.filter((result) => result.sourceUrl);
+  assert.ok(pdf.length > 0 && web.length > 0);
+  for (const result of pdf) {
     assert.match(result.pdfSha256, /^[0-9a-f]{64}$/);
     assert.equal(
       resultPageFrom(result),
       `${result.reportUrl} · PDF p. ${result.page} · sha256 ${result.pdfSha256}`,
     );
   }
+  for (const result of web)
+    assert.equal(
+      resultPageFrom(result),
+      `${result.sourceUrl} · web page “${result.sourceTitle}” · text fragment ${result.textFragment}`,
+    );
+  const firstPdf = file.results.find((result) => !result.sourceUrl);
+  const firstWeb = file.results.find((result) => result.sourceUrl);
   assert.throws(
     () =>
       withPdfSha256(
-        [{ ...file.results[0], reportUrl: "https://example.org/x.pdf" }],
+        [{ ...firstPdf, reportUrl: "https://example.org/x.pdf" }],
         file.sources,
       ),
     /no sources\[\]\.report\.pdfSha256/,
   );
-  assert.throws(() => resultPageFrom(file.results[0]), /no pdfSha256/);
+  assert.throws(() => resultPageFrom(firstPdf), /no pdfSha256/);
+  assert.throws(
+    () => withPdfSha256([{ ...firstWeb, textFragment: undefined }], []),
+    /needs sourceUrl, textFragment/,
+  );
+  const { page, ...noPage } = firstPdf;
+  assert.ok(page);
+  assert.throws(() => resultPageFrom(noPage), /no PDF page and no web source/);
 });

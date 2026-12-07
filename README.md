@@ -257,13 +257,17 @@ It keeps all 178 bodies; the page uses only the URL of the 46 organizations.
 (`covers2025` only for calendar 2025), strips review notes from titles and
 withholds doubtful URLs (DPO/UNMAS); an unmapped period throws.
 Results from the 2025 reports come from verified extraction files (one per
-organization, with page, verbatim quote and PDF sha256) in
+organization, with page, verbatim quote and PDF sha256; a web report without
+PDF, such as PAHO's, lists its saved web pages and gives each result a
+`sourceUrl` and a `textFragment`, linked as `#:~:text=`) in
 `data/sources/system-results-2025/`;
 `node scripts/prepare-system-results-2025.mjs` merges the reviewed results
 into `data/system-results-2025.json` (type `ExtractedResult` in
 `src/lib/system-results.ts`). It throws on a file that is not pass "verify",
-an unknown organization or a period without a label in
-`scripts/lib/system-results-2025-map.mjs`. `tests/system-results*.test.mjs` check the
+an unknown organization, a period or web page without a label in
+`scripts/lib/system-results-2025-map.mjs`, or a text fragment not found in
+its quote. To re-import an organization, copy its new file over the old one
+and run the script again. `tests/system-results*.test.mjs` check the
 files. Official SDG artwork is stored locally in
 `public/images/sdgs/01.jpg` through `17.jpg`, downloaded from
 `https://sdgs.un.org/sites/default/files/goals/E_SDG_Icons-01.jpg` (substitute each

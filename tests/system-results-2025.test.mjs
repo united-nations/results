@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildSystemResults2025 } from "../scripts/lib/system-results-2025.mjs";
+import {
+  buildSystemResults2025,
+  textFragmentParts,
+} from "../scripts/lib/system-results-2025.mjs";
+import { noPageLinks } from "../scripts/lib/system-results-2025-map.mjs";
 
 const root = new URL("../", import.meta.url);
 const directory = "data/sources/system-results-2025";
@@ -23,21 +27,18 @@ test("2025 results: rebuilt from the committed sources", () => {
   assert.equal(output.sources.length, files.length);
 });
 
-test("2025 results: every result is reviewed, with page, quote and report", () => {
+test("2025 results: every result is reviewed, with quote and report", () => {
   assert.ok(output.results.length > 0);
   const sources = new Map(
     output.sources.map((source) => [source.code, source]),
   );
   for (const result of output.results) {
     assert.equal(result.reviewed, true);
-    assert.ok(Number.isInteger(result.page) && result.page >= 1, result.id);
     assert.ok(result.quote.length >= 20, result.id);
     assert.ok(result.statement.length > 0, result.id);
     assert.ok(cards.includes(result.code), result.code);
     const source = sources.get(result.code);
     assert.equal(result.reportUrl, source.report.url);
-    assert.ok(result.page <= source.report.pdfPages, result.id);
-    assert.match(source.report.pdfSha256, /^[0-9a-f]{64}$/);
   }
   assert.ok(output.results.some((result) => result.code === "UN Secretariat"));
   const ids = output.results.map((result) => result.id);
@@ -81,5 +82,104 @@ test("2025 results: unverified files, unknown organizations and periods throw", 
         }),
       ),
     /unmapped period/,
+  );
+});
+
+/* Text fragments match without regard to case or runs of white space. */
+const fold = (text) => text.replace(/\s+/g, " ").toLowerCase();
+
+test("2025 results: every result has a literal quote and a working citation link", () => {
+  const sources = new Map(
+    output.sources.map((source) => [source.code, source]),
+  );
+  const noLink = new Set();
+  let web = 0;
+  for (const result of output.results) {
+    const { report } = sources.get(result.code);
+    assert.equal(typeof result.quote, "string", result.id);
+    assert.ok(result.quote.trim().length > 0, result.id);
+    if (report.webPages) {
+      web += 1;
+      // Web result: web page of the report and a text fragment of the quote.
+      assert.equal(result.page, undefined, result.id);
+      assert.equal(result.pageLink, undefined, result.id);
+      assert.ok(
+        report.webPages.some((page) => page.url === result.sourceUrl),
+        result.id,
+      );
+      assert.match(result.sourceUrl, /^https:\/\/[^#]+$/, result.id);
+      assert.match(result.textFragment, /^[^#\s]+$/, result.id);
+      assert.ok(result.sourceTitle?.trim(), result.id);
+      const { start, end } = textFragmentParts(result.textFragment);
+      assert.ok(fold(result.quote).includes(fold(start)), result.id);
+      if (end !== null)
+        assert.ok(fold(result.quote).includes(fold(end)), result.id);
+    } else {
+      // PDF result: a page of the PDF, linked as url#page=N unless the
+      // report's server cannot open at a page (noPageLinks).
+      assert.equal(result.sourceUrl, undefined, result.id);
+      assert.equal(result.textFragment, undefined, result.id);
+      assert.match(report.pdfSha256, /^[0-9a-f]{64}$/, result.id);
+      assert.ok(Number.isInteger(report.pdfPages), result.code);
+      assert.ok(
+        Number.isInteger(result.page) &&
+          result.page >= 1 &&
+          result.page <= report.pdfPages,
+        result.id,
+      );
+      assert.match(result.reportUrl, /^https:\/\/[^#]+$/, result.id);
+      if (result.code in noPageLinks) {
+        assert.equal(result.pageLink, false, result.id);
+        noLink.add(result.code);
+      } else assert.equal(result.pageLink, undefined, result.id);
+    }
+  }
+  assert.deepEqual([...noLink].sort(), ["IMO", "UNEP"]);
+  assert.ok(web > 0);
+});
+
+test("2025 results: text fragments decode; web and PDF citations cannot mix", () => {
+  assert.deepEqual(textFragmentParts("a%20b,c%2Cd"), {
+    start: "a b",
+    end: "c,d",
+  });
+  assert.deepEqual(textFragmentParts("only"), { start: "only", end: null });
+  assert.throws(() => textFragmentParts("pre-,a,b"), /not "start"/);
+  const index = files.findIndex((file) =>
+    Array.isArray(JSON.parse(file.text).report.webPages),
+  );
+  assert.ok(index >= 0);
+  const changed = (i, mutate) => {
+    const file = JSON.parse(files[i].text);
+    mutate(
+      file,
+      file.results.find((item) => item.reviewed),
+    );
+    return files.map((entry, j) =>
+      j === i ? { name: entry.name, text: JSON.stringify(file) } : entry,
+    );
+  };
+  assert.throws(
+    () =>
+      build(
+        changed(index, (file, result) => (result.textFragment = "not%20there")),
+      ),
+    /not in quote/,
+  );
+  assert.throws(
+    () => build(changed(index, (file, result) => delete result.sourceUrl)),
+    /sourceUrl/,
+  );
+  const pdf = files.findIndex((file) => !JSON.parse(file.text).report.webPages);
+  assert.throws(
+    () =>
+      build(
+        changed(pdf, (file, result) => (result.sourceUrl = "https://x.org/")),
+      ),
+    /sourceUrl on a PDF/,
+  );
+  assert.throws(
+    () => build(changed(pdf, (file) => delete file.report.pdfSha256)),
+    /PDF sha256/,
   );
 });

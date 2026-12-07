@@ -87,20 +87,30 @@ export type ResultLevel = "activity" | "output" | "outcome" | "impact";
 
 /** One result from an organization's 2025 annual report
  * (data/system-results-2025.json, scripts/prepare-system-results-2025.mjs):
- * a plain statement with the verbatim quote and the PDF page it comes from. */
+ * a plain statement with the verbatim quote and where it comes from: a PDF
+ * page, or (web reports, no PDF) a web page and a text fragment. */
 export type ExtractedResult = {
   id: string;
   /** Organization card of this site. */
   code: string;
   /** 1 = the organization's most important result (editorial). */
   rank: number;
-  /** The PDF the result was taken from (#page= works on it). */
+  /** The report: the PDF (#page= works on it unless pageLink is false),
+   * or the start page of a web report. */
   reportUrl: string;
-  /** 1-based PDF page index. */
-  page: number;
+  /** PDF results: 1-based PDF page index. */
+  page?: number;
   /** false: the report URL does not open at #page=N (IMO's Adobe online
-   * edition), so the page shows the number without a link. */
+   * edition, UNEP's download-only server), so the page shows the number
+   * without a link. */
   pageLink?: false;
+  /** Web results: the web page of the quote. */
+  sourceUrl?: string;
+  /** Web results: percent-encoded text fragment ("start" or "start,end")
+   * that finds the quote on sourceUrl (#:~:text=). */
+  textFragment?: string;
+  /** Web results: short title of sourceUrl, shown in place of "p. N". */
+  sourceTitle?: string;
   quote: string;
   statement: string;
   level: ResultLevel;
@@ -113,8 +123,9 @@ export type ExtractedResult = {
   confidence: "high" | "medium" | "low";
   sdgs: number[];
   reviewed: boolean;
-  /** sha256 of the PDF at `reportUrl` (sources[].report.pdfSha256), added
-   * by withPdfSha256 for the Sources overlay. */
+  /** PDF results: sha256 of the PDF at `reportUrl`
+   * (sources[].report.pdfSha256), added by withPdfSha256 for the Sources
+   * overlay. */
   pdfSha256?: string;
 };
 
@@ -125,11 +136,42 @@ export type ExtractedSource = {
   code: string;
   file: string;
   sha256: string;
-  report: { url: string; pdfSha256: string; symbol?: string | null };
+  /** PDF reports: pdfSha256; web reports: webPages (no PDF). */
+  report: {
+    url: string;
+    pdfSha256?: string;
+    webPages?: { page: number; url: string; sha256: string }[];
+    symbol?: string | null;
+  };
 };
 
-/** Each result with the sha256 of its PDF, by report URL. Throws when a
- * result's PDF has no source entry. */
+/** Where a result comes from: a PDF page or a web text fragment. */
+export type ResultCitation =
+  | {
+      kind: "pdf";
+      /** The PDF at the page, or null when the URL cannot open at a page. */
+      href: string | null;
+      /** "p. 12" */
+      label: string;
+      /** Sources overlay: PDF URL, page and the PDF's sha256. */
+      from: string;
+    }
+  | {
+      kind: "web";
+      /** The web page, scrolled to the quote (#:~:text=). */
+      href: string;
+      /** The web page's short title. */
+      label: string;
+      /** Sources overlay: web page URL and text fragment. */
+      from: string;
+    };
+
+const isWeb = (result: ExtractedResult) =>
+  result.sourceUrl !== undefined || result.textFragment !== undefined;
+
+/** Each PDF result with the sha256 of its PDF, by report URL; web results
+ * as they are. Throws when a PDF result's PDF has no sha256, or a web
+ * result lacks sourceUrl or textFragment. */
 export function withPdfSha256(
   results: readonly ExtractedResult[],
   sources: readonly ExtractedSource[],
@@ -138,6 +180,13 @@ export function withPdfSha256(
     sources.map((source) => [source.report.url, source.report.pdfSha256]),
   );
   return results.map((result) => {
+    if (isWeb(result)) {
+      if (!result.sourceUrl || !result.textFragment || !result.sourceTitle)
+        throw new Error(
+          `system-results-2025: web result ${result.id} needs sourceUrl, textFragment and sourceTitle`,
+        );
+      return result;
+    }
     const pdfSha256 = digests.get(result.reportUrl);
     if (!pdfSha256)
       throw new Error(
@@ -147,11 +196,40 @@ export function withPdfSha256(
   });
 }
 
-/** Citation of a result's PDF page for the Sources overlay. */
-export function resultPageFrom(result: ExtractedResult) {
+/** Link, label and Sources overlay citation of a result. PDF results need
+ * a page and pdfSha256 (see withPdfSha256); web results need sourceUrl,
+ * textFragment and sourceTitle. Anything else throws. */
+export function resultCitation(result: ExtractedResult): ResultCitation {
+  if (isWeb(result)) {
+    const { sourceUrl, textFragment, sourceTitle } = result;
+    if (!sourceUrl || !textFragment || !sourceTitle)
+      throw new Error(
+        `${result.id}: web result needs sourceUrl, textFragment and sourceTitle`,
+      );
+    return {
+      kind: "web",
+      href: `${sourceUrl}#:~:text=${textFragment}`,
+      label: sourceTitle,
+      from: `${sourceUrl} · web page “${sourceTitle}” · text fragment ${textFragment}`,
+    };
+  }
+  const { page } = result;
+  if (!Number.isInteger(page) || page === undefined || page < 1)
+    throw new Error(`${result.id}: no PDF page and no web source`);
   if (!result.pdfSha256)
     throw new Error(`${result.id}: no pdfSha256 (see withPdfSha256)`);
-  return `${result.reportUrl} · PDF p. ${result.page} · sha256 ${result.pdfSha256}`;
+  return {
+    kind: "pdf",
+    href: result.pageLink === false ? null : `${result.reportUrl}#page=${page}`,
+    label: `p. ${page}`,
+    from: `${result.reportUrl} · PDF p. ${page} · sha256 ${result.pdfSha256}`,
+  };
+}
+
+/** Citation of a result for the Sources overlay: PDF page and sha256, or
+ * web page and text fragment. */
+export function resultPageFrom(result: ExtractedResult) {
+  return resultCitation(result).from;
 }
 
 /** What the Organizations page shows of an organization's results. */

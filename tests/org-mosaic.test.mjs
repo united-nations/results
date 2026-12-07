@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  bandLayout,
+  bandSpacing,
   squarify,
   squarifyGapped,
 } from "../src/components/system-orgs/treemap.ts";
@@ -93,4 +95,50 @@ test("a plain inset (the old way) is not proportional, so the test can fail", ()
     h: rect.h - 10,
   }));
   assert.ok(areaError(pillarSpending, rects) > 0.005);
+});
+
+const goalGroups = pillarGoals.map((goals) => goals.map(spendingOf));
+
+test("Group goals: every tile area is proportional to its spending", () => {
+  for (const frame of frames) {
+    const { tiles } = bandLayout(goalGroups, frame);
+    const error = areaError(goalGroups.flat(), tiles.flat());
+    assert.ok(error < 0.005, `${frame.w}x${frame.h}: ${error}`);
+  }
+});
+
+test("Group goals: tiles sit inside their band, below its label strip", () => {
+  const { gap, label, hasLabel } = bandSpacing;
+  for (const frame of frames) {
+    const { bands, tiles } = bandLayout(goalGroups, frame);
+    bands.forEach((band, index) => {
+      const top = band.y + (hasLabel(band) ? label : 0) + gap;
+      for (const tile of tiles[index]) {
+        assert.ok(tile.x >= band.x + gap - 1e-6);
+        assert.ok(tile.y >= top - 1e-6);
+        assert.ok(tile.x + tile.w <= band.x + band.w - gap + 1e-6);
+        assert.ok(tile.y + tile.h <= band.y + band.h - gap + 1e-6);
+      }
+    });
+  }
+});
+
+test("Group goals: label and padding inside a proportional band (the old way) are not proportional", () => {
+  const { gap, label, hasLabel } = bandSpacing;
+  const frame = frames[0];
+  const bands = squarifyGapped(pillarSpending, frame, bandSpacing.bandGap);
+  const tiles = bands.flatMap((band, index) => {
+    const strip = hasLabel(band) ? label : 0;
+    return squarifyGapped(
+      goalGroups[index],
+      {
+        x: band.x + gap,
+        y: band.y + strip + gap,
+        w: band.w - 2 * gap,
+        h: band.h - strip - 2 * gap,
+      },
+      gap,
+    );
+  });
+  assert.ok(areaError(goalGroups.flat(), tiles) > 0.05);
 });

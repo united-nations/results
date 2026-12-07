@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "OPCW",
+    "name": "Organisation for the Prohibition of Chemical Weapons"
+  },
+  "report": {
+    "title": "Report of the OPCW on the Implementation of the Convention on the Prohibition of the Development, Production, Stockpiling and Use of Chemical Weapons and on Their Destruction in 2025",
+    "symbol": "C-31/4",
+    "url": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "e35469c73dd9a02b3507c9ddba13f540a45dc3eff1ac933324b87644d0dc508e",
+    "pdfPages": 89,
+    "pageLabelOffset": -4
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text per page; read introduction, verification (Syria, Ukraine, industry), international cooperation and assistance, Africa Programme and universality; management, science and annexes skimmed by page headings.",
+    "pagesRead": "5-19,21,23,26-33,36-37,42,53-54",
+    "inputTokensApprox": 45000,
+    "verifier": "claude-opus-5-5 (verify pass E)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Annual implementation report adopted by the Conference of the States Parties (numbered paragraphs, inspection and declaration tables). Gives exact 2025 counts of inspections and capacity-building activities; destruction figures are cumulative since 1997 and the Syria section runs past 2025 to the report cut-off date. Printed page = PDF page - 4 for pp. 5-71.",
+  "results": [
+    {
+      "id": "OPCW-2025-01",
+      "rank": 1,
+      "page": 5,
+      "pagePrinted": "1",
+      "section": "para. 1.3",
+      "quote": "In 2025, one chemical weapons destruction facility (CWDF) in the United States of America remained in operation to continue destroying containerised component wastes resulting from the destruction of chemical weapons. During an inspection in October 2025, the Secretariat verified the completion of the destruction operations, and all verification activities at the facility were terminated.",
+      "statement": "In October 2025, the OPCW verified that destruction operations were complete at the one chemical weapons destruction facility still operating in 2025, in the United States.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": ["US"],
+      "geographyText": "United States of America",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "All verification activities at the facility were then terminated. The facility destroyed containerised component wastes; all declared stockpiles were verified destroyed by July 2023 (para. 1.2). Same facts in para. 2.3 (p. 9).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Level outcome -> output: the OPCW result is the verification; the destruction was done by the United States."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-02",
+      "rank": 2,
+      "page": 8,
+      "pagePrinted": "4",
+      "section": "para. 2.1",
+      "quote": "The OPCW conducted 230 inspections in 2025, 13% of which were related to chemical weapons.",
+      "statement": "The OPCW conducted 230 inspections in 2025; 13 per cent were related to chemical weapons.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 230,
+          "valueText": "230 inspections",
+          "unit": "inspections conducted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 13,
+          "valueText": "13%",
+          "unit": "share of inspections related to chemical weapons",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Includes 200 Article VI (industry) inspections, as planned in the Programme and Budget for 2025 (para. 1.11, Table 1).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-03",
+      "rank": 3,
+      "page": 26,
+      "pagePrinted": "22",
+      "section": "para. 3.3",
+      "quote": "During the reporting period, three States Parties —the Marshall Islands, the Philippines, and Samoa—adopted comprehensive national implementing legislation.",
+      "statement": "During 2025, three States Parties (the Marshall Islands, the Philippines and Samoa) adopted comprehensive national implementing legislation.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Marshall Islands", "Philippines", "Samoa"],
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three States Parties",
+          "unit": "States Parties adopting comprehensive implementing legislation",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["MH", "PH", "WS"],
+      "geographyText": "the Marshall Islands, the Philippines, and Samoa",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "Paragraph is about the Secretariat's technical assistance on national implementation; the sentence itself does not claim OPCW support. Para. 3.9 (p. 27) describes OPCW support to the Marshall Islands draft law.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-04",
+      "rank": 4,
+      "page": 26,
+      "pagePrinted": "22",
+      "section": "para. 3.1",
+      "quote": "In 2025, the Secretariat continued to provide technical assistance through capacity-building programmes in support of States Parties’ implementation of the Convention. The Secretariat conducted 111 activities and programmes benefiting more than 2,700 experts from all regions.",
+      "statement": "The OPCW Secretariat ran 111 capacity-building activities and programmes in 2025, benefiting more than 2,700 experts from all regions.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 111,
+          "valueText": "111 activities and programmes",
+          "unit": "capacity-building activities and programmes",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2700,
+          "valueText": "more than 2,700 experts",
+          "unit": "experts benefiting",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16, 17],
+      "theme": "capacity building",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["experts", "government officials"],
+      "confidence": "high",
+      "flags": ["sdg_inferred", "double_counting_risk"],
+      "note": "Online, hybrid and in-person. Same figures in para. 1.13 (p. 7). May include the 56 Africa Programme events in OPCW-2025-08.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Added double_counting_risk: the 111 activities may include the 56 Africa events (OPCW-2025-08)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-05",
+      "rank": 5,
+      "page": 18,
+      "pagePrinted": "14",
+      "section": "para. 2.54",
+      "quote": "The results of the analyses of these samples conducted by two OPCW designated laboratories, separately and independently from one another, indicated that the grenade and soil samples collected from the trench along the confrontation lines in Ukraine contained the riot control agent 2-Chlorobenzylidenemalononitrile, known as CS.",
+      "statement": "Analyses by two OPCW designated laboratories found the riot control agent CS in grenade and soil samples from the confrontation lines in Ukraine.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["UA"],
+      "geographyText": "Ukraine (confrontation lines, Dnipropetrovsk region)",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Technical assistance visits on Ukraine's request; reports S/2370/2025 and S/2415/2025. Para. 2.54 notes that use of riot control agents as a method of warfare is prohibited under the Convention. The analyses were done by two designated laboratories (not the Secretariat); the OPCW TAV team collected and handed over the samples (para. 2.53).",
+      "partners": ["two OPCW designated laboratories"],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution direct -> supported: the actor in the quote is two OPCW designated laboratories, not the Secretariat.",
+          "Confidence high -> medium."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-06",
+      "rank": 6,
+      "page": 11,
+      "pagePrinted": "7",
+      "section": "para. 2.18",
+      "quote": "Between March 2025 and the cut-off date of this report, the DAT-mandated activities included meetings with the new Syrian authorities; multiple rounds of interviews with the Syrian former chemical weapons experts; visits to 19 declared or suspected chemical weapons locations, of which 4 had been declared previously and 15 were locations suspected to be involved in the Syrian chemical weapons programme; and collection of six samples from 3 such suspected locations.",
+      "statement": "From March 2025 to the report cut-off date, OPCW Declaration Assessment Team activities in Syria included visits to 19 declared or suspected chemical weapons locations.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 19,
+          "valueText": "19 declared or suspected chemical weapons locations",
+          "unit": "chemical weapons locations visited",
+          "valueType": "actual",
+          "period": "March 2025 to report cut-off date",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["SY"],
+      "geographyText": "Syrian Arab Republic",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Period runs past 2025 to the report cut-off date (report dated 26 November 2026). Para. 2.19: activities in 2025 confirmed that Syria's declaration was neither accurate nor complete. Same sentence: meetings with the new authorities, interviews with former experts, six samples from 3 suspected locations.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Several facts -> one: kept the 19 location visits; removed the interviews and the six samples from the statement and metrics."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-07",
+      "rank": 7,
+      "page": 9,
+      "pagePrinted": "5",
+      "section": "para. 2.6",
+      "quote": "By 31 December 2025, all 97 CWPFs declared to the OPCW by 14 States Parties had been certified by the Director-General as having been destroyed or converted for purposes not prohibited by the Convention, with 74 having been certified as destroyed and 23 as converted.",
+      "statement": "By end-2025, all 97 chemical weapons production facilities declared by 14 States Parties had been certified destroyed (74) or converted to permitted purposes (23).",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["14 States Parties"],
+      "metrics": [
+        {
+          "value": 97,
+          "valueText": "all 97 CWPFs",
+          "unit": "chemical weapons production facilities certified destroyed or converted",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [16],
+      "theme": "disarmament",
+      "priorityArea": "Disarmament",
+      "beneficiaries": ["Member States"],
+      "confidence": "medium",
+      "flags": ["cumulative_multi_year", "joint_or_collective", "sdg_inferred"],
+      "note": "Cumulative since entry into force (1997); States Parties destroyed or converted, OPCW certified. In 2025 the Secretariat inspected two converted facilities (Russian Federation, Iraq).",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-08",
+      "rank": 8,
+      "page": 37,
+      "pagePrinted": "33",
+      "section": "para. 3.57",
+      "quote": "In 2025, a total of 56 capacity-building events and support activities organised by the Secretariat benefited 835 participants from 49 African States Parties.",
+      "statement": "In 2025, 56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 56,
+          "valueText": "56 capacity-building events and support activities",
+          "unit": "events and activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 835,
+          "valueText": "835 participants",
+          "unit": "participants from African States Parties",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "49 African States Parties",
+      "sdgs": [16, 17],
+      "theme": "capacity building",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["government officials"],
+      "confidence": "high",
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "note": "Africa Programme, sixth phase (2023-2025) completed at year end. Likely part of the 111 activities in OPCW-2025-04.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-09",
+      "rank": 9,
+      "page": 37,
+      "pagePrinted": "33",
+      "section": "para. 3.61",
+      "quote": "In 2025, the Secretariat also increased its support to African laboratories aspiring for OPCW designation. A record number of seven laboratories from five African States Parties have been engaged with the Secretariat in the capacity-building process to achieve that end.",
+      "statement": "In 2025, the OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 7,
+          "valueText": "seven laboratories",
+          "unit": "African laboratories in the designation capacity-building process",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 5,
+          "valueText": "five African States Parties",
+          "unit": "States Parties",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": null,
+      "geographyText": "five African States Parties",
+      "sdgs": [16, 9],
+      "theme": "capacity building",
+      "priorityArea": "Development of Africa",
+      "beneficiaries": ["laboratories"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Engagement, not designation achieved; no laboratory is reported as designated.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

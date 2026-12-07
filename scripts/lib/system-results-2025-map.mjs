@@ -33,10 +33,13 @@ export const periodLabels = {
   "2024-2025 (to Oct 2025)": "2024–25",
   "2025-2026": "2025–26",
   2024: "2024",
+  "2024 (biennial data, State of School Feeding Worldwide 2024)": "2024",
   "2024 (COP29)": "2024",
   2026: "2026",
   "Mar 2026": "Mar 2026",
   "since 2008": "Since 2008",
+  "March 2025 to report cut-off date": "Since Mar 2025",
+  "the last year (to mid-2026)": "Year to mid-2026",
   "since 2019": "Since 2019",
   "since 2021": "Since 2021",
   "since 2022": "Since 2022",
@@ -68,6 +71,9 @@ export const periodLabels = {
   "programme to date": null,
   "project period": null,
   "project lifetime (not stated)": null,
+  "latest year per scale-up dashboard (report dated June 2026)": null,
+  "the last year (report dated June 2026)": null,
+  "latest KPI year (report dated June 2026; not calendar 2025)": null,
   "report:1 April 2025 to 31 March 2026": "Apr 2025 – Mar 2026",
   "report:2024-2025 biennium": "2024–25",
   "report:2024-2025 biennium (document dated 7 October 2025)": "2024–25",
@@ -80,6 +86,28 @@ export const periodLabels = {
  * so the site shows the page number without a link. Value: why. */
 export const noPageLinks = {
   IMO: "The report is the PDF of an Adobe InDesign online edition (indd.adobe.com), which does not open at #page=N.",
+  UNEP: "wedocs.unep.org serves the PDF with Content-Disposition: attachment (checked 2026-12-06), so the browser downloads it and #page=N is lost.",
+};
+
+/** Short titles of the web pages of web reports (no PDF), by URL: the
+ * locator a web result shows in place of "p. N" (the page's <title>
+ * without the report name). A web result whose page is not here throws. */
+export const webPageTitles = {
+  "https://www.paho.org/pub/en/annual-report-2025/": "PAHO Annual Report 2025",
+  "https://www.paho.org/pub/en/annual-report-2025/directors-message.html":
+    "Director’s message",
+  "https://www.paho.org/pub/en/annual-report-2025/paho-in-action.html":
+    "PAHO in action",
+  "https://www.paho.org/pub/en/annual-report-2025/health-security.html":
+    "Health security",
+  "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html":
+    "Flagship initiatives",
+  "https://www.paho.org/pub/en/annual-report-2025/achievements.html":
+    "Achievements",
+  "https://www.paho.org/pub/en/annual-report-2025/paho-forward.html":
+    "PAHO Forward",
+  "https://www.paho.org/pub/en/annual-report-2025/elimination-timeline.html":
+    "Disease elimination timeline",
 };
 
 export const attributions = ["direct", "supported", "joint", "collective"];

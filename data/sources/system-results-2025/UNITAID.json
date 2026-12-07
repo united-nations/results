@@ -1,0 +1,322 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "UNITAID",
+    "name": "Unitaid"
+  },
+  "report": {
+    "title": "2023-2027 Strategy – Key Performance Indicator report (June 2026)",
+    "symbol": "UNITAID/EB50/2026/5",
+    "url": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+    "periodCovered": "2025 (KPI results for the last year; no impact-level KPIs this year)",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "9f2c41c53d12fc582eb0257d882071778eae3a747f4198b03192ed984ffe3cf5",
+    "pdfPages": 38,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text (txt/UNITAID.txt); full read of pp. 1-34, appendices pp. 35-38 skimmed. Strict check: each quote is on the cited page alone. Verify pass G: added 2 of 3 results from extract pass 2 (work-r3/UNITAID.pass2.json); quotes checked with pypdf on the cited PDF page.",
+    "pagesRead": "1-34",
+    "inputTokensApprox": 40000,
+    "verifier": "claude-opus-5-5 (verify pass F)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board KPI report: most KPIs are organizational (budget, grants, staff) or portfolio-health ratings (TAPs on track). Programme results are scale-up figures for Unitaid-supported products, which countries and funders procure, so most results are 'supported'. Periods are often 'this year'/'the last year' (report dated June 2026) rather than calendar 2025.",
+  "results": [
+    {
+      "id": "UNITAID-2025-01",
+      "rank": 1,
+      "page": 2,
+      "section": "Executive Summary, Strategic Objective 1",
+      "quote": "Unitaid-supported products are now procured in more than 100 countries, reaching approximately 390 million people per year.",
+      "statement": "Unitaid-supported products are procured in more than 100 countries and reach approximately 390 million people per year.",
+      "level": "outcome",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 390,
+          "valueText": "approximately 390 million people",
+          "unit": "people reached by Unitaid-supported products per year",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "latest year per scale-up dashboard (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 100,
+          "valueText": "more than 100 countries",
+          "unit": "countries procuring Unitaid-supported products",
+          "valueType": "actual",
+          "period": "latest year per scale-up dashboard (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["people"],
+      "confidence": "low",
+      "flags": [
+        "double_counting_risk",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "note": "p. 10 (KPI 1.3): up from ~320 million in last year's report; the main increase comes from adding injectable artesunate to the dashboard scope, not only from more uptake. Products are procured by countries and scale funders (Global Fund, Gavi etc.).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Added period_differs_from_2025: the figure is the latest annual reach in a June 2026 report, not stated as calendar 2025.",
+          "Confidence medium -> low (supported, period, double-counting; p. 10 says most of the rise comes from a wider dashboard scope)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-07",
+      "rank": 2,
+      "page": 17,
+      "section": "Strategic Objective 2, Regulation",
+      "quote": "The last year saw the highest-ever annual diagnostics (IVDs) prequalified in a year (21 in total)",
+      "statement": "The last year saw the highest-ever number of diagnostics prequalified in one year: 21 in total.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "metrics": [
+        {
+          "value": 21,
+          "valueText": "21 in total",
+          "unit": "in vitro diagnostics prequalified by WHO",
+          "valueType": "actual",
+          "period": "the last year (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "low",
+      "flags": [
+        "attribution_unclear",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "note": "WHO prequalifies; Unitaid funds WHO PQ (same bullet). 'The last year' is not defined; report dated June 2026. Includes first-in-class urine HIV self-test and first TB skin test.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Confidence medium -> low (supported, attribution unclear, period is \"the last year\" relative to June 2026)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-08",
+      "rank": 3,
+      "page": 7,
+      "section": "KPI 1.1 Portfolio Evolution",
+      "quote": "This year, Unitaid expanded its portfolio across four areas, adding 10 new products",
+      "statement": "Unitaid expanded its portfolio across four areas, adding 10 new products.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 10,
+          "valueText": "10 new products",
+          "unit": "new health products added to the portfolio",
+          "valueType": "actual",
+          "period": "latest KPI year (report dated June 2026; not calendar 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 4,
+          "valueText": "four areas",
+          "unit": "investment areas",
+          "valueType": "actual",
+          "period": "latest KPI year (report dated June 2026; not calendar 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred", "period_differs_from_2025"],
+      "note": "Areas (bullets on the same page): antimalarial drug resistance, regional manufacturing, maternal health (SUPREME), medical oxygen.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Added period_differs_from_2025: \"This year\" in a June 2026 report (executive summary: \"over the last year\"); figure 4 counts 2022-2026.",
+          "Confidence high -> medium."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-09",
+      "rank": 4,
+      "page": 17,
+      "section": "KPI 2.2",
+      "quote": "For calendar year 2025, 99 peer reviewed publications supported by Unitaid funding were reported by Unitaid implementing partners.",
+      "statement": "In 2025, Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 99,
+          "valueText": "99 peer reviewed publications",
+          "unit": "peer-reviewed publications funded by Unitaid",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": [
+          "Confidence high -> medium (supported: publications by implementing partners with Unitaid funding)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-11",
+      "rank": 5,
+      "page": 17,
+      "section": "Strategic Objective 2, Regulation",
+      "quote": "The Collaborative Registration Procedure (CRP) was expanded, with 198 new registrations (1,712 in total).",
+      "statement": "The Collaborative Registration Procedure was expanded, with 198 new registrations.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "metrics": [
+        {
+          "value": 198,
+          "valueText": "198 new registrations",
+          "unit": "new product registrations through the Collaborative Registration Procedure",
+          "valueType": "actual",
+          "period": "the last year (to mid-2026)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [3],
+      "theme": "health",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["Member States"],
+      "confidence": "low",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "note": "WHO procedure; the bullet says Unitaid investment supports WHO prequalification and regulatory reliance. Period not stated. Same bullet: nine more countries joined the CRP.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Attribution joint -> supported: CRP is a WHO procedure; the quote is passive and the bullet says Unitaid investment supports WHO prequalification and reliance.",
+          "Removed the cumulative 1,712 total (second, multi-year figure) from statement and metrics; removed cumulative_multi_year and joint_or_collective, added attribution_unclear."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-12",
+      "rank": 6,
+      "page": 17,
+      "section": "Strategic Objective 2, Regulation",
+      "quote": "The procedure was opened to vector-control products in June 2025; the first product was registered in Ghana in 28 working days.",
+      "statement": "The Collaborative Registration Procedure was opened to vector-control products in June 2025; the first product was registered in Ghana in 28 working days.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "metrics": [
+        {
+          "value": 28,
+          "valueText": "28 working days",
+          "unit": "working days to register the first vector-control product",
+          "valueType": "actual",
+          "period": "after the June 2025 opening (registration date not stated)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": ["GH"],
+      "geographyText": "Ghana",
+      "sdgs": [3],
+      "theme": "health",
+      "beneficiaries": ["Member States"],
+      "confidence": "low",
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "note": "The CRP is a WHO procedure; the bullet says Unitaid investment supports WHO prequalification and regulatory reliance. The quote does not name Unitaid. Different fact from UNITAID-2025-11 (198 new registrations).",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement: 'opened' -> 'was opened' (passive, as in the quote; WHO procedure).",
+          "Metric period: registration date is not stated, only the June 2025 opening.",
+          "Confidence medium -> low (attribution unclear: the quote does not name Unitaid; registration date not explicit)."
+        ]
+      }
+    },
+    {
+      "id": "UNITAID-2025-13",
+      "rank": 7,
+      "page": 30,
+      "section": "Organizational KPI F, Implementer Diversity",
+      "quote": "In 2025 alone, six grants were signed with South-based lead implementers, following three of five grants in 2023 and none in 2024 under the revised approach.",
+      "statement": "In 2025, six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "six grants",
+          "unit": "grants signed with South-based lead implementers",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "partnerships",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Operational/internal result (the one allowed for Unitaid; pass-2 UNITAID-2025-13, the KPI 3.2 civil-society rating, was dropped). Renumbered from pass-2 id UNITAID-2025-14. p. 29: six of the 16 grants signed in 2025.",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "Renumbered UNITAID-2025-14 -> UNITAID-2025-13.",
+          "Statement: removed 'Unitaid signed' (the quote is passive and names no actor); added 'under the revised approach' (the quote qualifies the 2024 zero).",
+          "Level output -> activity (signing grants is what the fund itself does).",
+          "Confidence high -> medium (internal KPI; passive quote)."
+        ]
+      }
+    }
+  ]
+}

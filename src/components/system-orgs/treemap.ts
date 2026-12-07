@@ -80,6 +80,18 @@ export function squarifyGapped(
   frame: Rect,
   gap: number,
 ): Rect[] {
+  return squarifyFitted(values, frame, gap, (rect) => rect.w * rect.h);
+}
+
+/** Like squarifyGapped, but the area that must be proportional to
+ * `values` is `shown(rect, index)`: a part of each visible rect, such as
+ * the tiles inside a band without its label strip and padding. */
+function squarifyFitted(
+  values: number[],
+  frame: Rect,
+  gap: number,
+  shown: (rect: Rect, index: number) => number,
+): Rect[] {
   /* Cells are laid out on the frame grown by `gap`; the visible part of
    * a cell is the cell less `gap` on the right and the bottom. */
   const grown = { ...frame, w: frame.w + gap, h: frame.h + gap };
@@ -93,16 +105,18 @@ export function squarifyGapped(
   const total = targets.reduce((sum, value) => sum + value, 0);
   let weights = targets;
   let best = squarify(weights, grown).map(visible);
-  if (!total || gap <= 0) return best;
+  if (!total) return best;
   let bestError = Infinity;
   for (let round = 0; round < 60; round += 1) {
     const rects = squarify(weights, grown).map(visible);
-    const areas = rects.map((rect) => rect.w * rect.h);
-    const shown = areas.reduce((sum, area) => sum + area, 0);
+    const areas = rects.map((rect, index) =>
+      targets[index] ? shown(rect, index) : 0,
+    );
+    const sum = areas.reduce((total, area) => total + area, 0);
     let error = 0;
     const next = weights.map((weight, index) => {
       if (!targets[index]) return 0;
-      const target = (targets[index] / total) * shown;
+      const target = (targets[index] / total) * sum;
       const area = areas[index];
       if (area <= 0) {
         error = Infinity;
@@ -119,4 +133,56 @@ export function squarifyGapped(
     weights = next;
   }
   return best;
+}
+
+/** Spacing of the "Group goals" mosaic: `gap` between tiles and as the
+ * padding of a band around its tiles, `bandGap` between bands, and the
+ * `label` strip on top of a band that is large enough (hasLabel). */
+export const bandSpacing = {
+  gap: 3,
+  bandGap: 10,
+  label: 26,
+  hasLabel: (rect: Rect) => rect.h > 90 && rect.w > 70,
+};
+
+/** The "Group goals" mosaic: one band per group, `bandGap` apart, each
+ * with its tiles (one per value of `groups[i]`) `gap` apart inside a
+ * `gap` padding, below a label strip when hasLabel. The TILE area of each
+ * band is proportional to the band total, so every tile of the mosaic has
+ * an area proportional to its value; the label strip and the padding are
+ * added on top of that area. Returns the band rects and, per band, the
+ * tile rects in input order. */
+export function bandLayout(
+  groups: number[][],
+  frame: Rect,
+  spacing: typeof bandSpacing = bandSpacing,
+): { bands: Rect[]; tiles: Rect[][] } {
+  const { gap, label, hasLabel } = spacing;
+  const tilesIn = (rect: Rect, values: number[]) => {
+    const strip = hasLabel(rect) ? label : 0;
+    return squarifyGapped(
+      values,
+      {
+        x: rect.x + gap,
+        y: rect.y + strip + gap,
+        w: Math.max(0, rect.w - 2 * gap),
+        h: Math.max(0, rect.h - strip - 2 * gap),
+      },
+      gap,
+    );
+  };
+  const bands = squarifyFitted(
+    groups.map((values) => values.reduce((sum, value) => sum + value, 0)),
+    frame,
+    spacing.bandGap,
+    (rect, index) =>
+      tilesIn(rect, groups[index]).reduce(
+        (sum, tile) => sum + tile.w * tile.h,
+        0,
+      ),
+  );
+  return {
+    bands,
+    tiles: bands.map((rect, index) => tilesIn(rect, groups[index])),
+  };
 }

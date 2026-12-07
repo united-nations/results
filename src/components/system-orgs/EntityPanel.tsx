@@ -585,8 +585,8 @@ function PanelResults({
   );
 }
 
-/** Reviewed results from the report for 2025, each with its page and
- * its verbatim quote. */
+/** Reviewed results from the report for 2025, each with its page (or web
+ * page) and its verbatim quote. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
   const code = results[0].code;
   return (

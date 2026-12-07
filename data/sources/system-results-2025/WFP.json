@@ -1,0 +1,450 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "WFP",
+    "name": "World Food Programme"
+  },
+  "report": {
+    "title": "Annual performance report for 2025",
+    "symbol": "WFP/EB.A/2026/4-A",
+    "url": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+    "periodCovered": "2025",
+    "reportType": "governing_body_annual_report",
+    "pdfSha256": "17450aedfc90187120a0fa848c80ad26779c1a874f97c3eff23adeda106b3e51",
+    "pdfPages": 80,
+    "pageLabelOffset": 0
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "pypdf layout text per page; read foreword, executive summary and Part III programme performance (strategic outcomes and programme highlights); Part II funding and Part IV management skimmed by page headings only.",
+    "pagesRead": "4-11,31-41,48-49",
+    "inputTokensApprox": 40000,
+    "verifier": "claude-opus-5-5 (verify pass E)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Executive Board annual performance report with corporate high-level target tables per strategic outcome. Gives clear 2025 reach figures with targets and 2021 baselines; many systems-strengthening figures are contribution claims through governments, and some indicators use biennial data.",
+  "results": [
+    {
+      "id": "WFP-2025-01",
+      "rank": 1,
+      "page": 9,
+      "section": "Executive summary, Programme performance",
+      "quote": "WFP reached 121 million people in 2025, with women and children accounting for the majority of beneficiaries.",
+      "statement": "WFP reached 121 million people in 2025; women and children were the majority of beneficiaries.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 121,
+          "valueText": "121 million people",
+          "unit": "people reached",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2],
+      "theme": "food security",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["women", "children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Same paragraph: overall reach declined slightly compared with 2024.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-02",
+      "rank": 2,
+      "page": 9,
+      "section": "Executive summary, Programme performance",
+      "quote": "WFP provided malnutrition prevention and treatment services to nearly 23 million women and children",
+      "statement": "WFP provided malnutrition prevention and treatment services to nearly 23 million women and children.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 23,
+          "valueText": "nearly 23 million women and children",
+          "unit": "women and children receiving malnutrition prevention and treatment services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "under"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 3],
+      "theme": "nutrition",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["women", "children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Para. 89 (p. 35): in 24 crisis-affected countries; 53 percent of the estimated 43 million women and children requiring support.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-03",
+      "rank": 3,
+      "page": 33,
+      "section": "para. 83",
+      "quote": "In 2025, WFP distributed 2.3 million mt of food in 69 countries, equivalent to 47 percent of needs-based requirements and a 7 percent decline compared with 2024.",
+      "statement": "In 2025, WFP distributed 2.3 million metric tonnes of food in 69 countries, 47 percent of needs-based requirements.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2.3,
+          "valueText": "2.3 million mt",
+          "unit": "metric tonnes of food distributed",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 69,
+          "valueText": "69 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2],
+      "theme": "food security",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-04",
+      "rank": 4,
+      "page": 9,
+      "section": "Executive summary, Programme performance",
+      "quote": "WFP directly assisted 19.3 million schoolchildren in fragile and emergency settings through food and cash-based transfers and capacity-strengthening activities.",
+      "statement": "WFP directly assisted 19.3 million schoolchildren in fragile and emergency settings with food, cash-based transfers and capacity strengthening.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 19.3,
+          "valueText": "19.3 million schoolchildren",
+          "unit": "schoolchildren directly assisted",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 4],
+      "theme": "education",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["children"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-05",
+      "rank": 5,
+      "page": 9,
+      "section": "Executive summary, Programme performance",
+      "quote": "Through government-led programmes supported by WFP, 119 million children in 78 countries received school meals, exceeding corporate targets and reflecting the growing national ownership and domestic financing of school meal programmes.",
+      "statement": "Through government-led programmes supported by WFP, 119 million children in 78 countries received school meals.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "metrics": [
+        {
+          "value": 119,
+          "valueText": "119 million children",
+          "unit": "children receiving school meals through government programmes",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024 (biennial data, State of School Feeding Worldwide 2024)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 78,
+          "valueText": "78 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024 (biennial data, State of School Feeding Worldwide 2024)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 4],
+      "theme": "education",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["children"],
+      "confidence": "low",
+      "flags": [
+        "double_counting_risk",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "note": "Contribution claim: meals delivered by governments with WFP technical support (para. 85). May overlap with the 19.3 million directly assisted. HLT 2.2 table (p. 36) marks the governments-and-partners figure as biennial data from State of School Feeding Worldwide 2024.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Added period_differs_from_2025 and set metric period to 2024 biennial data: the HLT 2.2 table note (p. 36) says the 119 million figure comes from State of School Feeding Worldwide 2024.",
+          "Confidence medium -> low (contribution claim, period differs, double-counting risk)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-06",
+      "rank": 6,
+      "page": 38,
+      "section": "para. 102",
+      "quote": "WFP supported 2.1 million smallholders in 56 countries in strengthening value chains and market access, achieving 144 percent of the target and representing a fivefold increase compared with the 2021 baseline.",
+      "statement": "WFP supported 2.1 million smallholders in 56 countries to strengthen value chains and market access, 144 percent of its target.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 2.1,
+          "valueText": "2.1 million smallholders",
+          "unit": "smallholder farmers supported",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 56,
+          "valueText": "56 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 1],
+      "theme": "agriculture",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": ["farmers"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-07",
+      "rank": 7,
+      "page": 38,
+      "section": "para. 103",
+      "quote": "WFP also provided 10.3 million people with financial protection from climate hazards, exceeding the target and increasing coverage nearly threefold since 2021.",
+      "statement": "WFP provided 10.3 million people with financial protection from climate hazards, exceeding its target.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 10.3,
+          "valueText": "10.3 million people",
+          "unit": "people with financial protection from climate hazards",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [13, 2],
+      "theme": "climate",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Executive summary (p. 9): through anticipatory action and climate insurance. Coverage declined slightly compared with 2024.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-08",
+      "rank": 8,
+      "page": 39,
+      "section": "para. 107",
+      "quote": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP’s support",
+      "statement": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "metrics": [
+        {
+          "value": 78,
+          "valueText": "78 countries",
+          "unit": "countries better prepared for emergencies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 11],
+      "theme": "emergency preparedness",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["governments"],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Corporate indicator HLT 4.1 (table p. 38), target 60.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-09",
+      "rank": 9,
+      "page": 41,
+      "section": "para. 113",
+      "quote": "The United Nations Humanitarian Air Service (UNHAS) provided humanitarian air transport services in 22 countries, enabling the movement of more than 239,000 passengers, delivering approximately 2,513 mt of relief cargo, and conducting 583 medical evacuations",
+      "statement": "The UN Humanitarian Air Service (UNHAS) provided humanitarian air transport in 22 countries, moving more than 239,000 passengers.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 239000,
+          "valueText": "more than 239,000 passengers",
+          "unit": "passengers transported by UNHAS",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "humanitarian logistics",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": ["humanitarian workers"],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "UNHAS is managed by WFP (strategic outcome 5, mandated services). Same sentence: 1,639 security relocations. Para. 114 calls UNHAS a mandated service supplied by WFP, so attribution stays direct.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Two facts -> one: removed the 583 medical evacuations from the statement and metrics."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-10",
+      "rank": 10,
+      "page": 48,
+      "section": "para. 144",
+      "quote": "WFP and its partners supported 6.2 million people in 56 countries through food and cash-based transfers linked to the building and rehabilitation of community infrastructure and the restoration of ecosystems.",
+      "statement": "WFP and its partners supported 6.2 million people in 56 countries with food and cash-based transfers linked to building community infrastructure and restoring ecosystems.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["cooperating partners (not named)"],
+      "metrics": [
+        {
+          "value": 6.2,
+          "valueText": "6.2 million people",
+          "unit": "people in food assistance for assets activities",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 56,
+          "valueText": "56 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 15],
+      "theme": "resilience",
+      "priorityArea": "Promotion of sustained economic growth and sustainable development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Unnamed partners, so kept as direct. Executive summary (p. 9) says this was well below target.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement 'food or cash' -> 'food and cash-based transfers', as in the quote."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-12",
+      "rank": 11,
+      "page": 5,
+      "section": "Foreword by the Executive Director",
+      "quote": "In the Sudan, rapid operational scale up contributed to reversing famine conditions in areas that WFP could access.",
+      "statement": "In the Sudan, rapid operational scale-up contributed to reversing famine conditions in areas that WFP could access.",
+      "level": "impact",
+      "attribution": "supported",
+      "metrics": [],
+      "locations": ["SD"],
+      "geographyText": "the Sudan",
+      "sdgs": [2],
+      "theme": "food security",
+      "priorityArea": "Effective coordination of humanitarian assistance efforts",
+      "beneficiaries": [],
+      "confidence": "low",
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "note": "Contribution claim in the foreword, no figure; para. 87 (p. 34) says famine was formally classified in parts of the Sudan in 2025.",
+      "review": {
+        "score": 7,
+        "changes": []
+      },
+      "reviewed": true
+    }
+  ]
+}

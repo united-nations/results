@@ -110,6 +110,17 @@ All 60 direct ODS URLs map to the correct symbol (no mismatches).
 | 86  | IMF              | added FY2026 candidate; period choice flagged |
 | 177 | WORLD BANK GROUP | PDF now 403 to bots                           |
 
+## Round 3 (2026-12-06): reports of the 2025 results import
+
+PDF downloaded and its sha256 recorded (sources-r3 of the extraction notes).
+
+| Entity  | Change                                                                      |
+| ------- | --------------------------------------------------------------------------- |
+| WFP     | URL added: docs.wfp.org serves the PDF inline (executive board site is 403) |
+| ICAO    | PDF reachable again (same file as the URL in the row)                       |
+| OPCW    | 2024 report C-30/4 replaced by the adopted 2025 report C-31/4; pdf_2025     |
+| UNITAID | KPI report UNITAID/EB46/2025/5 replaced by UNITAID/EB50/2026/5 (2025 KPIs)  |
+
 ## Open decisions (not changed)
 
 - Period rule for non-calendar years. Agents disagree: IMF and WBG use the report that ends in 2025; ICJ, IRMCT, UN Youth, ESCAP use the report that starts in 2025; DESA uses Sep 2024-Aug 2025. Rows: 58, 68, 80, 86, 88, 89, 128, 177.

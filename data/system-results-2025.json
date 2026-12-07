@@ -1,6 +1,6 @@
 {
   "title": "Results from the 2025 annual reports of UN system organizations",
-  "method": "Extracted from each report with its PDF page and a verbatim quote, then checked by a second reader (pass 'verify'). Only reviewed results are kept.",
+  "method": "Extracted from each report with its PDF page and a verbatim quote, then checked by a second reader (pass 'verify'). Only reviewed results are kept. Web reports (no PDF) cite the web page and a text fragment of the quote in place of the PDF page.",
   "sources": [
     {
       "code": "CTBTO",
@@ -75,6 +75,25 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch 4, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass B)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "ICAO",
+      "acronym": "ICAO",
+      "file": "data/sources/system-results-2025/ICAO.json",
+      "sha256": "60fd66d4d6a308c0a4783ae70edd0b8fcde932875bb7aadc2fbebcd56b5c7bf2",
+      "report": {
+        "title": "Annual Report of the Council to the Assembly 2025",
+        "symbol": null,
+        "url": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+        "periodCovered": "2025",
+        "pdfSha256": "1574a144c1167cf16fe475fe264dd169eebdf441758c0e4fe1b5f517b26296b5",
+        "pdfPages": 27
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass E)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -227,6 +246,84 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch-7, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass C)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "OPCW",
+      "acronym": "OPCW",
+      "file": "data/sources/system-results-2025/OPCW.json",
+      "sha256": "985d51f5a4fd809c876c04177d4bc4d82de8327aa7095e81960b76d80a2f4c63",
+      "report": {
+        "title": "Report of the OPCW on the Implementation of the Convention on the Prohibition of the Development, Production, Stockpiling and Use of Chemical Weapons and on Their Destruction in 2025",
+        "symbol": "C-31/4",
+        "url": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+        "periodCovered": "2025",
+        "pdfSha256": "e35469c73dd9a02b3507c9ddba13f540a45dc3eff1ac933324b87644d0dc508e",
+        "pdfPages": 89
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass E)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "PAHO",
+      "acronym": "PAHO",
+      "file": "data/sources/system-results-2025/PAHO.json",
+      "sha256": "93f5014a9b7025c7a00e660911ba042d613d7280549f5b9e838d48cb7ce606a9",
+      "report": {
+        "title": "Driving innovation, delivering impact: 2025 Annual Report of the Pan American Health Organization",
+        "symbol": null,
+        "url": "https://www.paho.org/pub/en/annual-report-2025/",
+        "periodCovered": "2025",
+        "webPages": [
+          {
+            "page": 1,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/",
+            "sha256": "ff093f6055f4c23304c4ea33e7e6658bcdc637c1039409f6f521f0392059111b"
+          },
+          {
+            "page": 2,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+            "sha256": "768418e15c1f1b2b942fe6011f50682bc89edb072c9ca58a6e43e82569ab9959"
+          },
+          {
+            "page": 3,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/paho-in-action.html",
+            "sha256": "da74f4ae5924fac002442f81861406315cc3af360d84d4b8643d421d5d8dc510"
+          },
+          {
+            "page": 4,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+            "sha256": "d519e6f1a04fd70493d4ecb330bfe64bfc7ccd35aed36efedc9dad3134a2264d"
+          },
+          {
+            "page": 5,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+            "sha256": "fd92b080016de5d12c2740f18c82cbe54ca9e99716cb0ab2019fcc943b9e57ff"
+          },
+          {
+            "page": 6,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+            "sha256": "96d9c19a3389b1c1336a23eabba3ee0c94e5ba15e9b12e1b540e434bad30516d"
+          },
+          {
+            "page": 7,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/paho-forward.html",
+            "sha256": "a78f62193d540f45ac7cf6e57fa95f72be2162790d8b58166c301c7862ac7006"
+          },
+          {
+            "page": 8,
+            "url": "https://www.paho.org/pub/en/annual-report-2025/elimination-timeline.html",
+            "sha256": "fa6b43e51c68668c646975b761b31fa568d39a01f207b65f99ede2a94023a2e2"
+          }
+        ]
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass F)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -497,6 +594,25 @@
       }
     },
     {
+      "code": "UNITAID",
+      "acronym": "UNITAID",
+      "file": "data/sources/system-results-2025/UNITAID.json",
+      "sha256": "3890ae3f149833ad2ec3abddaa6ccb8494f65b0b61b145ab0d62382a1592987f",
+      "report": {
+        "title": "2023-2027 Strategy – Key Performance Indicator report (June 2026)",
+        "symbol": "UNITAID/EB50/2026/5",
+        "url": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+        "periodCovered": "2025 (KPI results for the last year; no impact-level KPIs this year)",
+        "pdfSha256": "9f2c41c53d12fc582eb0257d882071778eae3a747f4198b03192ed984ffe3cf5",
+        "pdfPages": 38
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass F)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
       "code": "UNITAR",
       "acronym": "UNITAR",
       "file": "data/sources/system-results-2025/UNITAR.json",
@@ -607,6 +723,25 @@
       "extraction": {
         "extractor": "claude-opus-5-5 (batch-6, pass 1)",
         "verifier": "claude-opus-5-5 (verify pass B)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
+      "code": "WFP",
+      "acronym": "WFP",
+      "file": "data/sources/system-results-2025/WFP.json",
+      "sha256": "71f1aa2eea9ba840254492dee36e25ab444185d1eb967094ee8e3096637b7ee8",
+      "report": {
+        "title": "Annual performance report for 2025",
+        "symbol": "WFP/EB.A/2026/4-A",
+        "url": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+        "periodCovered": "2025",
+        "pdfSha256": "17450aedfc90187120a0fa848c80ad26779c1a874f97c3eff23adeda106b3e51",
+        "pdfPages": 80
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass E)",
         "verifiedOn": "2026-12-06"
       }
     },
@@ -1848,6 +1983,327 @@
       ],
       "confidence": "high",
       "sdgs": [17, 3],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-01",
+      "code": "ICAO",
+      "rank": 1,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 12,
+      "quote": "Over 30 000 professionals were trained by ICAO in 2025.",
+      "statement": "ICAO trained over 30,000 professionals in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 30000,
+          "valueText": "Over 30 000 professionals",
+          "unit": "professionals trained",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [4, 9],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-02",
+      "code": "ICAO",
+      "rank": 2,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 8,
+      "quote": "Participation in State Action Plans – national strategies for reducing aviation CO₂ emissions – reached a new peak. In 2025, 154 States submitted new or updated plans, covering more than 99 per cent of global revenue tonne-kilometres (RTK), the core metric for airline activity.",
+      "statement": "In 2025, 154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "metrics": [
+        {
+          "value": 154,
+          "valueText": "154 States",
+          "unit": "States submitting new or updated State Action Plans",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 99,
+          "valueText": "more than 99 per cent",
+          "unit": "share of global revenue tonne-kilometres covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 9],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-03",
+      "code": "ICAO",
+      "rank": 3,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 9,
+      "quote": "In 2025, 128 States submitted emissions reports through the CORSIA Central Registry (CCR), covering 99 per cent of international aviation CO₂.",
+      "statement": "In 2025, 128 States reported emissions through the CORSIA Central Registry, covering 99 per cent of international aviation CO2.",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["Member States"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred", "joint_or_collective"],
+      "metrics": [
+        {
+          "value": 128,
+          "valueText": "128 States",
+          "unit": "States submitting CORSIA emissions reports",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 99,
+          "valueText": "99 per cent",
+          "unit": "share of international aviation CO2 covered",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-04",
+      "code": "ICAO",
+      "rank": 4,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 7,
+      "quote": "In 2025, these programmes resulted in the identification of one new Significant Safety Concern (SSC) and eight new Significant Security Concerns (SSeCs). An SSC or SSeC represents an urgent deficiency that poses an immediate risk to civil aviation safety or security, respectively. Progress was marked by the resolution of three SSeCs",
+      "statement": "In 2025, three Significant Security Concerns, urgent deficiencies posing an immediate risk to aviation security, were resolved.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred", "attribution_unclear"],
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three SSeCs",
+          "unit": "Significant Security Concerns resolved",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [9, 16],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-05",
+      "code": "ICAO",
+      "rank": 5,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 7,
+      "quote": "15 audits and six validation missions (including four ICAO Coordinated Validation Missions and two off-site validation activities) under the USOAP CMA; and • 28 audits and two validation missions under the USAP-CMA.",
+      "statement": "In 2025, there were 15 audits and six validation missions under the USOAP CMA, and 28 audits and two validation missions under the USAP-CMA.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 15,
+          "valueText": "15 audits",
+          "unit": "safety oversight audits (USOAP CMA)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 28,
+          "valueText": "28 audits",
+          "unit": "security audits (USAP-CMA)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [9, 16],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-06",
+      "code": "ICAO",
+      "rank": 6,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 8,
+      "quote": "As part of its capacity-building programme for sustainable aviation fuel (SAF), known as the ACT-SAF Programme (Assistance, Capacity-building and Training for Sustainable Aviation Fuels), ICAO surpassed 280 partners, delivered more than 20 training sessions and initiated or completed over 30 feasibility studies in 2025.",
+      "statement": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions in 2025.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 20,
+          "valueText": "more than 20 training sessions",
+          "unit": "SAF training sessions delivered",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [13, 7],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-07",
+      "code": "ICAO",
+      "rank": 7,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 12,
+      "quote": "ICAO partnered with 137 States and 12 international organizations in deploying vital infrastructure and technology through 109 targeted projects.",
+      "statement": "ICAO partnered with 137 States and 12 international organizations to deploy infrastructure and technology through 109 targeted projects.",
+      "level": "output",
+      "attribution": "joint",
+      "partners": ["137 States", "12 international organizations"],
+      "periodLabel": null,
+      "flags": ["joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 109,
+          "valueText": "109 targeted projects",
+          "unit": "technical cooperation projects",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 137,
+          "valueText": "137 States",
+          "unit": "partner States",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [9, 17],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-08",
+      "code": "ICAO",
+      "rank": 8,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 12,
+      "quote": "ICAO increased the global supply of recognized aviation training in 2025, as the TRAINAIR PLUS Programme grew to include 14 new training organizations and corporate partners, expanding to 146 entities from 85 Member States.",
+      "statement": "ICAO's TRAINAIR PLUS Programme added 14 training organizations and corporate partners in 2025, reaching 146 entities from 85 Member States.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": "To end of 2025",
+      "flags": ["cumulative_multi_year", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 14,
+          "valueText": "14 new training organizations and corporate partners",
+          "unit": "new TRAINAIR PLUS members",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 146,
+          "valueText": "146 entities",
+          "unit": "TRAINAIR PLUS members",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [4, 9],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-10",
+      "code": "ICAO",
+      "rank": 9,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 13,
+      "quote": "The Third ICAO Treaty Event contributed to this progress, with seven States depositing instruments of ratification and a total of 16 depositary actions",
+      "statement": "ICAO's Third Treaty Event contributed to seven States depositing instruments of ratification and a total of 16 depositary actions.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Member States"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 7,
+          "valueText": "seven States",
+          "unit": "States depositing instruments of ratification",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 16,
+          "valueText": "16 depositary actions",
+          "unit": "treaty depositary actions",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "ICAO-2025-11",
+      "code": "ICAO",
+      "rank": 10,
+      "reportUrl": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+      "page": 7,
+      "quote": "Oversight of global aviation safety was further reinforced in 2025 by the adoption of Amendment 2 to Annex 19 – Safety Management, which expanded State safety programme (SSP) and safety management system (SMS) requirements. This amendment extended SMS coverage to Remotely Piloted Aircraft System (RPAS) operators",
+      "statement": "In 2025, Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [9],
       "reviewed": true
     },
     {
@@ -4096,6 +4552,523 @@
       ],
       "confidence": "low",
       "sdgs": [16, 9],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-01",
+      "code": "OPCW",
+      "rank": 1,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 5,
+      "quote": "In 2025, one chemical weapons destruction facility (CWDF) in the United States of America remained in operation to continue destroying containerised component wastes resulting from the destruction of chemical weapons. During an inspection in October 2025, the Secretariat verified the completion of the destruction operations, and all verification activities at the facility were terminated.",
+      "statement": "In October 2025, the OPCW verified that destruction operations were complete at the one chemical weapons destruction facility still operating in 2025, in the United States.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-02",
+      "code": "OPCW",
+      "rank": 2,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 8,
+      "quote": "The OPCW conducted 230 inspections in 2025, 13% of which were related to chemical weapons.",
+      "statement": "The OPCW conducted 230 inspections in 2025; 13 per cent were related to chemical weapons.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 230,
+          "valueText": "230 inspections",
+          "unit": "inspections conducted",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 13,
+          "valueText": "13%",
+          "unit": "share of inspections related to chemical weapons",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-03",
+      "code": "OPCW",
+      "rank": 3,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 26,
+      "quote": "During the reporting period, three States Parties —the Marshall Islands, the Philippines, and Samoa—adopted comprehensive national implementing legislation.",
+      "statement": "During 2025, three States Parties (the Marshall Islands, the Philippines and Samoa) adopted comprehensive national implementing legislation.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["Marshall Islands", "Philippines", "Samoa"],
+      "periodLabel": null,
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 3,
+          "valueText": "three States Parties",
+          "unit": "States Parties adopting comprehensive implementing legislation",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-04",
+      "code": "OPCW",
+      "rank": 4,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 26,
+      "quote": "In 2025, the Secretariat continued to provide technical assistance through capacity-building programmes in support of States Parties’ implementation of the Convention. The Secretariat conducted 111 activities and programmes benefiting more than 2,700 experts from all regions.",
+      "statement": "The OPCW Secretariat ran 111 capacity-building activities and programmes in 2025, benefiting more than 2,700 experts from all regions.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred", "double_counting_risk"],
+      "metrics": [
+        {
+          "value": 111,
+          "valueText": "111 activities and programmes",
+          "unit": "capacity-building activities and programmes",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 2700,
+          "valueText": "more than 2,700 experts",
+          "unit": "experts benefiting",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [16, 17],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-05",
+      "code": "OPCW",
+      "rank": 5,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 18,
+      "quote": "The results of the analyses of these samples conducted by two OPCW designated laboratories, separately and independently from one another, indicated that the grenade and soil samples collected from the trench along the confrontation lines in Ukraine contained the riot control agent 2-Chlorobenzylidenemalononitrile, known as CS.",
+      "statement": "Analyses by two OPCW designated laboratories found the riot control agent CS in grenade and soil samples from the confrontation lines in Ukraine.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["two OPCW designated laboratories"],
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-06",
+      "code": "OPCW",
+      "rank": 6,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 11,
+      "quote": "Between March 2025 and the cut-off date of this report, the DAT-mandated activities included meetings with the new Syrian authorities; multiple rounds of interviews with the Syrian former chemical weapons experts; visits to 19 declared or suspected chemical weapons locations, of which 4 had been declared previously and 15 were locations suspected to be involved in the Syrian chemical weapons programme; and collection of six samples from 3 such suspected locations.",
+      "statement": "From March 2025 to the report cut-off date, OPCW Declaration Assessment Team activities in Syria included visits to 19 declared or suspected chemical weapons locations.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": "Since Mar 2025",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 19,
+          "valueText": "19 declared or suspected chemical weapons locations",
+          "unit": "chemical weapons locations visited",
+          "valueType": "actual",
+          "period": "March 2025 to report cut-off date",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-07",
+      "code": "OPCW",
+      "rank": 7,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 9,
+      "quote": "By 31 December 2025, all 97 CWPFs declared to the OPCW by 14 States Parties had been certified by the Director-General as having been destroyed or converted for purposes not prohibited by the Convention, with 74 having been certified as destroyed and 23 as converted.",
+      "statement": "By end-2025, all 97 chemical weapons production facilities declared by 14 States Parties had been certified destroyed (74) or converted to permitted purposes (23).",
+      "level": "outcome",
+      "attribution": "collective",
+      "partners": ["14 States Parties"],
+      "periodLabel": "To Dec 2025",
+      "flags": ["cumulative_multi_year", "joint_or_collective", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 97,
+          "valueText": "all 97 CWPFs",
+          "unit": "chemical weapons production facilities certified destroyed or converted",
+          "valueType": "actual",
+          "period": "as at 31 Dec 2025",
+          "cumulative": true,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-08",
+      "code": "OPCW",
+      "rank": 8,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 37,
+      "quote": "In 2025, a total of 56 capacity-building events and support activities organised by the Secretariat benefited 835 participants from 49 African States Parties.",
+      "statement": "In 2025, 56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["double_counting_risk", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 56,
+          "valueText": "56 capacity-building events and support activities",
+          "unit": "events and activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 835,
+          "valueText": "835 participants",
+          "unit": "participants from African States Parties",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [16, 17],
+      "reviewed": true
+    },
+    {
+      "id": "OPCW-2025-09",
+      "code": "OPCW",
+      "rank": 9,
+      "reportUrl": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+      "page": 37,
+      "quote": "In 2025, the Secretariat also increased its support to African laboratories aspiring for OPCW designation. A record number of seven laboratories from five African States Parties have been engaged with the Secretariat in the capacity-building process to achieve that end.",
+      "statement": "In 2025, the OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 7,
+          "valueText": "seven laboratories",
+          "unit": "African laboratories in the designation capacity-building process",
+          "valueType": "actual",
+          "period": "as at end 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 5,
+          "valueText": "five African States Parties",
+          "unit": "States Parties",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [16, 9],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-01",
+      "code": "PAHO",
+      "rank": 1,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "textFragment": "Our%20Regional%20Revolving%20Funds%20procured,vaccine%20doses",
+      "sourceTitle": "Director’s message",
+      "quote": "Our Regional Revolving Funds procured more than USD 900 million in vaccines, health technologies, and supplies, delivered over 230 million vaccine doses",
+      "statement": "PAHO's Regional Revolving Funds delivered over 230 million vaccine doses.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 230,
+          "valueText": "over 230 million vaccine doses",
+          "unit": "vaccine doses delivered through the Regional Revolving Funds",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-02",
+      "code": "PAHO",
+      "rank": 2,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+      "textFragment": "PAHO%27s%20surveillance%20system%20analyzed%202.1%20million,157%20public%20health%20events.",
+      "sourceTitle": "Health security",
+      "quote": "PAHO's surveillance system analyzed 2.1 million signals from multiple sources in 2025. This process, combined with 78 events officially reported by National IHR Focal Points, resulted in the detection of 157 public health events.",
+      "statement": "In 2025, PAHO's surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 2.1,
+          "valueText": "2.1 million signals",
+          "unit": "signals analyzed by PAHO surveillance",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 157,
+          "valueText": "157 public health events",
+          "unit": "public health events detected",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-03",
+      "code": "PAHO",
+      "rank": 3,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "textFragment": "Suriname%20became%20the%20first%20country%20in%20the%20Amazon%20basin%20to%20be%20certified%20malaria%2Dfree.",
+      "sourceTitle": "Director’s message",
+      "quote": "Suriname became the first country in the Amazon basin to be certified malaria-free.",
+      "statement": "Suriname became the first country in the Amazon basin to be certified malaria-free.",
+      "level": "impact",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-04",
+      "code": "PAHO",
+      "rank": 4,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "textFragment": "Brazil%20eliminated%20mother%2Dto%2Dchild%20transmission%20of%20HIV%2C%20adding%20to%20the%20Region%E2%80%99s%20leadership%20in%20disease%20elimination.",
+      "sourceTitle": "Director’s message",
+      "quote": "Brazil eliminated mother-to-child transmission of HIV, adding to the Region’s leadership in disease elimination.",
+      "statement": "Brazil eliminated mother-to-child transmission of HIV, adding to the Region's leadership in disease elimination.",
+      "level": "impact",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-06",
+      "code": "PAHO",
+      "rank": 5,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+      "textFragment": "By%202025%2C%20regional%20manufacturers%20were%20able,value%20of%20regional%20demand.",
+      "sourceTitle": "Flagship initiatives",
+      "quote": "By 2025, regional manufacturers were able to supply 26% of the volume and 30% of the value of regional demand.",
+      "statement": "By 2025, regional manufacturers were able to supply 26% of the volume and 30% of the value of regional demand.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 26,
+          "valueText": "26% of the volume",
+          "unit": "share of regional vaccine demand (volume) supplied by regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 30,
+          "valueText": "30% of the value",
+          "unit": "share of regional vaccine demand (value) supplied by regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [3, 9],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-07",
+      "code": "PAHO",
+      "rank": 6,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/flagship-initiatives.html",
+      "textFragment": "In%202025%2C%20the%20Regional%20Revolving%20Funds%20%28RRFs%29%20procured,vaccines%20from%20regional%20manufacturers.",
+      "sourceTitle": "Flagship initiatives",
+      "quote": "In 2025, the Regional Revolving Funds (RRFs) procured about 25% of the demand for influenza vaccines from regional manufacturers.",
+      "statement": "In 2025, the Regional Revolving Funds procured about 25% of influenza vaccine demand from regional manufacturers.",
+      "level": "outcome",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 25,
+          "valueText": "about 25%",
+          "unit": "share of influenza vaccine demand procured from regional manufacturers",
+          "percent": true,
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [3, 9],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-08",
+      "code": "PAHO",
+      "rank": 7,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/directors-message.html",
+      "textFragment": "A%20landmark%20achievement%20in%202025%20was,the%20PCV20%20pneumococcal%20vaccine.",
+      "sourceTitle": "Director’s message",
+      "quote": "A landmark achievement in 2025 was the agreement signed in January by the Government of Argentina, Sinergium Biotech, Pfizer, and PAHO for regional production of the PCV20 pneumococcal vaccine.",
+      "statement": "In January 2025, the Government of Argentina, Sinergium Biotech, Pfizer and PAHO signed an agreement for regional production of the PCV20 pneumococcal vaccine.",
+      "level": "activity",
+      "attribution": "joint",
+      "partners": ["Government of Argentina", "Sinergium Biotech", "Pfizer"],
+      "periodLabel": null,
+      "flags": ["no_metric", "joint_or_collective", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [3, 9],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-09",
+      "code": "PAHO",
+      "rank": 8,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/health-security.html",
+      "textFragment": "The%20Santa%20Cruz%20Health%20Centre%20in%20southwest%20Jamaica,throughout%20the%20Category%204%20hurricane.",
+      "sourceTitle": "Health security",
+      "quote": "The Santa Cruz Health Centre in southwest Jamaica and all the other three smart health facilities remained fully operational throughout the Category 4 hurricane.",
+      "statement": "The Santa Cruz Health Centre in Jamaica and three other smart health facilities remained fully operational throughout the Category 4 hurricane.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred", "attribution_unclear"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [3, 11],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-10",
+      "code": "PAHO",
+      "rank": 9,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+      "textFragment": "In%202025%2C%20PAHO%20officially%20launched%20its,the%20highest%20suicide%20rates.",
+      "sourceTitle": "Achievements",
+      "quote": "In 2025, PAHO officially launched its Regional Suicide Prevention Initiative, aimed at reducing suicide mortality in the Americas with a focus on countries with the highest suicide rates.",
+      "statement": "In 2025, PAHO launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "PAHO-2025-11",
+      "code": "PAHO",
+      "rank": 10,
+      "reportUrl": "https://www.paho.org/pub/en/annual-report-2025/",
+      "sourceUrl": "https://www.paho.org/pub/en/annual-report-2025/achievements.html",
+      "textFragment": "At%20the%20request%20of%20the%20Government,Brazil%2C%20in%20November%202025.",
+      "sourceTitle": "Achievements",
+      "quote": "At the request of the Government of Brazil, PAHO provided direct support to the Ministry of Health in shaping the health agenda at COP30, held in Belém, Brazil, in November 2025.",
+      "statement": "At Brazil's request, PAHO supported the Ministry of Health in shaping the health agenda at COP30 in Belém in November 2025.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "high",
+      "sdgs": [13, 3],
       "reviewed": true
     },
     {
@@ -6833,6 +7806,7 @@
       "rank": 1,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 23,
+      "pageLink": false,
       "quote": "UNEP led on-the-ground work across 148 countries to conserve, sustainably manage and restore natural spaces. As a result of that work, at least 170,000 square kilometres of terrestrial and marine areas were under improved management during the 2025 fiscal year, which ended in June.",
       "statement": "As a result of UNEP work across 148 countries, at least 170,000 square kilometres of land and marine areas were under improved management in the 2025 fiscal year.",
       "level": "outcome",
@@ -6869,6 +7843,7 @@
       "rank": 2,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 14,
+      "pageLink": false,
       "quote": "Using satellite observations, UNEP’s International Methane Emissions Observatory detected methane leaks from oil and gas installations in 36 countries. Alerts to governments led to the repair of at least 19 leaks, which combined had been pumping out 1,200 tonnes of methane every 24 hours.",
       "statement": "Alerts from UNEP's International Methane Emissions Observatory to governments led to the repair of at least 19 leaks emitting 1,200 tonnes of methane every 24 hours.",
       "level": "outcome",
@@ -6905,6 +7880,7 @@
       "rank": 3,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 14,
+      "pageLink": false,
       "quote": "With support from the UNEP-convened Climate and Clean Air Coalition (CCAC), 35 nations developed roadmaps for reducing methane emissions, and 25 countries integrated methane reduction targets into the latest round of their national climate pledges.",
       "statement": "With support from the UNEP-convened Climate and Clean Air Coalition, 35 nations developed methane reduction roadmaps and 25 countries put methane targets into their national climate pledges.",
       "level": "outcome",
@@ -6942,6 +7918,7 @@
       "rank": 4,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 22,
+      "pageLink": false,
       "quote": "In 2025, the organization supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework",
       "statement": "In 2025, UNEP supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
       "level": "output",
@@ -6969,6 +7946,7 @@
       "rank": 5,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 15,
+      "pageLink": false,
       "quote": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
       "statement": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
       "level": "activity",
@@ -7005,6 +7983,7 @@
       "rank": 6,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 9,
+      "pageLink": false,
       "quote": "Representatives from 186 nations travelled to Nairobi, Kenya for the seventh edition of the UN Environment Assembly. The world’s top decision-making body on the environment passed 11 resolutions and three decisions designed to make the planet more resilient.",
       "statement": "Representatives of 186 nations met at the seventh UN Environment Assembly in Nairobi, which passed 11 resolutions and three decisions.",
       "level": "output",
@@ -7042,6 +8021,7 @@
       "rank": 7,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 17,
+      "pageLink": false,
       "quote": "Through the UN-REDD Programme, UNEP supported 17 tropical countries as they put in place social and environmental safeguards that are prerequisites to accessing a combined US$3 billion in results-based payments in return for protecting forests.",
       "statement": "Through the UN-REDD Programme, UNEP supported 17 tropical countries to put in place forest safeguards that are prerequisites to accessing a combined US$3 billion in results-based payments.",
       "level": "outcome",
@@ -7070,6 +8050,7 @@
       "rank": 8,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 17,
+      "pageLink": false,
       "quote": "UNEP supported 18 countries as they strengthened their national climate reporting systems. This allowed nations to better track greenhouse gas emissions, develop more ambitious climate policies and open up access to new climate-related financing. UNEP also assisted 24 countries as they prepared their climate transparency reports",
       "statement": "UNEP supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
       "level": "output",
@@ -7106,6 +8087,7 @@
       "rank": 9,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 33,
+      "pageLink": false,
       "quote": "The UNEP-led planetGOLD programme, which aims to improve production practices and working conditions at these smaller mines, expanded to 26 countries. It has supported more than 13,700 miners and helped prevent the release of nearly 38 tonnes of mercury",
       "statement": "The UNEP-led planetGOLD programme has supported more than 13,700 miners and helped prevent the release of nearly 38 tonnes of mercury.",
       "level": "impact",
@@ -7142,6 +8124,7 @@
       "rank": 10,
       "reportUrl": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
       "page": 38,
+      "pageLink": false,
       "quote": "UNEP and the UN Development Programme removed 22,000 tonnes of debris from 27 key access roads in the Gaza Strip, where two years of conflict have left the enclave covered in rubble. The debris clearance eased the delivery of humanitarian aid and supported the safe movement of Gazans, benefitting an estimated 200,000 people.",
       "statement": "UNEP and UNDP removed 22,000 tonnes of debris from 27 key access roads in the Gaza Strip, easing aid delivery and benefitting an estimated 200,000 people.",
       "level": "output",
@@ -8631,6 +9614,229 @@
       ],
       "confidence": "medium",
       "sdgs": [9, 17],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-01",
+      "code": "UNITAID",
+      "rank": 1,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 2,
+      "quote": "Unitaid-supported products are now procured in more than 100 countries, reaching approximately 390 million people per year.",
+      "statement": "Unitaid-supported products are procured in more than 100 countries and reach approximately 390 million people per year.",
+      "level": "outcome",
+      "attribution": "supported",
+      "periodLabel": "Not only 2025",
+      "flags": [
+        "double_counting_risk",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "metrics": [
+        {
+          "value": 390,
+          "valueText": "approximately 390 million people",
+          "unit": "people reached by Unitaid-supported products per year",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "latest year per scale-up dashboard (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 100,
+          "valueText": "more than 100 countries",
+          "unit": "countries procuring Unitaid-supported products",
+          "valueType": "actual",
+          "period": "latest year per scale-up dashboard (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-07",
+      "code": "UNITAID",
+      "rank": 2,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 17,
+      "quote": "The last year saw the highest-ever annual diagnostics (IVDs) prequalified in a year (21 in total)",
+      "statement": "The last year saw the highest-ever number of diagnostics prequalified in one year: 21 in total.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "periodLabel": "Not only 2025",
+      "flags": [
+        "attribution_unclear",
+        "period_differs_from_2025",
+        "sdg_inferred"
+      ],
+      "metrics": [
+        {
+          "value": 21,
+          "valueText": "21 in total",
+          "unit": "in vitro diagnostics prequalified by WHO",
+          "valueType": "actual",
+          "period": "the last year (report dated June 2026)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-08",
+      "code": "UNITAID",
+      "rank": 3,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 7,
+      "quote": "This year, Unitaid expanded its portfolio across four areas, adding 10 new products",
+      "statement": "Unitaid expanded its portfolio across four areas, adding 10 new products.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": "Not only 2025",
+      "flags": ["sdg_inferred", "period_differs_from_2025"],
+      "metrics": [
+        {
+          "value": 10,
+          "valueText": "10 new products",
+          "unit": "new health products added to the portfolio",
+          "valueType": "actual",
+          "period": "latest KPI year (report dated June 2026; not calendar 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 4,
+          "valueText": "four areas",
+          "unit": "investment areas",
+          "valueType": "actual",
+          "period": "latest KPI year (report dated June 2026; not calendar 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-09",
+      "code": "UNITAID",
+      "rank": 4,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 17,
+      "quote": "For calendar year 2025, 99 peer reviewed publications supported by Unitaid funding were reported by Unitaid implementing partners.",
+      "statement": "In 2025, Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "level": "output",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 99,
+          "valueText": "99 peer reviewed publications",
+          "unit": "peer-reviewed publications funded by Unitaid",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-11",
+      "code": "UNITAID",
+      "rank": 5,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 17,
+      "quote": "The Collaborative Registration Procedure (CRP) was expanded, with 198 new registrations (1,712 in total).",
+      "statement": "The Collaborative Registration Procedure was expanded, with 198 new registrations.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "periodLabel": "Year to mid-2026",
+      "flags": [
+        "period_differs_from_2025",
+        "sdg_inferred",
+        "attribution_unclear"
+      ],
+      "metrics": [
+        {
+          "value": 198,
+          "valueText": "198 new registrations",
+          "unit": "new product registrations through the Collaborative Registration Procedure",
+          "valueType": "actual",
+          "period": "the last year (to mid-2026)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-12",
+      "code": "UNITAID",
+      "rank": 6,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 17,
+      "quote": "The procedure was opened to vector-control products in June 2025; the first product was registered in Ghana in 28 working days.",
+      "statement": "The Collaborative Registration Procedure was opened to vector-control products in June 2025; the first product was registered in Ghana in 28 working days.",
+      "level": "output",
+      "attribution": "supported",
+      "partners": ["WHO"],
+      "periodLabel": null,
+      "flags": ["attribution_unclear", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 28,
+          "valueText": "28 working days",
+          "unit": "working days to register the first vector-control product",
+          "valueType": "actual",
+          "period": "after the June 2025 opening (registration date not stated)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [3],
+      "reviewed": true
+    },
+    {
+      "id": "UNITAID-2025-13",
+      "code": "UNITAID",
+      "rank": 7,
+      "reportUrl": "https://unitaid.org/uploads/UNITAID_EB50_2026_5_KPI-Report.pdf",
+      "page": 30,
+      "quote": "In 2025 alone, six grants were signed with South-based lead implementers, following three of five grants in 2023 and none in 2024 under the revised approach.",
+      "statement": "In 2025, six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 6,
+          "valueText": "six grants",
+          "unit": "grants signed with South-based lead implementers",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [17],
       "reviewed": true
     },
     {
@@ -10539,6 +11745,344 @@
       ],
       "confidence": "high",
       "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-01",
+      "code": "WFP",
+      "rank": 1,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 9,
+      "quote": "WFP reached 121 million people in 2025, with women and children accounting for the majority of beneficiaries.",
+      "statement": "WFP reached 121 million people in 2025; women and children were the majority of beneficiaries.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 121,
+          "valueText": "121 million people",
+          "unit": "people reached",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [2],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-02",
+      "code": "WFP",
+      "rank": 2,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 9,
+      "quote": "WFP provided malnutrition prevention and treatment services to nearly 23 million women and children",
+      "statement": "WFP provided malnutrition prevention and treatment services to nearly 23 million women and children.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 23,
+          "valueText": "nearly 23 million women and children",
+          "unit": "women and children receiving malnutrition prevention and treatment services",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "under"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [2, 3],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-03",
+      "code": "WFP",
+      "rank": 3,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 33,
+      "quote": "In 2025, WFP distributed 2.3 million mt of food in 69 countries, equivalent to 47 percent of needs-based requirements and a 7 percent decline compared with 2024.",
+      "statement": "In 2025, WFP distributed 2.3 million metric tonnes of food in 69 countries, 47 percent of needs-based requirements.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 2.3,
+          "valueText": "2.3 million mt",
+          "unit": "metric tonnes of food distributed",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 69,
+          "valueText": "69 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [2],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-04",
+      "code": "WFP",
+      "rank": 4,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 9,
+      "quote": "WFP directly assisted 19.3 million schoolchildren in fragile and emergency settings through food and cash-based transfers and capacity-strengthening activities.",
+      "statement": "WFP directly assisted 19.3 million schoolchildren in fragile and emergency settings with food, cash-based transfers and capacity strengthening.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 19.3,
+          "valueText": "19.3 million schoolchildren",
+          "unit": "schoolchildren directly assisted",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [2, 4],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-05",
+      "code": "WFP",
+      "rank": 5,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 9,
+      "quote": "Through government-led programmes supported by WFP, 119 million children in 78 countries received school meals, exceeding corporate targets and reflecting the growing national ownership and domestic financing of school meal programmes.",
+      "statement": "Through government-led programmes supported by WFP, 119 million children in 78 countries received school meals.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "periodLabel": "2024",
+      "flags": [
+        "double_counting_risk",
+        "sdg_inferred",
+        "period_differs_from_2025"
+      ],
+      "metrics": [
+        {
+          "value": 119,
+          "valueText": "119 million children",
+          "unit": "children receiving school meals through government programmes",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2024 (biennial data, State of School Feeding Worldwide 2024)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 78,
+          "valueText": "78 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2024 (biennial data, State of School Feeding Worldwide 2024)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [2, 4],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-06",
+      "code": "WFP",
+      "rank": 6,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 38,
+      "quote": "WFP supported 2.1 million smallholders in 56 countries in strengthening value chains and market access, achieving 144 percent of the target and representing a fivefold increase compared with the 2021 baseline.",
+      "statement": "WFP supported 2.1 million smallholders in 56 countries to strengthen value chains and market access, 144 percent of its target.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 2.1,
+          "valueText": "2.1 million smallholders",
+          "unit": "smallholder farmers supported",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 56,
+          "valueText": "56 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [2, 1],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-07",
+      "code": "WFP",
+      "rank": 7,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 38,
+      "quote": "WFP also provided 10.3 million people with financial protection from climate hazards, exceeding the target and increasing coverage nearly threefold since 2021.",
+      "statement": "WFP provided 10.3 million people with financial protection from climate hazards, exceeding its target.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 10.3,
+          "valueText": "10.3 million people",
+          "unit": "people with financial protection from climate hazards",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [13, 2],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-08",
+      "code": "WFP",
+      "rank": 8,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 39,
+      "quote": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP’s support",
+      "statement": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "level": "outcome",
+      "attribution": "supported",
+      "partners": ["national governments"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 78,
+          "valueText": "78 countries",
+          "unit": "countries better prepared for emergencies",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [1, 11],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-09",
+      "code": "WFP",
+      "rank": 9,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 41,
+      "quote": "The United Nations Humanitarian Air Service (UNHAS) provided humanitarian air transport services in 22 countries, enabling the movement of more than 239,000 passengers, delivering approximately 2,513 mt of relief cargo, and conducting 583 medical evacuations",
+      "statement": "The UN Humanitarian Air Service (UNHAS) provided humanitarian air transport in 22 countries, moving more than 239,000 passengers.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 239000,
+          "valueText": "more than 239,000 passengers",
+          "unit": "passengers transported by UNHAS",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "over"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-10",
+      "code": "WFP",
+      "rank": 10,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 48,
+      "quote": "WFP and its partners supported 6.2 million people in 56 countries through food and cash-based transfers linked to the building and rehabilitation of community infrastructure and the restoration of ecosystems.",
+      "statement": "WFP and its partners supported 6.2 million people in 56 countries with food and cash-based transfers linked to building community infrastructure and restoring ecosystems.",
+      "level": "output",
+      "attribution": "direct",
+      "partners": ["cooperating partners (not named)"],
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 6.2,
+          "valueText": "6.2 million people",
+          "unit": "people in food assistance for assets activities",
+          "scale": "million",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 56,
+          "valueText": "56 countries",
+          "unit": "countries",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 15],
+      "reviewed": true
+    },
+    {
+      "id": "WFP-2025-12",
+      "code": "WFP",
+      "rank": 11,
+      "reportUrl": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+      "page": 5,
+      "quote": "In the Sudan, rapid operational scale up contributed to reversing famine conditions in areas that WFP could access.",
+      "statement": "In the Sudan, rapid operational scale-up contributed to reversing famine conditions in areas that WFP could access.",
+      "level": "impact",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["no_metric", "attribution_unclear", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "low",
+      "sdgs": [2],
       "reviewed": true
     },
     {
