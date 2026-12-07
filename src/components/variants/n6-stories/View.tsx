@@ -39,6 +39,7 @@ import {
   panelPatch,
 } from "./panel-url";
 import { AreaStrip } from "./AreaStrip";
+import { OldResultLink } from "./OldResultLink";
 import { budgetDocumentSymbol } from "@/lib/budget-citation";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
@@ -189,6 +190,16 @@ export default function View(props: VariantProps) {
     },
     [go],
   );
+  /** A result named by id (a Section 23 result's link to the result it
+   * contributes to). */
+  const openResultId = useCallback(
+    (id: string) => {
+      const next = resultById.get(id);
+      if (!next) throw new Error(`Unknown result ${id}`);
+      openResult(next, null);
+    },
+    [resultById, openResult],
+  );
   const openBudget = useCallback(
     (level: BudgetLevel, opener: HTMLElement | null) =>
       setNav({ stack: [{ level }], opener }),
@@ -205,10 +216,16 @@ export default function View(props: VariantProps) {
     () => false,
   );
   const [urlRead, setUrlRead] = useState(false);
+  // A `?result=` id this data does not have: a link from an earlier
+  // import (F7). It opens through the alias table, or the page says that
+  // the link is out of date (never a silent empty page).
+  const [oldLink, setOldLink] = useState<string | null>(null);
   if (hydrated && !urlRead) {
     setUrlRead(true);
     const level = panelFromSearch(search);
-    if (level) setNav({ stack: [{ level }], opener: null });
+    if (level?.kind === "result" && !resultById.has(level.id))
+      setOldLink(level.id);
+    else if (level) setNav({ stack: [{ level }], opener: null });
   }
   const top = nav?.stack.at(-1);
   const topLevel = top?.level;
@@ -314,22 +331,14 @@ export default function View(props: VariantProps) {
     const all = allSecretariatMoney(budget);
     return all ? resultsScopeNote(all) : null;
   }, [budget]);
-  // "Other work" is a chapter, not a story (no photo, no report chapter).
-  const photoStories = stories.filter((story) => story.photo).length;
-  const shownAreas = shown.filter((story) => story.photo);
-  const shownOther = shown.find((story) => !story.photo);
+  // Every chapter is a priority area (buildStories stops on another area).
+  const photoStories = stories.length;
   const filteredLead =
     shown.length === 0
       ? "No priority area"
       : shown.length === 1
         ? shown[0].title
-        : [
-            shownAreas.length > 0 &&
-              `${numberWords[shownAreas.length] ?? shownAreas.length} ${shownAreas.length === 1 ? "priority area" : "priority areas"}`,
-            shownOther?.title,
-          ]
-            .filter(Boolean)
-            .join(" and ");
+        : `${numberWords[shown.length] ?? shown.length} priority areas`;
 
   // A chapter chip changes the whole sentence; keep that chapter where the
   // reader sees it while the chapters above it change.
@@ -407,8 +416,6 @@ export default function View(props: VariantProps) {
     () =>
       stories.map((story) => ({
         id: story.id,
-        // Priority areas have a photo chapter; "Other work" does not.
-        area: Boolean(story.photo),
         slugs: [
           slugify(areaShortName(story.name, context)),
           slugify(story.name),
@@ -484,11 +491,8 @@ export default function View(props: VariantProps) {
         <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
           <Eyebrow>The year in review</Eyebrow>
           {filter.isSet && filter.ready ? (
-            // With a filter the title says what is left (one chapter: its
-            // name and count; none: so).
             // With a filter the title says what is left (F5): the priority
-            // areas only, "and Other work" when it matches too; one area: its
-            // name; none: so.
+            // areas; one area: its name; none: so.
             <DisplayTitle lead={filteredLead} className="mt-3 max-w-5xl">
               {" "}
               {shown.length === 0
@@ -599,6 +603,20 @@ export default function View(props: VariantProps) {
           </ActionPill>
         </section>
 
+        {oldLink && (
+          <OldResultLink
+            id={oldLink}
+            known={resultById}
+            onFound={(id) => {
+              setOldLink(null);
+              setNav({
+                stack: [{ level: { kind: "result", id } }],
+                opener: null,
+              });
+            }}
+            onDismiss={() => setOldLink(null)}
+          />
+        )}
         {nav &&
           top &&
           (top.level.kind === "result" ? (
@@ -616,6 +634,7 @@ export default function View(props: VariantProps) {
                   query={filter.state.query}
                   related={unit.results}
                   onOpenResult={(next) => openResult(next, null)}
+                  onOpenResultId={openResultId}
                   open
                   onOpenChange={(next) => !next && setNav(null)}
                   onCloseAutoFocus={(event) => {

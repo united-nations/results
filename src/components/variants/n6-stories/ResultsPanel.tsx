@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { resultCountText } from "@/lib/result-counts";
 import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { VariantProps } from "../types";
@@ -10,6 +11,7 @@ import { Drawer } from "./Drawer";
 import { searchMatch, tint, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
 import { useOpenResult } from "./ResultNav";
+import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 
 const pageSize = 8;
 
@@ -41,13 +43,16 @@ export function ResultsPanel({
 } & Pick<VariantProps, "edition" | "context">) {
   const openResult = useOpenResult();
   const ids = new Set(results.map((result) => result.id));
+  // Ranked results first in each programme, unless a search orders the
+  // cards (src/lib/editorial-order.ts).
+  const ranked = rankingApplies({ query });
   const groups = units
-    .map((unit) => ({
-      unit,
-      results: achievementOrder(
+    .map((unit) => {
+      const ordered = achievementOrder(
         unit.results.filter((result) => ids.has(result.id)),
-      ),
-    }))
+      );
+      return { unit, results: ranked ? rankedFirst(ordered) : ordered };
+    })
     .filter((group) => group.results.length);
   const [shown, setShown] = useState(pageSize);
   const remaining = groups.length - shown;
@@ -61,7 +66,7 @@ export function ResultsPanel({
       color={story.color}
       subtitle={
         <p>
-          {results.length} {results.length === 1 ? "result" : "results"}
+          {resultCountText(results.length)}
           {forWhom ? ` for ${forWhom}` : ""} from {groups.length}{" "}
           {groups.length === 1 ? "programme" : "programmes"}
         </p>

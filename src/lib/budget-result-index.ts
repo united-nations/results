@@ -16,6 +16,29 @@ export type BudgetResultReference = {
   context: BudgetResultContext;
 };
 
+/** The id of a result on this site (?result=<id>): the sha256 of what
+ * names the result in the budget (record kind, fascicle, printed label and
+ * title), so it stays when an import adds data to the record or moves it
+ * to another office (F7). scripts/prepare-programme-backbone.mjs makes
+ * the same id. Links with the ids of earlier imports open the result
+ * through data/result-id-aliases-2027.json. */
+export function budgetResultId(
+  kind: "performance" | "planned",
+  result: { symbol: string; label: string; title: string },
+) {
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        "ppb-result",
+        kind,
+        result.symbol,
+        result.label,
+        result.title,
+      ]),
+    )
+    .digest("hex");
+}
+
 export const indexedBudgetResults = new Map(
   budgetEntities
     .map(({ id: entity, name, code, overview, subprogrammes }) => {
@@ -40,18 +63,7 @@ export const indexedBudgetResults = new Map(
           (["performance", "planned"] as const).flatMap((kind) =>
             section[kind].map((result) => ({
               reference: {
-                id: createHash("sha256")
-                  .update(
-                    JSON.stringify([
-                      entity,
-                      subprogrammeId,
-                      section.name,
-                      section.source,
-                      kind,
-                      result,
-                    ]),
-                  )
-                  .digest("hex"),
+                id: budgetResultId(kind, result),
                 entity,
                 title: result.title || "Performance measures",
                 // The page of the result's own text (C1); the unit's
@@ -96,6 +108,14 @@ export const indexedBudgetResults = new Map(
     })
     .filter(([, entries]) => entries.length),
 );
+{
+  // An id names one result of the whole budget, not only of its office.
+  const ids = [...indexedBudgetResults.values()]
+    .flat()
+    .map(({ reference }) => reference.id);
+  if (new Set(ids).size !== ids.length)
+    throw new Error("Duplicate budget result ids across offices");
+}
 
 export function budgetEntityWithReferences(entity: BudgetEntity) {
   const ids = new Map(

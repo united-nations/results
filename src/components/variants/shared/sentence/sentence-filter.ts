@@ -5,6 +5,7 @@
  */
 import type { ExplorerOption, ExplorerResult } from "@/lib/result-explorer";
 import { globalLocation, unclassified } from "@/lib/result-explorer";
+import { statusKind } from "@/lib/result-counts";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import type { CountryRegion } from "@/lib/secretariat-context";
 
@@ -164,7 +165,7 @@ export function buildSentenceIndex(
 
 type Matchable = Pick<
   ExplorerResult,
-  "id" | "kind" | "priority" | "beneficiaries" | "budgetKeys"
+  "id" | "achievement" | "priority" | "beneficiaries" | "budgetKeys"
 >;
 
 /** True when the result fits every choice, except the `omit` one. */
@@ -175,7 +176,9 @@ export function matchesChoices(
   omit?: SentenceDimension,
 ) {
   const { kind, topic, who, where, offices } = state;
-  if (omit !== "kind" && kind && result.kind !== kind) return false;
+  // "Achieved in 2025" or "New for 2027": the status rule of the cards
+  // and the home page (D1, src/lib/result-counts.ts), not the record kind.
+  if (omit !== "kind" && kind && statusKind(result) !== kind) return false;
   if (omit !== "topic" && topic && result.priority !== topic) return false;
   if (omit !== "who" && who) {
     const tags = result.beneficiaries;
@@ -237,7 +240,7 @@ export function evaluateSentence<T extends Matchable>(
   return {
     matches: searched.filter((result) => matchesChoices(result, state, index)),
     counts: {
-      kind: count(without("kind"), (row) => (row.kind ? [row.kind] : [])),
+      kind: count(without("kind"), (row) => [statusKind(row)]),
       topic: count(without("topic"), (row) => [row.priority]),
       who: count(without("who"), (row) =>
         row.beneficiaries.length

@@ -1,7 +1,8 @@
 export type LocationCoverage =
   "global-only" | "multi-location" | "country-specific";
 
-// These extra map shapes are documented in the OICT CountryNames export.
+// These extra map shapes are documented in the CountryNames export of the
+// tag dashboard.
 const mapOnlyCodes = new Set(["AP", "EI", "II", "KU", "KX", "PI", "QG", "QQ"]);
 
 export function displayLocationCodes(codes: string[]) {

@@ -1,5 +1,9 @@
-import type { BudgetResult } from "./programme-budget";
-import { figureTimeSeries, type TimeSeries } from "./budget-time-series";
+import type { BudgetPartKind, BudgetResult } from "./programme-budget";
+import {
+  figureTimeSeries,
+  printedActualIn,
+  type TimeSeries,
+} from "./budget-time-series";
 
 export type HighlightPoint = {
   year: number;
@@ -62,13 +66,19 @@ export type ResultHighlight =
       otherRows?: { row: number; text: string }[];
     };
 
-/** Why a result counts as achieved in the reported year (2025): a real
- * actual value of that year in a figure or a measure table, or (for the
- * highlighted "programme performance" results and narratives that name the
- * year) the narrative. */
+/** Why a result counts as achieved in the reported year (2025), owner
+ * decision D1: the budget prints a 2025 actual for it. `source`: a
+ * non-empty 2025 actual point of one of its charts ("figure"), a
+ * non-empty 2025 actual row of one of its tables ("measure"), or, for a
+ * result printed under "Programme performance in 2025" (with or without
+ * "and target for 2027"), its 2025 narrative ("narrative"). `format`: the printed part of the budget the
+ * result stands in, so a card can say what the 2025 value is (a result of
+ * the "Proposed programme plan for 2027" with a 2025 actual: the value is
+ * a performance measure, its text is the plan). */
 export type ResultAchievement = {
   year: number;
   source: "figure" | "measure" | "narrative";
+  format: BudgetPartKind | "unknown";
 };
 
 const statusWords = /\b(?:actuals?|planned|targets?)\b/gi;
@@ -821,40 +831,48 @@ export function declined(highlight: ResultHighlight | undefined) {
   return highlight.lowerIsBetter ? last > before : last < before;
 }
 
-const namesYear = (year: number) =>
-  new RegExp(`\\b(?:in|by|during|for|of|at the end of|as at) ${year}\\b`, "i");
+/** The printed formats whose narrative reports the reported year itself:
+ * "Programme performance in 2025" and "Programme performance in 2025 and
+ * target for 2027". */
+const performanceFormats: ReadonlySet<string> = new Set([
+  "performance",
+  "performance_and_target",
+]);
 
-/** Evidence that the result was achieved in the reported year (edition − 2),
- * or undefined: then the result is new for the budget year. */
+/** A printed table value that is not a value: empty, a dash, or "N/A". */
+const noValue = /^[\s–—-]*$|^\s*n\/?a\.?\s*$/i;
+
+/** The one rule for "achieved in the reported year" (edition − 2; D1): the
+ * result stands in a format that prints a narrative on the reported year
+ * (performanceFormats), or the budget prints an actual value for that year
+ * in one of its charts or tables ("N/A", "–" and empty are not values).
+ * Undefined otherwise: then the result is new for the budget year. The
+ * home figures, the results filter, the card status and the programme
+ * page all read it (src/lib/result-counts.ts). */
 export function resultAchievement(
   result: BudgetResult,
-  kind: "performance" | "planned",
   edition: number,
 ): ResultAchievement | undefined {
   const year = edition - 2;
-  for (const figure of result.figures) {
-    const series = figureTimeSeries(figure, year, 1);
-    if (!series) continue;
-    const cumulative = /\bcumulative\b/i.test(
-      [figure.title, figure.subtitle].join(" "),
-    );
-    for (const group of groupSeries(series)) {
-      const points = realPoints(group, cumulative);
-      if (points?.actual.some((point) => point.year === year))
-        return { year, source: "figure" };
-    }
-  }
+  const format = result.part?.kind ?? "unknown";
+  if (result.figures.some((figure) => printedActualIn(figure, year)))
+    return { year, source: "figure", format };
   if (
     result.measures.some(
       (measure) =>
         measure.type === "actual" &&
         measure.year === year &&
-        !emptyValue.test(measure.value),
+        !noValue.test(measure.value),
     )
   )
-    return { year, source: "measure" };
-  if (kind === "performance" || namesYear(year).test(result.narrative))
-    return { year, source: "narrative" };
+    return { year, source: "measure", format };
+  if (performanceFormats.has(format)) {
+    if (!result.narrative.trim())
+      throw new Error(
+        `A result in the format ${format} prints no ${year} narrative: ${result.symbol}, ${result.title}`,
+      );
+    return { year, source: "narrative", format };
+  }
   return undefined;
 }
 
@@ -916,29 +934,4 @@ export function resultHighlight(
   return (
     figureHighlight(own, edition - 2) ?? statementHighlight(own, kind, edition)
   );
-}
-
-/** The reported value as a share of a higher budget-year target, for the
- * words "(97% of target)" (null when no share is shown: no target, a
- * percentage, lower is better, or the value is at or above the target).
- * Never rounded up to 100 when the target is not reached (A8: 1,847 of
- * 1,852 is 99.7, not 100). */
-export function targetShare(highlight: ResultHighlight | undefined) {
-  if (highlight?.kind !== "figure") return null;
-  const latest = highlight.actual.at(-1);
-  const { target } = highlight;
-  if (
-    !latest ||
-    !target ||
-    highlight.percent ||
-    highlight.lowerIsBetter ||
-    shownValue(highlight, target) <= shownValue(highlight, latest)
-  )
-    return null;
-  // The raw values (R13): 28.VII is 14.62 of 17 = 86 %, not the 88 % of
-  // the shown "15 of 17". The test above stays on the shown values: a
-  // target shown equal to the value gets no share.
-  const share = (latest.value / target.value) * 100;
-  const rounded = Math.round(share);
-  return rounded < 100 ? rounded : Math.floor(share * 10) / 10;
 }

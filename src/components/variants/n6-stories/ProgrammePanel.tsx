@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
+import { resultCountText } from "@/lib/result-counts";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Landmark, ScrollText } from "lucide-react";
 import { Src } from "@/components/sources/Sourced";
@@ -29,9 +30,11 @@ import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
 import { searchMatch, tint, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
+import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
 import { SourceText } from "../shared/card/SourceText";
+import { OfficeEvaluations } from "./Evaluations";
 import { sourceGroups } from "../shared/card/text";
 
 /** Name of the site that the money link opens (same as ProgrammePage). */
@@ -476,7 +479,11 @@ function ProgrammePanelBody({
   // The budget texts of the unit, in full, from the office's budget file.
   const file = useEntityFile(unit.entity.id);
   const acronym = entityLabel(unit.entity);
-  const results = achievementOrder(matched ?? unit.results);
+  // Ranked results first, unless a search is set (src/lib/editorial-order.ts).
+  const ordered = achievementOrder(matched ?? unit.results);
+  const results = rankingApplies({ query: query ?? "" })
+    ? rankedFirst(ordered)
+    : ordered;
   const contents = file.entity
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
@@ -556,8 +563,8 @@ function ProgrammePanelBody({
         <section>
           <Label>
             {results.length === unit.results.length
-              ? `${results.length} ${results.length === 1 ? "result" : "results"}`
-              : `${results.length} of ${unit.results.length} results match`}
+              ? resultCountText(results.length)
+              : `${results.length.toLocaleString("en")} of ${resultCountText(unit.results.length)} match`}
           </Label>
           <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {results.map((result) => (
@@ -579,6 +586,11 @@ function ProgrammePanelBody({
             ))}
           </ul>
         </section>
+        <OfficeEvaluations
+          key={`evaluations-${unit.entity.id}`}
+          entityId={unit.entity.id}
+          label={`Evaluations · ${acronym}`}
+        />
         <p
           className="rounded-2xl p-4 text-sm text-foreground/75"
           style={{ background: tint(story.color, 10) }}

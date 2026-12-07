@@ -77,9 +77,9 @@ export function unitFunding(
 }
 
 export function resultKindLabel(result: ExplorerResult, edition: number) {
-  return result.kind === "performance"
+  return result.achievement
     ? `Achieved in ${edition - 2}`
-    : `Planned for ${edition}`;
+    : `New for ${edition}`;
 }
 
 /** "DPPA" or the full name when an entity has no abbreviation. */

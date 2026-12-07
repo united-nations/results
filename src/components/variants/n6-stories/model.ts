@@ -8,7 +8,6 @@ import {
 } from "@/lib/secretariat-context";
 import {
   priorityAreaPhoto,
-  priorityAreaPhotoReport,
   priorityAreaReport,
   priorityAreaReportHref,
   type PriorityAreaPhoto,
@@ -130,9 +129,9 @@ function storyParts(
   };
 }
 
-/** One chapter per priority area, in report order, and a last, plain
- * chapter "Other work" for results without a main priority area, so every
- * result has a place (the chapters add up to the sentence's count). */
+/** One chapter per priority area, in report order. Every result has an
+ * area of `context.priorities` (entityArea): a result with another area
+ * name stops the build, so the chapters add up to the sentence's count. */
 export function buildStories(
   results: ExplorerResult[],
   context: SecretariatContext,
@@ -161,26 +160,12 @@ export function buildStories(
     ];
   });
   const known = new Set(context.priorities.map((priority) => priority.name));
-  const other = results.filter((result) => !known.has(result.priority));
-  if (!other.length) return areas;
-  return [
-    ...areas,
-    {
-      name: other[0].priority,
-      shortName: areaShortName(other[0].priority, context),
-      color: areaColor(other[0].priority, context),
-      goals: [],
-      context: [],
-      id: "story-other-work",
-      number: context.priorities.length + 1,
-      title: areaShortName(other[0].priority, context),
-      headline: "Results without a main priority area.",
-      photo: null,
-      goal: null,
-      reportHref: priorityAreaPhotoReport.pdf,
-      ...storyParts(other, context),
-    },
-  ];
+  const unknown = results.find((result) => !known.has(result.priority));
+  if (unknown)
+    throw new Error(
+      `Result ${unknown.id} has the area "${unknown.priority}", which is not a priority area`,
+    );
+  return areas;
 }
 
 /** A strong result (ordered first, not shown differently): a 2025 achievement whose figure
@@ -202,8 +187,9 @@ function strongResult(result: ExplorerResult, year: number) {
  * first (see strongResult), then the others with a 2025 achievement, then
  * new ones, then results whose figure declined (shown, never dropped: a
  * group chip must count what the chapter can show); spread across
- * entities and programme units. All cards are equal: no lead or
- * highlight (no basis for one yet). */
+ * entities and programme units. All cards look the same. Without a
+ * search, the editorially ranked results come before these
+ * (editorialLeads, src/lib/editorial-order.ts); this rule orders the rest. */
 export function featuredResults(
   results: ExplorerResult[],
   count: number,
@@ -446,8 +432,8 @@ export function spendingClaim(headline: string) {
 
 /** For each programme of a chapter without its own figure: what is
  * reported instead (E5), in the shared words. The whole office (all budget
- * lines, all funding sources), else the whole budget section (Section 23
- * for "Other work"), else "No reported spending". */
+ * lines, all funding sources), else the whole budget section, else "No
+ * reported spending". */
 export function noOwnMoneyTexts(
   budget: SecretariatBudget,
   story: Pick<Story, "results" | "units">,

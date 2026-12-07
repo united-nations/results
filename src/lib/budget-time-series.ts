@@ -18,6 +18,11 @@ export type TimeSeries = {
    * never shown. */
   dataName?: string;
   percent?: boolean;
+  /** The value axis the chart draws the series on (figures only): a chart
+   * with series on both sides has one scale per side. */
+  axis?: "primary" | "secondary";
+  /** The printed title of that axis. */
+  axisTitle?: string;
   points: TimePoint[];
 };
 
@@ -58,6 +63,45 @@ function figurePointsForDisplay(series: FigureSeries, reportedThrough: number) {
       categoryStatus === "unlabelled" ? sourceStatus(name) : categoryStatus;
     return status !== "actual" || start + Number(fiscal) <= reportedThrough;
   });
+}
+
+/** The chart prints an actual value for this calendar year: a point of a
+ * period category ("2025") whose status (from the category or the series
+ * name) is "actual" and whose value is printed (not null, not "–").
+ * Owner decision D1: such a point makes the result "achieved" in that
+ * year. */
+export function printedActualIn(
+  figure: BudgetResult["figures"][number],
+  year: number,
+) {
+  return figure.series.some((series) => {
+    const name = series.dataName ?? series.name;
+    if (/^dividers?$/i.test(name.trim())) return false;
+    return series.points.some((point) => {
+      if (
+        point.value === null ||
+        (point.printed !== undefined &&
+          /^[\s–—-]*$|^\s*n\/?a\.?\s*$/i.test(point.printed))
+      )
+        return false;
+      const match = periodStart.exec(point.category.trim());
+      if (!match || match[2] !== undefined || Number(match[1]) !== year)
+        return false;
+      const categoryStatus = sourceStatus(point.category);
+      const status =
+        categoryStatus === "unlabelled" ? sourceStatus(name) : categoryStatus;
+      return status === "actual";
+    });
+  });
+}
+
+/** True when the series stand on both value axes of their chart: then
+ * they are two units, each with its own scale (never one shared scale). */
+export function twoAxes(series: readonly { axis?: string }[]) {
+  return (
+    series.some((item) => item.axis === "primary") &&
+    series.some((item) => item.axis === "secondary")
+  );
 }
 
 /** Raw-category fallback rows follow the same visibility policy as charts.
@@ -122,6 +166,8 @@ export function figureTimeSeries(
       name: /^(?:column\s*\d+|x|#REF!)$/i.test(name.trim()) ? "" : name,
       ...(source.dataName !== undefined ? { dataName: source.dataName } : {}),
       ...(percent ? { percent } : {}),
+      axis: source.axis,
+      ...(source.axisTitle ? { axisTitle: source.axisTitle } : {}),
       points: series.toSorted((a, b) => a.year - b.year),
     });
   }

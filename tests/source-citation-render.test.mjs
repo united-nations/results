@@ -125,7 +125,7 @@ test("site-made marks are visible words (R8)", () => {
   const share = highlights.find((h) => h?.source === "Figure 28.VII");
   assert.equal(
     figureSiteMadeText(share),
-    "Chosen and labelled by this site from Figure 28.VII; the share of the target is calculated by this site.",
+    "Chosen and labelled by this site from Figure 28.VII.",
   );
   const lower = highlights.find(
     (h) => h?.kind === "figure" && H.targetBelowValue(h),
@@ -156,11 +156,11 @@ test("site-made marks are visible words (R8)", () => {
   // The place tags: words, not only a tooltip (R8).
   assert.equal(
     oictWhereText({ kind: "places", names: ["Kenya", "Somalia"] }),
-    "Kenya; Somalia · Tags: OICT classification, not in the budget",
+    "Kenya; Somalia · Tags: separate classification, not in the budget",
   );
   assert.equal(
     oictWhereText({ kind: "global" }),
-    "Tags: OICT classification, not in the budget",
+    "Tags: separate classification, not in the budget",
   );
   assert.match(
     statusSiteMadeText("New for 2027"),
@@ -172,7 +172,7 @@ test("site-made marks are visible words (R8)", () => {
   );
   assert.equal(
     html,
-    '<span class="siteMade">Chosen and labelled by this site from Figure 28.VII; the share of the target is calculated by this site.</span>',
+    '<span class="siteMade">Chosen and labelled by this site from Figure 28.VII.</span>',
   );
 });
 

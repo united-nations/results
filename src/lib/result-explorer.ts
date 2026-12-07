@@ -1,6 +1,7 @@
 import type { BudgetResultReference } from "./budget-result-index";
 import type { ResultAchievement, ResultHighlight } from "./result-highlight";
 import type { ResultThumbnailData } from "./result-thumbnail";
+import type { ResolvedContribution } from "./result-contributions";
 import { normalizeSearchText, searchTerms } from "./search-text";
 
 export type ExplorerResult = {
@@ -28,6 +29,24 @@ export type ExplorerResult = {
   /** Evidence of an achievement in the reported year (2025); absent for
    * results that are new for the budget year. */
   achievement?: ResultAchievement;
+  /** Section 23 only: the results of the implementing office's own
+   * section that this result contributes to (printed cross-references). */
+  contributesTo?: ResolvedContribution[];
+  /** The office that does the work, as printed, where it is not the
+   * budget unit (Section 23 components; programme-budget.ts). */
+  implementingEntity?: string;
+  /** The budget's own verdict on the planned target, quoted from the
+   * result narrative ("met the planned target"; D4,
+   * src/lib/target-verdict.ts); only for results achieved in 2025. */
+  verdict?: string;
+  /** A short site line for the card where the budget's chart and text
+   * disagree (reviewed source note, e.g. Figure 17.II); the side panel
+   * gives the full note with its pages. */
+  sourceNote?: string;
+  /** Editorial rank in its priority area (1 = first;
+   * data/featured-results-2027.json); absent: not ranked. Orders cards only
+   * where nothing else does (src/lib/editorial-order.ts). */
+  editorialRank?: number;
   locations: string[] | "global" | null;
   budgetKeys: string[];
   searchText: string;

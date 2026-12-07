@@ -6,6 +6,9 @@ import ts from "typescript";
 const searchText = new URL("../src/lib/search-text.ts", import.meta.url).href;
 const transpile = (source) =>
   `data:text/javascript;base64,${Buffer.from(ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext })).toString("base64")}`;
+const counts = transpile(
+  readFileSync(new URL("../src/lib/result-counts.ts", import.meta.url), "utf8"),
+);
 const explorer = transpile(
   readFileSync(
     new URL("../src/lib/result-explorer.ts", import.meta.url),
@@ -35,6 +38,7 @@ const {
       "utf8",
     )
       .replaceAll('"@/lib/result-explorer"', JSON.stringify(explorer))
+      .replaceAll('"@/lib/result-counts"', JSON.stringify(counts))
       .replaceAll('"@/lib/search-text"', JSON.stringify(searchText)),
   )
 );
@@ -44,6 +48,7 @@ const rows = [
   {
     id: "a",
     kind: "performance",
+    achievement: { year: 2025, source: "measure", format: "performance" },
     priority: "Peace",
     beneficiaries: ["Women and girls"],
     locations: ["KE"],
@@ -61,7 +66,10 @@ const rows = [
   },
   {
     id: "c",
-    kind: "performance",
+    // A planned record with a printed 2025 actual: "Achieved in 2025"
+    // (D1), whatever its record kind.
+    kind: "planned",
+    achievement: { year: 2025, source: "figure", format: "proposed_plan" },
     priority: "Development",
     beneficiaries: [],
     locations: null,
@@ -109,6 +117,14 @@ test("places include regions, global coverage and untagged results", () => {
   assert.deepEqual(ids({ where: "subregion:Eastern Africa" }), ["a"]);
   assert.deepEqual(ids({ where: globalLocation }), ["b"]);
   assert.deepEqual(ids({ where: unclassified }), ["c"]);
+});
+
+test("the status choice reads the shared 2025 rule, not the record kind", () => {
+  assert.deepEqual(ids({ kind: "performance" }), ["a", "c"]);
+  assert.deepEqual(ids({ kind: "planned" }), ["b"]);
+  const { counts } = run({});
+  assert.equal(counts.kind.map.get("performance"), 2);
+  assert.equal(counts.kind.map.get("planned"), 1);
 });
 
 test("beneficiaries: Member States group and untagged results", () => {
@@ -306,6 +322,7 @@ const {
       "utf8",
     )
       .replaceAll('"@/lib/result-explorer"', JSON.stringify(explorer))
+      .replaceAll('"@/lib/result-counts"', JSON.stringify(counts))
       .replaceAll('"@/lib/search-text"', JSON.stringify(searchText)),
   )
 );

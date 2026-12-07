@@ -9,6 +9,11 @@ import {
 import type { BudgetHierarchyNode, BudgetScope } from "./budget-scope";
 import source from "./entity-descriptions-2027.json";
 
+/** The Office of the Victims' Rights Advocate (own office since export 3)
+ * is left out of this old view (owner decision, December 2026: old views
+ * are kept, not improved; no site-written description for it). */
+const oldViewEntities = budgetEntities.filter((entity) => entity.id !== "vra");
+
 type EntityDescription = { text: string; symbol: string; locator: string };
 const descriptions: Record<string, EntityDescription> = source;
 
@@ -125,7 +130,7 @@ function directoryGroup(name: string, entities: BudgetEntity[]): PriorityGroup {
 }
 
 function buildDirectory(): PriorityGroup[] {
-  const entities = budgetEntities.filter((entity) => entity.kind === "entity");
+  const entities = oldViewEntities.filter((entity) => entity.kind === "entity");
   return [
     ...annualReportPriorities.map(
       ([priority, headline, officialName = priority]) => ({
@@ -139,7 +144,7 @@ function buildDirectory(): PriorityGroup[] {
     ),
     directoryGroup(
       "Other",
-      budgetEntities.filter(
+      oldViewEntities.filter(
         (entity) =>
           entity.kind === "budget-unit" || entity.mainPriority === null,
       ),
@@ -166,7 +171,7 @@ function componentNodes(contents: BudgetContent[], scope: BudgetScope) {
 }
 
 function entitiesInSection(section: string): BudgetHierarchyNode[] {
-  return budgetEntities.flatMap((entity) => {
+  return oldViewEntities.flatMap((entity) => {
     const overview = entity.overview.filter(
       (content) => content.section === section,
     );

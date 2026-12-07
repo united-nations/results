@@ -5,7 +5,7 @@ import { BudgetTimeChart } from "@/components/BudgetTimeChart";
 import { SourceCitation } from "@/components/variants/shared/card/SourceCitation";
 import { instrumentSource, printedNumberText } from "@/lib/budget-citation";
 import { formatBudgetHeading } from "@/lib/budget-text";
-import { figureTimeSeries } from "@/lib/budget-time-series";
+import { figureTimeSeries, twoAxes } from "@/lib/budget-time-series";
 import type { BudgetResult } from "@/lib/programme-budget";
 
 type Figure = BudgetResult["figures"][number];
@@ -104,7 +104,13 @@ export function BudgetResultDetails({
       )}
       {result.figures.map((figure, figureIndex) => {
         const series = figureTimeSeries(figure, edition - 2);
-        const byUnit = Map.groupBy(series ?? [], (item) => !!item.percent);
+        // A figure with two printed value axes is one chart with one scale
+        // per side; on one axis, percentages and counts get a chart each
+        // (never one shared scale for two units).
+        const byUnit =
+          series && twoAxes(series)
+            ? new Map([[false, series]])
+            : Map.groupBy(series ?? [], (item) => !!item.percent);
         // A subtitle the title already says ("… (cumulative)" ·
         // "cumulative") is not repeated.
         const subtitle =

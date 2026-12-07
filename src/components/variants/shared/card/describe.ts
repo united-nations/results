@@ -1,46 +1,53 @@
 import type { ExplorerResult } from "@/lib/result-explorer";
+import { isAchieved } from "@/lib/result-counts";
 import {
   programmeUnitKey,
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { entityLabel, shortEntityName } from "../units";
 
-/** Section 23 (Regular programme of technical cooperation) has no office
- * of its own: its two budget lines report results by component, and each
- * component has the name of the budget section of the office that does the
- * work (A/81/6 (Sect. 23); the component narratives name the same office).
- * Component → entity id. */
-const technicalCooperationOffices: Record<string, string> = {
-  "Economic and social affairs": "desa",
-  "Trade and development": "unctad",
-  "Human settlements": "un-habitat",
-  "International drug control, crime and terrorism prevention and criminal justice":
-    "unodc",
-  "Human rights": "ohchr",
-  "Humanitarian assistance": "ocha",
-  "Economic and social development in Africa": "eca",
-  "Economic and social development in Asia and the Pacific": "escap",
-  "Economic development in Europe": "ece",
-  "Economic and social development in Latin America and the Caribbean": "eclac",
-  "Economic and social development in Western Asia": "escwa",
-};
-
-/** The office that does the work: the result's entity, or for Section 23
- * the office of its component (throws when a component is unknown, so a
- * new one shows instead of a result without office). */
+/** The office that does the work: the result's entity, or the
+ * implementing entity the budget prints for it (Section 23 components:
+ * the caption of the component's deliverables table, e.g. "Department of
+ * Economic and Social Affairs"). Throws when that office is not a known
+ * office, so a new one shows instead of a result without office. */
 function resultOffice(
-  result: Pick<ExplorerResult, "budgetSection" | "component" | "reference">,
+  result: Pick<ExplorerResult, "implementingEntity" | "reference">,
   context: SecretariatContext,
 ) {
   const entity = result.reference.context.entity;
-  if (result.budgetSection?.number !== "23" || !result.component) return entity;
-  const id = technicalCooperationOffices[result.component];
-  const office = id ? context.entities[id] : undefined;
+  if (!result.implementingEntity || result.implementingEntity === entity.name)
+    return entity;
+  const office = Object.values(context.entities).find(
+    (candidate) => candidate.name === result.implementingEntity,
+  );
   if (!office)
     throw new Error(
-      `No office for Section 23 component "${result.component}" (result ${result.reference.id})`,
+      `No office named "${result.implementingEntity}" (result ${result.reference.id})`,
     );
   return office;
+}
+
+/** Section 23 (regular programme of technical cooperation): the short
+ * line of a card and panel, "Technical cooperation (Sect. 23) ·
+ * contributes to: <title>", and the results it names (each one a site
+ * result). The citation keeps the full symbol. Null for other results. */
+export function technicalCooperation(
+  result: Pick<ExplorerResult, "contributesTo" | "budgetSection" | "id">,
+) {
+  const targets = result.contributesTo ?? [];
+  if (!targets.length) return null;
+  const section = result.budgetSection?.number;
+  if (!section)
+    throw new Error(
+      `A result that contributes to other results has no budget section: ${result.id}`,
+    );
+  const lead = `Technical cooperation (Sect. ${section})`;
+  const named =
+    targets.length === 1
+      ? targets[0].resultTitle
+      : `${targets.length} results of ${[...new Set(targets.map((target) => `Sect. ${target.section}`))].join(", ")}`;
+  return { lead, targets, text: `${lead} · contributes to: ${named}` };
 }
 
 /** Programme name for readers (subprogramme name, or the short office name
@@ -79,21 +86,21 @@ export function resultTitles(
 
 type Ranked = Pick<ExplorerResult, "kind" | "achievement">;
 
-/** One model for all results (D3): did the result achieve something in the
- * reported year (2025)? True for the highlighted "programme performance"
- * results and for planned results with a 2025 actual value (figure or
- * measure table) or a narrative that names 2025. */
+/** One rule for all results (D1): the budget prints a 2025 actual for the
+ * result (a chart point, a table row, or the "Programme performance in
+ * 2025" narrative). The same rule as the home figures and the results
+ * filter (src/lib/result-counts.ts). */
 export function has2025Achievement(result: Ranked) {
-  return !!result.achievement || result.kind === "performance";
+  return isAchieved(result);
 }
 
-/** 0: highlighted 2025 result (the budget's "programme performance");
- * 1: other result with a 2025 achievement; 2: new for the budget year. */
+/** 0: achieved and printed as "Programme performance in 2025";
+ * 1: other result with a 2025 actual; 2: new for the budget year. */
 export type AchievementTier = 0 | 1 | 2;
 
 export function achievementTier(result: Ranked): AchievementTier {
-  if (result.kind === "performance") return 0;
-  return has2025Achievement(result) ? 1 : 2;
+  if (!isAchieved(result)) return 2;
+  return result.achievement?.format === "performance" ? 0 : 1;
 }
 
 /** Highlighted 2025 results first, then other results with a 2025
@@ -109,6 +116,26 @@ export function achievementOrder<T extends Ranked>(results: readonly T[]): T[] {
 /** Number of results with a 2025 achievement. */
 export function achievementCount(results: readonly Ranked[]) {
   return results.filter(has2025Achievement).length;
+}
+
+/** Printed formats whose text is the plan for the budget year, not a
+ * report on the reported year: "Proposed programme plan for 2027",
+ * "Planned results for 2027", and in Section 23 "Expected responses to
+ * anticipated requests for support in 2027". */
+const planFormats: ReadonlySet<string> = new Set([
+  "proposed_plan",
+  "planned_results",
+  "response_expected",
+]);
+
+/** What the 2025 value of a plan-format result is (D1): "2025 actual
+ * (performance measure)". The budget prints it as the baseline of a
+ * performance measure of the plan; the text of the result is the plan.
+ * Null for other results. */
+export function achievementLabel(result: Pick<ExplorerResult, "achievement">) {
+  const achievement = result.achievement;
+  if (!achievement || !planFormats.has(achievement.format)) return null;
+  return `${achievement.year} actual (performance measure)`;
 }
 
 /** Status of a result (F2). No pills: the figure or statement line
@@ -136,8 +163,9 @@ export function resultStatus(result: Ranked, edition: number) {
       };
 }
 
-/** The place tags of a card: the OICT classification, not the budget
- * (C3, R8). Places by name, then the source. */
+/** The place tags of a card: a separate classification, not the budget
+ * (C3, R8). Places by name, then the source. The name keeps its old
+ * "oict" prefix (a name only, not the source of the tags). */
 export function oictWhereText(where: {
   kind: string;
   names?: readonly string[];
@@ -146,7 +174,7 @@ export function oictWhereText(where: {
     where.kind === "places" && where.names?.length
       ? where.names.join("; ")
       : null,
-    "Tags: OICT classification, not in the budget",
+    "Tags: separate classification, not in the budget",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -183,9 +211,9 @@ export function statementLead(highlight: { year: number; type: string }) {
     : `${highlight.year}`;
 }
 
-/** Number of highlighted 2025 results (kind "performance"). */
+/** Number of results achieved in 2025 (the shared rule, D1). */
 export function achievedCount(results: readonly ExplorerResult[]) {
-  return results.filter((result) => result.kind === "performance").length;
+  return results.filter(isAchieved).length;
 }
 
 /** Same as achievementOrder (kept for older callers). */

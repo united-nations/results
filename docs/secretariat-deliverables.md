@@ -21,8 +21,15 @@ Input hashes, the source revision and unmatched source-unit names are retained
 in `data/secretariat-deliverables-sources.json`. This uses the existing
 deliverables extraction, separately from the verified results-only bundle.
 Hierarchy metadata uses the same corrected, hash-bound results export as
-`data/ppb-2027.json`, currently retained at
-`../programme-budget-data/data/processed/ppb2027/results-export-advisory-components`.
+`data/ppb-2027.json`. The current snapshot was imported (December 2026) with
+the CSVs and export 5 of programme-budget-data `main` at `c062420`:
+
+```bash
+python3 python/14-import_secretariat_deliverables.py \
+  --source ~/worktrees/pbd-ppb-fidelity \
+  --results-export ~/worktrees/pbd-ppb-fidelity/data/processed/ppb2027/results-export-ppb-fidelity-5
+```
+
 Pass `--results-export <bundle directory>` when refreshing from a different
 coherent export. The importer checks the outline and objective datasets
 against the manifest checksums and against the checksums in the Results

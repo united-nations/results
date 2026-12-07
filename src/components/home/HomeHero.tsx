@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
+import { homeResultsFigure } from "@/lib/result-counts";
 import { DisplayTitle, Eyebrow } from "@/components/look";
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
@@ -16,13 +17,21 @@ const priorityAreas = "/secretariat/results/";
  * tile opens the default results view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
   const { secretariat } = data;
+  // All results and those achieved in 2025: the shared counts of
+  // src/lib/result-counts.ts (the results filter gives the same).
+  const resultsFigure = homeResultsFigure({
+    results: secretariat.results,
+    achieved: secretariat.achieved,
+    edition: data.edition,
+    reportedYear: data.reportedYear,
+  });
   // One story: what the budget promises (results), what it produces
   // (deliverables), and who reports them (offices).
   const figures = [
     [
-      "data/ppb-2027.json (all results, home-data.ts)",
-      secretariat.results.toLocaleString("en"),
-      `results in the ${data.edition} programme budget; ${secretariat.achieved.toLocaleString("en")} of them show what was achieved in ${data.reportedYear}`,
+      "data/ppb-2027.json (all results; achieved in 2025: src/lib/result-counts.ts)",
+      resultsFigure.value,
+      resultsFigure.label,
     ],
     [
       "public/data/secretariat-deliverables-2027.json → records.length",

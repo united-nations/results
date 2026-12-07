@@ -26,14 +26,13 @@ export function landedUrl(
 }
 
 /** The `about` slug of the chapter in view, for links that carry the area
- * (the Deliverables tab), or null: no chapter in view, or a chapter that
- * is not a priority area ("Other work"; Deliverables names that group
- * differently). The first slug is the current short-name form, the one
+ * (the Deliverables tab), or null: no chapter in view. Every chapter is a
+ * priority area. The first slug is the current short-name form, the one
  * Deliverables reads. */
 export function chapterAbout(
   current: string | null,
-  chapters: readonly (ChapterSlugs & { area: boolean })[],
+  chapters: readonly ChapterSlugs[],
 ): string | null {
   const chapter = chapters.find((entry) => entry.id === current);
-  return chapter?.area ? (chapter.slugs[0] ?? null) : null;
+  return chapter ? (chapter.slugs[0] ?? null) : null;
 }

@@ -1005,7 +1005,7 @@ function Results({
           value={facet.results.toLocaleString("en")}
           label={resultsLabel}
           from={at(record, "facets.results.results")}
-          note="Performance (achieved) and planned results in data/ppb-2027.json."
+          note="Results in data/ppb-2027.json; Section 23 results count for their implementing office."
         />
         <p
           className={styles.summary}
@@ -1035,7 +1035,7 @@ function Results({
           value={facet.results.toLocaleString("en")}
           label={resultsLabel}
           from={at(record, "facets.results.results")}
-          note="Performance (achieved) and planned results in data/ppb-2027.json."
+          note="Results in data/ppb-2027.json; Section 23 results count for their implementing office."
         />
         <Figure
           size="lg"
@@ -1057,8 +1057,8 @@ function Results({
           {facet.achieved.toLocaleString("en")} achieved
         </Src>
         {" · "}
-        <Src kind="data" from={at(record, "facets.results.planned")}>
-          {facet.planned.toLocaleString("en")} planned
+        <Src kind="data" from={at(record, "facets.results.newForBudgetYear")}>
+          {facet.newForBudgetYear.toLocaleString("en")} new for {meta.edition}
         </Src>
       </p>
       <ResultList facet={facet} record={record} links={links} />
@@ -1071,7 +1071,7 @@ function Results({
   );
 }
 
-/** Up to four results: status (achieved / planned, with the year) and
+/** Up to four results: status (achieved / new, with the year) and
  * title, which opens the result on Results. */
 function ResultList({
   facet,
@@ -1111,14 +1111,14 @@ function ResultList({
             <li key={result.id}>
               <Src
                 kind="data"
-                from={at(record, "facets.results.examples[].kind, year")}
-                note="performance = achieved in the performance year; planned = planned for the budget year."
+                from={at(record, "facets.results.examples[].achieved, year")}
+                note="achieved = achieved in the performance year by the site's rule (D1: a performance format, or a printed actual for that year); else new for the budget year."
                 className={styles.tag}
                 as="span"
               >
-                {result.kind === "performance"
+                {result.achieved
                   ? `Achieved in ${result.year}`
-                  : `Planned for ${result.year}`}
+                  : `New for ${result.year}`}
               </Src>
               {href ? (
                 <a

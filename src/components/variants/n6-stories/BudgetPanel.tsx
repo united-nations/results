@@ -25,6 +25,8 @@ import {
   type OfficeRest,
   type Story,
 } from "./model";
+import { OfficeEvaluations, SectionEvaluations } from "./Evaluations";
+import { SectionTexts } from "./SectionTexts";
 import {
   OfficeOverview,
   ProgrammePanel,
@@ -450,6 +452,7 @@ function SectionLevelBody({
   const several = section.offices.length > 1;
   return (
     <div className="space-y-8">
+      <SectionTexts section={section.number} query={query} />
       {section.offices.map((office) => {
         // An office header only where it groups rows: more than one office
         // in the section, and more than one unit in this office.
@@ -485,9 +488,20 @@ function SectionLevelBody({
                 onOpen={onOpen}
               />
             </ul>
+            <OfficeEvaluations
+              entityId={office.entity.id}
+              shared={false}
+              className="mt-6"
+              label={
+                several
+                  ? `Evaluations · ${entityLabel(office.entity)}`
+                  : "Evaluations"
+              }
+            />
           </section>
         );
       })}
+      <SectionEvaluations section={section.number} />
     </div>
   );
 }

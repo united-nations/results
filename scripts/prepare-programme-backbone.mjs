@@ -28,6 +28,13 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+// The site's own modules (TypeScript, loaded as the tests load them): the
+// results facet uses the site's offices (Section 23 results under their
+// implementing office, src/lib/programme-budget.ts) and the site's rule
+// for "achieved in 2025" (D1, src/lib/result-highlight.ts
+// resultAchievement), so the programme page counts what the results page
+// counts (tests/programme-backbone.test.mjs compares them).
+import { moduleAt } from "../tests/moduleAt.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -142,6 +149,19 @@ const expenditureIn = read(resolve(openRoot, openExpenditureFile));
 const crosswalkIn = read(resolve(openRoot, openCrosswalkFile));
 
 const results = resultsIn.json;
+const { budgetEntities: siteEntities } = await moduleAt(
+  "src/lib/programme-budget.ts",
+);
+const { resultAchievement } = await moduleAt("src/lib/result-highlight.ts");
+const siteEntityById = new Map(
+  siteEntities.map((entity) => [entity.id, entity]),
+);
+/** The site's form of a Results entity (Section 23 moved). */
+const siteEntity = (entity) => {
+  const found = siteEntityById.get(entity.id);
+  if (!found) throw new Error(`The site has no office ${entity.id}`);
+  return found;
+};
 const proposed = proposedIn.json;
 const expenditure = expenditureIn.json;
 const crosswalk = crosswalkIn.json;
@@ -618,28 +638,28 @@ const resourceMeta = {
 const deliverables = deliverablesIn.json.records;
 /** The id of a result on this site (?result=<id>): the same sha256 as
  * src/lib/budget-result-index.ts. */
-const resultId = (entityId, subprogrammeId, section, kind, result) =>
+const resultId = (kind, result) =>
   createHash("sha256")
     .update(
       JSON.stringify([
-        entityId,
-        subprogrammeId,
-        section.name,
-        section.source,
+        "ppb-result",
         kind,
-        result,
+        result.symbol,
+        result.label,
+        result.title,
       ]),
     )
     .digest("hex");
 /** `contents`: budget text sections, each with the id of its subprogramme
  * (undefined for the entity overview). */
 function resultsFacet(entity, contents, programmeId) {
-  const items = contents.flatMap(({ section, subprogrammeId }) =>
+  const items = contents.flatMap(({ section }) =>
     ["performance", "planned"].flatMap((kind) =>
       section[kind].map((result) => ({
         kind,
         result,
-        id: resultId(entity.id, subprogrammeId, section, kind, result),
+        id: resultId(kind, result),
+        achievement: resultAchievement(result, results.edition),
       })),
     ),
   );
@@ -649,25 +669,26 @@ function resultsFacet(entity, contents, programmeId) {
       (programmeId === undefined || record.subprogramme?.id === programmeId),
   ).length;
   if (!items.length && !delivered) return null;
-  const order = { performance: 0, planned: 1 };
   const examples = items
     .filter(({ result }) => result.title)
     .map((item, index) => ({ ...item, index }))
-    .sort((a, b) => order[a.kind] - order[b.kind] || a.index - b.index)
+    .sort(
+      (a, b) =>
+        Number(!a.achievement) - Number(!b.achievement) || a.index - b.index,
+    )
     .slice(0, 4)
-    .map(({ kind, result, id }) => ({
+    .map(({ kind, result, id, achievement }) => ({
       id,
       title: heading(result.title),
       kind,
-      year:
-        kind === "performance"
-          ? (result.performanceYear ?? results.priorityYear)
-          : results.edition,
+      achieved: Boolean(achievement),
+      year: achievement ? achievement.year : results.edition,
     }));
+  const achieved = items.filter((item) => item.achievement).length;
   return {
     results: items.length,
-    achieved: items.filter((item) => item.kind === "performance").length,
-    planned: items.filter((item) => item.kind === "planned").length,
+    achieved,
+    newForBudgetYear: items.length - achieved,
     deliverables: delivered,
     examples,
     entityId: entity.id,
@@ -751,8 +772,10 @@ for (const record of [...entities.values()].sort((a, b) =>
     }),
     results: record.results
       ? resultsFacet(record.results, [
-          ...record.results.overview.map((section) => ({ section })),
-          ...record.results.subprogrammes.flatMap((p) =>
+          ...siteEntity(record.results).overview.map((section) => ({
+            section,
+          })),
+          ...siteEntity(record.results).subprogrammes.flatMap((p) =>
             p.sections.map((section) => ({ section, subprogrammeId: p.id })),
           ),
         ])

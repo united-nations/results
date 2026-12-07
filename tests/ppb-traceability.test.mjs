@@ -177,7 +177,7 @@ test("'Show original' shows the source blocks verbatim", () => {
   assert.ok(instruments > 900, `${instruments}`);
 });
 
-test("a printed '–' stays no value: data, chart, table, card and share (A4)", () => {
+test("a printed '–' stays no value: data, chart, table and card (A4)", () => {
   let nulls = 0;
   for (const { result, kind } of records) {
     for (const figure of result.figures) {
@@ -198,8 +198,6 @@ test("a printed '–' stays no value: data, chart, table, card and share (A4)", 
     if (shown?.kind !== "figure") continue;
     for (const point of [...shown.actual, ...shown.planned])
       assert.ok(Number.isFinite(point.value), result.title);
-    const share = H.targetShare(shown);
-    assert.ok(share === null || Number.isFinite(share));
   }
   assert.ok(nulls > 1000, `${nulls} null points`);
   // Fig. 2.IV (Sect. 2 p. 15) prints "N/A" for 2025.
@@ -332,14 +330,16 @@ test("the printed part of each result is recorded, not used for status (D1)", ()
   );
 });
 
-test("the share of a target divides the values, not the shown values (R13)", () => {
+test("no share of a target is made by the site (D4)", () => {
+  // The site never sets a value against a target ("86 % of target"); it
+  // quotes the budget's own verdict (src/lib/target-verdict.ts).
+  assert.equal(H.targetShare, undefined);
   const { result, kind } = records.find(({ result }) =>
     result.figures.some((figure) => figure.label === "Figure 28.VII"),
   );
   const highlight = H.resultHighlight(result, kind, edition);
   assert.equal(highlight.source, "Figure 28.VII");
-  // 14.62 of 17 (shown "15" of "17"): 86 %, not 88 %.
-  assert.equal(H.targetShare(highlight), 86);
+  assert.ok(!("share" in highlight) && !("targetShare" in highlight));
 });
 
 test("chart labels hold no private-use glyph; dash labels print '–' (R2)", () => {

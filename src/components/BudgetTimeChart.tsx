@@ -9,7 +9,12 @@ import {
 } from "@un-eosg/ui/components/data-table";
 import { typography } from "@un-eosg/ui/typography";
 import { formatBudgetHeading } from "@/lib/budget-text";
-import type { Status, TimePoint, TimeSeries } from "@/lib/budget-time-series";
+import {
+  twoAxes,
+  type Status,
+  type TimePoint,
+  type TimeSeries,
+} from "@/lib/budget-time-series";
 import { cn } from "@/lib/utils";
 
 const colors = [
@@ -59,6 +64,13 @@ const detailNumber = new Intl.NumberFormat("en", {
   maximumFractionDigits: 20,
 });
 
+type Side = "primary" | "secondary";
+
+/** A time chart of budget values. Series on two value axes (a figure that
+ * prints a left and a right axis, e.g. Fig. 31.II.II: a count and a
+ * percentage) get one scale per side, as printed: the left scale for the
+ * main axis, the right scale for the second one. Never one shared scale
+ * for two units. */
 export function BudgetTimeChart({
   label,
   series,
@@ -66,6 +78,8 @@ export function BudgetTimeChart({
 }: {
   label: string;
   series: TimeSeries[];
+  /** One axis: the values are percentages. With two axes, each side is a
+   * percentage scale when all its series are. */
   percent?: boolean;
 }) {
   const points = series.flatMap((item) => item.points);
@@ -74,11 +88,30 @@ export function BudgetTimeChart({
   ].sort(([a], [b]) => a - b);
   const first = years[0][0];
   const last = years.at(-1)![0];
-  const values = points.map((point) => point.value);
-  const { bottom, top, ticks } = scaleTicks(
-    Math.min(...values),
-    Math.max(...values),
-  );
+  const dual = twoAxes(series);
+  const sideOf = (item: TimeSeries): Side =>
+    dual && item.axis === "secondary" ? "secondary" : "primary";
+  const sides = (
+    dual ? (["primary", "secondary"] as const) : (["primary"] as const)
+  ).map((side) => {
+    const items = series.filter((item) => sideOf(item) === side);
+    const values = items.flatMap((item) =>
+      item.points.map((point) => point.value),
+    );
+    const titles = [
+      ...new Set(items.map((item) => item.axisTitle).filter(Boolean)),
+    ];
+    return {
+      side,
+      items,
+      percent: dual ? items.every((item) => item.percent) : percent,
+      title: titles.join("; "),
+      ...scaleTicks(Math.min(...values), Math.max(...values)),
+    };
+  });
+  const scaleOf = (side: Side) =>
+    sides.find((entry) => entry.side === side) ?? sides[0];
+  const { ticks } = sides[0];
   // One colour and one legend entry per measure. A series whose name the
   // budget does not print keeps its own colour, keyed by the chart data's
   // name (R3: two unnamed series of Fig. 31.II.II are not one line).
@@ -93,16 +126,18 @@ export function BudgetTimeChart({
         : ""
       : formatBudgetHeading(key);
   const statuses = [...new Set(points.map(({ status }) => status))];
-  const suffix = percent ? "%" : "";
+  const suffixOf = (side: Side) => (scaleOf(side).percent ? "%" : "");
   const left = 54;
-  const right = 438;
+  const right = dual ? 406 : 438;
   const baseline = 166;
   const x = (year: number) =>
     first === last
       ? (left + right) / 2
       : left + ((year - first) / (last - first)) * (right - left);
-  const y = (value: number) =>
-    baseline - ((value - bottom) / (top - bottom)) * 150;
+  const y = (value: number, side: Side = "primary") => {
+    const { bottom, top } = scaleOf(side);
+    return baseline - ((value - bottom) / (top - bottom)) * 150;
+  };
   const color = (item: TimeSeries) =>
     colors[metrics.indexOf(metricKey(item)) % colors.length];
   const gap = (point: TimePoint, previous: TimePoint) =>
@@ -125,8 +160,28 @@ export function BudgetTimeChart({
                     style={{ backgroundColor: colors[index % colors.length] }}
                   />
                   {metricLabel(key) || "Other series"}
+                  {dual &&
+                    (series.some(
+                      (item) =>
+                        metricKey(item) === key && sideOf(item) === "secondary",
+                    )
+                      ? " (right scale)"
+                      : " (left scale)")}
                 </li>
               ))}
+            </ul>
+          )}
+          {dual && sides.some((entry) => entry.title) && (
+            // The axis titles as the chart prints them.
+            <ul className={`${typography.caption} space-y-1`}>
+              {sides.map((entry) =>
+                entry.title ? (
+                  <li key={entry.side}>
+                    {entry.side === "primary" ? "Left" : "Right"} scale:{" "}
+                    {formatBudgetHeading(entry.title)}
+                  </li>
+                ) : null,
+              )}
             </ul>
           )}
           {statuses.some((status) => status !== "unlabelled") && (
@@ -173,7 +228,7 @@ export function BudgetTimeChart({
                       <TableCell>{statusLabel[point.status]}</TableCell>
                       <TableCell numeric>
                         {detailNumber.format(point.value)}
-                        {suffix}
+                        {suffixOf(sideOf(item))}
                       </TableCell>
                     </TableRow>
                   )),
@@ -205,10 +260,25 @@ export function BudgetTimeChart({
               className={`${typography.caption} fill-current tabular-nums max-sm:text-base`}
             >
               {axisNumber.format(tick)}
-              {suffix}
+              {suffixOf("primary")}
             </text>
           </g>
         ))}
+        {dual &&
+          scaleOf("secondary").ticks.map((tick) => (
+            // The second scale on the right, without grid lines of its own.
+            <text
+              key={`right-${tick}`}
+              x={right + 7}
+              y={y(tick, "secondary")}
+              dy="0.32em"
+              textAnchor="start"
+              className={`${typography.caption} fill-current tabular-nums max-sm:text-base`}
+            >
+              {axisNumber.format(tick)}
+              {suffixOf("secondary")}
+            </text>
+          ))}
         {years.map(([year, period], index) =>
           years.length <= 7 ||
           index === 0 ||
@@ -245,9 +315,9 @@ export function BudgetTimeChart({
                 <line
                   key={point.year}
                   x1={x(previous.year)}
-                  y1={y(previous.value)}
+                  y1={y(previous.value, sideOf(item))}
                   x2={x(point.year)}
-                  y2={y(point.value)}
+                  y2={y(point.value, sideOf(item))}
                   stroke={color(item)}
                   strokeWidth="2.25"
                   strokeDasharray={
@@ -263,10 +333,10 @@ export function BudgetTimeChart({
                 {point.status === "unlabelled" ? (
                   <rect
                     x={x(point.year) - 2.8}
-                    y={y(point.value) - 2.8}
+                    y={y(point.value, sideOf(item)) - 2.8}
                     width="5.6"
                     height="5.6"
-                    transform={`rotate(45 ${x(point.year)} ${y(point.value)})`}
+                    transform={`rotate(45 ${x(point.year)} ${y(point.value, sideOf(item))})`}
                     fill="var(--background)"
                     stroke={color(item)}
                     strokeWidth="1.8"
@@ -274,7 +344,7 @@ export function BudgetTimeChart({
                 ) : (
                   <circle
                     cx={x(point.year)}
-                    cy={y(point.value)}
+                    cy={y(point.value, sideOf(item))}
                     r="3.7"
                     stroke={color(item)}
                     strokeWidth="1.8"
@@ -287,7 +357,7 @@ export function BudgetTimeChart({
                 )}
                 <circle
                   cx={x(point.year)}
-                  cy={y(point.value)}
+                  cy={y(point.value, sideOf(item))}
                   r="7"
                   fill="transparent"
                 >
@@ -296,7 +366,7 @@ export function BudgetTimeChart({
                       formatBudgetHeading(metricName(item.name)),
                       point.period,
                       statusLabel[point.status],
-                      detailNumber.format(point.value) + suffix,
+                      detailNumber.format(point.value) + suffixOf(sideOf(item)),
                     ]
                       .filter(Boolean)
                       .join(" · ")}

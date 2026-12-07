@@ -7,6 +7,8 @@ import test from "node:test";
 import { moduleAt } from "./moduleAt.mjs";
 
 const H = await moduleAt("src/lib/result-highlight.ts");
+const V = await moduleAt("src/lib/target-verdict.ts");
+const R = await moduleAt("src/lib/result-verdict.ts");
 const { shortEntityName } = await moduleAt(
   "src/components/variants/shared/units.ts",
 );
@@ -97,7 +99,6 @@ test("declines and notes respect the direction (A7)", () => {
   const days = highlight(withFigure("Figure 30.VIII"));
   assert.equal(days.lowerIsBetter, true);
   assert.equal(H.declined(days), false);
-  assert.equal(H.targetShare(days), null);
   // 29C.III: 102 data centres, target 92.
   const centres = highlight(withFigure("Figure 29C.III"));
   assert.equal(H.targetBelowValue(centres), false);
@@ -187,9 +188,6 @@ test("units: percentages show as percentages, fractions have a unit (A5)", () =>
       !/\bnumber\b/i.test(shown.fullLabel)
     )
       assert.equal(shown.percent, true, where);
-    // No share of target for percentages or lower-is-better figures.
-    if (shown.percent || shown.lowerIsBetter)
-      assert.equal(H.targetShare(shown), null, where);
   }
   // 2.56: "a global timely issuance rate of 93 per cent".
   const issuance = highlight(withFigure("Figure 2.VI"));
@@ -200,21 +198,47 @@ test("units: percentages show as percentages, fractions have a unit (A5)", () =>
   assert.equal(savings.currency, "USD");
 });
 
-test("the share of target is never rounded up to 100 (A8)", () => {
-  const transport = records.filter(({ result }) =>
-    result.figures.some((figure) =>
-      ["Figure 20.II", "Figure 23.X"].includes(figure.label),
+test("the card quotes the budget's verdict on the target, never a share (D4)", () => {
+  assert.equal(H.targetShare, undefined);
+  // 30.49: seven days against a target of nine days; the budget says
+  // whether the target was met, the site quotes it.
+  const days = withFigure("Figure 30.VIII").result;
+  const verdict = V.targetVerdict(days.narrative);
+  assert.ok(verdict, "Fig. 30.VIII prints a verdict");
+  assert.ok(days.narrative.includes(verdict.printed));
+  assert.equal(R.resultVerdict(days, edition).verdict, verdict.quote);
+  // Every quote is the printed phrase or its start: never site words.
+  let quoted = 0;
+  for (const { result } of records) {
+    const found = V.targetVerdict(result.narrative);
+    if (!found) continue;
+    quoted += 1;
+    assert.ok(result.narrative.includes(found.printed), result.title);
+    const start = found.quote.replace(/ …$/, "");
+    assert.ok(found.printed.startsWith(start), result.title);
+    assert.ok(found.quote.length <= 92, result.title);
+  }
+  assert.ok(quoted > 300, String(quoted));
+  // Two verdicts in one text: no quote (the card could not say which).
+  assert.equal(
+    V.targetVerdict(
+      "A met the planned target. B did not meet the target of 5.",
     ),
+    null,
   );
-  assert.equal(transport.length, 2);
-  for (const record of transport)
-    assert.equal(H.targetShare(highlight(record)), 99.7);
-  for (const record of records) {
-    const shown = highlight(record);
-    const share = H.targetShare(shown);
-    if (share === null) continue;
-    assert.ok(share < 100, record.result.title);
-    assert.ok(shown.actual.at(-1).value < shown.target.value);
+  assert.equal(V.targetVerdict("No verdict here."), null);
+});
+
+test("no site code computes or prints a share of a target (D4)", async () => {
+  const { readdirSync } = await import("node:fs");
+  const files = readdirSync("src", { recursive: true })
+    .filter((name) => /\.(ts|tsx)$/.test(name))
+    .map((name) => `src/${name}`);
+  assert.ok(files.length > 100);
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    assert.doesNotMatch(text, /targetShare/, file);
+    assert.doesNotMatch(text, /% of (the )?target|share of the target/i, file);
   }
 });
 

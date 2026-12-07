@@ -67,7 +67,7 @@ test("facets keep their datasets apart and are complete", () => {
       }
     }
     if (facet) {
-      assert.equal(facet.results, facet.achieved + facet.planned);
+      assert.equal(facet.results, facet.achieved + facet.newForBudgetYear);
       assert.ok(facet.examples.length <= 4);
     }
   }
@@ -126,4 +126,70 @@ test("each listed result has its id on Results; programme links open a unit", as
     else assert.match(href.searchParams.get("by"), /^(entity|programme):/);
   }
   assert.ok(examples > 500);
+});
+
+test("the programme page counts what the results page counts (D1, Section 23 under its office)", async () => {
+  const { moduleAt } = await import("./moduleAt.mjs");
+  const { indexedBudgetResults } = await moduleAt(
+    "src/lib/budget-result-index.ts",
+  );
+  const { resultAchievement } = await moduleAt("src/lib/result-highlight.ts");
+  const { secretariatResultCounts, isAchieved } = await moduleAt(
+    "src/lib/result-counts.ts",
+  );
+  // The rows as the results page builds them (the fields the counts read).
+  const rows = [...indexedBudgetResults.values()].flat().map((entry) => {
+    const achievement = resultAchievement(entry.result, results.edition);
+    return {
+      id: entry.reference.id,
+      reference: { entity: entry.reference.entity },
+      priority: "any",
+      ...(achievement ? { achievement } : {}),
+    };
+  });
+  const shared = secretariatResultCounts(rows);
+  const facets = Object.values(backbone.entities)
+    .map((entity) => entity.facets.results)
+    .filter(Boolean);
+  // In total.
+  const sum = (key) => facets.reduce((total, facet) => total + facet[key], 0);
+  assert.equal(sum("results"), shared.results);
+  assert.equal(sum("achieved"), shared.achieved);
+  assert.equal(sum("results"), 951);
+  assert.equal(sum("achieved"), 925);
+  // Per office.
+  const byEntity = Map.groupBy(rows, (row) => row.reference.entity);
+  for (const facet of facets) {
+    const own = byEntity.get(facet.entityId) ?? [];
+    const counts = secretariatResultCounts(own);
+    assert.equal(facet.results, counts.results, facet.entityId);
+    assert.equal(facet.achieved, counts.achieved, facet.entityId);
+  }
+  for (const [entity, own] of byEntity)
+    assert.ok(
+      facets.some((facet) => facet.entityId === entity && own.length),
+      `no programme page record counts the results of ${entity}`,
+    );
+  // Section 23: no results under the two budget units.
+  for (const facet of facets)
+    if (/advisory-services$/.test(facet.entityId))
+      assert.equal(facet.results, 0, facet.entityId);
+  // Each example tag says what the card status says.
+  const row = new Map(rows.map((entry) => [entry.id, entry]));
+  const records = [
+    ...Object.values(backbone.entities),
+    ...Object.values(backbone.subprogrammes),
+  ];
+  for (const record of records)
+    for (const example of record.facets.results?.examples ?? []) {
+      assert.equal(
+        example.achieved,
+        isAchieved(row.get(example.id)),
+        example.title,
+      );
+      assert.equal(
+        example.year,
+        example.achieved ? results.edition - 2 : results.edition,
+      );
+    }
 });

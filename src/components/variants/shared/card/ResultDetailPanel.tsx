@@ -5,7 +5,12 @@ import { ChevronDown, CircleDashed, Globe, MapPin } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { BudgetResultDetails } from "@/components/BudgetResultDetails";
 import { overviewResultEntries } from "@/lib/budget-overview";
-import { narrativeSource } from "@/lib/budget-citation";
+import {
+  budgetDocumentHref,
+  narrativeSource,
+  type BudgetCitation,
+} from "@/lib/budget-citation";
+import type { BudgetResult } from "@/lib/programme-budget";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -17,6 +22,7 @@ import {
 import { Eyebrow, Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
 import {
+  achievementLabel,
   achievementOrder,
   resultProgramme,
   resultStatus,
@@ -24,6 +30,7 @@ import {
   statementLead,
   statementSiteMadeText,
   statusSiteMadeText,
+  technicalCooperation,
 } from "./describe";
 import { FigureSummary, figureSiteMadeText } from "./FigureChart";
 import { Highlight } from "./Highlight";
@@ -131,6 +138,145 @@ function Narrative({ text, query }: { text: string; query?: string | null }) {
   );
 }
 
+/** Section 23: what the result contributes to, as the budget prints it
+ * in the result heading, with a link to each result it names (on this
+ * site) and the printed heading in "Show original". */
+function Contribution({
+  result,
+  record,
+  edition,
+  onOpenResultId,
+}: {
+  result: ExplorerResult;
+  record?: BudgetResult;
+  edition: number;
+  onOpenResultId?: (id: string) => void;
+}) {
+  const cooperation = technicalCooperation(result);
+  if (!cooperation) return null;
+  const heading = record?.blocks.filter(
+    (block) => block.role === "result_heading",
+  );
+  const pages = [
+    ...new Set(
+      (heading ?? [])
+        .map((block) => block.page)
+        .filter((page): page is number => page !== null),
+    ),
+  ];
+  const citation: BudgetCitation | null = record
+    ? {
+        symbol: record.symbol,
+        locator: "result heading",
+        pages,
+        ...(pages.length ? {} : { missReason: "not found" }),
+      }
+    : null;
+  return (
+    <section className={styles.panelSection} aria-label="Technical cooperation">
+      <p className={styles.panelSmall}>{cooperation.lead} · contributes to:</p>
+      <ul className={styles.panelStatement}>
+        {cooperation.targets.map((target) => (
+          <li key={`${target.printed}-${target.id}`}>
+            {onOpenResultId ? (
+              <button
+                type="button"
+                className="text-start font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
+                onClick={() => onOpenResultId(target.id)}
+              >
+                {target.resultTitle}
+              </button>
+            ) : (
+              <a
+                href={`?result=${target.id}`}
+                className="font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
+                onClick={(event) => {
+                  // Keep the other parameters of the page (view=, filters):
+                  // the href alone would drop them.
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("result", target.id);
+                  window.location.assign(url);
+                }}
+              >
+                {target.resultTitle}
+              </a>
+            )}{" "}
+            <span className="text-muted-foreground">
+              ({target.label}, subprogramme {target.subprogramme}
+              {target.component !== undefined &&
+                `, component ${target.component}`}
+              , A/{edition - 1946}/6 (Sect. {target.section}))
+            </span>
+          </li>
+        ))}
+      </ul>
+      {citation && heading && (
+        <SourceCitation
+          citation={citation}
+          original={heading.map((block) => ({
+            role: block.role,
+            raw: block.raw,
+          }))}
+        />
+      )}
+    </section>
+  );
+}
+
+/** A reviewed note where the budget's chart and text disagree (Figure
+ * 17.II): both values stay as printed; the note names the paragraph and
+ * the figure, each linked to its page. */
+function SourceNotes({ record }: { record?: BudgetResult }) {
+  if (!record?.sourceNotes?.length) return null;
+  return (
+    <>
+      {record.sourceNotes.map((note) => (
+        <div
+          key={`${note.figure}-${note.paragraph}`}
+          role="note"
+          className={styles.panelSmall}
+        >
+          <p>
+            <span className="font-semibold text-foreground">
+              Note on the source:
+            </span>{" "}
+            {note.text}
+          </p>
+          <p>
+            {record.symbol}, para. {note.paragraph},{" "}
+            <a
+              href={budgetDocumentHref(record.symbol, note.paragraphPage)}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4"
+            >
+              p. {note.paragraphPage}
+            </a>
+            ; {note.figure},{" "}
+            <a
+              href={budgetDocumentHref(record.symbol, note.figurePage)}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4"
+            >
+              p. {note.figurePage}
+            </a>
+          </p>
+        </div>
+      ))}
+    </>
+  );
+}
+
 /** Other results of the same subprogramme as compact result cards (the
  * same card as on the page, size "sm"); a card opens that result in this
  * panel. The first few, then "Show all". */
@@ -225,6 +371,7 @@ export function ResultDetailPanel({
   query,
   related,
   onOpenResult,
+  onOpenResultId,
 }: {
   result: ExplorerResult;
   context: SecretariatContext;
@@ -240,6 +387,9 @@ export function ResultDetailPanel({
   related?: readonly ExplorerResult[];
   /** Opens another result in this panel (for the related list). */
   onOpenResult?: (result: ExplorerResult) => void;
+  /** Opens a result by its id in this panel (the result a Section 23
+   * result contributes to); without it, a `?result=` link. */
+  onOpenResultId?: (id: string) => void;
 }) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
@@ -313,6 +463,9 @@ export function ResultDetailPanel({
               highlight?.kind === "figure" ? "Key figure" : "Key statement"
             }
           >
+            {highlight && achievementLabel(result) && (
+              <Eyebrow>{achievementLabel(result)}</Eyebrow>
+            )}
             {highlight?.kind === "figure" && (
               <>
                 <FigureSummary
@@ -384,10 +537,31 @@ export function ResultDetailPanel({
             {highlight?.kind === "statement" && (
               <SiteMade>{statementSiteMadeText(highlight)}</SiteMade>
             )}
+            {result.verdict && (
+              // The budget's own words on the planned target (D4), from
+              // the result text below (its citation covers them).
+              <p className={styles.panelSmall}>
+                The budget text says: “{result.verdict}”
+              </p>
+            )}
+            <SourceNotes record={budget.record} />
           </section>
         )}
 
+        <Contribution
+          result={result}
+          record={budget.record}
+          edition={edition}
+          onOpenResultId={onOpenResultId}
+        />
+
         <section aria-label="Result text" className="space-y-3">
+          {budget.record?.part && (
+            // The printed part of the budget the text stands in: for a
+            // "Proposed programme plan for 2027" result the text is the
+            // plan, even where a 2025 value leads the panel (D1).
+            <Eyebrow as="div">{budget.record.part.heading}</Eyebrow>
+          )}
           {budget.record ? (
             budget.record.narrative ? (
               <>
@@ -471,7 +645,7 @@ export function ResultDetailPanel({
         {(result.beneficiaries.length > 0 || where) && (
           // "For whom" and "Where" are not budget text (C4, D6).
           <p className={styles.tagSource}>
-            Tags: OICT classification, not in the budget
+            Tags: separate classification, not in the budget
           </p>
         )}
 

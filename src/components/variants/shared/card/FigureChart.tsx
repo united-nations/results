@@ -3,7 +3,6 @@ import {
   figureValueText,
   shownValue,
   targetBelowValue,
-  targetShare,
   type HighlightPoint,
   type ResultHighlight,
 } from "@/lib/result-highlight";
@@ -14,7 +13,9 @@ import styles from "./card.module.css";
 type Figure = Extract<ResultHighlight, { kind: "figure" }>;
 
 /** How a figure is drawn:
- * - "progress": an actual value and a higher target → progress bar;
+ * - "progress": an actual value and a higher target → both values in
+ *   words (no bar: the site does not set the value against the target,
+ *   owner decision D4);
  * - "neutral": an actual value and a target at or below it (lower may be
  *   better, or the basis changed) → both values in words, no graphic;
  * - "trend": two or more actual values that really change → line;
@@ -48,7 +49,7 @@ export function figureMode(figure: Figure): FigureMode {
 }
 
 /** One line of plain words that carries the numbers, year first (D3):
- * "2025: 54 · target 2027: 60 (90% of target)", "2023: 128 → 2025: 98",
+ * "2025: 54 · target 2027: 60", "2023: 128 → 2025: 98",
  * "Target 2027: 60". Lower-is-better targets say "or fewer"/"or lower".
  * A target below the 2025 value where higher is better (F3): the card
  * (default) shows only "2025: 1,438"; `detail` (panel) shows both and a
@@ -64,7 +65,6 @@ export function FigureCaption({
   const { actual, planned, target, percent } = figure;
   const latest = actual.at(-1);
   const first = actual[0];
-  const mode = figureMode(figure);
   const shown = [latest, target, first, ...planned].filter(
     (point): point is HighlightPoint => !!point,
   );
@@ -97,23 +97,19 @@ export function FigureCaption({
       </span>
     );
   }
-  if (latest && target) {
-    const value = mode === "progress" ? targetShare(figure) : null;
+  if (latest && target)
+    // No site-made ratio to the target (D4): the 2027 target is not the target of
+    // the 2025 value. The budget's own verdict shows with the card
+    // (ExplorerResult `verdict`, src/lib/result-verdict.ts).
     return (
       <span className={styles.caption}>
         <span>
           {latest.period}: <strong>{text(latest)}</strong> · target{" "}
           {target.period}: <strong>{text(target)}</strong>
           {orLess}
-          {value !== null && (
-            // Not in the budget: the site divides the two values (C3);
-            // figureSiteMadeText says so in words.
-            <span> ({value}% of target)</span>
-          )}
         </span>
       </span>
     );
-  }
   if (latest)
     return (
       <span className={styles.caption}>
@@ -142,37 +138,6 @@ export function FigureCaption({
             {orLess}
           </>
         )}
-      </span>
-    </span>
-  );
-}
-
-/** Slim bar from zero: filled to the actual value, with a tick at the
- * target. Percentages use a 0–100 scale; counts use 0–target. */
-export function FigureProgress({
-  figure,
-  size = "md",
-}: {
-  figure: Figure;
-  size?: "md" | "lg";
-}) {
-  const latest = figure.actual.at(-1);
-  const { target, percent } = figure;
-  if (!latest || !target) return null;
-  const scale = percent ? Math.max(100, target.value) : target.value;
-  const fill = Math.max(0, Math.min(1, latest.value / scale));
-  const tick = Math.min(1, target.value / scale);
-  return (
-    <span className={styles.progress} data-size={size} aria-hidden>
-      <span className={styles.progressTrack}>
-        <span
-          className={styles.progressFill}
-          style={{ width: `${fill * 100}%` }}
-        />
-        <span
-          className={styles.progressTick}
-          style={{ left: `${tick * 100}%` }}
-        />
       </span>
     </span>
   );
@@ -366,44 +331,29 @@ function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
 
 /** What the site made of a figure (C3, R8), in words for a visible line
  * and for screen readers: the value is printed in the budget, but the
- * site chose it and wrote its label; the share of the target and the note
- * on a lower target are the site's own. `detail`: the panel, which
- * shows the note. */
+ * site chose it and wrote its label; the note on a lower target is the
+ * site's own. `detail`: the panel, which shows the note. The site
+ * calculates no number (D4). */
 export function figureSiteMadeText(figure: Figure, detail = true) {
   const latest = figure.actual.at(-1);
   const { target } = figure;
   const parts = [`Chosen and labelled by this site from ${figure.source}`];
-  if (latest && target && targetBelowValue(figure)) {
-    // The card shows no note (FigureCaption without `detail`).
-    if (detail) parts.push("the note on the target is by this site");
-  } else if (
-    latest &&
-    target &&
-    figureMode(figure) === "progress" &&
-    targetShare(figure) !== null
-  )
-    parts.push("the share of the target is calculated by this site");
+  // The card shows no note (FigureCaption without `detail`).
+  if (latest && target && targetBelowValue(figure) && detail)
+    parts.push("the note on the target is by this site");
   return parts.join("; ") + ".";
 }
 
-/** The share of the target, or a neutral note, for a figure whose chart
- * already names the values (panel). Null when there is nothing to add. */
+/** A neutral note for a figure whose chart already names the values
+ * (panel): the target is lower than the value. Null when there is
+ * nothing to add. */
 function FigureNote({ figure }: { figure: Figure }) {
   const latest = figure.actual.at(-1);
   const { target } = figure;
-  if (!latest || !target) return null;
-  if (targetBelowValue(figure))
-    return (
-      <span className={styles.caption}>
-        The {target.period} target is lower than the {latest.period} value.
-      </span>
-    );
-  const share = figureMode(figure) === "progress" ? targetShare(figure) : null;
-  if (share === null) return null;
+  if (!latest || !target || !targetBelowValue(figure)) return null;
   return (
     <span className={styles.caption}>
-      <strong>{share}%</strong> of the {target.period} target reached in{" "}
-      {latest.period}
+      The {target.period} target is lower than the {latest.period} value.
     </span>
   );
 }
@@ -520,12 +470,7 @@ export function FigureSummary({
           <span className="sr-only">{chartText}</span>
         </>
       ) : (
-        <>
-          {mode === "progress" && (
-            <FigureProgress figure={figure} size={graphicSize} />
-          )}
-          <FigureCaption figure={figure} detail={detail} />
-        </>
+        <FigureCaption figure={figure} detail={detail} />
       )}
     </span>
   );

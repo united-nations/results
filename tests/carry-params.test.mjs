@@ -9,6 +9,9 @@ import { carryParams, withCarried } from "../src/lib/carry-params.ts";
 const transpile = (source) =>
   `data:text/javascript;base64,${Buffer.from(ts.transpile(source, { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext })).toString("base64")}`;
 const searchText = new URL("../src/lib/search-text.ts", import.meta.url).href;
+const counts = transpile(
+  readFileSync(new URL("../src/lib/result-counts.ts", import.meta.url), "utf8"),
+);
 const explorer = transpile(
   readFileSync(
     new URL("../src/lib/result-explorer.ts", import.meta.url),
@@ -25,6 +28,7 @@ const { sentenceParamKeys: sentence } = await import(
       "utf8",
     )
       .replaceAll('"@/lib/result-explorer"', JSON.stringify(explorer))
+      .replaceAll('"@/lib/result-counts"', JSON.stringify(counts))
       .replaceAll('"@/lib/search-text"', JSON.stringify(searchText)),
   )
 );

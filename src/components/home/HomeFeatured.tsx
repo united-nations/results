@@ -10,8 +10,9 @@ import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
 import { HOME_COPY, HOME_DATA } from "./sources";
 
-/** A few achieved results with real figures. A card opens the full result
- * in the shared side panel; the links go on to all results. */
+/** One lead result per priority area (home-data.ts), each achieved in
+ * the reported year. A card opens the full result in the shared side
+ * panel; the links go on to all results. */
 export function HomeFeatured({
   results,
   context,
@@ -21,7 +22,7 @@ export function HomeFeatured({
   results: ExplorerResult[];
   context: SecretariatContext;
   edition: number;
-  /** Number of results in the default results view. */
+  /** Results of the default results view (src/lib/result-counts.ts). */
   total: number;
 }) {
   const year = edition - 2;
@@ -33,10 +34,9 @@ export function HomeFeatured({
           <SectionTitle
             id="home-featured"
             className="mt-3"
-            light=" to show for them"
             {...srcAttrs("repo", HOME_COPY)}
           >
-            Results, with the numbers
+            Results in {year}
           </SectionTitle>
         </div>
         <Link
@@ -52,7 +52,7 @@ export function HomeFeatured({
         className="mt-8 grid gap-5 md:grid-cols-3"
         {...srcAttrs(
           "data",
-          `${HOME_DATA} featured (data/ppb-2027.json results with figures)`,
+          `${HOME_DATA} featured (data/ppb-2027.json; order: data/featured-results-2027.json)`,
           "Titles and figures from the programme budget; cards not marked inside.",
         )}
       >

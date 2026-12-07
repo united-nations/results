@@ -42,10 +42,33 @@ const requiredColumns = {
     "value_printed",
     "value_decimals",
     "value_cache",
+    // Export 3: the value axis of each series (one scale per side).
+    "series_chart_type",
+    "series_axis",
+    "series_axis_title",
+    "series_axis_shown",
   ],
   results_figures: ["caption_position", "unit_line", "figure_notes"],
   results_performance_measures: ["row_index", "n_data_rows"],
   results_source_blocks: ["text_raw", "page", "page_miss_reason"],
+  // Export 3: the office that does the work (Section 23 components, from
+  // the caption of their deliverables table; annexes with their own
+  // results, e.g. the Office of the Victims’ Rights Advocate).
+  results_areas: ["implementing_entity", "implementing_entity_source"],
+  results_performance_narratives: [
+    "implementing_entity",
+    "implementing_entity_source",
+  ],
+  results_source_notes: [
+    "symbol",
+    "result_position",
+    "figure_label",
+    "kind",
+    "text",
+    "paragraph_number",
+    "paragraph_page",
+    "figure_page",
+  ],
 };
 function dataset(name) {
   const block = read(join(portalData, "ppb", name, `${edition}.json`), name);
@@ -79,6 +102,7 @@ const figures = dataset("results_figures");
 const figureLinks = dataset("results_figure_links");
 const figurePoints = dataset("ppb_figure_points");
 const sourceBlocks = dataset("results_source_blocks");
+const sourceNotes = dataset("results_source_notes");
 const annotations = read(annotationsFile, "chart_annotations");
 const missingChartValues = new Set(
   annotations.missing.map((point) => JSON.stringify(point)),
@@ -100,6 +124,16 @@ for (const name of ["narratives", "document_outline"]) {
   );
 }
 
+/** Offices without a priority area in the Open UN overview, with the area
+ * the owner chose (December 2026). The Senior Representative (Iraq/Kuwait
+ * missing persons and property, A/81/6 (Sect. 3)/Add.2) is a Sect. 3
+ * political office like the others in "Maintenance of international peace
+ * and security". */
+const reviewedPriority = {
+  "Senior Representative for the implementation of Security Council resolution 2792 (2025)":
+    "Maintenance of international peace and security",
+};
+const usedReviewedPriority = new Set();
 const priorities = [
   "Maintenance of international peace and security",
   "Promotion of sustained economic growth and sustainable development",
@@ -361,7 +395,36 @@ for (const row of [...performance, ...planned]) {
   };
   for (const position of clean(row.narrative_positions).split("|"))
     if (position) item.narrativeLines.add(Number(position));
+  // The office that does the work, as printed (export 3): set for the
+  // Section 23 components and for annexes that are an office's own unit.
+  const implementing = clean(row.implementing_entity);
+  assert.equal(
+    Boolean(implementing),
+    Boolean(clean(row.implementing_entity_source)),
+    `Implementing entity without its source: ${row.symbol} ${row.result_title}`,
+  );
+  if (implementing) {
+    const entity = {
+      name: implementing,
+      source: clean(row.implementing_entity_source),
+    };
+    if (item.implementingEntity)
+      assert.deepEqual(
+        item.implementingEntity,
+        entity,
+        `Two implementing entities: ${row.symbol} ${row.result_title}`,
+      );
+    item.implementingEntity = entity;
+  }
 }
+// Section 23 is the regular programme of technical cooperation: every one
+// of its results names the office that does the work (R10).
+for (const row of [...performance, ...planned])
+  if (String(row.section) === "23")
+    assert(
+      clean(row.implementing_entity),
+      `Section 23 result without an implementing entity: ${row.result_title}`,
+    );
 for (const row of measures) {
   const item = ownResult(row);
   const table = clean(row.table_label);
@@ -438,6 +501,19 @@ for (const row of figures) {
       const percentageScale = chartPercentages.get(
         JSON.stringify([first.symbol, first.chart_part, first.series_index]),
       );
+      // The value axis of the series (export 3): the chart draws one scale
+      // per side, never one shared scale for two units (29 figures print
+      // valued series on two sides, e.g. Fig. 31.II.II: a count on the
+      // left, a percentage on the right).
+      assert(
+        values.every(
+          (point) =>
+            point.series_axis === first.series_axis &&
+            point.series_axis_title === first.series_axis_title &&
+            point.series_chart_type === first.series_chart_type,
+        ) && ["left", "right", "bottom", "top"].includes(first.series_axis),
+        `Axis differs within a series or is unknown: ${row.figure_label}`,
+      );
       const printed = clean(first.series_name_printed);
       const data = clean(first.series_name);
       const nameSource = first.series_name_printed_source;
@@ -458,6 +534,15 @@ for (const row of figures) {
         ...(nameSource === "axis_title" ? { nameFrom: "axis title" } : {}),
         ...(data !== printed ? { dataName: data } : {}),
         ...(percentageScale ? { percent: true } : {}),
+        // "left"/"bottom" is the main value axis, "right"/"top" the
+        // second one.
+        axis: ["right", "top"].includes(first.series_axis)
+          ? "secondary"
+          : "primary",
+        ...(clean(first.series_axis_title)
+          ? { axisTitle: clean(first.series_axis_title) }
+          : {}),
+        chartType: clean(first.series_chart_type),
         points: values.map((point) => {
           // Null: the budget prints no value here ("–", a placeholder or
           // no label; A4). It stays "no value", never 0.
@@ -558,15 +643,121 @@ function sourceBlock(block) {
     ...(clean(block.footnotes) ? { footnotes: clean(block.footnotes) } : {}),
   };
 }
+// Section 23 (regular programme of technical cooperation): each of its
+// results says which result of the implementing office's own section it
+// contributes to, in its printed heading, e.g. "… – Improved economic and
+// financial governance … – (Result 3 of subprogramme 1 (A/81/6 (Sect.
+// 18)))" or "… – (Programme performance in 2025 of subprogramme 3 (A/81/6
+// (Sect. 21)))". One record can name up to five. `contributesTo` holds
+// each printed cross-reference; the site links the result to the one it
+// contributes to. These are results of their own (owner,
+// 7 Dec 2026). The printed spelling varies ("Sect.9", "A/81/6 Sect.
+// 19)))", "performance in 2025, …"), so the pattern is loose; every
+// Section 23 record must have at least one, and every "(A/81/6 …" in its
+// heading must be read (R10).
+const crossReferenceStats = { records: 0, references: 0 };
+const crossReferencePattern =
+  /\((Result (\d+) of|Programme performance in (\d{4}),? (?:of )?)\s*subprogramme (\d+)(?:, component (\d+))? \(A\/\d+\/\d+ \(?Sect\. ?(\d+[A-Z]?)\)\)\)?/g;
+function crossReferencesOf(item, blocks) {
+  const heading = blocks.find((block) => block.role === "result_heading");
+  const text = flat(heading ? rawText(heading) : "");
+  const sectionTwentyThree = / \(Sect\. 23\)$/.test(item.symbol);
+  const matches = [...text.matchAll(crossReferencePattern)];
+  if (!sectionTwentyThree) {
+    assert.equal(
+      matches.length,
+      0,
+      `Cross-reference outside Section 23: ${item.symbol} ${item.title}`,
+    );
+    return [];
+  }
+  assert(
+    matches.length > 0,
+    `Section 23 result without a printed cross-reference: ${item.title}`,
+  );
+  assert.equal(
+    matches.length,
+    text.match(/\(A\/\d+\/\d+ /g)?.length,
+    `Unread cross-reference in Section 23 heading: ${text}`,
+  );
+  crossReferenceStats.records += 1;
+  crossReferenceStats.references += matches.length;
+  return matches.map((match) => {
+    // The printed title is the " – " part just before the cross-reference.
+    const title = text.slice(0, match.index).split(" – ").at(-2)?.trim();
+    assert(title, `No title before cross-reference: ${match[0]}`);
+    return {
+      section: match[6],
+      subprogramme: Number(match[4]),
+      ...(match[5] ? { component: Number(match[5]) } : {}),
+      label: match[2]
+        ? `Result ${match[2]}`
+        : `Programme performance in ${match[3]}`,
+      title,
+      printed: match[0],
+    };
+  });
+}
+// Reviewed notes on printed figures whose chart and text disagree
+// (results_source_notes, export 3; Figure 17.II prints 57 in the chart and
+// 14 per cent in para. 17.29). Joined on (symbol, result position); every
+// note must reach a result that holds its figure.
+const notesByResult = Map.groupBy(
+  sourceNotes.filter((note) => note.result_position !== null),
+  (note) => `${note.symbol}|${note.result_position}`,
+);
+const usedNotes = new Set();
+function notesOf(item) {
+  return [...item.positions].flatMap((position) =>
+    (notesByResult.get(`${item.symbol}|${position}`) ?? []).map((note) => {
+      assert(
+        item.figures.some(
+          (figure) => figure.label === clean(note.figure_label),
+        ),
+        `Source note on a figure the result does not hold: ${note.symbol} ${note.figure_label}`,
+      );
+      for (const key of ["kind", "text"])
+        assert(clean(note[key]), `Source note without ${key}: ${note.symbol}`);
+      assert(
+        Number.isInteger(note.paragraph_page) &&
+          Number.isInteger(note.figure_page),
+        `Source note without pages: ${note.symbol} ${note.figure_label}`,
+      );
+      // The export types the paragraph number as a number (17.29): the
+      // printed one comes from the result's own blocks.
+      const paragraph = blocksOf(item).find(
+        (block) =>
+          block.paragraph_number &&
+          Number(clean(block.paragraph_number)) === note.paragraph_number,
+      );
+      assert(
+        paragraph && pageOf(paragraph) === note.paragraph_page,
+        `Source note paragraph ${note.paragraph_number} is not a block of its result on p. ${note.paragraph_page}: ${note.symbol}`,
+      );
+      usedNotes.add(note);
+      return {
+        kind: clean(note.kind),
+        figure: clean(note.figure_label),
+        text: clean(note.text),
+        paragraph: clean(paragraph.paragraph_number),
+        paragraphPage: note.paragraph_page,
+        figurePage: note.figure_page,
+      };
+    }),
+  );
+}
 const linkStats = { narrative: 0, heading: 0, instrument: 0, none: 0 };
-function attachSources(item) {
-  const blocks = [...item.positions]
+function blocksOf(item) {
+  return [...item.positions]
     .flatMap((position) => {
       const found = blocksByResult.get(`${item.symbol}|${position}`);
       assert(found?.length, `No source blocks: ${item.symbol} ${position}`);
       return found;
     })
     .toSorted((a, b) => a.position - b.position);
+}
+function attachSources(item) {
+  const blocks = blocksOf(item);
   const narrativeBlocks = blocks.filter((block) =>
     item.narrativeLines.has(block.position),
   );
@@ -585,6 +776,10 @@ function attachSources(item) {
     ...sourceBlock(block),
     ...(item.narrativeLines.has(block.position) ? { narrative: true } : {}),
   }));
+  const references = crossReferencesOf(item, blocks);
+  if (references.length) item.contributesTo = references;
+  const notes = notesOf(item);
+  if (notes.length) item.sourceNotes = notes;
   // The link opens the page that holds the result's own text: its first
   // narrative line, else its heading, else its first table or figure.
   const heading = blocks.find((block) => block.role === "result_heading");
@@ -782,12 +977,27 @@ function getEntity(identity) {
       (amounts.get(cell.priority_area) ?? 0) + cell.amount,
     );
   }
-  const mappedPriorities = priorities.filter(
+  const fromData = priorities.filter(
     (priority) => (amounts.get(priority) ?? 0) > 0,
   );
+  // A reviewed priority area for an office that the Open UN overview gives
+  // none (owner decision, December 2026). Fails loudly once the data gives
+  // one: then remove the entry.
+  const reviewed = reviewedPriority[name];
+  if (reviewed) {
+    assert.deepEqual(
+      fromData,
+      [],
+      `${name}: the data now gives ${fromData.join(", ")}; remove its reviewedPriority entry`,
+    );
+    assert(priorities.includes(reviewed), `${name}: unknown area ${reviewed}`);
+    usedReviewedPriority.add(name);
+  }
+  const mappedPriorities = reviewed ? [reviewed] : fromData;
   const mainPriority =
-    mappedPriorities.toSorted((a, b) => amounts.get(b) - amounts.get(a))[0] ??
-    null;
+    mappedPriorities.toSorted(
+      (a, b) => (amounts.get(b) ?? 0) - (amounts.get(a) ?? 0),
+    )[0] ?? null;
   const item = {
     id,
     code: code ?? null,
@@ -1017,6 +1227,69 @@ assert.equal(
   populatedSections.size,
   "Missing section metadata",
 );
+// Texts of a whole budget section that no office owns (export 5): the
+// strategy narrative of a section without a printed owner (A/81/6
+// (Sect. 23), para. 23.13 (b)–(c); Sect. 35) and the section-only source
+// notes (kind "objective_printed_elsewhere": Sect. 23 prints no objective
+// of its own). Kept apart from `entities` and `budgetSections` (the
+// deliverables mapping reads those). The site shows them in the panel of
+// a section it opens; Sect. 35 has no results and is not opened.
+const sectionTexts = {};
+const sectionText = (section, symbol) =>
+  (sectionTexts[section] ??= { symbol, strategy: [], notes: [] });
+for (const item of strategy) {
+  if (usedStrategy.has(item) || !clean(item.text)) continue;
+  const outline = outlineByPosition.get(
+    `${item.symbol}|${item.position_start}`,
+  );
+  assert(outline, `No outline row for the strategy of ${item.symbol}`);
+  const entry = sectionText(String(item.section), item.symbol);
+  assert.equal(
+    entry.symbol,
+    item.symbol,
+    `Two fascicles for section ${item.section}`,
+  );
+  entry.strategy.push({
+    heading: plainHeading(leaf(item.unit_path)),
+    source: doc(item.symbol, outline.page),
+    text: clean(item.text),
+    blocks: strategyBlocks(item),
+  });
+  usedStrategy.add(item);
+}
+for (const note of sourceNotes.filter(
+  (entry) => entry.result_position === null,
+)) {
+  for (const key of ["kind", "text"])
+    assert(clean(note[key]), `Section note without ${key}: ${note.symbol}`);
+  // The export types the paragraph number as a number (23.13): the printed
+  // one comes from the outline of the fascicle, on the printed page.
+  const printedNumber = (row) =>
+    /^(\d+[A-Z]?\.\d+)\s/u.exec(clean(row.text))?.[1];
+  const found = (outlineBySymbol.get(note.symbol) ?? []).filter(
+    (row) =>
+      row.node_kind === "text" &&
+      printedNumber(row) === String(note.paragraph_number),
+  );
+  assert.equal(
+    found.length,
+    1,
+    `Section note paragraph ${note.paragraph_number}: ${found.length} rows in ${note.symbol}`,
+  );
+  const [paragraph] = found;
+  assert(
+    paragraph && pageOf(paragraph) === note.paragraph_page,
+    `Section note paragraph ${note.paragraph_number} not on p. ${note.paragraph_page}: ${note.symbol}`,
+  );
+  sectionText(String(note.section), note.symbol).notes.push({
+    kind: clean(note.kind),
+    text: clean(note.text),
+    paragraph: printedNumber(paragraph),
+    paragraphPage: note.paragraph_page,
+    raw: clean(paragraph.text),
+  });
+  usedNotes.add(note);
+}
 const snapshot = {
   edition,
   priorityYear: expenses.meta.year,
@@ -1024,6 +1297,7 @@ const snapshot = {
   hashes,
   priorities,
   budgetSections,
+  sectionTexts,
   entities: output,
 };
 // No private-use glyph reaches the site (R2): web fonts show it as a box.
@@ -1044,6 +1318,20 @@ console.log(
 console.log(
   `Result links: ${linkStats.narrative} to the first narrative line, ${linkStats.heading} to the heading, ${linkStats.instrument} to a table or figure, ${linkStats.none} without a page. Objective pages: ${objectiveStats.found} found. Dash labels made "–": ${[...dashStats].map(([code, count]) => `${count} ${code}`).join(", ") || "none"}.`,
 );
+console.log(
+  `Section 23 cross-references: ${crossReferenceStats.records} results name ${crossReferenceStats.references} results of other sections they contribute to (contributesTo).`,
+);
+assert.equal(
+  usedNotes.size,
+  sourceNotes.length,
+  "A source note joins no result or section",
+);
+console.log(`Source notes: ${usedNotes.size} joined.`);
+for (const name of Object.keys(reviewedPriority))
+  assert(
+    usedReviewedPriority.has(name),
+    `reviewedPriority: no office "${name}"`,
+  );
 console.log(
   "Unclassified:",
   output

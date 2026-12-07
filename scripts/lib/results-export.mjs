@@ -15,6 +15,9 @@ export const requiredResultsDatasets = [
   "ppb_figure_points",
   "budget_entity_groups",
   "results_source_blocks",
+  // Export 3 (producer e2c8a01): reviewed notes on printed figures whose
+  // text and chart disagree (Figure 17.II).
+  "results_source_notes",
 ];
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 

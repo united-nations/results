@@ -8,16 +8,17 @@ import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { priorityAreaPhoto } from "@/lib/priority-area-context";
 import {
   budgetEdition,
-  budgetEntities,
+  entityArea,
+  findBudgetEntity,
   budgetSections,
 } from "@/lib/programme-budget";
-import {
-  declined,
-  hasUnitFigure,
-  resultAchievement,
-  resultHighlight,
-} from "@/lib/result-highlight";
+import { resultAchievement, resultHighlight } from "@/lib/result-highlight";
+import { homeLeads } from "@/lib/editorial-order";
+import { editorialEntries } from "@/lib/editorial-ranking";
+import { secretariatResultCounts } from "@/lib/result-counts";
 import { resultThumbnail } from "@/lib/result-thumbnail";
+import { resolveContribution } from "@/lib/result-contributions";
+import { resultVerdict } from "@/lib/result-verdict";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
 import {
@@ -46,9 +47,6 @@ function explorerResults(): ExplorerResult[] {
     taggedEntities.flatMap((entity) =>
       entity.results.map((result) => [result.id, result] as const),
     ),
-  );
-  const priorities = new Map(
-    budgetEntities.map((entity) => [entity.id, entity.mainPriority ?? "Other"]),
   );
   const sections = new Map(
     budgetSections.map((section) => [section.section, section]),
@@ -105,8 +103,15 @@ function explorerResults(): ExplorerResult[] {
           : undefined,
         thumbnail: resultThumbnail(result, budgetEdition),
         highlight: resultHighlight(result, kind, budgetEdition),
-        achievement: resultAchievement(result, kind, budgetEdition),
-        priority: priorities.get(reference.entity) ?? "Other",
+        achievement: resultAchievement(result, budgetEdition),
+        ...resultVerdict(result, budgetEdition),
+        ...(result.contributesTo
+          ? { contributesTo: result.contributesTo.map(resolveContribution) }
+          : {}),
+        ...(result.implementingEntity
+          ? { implementingEntity: result.implementingEntity.name }
+          : {}),
+        priority: entityArea(findBudgetEntity(reference.entity)!),
       };
     });
 }
@@ -138,25 +143,10 @@ function contextFor(
   };
 }
 
-/** Featured results on the home page: three areas, each result chosen
- * because its figure says something plain about people (the figure, its
- * years and its label all come from the budget data). Each must pass the
- * site rule `featurable`; a missing or failing one stops the build. */
-const featuredTitles = [
-  "Enhanced women’s leadership and participation in electoral and political processes",
-  "Integrated sustainable mobility and transit-supportive housing",
-  "Increased access to rehabilitation support for Palestine refugees with disabilities",
-];
-
-/** Site rule E6 for featured results: an achieved figure with a unit
- * (shared rule), whose latest actual value is in the reported year, and that
- * did not decline (shared `declined`, which knows "lower is better"). */
-function featurable(result: ExplorerResult, year: number) {
-  const highlight = result.highlight;
-  if (!hasUnitFigure(result) || highlight?.kind !== "figure") return false;
-  const last = [...highlight.actual].sort((a, b) => a.year - b.year).at(-1);
-  return last?.year === year && !declined(highlight);
-}
+/** Home page leads (owner decision, December 2026): three cards, rank 1
+ * of the first three priority areas in report order
+ * (src/lib/editorial-order.ts homeLeads). */
+export const homeLeadCount = 3;
 
 export function homeData() {
   const edition = budgetEdition;
@@ -164,19 +154,27 @@ export function homeData() {
   const results = explorerResults();
   const regions = m49CountryRegions();
   const context = buildSecretariatContext(regions);
-  const achieved = results.filter((result) => result.kind === "performance");
+  // Results and those achieved in the reported year: the shared rule of
+  // the results page and the card status (src/lib/result-counts.ts).
+  const counts = secretariatResultCounts(results);
 
+  // Every result counts in exactly one area of the list (entityArea): a
+  // name that is not in the list stops the build.
+  for (const area of counts.byArea.keys())
+    if (!(area in priorityAreaColors))
+      throw new Error(`Results have the area "${area}", not a priority area`);
   const areas = Object.keys(priorityAreaColors).map((priority) => {
     const photo = priorityAreaPhoto(priority);
     if (!photo) throw new Error(`No annual report photo for ${priority}`);
+    const areaResults = counts.byArea.get(priority);
+    if (!areaResults) throw new Error(`No results for the area ${priority}`);
     const name = areaShortName(priority, context);
-    const own = results.filter((result) => result.priority === priority);
     return {
       priority,
       name,
       slug: slugify(name),
       color: areaColor(priority, context),
-      results: own.length,
+      results: areaResults,
       photo: {
         src: photo.src,
         alt: photo.caption,
@@ -187,20 +185,34 @@ export function homeData() {
     };
   });
 
-  const featured = featuredTitles.map((title) => {
-    const result = achieved.find((entry) => entry.title.startsWith(title));
-    if (!result || !featurable(result, reportedYear))
+  const byId = new Map(results.map((result) => [result.id, result]));
+  const featured = homeLeads(
+    Object.keys(priorityAreaColors).map((priority) => {
+      const ranked = editorialEntries
+        .filter((entry) => entry.priority === priority)
+        .map((entry) => {
+          const result = byId.get(entry.id);
+          if (!result)
+            throw new Error(`Ranked result ${entry.id} is not a home result`);
+          return result;
+        });
+      if (!ranked.length) throw new Error(`No ranked results for ${priority}`);
+      return { area: priority, ranked };
+    }),
+    homeLeadCount,
+  );
+  // The section says "Achieved in" the reported year.
+  for (const result of featured)
+    if (result.achievement?.year !== reportedYear)
       throw new Error(
-        `Featured home result not found or not an achievement in ${reportedYear}: ${title}`,
+        `Home lead result has no achievement in ${reportedYear}: ${result.title}`,
       );
-    return result;
-  });
   // Secretariat money: all budget sections (S-all), 2025 expenditure, one
   // US dollar figure (shared/money converts ITC's Swiss francs).
   const money = allSecretariatMoney(secretariatBudget);
   if (!money) throw new Error("No Secretariat expenditure for the home page");
 
-  /** Number of results that match. */
+  /** Number of results that match, as the results view counts them. */
   const count = (match: (result: ExplorerResult) => boolean) =>
     results.filter(match).length;
   const who = "Women and girls";
@@ -231,16 +243,17 @@ export function homeData() {
     edition,
     reportedYear,
     secretariat: {
-      results: results.length,
-      // Results with what was achieved in the reported year (figure,
-      // measure or narrative; see resultAchievement).
-      achieved: results.filter((result) => result.achievement).length,
+      results: counts.results,
+      // Results achieved in 2025 (D1, resultAchievement: a "Programme
+      // performance in 2025" format, or a printed 2025 actual): the filter
+      // "Achieved in 2025" gives the same.
+      achieved: counts.achieved,
       // Offices, departments and missions that report results or
       // deliverables. Deliverable groups without an office of their own
       // (ids "source-…": cross-cutting tables, special political missions
       // as a group) are not offices and are left out.
       offices: new Set([
-        ...results.map((result) => result.reference.entity),
+        ...counts.entities,
         ...deliverables.records
           .map((record) => record.entity.id)
           .filter((id) => !id.startsWith("source-")),
@@ -249,8 +262,6 @@ export function homeData() {
       money: { year: secretariatBudget.year, ...money },
     },
     areas,
-    otherResults: results.filter((result) => result.priority === "Other")
-      .length,
     featured: {
       results: featured,
       context: contextFor(featured, context),

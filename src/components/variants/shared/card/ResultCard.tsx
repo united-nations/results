@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { areaStyle } from "@/components/look/area";
 import { Pill } from "@/components/look/primitives";
 import {
+  achievementLabel,
   resultProgramme,
   resultStatus,
   resultTitles,
@@ -16,6 +17,7 @@ import {
   oictWhereText,
   statementSiteMadeText,
   statusSiteMadeText,
+  technicalCooperation,
 } from "./describe";
 import { FigureSummary, figureSiteMadeText } from "./FigureChart";
 import { Highlight } from "./Highlight";
@@ -88,6 +90,8 @@ export function ResultCard({
   const where = resultWhere(result.locations, context);
   const highlight = result.highlight;
   const PlaceIcon = where?.kind === "global" ? Globe : MapPin;
+  const label = highlight ? achievementLabel(result) : null;
+  const cooperation = technicalCooperation(result);
 
   return (
     <>
@@ -136,6 +140,7 @@ export function ResultCard({
                 : statementSiteMadeText(highlight, true)}{" "}
             </span>
           )}
+          {label && <span className={styles.factLabel}>{label}</span>}
           {highlight?.kind === "figure" && (
             <FigureSummary
               figure={highlight}
@@ -154,6 +159,25 @@ export function ResultCard({
                 query={query}
               />
             </span>
+          )}
+          {result.verdict && size !== "sm" && (
+            // The budget's own words on the planned target (D4), quoted
+            // from the result text; the site sets no value against it.
+            <span className={styles.verdict}>
+              <span className="sr-only">The budget text says: </span>“
+              {result.verdict}”
+            </span>
+          )}
+          {result.sourceNote && size !== "sm" && (
+            // Site text: the budget's chart and text disagree (the panel
+            // gives the full note with its pages).
+            <span className={styles.verdict} role="note">
+              <span className="font-semibold">Note on the source:</span>{" "}
+              {result.sourceNote}
+            </span>
+          )}
+          {cooperation && (
+            <span className={styles.cooperation}>{cooperation.text}</span>
           )}
           {note && (
             <span className={styles.note}>

@@ -3,7 +3,6 @@ export { ResultDetailPanel } from "./ResultDetailPanel";
 export {
   FigureCaption,
   FigureChart,
-  FigureProgress,
   FigureSummary,
   figureHasShape,
   figureMode,

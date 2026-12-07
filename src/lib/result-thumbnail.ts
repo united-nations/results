@@ -2,6 +2,7 @@ import type { BudgetResult } from "./programme-budget";
 import {
   figureTimeSeries,
   measureTimeSeries,
+  twoAxes,
   type TimeSeries,
 } from "./budget-time-series";
 
@@ -38,7 +39,15 @@ export function resultThumbnail(
   }
   for (const figure of result.figures) {
     const series = figureTimeSeries(figure, edition - 2);
-    if (series) return { kind: "graph", series };
+    // A thumbnail has one scale: of a chart with two value axes, only the
+    // series of the main axis (never two units on one scale).
+    if (series)
+      return {
+        kind: "graph",
+        series: twoAxes(series)
+          ? series.filter((item) => item.axis === "primary")
+          : series,
+      };
   }
   return undefined;
 }

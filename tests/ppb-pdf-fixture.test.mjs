@@ -159,25 +159,40 @@ test("every numbered outline citation names its paragraphs (N2)", () => {
   assert.ok(cited > 500, String(cited));
 });
 
-test("status counts are pinned (R12)", () => {
+test("status counts are pinned (R12, D1)", () => {
+  // Key: record kind, PPB format of the part (A/81/6 prints "Programme
+  // performance in 2025", "Programme performance in 2025 and target for
+  // 2027", "Proposed programme plan for 2027", ...) and what makes it
+  // "Achieved in 2025": a 2025 actual chart point (figure), a 2025 actual
+  // table row (measure), the format itself ("Programme performance in
+  // 2025", with or without "and target for 2027": "narrative"), or none.
+  // 925 of 951 achieved. A change here changes what the
+  // cards, the filter and the home page say: review it, then update.
   const counts = {};
   for (const { kind, result } of records) {
-    const source =
-      H.resultAchievement(result, kind, ppb.edition)?.source ?? "none";
-    const key = `${kind}:${source}`;
+    const achievement = H.resultAchievement(result, ppb.edition);
+    const format = result.part?.kind ?? "unknown";
+    const key = `${kind}:${format}:${achievement?.source ?? "none"}`;
     counts[key] = (counts[key] ?? 0) + 1;
   }
-  // "2025 result": performance (267) and planned with a 2025 value or
-  // text (652); "New for 2027": planned:none (32). A change here changes
-  // what the cards say: review it, then update the numbers.
-  assert.deepEqual(counts, {
-    "performance:measure": 189,
-    "performance:figure": 75,
-    "performance:narrative": 3,
-    "planned:measure": 349,
-    "planned:figure": 298,
-    "planned:narrative": 5,
-    "planned:none": 32,
+  assert.deepEqual(Object.fromEntries(Object.entries(counts).sort()), {
+    "performance:performance:figure": 70,
+    "performance:performance:measure": 182,
+    "performance:performance:narrative": 3,
+    "performance:performance_and_target:figure": 1,
+    "performance:response_provided:figure": 4,
+    "performance:response_provided:measure": 7,
+    "planned:performance_and_target:figure": 200,
+    "planned:performance_and_target:measure": 237,
+    "planned:performance_and_target:narrative": 10,
+    "planned:planned_results:figure": 1,
+    "planned:planned_results:measure": 3,
+    "planned:proposed_plan:figure": 90,
+    "planned:proposed_plan:measure": 99,
+    "planned:proposed_plan:none": 25,
+    "planned:response_expected:figure": 8,
+    "planned:response_expected:measure": 10,
+    "planned:response_expected:none": 1,
   });
 });
 
@@ -189,7 +204,7 @@ test("UNRoD Fig. 3.III.IV gives its own fact (N3: generic data names)", () => {
   assert.equal(shown.label, "Claims decided by the Board");
   assert.equal(H.figureValueText(shown, shown.value), "4,206");
   assert.equal(H.figureValueText(shown, shown.target.value), "4,500");
-  assert.equal(H.resultAchievement(result, kind, ppb.edition).source, "figure");
+  assert.equal(H.resultAchievement(result, ppb.edition).source, "figure");
 });
 
 test("printed numbers read the same with or without digit groups (N4)", () => {

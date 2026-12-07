@@ -1,9 +1,16 @@
 // One command for the PPB 2027 results import (data/ppb-2027.json), then
-// the OICT tag match and the programme backbone that depend on it.
+// the result tag match and the programme backbone that depend on it.
 //
 // Usage (from any directory):
 //   node scripts/import-ppb-2027.mjs <results export directory>
+//        [--evaluations <evaluations-2027.json>]
 //        [--open-un <secretariat-overview-2025.json>]
+//
+// <evaluations-2027.json> (default: the one in the export directory) is
+// the "Evaluation activities" product of
+// Programme Budget Data (pipeline/extract/evaluations.py). Its sha256 must
+// equal the pinned value below; it is copied unchanged to
+// data/evaluations-2027.json.
 //
 // <results export directory> holds manifest.json, portal-data/,
 // entity-overlay-2027.json and chart-annotations-2027.json (a
@@ -16,13 +23,19 @@
 // - The overview (third importer input): commit a015dd2. --open-un uses
 //   another file; its checksum is then only recorded.
 // - The programme backbone inputs: commit 3916367 (branch
-//   redesign/across-sites of Open UN). Result ids (?result=<id>) are
-//   hashes of the result records, so scripts/prepare-programme-backbone.mjs
-//   runs again, on these pinned files.
+//   redesign/across-sites of Open UN). scripts/prepare-programme-backbone.mjs
+//   runs again, on these pinned files (its result ids are the site's:
+//   src/lib/budget-result-index.ts budgetResultId).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +61,14 @@ const backbonePins = {
     "89d3d66032fbf2b7f1ead942aaae51dbeb24507ccae6f33edd789d0970136a65",
 };
 
+// The evaluation activities of A/81/6 (Programme Budget Data main
+// c062420, inside export 5; 61 blocks, the same blocks as the earlier
+// file of eddc223).
+const evaluationsPin = {
+  sha256: "dc94852a274c62f5c33796152453c147de3d60fff14cd64f924fbc52e9c4fe91",
+  producer: "c06242067fd30b23262e7929e4c7a63d0fdae697",
+};
+
 const args = process.argv.slice(2);
 const option = (name) => {
   const index = args.indexOf(name);
@@ -58,11 +79,28 @@ const option = (name) => {
   return value;
 };
 const openUn = option("--open-un");
+const evaluationsOption = option("--evaluations");
 const [exportDir] = args;
-if (!exportDir || args.length !== 1)
+// Export 5 and later hold the evaluations file; --evaluations overrides.
+const evaluationsFile =
+  evaluationsOption ??
+  (exportDir ? join(resolve(exportDir), "evaluations-2027.json") : undefined);
+if (!exportDir || args.length !== 1 || !evaluationsFile)
   throw new Error(
-    "Usage: node scripts/import-ppb-2027.mjs <results export directory> [--open-un <file>]",
+    "Usage: node scripts/import-ppb-2027.mjs <results export directory> [--evaluations <evaluations-2027.json>] [--open-un <file>]",
   );
+// Checked before anything is written: a wrong file stops the import.
+const evaluationsBytes = readFileSync(resolve(evaluationsFile));
+assert.equal(
+  createHash("sha256").update(evaluationsBytes).digest("hex"),
+  evaluationsPin.sha256,
+  `${evaluationsFile} is not the pinned evaluation activities file`,
+);
+const evaluations = JSON.parse(evaluationsBytes);
+assert.equal(evaluations.kind, "ppb-evaluation-activities");
+assert.equal(evaluations.edition, 2027);
+assert.equal(evaluations.producer.gitHead, evaluationsPin.producer);
+assert.equal(evaluations.producer.code.dirty, false);
 const root = resolve(exportDir);
 const run = (script, scriptArgs) =>
   execFileSync(process.execPath, [join(repoRoot, script), ...scriptArgs], {
@@ -110,6 +148,10 @@ try {
   ]);
   run("scripts/match-oict-results.mjs", []);
   run("scripts/prepare-programme-backbone.mjs", ["--open", backboneOpen]);
+  writeFileSync(join(repoRoot, "data/evaluations-2027.json"), evaluationsBytes);
+  console.log(
+    `Evaluation activities: ${evaluations.blocks.length} blocks copied to data/evaluations-2027.json (sha256 ${evaluationsPin.sha256.slice(0, 8)}…).`,
+  );
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

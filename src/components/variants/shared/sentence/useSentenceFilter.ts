@@ -430,13 +430,13 @@ export function useSentenceFilter({
       {
         value: "performance",
         label: `Achieved in ${achievedYear}`,
-        secondary: "Results reported for the past year",
+        secondary: `The budget prints a ${achievedYear} actual value or report`,
         count: counts.kind.map.get("performance") ?? 0,
       },
       {
         value: "planned",
-        label: `Planned for ${edition}`,
-        secondary: "Results the budget proposal aims for",
+        label: `New for ${edition}`,
+        secondary: `No ${achievedYear} actual printed: planned for ${edition}`,
         count: counts.kind.map.get("planned") ?? 0,
       },
     ],
@@ -610,7 +610,7 @@ export function useSentenceFilter({
     state.kind === "performance"
       ? `results achieved in ${achievedYear}`
       : state.kind === "planned"
-        ? `results planned for ${edition}`
+        ? `results new for ${edition}`
         : "all results";
   const topicDisplay = state.topic
     ? labelOf(topicOptions, state.topic)
@@ -635,7 +635,7 @@ export function useSentenceFilter({
     state.kind === "performance"
       ? `Results achieved in ${achievedYear}`
       : state.kind === "planned"
-        ? `Results planned for ${edition}`
+        ? `Results new for ${edition}`
         : "All results",
     state.topic && `about ${topicDisplay}`,
     state.who && `for ${whoDisplay}`,

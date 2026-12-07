@@ -56,15 +56,11 @@ test("after landing, ?about=x becomes #chapter and other parameters stay", () =>
 });
 
 test("the chapter in view gives the about that Deliverables reads", () => {
-  const withArea = [
-    { ...chapters[0], area: true },
-    { ...chapters[1], area: false },
-  ];
   assert.equal(
-    chapterAbout("story-peace-and-security", withArea),
+    chapterAbout("story-peace-and-security", chapters),
     "peace-and-security",
   );
-  // "Other work" is not a priority area; no chapter in view.
-  assert.equal(chapterAbout("story-other-work", withArea), null);
-  assert.equal(chapterAbout(null, withArea), null);
+  // No chapter in view, or an id that is not a chapter.
+  assert.equal(chapterAbout("story-unknown", chapters), null);
+  assert.equal(chapterAbout(null, chapters), null);
 });

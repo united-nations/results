@@ -69,11 +69,30 @@ test("deliverable observations preserve source scopes, periods, missingness and 
       assert.equal(item.priority, entity.mainPriority || "Other budget units");
     } else assert.ok(item.entity.id.startsWith("source-"));
   }
-  assert.ok(
-    data.records.some((item) =>
-      item.observations.some((entry) => entry.value === 0),
-    ),
-  );
+  // A printed 0 stays 0; a printed "–" is no value (null), never 0. The
+  // PDF prints "–" for these two 2025 actuals (A/81/6 (Sect. 3)/Add.3,
+  // p. 80; Add.4, p. 32), checked by the coordinator in December 2026.
+  for (const item of data.records)
+    for (const entry of item.observations) {
+      if (entry.raw?.trim() === "0") assert.equal(entry.value, 0, item.id);
+      if (entry.raw?.trim() === "–") assert.equal(entry.value, null, item.id);
+    }
+  for (const [symbol, title] of [
+    ["A/81/6 (Sect. 3)/Add.3", "Annual programme of work of the Committee"],
+    [
+      "A/81/6 (Sect. 3)/Add.4",
+      "Communiqué of the Cameroon-Nigeria Mixed Commission",
+    ],
+  ]) {
+    const found = data.records.filter(
+      (item) => item.symbol === symbol && item.title === title,
+    );
+    assert.equal(found.length, 1, title);
+    const actual = found[0].observations.find(
+      (entry) => entry.year === 2025 && entry.measure === "actual",
+    );
+    assert.deepEqual([actual.raw, actual.value], ["–", null], title);
+  }
   assert.ok(
     data.records.some((item) =>
       item.observations.some((entry) => entry.value === null),

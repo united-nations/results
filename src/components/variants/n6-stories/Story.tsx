@@ -52,6 +52,7 @@ import {
 } from "./model";
 import { Trail, unitTrail } from "./BudgetPanel";
 import { ResultNavProvider, useOpenResult } from "./ResultNav";
+import { editorialLeads, rankingApplies } from "@/lib/editorial-order";
 import { ProgrammePanel } from "./ProgrammePanel";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
 import { ResultsPanel } from "./ResultsPanel";
@@ -313,8 +314,13 @@ export function Story({
   // A free-text search: results that show the searched words on the card
   // come first (S6); the others say where the words are.
   const query = filter.state.query.trim();
+  // The editorial ranking leads where nothing else orders the cards: no
+  // search (filters only narrow the set; src/lib/editorial-order.ts).
   const featured = useMemo(() => {
-    if (!query) return featuredResults(results, featuredCount, edition - 2);
+    if (rankingApplies({ query }))
+      return editorialLeads(results, featuredCount, (rest, count) =>
+        featuredResults(rest, count, edition - 2),
+      );
     const visible = results.filter(
       (result) => searchMatch(result, query).shown,
     );
@@ -462,7 +468,7 @@ export function Story({
                   ? "Matching results"
                   : allIn2025
                     ? "Results in 2025"
-                    : "Selected results"
+                    : "Results"
               }
               color={story.color}
               actions={

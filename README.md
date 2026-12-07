@@ -61,15 +61,19 @@ and the reproducible audit of results outside subprogrammes.
 
 Secretariat amounts use Open UN's **2025 programme-budget expenditure**, including
 regular budget (RB), other assessed (OA) and extrabudgetary (XB), from
-`public/data/budget-ppb-expenditure-2025.json` in the Open checkout. Refresh the
-local snapshot with `node scripts/prepare-secretariat-budget.mjs ../open`; it writes
-`data/secretariat-expenditure-2025.json` and records the source digest and release.
+`public/data/budget-ppb-expenditure-2025.json` of Open UN. Refresh the
+local snapshot with `node scripts/prepare-secretariat-budget.mjs ../open`; it reads
+the file at the pinned Open UN commit `b53340e` with `git show` (not the working
+tree), checks its sha256, writes `data/secretariat-expenditure-2025.json` and
+records the source digest and release. ITC prints its extrabudgetary spending
+in Swiss francs; the source gives its US dollar equivalent at the UN budget rate
+(CHF 0.7737 per USD, A/80/480), already in the amounts (`chf.usdEquivalent`).
+The site shows that amount as US dollars and does not convert again.
 Priority and section headings have no money total. Section headings show names
 without numbers. Money is shown on lower-level group headings and counted once per financial allocation,
 regardless of card count. Missing funding rows remain unreported, and partially
-reported groups are marked. Printed CHF expenditure is retained as CHF, matching
-Open's currency formatting; visualization-only FX amounts are not presented as
-reported dollars. Fixed-width blue amount links use the shared `Tooltip`,
+reported groups are marked. On the budget pages, printed CHF expenditure is
+shown as CHF next to the US dollar part, matching Open's currency formatting. Fixed-width blue amount links use the shared `Tooltip`,
 `FinancialTooltip`, funding definitions and `formatBudget` from `@un-eosg/ui`.
 Filtering cards does not change expenditure. Amounts link to
 `open.un-two-zero.org` with an external-link arrow. Subprogramme links
@@ -285,6 +289,14 @@ as a unique total. The achievements hierarchy displays each matching result
 once. Results without imported beneficiary tags remain available through the
 Unclassified beneficiary filter.
 
+Reviewed corrections to these tags live in `data/result-tag-overrides.json`;
+`src/lib/tagged-budget-results.ts` applies them at load time and the raw tag
+file stays unchanged. Each override names its result by budget symbol, section,
+subprogramme, part kind and exact title, and records the raw value, the
+corrected value, a reason with a quote from the result text, the reviewer and
+the date. Loading fails when an override matches no tagged result, more than
+one, or a raw value that has changed since the review.
+
 Search and filters narrow the single budget-section hierarchy. Search matches result content, entity and
 subprogramme names, priority areas, beneficiaries and location names. Priority area, beneficiary,
 location and budget-structure filters combine with OR within each filter and AND
@@ -328,30 +340,82 @@ title; subprogramme headings recover the full printed programme name rather than
 displaying a component label or an invented shortened title.
 
 The current snapshot was imported from the PPB fidelity export
-`data/processed/ppb2027/results-export-ppb-fidelity-2` (manifest
-`schemaVersion` 2), built by Programme Budget Data producer revision `6043959`
-(on its `main` since merge `947abe1`). Rebuild the export from that revision
-with the commands below. It adds a page and the printed text for every
-paragraph, table and figure of a result (`results_source_blocks`), the row of
-each cell of a two-row table, the printed unit lines, notes and series names
-of figures (legend entries or axis titles), `null` for values the budget
+`data/processed/ppb2027/results-export-ppb-fidelity-5` (manifest
+`schemaVersion` 2) of Programme Budget Data. Source revision:
+programme-budget-data `main` at `c062420` (the producer commit recorded in
+the export manifest).
+Export 2 (revision `6043959`, on GitHub) added a page and the printed text for
+every paragraph, table and figure of a result (`results_source_blocks`), the
+row of each cell of a two-row table, the printed unit lines, notes and series
+names of figures (legend entries or axis titles), `null` for values the budget
 prints as "–", the value as the chart prints it with its decimals
-(`value_printed`, `value_decimals`), and the PPB part of each result. The
-importer accepts only `schemaVersion` 2. The checked-in
+(`value_printed`, `value_decimals`), and the PPB part of each result. Exports 3
+to 5 add:
+
+- `results_source_notes`: reviewed notes on a printed figure whose chart and
+  text differ (Figure 17.II prints 57 in the chart and 14 per cent in
+  para. 17.29). The site shows both as printed, with the note next to the
+  figure and its citation (`sourceNotes` of the result).
+- The value axis of each figure series (`series_axis`, `series_axis_title`,
+  `series_chart_type`): 29 figures print two value axes. The site draws one
+  scale per side, never one shared scale for two units.
+- The Office of the Victims' Rights Advocate (A/81/6 (Sect. 24), annex VII)
+  as its own office (`vra`), no longer under OHCHR.
+- The implementing office of each Section 23 result (`implementingEntity`).
+  The 30 Section 23 results are results of that office like any other
+  (src/lib/programme-budget.ts moves them); each names the result of the
+  office's own section that it contributes to (`contributesTo`, from the
+  printed cross-reference).
+- Export 4: figures 20.V and 23.XII follow the printed PDF (the 2023 and
+  2024 bars, 67 and 69, are actual values, not planned ones; column
+  `series_source`). The "visible-only" decision is D28 on main.
+- Export 5: the strategy of Section 23 as a section-level `narratives` row
+  (para. 23.13 (b)–(c)), and a section-only source note
+  (`objective_printed_elsewhere`: Section 23 prints no objective of its own).
+  The importer keeps both in `sectionTexts` of `data/ppb-2027.json` (apart
+  from `entities` and `budgetSections`, which the deliverables mapping
+  reads); the Section 23 panel of the budget browser shows them. The
+  evaluations file is in the export.
+
+The importer accepts only `schemaVersion` 2. The checked-in
 `data/programme-budget-extraction-source.bundle` holds the earlier producer
-revision `27a9144` of the previous snapshot; `6043959` is on GitHub, so it
-needs no bundle.
+revision `27a9144`.
+
+The evaluation activities of the budget (`data/evaluations-2027.json`) come
+from `evaluations-2027.json` in the export directory (producer `c062420`).
+The import checks its sha256 (`dc94852a…`), producer revision and clean code
+state, and copies it unchanged. `--evaluations <file>` reads another file
+(it must have the pinned sha256 too).
 
 Import with one command (from this directory; the export directory holds
-`manifest.json`, `portal-data/`, `entity-overlay-2027.json` and
-`chart-annotations-2027.json`):
+`manifest.json`, `portal-data/`, `entity-overlay-2027.json`,
+`chart-annotations-2027.json` and `evaluations-2027.json`):
 
 ```bash
-node scripts/import-ppb-2027.mjs \
-  ../programme-budget-data/data/processed/ppb2027/results-export-ppb-fidelity-2
+node scripts/import-ppb-2027.mjs ~/worktrees/pbd-ppb-fidelity/data/processed/ppb2027/results-export-ppb-fidelity-5
+# The export is git-ignored in Programme Budget Data. Build it from
+# programme-budget-data main c062420 with scripts/build_results_export.py
+# (below).
 ```
 
-It runs three steps and stops at the first error:
+Result ids (`?result=<id>`) are the sha256 of what names a result in the
+budget: record kind, fascicle symbol, printed label and title
+(`src/lib/budget-result-index.ts` `budgetResultId`). They no longer change
+when an import adds a field or moves a result to another office. Links with
+the ids of earlier imports open their result through
+`data/result-id-aliases-2027.json`; after an import that changes a title or a
+label, add the ids of the earlier snapshot:
+
+```bash
+git show HEAD:data/ppb-2027.json > /tmp/ppb-old.json
+node scripts/result-id-aliases.mjs /tmp/ppb-old.json
+```
+
+A link with an id that is in neither the data nor the alias table shows a
+message on the results page.
+
+It checks the evaluations file first, runs three steps, then copies the
+evaluations file; it stops at the first error:
 
 1. `scripts/import-programme-budget.mjs` writes `data/ppb-2027.json`. The Open
    UN overview is the pinned file: `git show a015dd2:public/data/secretariat-overview-2025.json`
@@ -361,10 +425,12 @@ It runs three steps and stops at the first error:
    the import prints their count. Any other private-use character, an
    objective without one printed page, or a source block without raw text
    stops the import.
-2. `scripts/match-oict-results.mjs` matches the OICT tags again.
-3. `scripts/prepare-programme-backbone.mjs` rebuilds the programme backbone:
-   result ids (`?result=<id>`) are hashes of the result records, so they
-   change with the snapshot. Its Open UN inputs are pinned too: the files
+2. `scripts/match-oict-results.mjs` matches the result tags again. A tag row
+   that matches no result stops it; a row whose result moved to another
+   office (row 607: OHCHR to the Victims' Rights Advocate) is in its
+   reviewed `reclassified` table.
+3. `scripts/prepare-programme-backbone.mjs` rebuilds the programme backbone
+   with the same result ids as the site. Its Open UN inputs are pinned too: the files
    `public/data/budget-ppb-proposed-2027.json`,
    `public/data/budget-ppb-expenditure-2025.json`,
    `src/data/sister-programmes-2027.json` and
@@ -429,14 +495,16 @@ node scripts/import-programme-budget.mjs \
 The importer checks that the entity overlay matches the budget exports and records
 the input checksums. Chart annotations identify explicit missing values and
 percentages from the Word charts. Review any unmapped entities or strategies
-reported during the import. The original OICT dashboard exports are preserved
+reported during the import. The original tag dashboard exports are preserved
 in `data/oict/` for reference. The results pages use the proposed programme
 budget snapshot.
 
 After refreshing the budget snapshot, run `node scripts/match-oict-results.mjs`
 to rebuild the beneficiary and location links. The script matches on document,
 result type, and title, with reviewed exceptions for shortened and revised
-titles. Unmatched OICT entries are reported separately. Locations use the UNDP
+titles. Unmatched tag entries are reported separately. If the rebuilt tags
+change a value that `data/result-tag-overrides.json` corrects, the site fails to
+load until the override is reviewed again. Locations use the UNDP
 choropleth map and country names from Open UN. The bundled [UNDP basemap](https://github.com/UNDP-Data/dv-country-geojson)
 is distributed under its [MIT license](public/data/world-map.LICENSE.txt).
 To rebuild the location lookup as well, pass the Open UN

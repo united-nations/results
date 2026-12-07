@@ -55,15 +55,21 @@ export type ResourcesFacet = { lines: ResourceLine[] };
 
 export type ResultsFacet = {
   results: number;
+  /** Achieved in the performance year by the site's rule (D1,
+   * src/lib/result-highlight.ts resultAchievement); Section 23 results
+   * count for their implementing office. */
   achieved: number;
-  planned: number;
+  /** The other results: new for the budget year. */
+  newForBudgetYear: number;
   deliverables: number;
-  /** Up to four: achieved results first, then planned. `id`: the result
-   * on Results (`/secretariat/results/?result=<id>`). */
+  /** Up to four: achieved results first, then the new ones. `id`: the
+   * result on Results (`/secretariat/results/?result=<id>`). `kind`: the
+   * printed record kind (part of the id); `achieved` gives the status. */
   examples: {
     id: string;
     title: string;
     kind: "performance" | "planned";
+    achieved: boolean;
     year: number;
   }[];
   entityId: string;

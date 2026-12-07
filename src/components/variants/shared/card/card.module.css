@@ -183,6 +183,34 @@
   font-weight: 600;
   color: var(--area-ink);
 }
+/* The budget's own verdict on the target, quoted (D4). */
+.verdict {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: color-mix(in oklab, var(--foreground) 82%, white);
+}
+/* What a 2025 value of a plan-format result is (D1), and the Section 23
+ * line: quiet small text above the fact. */
+.factLabel {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--area-ink);
+}
+.cooperation {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--muted-foreground);
+}
 
 /* Figure: number, label, one graphic, caption. */
 .figure {
@@ -225,37 +253,6 @@
   -webkit-line-clamp: 4;
   font-size: 0.9375rem;
   line-height: 1.375rem;
-}
-
-.progress {
-  display: block;
-  padding-block: 0.25rem;
-}
-.progressTrack {
-  position: relative;
-  display: block;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--area-tint-strong);
-}
-.progress[data-size="lg"] .progressTrack {
-  height: 8px;
-}
-.progressFill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  border-radius: 999px;
-  background: var(--area);
-}
-.progressTick {
-  position: absolute;
-  top: 50%;
-  width: 2px;
-  height: 14px;
-  translate: -100% -50%;
-  border-radius: 1px;
-  background: var(--area-ink);
 }
 
 .chart {

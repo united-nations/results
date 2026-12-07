@@ -10,6 +10,8 @@ import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { resultThumbnail } from "@/lib/result-thumbnail";
+import { resolveContribution } from "@/lib/result-contributions";
+import { resultVerdict } from "@/lib/result-verdict";
 import { resultAchievement, resultHighlight } from "@/lib/result-highlight";
 import locations from "../../data/result-locations.json";
 import { normalizeSearchText } from "@/lib/search-text";
@@ -21,10 +23,13 @@ import {
 } from "@/lib/result-explorer";
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import { taggedEntities } from "@/lib/tagged-budget-results";
+import { editorialRankOf } from "@/lib/editorial-ranking";
 import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
 import secretariatMandates from "../../data/secretariat-mandates-2027.json";
 import {
   budgetEntities,
+  entityArea,
+  findBudgetEntity,
   budgetSections,
   budgetEdition,
 } from "@/lib/programme-budget";
@@ -37,7 +42,7 @@ export function SecretariatOverview() {
   );
   const priorities = Object.keys(priorityAreaColors);
   const entityPriorities = new Map(
-    budgetEntities.map((entity) => [entity.id, entity.mainPriority ?? "Other"]),
+    budgetEntities.map((entity) => [entity.id, entityArea(entity)]),
   );
   const sectionsById = new Map(
     budgetSections.map((section) => [section.section, section]),
@@ -145,8 +150,16 @@ export function SecretariatOverview() {
           : undefined,
         thumbnail: resultThumbnail(result, budgetEdition),
         highlight: resultHighlight(result, kind, budgetEdition),
-        achievement: resultAchievement(result, kind, budgetEdition),
-        priority: entityPriorities.get(reference.entity) ?? "Other",
+        achievement: resultAchievement(result, budgetEdition),
+        ...resultVerdict(result, budgetEdition),
+        ...(result.contributesTo
+          ? { contributesTo: result.contributesTo.map(resolveContribution) }
+          : {}),
+        ...(result.implementingEntity
+          ? { implementingEntity: result.implementingEntity.name }
+          : {}),
+        ...editorialRankOf(reference.id),
+        priority: entityArea(findBudgetEntity(reference.entity)!),
       };
     })
     .sort(
@@ -185,7 +198,10 @@ export function SecretariatOverview() {
         `entity:${entity.id}`,
         `${entity.code && entity.code !== entity.name ? `${entity.code} · ` : ""}${entity.name}`,
       );
-      budgetParents.set(`entity:${entity.id}`, `section:${section.section}`);
+      // An office stands under its own section; its Section 23 results
+      // (technical cooperation, moved to the office) do not move it.
+      if (section.section !== "23" || !budgetParents.has(`entity:${entity.id}`))
+        budgetParents.set(`entity:${entity.id}`, `section:${section.section}`);
       const programme = row.reference.context.subprogramme;
       if (programme) {
         budgetParents.set(

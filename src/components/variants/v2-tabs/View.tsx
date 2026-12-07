@@ -31,7 +31,7 @@ export default function View({
     () => Object.keys(context.entities),
     [context.entities],
   );
-  // The old stage showed only results with OICT beneficiary and location tags
+  // The old stage showed only results with beneficiary and location tags
   // in these two tabs. Untagged results have no location value.
   const taggedResults = useMemo(
     () => results.filter((result) => result.locations !== null),
