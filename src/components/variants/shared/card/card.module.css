@@ -785,3 +785,94 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* The source line of a block of budget text (SourceCitation): symbol,
+   paragraphs or table/figure, page links; "Show original" opens the text
+   as printed. Small and quiet, under the block it cites. */
+.cite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 65ch;
+}
+.citeLine {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.citeLink {
+  color: var(--color-un-blue-text, #00699b);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.citeLink:focus-visible,
+.citeToggle:focus-visible {
+  outline: 2px solid var(--focus, #009edb);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.citeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-inline-start: 1rem;
+  font-weight: 500;
+  color: var(--color-un-blue-text, #00699b);
+}
+.citeToggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The text as printed: white space kept (tab after the paragraph number,
+   line breaks between table rows), on a faint ground, left rule. */
+.original {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-inline-start: 2px solid
+    color-mix(in oklab, var(--foreground) 15%, transparent);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+  color: color-mix(in oklab, var(--foreground) 85%, white);
+  tab-size: 4;
+}
+.original[hidden] {
+  display: none;
+}
+.originalText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.originalText[data-role="result_heading"],
+.originalText[data-role="subheading"],
+.originalText[data-role="table_caption"],
+.originalText[data-role="figure_caption"],
+.originalText[data-role="measure_heading"] {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.originalNote {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+}
+/* Site-made words (captions, shares of a target): named as such. */
+.siteMade {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-style: italic;
+  color: var(--muted-foreground);
+}
+.tagSource {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}

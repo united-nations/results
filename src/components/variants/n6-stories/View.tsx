@@ -39,6 +39,7 @@ import {
   panelPatch,
 } from "./panel-url";
 import { AreaStrip } from "./AreaStrip";
+import { budgetDocumentSymbol } from "@/lib/budget-citation";
 import { Story, type StoryMatch } from "./Story";
 import { StoryNav } from "./StoryNav";
 import styles from "./stories.module.css";
@@ -505,6 +506,12 @@ export default function View(props: VariantProps) {
               }
             </DisplayTitle>
           )}
+          {/* The one source of the result texts, figures and tables (e). */}
+          <p className="mt-3 max-w-[65ch] text-sm text-muted-foreground">
+            Source of the results: the proposed programme budget for {edition} (
+            {budgetDocumentSymbol(edition)}), with the programme performance in{" "}
+            {edition - 2}. Each text cites its section, paragraphs and page.
+          </p>
         </header>
 
         {/* The compact sentence (C4), sticky under the site header, on a

@@ -89,10 +89,12 @@ export function entityLabel(entity: { code?: string | null; name: string }) {
 
 /** Readable short form of a long office name, made by rule (no new data):
  * "Office of the Special Envoy of the Secretary-General for Yemen" →
- * "Special Envoy for Yemen". Names without such phrases stay unchanged. */
+ * "Special Envoy for Yemen". Names without such phrases stay unchanged.
+ * "Support to the …" stays: without it the support office reads as the
+ * body it supports ("Support to the Security Council Committee …", A15). */
 export function shortEntityName(name: string) {
   const short = name
-    .replace(/^(?:Office of the |Support to the )/i, "")
+    .replace(/^Office of the /i, "")
     .replace(/\s+(?:of|to) the Secretary-General(?=\s|$)/i, "")
     .replace(/^United Nations (?!Office\b)(?=\S)/, "")
     .replace(/\s+/g, " ")

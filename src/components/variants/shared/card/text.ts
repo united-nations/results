@@ -3,6 +3,7 @@
 // strategy) as readable blocks. No data imports here (tests load this
 // file directly).
 import { searchTerms } from "@/lib/search-text";
+import { paragraphNumberPattern } from "@/lib/budget-text";
 
 export type HighlightPart = { text: string; match: boolean };
 
@@ -92,8 +93,9 @@ export function relatedResults<T extends Located>(
   });
 }
 
-/** A paragraph of a budget text, with its number as in the document
- * ("9.22"); null for a line without a number. */
+/** A paragraph of a budget text. `number`: its paragraph number in the
+ * document ("9.22"; null for a line without a number); the panels do not
+ * show it. */
 export type SourceParagraph = {
   kind: "paragraph";
   number: string | null;
@@ -111,8 +113,10 @@ export type SourceItem = {
 export type SourceList = { kind: "list"; items: SourceItem[] };
 export type SourceBlock = SourceParagraph | SourceList;
 
-const paragraphNumber =
-  /^(\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|\d{1,3}\.)\s+/u;
+const paragraphNumber = new RegExp(
+  String.raw`^(${paragraphNumberPattern})\s+`,
+  "u",
+);
 const lineMarker = /^\(([a-z]|[ivxlcdm]{2,})\)\s+/i;
 
 const romanDigits: [number, string][] = [
@@ -200,11 +204,12 @@ function sourceItem(marker: string, text: string): SourceItem {
 }
 
 /** The paragraphs of a budget text (objectives or strategy) as blocks, for
- * display. Nothing is left out, shortened or reworded: each paragraph keeps
- * its number ("9.22"), each list item its marker ("(a)", "(i)"), and lists
- * that run inside one line ("… by: (i) …; (ii) …") become nested lists
- * split only at the spaces before their markers. sourceBlocksText joins
- * the blocks back to the source text. */
+ * display. No word is left out, shortened or reworded: the paragraph number
+ * ("9.22") goes into `number` (not shown), each list item keeps its marker
+ * ("(a)", "(i)"), and lists that run inside one line ("… by: (i) …;
+ * (ii) …") become nested lists split only at the spaces before their
+ * markers. sourceBlocksText joins the blocks back to the source text
+ * without the paragraph numbers. */
 export function sourceBlocks(paragraphs: readonly string[]): SourceBlock[] {
   const blocks: SourceBlock[] = [];
   let list: SourceItem[] | null = null;
@@ -272,58 +277,107 @@ function itemText(item: SourceItem): string {
   ].join(" ");
 }
 
-/** The words of blocks in reading order, numbers and markers included:
- * equal to the source text up to white space. */
+/** The words of blocks in reading order as shown, list markers included
+ * and paragraph numbers left out: equal to the source text without its
+ * paragraph numbers, up to white space. */
 export function sourceBlocksText(blocks: readonly SourceBlock[]) {
   return blocks
     .map((block) =>
-      block.kind === "list"
-        ? block.items.map(itemText).join(" ")
-        : [block.number, block.text].filter(Boolean).join(" "),
+      block.kind === "list" ? block.items.map(itemText).join(" ") : block.text,
     )
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-/** The part of the budget document a text comes from. */
+/** A printed paragraph of an objective or strategy text (the document
+ * outline): position, page and text with its number. */
+export type SourceOrigin = {
+  position: number;
+  page: number | null;
+  text: string;
+};
+
+/** The part of the budget document a text comes from. `origin`: the
+ * printed paragraphs of each objective and strategy text, in the same
+ * order. */
 type SourceContent = {
   name: string;
+  symbol: string;
   component?: string;
   source: string;
   objectives: string[];
   strategy: string[];
+  origin: { objectives: SourceOrigin[][]; strategy: SourceOrigin[][] };
 };
 
 /** One run of budget text with its place in the document. `title` names
- * the component when a programme has more than one. */
+ * the component when a programme has more than one. `origin`: its
+ * printed paragraphs (page, number, text), for the citation line and
+ * "Show original". */
 export type SourceGroup = {
   title: string | null;
   paragraphs: string[];
   source: string;
+  symbol: string;
+  origin: SourceOrigin[];
 };
+
+/** The fixed opening of an objective in the budget: "The objective, to
+ * which this subprogramme contributes, is to …" and its variants ("to
+ * which this mission contributes", "to which component 2 of the
+ * subprogramme contributes", "of this mission", "The overarching
+ * objective", no comma, no clause), after an optional paragraph number. */
+const objectiveOpening = new RegExp(
+  String.raw`^(\s*(?:${paragraphNumberPattern})?\s*)The (?:overarching )?objective(?:,? to which [^,.;]+? contributes,| of (?:this|the) [\p{L} ]+?)? is to (?=\S)`,
+  "u",
+);
+
+/** An objective paragraph without its fixed opening (objectiveOpening):
+ * "9.87 The objective, to which this subprogramme contributes, is to
+ * advance …" → "9.87 To advance …". Only the opening words go; the
+ * paragraph number and all other words stay as they are. A paragraph
+ * without that opening comes back unchanged. */
+export function withoutObjectiveOpening(paragraph: string) {
+  return paragraph.replace(
+    objectiveOpening,
+    (_, number: string) => `${number}To `,
+  );
+}
 
 /** The objectives or the strategy of a programme unit as in the budget,
  * one group per part of the document (a subprogramme can have several
  * components), in document order; a paragraph that repeats in a later
- * part shows once. Empty when the budget has no such text. */
+ * part shows once. Objectives lose their fixed opening
+ * (withoutObjectiveOpening). Empty when the budget has no such text. */
 export function sourceGroups(
   contents: readonly SourceContent[],
   key: "objectives" | "strategy",
 ): SourceGroup[] {
   const seen = new Set<string>();
   const groups = contents.flatMap((content) => {
-    const paragraphs = content[key].filter((paragraph) => {
-      if (!paragraph.trim() || seen.has(paragraph)) return false;
+    const kept = content[key].flatMap((paragraph, index) => {
+      if (!paragraph.trim() || seen.has(paragraph)) return [];
       seen.add(paragraph);
-      return true;
+      const origin = content.origin[key][index];
+      if (!origin)
+        throw new Error(
+          `No printed origin for ${key} ${index} of ${content.symbol} ${content.name}`,
+        );
+      return [{ paragraph, origin }];
     });
+    const paragraphs = kept.map((item) => item.paragraph);
     return paragraphs.length
       ? [
           {
             title: content.component ?? null,
-            paragraphs,
+            paragraphs:
+              key === "objectives"
+                ? paragraphs.map(withoutObjectiveOpening)
+                : paragraphs,
             source: content.source,
+            symbol: content.symbol,
+            origin: kept.flatMap((item) => item.origin),
           },
         ]
       : [];

@@ -136,6 +136,45 @@ export function resultStatus(result: Ranked, edition: number) {
       };
 }
 
+/** The place tags of a card: the OICT classification, not the budget
+ * (C3, R8). Places by name, then the source. */
+export function oictWhereText(where: {
+  kind: string;
+  names?: readonly string[];
+}) {
+  return [
+    where.kind === "places" && where.names?.length
+      ? where.names.join("; ")
+      : null,
+    "Tags: OICT classification, not in the budget",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** The status note ("New for 2027") is the site's (R8): the budget does
+ * not print it. */
+export function statusSiteMadeText(note: string) {
+  return `“${note}” is a status set by this site from the result text and figures; the budget does not print it.`;
+}
+
+/** The site chose a statement (a row of a table) to lead a card (C3).
+ * `card`: the card shows only the first row (R8), the panel all rows. */
+export function statementSiteMadeText(
+  highlight: {
+    source: string;
+    row?: number;
+    otherRows?: readonly { row: number }[];
+  },
+  card = false,
+) {
+  const rows =
+    !card && highlight.otherRows?.length
+      ? ` (rows ${[highlight.row, ...highlight.otherRows.map((other) => other.row)].join(" and ")} shown)`
+      : "";
+  return `Chosen by this site from ${highlight.source}${highlight.row !== undefined ? `, row ${highlight.row}${rows}` : ""}.`;
+}
+
 /** Lead-in of a statement: "2025" for an actual, "Target 2027" for a
  * plan; callers add ": ". */
 export function statementLead(highlight: { year: number; type: string }) {

@@ -60,19 +60,30 @@ function findFigure(id, label) {
 test("figure values and citations follow the printed budget", () => {
   const meetings = findFigure("dgacm", "Figure 2.IV");
   assert.match(meetings.source, /#page=15$/);
-  assert.ok(
-    meetings.series.every(({ points }) =>
-      points.every(({ category }) => !category.startsWith("2025")),
-    ),
+  // Sect. 2 p. 15 prints "N/A" for 2025 ("Abbreviation: N/A, not
+  // applicable."): a point with no value, never a number (A4).
+  const year2025 = meetings.series.flatMap(({ points }) =>
+    points.filter(({ category }) => category.startsWith("2025")),
   );
+  assert.deepEqual(year2025, [
+    { category: "2025 \n(actual)", value: null, printed: "N/A" },
+  ]);
 
   const fellows = findFigure("dgc", "Figure 28.IX");
   const planned = fellows.series.find(
     ({ name }) => name === "Planned number of fellows",
   );
+  // Sect. 28 prints "–" for the planned 2023 value: kept as no value
+  // (null), not dropped and not 0.
   assert.deepEqual(
-    planned.points.map(({ category }) => category),
-    ["2024", "2025", "2026", "2027"],
+    planned.points.map(({ category, value }) => [category, value]),
+    [
+      ["2023", null],
+      ["2024", 12],
+      ["2025", 12],
+      ["2026", 12],
+      ["2027", 15],
+    ],
   );
 
   const targets = findFigure("oict", "Figure 29C.IV");

@@ -36,12 +36,31 @@ def select_entity(row, candidates):
     return None
 
 
+# The parts of data/ppb-2027.json the mapping reads: the entities without
+# their results (performance, planned, origin) and the budget sections.
+# Its sha256 binds the deliverables to the snapshot; a new results import
+# that leaves this projection unchanged does not need a new mapping run
+# (tests/secretariat-deliverables.test.mjs computes the same hash).
+RESULT_KEYS = {"performance", "planned", "origin"}
+
+
+def mapping_projection_sha256(snapshot):
+    def strip(value):
+        if isinstance(value, list):
+            return [strip(item) for item in value]
+        if isinstance(value, dict):
+            return {key: strip(item) for key, item in value.items() if key not in RESULT_KEYS}
+        return value
+
+    text = json.dumps({"entities": strip(snapshot["entities"]), "budgetSections": snapshot["budgetSections"]},
+                      ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def read_hierarchy_export(directory, snapshot):
     """Use the same hash-bound source context as the Results snapshot."""
     manifest_bytes = (directory / "manifest.json").read_bytes()
     manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
-    if manifest_sha != snapshot["hashes"]["results_export_manifest"]:
-        raise ValueError("Deliverables hierarchy and Results use different source exports")
     manifest = json.loads(manifest_bytes)
     outputs = {item["path"]: item["sha256"] for item in manifest["outputs"]}
     inputs = []
@@ -52,6 +71,10 @@ def read_hierarchy_export(directory, snapshot):
         digest = hashlib.sha256(content).hexdigest()
         if outputs.get(relative) != digest:
             raise ValueError(f"Source hierarchy checksum mismatch: {name}")
+        # The same dataset as the Results snapshot (the mapping reads only
+        # these two datasets of the export; other exports may differ).
+        if snapshot["hashes"].get(name) != digest:
+            raise ValueError(f"Deliverables hierarchy and Results use different {name}")
         inputs.append({"path": relative, "sha256": digest})
         data = json.loads(content)
         return [
@@ -210,6 +233,7 @@ def main(source, results_export=None):
     evidence = {"edition": 2027, "retrievedAt": output["retrievedAt"], "sourceRevision": revision,
                 "inputs": [{"path": str(path.relative_to(source)), "sha256": hashlib.sha256(content).hexdigest()} for path, content in zip(files, input_bytes)],
                 "mappingSnapshotSha256": hashlib.sha256(mapping_bytes).hexdigest(),
+                "mappingProjectionSha256": mapping_projection_sha256(snapshot),
                 "hierarchySource": {"path": str(results_export), **hierarchy_evidence},
                 "numericLeaves": sum(r["kind"] == "numeric" for r in records), "narrativeLeaves": len(narratives),
                 "unmatchedSourceUnits": list(unresolved.values()), "basis": "Leaf rows only. No aggregation of subtotals and their components; unmatched units retain their printed identity."}

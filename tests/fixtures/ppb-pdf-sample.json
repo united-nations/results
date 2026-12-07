@@ -1,0 +1,203 @@
+{
+  "about": "Values copied by eye from the PDF pages of A/81/6 (documents.un.org PDFs of 2026, the files in programme-budget-data/data/downloads/ppb2027), not from the export. Figures: each data label as the page prints it ('–' where the chart prints a dash). Narratives and outline paragraphs: the paragraph number and the first words after it, with the PDF page (the printed page number equals the PDF page index). R12, iteration 4.",
+  "figures": [
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "label": "Figure 2.VIII",
+      "page": 25,
+      "series": {
+        "New York": {
+          "2023 (actual)": "62 000",
+          "2024 (actual)": "78 800",
+          "2025 (actual)": "247 900"
+        },
+        "Geneva": { "2023 (actual)": "300", "2025 (actual)": "17 744" },
+        "Vienna": { "2023 (actual)": "174 057", "2025 (actual)": "52 682" },
+        "Nairobi": {
+          "2023 (actual)": "469 069",
+          "2024 (actual)": "934 593",
+          "2025 (actual)": "435 874"
+        },
+        "Global": {
+          "2023 (actual)": "705 426",
+          "2024 (actual)": "1 013 393",
+          "2025 (actual)": "754 200"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "label": "Figure 28.I",
+      "page": 7,
+      "series": {
+        "": {
+          "2023 (actual)": "–",
+          "2024 (actual)": "0.5",
+          "2025 (actual)": "2.1"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "label": "Figure 28.VII",
+      "page": 12,
+      "series": {
+        "Planned": {
+          "2023": "–",
+          "2024": "–",
+          "2025": "23",
+          "2026": "16",
+          "2027": "17"
+        },
+        "Actual": {
+          "2023": "13",
+          "2024": "21",
+          "2025": "15",
+          "2026": "–",
+          "2027": "–"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "label": "Figure 3.III.IV",
+      "page": 78,
+      "series": {
+        "Number of claims decided by the Board": {
+          "2023 (actual)": "6 101",
+          "2024 (actual)": "2 874",
+          "2025 (actual)": "4 206",
+          "2026 (planned)": "4 500",
+          "2027 (planned)": "4 500"
+        },
+        "Number of Board meetings": {
+          "2023 (actual)": "4",
+          "2024 (actual)": "4",
+          "2025 (actual)": "3",
+          "2026 (planned)": "4",
+          "2027 (planned)": "4"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 31)",
+      "label": "Figure 31.II.II",
+      "page": 17,
+      "series": {
+        "Number of reports and notes issued": {
+          "2023 (actual)": "9",
+          "2024 (actual)": "6",
+          "2025 (actual)": "6",
+          "2026 (planned)": "7",
+          "2027 (planned)": "8"
+        },
+        "Percantage of reports covering more than one organization": {
+          "2023 (actual)": "67",
+          "2024 (actual)": "100",
+          "2025 (actual)": "83",
+          "2026 (planned)": "85",
+          "2027 (planned)": "85"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "label": "Figure 12.V",
+      "page": 27,
+      "series": {
+        "No. of biennial updates of NTM data": {
+          "2023 (actual)": "10",
+          "2024 (actual)": "20",
+          "2025 (actual)": "30",
+          "2026 (planned)": "40",
+          "2027 (planned)": "50"
+        },
+        "No. of policymakers using NTM data": {
+          "2023 (actual)": "–",
+          "2024 (actual)": "–",
+          "2025 (actual)": "10",
+          "2026 (planned)": "20",
+          "2027 (planned)": "25"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "label": "Figure 1.XXI",
+      "page": 102,
+      "series": {
+        "": {
+          "2023 (actual)": "1 567",
+          "2024 (actual)": "2 043",
+          "2025 (actual)": "2 963"
+        }
+      }
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "label": "Figure 26.IX",
+      "page": 15,
+      "series": {
+        "": { "2022/23": "0.93", "2023/24": "1.97", "2024/25": "2.69" }
+      }
+    }
+  ],
+  "narratives": [
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "page": 12,
+      "number": "28.41",
+      "start": "Prior to 2025, publication of content on the United Nations"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 31)",
+      "page": 15,
+      "number": "31.II.14",
+      "start": "The Unit’s work contributed to almost a third (32 per cent)"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "page": 30,
+      "number": "A.2",
+      "start": "The subprogramme’s work contributed to strengthened disarmam"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "page": 30,
+      "number": "A.5",
+      "start": "The subprogramme’s work contributed to 100 youth leaders"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "page": 102,
+      "number": "1.257",
+      "start": "The Office’s work contributed to 265 non-staff personnel"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "page": 77,
+      "number": "3.III.18",
+      "start": "The lesson for the Office was that the Board’s work could be"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "page": 14,
+      "number": "15.42",
+      "start": "More than 2.8 billion people around the world face some form"
+    }
+  ],
+  "outline": [
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "page": 46,
+      "number": "136",
+      "start": "The objective, to which this mission contributes, is to ensu"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.2",
+      "page": 60,
+      "number": "215",
+      "start": "With regard to the external factors, the overall plan for 20"
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 import {
+  figureDisplayNumber,
   figureValueText,
+  shownValue,
   targetBelowValue,
+  targetShare,
   type HighlightPoint,
   type ResultHighlight,
 } from "@/lib/result-highlight";
@@ -32,7 +35,8 @@ export function figureMode(figure: Figure): FigureMode {
   const latest = figure.actual.at(-1);
   const { target } = figure;
   if (latest && target)
-    return !figure.lowerIsBetter && target.value > latest.value
+    return !figure.lowerIsBetter &&
+      shownValue(figure, target) > shownValue(figure, latest)
       ? "progress"
       : "neutral";
   if (
@@ -48,7 +52,8 @@ export function figureMode(figure: Figure): FigureMode {
  * "Target 2027: 60". Lower-is-better targets say "or fewer"/"or lower".
  * A target below the 2025 value where higher is better (F3): the card
  * (default) shows only "2025: 1,438"; `detail` (panel) shows both and a
- * neutral note. */
+ * note that states only the numbers (A10: the site cannot know whether
+ * the budget explains the change). */
 export function FigureCaption({
   figure,
   detail = false,
@@ -87,24 +92,24 @@ export function FigureCaption({
           {target.period}: <strong>{text(target)}</strong>
         </span>
         <span className={styles.captionNote}>
-          The {target.period} target is lower than the {latest.period} value;
-          the budget does not explain the change.
+          The {target.period} target is lower than the {latest.period} value.
         </span>
       </span>
     );
   }
   if (latest && target) {
-    const share =
-      mode === "progress" && !percent
-        ? ` (${Math.round((latest.value / target.value) * 100)}% of target)`
-        : "";
+    const value = mode === "progress" ? targetShare(figure) : null;
     return (
       <span className={styles.caption}>
         <span>
           {latest.period}: <strong>{text(latest)}</strong> · target{" "}
           {target.period}: <strong>{text(target)}</strong>
           {orLess}
-          {share}
+          {value !== null && (
+            // Not in the budget: the site divides the two values (C3);
+            // figureSiteMadeText says so in words.
+            <span> ({value}% of target)</span>
+          )}
         </span>
       </span>
     );
@@ -359,6 +364,28 @@ function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
   return chartLabels(figure, edition, showPlanned) !== null;
 }
 
+/** What the site made of a figure (C3, R8), in words for a visible line
+ * and for screen readers: the value is printed in the budget, but the
+ * site chose it and wrote its label; the share of the target and the note
+ * on a lower target are the site's own. `detail`: the panel, which
+ * shows the note. */
+export function figureSiteMadeText(figure: Figure, detail = true) {
+  const latest = figure.actual.at(-1);
+  const { target } = figure;
+  const parts = [`Chosen and labelled by this site from ${figure.source}`];
+  if (latest && target && targetBelowValue(figure)) {
+    // The card shows no note (FigureCaption without `detail`).
+    if (detail) parts.push("the note on the target is by this site");
+  } else if (
+    latest &&
+    target &&
+    figureMode(figure) === "progress" &&
+    targetShare(figure) !== null
+  )
+    parts.push("the share of the target is calculated by this site");
+  return parts.join("; ") + ".";
+}
+
 /** The share of the target, or a neutral note, for a figure whose chart
  * already names the values (panel). Null when there is nothing to add. */
 function FigureNote({ figure }: { figure: Figure }) {
@@ -368,15 +395,15 @@ function FigureNote({ figure }: { figure: Figure }) {
   if (targetBelowValue(figure))
     return (
       <span className={styles.caption}>
-        The {target.period} target is lower than the {latest.period} value; the
-        budget does not explain the change.
+        The {target.period} target is lower than the {latest.period} value.
       </span>
     );
-  if (figureMode(figure) !== "progress" || figure.percent) return null;
+  const share = figureMode(figure) === "progress" ? targetShare(figure) : null;
+  if (share === null) return null;
   return (
     <span className={styles.caption}>
-      <strong>{Math.round((latest.value / target.value) * 100)}%</strong> of the{" "}
-      {target.period} target reached in {latest.period}
+      <strong>{share}%</strong> of the {target.period} target reached in{" "}
+      {latest.period}
     </span>
   );
 }
@@ -406,6 +433,13 @@ export function FigureSummary({
   const mode = figureMode(figure);
   const compact = size === "sm";
   const graphicSize = size === "lg" ? "lg" : "md";
+  // An actual value of an earlier year than the reported one (the 2025
+  // value is missing in the data) names its year before the number, so it
+  // never reads as the 2025 result (A6).
+  const earlier =
+    figure.valueType === "actual" && figure.year < edition - 2
+      ? (figure.actual.at(-1)?.period ?? String(figure.year))
+      : null;
   // The panel draws the full chart (actual and planned values) wherever
   // the values have a shape; the card draws a line for a trend only. A
   // chart names its values on the axis, so no caption repeats them.
@@ -437,7 +471,7 @@ export function FigureSummary({
           <span className={styles.targetLine}>
             <span className={styles.targetPrefix}>Target {figure.year}:</span>
             <BigNumber
-              value={figure.value}
+              value={figureDisplayNumber(figure.value, figure.digits)}
               percent={figure.percent}
               scale={figure.scale}
               currency={figure.currency}
@@ -445,9 +479,20 @@ export function FigureSummary({
               className={styles.targetNumber}
             />
           </span>
+        ) : earlier ? (
+          <span className={styles.targetLine}>
+            <span className={styles.targetPrefix}>{earlier}:</span>
+            <BigNumber
+              value={figureDisplayNumber(figure.value, figure.digits)}
+              percent={figure.percent}
+              scale={figure.scale}
+              currency={figure.currency}
+              size={numberSize ?? (compact ? "sm" : graphicSize)}
+            />
+          </span>
         ) : (
           <BigNumber
-            value={figure.value}
+            value={figureDisplayNumber(figure.value, figure.digits)}
             percent={figure.percent}
             scale={figure.scale}
             currency={figure.currency}

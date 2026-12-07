@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import {
   formatBudgetHeading,
   formatBudgetText,
@@ -79,4 +80,33 @@ test("formatBudgetText keeps a single (x) after (ix) in the roman list, and (i) 
     "1.2 It will:\n(a) A;\n(b) B;\n(c) C;\n(d) D;\n(e) E;\n(f) F;\n(g) G;\n(h) H:\n(i) I.",
   ]);
   assert.equal(letters[1].items.length, 9);
+});
+
+test("no result narrative of the budget shows a paragraph number", () => {
+  const budget = JSON.parse(
+    readFileSync(new URL("../data/ppb-2027.json", import.meta.url), "utf8"),
+  );
+  const narratives = [];
+  const walk = (value) => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object")
+      for (const [key, inner] of Object.entries(value))
+        if (key === "narrative" && typeof inner === "string")
+          narratives.push(inner);
+        else walk(inner);
+  };
+  walk(budget);
+  assert.ok(narratives.length > 900, `only ${narratives.length} narratives`);
+  // Also the annex form "A.2" (N1).
+  const numbered =
+    /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d*\.?|[A-Z]\.\d+\.?)\s/u;
+  for (const narrative of narratives) {
+    const texts = formatBudgetText([narrative]).flatMap((block) =>
+      block.kind === "list"
+        ? block.items.flatMap((item) => [item.text, ...item.children])
+        : [block.text],
+    );
+    for (const text of texts)
+      assert.doesNotMatch(text, numbered, narrative.slice(0, 60));
+  }
 });

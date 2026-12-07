@@ -13,8 +13,11 @@ import {
   resultStatus,
   resultTitles,
   statementLead,
+  oictWhereText,
+  statementSiteMadeText,
+  statusSiteMadeText,
 } from "./describe";
-import { FigureSummary } from "./FigureChart";
+import { FigureSummary, figureSiteMadeText } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { ResultDetailPanel } from "./ResultDetailPanel";
 import { resultWhere } from "./world";
@@ -110,6 +113,10 @@ export function ResultCard({
           <span className={styles.top}>
             <Pill id={`${id}-status`} tone="outline" icon={CircleDashed}>
               {status.note}
+              <span className="sr-only">
+                {" "}
+                ({statusSiteMadeText(status.note)})
+              </span>
             </Pill>
           </span>
         )}
@@ -119,6 +126,16 @@ export function ResultCard({
         </span>
 
         <span id={`${id}-fact`} className={styles.fact}>
+          {/* Site-made (C3, R8): the card picks and words the fact. Said
+              to screen readers here; the panel that the card opens (by
+              click, tap or keyboard) shows the same words. */}
+          {highlight && (
+            <span className="sr-only">
+              {highlight.kind === "figure"
+                ? figureSiteMadeText(highlight, false)
+                : statementSiteMadeText(highlight, true)}{" "}
+            </span>
+          )}
           {highlight?.kind === "figure" && (
             <FigureSummary
               figure={highlight}
@@ -159,14 +176,12 @@ export function ResultCard({
               <span className={styles.acronym}>{programme.acronym}</span>
             )}
             {where && (
-              <span
-                className={styles.where}
-                title={
-                  where.kind === "places" ? where.names.join("; ") : undefined
-                }
-              >
+              <span className={styles.where} title={oictWhereText(where)}>
                 <PlaceIcon aria-hidden className={styles.placeIcon} />
                 <span className={styles.whereText}>{where.label}</span>
+                {/* The tooltip in words for screen readers (R8); the
+                    panel shows the same note as visible text. */}
+                <span className="sr-only"> ({oictWhereText(where)})</span>
               </span>
             )}
           </span>

@@ -1,15 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import ts from "typescript";
+import { moduleAt } from "./moduleAt.mjs";
 
-const source = readFileSync(
-  new URL("../src/components/variants/shared/card/text.ts", import.meta.url),
-  "utf8",
-).replace(
-  '"@/lib/search-text"',
-  JSON.stringify(new URL("../src/lib/search-text.ts", import.meta.url).href),
-);
+// The shared loader resolves the "@/lib/…" imports of text.ts.
 const {
   highlightParts,
   relatedResults,
@@ -17,14 +11,8 @@ const {
   sourceBlocksText,
   sourceGroups,
   sourcePage,
-} = await import(
-  `data:text/javascript;base64,${Buffer.from(
-    ts.transpile(source, {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ESNext,
-    }),
-  ).toString("base64")}`
-);
+  withoutObjectiveOpening,
+} = await moduleAt("src/components/variants/shared/card/text.ts");
 
 const marked = (parts) =>
   parts.map((part) => (part.match ? `[${part.text}]` : part.text)).join("");
@@ -121,7 +109,24 @@ const marks = (blocks) =>
       : block.number,
   );
 
-test("sourceBlocks keeps numbers, markers and every word", () => {
+/* A source text as the panels show it: each line without its leading
+ * paragraph number ("9.22 ", "136. ", "31.III.2 ", "A.4 "). */
+const withoutNumbers = (text) =>
+  text
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .trim()
+        .replace(
+          /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|[A-Z]\.\d+\.?|\d{1,3}\.)\s+/u,
+          "",
+        ),
+    )
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+test("sourceBlocks keeps numbers apart, markers and every word", () => {
   const source = [
     "9.22 To contribute, the subprogramme will:\n(a) Provide advice by: (i) facilitating dialogue; (ii) monitoring work; and (iii) identifying issues;\n(b) Support the forum;\n9.23 The subprogramme also works with others.",
   ];
@@ -144,7 +149,8 @@ test("sourceBlocks keeps numbers, markers and every word", () => {
   assert.equal(blocks[0].text, "To contribute, the subprogramme will:");
   assert.equal(blocks[1].items[0].text, "Provide advice by:");
   assert.equal(blocks[1].items[0].children[1].text, "monitoring work; and");
-  assert.equal(sourceBlocksText(blocks), source[0].replace(/\s+/g, " "));
+  assert.equal(sourceBlocksText(blocks), withoutNumbers(source[0]));
+  assert.ok(!sourceBlocksText(blocks).includes("9.2"));
 });
 
 test("sourceBlocks nests roman lines and splits inline lettered lists", () => {
@@ -201,7 +207,7 @@ test("sourceBlocks gives back every objective and strategy of the budget", () =>
         texts += 1;
         assert.equal(
           sourceBlocksText(sourceBlocks(content[key])),
-          content[key].join(" ").replace(/\s+/g, " ").trim(),
+          withoutNumbers(content[key].join("\n")),
           `${entity.id} ${content.source} ${key}`,
         );
       }
@@ -209,12 +215,18 @@ test("sourceBlocks gives back every objective and strategy of the budget", () =>
 });
 
 test("sourceGroups keeps each part of the document with its source", () => {
+  const origin = (text, page) => [{ position: page * 10, page, text }];
   const part = (component, strategy, page) => ({
     name: component ?? "",
+    symbol: "A/81/6 (Sect. 1)",
     component,
     source: `https://example.org/doc.pdf#page=${page}`,
     objectives: [],
     strategy,
+    origin: {
+      objectives: [],
+      strategy: strategy.map((text) => origin(text, page)),
+    },
   });
   assert.deepEqual(
     sourceGroups(
@@ -226,11 +238,15 @@ test("sourceGroups keeps each part of the document with its source", () => {
         title: "Finance",
         paragraphs: ["1.1 A."],
         source: "https://example.org/doc.pdf#page=3",
+        symbol: "A/81/6 (Sect. 1)",
+        origin: origin("1.1 A.", 3),
       },
       {
         title: "Budget",
         paragraphs: ["1.2 B."],
         source: "https://example.org/doc.pdf#page=5",
+        symbol: "A/81/6 (Sect. 1)",
+        origin: origin("1.2 B.", 5),
       },
     ],
   );
@@ -262,8 +278,72 @@ test("sourceGroups gives every objective and strategy paragraph of each unit", (
       const source = [
         ...new Set(contents.flatMap((content) => content[key])),
       ].filter((paragraph) => paragraph.trim());
-      assert.deepEqual(shown, source);
+      assert.deepEqual(
+        shown,
+        key === "objectives" ? source.map(withoutObjectiveOpening) : source,
+      );
     }
+});
+
+test("withoutObjectiveOpening removes only the fixed opening", () => {
+  assert.equal(
+    withoutObjectiveOpening(
+      "9.87 The objective, to which this subprogramme contributes, is to advance the work.",
+    ),
+    "9.87 To advance the work.",
+  );
+  assert.equal(
+    withoutObjectiveOpening("The objective of this mission is to act."),
+    "To act.",
+  );
+  const other = "20.101 This subprogramme contributes to the objective of X.";
+  assert.equal(withoutObjectiveOpening(other), other);
+});
+
+test("every objective of the budget loses only its fixed opening", (t) => {
+  const budget = JSON.parse(
+    readFileSync(new URL("../data/ppb-2027.json", import.meta.url), "utf8"),
+  );
+  const unmatched = [];
+  let matched = 0;
+  for (const entity of budget.entities)
+    for (const content of [
+      ...entity.overview,
+      ...entity.subprogrammes.flatMap((programme) => programme.sections),
+    ])
+      for (const source of content.objectives) {
+        const shown = withoutObjectiveOpening(source);
+        if (shown === source) {
+          unmatched.push(`${entity.id}: ${source.slice(0, 90)}`);
+          continue;
+        }
+        matched += 1;
+        const where = `${entity.id}: ${source.slice(0, 60)}`;
+        // The paragraph number stays, then "To", then the rest verbatim.
+        const number = source.match(/^\s*(?:[\dIVXA-Z.]*\d\.?\s+)?/)[0];
+        assert.ok(shown.startsWith(`${number}To `), where);
+        const rest = shown.slice(number.length + "To ".length);
+        assert.ok(source.endsWith(` is to ${rest}`), where);
+        // What went is the opening only: one clause up to "is to".
+        const removed = source.slice(number.length, -rest.length);
+        assert.match(
+          removed,
+          /^The (?:overarching )?objective\b[^.;]* is to $/,
+          where,
+        );
+        assert.ok(removed.split(" ").length <= 16, where);
+      }
+  t.diagnostic(`objectives: ${matched} matched, ${unmatched.length} unchanged`);
+  for (const line of unmatched) t.diagnostic(`unchanged: ${line}`);
+  assert.equal(matched + unmatched.length, 246);
+  assert.equal(matched, 244);
+  assert.deepEqual(
+    unmatched.map((line) => line.split(":")[0]),
+    [
+      "ece",
+      "senior-representative-for-the-implementation-of-security-council-resolution-2792-2025",
+    ],
+  );
 });
 
 const budgetData = JSON.parse(
@@ -361,7 +441,7 @@ test("sourceBlocks: a new sentence after an inline list does not join its last i
     number: null,
     text: "Then the work goes on.",
   });
-  assert.equal(sourceBlocksText(blocks), source);
+  assert.equal(sourceBlocksText(blocks), withoutNumbers(source));
   const item = sourceBlocks([
     "3.2 It will:\n(a) Act by: (i) one; and (ii) two. This helps.",
   ])[1].items[0];

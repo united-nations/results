@@ -2,22 +2,105 @@ import { typography } from "@un-eosg/ui/typography";
 import { BudgetMeasures, BudgetProse } from "@/components/BudgetNarrative";
 import { BudgetFigureTable } from "@/components/BudgetFigureTable";
 import { BudgetTimeChart } from "@/components/BudgetTimeChart";
+import { SourceCitation } from "@/components/variants/shared/card/SourceCitation";
+import { instrumentSource, printedNumberText } from "@/lib/budget-citation";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { figureTimeSeries } from "@/lib/budget-time-series";
 import type { BudgetResult } from "@/lib/programme-budget";
 
+type Figure = BudgetResult["figures"][number];
+
+/** The values of a figure as the budget prints them (R7): only labels
+ * that the chart holds as printed text ("2 963", "–"). A label that is a
+ * field of the chart prints a value the chart computes; the export does
+ * not give that text, so such points are left out, never filled with the
+ * chart data (12.867728 is not what the page prints). */
+function PrintedValues({ figure }: { figure: Figure }) {
+  const rows = figure.series.flatMap((entry, index) =>
+    entry.points.flatMap((point, at) =>
+      point.printed === undefined
+        ? []
+        : [{ key: `${index}-${at}`, entry, point, printed: point.printed }],
+    ),
+  );
+  if (!rows.length) return null;
+  return (
+    <table
+      className="mt-1 text-xs tabular-nums"
+      aria-label={`${figure.label}: values as printed`}
+    >
+      <caption className="text-start font-semibold">Values as printed</caption>
+      <tbody>
+        {rows.map(({ key, entry, point, printed }) => (
+          <tr key={key}>
+            <th scope="row" className="pe-3 text-start font-normal">
+              {[entry.name, point.category.replace(/\s+/g, " ").trim()]
+                .filter(Boolean)
+                .join(" · ")}
+            </th>
+            <td className="pe-3">{printedNumberText(printed)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** A figure's caption as printed ("Figure 9.I – Performance measure: …")
+ * with its unit line ("(Millions)"). */
+function figureCaption(figure: Figure) {
+  // Some captions already hold their unit line ("… – (Hectares)", Fig.
+  // 14.VII): not twice.
+  if (figure.unit && figure.caption.includes(figure.unit))
+    return figure.caption;
+  return [figure.caption, figure.unit].filter(Boolean).join(" ");
+}
+
+/** The measures and figures of a result. `citations`: each table and
+ * figure carries its printed caption, a citation with its page ("A/81/6
+ * (Sect. 15), Figure 15.IV, p. 15") and "Show original" (the printed
+ * caption, heading, unit line, notes and, for a figure, the values as
+ * printed); the printed notes show under the figure. */
 export function BudgetResultDetails({
   result,
   edition,
+  citations = false,
 }: {
   result: BudgetResult;
   edition: number;
+  citations?: boolean;
 }) {
+  const tables = new Map(result.tables.map((table) => [table.label, table]));
   return (
     <>
       {result.narrative && <BudgetProse paragraphs={[result.narrative]} />}
       {result.measures.length > 0 && (
-        <BudgetMeasures measures={result.measures} />
+        <BudgetMeasures
+          measures={result.measures}
+          source={
+            citations
+              ? (label) => {
+                  const table = tables.get(label);
+                  if (!table)
+                    throw new Error(
+                      `No table ${label} in ${result.symbol}: ${result.title}`,
+                    );
+                  return (
+                    <div className="space-y-2">
+                      {table.notes && (
+                        <div className={`${typography.caption} space-y-1`}>
+                          {table.notes.split(" | ").map((note) => (
+                            <p key={note}>{note}</p>
+                          ))}
+                        </div>
+                      )}
+                      <SourceCitation {...instrumentSource(result, table)} />
+                    </div>
+                  );
+                }
+              : undefined
+          }
+        />
       )}
       {result.figures.map((figure, figureIndex) => {
         const series = figureTimeSeries(figure, edition - 2);
@@ -37,7 +120,9 @@ export function BudgetResultDetails({
         return (
           <section key={figureIndex} className="space-y-2 border-t pt-4">
             <h3 className={typography.subTitle}>
-              {title || "Performance measure"}
+              {citations
+                ? figureCaption(figure)
+                : title || "Performance measure"}
             </h3>
             {series ? (
               [...byUnit].map(([percent, items]) => (
@@ -53,6 +138,19 @@ export function BudgetResultDetails({
                 figure={figure}
                 reportedThrough={edition - 2}
                 label={title || "Performance measure"}
+              />
+            )}
+            {citations && figure.notes && (
+              <div className={`${typography.caption} space-y-1`}>
+                {figure.notes.split(" | ").map((note) => (
+                  <p key={note}>{note}</p>
+                ))}
+              </div>
+            )}
+            {citations && (
+              <SourceCitation
+                {...instrumentSource(result, figure)}
+                extra={<PrintedValues figure={figure} />}
               />
             )}
           </section>

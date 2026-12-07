@@ -54,7 +54,9 @@ export const indexedBudgetResults = new Map(
                   .digest("hex"),
                 entity,
                 title: result.title || "Performance measures",
-                source: section.source,
+                // The page of the result's own text (C1); the unit's
+                // start page only when the extractor could not place it.
+                source: result.source ?? section.source,
                 context: {
                   entity: { id: entity, name, code },
                   ...(subprogrammeId &&

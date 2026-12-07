@@ -1,7 +1,13 @@
 import type { BudgetResult } from "./programme-budget";
 import { figureTimeSeries, type TimeSeries } from "./budget-time-series";
 
-export type HighlightPoint = { year: number; period: string; value: number };
+export type HighlightPoint = {
+  year: number;
+  period: string;
+  value: number;
+  /** Decimals the chart prints for this value. */
+  decimals?: number;
+};
 
 export type FigureScale = "thousand" | "million" | "billion";
 
@@ -21,6 +27,9 @@ export type ResultHighlight =
       scale?: FigureScale;
       /** The values are amounts of money in this currency. */
       currency?: "USD";
+      /** Decimals the budget prints for this figure (A16, F5, R7): from
+       * the chart's printed values (printedDecimals). */
+      digits: number;
       /** Lower values are better (e.g. "dropout rate", "birth intervals of
        * less than 36 months"): see lowerIsBetter(). */
       lowerIsBetter?: true;
@@ -33,6 +42,8 @@ export type ResultHighlight =
       target?: HighlightPoint;
       actual: HighlightPoint[];
       planned: HighlightPoint[];
+      /** The printed figure the values come from ("Figure 30.VIII"). */
+      source: string;
     }
   | {
       kind: "statement";
@@ -43,6 +54,12 @@ export type ResultHighlight =
       /** Planned text for the budget year, when the shown text is an
        * actual one ("2025: … · target 2027: …"). */
       target?: { year: number; text: string };
+      /** The printed table the text comes from ("Table 17.4"). */
+      source: string;
+      /** In a table with several data rows: the row of `text` and the
+       * cells of the same year in the other rows, each kept apart (B3). */
+      row?: number;
+      otherRows?: { row: number; text: string }[];
     };
 
 /** Why a result counts as achieved in the reported year (2025): a real
@@ -57,10 +74,14 @@ export type ResultAchievement = {
 const statusWords = /\b(?:actuals?|planned|targets?)\b/gi;
 const genericNames = /^(?:column\s*\d*|x|#ref!|)$/i;
 
+/** "Number of expected Wi-Fi incidents (planned)" and "Number of Wi-Fi
+ * incidents (actual)" are one measure: the status words and "expected" go,
+ * so both series fall into one group (A12). */
 function baseName(name: string) {
-  return name
+  return stripFootnoteMarkers(name)
     .replace(/\(\s*(?:actuals?|planned|targets?)\s*\)/gi, "")
     .replace(statusWords, "")
+    .replace(/\bexpected\s+/gi, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -106,12 +127,154 @@ function figureUnit(
       ...(match[1] ? { currency: "USD" as const } : {}),
     };
   }
+  // "$754,200 in 2025" for the value 754,199.51 (Fig. 2.VIII, A5).
+  for (const match of narrative.matchAll(
+    // The whole number: no backtracking into "$7.53 million" (7.5) or
+    // "$75 million" (7) before the scale word; a full stop after the
+    // number ends the sentence ("… of $754,200.").
+    /\$\s?(\d[\d,]*(?:\.\d+)?)(?![\d,]|\.\d)(?!\s*(?:thousand|million|billion))/gi,
+  )) {
+    const stated = Number(match[1].replace(/,/g, ""));
+    if ([...shown].some((value) => sameNumber(stated, value)))
+      return { currency: "USD" };
+  }
   return {};
 }
 
+/** The unit of a printed unit line: "(Millions)" → million,
+ * "(Millions of United States dollars)" → million and USD, "(United
+ * States dollars)" → USD. Undefined for a line without scale or currency
+ * ("(Percentage)", "(Number of days …)"; percent is read separately). */
+export function printedUnit(
+  line: string,
+  /** The chart values: a scale applies only to values given in it. The
+   * chart data of Fig. 28.VIII holds 37,701,619 under "(Millions)": the
+   * axis formats whole numbers in millions. */
+  values: readonly number[] = [],
+): { scale?: FigureScale; currency?: "USD" } | undefined {
+  const word = line.match(scaleWord);
+  const currency = dollarWords.test(line) ? { currency: "USD" as const } : {};
+  if (word && values.every((value) => Math.abs(value) < 1_000_000))
+    return { scale: scaleOf(word[1]), ...currency };
+  return currency.currency ? currency : undefined;
+}
+
+/** A number in the text and a chart value agree: equal, or within 0.1 %
+ * for values from 1,000 on ("$754,200" for 754,199.51, "more than 95,000"
+ * for 95,026). */
+function sameNumber(stated: number, value: number) {
+  return (
+    stated === value ||
+    // The budget prints 82.1 as "82 per cent" in the text (Fig. 29B.VI).
+    (!Number.isInteger(value) &&
+      (stated === Math.round(value) ||
+        stated === figureDisplayNumber(value))) ||
+    (Math.abs(value) >= 1000 &&
+      Math.abs(stated - value) / Math.abs(value) <= 0.001)
+  );
+}
+
+// Not "one": it is mostly a pronoun or "one of".
+const numberWords: Record<string, number> = {
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+};
+
+const unitLineAxisUnclear = new Set(["Figure 15.IV", "Figure 23.IV"]);
+
+type StatedNumber = { value: number; scale?: FigureScale };
+
+/** The numbers a narrative states, in digits or words ("eight
+ * complaints"), with the scale word after them ("2.8 billion").
+ * Paragraph numbers at the start of a line ("2.36", "5.III.12") are not
+ * numbers. */
+function statedNumbers(text: string): StatedNumber[] {
+  const narrative = text.replace(/^\d+(?:\.[IVXLC]+)*\.\d+\s/gm, "");
+  const numbers: StatedNumber[] = [
+    ...narrative.matchAll(
+      /(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?![.\w]*[A-Za-z])(?:\s*(thousand|million|billion)\b)?/gi,
+    ),
+  ].map((match) => ({
+    value: Number(match[1].replace(/,+$/, "").replace(/,/g, "")),
+    ...(match[2] ? { scale: scaleOf(match[2]) } : {}),
+  }));
+  // Not "two-dimensional".
+  for (const match of narrative.matchAll(/\b([a-z]+)\b(?!-)/gi)) {
+    const value = numberWords[match[1].toLowerCase()];
+    if (value) numbers.push({ value });
+  }
+  return numbers.filter((number) => Number.isFinite(number.value));
+}
+
+/** A stated number and a chart value agree only on the same scale (R4):
+ * "2.8 billion" (15.42, people in the world) is not the chart's 2.76
+ * million. */
+function statesValue(
+  number: StatedNumber,
+  value: number,
+  scale: FigureScale | undefined,
+) {
+  return number.scale === scale && sameNumber(number.value, value);
+}
+
+/** Numbers the narrative gives as a percentage: "93 per cent", "93%". */
+function statedPercents(narrative: string) {
+  return [...narrative.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:per cent|%)/gi)].map(
+    (match) => Number(match[1].replace(/,/g, "")),
+  );
+}
+
+/** Footnote letters that the extraction glued to the word before them
+ * (A15, F4), in figure titles, series names and table cells. The printed
+ * PDF has a superscript "a" or "b" there ("host State authorities^a",
+ * "session reporting^a" in Table 31.III.4). Two forms:
+ * - a letter after a comma, "adequate housing,a land" (Fig. 15.IV);
+ *   normal text has a space after a comma;
+ * - "a" or "b" after a word with a noun or "-ing" ending ("-ity", "-sis",
+ *   "-ies", "-ces", "-ance", "-ence", "-ion(s)", "-ness", "-als", "-nel", "-mme",
+ *   "-ing", "-ers", "-tem", "-ent(s)"). No English word has this form.
+ * tests/result-highlight-ppb.test.mjs runs both rules over all text of
+ * data/ppb-2027.json (narratives, titles, cells, figures, series) and
+ * checks that they match exactly the 15 glued letters found there; the
+ * rule does not touch "Malta", "versa", "Meta", "data" or "agenda". */
+const gluedFootnote =
+  /\b([A-Za-z]{2,}(?:ity|sis|ies|ces|ance|ence|ions?|ness|tion|als|nel|mme|ing|ers|tem|ents?))[ab]\b/g;
+
+export function stripFootnoteMarkers(text: string) {
+  return text.replace(/,[a-z](?=\s)/g, ",").replace(gluedFootnote, "$1");
+}
+
+/** Single-word series names that are proper nouns (duty stations). */
+const properSeriesNames = /^(?:Geneva|Nairobi|Vienna)$/;
+
+/** A series name inside a label ("…: session adoption"). Sentence-case
+ * names lose the capital of their first word; other names keep the case
+ * of the budget, so proper nouns stay ("New York", "Geneva", "Member
+ * States", "Board of Auditors"; A15). */
+function seriesWords(name: string) {
+  const words = name.split(" ");
+  const sentenceCase =
+    /^[A-Z][a-z]/.test(words[0]) &&
+    words.slice(1).every((word) => !/^[A-Z]/.test(word)) &&
+    !properSeriesNames.test(name);
+  return sentenceCase ? name[0].toLowerCase() + name.slice(1) : name;
+}
+
+/** A series that sums the others ("Global" next to four duty stations). */
+const aggregateSeries = /^global$/i;
+
 /** "number of pillars constructed (cumulative)" → "Pillars constructed". */
 export function figureLabel(title: string) {
-  let label = title.replace(/\s+/g, " ").trim();
+  let label = stripFootnoteMarkers(title).replace(/\s+/g, " ").trim();
   while (trailingNote.test(label)) label = label.replace(trailingNote, "");
   // A title that joins two measures keeps the first one.
   label = label.split(
@@ -121,7 +284,8 @@ export function figureLabel(title: string) {
     .replace(scaleNote, "")
     .replace(scaleLead, "")
     .replace(
-      /^(?:the )?(?:total )?(?:number|percentage|proportion|share) of\s+/i,
+      // "No. of" is the axis-title form of "number of" (Fig. 12.V).
+      /^(?:the )?(?:total )?(?:number|no\.|percentage|proportion|share) of\s+/i,
       "",
     )
     .replace(/^planned\s+/i, "")
@@ -134,6 +298,8 @@ const percentWords = /\b(?:percentage|per cent|proportion|share)\b/i;
 
 type Group = {
   name: string;
+  /** The data's own name (grouping key; "" for "Column1", "X"). */
+  key: string;
   percent: boolean;
   actual: HighlightPoint[];
   planned: HighlightPoint[];
@@ -142,10 +308,21 @@ type Group = {
 function groupSeries(series: TimeSeries[]) {
   const groups = new Map<string, Group>();
   for (const entry of series) {
+    // Shown: the printed legend name; grouped: by the data's own name, so
+    // series whose names the legend does not print stay apart (A13).
     const name = baseName(entry.name);
-    const key = genericNames.test(name) ? "" : name.toLowerCase();
+    const own = baseName(entry.dataName ?? entry.name);
+    // A generic data name ("Column1", "X") says nothing: then the printed
+    // name keeps the series apart (N3: Fig. 3.III.IV, two axis titles
+    // over "Column1" and "Column2").
+    const key = !genericNames.test(own)
+      ? own.toLowerCase()
+      : genericNames.test(name)
+        ? ""
+        : name.toLowerCase();
     const group = groups.get(key) ?? {
       name: genericNames.test(name) ? "" : name,
+      key,
       percent: false,
       actual: [],
       planned: [],
@@ -159,6 +336,7 @@ function groupSeries(series: TimeSeries[]) {
         year: point.year,
         period: point.period,
         value: point.value,
+        ...(point.decimals !== undefined ? { decimals: point.decimals } : {}),
       });
     }
     groups.set(key, group);
@@ -198,12 +376,23 @@ function figureHighlight(
   result: BudgetResult,
   reportedThrough: number,
 ): ResultHighlight | undefined {
+  const stated = statedNumbers(result.narrative);
+  const percents = statedPercents(result.narrative);
   for (const figure of result.figures) {
-    const series = figureTimeSeries(figure, reportedThrough);
+    // One unit line over a chart with two value axes: the page does not
+    // say which axis it belongs to (R4, reviewed by eye). Fig. 15.IV and
+    // 23.IV print "(Millions)" over "Land tenure" (left axis, 364–460) and
+    // "Basic services" (right axis, 2.2–3.46), and the narrative states
+    // neither series. No card fact from these figures: "444 million" and
+    // "2.76 million" would both be guesses. The panel still shows the
+    // chart with its printed unit line.
+    if (unitLineAxisUnclear.has(figure.label)) continue;
+    const series = figureTimeSeries(figure, reportedThrough, 1);
     if (!series) continue;
     const title = [figure.title, figure.subtitle].join(" ");
     const cumulative = /\bcumulative\b/i.test(title);
     const groups = groupSeries(series);
+    const candidates: { highlight: FigureHighlight; rank: number[] }[] = [];
     for (const group of groups) {
       const points = realPoints(group, cumulative);
       if (!points) continue;
@@ -211,43 +400,69 @@ function figureHighlight(
       const latest = actual.at(-1);
       const target = planned.at(-1);
       if (!latest && !target) continue;
+      // Several series and the legend prints no name for this one: the
+      // page cannot say what it counts (A13; JIU Fig. 31.II.II holds a
+      // count and a percentage, both without a printed name).
+      if (!group.name && groups.filter((entry) => entry.key).length > 1)
+        continue;
       // One planned value alone is not a story worth a chart.
       if (!latest && planned.length < 2) continue;
       const shown = latest ?? target!;
-      const fullLabel = figure.title.replace(/\s+/g, " ").trim();
+      const fullLabel = stripFootnoteMarkers(figure.title)
+        .replace(/\s+/g, " ")
+        .trim();
       const titleLabel = figureLabel(fullLabel || group.name);
       const named = groups.filter((entry) => entry.name).length > 1;
       const label = !named
         ? titleLabel
         : group.name.split(" ").length <= 3 && fullLabel
-          ? `${titleLabel}: ${group.name.toLowerCase()}`
+          ? `${titleLabel}: ${seriesWords(group.name)}`
           : figureLabel(group.name);
       if (!label) continue;
-      const unit = figureUnit(
-        [
-          fullLabel,
-          figure.subtitle,
-          ...(named ? [group.name] : series.map((entry) => entry.name)),
-        ],
-        result.narrative,
-        [...actual, ...planned].map((point) => point.value),
-      );
-      const highlight: ResultHighlight = {
+      const values = [...actual, ...planned].map((point) => point.value);
+      // The printed unit line first ("(Millions)", "(Percentage)",
+      // "(United States dollars)"; A5): it is the budget's own unit.
+      const unitLine = figure.unit ?? "";
+      const lineUnit = printedUnit(unitLine, values);
+      const unit =
+        lineUnit ??
+        figureUnit(
+          [
+            fullLabel,
+            figure.subtitle,
+            ...(named ? [group.name] : series.map((entry) => entry.name)),
+          ],
+          result.narrative,
+          values,
+        );
+      const highlight: FigureHighlight = {
         kind: "figure",
         label,
         fullLabel: named ? `${fullLabel} – ${group.name}` : fullLabel,
         percent:
           group.percent ||
           percentWords.test(named ? group.name : fullLabel) ||
-          /^percentage$/i.test(figure.subtitle.trim()),
+          // "percentage of … entities adopting …" split into series
+          // "Adoption by Secretariat entities" and "… non-Secretariat …"
+          // (A5); not a title that also counts ("percentage of … and
+          // number of convictions").
+          (named &&
+            /^(?:the )?percentage of\b/i.test(fullLabel) &&
+            !/\bnumber\b/i.test(fullLabel) &&
+            !/\bnumber\b/i.test(group.name)) ||
+          /^percentage$/i.test(figure.subtitle.trim()) ||
+          /^\(percentage\b/i.test(unitLine.trim()) ||
+          statesPercent(fullLabel, shown.value, percents),
         ...unit,
-        ...(lowerIsBetter(result.title, [
+        ...(lowerIsBetterFigures.has(figure.label) ||
+        lowerIsBetter(result.title, [
           label,
           figureLabel(fullLabel.split(" – ")[0] || group.name),
           ...(named ? [group.name] : []),
         ])
           ? { lowerIsBetter: true as const }
           : {}),
+        digits: printedDecimals([...actual, ...planned]),
         cumulative,
         value: shown.value,
         year: shown.year,
@@ -255,14 +470,59 @@ function figureHighlight(
         ...(target && (!latest || target.year > latest.year) ? { target } : {}),
         actual,
         planned,
+        source: figure.label,
       };
       // A figure without a scale is never shown (E6): the statement of the
       // result takes its place.
       if (!figureHasScale(highlight)) continue;
-      return highlight;
+      // How many of the group's reported-year values (actual and planned)
+      // the narrative states: "global timely issuance being 93 per cent in
+      // 2025", "more than 95,000 views … the planned target of 57,000
+      // views", "received eight complaints".
+      const reported = [...actual, ...planned]
+        .filter((point) => point.year === reportedThrough)
+        .map((point) => point.value);
+      const score = reported.filter((value) =>
+        stated.some((number) => statesValue(number, value, highlight.scale)),
+      ).length;
+      candidates.push({
+        highlight,
+        rank: [
+          // A series with a reported-year value before a target-only one.
+          latest?.year === reportedThrough ? 1 : 0,
+          score,
+          aggregateSeries.test(group.name) ? 1 : 0,
+        ],
+      });
     }
+    // The series that the narrative reports (A12), else the first one.
+    const best = candidates.reduce<(typeof candidates)[number] | undefined>(
+      (chosen, entry) => {
+        if (!chosen) return entry;
+        const order = entry.rank.findIndex(
+          (value, index) => value !== chosen.rank[index],
+        );
+        return order >= 0 && entry.rank[order] > chosen.rank[order]
+          ? entry
+          : chosen;
+      },
+      undefined,
+    );
+    if (best) return best.highlight;
   }
   return undefined;
+}
+
+type FigureHighlight = Extract<ResultHighlight, { kind: "figure" }>;
+
+/** The narrative gives the shown value as a percentage ("global timely
+ * issuance being 93 per cent in 2025") for a figure whose printed unit
+ * line "(Percentage)" the data lacks (A5). Not for titles that count
+ * ("number of …"). */
+function statesPercent(title: string, value: number, percents: number[]) {
+  return (
+    !/^(?:the )?(?:total )?number of\b/i.test(title) && percents.includes(value)
+  );
 }
 
 /** False for a count with a fraction and no scale, e.g. "2.1 People
@@ -309,9 +569,49 @@ export function hasUnitFigure(result: {
   return result.kind === "performance" && figureHasUnit(result.highlight);
 }
 
-const figureNumber = new Intl.NumberFormat("en-US", {
-  maximumFractionDigits: 2,
-});
+/** Figures whose printed data labels have no decimals or two (A16, F5,
+ * R4). From the printed labels of the figures of A/81/6 (PPB review,
+ * round 2, r2/allpoints.json; 399 of 401 figures, without Fig. IV of
+ * Sect. 3/Add.2 and Fig. 5.III.II, whose values are whole numbers): the
+ * most decimals among the labels of each figure, listed where the data
+ * holds more decimals than printed or the print has two. All other
+ * figures print at most one decimal. */
+/** Decimals the chart prints for these points (R7): the most any of them
+ * prints ("2.2", "2.56" → 2; "30", "33" → 0). 1 when the chart gives no
+ * decimals (values printed in a display unit, e.g. "44.5" for 44,532,212
+ * under "(Millions)"). */
+export function printedDecimals(points: readonly HighlightPoint[]) {
+  const decimals = points.flatMap((point) =>
+    point.decimals === undefined ? [] : [point.decimals],
+  );
+  return decimals.length ? Math.max(...decimals) : 1;
+}
+
+const numberFormats = new Map<number, Intl.NumberFormat>();
+function figureNumber(digits: number) {
+  let format = numberFormats.get(digits);
+  if (!format) {
+    format = new Intl.NumberFormat("en-US", { maximumFractionDigits: digits });
+    numberFormats.set(digits, format);
+  }
+  return format;
+}
+
+/** A figure value as the budget prints it: `digits` decimals at most (the
+ * budget prints "98.7" where the chart data holds "98.65"). */
+export function figureDisplayNumber(value: number, digits = 1) {
+  return Number(figureNumber(digits).format(value).replace(/,/g, ""));
+}
+
+/** The value of a point as the page shows it. Comparisons of shown values
+ * use it, so the page never says "target lower" for two values that it
+ * shows as equal (F1: 26.XIX shows 97.4 and 97.4). */
+export function shownValue(
+  highlight: { digits: number },
+  point: { value: number },
+) {
+  return figureDisplayNumber(point.value, highlight.digits);
+}
 const figureCompact = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
@@ -320,7 +620,12 @@ const figureCompact = new Intl.NumberFormat("en-US", {
 /** A figure value with its unit: "45%", "2.1 million", "$43.9 million",
  * "1,204", "1.6M" (same numbers as look/format.ts formatValue). */
 export function figureValueText(
-  figure: { percent: boolean; scale?: FigureScale; currency?: "USD" },
+  figure: {
+    percent: boolean;
+    scale?: FigureScale;
+    currency?: "USD";
+    digits?: number;
+  },
   value: number,
   /** Use the compact form ("1.1M") for this value too, so that numbers
    * shown together share one format. Default: from one million on. */
@@ -329,7 +634,7 @@ export function figureValueText(
   const number =
     !figure.percent && !figure.scale && compact
       ? figureCompact.format(value)
-      : figureNumber.format(value);
+      : figureNumber(figure.digits ?? 1).format(value);
   if (figure.percent) return `${number}%`;
   const scaled = figure.scale ? `${number} ${figure.scale}` : number;
   return figure.currency ? `$${scaled}` : scaled;
@@ -362,20 +667,22 @@ function repeatsTitle(text: string, title: string) {
   return fresh.length < 3 || fresh.length / textWords.length < 0.25;
 }
 
+/** A table cell with one space between words and one line per row. */
+function cleanCell(value: string) {
+  return stripFootnoteMarkers(value)
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 function statementHighlight(
   result: BudgetResult,
   kind: "performance" | "planned",
   edition: number,
 ): ResultHighlight | undefined {
   const usable = result.measures
-    .map((measure) => ({
-      ...measure,
-      value: measure.value
-        .split("\n")
-        .map((line) => line.replace(/\s+/g, " ").trim())
-        .filter(Boolean)
-        .join("\n"),
-    }))
+    .map((measure) => ({ ...measure, value: cleanCell(measure.value) }))
     .filter(
       ({ value, type }) =>
         (type === "actual" || type === "planned") &&
@@ -384,36 +691,78 @@ function statementHighlight(
         value.length >= 12 &&
         !repeatsTitle(value, result.title),
     );
-  const latestActual = usable
-    .filter(
-      (measure) => measure.type === "actual" && measure.year <= edition - 2,
-    )
-    .toSorted((a, b) => b.year - a.year)[0];
   const plannedTarget = usable.find(
     (measure) => measure.type === "planned" && measure.year === edition,
   );
   // One model (D3): the reported year's actual text first, for planned
-  // results too; the budget-year target only when no such actual exists.
-  const reported =
-    latestActual?.year === edition - 2 ? latestActual : undefined;
-  const chosen =
-    kind === "planned"
-      ? (reported ?? plannedTarget ?? latestActual)
-      : latestActual;
+  // results too, even when it repeats the title or is short (A6: the 2025
+  // cell "Special Committee … adopted a substantive report (A/80/33) by
+  // consensus" repeats the title, and the 2024 cell said the opposite).
+  // The budget-year target only when no such actual exists. An earlier
+  // year never takes the place of the reported year.
+  const reported = result.measures
+    .filter(
+      (measure) => measure.type === "actual" && measure.year === edition - 2,
+    )
+    .map((measure) => ({ ...measure, value: cleanCell(measure.value) }))
+    .find(({ value }) => !emptyValue.test(value) && !numberOnly.test(value));
+  const chosen = reported ?? (kind === "planned" ? plannedTarget : undefined);
   if (!chosen) return undefined;
+  // The same year's cells of the other rows of a two-row table: shown as
+  // rows of their own, never joined to the chosen one.
+  const otherRows =
+    chosen.row === undefined
+      ? []
+      : result.measures
+          .filter(
+            (measure) =>
+              measure.table === chosen.table &&
+              measure.year === chosen.year &&
+              measure.type === chosen.type &&
+              measure.row !== chosen.row,
+          )
+          .map((measure) => ({
+            row: measure.row!,
+            text: cleanCell(measure.value),
+          }))
+          .filter(({ text }) => !emptyValue.test(text));
   return {
     kind: "statement",
     year: chosen.year,
     type: chosen.type as "actual" | "planned",
     text: chosen.value,
-    ...(chosen.type === "actual" && plannedTarget
+    source: chosen.table,
+    ...(chosen.row !== undefined ? { row: chosen.row } : {}),
+    ...(otherRows.length ? { otherRows } : {}),
+    ...(chosen.type === "actual" &&
+    plannedTarget &&
+    plannedTarget.table === chosen.table &&
+    plannedTarget.row === chosen.row
       ? { target: { year: plannedTarget.year, text: plannedTarget.value } }
       : {}),
   };
 }
 
 const lowerWords =
-  /^(?:reduc|decreas|lower|fewer|less\b|shorter)|\b(?:less than|fewer than|shorter than|below|dropout|mortality|backlog|vacancy rate|time taken|average time|delays?|waiting time|incidents?|outbreaks?|not|no|pending|unprocessed|unresolved|errors?|requiring (?:rectification|correction))\b|<\s*\d/i;
+  /^(?:reduc|decreas|lower|fewer|less\b|shorter)|\b(?:less than|fewer than|shorter than|below|dropout|mortality|backlog|vacancy rate|time taken|average time|delays?|waiting time|incidents?|outbreaks?|not|no(?!\.)|pending|unprocessed|unresolved|errors?|requiring (?:rectification|correction))\b|<\s*\d/i;
+
+/** Figures where lower is better although no word of the title or series
+ * says so (A7; reviewed against the PPB text for all 401 figures, see
+ * tests/fixtures/ppb-figure-direction.json). Keys are printed figure
+ * numbers with a section number; those are unique in A/81/6 (numbers
+ * without one, "Figure II", repeat in the Sect. 3 addenda; the test
+ * checks that each key occurs once). */
+export const lowerIsBetterFigures = new Set([
+  // 30.49: "seven days, which exceeded the planned target of nine days";
+  // unit line "(Number of days for case to be created …)".
+  "Figure 30.VIII",
+  // 29C.40: consolidation of data centres, 102 → target 92.
+  "Figure 29C.III",
+  // 29E.60: "reduce the number of fixed phone lines by 66 per cent".
+  "Figure 29E.II",
+  // 29A.64: "no audit recommendations … which met the planned target".
+  "Figure 29A.IV",
+]);
 const lowerVerb =
   /^(?:reduc\w*|decreas\w*|lower\w*|fewer|less)\s+(?:in\s+|of\s+)?/i;
 const countWords = /\b(?:the|a|an|verified|total|number|of)\b/gi;
@@ -455,7 +804,9 @@ export function targetBelowValue(highlight: ResultHighlight | undefined) {
   if (highlight?.kind !== "figure" || highlight.lowerIsBetter) return false;
   const latest = highlight.actual.at(-1);
   return (
-    !!latest && !!highlight.target && highlight.target.value < latest.value
+    !!latest &&
+    !!highlight.target &&
+    shownValue(highlight, highlight.target) < shownValue(highlight, latest)
   );
 }
 
@@ -465,8 +816,8 @@ export function targetBelowValue(highlight: ResultHighlight | undefined) {
 export function declined(highlight: ResultHighlight | undefined) {
   if (highlight?.kind !== "figure" || highlight.actual.length < 2) return false;
   const points = highlight.actual.toSorted((a, b) => a.year - b.year);
-  const last = points.at(-1)!.value;
-  const before = points.at(-2)!.value;
+  const last = shownValue(highlight, points.at(-1)!);
+  const before = shownValue(highlight, points.at(-2)!);
   return highlight.lowerIsBetter ? last > before : last < before;
 }
 
@@ -482,7 +833,7 @@ export function resultAchievement(
 ): ResultAchievement | undefined {
   const year = edition - 2;
   for (const figure of result.figures) {
-    const series = figureTimeSeries(figure, year);
+    const series = figureTimeSeries(figure, year, 1);
     if (!series) continue;
     const cumulative = /\bcumulative\b/i.test(
       [figure.title, figure.subtitle].join(" "),
@@ -507,13 +858,87 @@ export function resultAchievement(
   return undefined;
 }
 
+const factWords = (text: string) =>
+  new Set(words(text).map((word) => word.slice(0, 6)));
+
+/** Section 23 joins several result titles with " – " in one record, with
+ * one table or figure per title; the card shows the first title only
+ * (describe.ts `resultTitles`). Keep the tables and figures that match the
+ * first title best by shared words, so the card never shows the measure of
+ * another title (A12: "Improved reporting of air emissions data" showed
+ * Fig. 23.XII on SDG indicators; its own measure is Table 23.34). Other
+ * records stay as they are. */
+export function firstTitleFacts(result: BudgetResult): BudgetResult {
+  const titles = result.title.split(" – ");
+  const labels = [
+    ...result.figures.map((figure) => figure.label),
+    ...result.measures.map((measure) => measure.label),
+  ];
+  if (
+    titles.length < 2 ||
+    !labels.length ||
+    !labels.every((label) => /^(?:Figure|Table) 23\./.test(label))
+  )
+    return result;
+  const titleWords = titles.map(factWords);
+  const first = (text: string) => {
+    const own = factWords(text);
+    const scores = titleWords.map(
+      (set) => [...set].filter((word) => own.has(word)).length,
+    );
+    return scores[0] > 0 && scores[0] === Math.max(...scores);
+  };
+  const tables = Map.groupBy(result.measures, (measure) => measure.label);
+  const keptTables = new Set(
+    [...tables].flatMap(([label, cells]) =>
+      first(cells.map((cell) => cell.value).join(" ")) ? [label] : [],
+    ),
+  );
+  return {
+    ...result,
+    figures: result.figures.filter((figure) =>
+      first(
+        [figure.title, ...figure.series.map((entry) => entry.name)].join(" "),
+      ),
+    ),
+    measures: result.measures.filter((measure) =>
+      keptTables.has(measure.label),
+    ),
+  };
+}
+
 export function resultHighlight(
   result: BudgetResult,
   kind: "performance" | "planned",
   edition: number,
 ): ResultHighlight | undefined {
+  const own = firstTitleFacts(result);
   return (
-    figureHighlight(result, edition - 2) ??
-    statementHighlight(result, kind, edition)
+    figureHighlight(own, edition - 2) ?? statementHighlight(own, kind, edition)
   );
+}
+
+/** The reported value as a share of a higher budget-year target, for the
+ * words "(97% of target)" (null when no share is shown: no target, a
+ * percentage, lower is better, or the value is at or above the target).
+ * Never rounded up to 100 when the target is not reached (A8: 1,847 of
+ * 1,852 is 99.7, not 100). */
+export function targetShare(highlight: ResultHighlight | undefined) {
+  if (highlight?.kind !== "figure") return null;
+  const latest = highlight.actual.at(-1);
+  const { target } = highlight;
+  if (
+    !latest ||
+    !target ||
+    highlight.percent ||
+    highlight.lowerIsBetter ||
+    shownValue(highlight, target) <= shownValue(highlight, latest)
+  )
+    return null;
+  // The raw values (R13): 28.VII is 14.62 of 17 = 86 %, not the 88 % of
+  // the shown "15 of 17". The test above stays on the shown values: a
+  // target shown equal to the value gets no share.
+  const share = (latest.value / target.value) * 100;
+  const rounded = Math.round(share);
+  return rounded < 100 ? rounded : Math.floor(share * 10) / 10;
 }

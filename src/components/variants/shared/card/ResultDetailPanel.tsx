@@ -5,6 +5,7 @@ import { ChevronDown, CircleDashed, Globe, MapPin } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import { BudgetResultDetails } from "@/components/BudgetResultDetails";
 import { overviewResultEntries } from "@/lib/budget-overview";
+import { narrativeSource } from "@/lib/budget-citation";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -21,11 +22,14 @@ import {
   resultStatus,
   resultTitles,
   statementLead,
+  statementSiteMadeText,
+  statusSiteMadeText,
 } from "./describe";
-import { FigureSummary } from "./FigureChart";
+import { FigureSummary, figureSiteMadeText } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { useEntityFile, unitContents } from "./entity-file";
 import { ResultCard } from "./ResultCard";
+import { SiteMade, SourceCitation } from "./SourceCitation";
 import { SourceText } from "./SourceText";
 import { relatedResults, sourceGroups } from "./text";
 import { WorldDots } from "./WorldDots";
@@ -300,6 +304,7 @@ export function ResultDetailPanel({
     >
       <div ref={body} tabIndex={-1} className={styles.panel}>
         {trail && <div className={styles.panelTrail}>{trail}</div>}
+        {status.note && <SiteMade>{statusSiteMadeText(status.note)}</SiteMade>}
 
         {(highlight || titles.also.length > 0) && (
           <section
@@ -324,6 +329,7 @@ export function ResultDetailPanel({
                     <Highlight text={highlight.fullLabel} query={query} />
                   </p>
                 )}
+                <SiteMade>{figureSiteMadeText(highlight)}</SiteMade>
               </>
             )}
             {highlight?.kind === "statement" && (
@@ -336,6 +342,21 @@ export function ResultDetailPanel({
                     </li>
                   ))}
                 </ul>
+                {/* A table with two data rows: each row of the same
+                    year as its own list, never joined (B3). */}
+                {highlight.otherRows?.map((other) => (
+                  <ul
+                    key={other.row}
+                    className={styles.panelStatement}
+                    aria-label={`Row ${other.row} of ${highlight.source}`}
+                  >
+                    {other.text.split("\n").map((line) => (
+                      <li key={line}>
+                        <Highlight text={line} query={query} />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
                 {highlight.target && (
                   <>
                     <Eyebrow>
@@ -360,16 +381,23 @@ export function ResultDetailPanel({
                 {titles.also.map(formatBudgetHeading).join("; ")}.
               </p>
             )}
+            {highlight?.kind === "statement" && (
+              <SiteMade>{statementSiteMadeText(highlight)}</SiteMade>
+            )}
           </section>
         )}
 
-        <section aria-label="Result text">
+        <section aria-label="Result text" className="space-y-3">
           {budget.record ? (
             budget.record.narrative ? (
-              <Narrative text={budget.record.narrative} query={query} />
+              <>
+                <Narrative text={budget.record.narrative} query={query} />
+                <SourceCitation {...narrativeSource(budget.record)} />
+              </>
             ) : (
               <p className="text-sm text-muted-foreground">
-                The budget gives no text for this result.
+                No narrative text was extracted for this result; see the budget
+                document.
               </p>
             )
           ) : (
@@ -440,6 +468,12 @@ export function ResultDetailPanel({
             )}
           </dl>
         )}
+        {(result.beneficiaries.length > 0 || where) && (
+          // "For whom" and "Where" are not budget text (C4, D6).
+          <p className={styles.tagSource}>
+            Tags: OICT classification, not in the budget
+          </p>
+        )}
 
         <section className={styles.panelSection} aria-label="The programme">
           <Eyebrow as="div">The programme</Eyebrow>
@@ -474,14 +508,18 @@ export function ResultDetailPanel({
               <BudgetResultDetails
                 result={{ ...budget.record, narrative: "" }}
                 edition={edition}
+                citations
               />
             </div>
           )}
+          {/* The page that holds the result's own text (C1). */}
           <ExternalLink
             href={result.reference.source}
             className="inline-block text-sm font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
           >
             Open the budget document
+            {budget.record?.page !== undefined &&
+              ` at page ${budget.record.page}`}
           </ExternalLink>
         </section>
 

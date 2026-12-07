@@ -24,9 +24,20 @@ Hierarchy metadata uses the same corrected, hash-bound results export as
 `data/ppb-2027.json`, currently retained at
 `../programme-budget-data/data/processed/ppb2027/results-export-advisory-components`.
 Pass `--results-export <bundle directory>` when refreshing from a different
-coherent export. Its manifest must match the Results snapshot; the importer
-checks the outline and objective datasets against the manifest checksums and
-records those source fingerprints beside the deliverables CSV hashes.
+coherent export. The importer checks the outline and objective datasets
+against the manifest checksums and against the checksums in the Results
+snapshot (`hashes.document_outline`, `hashes.results_objectives`), and records
+those source fingerprints beside the deliverables CSV hashes.
+
+The mapping reads only part of `data/ppb-2027.json`: the entities without their
+results (`performance`, `planned`, `origin`) and `budgetSections`. The importer
+records the sha256 of the whole snapshot it read (`mappingSnapshotSha256`) and
+of this projection (`mappingProjectionSha256`).
+`tests/secretariat-deliverables.test.mjs` computes the projection of the
+current snapshot and compares it. A results import that changes only results
+keeps the deliverables valid; a change to entities, subprogrammes, sections,
+budget sections, the outline or the objectives makes the test fail until the
+deliverables are imported again.
 
 The importer copies the upstream `standardized_subcategory` field to
 `standardizedSubcategory` on every card. The source hierarchy and narrative text

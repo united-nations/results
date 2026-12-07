@@ -31,10 +31,28 @@ function read(path, label) {
   hashes[label] = createHash("sha256").update(bytes).digest("hex");
   return JSON.parse(bytes);
 }
+// The columns this importer reads that schema version 1 lacked: a missing
+// column must stop the import, not read as undefined.
+const requiredColumns = {
+  ppb_figure_points: [
+    "series_name_printed",
+    "series_name_printed_source",
+    "series_role",
+    "label_text",
+    "value_printed",
+    "value_decimals",
+    "value_cache",
+  ],
+  results_figures: ["caption_position", "unit_line", "figure_notes"],
+  results_performance_measures: ["row_index", "n_data_rows"],
+  results_source_blocks: ["text_raw", "page", "page_miss_reason"],
+};
 function dataset(name) {
   const block = read(join(portalData, "ppb", name, `${edition}.json`), name);
   assert.equal(block.edition, edition);
   assert.equal(block.rows.length, block.n_rows);
+  for (const column of requiredColumns[name] ?? [])
+    assert(block.columns.includes(column), `${name} has no ${column}`);
   return block.rows.map((row) =>
     Object.fromEntries(
       block.columns.map((key, index) => [
@@ -60,6 +78,7 @@ const measures = dataset("results_performance_measures");
 const figures = dataset("results_figures");
 const figureLinks = dataset("results_figure_links");
 const figurePoints = dataset("ppb_figure_points");
+const sourceBlocks = dataset("results_source_blocks");
 const annotations = read(annotationsFile, "chart_annotations");
 const missingChartValues = new Set(
   annotations.missing.map((point) => JSON.stringify(point)),
@@ -95,6 +114,28 @@ const priorities = [
 assert.deepEqual(priorities.toSorted(), expenses.meta.priorities.toSorted());
 
 const clean = (value) => String(value ?? "").trim();
+// A chart label that is only a dash prints "no value". The Word charts
+// type it in several ways: U+F02D (the Symbol-font minus, a private-use
+// character that web fonts show as a box), U+2012 (figure dash), "_"
+// (Figure 28.I, printed as a short dash) or "-". All become "–", the
+// dash of the budget tables (R2). Any other private-use character stops
+// the import.
+const dashLabels = new Set(["\uF02D", "\u2012", "_", "-", "\u2014"]);
+const dashStats = new Map();
+function printedLabel(value) {
+  const text = clean(value);
+  if (dashLabels.has(text)) {
+    const code = `U+${text.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`;
+    dashStats.set(code, (dashStats.get(code) ?? 0) + 1);
+    return "–";
+  }
+  assert(
+    !/[\uE000-\uF8FF]/u.test(text),
+    `Private-use character in a chart label: ${JSON.stringify(text)}`,
+  );
+  return text;
+}
+
 const nameKey = (value) =>
   clean(value)
     .normalize("NFKD")
@@ -262,26 +303,90 @@ function result(row) {
     context: row.context,
     label: clean(row.result_label),
     title: clean(row.result_title),
+    symbol: row.symbol,
     narrative: "",
     measures: [],
     figures: [],
   };
+  Object.defineProperty(item, "positions", { value: new Set() });
+  Object.defineProperty(item, "narrativeLines", { value: new Set() });
+  Object.defineProperty(item, "tableRows", { value: new Map() });
   owner.results.set(exact, item);
+  return item;
+}
+// Every row of a result names the document position of its heading
+// (result_position); the source blocks hang on that position.
+function ownResult(row) {
+  const item = result(row);
+  assert.equal(
+    item.symbol,
+    row.symbol,
+    `Result spans documents: ${row.symbol}`,
+  );
+  assert(
+    Number.isInteger(row.result_position),
+    `No result position: ${row.symbol}, ${row.result_title}`,
+  );
+  item.positions.add(row.result_position);
   return item;
 }
 for (const row of objectives)
   unit(row).objectives.push(clean(row.objective_text));
+const partKinds = new Set([
+  "performance_and_target",
+  "performance",
+  "proposed_plan",
+  "planned_results",
+  "response_provided",
+  "response_expected",
+  "other",
+]);
 for (const row of [...performance, ...planned]) {
-  const item = result(row);
+  const item = ownResult(row);
   item.narrative = clean(row.narrative);
   item.performanceYear = row.performance_year ?? undefined;
+  // The printed part of the budget the result stands in. Recorded only:
+  // the site's status rule does not read it (owner decision D1).
+  assert(
+    partKinds.has(row.ppb_part_kind),
+    `Unknown part: ${row.ppb_part_kind}`,
+  );
+  item.part = {
+    kind: row.ppb_part_kind,
+    heading: clean(row.ppb_part_heading),
+    ...(clean(row.ppb_container_heading)
+      ? { container: clean(row.ppb_container_heading) }
+      : {}),
+    ...(clean(row.annex_heading) ? { annex: clean(row.annex_heading) } : {}),
+  };
+  for (const position of clean(row.narrative_positions).split("|"))
+    if (position) item.narrativeLines.add(Number(position));
 }
 for (const row of measures) {
-  const item = result(row);
+  const item = ownResult(row);
+  const table = clean(row.table_label);
+  assert(table, `Measure without table: ${row.symbol}, ${row.result_title}`);
+  assert(
+    Number.isInteger(row.row_index) && row.row_index >= 1,
+    `Measure without row: ${row.symbol} ${table}`,
+  );
+  const rows = item.tableRows.get(table) ?? {
+    position: row.table_position,
+    caption: row.table_caption_position,
+    unit: clean(row.unit_line),
+    notes: clean(row.table_notes),
+    rows: row.n_data_rows,
+  };
+  assert.equal(rows.rows, row.n_data_rows, `Row count differs in ${table}`);
+  item.tableRows.set(table, rows);
   const value = clean(row.value_text ?? row.value_raw);
   if (!value) continue;
   item.measures.push({
     label: clean(row.measure_title ?? row.table_label),
+    table,
+    // A table with two data rows prints two cells per year; each keeps
+    // its row (B3), so none is merged into or lost behind the other.
+    ...(row.n_data_rows > 1 ? { row: row.row_index } : {}),
     year: row.calendar_year,
     type: row.value_type,
     value,
@@ -297,35 +402,24 @@ const linksByFigure = Map.groupBy(
 );
 const pointsByFigure = Map.groupBy(figurePoints, figureKey);
 for (const row of figures) {
-  const item = result(row);
+  const item = ownResult(row);
   const key = figureKey(row);
   const matches = linksByFigure.get(key) ?? [];
   const chartParts =
     matches.length === 1 ? clean(matches[0].chart_parts).split("|") : [];
-  const candidates = (pointsByFigure.get(key) ?? []).filter(
-    (point) =>
-      chartParts.includes(point.chart_part) && typeof point.value === "number",
+  // Template series ("Dividers") are layout, not data (A13).
+  const allPoints = (pointsByFigure.get(key) ?? []).filter((point) =>
+    chartParts.includes(point.chart_part),
   );
-  const points = candidates.filter(
-    (point) =>
-      !missingChartValues.has(
-        JSON.stringify([
-          point.symbol,
-          point.chart_part,
-          point.series_index,
-          point.point_index,
-        ]),
-      ),
+  assert(
+    allPoints.every(
+      (point) =>
+        point.series_role === "data" ||
+        (point.series_role === "template" && point.value === null),
+    ),
+    `Unknown series role or template value: ${row.figure_label}`,
   );
-  const pages = new Set(
-    candidates
-      .map(
-        (point) =>
-          outlineByPosition.get(`${point.symbol}|${point.figure_position}`)
-            ?.page,
-      )
-      .filter(Number.isInteger),
-  );
+  const points = allPoints.filter((point) => point.series_role === "data");
   const series = Map.groupBy(points, (point) =>
     JSON.stringify([point.chart_part, point.series_index]),
   );
@@ -333,25 +427,250 @@ for (const row of figures) {
     label: clean(row.figure_label),
     title: clean(row.measure_title),
     subtitle: clean(row.measure_subtitle),
-    ...(pages.size === 1 ? { source: doc(row.symbol, [...pages][0]) } : {}),
+    // As printed: "Figure 9.I – Performance measure: …", the unit line
+    // ("(Millions)") and the notes under the chart (A5, B4).
+    caption: clean(row.figure_caption),
+    ...(clean(row.unit_line) ? { unit: clean(row.unit_line) } : {}),
+    ...(clean(row.figure_notes) ? { notes: clean(row.figure_notes) } : {}),
+    position: row.caption_position,
     series: [...series.values()].map((values) => {
       const first = values[0];
       const percentageScale = chartPercentages.get(
         JSON.stringify([first.symbol, first.chart_part, first.series_index]),
       );
+      const printed = clean(first.series_name_printed);
+      const data = clean(first.series_name);
+      const nameSource = first.series_name_printed_source;
+      assert(
+        values.every(
+          (point) =>
+            point.series_name_printed === first.series_name_printed &&
+            point.series_name_printed_source === nameSource,
+        ) && [null, "legend", "axis_title"].includes(nameSource),
+        `Series name differs within a series: ${row.figure_label}`,
+      );
       return {
-        name: clean(first.series_name),
+        // The name the chart prints: its legend entry, or the axis title
+        // of its value axis (R3: 3.V.III, 12.V, 31.II.II). The chart
+        // data's own name stays for reading "(actual)" and "(planned)",
+        // never for display.
+        name: printed,
+        ...(nameSource === "axis_title" ? { nameFrom: "axis title" } : {}),
+        ...(data !== printed ? { dataName: data } : {}),
         ...(percentageScale ? { percent: true } : {}),
-        points: values.map((point) => ({
-          category: clean(point.category),
-          value:
-            percentageScale === 100
+        points: values.map((point) => {
+          // Null: the budget prints no value here ("–", a placeholder or
+          // no label; A4). It stays "no value", never 0.
+          const missing =
+            point.value === null ||
+            missingChartValues.has(
+              JSON.stringify([
+                point.symbol,
+                point.chart_part,
+                point.series_index,
+                point.point_index,
+              ]),
+            );
+          const value = missing
+            ? null
+            : percentageScale === 100
               ? Number((point.value * 100).toPrecision(10))
-              : point.value,
-        })),
+              : point.value;
+          // The export prints a value exactly where it has one.
+          assert.equal(
+            point.value_printed === null,
+            point.value === null,
+            `value_printed and value disagree: ${row.figure_label} ${point.category}`,
+          );
+          // As printed (R7): the label as typed ("2 963", "25 257a",
+          // "–"), else the number the chart prints for its field code
+          // (value_printed: "98.7", "$5.31", "44.5").
+          const typed =
+            clean(point.label_text) && !/\[[A-Z ]+\]/.test(point.label_text)
+              ? printedLabel(point.label_text)
+              : undefined;
+          // "format_dash": the number format prints 0 as "–".
+          const shown =
+            typed ??
+            point.value_printed ??
+            (point.value_source === "format_dash" ? "–" : undefined);
+          return {
+            category: clean(point.category),
+            value,
+            ...(shown !== undefined ? { printed: shown } : {}),
+            // Decimals the chart prints, when it prints the value in the
+            // unit of `value` (not "44.5" for 44,532,212 under a display
+            // unit of millions).
+            ...(value !== null &&
+            sameUnit(point.value_printed, value, point.value_decimals)
+              ? { decimals: point.value_decimals }
+              : {}),
+          };
+        }),
       };
     }),
   });
+}
+
+/** The printed number ("98.7", "23%", "1 567") is the value in the same
+ * unit, rounded to the printed decimals. */
+function sameUnit(printed, value, decimals) {
+  if (printed === null || !Number.isInteger(decimals)) return false;
+  const number = Number(printed.replace(/[\s,$%]/g, ""));
+  if (!Number.isFinite(number)) return false;
+  return Math.abs(number - value) <= 0.5 * 10 ** -decimals * (1 + 1e-9);
+}
+
+// Traceability (C1, C2): every printed block of a result with its page
+// and its text as the Word file holds it (paragraph numbers, "(a)"
+// markers, glued note letters), for the citation line and "Show
+// original". Images carry no text and are left out.
+const blocksByResult = Map.groupBy(
+  sourceBlocks.filter((block) => block.role !== "image"),
+  (block) => `${block.symbol}|${block.result_position}`,
+);
+const pageOf = (block) => (Number.isInteger(block?.page) ? block.page : null);
+// "Show original" shows this text: a block without it stops the import
+// (R10), never an empty original.
+function rawText(block) {
+  assert(
+    typeof block.text_raw === "string" && block.text_raw.trim(),
+    `Source block without raw text: ${block.symbol} ${block.position} (${block.role})`,
+  );
+  return block.text_raw;
+}
+function sourceBlock(block) {
+  return {
+    role: block.role,
+    position: block.position,
+    page: pageOf(block),
+    ...(pageOf(block) === null
+      ? { missReason: clean(block.page_miss_reason) || "unknown" }
+      : {}),
+    ...(clean(block.paragraph_number)
+      ? { number: clean(block.paragraph_number) }
+      : {}),
+    ...(Number.isInteger(block.instrument_position)
+      ? { instrument: block.instrument_position }
+      : {}),
+    ...(clean(block.markers) ? { markers: clean(block.markers) } : {}),
+    raw: rawText(block),
+    ...(clean(block.footnotes) ? { footnotes: clean(block.footnotes) } : {}),
+  };
+}
+const linkStats = { narrative: 0, heading: 0, instrument: 0, none: 0 };
+function attachSources(item) {
+  const blocks = [...item.positions]
+    .flatMap((position) => {
+      const found = blocksByResult.get(`${item.symbol}|${position}`);
+      assert(found?.length, `No source blocks: ${item.symbol} ${position}`);
+      return found;
+    })
+    .toSorted((a, b) => a.position - b.position);
+  const narrativeBlocks = blocks.filter((block) =>
+    item.narrativeLines.has(block.position),
+  );
+  assert.equal(
+    narrativeBlocks.length,
+    item.narrativeLines.size,
+    `Narrative lines without a block: ${item.symbol} ${item.title}`,
+  );
+  // The reading text is the blocks' clean text, line by line.
+  assert.equal(
+    narrativeBlocks.map((block) => clean(block.text)).join("\n"),
+    item.narrative,
+    `Narrative differs from its blocks: ${item.symbol} ${item.title}`,
+  );
+  item.blocks = blocks.map((block) => ({
+    ...sourceBlock(block),
+    ...(item.narrativeLines.has(block.position) ? { narrative: true } : {}),
+  }));
+  // The link opens the page that holds the result's own text: its first
+  // narrative line, else its heading, else its first table or figure.
+  const heading = blocks.find((block) => block.role === "result_heading");
+  const linked =
+    [
+      ["narrative", narrativeBlocks.find((block) => pageOf(block) !== null)],
+      ["heading", pageOf(heading) !== null ? heading : undefined],
+      ["instrument", blocks.find((block) => pageOf(block) !== null)],
+    ].find(([, block]) => block) ?? [];
+  linkStats[linked[0] ?? "none"] += 1;
+  if (linked[1]) {
+    item.page = pageOf(linked[1]);
+    item.source = doc(item.symbol, item.page);
+  } else {
+    item.pageMissReason = clean(heading?.page_miss_reason) || "no block page";
+  }
+  const byPosition = new Map(blocks.map((block) => [block.position, block]));
+  item.tables = [...item.tableRows].map(([label, table]) => {
+    const caption =
+      byPosition.get(table.caption) ?? byPosition.get(table.position);
+    assert(caption, `No caption block: ${item.symbol} ${label}`);
+    return {
+      label,
+      position: caption.position,
+      page: pageOf(caption),
+      rows: table.rows,
+      ...(table.unit ? { unit: table.unit } : {}),
+      ...(table.notes ? { notes: table.notes } : {}),
+    };
+  });
+  for (const figure of item.figures) {
+    const caption = byPosition.get(figure.position);
+    assert(caption, `No caption block: ${item.symbol} ${figure.label}`);
+    figure.page = pageOf(caption);
+    if (figure.page !== null) figure.source = doc(item.symbol, figure.page);
+  }
+}
+
+// Objective and strategy paragraphs: the document outline holds each
+// printed paragraph with its page (no separate raw text: the outline text
+// keeps the paragraph number and list markers).
+const flat = (value) => clean(value).replace(/\s+/g, " ");
+const outlineText = (row) => ({
+  position: row.position,
+  page: pageOf(row),
+  text: clean(row.text),
+});
+const objectiveStats = { found: 0 };
+function objectiveBlocks(symbol, text) {
+  const same = (outlineBySymbol.get(symbol) ?? []).filter(
+    (row) => row.node_kind === "text" && flat(row.text) === flat(text),
+  );
+  // Some fascicles file the objective under "programme_performance".
+  const objective = same.filter((row) => row.family === "objective");
+  const rows = objective.length ? objective : same;
+  const pages = new Set(rows.map(pageOf));
+  // Fail loudly (R10): an objective without a unique printed page would
+  // show a citation without a page and without a "page not located" note.
+  assert(
+    rows.length && pages.size === 1,
+    `Objective not found once in the outline: ${symbol}: ${text.slice(0, 80)} (${rows.length} rows, pages ${[...pages].join(", ")})`,
+  );
+  objectiveStats.found += 1;
+  return [outlineText(rows[0])];
+}
+// A strategy extract can skip blocks inside its span (results, tables):
+// each of its lines is matched, in order, to a text row of the span.
+function strategyBlocks(item) {
+  const rows = (outlineBySymbol.get(item.symbol) ?? []).filter(
+    (row) =>
+      row.node_kind === "text" &&
+      row.position >= item.position_start &&
+      row.position <= item.position_end,
+  );
+  let at = 0;
+  return clean(item.text)
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => {
+      while (at < rows.length && flat(rows[at].text) !== flat(line)) at += 1;
+      assert(
+        at < rows.length,
+        `Strategy line not in the outline: ${item.symbol} ${item.unit_path}: ${line.slice(0, 80)}`,
+      );
+      return outlineText(rows[at++]);
+    });
 }
 
 const strategy = narratives.filter((row) => row.family === "strategy");
@@ -573,14 +892,23 @@ for (const { row, objectives: objectiveTexts, results } of units.values()) {
     row.unit_type === "component" || !parent || row.unit_name === "Component 1"
       ? clean(row.unit_name)
       : "";
+  for (const item of results.values()) attachSources(item);
   // The extraction can emit a heading or footnote without a result body.
   const showableResults = [...results.values()].filter(
     (item) => item.narrative || item.measures.length || item.figures.length,
   );
+  const objectiveList = [...new Set(objectiveTexts.filter(Boolean))];
+  const strategyList = strategies.filter((item) => clean(item.text));
   addContent(entity, row, heading, parent, {
     source: doc(row.symbol, referenced?.page),
-    objectives: [...new Set(objectiveTexts.filter(Boolean))],
-    strategy: strategies.map((item) => clean(item.text)).filter(Boolean),
+    objectives: objectiveList,
+    strategy: strategyList.map((item) => clean(item.text)),
+    origin: {
+      objectives: objectiveList.map((text) =>
+        objectiveBlocks(row.symbol, text),
+      ),
+      strategy: strategyList.map(strategyBlocks),
+    },
     performance: showableResults.filter(
       (item) => item.context === "performance",
     ),
@@ -610,6 +938,7 @@ for (const item of strategy) {
     source: doc(item.symbol, source?.page),
     objectives: [],
     strategy: [clean(item.text)],
+    origin: { objectives: [], strategy: [strategyBlocks(item)] },
     performance: [],
     planned: [],
   });
@@ -697,12 +1026,23 @@ const snapshot = {
   budgetSections,
   entities: output,
 };
+// No private-use glyph reaches the site (R2): web fonts show it as a box.
+const privateUse = JSON.stringify(snapshot).match(
+  /.{0,60}[\uE000-\uF8FF].{0,20}/u,
+);
+assert(
+  !privateUse,
+  `Private-use character in the snapshot: ${privateUse?.[0]}`,
+);
 writeFileSync(
   new URL("../data/ppb-2027.json", import.meta.url),
   JSON.stringify(snapshot) + "\n",
 );
 console.log(
   `${output.length} entities, ${output.reduce((n, entity) => n + entity.subprogrammes.length, 0)} numbered subprogrammes. ${usedStrategy.size} of ${strategy.length} strategy extracts attributed.`,
+);
+console.log(
+  `Result links: ${linkStats.narrative} to the first narrative line, ${linkStats.heading} to the heading, ${linkStats.instrument} to a table or figure, ${linkStats.none} without a page. Objective pages: ${objectiveStats.found} found. Dash labels made "–": ${[...dashStats].map(([code, count]) => `${count} ${code}`).join(", ") || "none"}.`,
 );
 console.log(
   "Unclassified:",

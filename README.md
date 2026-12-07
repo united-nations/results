@@ -327,17 +327,61 @@ Combined generic component headings retain their separately printed descriptive
 title; subprogramme headings recover the full printed programme name rather than
 displaying a component label or an invented shortened title.
 
-The current advisory-component snapshot was imported from
-`../programme-budget-data/data/processed/ppb2027/results-export-advisory-components`.
-Its producer revision is `27a9144` (scoped commits made in an isolated
-clone). The extractor fixes are also committed in Programme Budget Data.
-The exact producer commits are preserved in the checked-in
-`data/programme-budget-extraction-source.bundle`, independently of temporary
-checkouts. Import that revision into the adjacent source repository with
-`git -C ../programme-budget-data fetch ../results/data/programme-budget-extraction-source.bundle HEAD:refs/heads/codex/results-extraction-producer`.
-The coherent source export is retained outside `/tmp` at the path above, with
-another copy of that source bundle beside it. Use the verified export for reimports
-until a new source export includes the advisory-component fix:
+The current snapshot was imported from the PPB fidelity export
+`data/processed/ppb2027/results-export-ppb-fidelity-2` (manifest
+`schemaVersion` 2), built by Programme Budget Data producer revision `6043959`
+(on its `main` since merge `947abe1`). Rebuild the export from that revision
+with the commands below. It adds a page and the printed text for every
+paragraph, table and figure of a result (`results_source_blocks`), the row of
+each cell of a two-row table, the printed unit lines, notes and series names
+of figures (legend entries or axis titles), `null` for values the budget
+prints as "–", the value as the chart prints it with its decimals
+(`value_printed`, `value_decimals`), and the PPB part of each result. The
+importer accepts only `schemaVersion` 2. The checked-in
+`data/programme-budget-extraction-source.bundle` holds the earlier producer
+revision `27a9144` of the previous snapshot; `6043959` is on GitHub, so it
+needs no bundle.
+
+Import with one command (from this directory; the export directory holds
+`manifest.json`, `portal-data/`, `entity-overlay-2027.json` and
+`chart-annotations-2027.json`):
+
+```bash
+node scripts/import-ppb-2027.mjs \
+  ../programme-budget-data/data/processed/ppb2027/results-export-ppb-fidelity-2
+```
+
+It runs three steps and stops at the first error:
+
+1. `scripts/import-programme-budget.mjs` writes `data/ppb-2027.json`. The Open
+   UN overview is the pinned file: `git show a015dd2:public/data/secretariat-overview-2025.json`
+   in `../open` (sha256 `96d5c41c…`, checked), not the working tree of
+   `../open`. Pass `--open-un <file>` to use another file. Chart labels that
+   are only a dash (U+F02D Symbol-font minus, U+2012, `_`, `-`) become `–`;
+   the import prints their count. Any other private-use character, an
+   objective without one printed page, or a source block without raw text
+   stops the import.
+2. `scripts/match-oict-results.mjs` matches the OICT tags again.
+3. `scripts/prepare-programme-backbone.mjs` rebuilds the programme backbone:
+   result ids (`?result=<id>`) are hashes of the result records, so they
+   change with the snapshot. Its Open UN inputs are pinned too: the files
+   `public/data/budget-ppb-proposed-2027.json`,
+   `public/data/budget-ppb-expenditure-2025.json`,
+   `src/data/sister-programmes-2027.json` and
+   `src/components/zoom-treemap/PpbPanel.tsx` at Open UN commit `3916367`,
+   read with `git show` from `../open`, each with a checked sha256. Run alone,
+   the script needs `--open <Open UN checkout>`.
+
+The deliverables (`public/data/secretariat-deliverables-2027.json`, made by
+`python/14-import_secretariat_deliverables.py`) are bound to the parts of the
+snapshot that their mapping reads: the entities without results and
+`budgetSections` (`mappingProjectionSha256`), and the outline and objectives
+datasets (`hashes.document_outline`, `hashes.results_objectives`). A results
+import that changes only results keeps them valid; otherwise
+`tests/secretariat-deliverables.test.mjs` fails until they are imported again
+(see `docs/secretariat-deliverables.md`).
+
+The earlier, manual form of the import:
 
 ```bash
 results_export=../programme-budget-data/data/processed/ppb2027/results-export-advisory-components

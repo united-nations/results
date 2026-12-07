@@ -79,7 +79,19 @@ export function BudgetTimeChart({
     Math.min(...values),
     Math.max(...values),
   );
-  const metrics = [...new Set(series.map((item) => metricName(item.name)))];
+  // One colour and one legend entry per measure. A series whose name the
+  // budget does not print keeps its own colour, keyed by the chart data's
+  // name (R3: two unnamed series of Fig. 31.II.II are not one line).
+  const metricKey = (item: TimeSeries) =>
+    metricName(item.name) || `\u0000${metricName(item.dataName ?? "")}`;
+  const metrics = [...new Set(series.map(metricKey))];
+  const unnamed = metrics.filter((key) => key.startsWith("\u0000"));
+  const metricLabel = (key: string) =>
+    key.startsWith("\u0000")
+      ? unnamed.length > 1
+        ? `Series ${unnamed.indexOf(key) + 1} (no name printed)`
+        : ""
+      : formatBudgetHeading(key);
   const statuses = [...new Set(points.map(({ status }) => status))];
   const suffix = percent ? "%" : "";
   const left = 54;
@@ -91,8 +103,8 @@ export function BudgetTimeChart({
       : left + ((year - first) / (last - first)) * (right - left);
   const y = (value: number) =>
     baseline - ((value - bottom) / (top - bottom)) * 150;
-  const color = (name: string) =>
-    colors[metrics.indexOf(metricName(name)) % colors.length];
+  const color = (item: TimeSeries) =>
+    colors[metrics.indexOf(metricKey(item)) % colors.length];
   const gap = (point: TimePoint, previous: TimePoint) =>
     point.year - previous.year > 1;
 
@@ -101,18 +113,18 @@ export function BudgetTimeChart({
       className="max-w-2xl"
       footer={
         <div className="space-y-3">
-          {metrics.filter(Boolean).length > 0 && (
+          {metrics.some(metricLabel) && (
             <ul
               className={`${typography.caption} flex flex-wrap gap-x-4 gap-y-2`}
             >
-              {metrics.map((name) => (
-                <li key={name} className="flex items-center gap-1.5">
+              {metrics.map((key, index) => (
+                <li key={key} className="flex items-center gap-1.5">
                   <span
                     aria-hidden
                     className="inline-block h-0.5 w-4"
-                    style={{ backgroundColor: color(name) }}
+                    style={{ backgroundColor: colors[index % colors.length] }}
                   />
-                  {formatBudgetHeading(name) || "Other series"}
+                  {metricLabel(key) || "Other series"}
                 </li>
               ))}
             </ul>
@@ -156,7 +168,7 @@ export function BudgetTimeChart({
                     <TableRow key={`${seriesIndex}-${point.year}`}>
                       <TableCell>{point.period}</TableCell>
                       <TableCell>
-                        {formatBudgetHeading(metricName(item.name)) || "—"}
+                        {metricLabel(metricKey(item)) || "—"}
                       </TableCell>
                       <TableCell>{statusLabel[point.status]}</TableCell>
                       <TableCell numeric>
@@ -236,7 +248,7 @@ export function BudgetTimeChart({
                   y1={y(previous.value)}
                   x2={x(point.year)}
                   y2={y(point.value)}
-                  stroke={color(item.name)}
+                  stroke={color(item)}
                   strokeWidth="2.25"
                   strokeDasharray={
                     point.status === "planned" || previous.status === "planned"
@@ -256,7 +268,7 @@ export function BudgetTimeChart({
                     height="5.6"
                     transform={`rotate(45 ${x(point.year)} ${y(point.value)})`}
                     fill="var(--background)"
-                    stroke={color(item.name)}
+                    stroke={color(item)}
                     strokeWidth="1.8"
                   />
                 ) : (
@@ -264,11 +276,11 @@ export function BudgetTimeChart({
                     cx={x(point.year)}
                     cy={y(point.value)}
                     r="3.7"
-                    stroke={color(item.name)}
+                    stroke={color(item)}
                     strokeWidth="1.8"
                     fill={
                       point.status === "actual"
-                        ? color(item.name)
+                        ? color(item)
                         : "var(--background)"
                     }
                   />

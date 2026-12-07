@@ -7,6 +7,7 @@ import {
   TableRow,
 } from "@un-eosg/ui/components/data-table";
 import { typography } from "@un-eosg/ui/typography";
+import type { ReactNode } from "react";
 import { BudgetTimeChart } from "@/components/BudgetTimeChart";
 import { measureTimeSeries } from "@/lib/budget-time-series";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
@@ -112,7 +113,59 @@ function QualitativeTimeline({ measures }: { measures: Measure[] }) {
   );
 }
 
-export function BudgetMeasures({ measures }: { measures: Measure[] }) {
+/** The measures of one table row (or of a one-row table) as a chart, a
+ * table of numbers or a timeline of statements. */
+function MeasureRow({
+  entries,
+  heading,
+}: {
+  entries: Measure[];
+  heading: string;
+}) {
+  const ordered = entries.toSorted(
+    (a, b) => a.year - b.year || a.type.localeCompare(b.type),
+  );
+  const chart = measureTimeSeries(entries);
+  const numeric = entries.every(
+    ({ value }) => isNumeric(value) || isMissing(value),
+  );
+  return chart ? (
+    <BudgetTimeChart label={heading || "Performance over time"} {...chart} />
+  ) : numeric ? (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Year</TableHead>
+          <TableHead>Status</TableHead>
+          <TableHead numeric>Value</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {ordered.map(({ year, type, value }, index) => (
+          <TableRow key={index}>
+            <TableCell>{year}</TableCell>
+            <TableCell>{type === "actual" ? "Actual" : "Planned"}</TableCell>
+            <TableCell numeric>{value}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ) : (
+    <QualitativeTimeline measures={ordered} />
+  );
+}
+
+/** The measure tables of a result. A table with several data rows shows
+ * each row on its own ("Row 1 of 2"), so two cells of one year are never
+ * merged or lost (B3). `source(table)`: the citation of a printed table
+ * ("Table 17.4"), shown under it. */
+export function BudgetMeasures({
+  measures,
+  source,
+}: {
+  measures: Measure[];
+  source?: (table: string) => ReactNode;
+}) {
   const groups = new Map<string, Measure[]>();
   for (const measure of measures) {
     const group = groups.get(measure.label) ?? [];
@@ -124,47 +177,30 @@ export function BudgetMeasures({ measures }: { measures: Measure[] }) {
     <div className="space-y-5">
       {[...groups].map(([label, entries]) => {
         const heading = formatBudgetHeading(label);
-        const ordered = entries.toSorted(
-          (a, b) => a.year - b.year || a.type.localeCompare(b.type),
-        );
-        const chart = measureTimeSeries(entries);
-        const numeric = entries.every(
-          ({ value }) => isNumeric(value) || isMissing(value),
-        );
+        const rows = [...Map.groupBy(entries, (entry) => entry.row ?? 0)];
+        const tables = [...new Set(entries.map((entry) => entry.table))];
         return (
           <section key={label} className="space-y-3 border-t pt-4">
             {label && (groups.size > 1 || !/^Table\s/i.test(label)) && (
               <h3 className={typography.subTitle}>{heading}</h3>
             )}
-            {chart ? (
-              <BudgetTimeChart
-                label={heading || "Performance over time"}
-                {...chart}
-              />
-            ) : numeric ? (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Year</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead numeric>Value</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {ordered.map(({ year, type, value }, index) => (
-                    <TableRow key={index}>
-                      <TableCell>{year}</TableCell>
-                      <TableCell>
-                        {type === "actual" ? "Actual" : "Planned"}
-                      </TableCell>
-                      <TableCell numeric>{value}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+            {rows.length > 1 ? (
+              rows.map(([row, cells]) => (
+                <div key={row} className="space-y-2">
+                  <p className={`${typography.caption} font-medium`}>
+                    Row {row} of {rows.length}
+                  </p>
+                  <MeasureRow
+                    entries={cells}
+                    heading={`${heading}, row ${row}`}
+                  />
+                </div>
+              ))
             ) : (
-              <QualitativeTimeline measures={ordered} />
+              <MeasureRow entries={entries} heading={heading} />
             )}
+            {source &&
+              tables.map((table) => <div key={table}>{source(table)}</div>)}
           </section>
         );
       })}

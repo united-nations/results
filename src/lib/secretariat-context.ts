@@ -1,5 +1,5 @@
 import { budgetEntities, type BudgetContent } from "./programme-budget";
-import { formatBudgetHeading } from "./budget-text";
+import { formatBudgetHeading, paragraphNumberPattern } from "./budget-text";
 import { priorityAreaColors } from "./priority-area-colors";
 import { priorityAreaReport } from "./priority-area-context";
 
@@ -59,8 +59,10 @@ export type SecretariatContext = {
   units: Record<string, ProgrammeUnitContext>;
 };
 
-const paragraphNumber =
-  /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|\d{1,3}\.)\s+/u;
+const paragraphNumber = new RegExp(
+  String.raw`^(?:${paragraphNumberPattern})\s+`,
+  "u",
+);
 
 function clean(text: string | undefined) {
   if (!text) return null;

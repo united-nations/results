@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { outlineSource } from "@/lib/budget-citation";
 import { cn } from "@/lib/utils";
 import { Highlight } from "./Highlight";
+import { SourceCitation } from "./SourceCitation";
 import {
   highlightParts,
   sourceBlocks,
   sourceBlocksText,
-  sourcePage,
   type SourceBlock,
   type SourceGroup,
   type SourceItem,
@@ -55,35 +56,26 @@ function Block({
     );
   return (
     <p>
-      {block.number && (
-        <span className={styles.sourceNumber}>{block.number}</span>
-      )}
       <Highlight text={block.text} query={query} />
     </p>
   );
 }
 
-function SourceLink({ href }: { href: string }) {
-  const page = sourcePage(href);
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className={styles.sourceLink}
-    >
-      {page ? `Budget document, page ${page}` : "Budget document"}
-      <ArrowUpRight aria-hidden className="size-3.5" />
-    </a>
-  );
+/** The citation of a group: "A/81/6 (Sect. 9), paras 9.87–9.90, p. 31"
+ * with the page linked, and "Show original" (the printed paragraphs with
+ * their numbers). */
+function GroupCitation({ group }: { group: SourceGroup }) {
+  return <SourceCitation {...outlineSource(group.symbol, group.origin)} />;
 }
 
 /** A text of the budget document (objective, strategy, overview) as it is
- * there: every paragraph with its number, every list item with its marker,
- * nothing shortened or reworded. Long texts start collapsed: only the
+ * there, without the paragraph numbers ("9.87"): every list item with its
+ * marker, nothing else shortened or reworded (objectives come without
+ * their fixed opening; see sourceGroups). Long texts start collapsed: only the
  * first paragraph shows, clipped to a few lines by CSS, with "Show full
  * text" for the rest; a text with a search word in that rest starts open.
- * Each part of the document ends in a link to its page.
+ * Each part of the document ends in its citation (symbol, paragraph
+ * numbers, page link) with "Show original" (D8, C2).
  * `lead`: the larger type of an objective. Renders nothing without text. */
 export function SourceText({
   groups,
@@ -168,7 +160,7 @@ export function SourceText({
               {part.blocks.map((block, at) => (
                 <Block key={at} block={block} query={query} />
               ))}
-              {parts.length > 1 && <SourceLink href={part.source} />}
+              {parts.length > 1 && <GroupCitation group={part} />}
             </div>
           ))
         )}
@@ -190,7 +182,7 @@ export function SourceText({
           </button>
         )}
         {(collapsed || parts.length === 1) && (
-          <SourceLink href={parts[0].source} />
+          <GroupCitation group={parts[0]} />
         )}
       </div>
     </div>

@@ -32,7 +32,7 @@ function fixture() {
     return { path, sha256: createHash("sha256").update(bytes).digest("hex") };
   });
   const manifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     kind: "programme-budget-results-export",
     scope: "results-only",
     edition: 2027,
@@ -159,6 +159,17 @@ test("verified input snapshots also work through linked checkout data directorie
     );
   } finally {
     rmSync(alias, { force: true });
+    rmSync(data.root, { recursive: true });
+  }
+});
+
+test("schema version 1 exports are refused (no value_printed, axis names)", () => {
+  const data = fixture();
+  try {
+    data.manifest.schemaVersion = 1;
+    data.save();
+    assert.throws(data.verify, /schemaVersion 2 is required/);
+  } finally {
     rmSync(data.root, { recursive: true });
   }
 });

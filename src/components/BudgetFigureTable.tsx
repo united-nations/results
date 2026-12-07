@@ -36,8 +36,17 @@ export function BudgetFigureTable({
             <TableCell>{point.series || "—"}</TableCell>
             <TableCell>{point.category || "Unlabelled"}</TableCell>
             <TableCell numeric>
-              {number.format(point.value)}
-              {point.percent ? "%" : ""}
+              {point.value === null ? (
+                // The budget prints no value here.
+                <span title="No value in the budget">
+                  {point.printed ?? "–"}
+                </span>
+              ) : (
+                <>
+                  {number.format(point.value)}
+                  {point.percent ? "%" : ""}
+                </>
+              )}
             </TableCell>
           </TableRow>
         ))}

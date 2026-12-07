@@ -1,0 +1,2411 @@
+{
+  "source": "PPB 2027 review, round 3 (all 401 figures of A/81/6): for each figure, lower is better in the PPB when the title, the printed unit line or the narrative verdict says so. null: not clear in the PPB.",
+  "figures": [
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.4",
+      "figure": "Figure II",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure V",
+      "page": 86,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure VI",
+      "page": 87,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure VII",
+      "page": 87,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.I",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.II",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.III",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.IV",
+      "page": 33,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.V",
+      "page": 42,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.VI",
+      "page": 44,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.VII",
+      "page": 47,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.VIII",
+      "page": 49,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.IX",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 9)",
+      "figure": "Figure 9.X",
+      "page": 59,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.I",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.II",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.IV",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.V",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.VI",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.VII",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.VIII",
+      "page": 25,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 2)",
+      "figure": "Figure 2.IX",
+      "page": 25,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.I",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.II",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.III",
+      "page": 8,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.IV",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.V",
+      "page": 10,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.VI",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.VII",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.VIII",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.IX",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.X",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 28)",
+      "figure": "Figure 28.XI",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.I",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.II",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.III",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.IV",
+      "page": 21,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.V",
+      "page": 34,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.VI",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.VII",
+      "page": 43,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29A)",
+      "figure": "Figure 29A.VIII",
+      "page": 44,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.I",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.II",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.III",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.IV",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.V",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.VI",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.VII",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.VIII",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.IX",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29B)",
+      "figure": "Figure 29B.X",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.I",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.II",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.III",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.IV",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.V",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.VI",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.I.VII",
+      "page": 25,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.I",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.II",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.III",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.IV",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.V",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.VI",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.VII",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.VIII",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.IX",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.X",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XI",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XII",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XIII",
+      "page": 33,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XIV",
+      "page": 36,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XV",
+      "page": 37,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.I.XVI",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 34)",
+      "figure": "Figure 34.I",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.I",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.II",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.III",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.IV",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.V",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.VI",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.VII",
+      "page": 30,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.VIII",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.IX",
+      "page": 36,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.X",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XI",
+      "page": 47,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XII",
+      "page": 48,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XIII",
+      "page": 51,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XIV",
+      "page": 52,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XV",
+      "page": 53,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XVI",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XVII",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XVIII",
+      "page": 62,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XIX",
+      "page": 67,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XX",
+      "page": 67,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XXI",
+      "page": 68,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XXII",
+      "page": 72,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XXIII",
+      "page": 72,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 18)",
+      "figure": "Figure 18.XXIV",
+      "page": 76,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.I",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.II",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.III",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.IV",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.V",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.VI",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.VII",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.VIII",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.IX",
+      "page": 35,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.X",
+      "page": 37,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XI",
+      "page": 37,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XII",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XIII",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XIV",
+      "page": 41,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XV",
+      "page": 42,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XVI",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 20)",
+      "figure": "Figure 20.XVII",
+      "page": 46,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.I",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.II",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.III",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.IV",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.V",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.VI",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.VII",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.VIII",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.IX",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.X",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XI",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XII",
+      "page": 49,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XIII",
+      "page": 49,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XIV",
+      "page": 53,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XV",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XVI",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XVII",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XVIII",
+      "page": 59,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XIX",
+      "page": 61,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XX",
+      "page": 62,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 21)",
+      "figure": "Figure 21.XXI",
+      "page": 63,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXIX",
+      "page": 121,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXX",
+      "page": 123,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.I",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.II",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.III",
+      "page": 34,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.IV",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.V",
+      "page": 39,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.VI",
+      "page": 47,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.VII",
+      "page": 48,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.VIII",
+      "page": 56,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.IX",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.X",
+      "page": 74,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 19)",
+      "figure": "Figure 19.XI",
+      "page": 75,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.2",
+      "figure": "Figure II",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 7)",
+      "figure": "Figure 7.I",
+      "page": 4,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 7)",
+      "figure": "Figure 7.II",
+      "page": 5,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.III.I",
+      "page": 74,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.II.I",
+      "page": 61,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.II.II",
+      "page": 61,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.II.III",
+      "page": 62,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 13)",
+      "figure": "Figure 13.I",
+      "page": 6,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 13)",
+      "figure": "Figure 13.II",
+      "page": 6,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 31)",
+      "figure": "Figure 31.II.I",
+      "page": 14,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 31)",
+      "figure": "Figure 31.II.II",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXVI",
+      "page": 112,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXVII",
+      "page": 113,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.I",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.II",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.IV",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.V",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.VI",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.VII",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.VIII",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.IX",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.I.X",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.V.I",
+      "page": 104,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.V.II",
+      "page": 105,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.V.III",
+      "page": 106,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "figure": "Figure 4.I",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "figure": "Figure 4.II",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "figure": "Figure 4.III",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 4)",
+      "figure": "Figure A.I",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXXVIII",
+      "page": 169,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.I",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.II",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.III",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.IV",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.V",
+      "page": 33,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.VI",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.VII",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.VIII",
+      "page": 43,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.IX",
+      "page": 44,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.X",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 24)",
+      "figure": "Figure 24.XI",
+      "page": 46,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29C)",
+      "figure": "Figure 29C.I",
+      "page": 12,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29C)",
+      "figure": "Figure 29C.II",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29C)",
+      "figure": "Figure 29C.III",
+      "page": 14,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29C)",
+      "figure": "Figure 29C.IV",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.I",
+      "page": 6,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.II",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.III",
+      "page": 8,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.IV",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.V",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.VI",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.VII",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.VIII",
+      "page": 15,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 30)",
+      "figure": "Figure 30.IX",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.I.I",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.I.II",
+      "page": 19,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.I.III",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 8)",
+      "figure": "Figure 8.I.IV",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXI",
+      "page": 102,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXII",
+      "page": 103,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXIII",
+      "page": 103,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXIV",
+      "page": 104,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure II",
+      "page": 53,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure III",
+      "page": 54,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 6)",
+      "figure": "Figure 6.I",
+      "page": 5,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 6)",
+      "figure": "Figure 6.II",
+      "page": 6,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 6)",
+      "figure": "Figure 6.III",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.I",
+      "page": 10,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.II",
+      "page": 11,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.IV",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.V",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.VI",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.VII",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 11)",
+      "figure": "Figure 11.VIII",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.2",
+      "figure": "Figure V",
+      "page": 62,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XI",
+      "page": 56,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XII",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XIII",
+      "page": 57,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XIV",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XVII",
+      "page": 80,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XVIII",
+      "page": 81,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.2",
+      "figure": "Figure IV",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXXII",
+      "page": 133,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXXIII",
+      "page": 134,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXXIV",
+      "page": 134,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 1)",
+      "figure": "Figure 1.XXXV",
+      "page": 135,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.IX",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.X",
+      "page": 48,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XI",
+      "page": 49,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XII",
+      "page": 51,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XIII",
+      "page": 51,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XIV",
+      "page": 52,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XV",
+      "page": 52,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XVI",
+      "page": 56,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XVII",
+      "page": 57,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.XVIII",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.2",
+      "figure": "Figure III",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.3",
+      "figure": "Figure IV",
+      "page": 80,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.IV",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.V",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.VI",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.VII",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 23)",
+      "figure": "Figure 23.VIII",
+      "page": 35,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.I",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.II",
+      "page": 10,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.III",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.IV",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.V",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 17)",
+      "figure": "Figure 17.VI",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.I",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.II",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.IV",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.V",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.VI",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.VII",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure 15.VIII",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure A.I",
+      "page": 30,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure A.II",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure A.III",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 15)",
+      "figure": "Figure A.IV",
+      "page": 33,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 10)",
+      "figure": "Figure 10.I",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 10)",
+      "figure": "Figure 10.II",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 10)",
+      "figure": "Figure 10.III",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 10)",
+      "figure": "Figure 10.IV",
+      "page": 23,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 10)",
+      "figure": "Figure 10.V",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)/Add.4",
+      "figure": "Figure III",
+      "page": 117,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.I",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.II",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.III",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.IV",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.V",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.VI",
+      "page": 34,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 12)",
+      "figure": "Figure 12.VII",
+      "page": 35,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.II.I",
+      "page": 43,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.II.II",
+      "page": 44,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 27)",
+      "figure": "Figure 27.II.III",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.I",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.II",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.III",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.IV",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.V",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.VI",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.VII",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.VIII",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.IX",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.X",
+      "page": 25,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XI",
+      "page": 26,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XII",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XIII",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XIV",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XV",
+      "page": 30,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XVI",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XVII",
+      "page": 33,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XVIII",
+      "page": 34,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XIX",
+      "page": 35,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XX",
+      "page": 36,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XXI",
+      "page": 38,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XXII",
+      "page": 39,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XXIII",
+      "page": 39,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 14)",
+      "figure": "Figure 14.XXIV",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 25)",
+      "figure": "Figure 25.I",
+      "page": 6,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 25)",
+      "figure": "Figure 25.II",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 25)",
+      "figure": "Figure 25.III",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 25)",
+      "figure": "Figure 25.IV",
+      "page": 8,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.III.I",
+      "page": 53,
+      "lowerIsBetter": null
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.III.II",
+      "page": 54,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.III.III",
+      "page": 55,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.IV.I",
+      "page": 88,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.I",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.II",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.III",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.IV",
+      "page": 26,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.V",
+      "page": 26,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.VI",
+      "page": 27,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.VII",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.VIII",
+      "page": 32,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.IX",
+      "page": 36,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.X",
+      "page": 37,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XI",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XII",
+      "page": 40,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XIII",
+      "page": 41,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XIV",
+      "page": 42,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XV",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XVI",
+      "page": 45,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XVII",
+      "page": 46,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XVIII",
+      "page": 49,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XIX",
+      "page": 50,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XX",
+      "page": 51,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXI",
+      "page": 55,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXII",
+      "page": 56,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXIII",
+      "page": 58,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXIV",
+      "page": 59,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXV",
+      "page": 60,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXVI",
+      "page": 63,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 16)",
+      "figure": "Figure 16.XXVII",
+      "page": 64,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29E)",
+      "figure": "Figure 29E.I",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29E)",
+      "figure": "Figure 29E.II",
+      "page": 17,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29E)",
+      "figure": "Figure 29E.III",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.I",
+      "page": 7,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.II",
+      "page": 8,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.III",
+      "page": 8,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.IV",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.V",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.VI",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.VII",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.VIII",
+      "page": 13,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.IX",
+      "page": 15,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.X",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.XI",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.XII",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.XIII",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29D)",
+      "figure": "Figure 29D.XIV",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.I",
+      "page": 11,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.II",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.III",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.IV",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.V",
+      "page": 18,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.VI",
+      "page": 19,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 29F)",
+      "figure": "Figure 29F.VII",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.III.I",
+      "page": 76,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.III.II",
+      "page": 76,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.III.III",
+      "page": 77,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 3)",
+      "figure": "Figure 3.III.IV",
+      "page": 78,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.I",
+      "page": 8,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.II",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.III",
+      "page": 9,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.IV",
+      "page": 10,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.V",
+      "page": 12,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.VI",
+      "page": 12,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.VII",
+      "page": 13,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.VIII",
+      "page": 14,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.IX",
+      "page": 15,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.X",
+      "page": 16,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XI",
+      "page": 17,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XII",
+      "page": 20,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XIII",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XIV",
+      "page": 21,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XV",
+      "page": 22,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XVI",
+      "page": 24,
+      "lowerIsBetter": true
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XVII",
+      "page": 24,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XVIII",
+      "page": 25,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XIX",
+      "page": 26,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XX",
+      "page": 28,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XXI",
+      "page": 29,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XXII",
+      "page": 31,
+      "lowerIsBetter": false
+    },
+    {
+      "symbol": "A/81/6 (Sect. 5)",
+      "figure": "Figure 5.II.I",
+      "page": 43,
+      "lowerIsBetter": false
+    }
+  ]
+}

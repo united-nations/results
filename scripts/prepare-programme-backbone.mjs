@@ -11,9 +11,10 @@
 // to Mandates and Open UN; see src/components/look/PROGRAMME-README.md.
 //
 // Usage (from the repository root):
-//   node scripts/prepare-programme-backbone.mjs [--open <open-root>]
+//   node scripts/prepare-programme-backbone.mjs --open <open-root>
 //        [--refresh-mandates --mandates-env <path to .env>]
-// --open           Open UN checkout (default ../open-redesign).
+// --open           Open UN checkout (required; there is no default path).
+//                  scripts/import-ppb-2027.mjs passes the pinned files.
 // --refresh-mandates  Re-extract the Mandate Registry citations with psql
 //                  (SELECT only, inside a READ ONLY transaction) into
 //                  data/programme-backbone-mandates-ppb2027.json. Without
@@ -33,7 +34,11 @@ const option = (name) => {
   const index = args.indexOf(name);
   return index >= 0 ? args[index + 1] : undefined;
 };
-const openRoot = option("--open") ?? "../open-redesign";
+const openRoot = option("--open");
+if (!openRoot)
+  throw new Error(
+    "--open <Open UN checkout> is required (scripts/import-ppb-2027.mjs passes the pinned Open UN files)",
+  );
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const read = (path) => {
   const bytes = readFileSync(path);

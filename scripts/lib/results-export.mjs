@@ -14,6 +14,7 @@ export const requiredResultsDatasets = [
   "results_figure_links",
   "ppb_figure_points",
   "budget_entity_groups",
+  "results_source_blocks",
 ];
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -32,10 +33,13 @@ export function verifyResultsExport(
   );
   const manifestBytes = readFileSync(resolve(root, "manifest.json"));
   const manifest = JSON.parse(manifestBytes);
+  // Version 2 adds value_printed, value_decimals, value_cache and
+  // series_name_printed_source to ppb_figure_points; the importer reads
+  // them, so version 1 exports are no longer accepted.
   assert.equal(
     manifest.schemaVersion,
-    1,
-    "Unsupported results export manifest",
+    2,
+    "Unsupported results export manifest (schemaVersion 2 is required)",
   );
   assert.equal(manifest.kind, "programme-budget-results-export");
   assert.equal(

@@ -9,6 +9,28 @@ const evidence = JSON.parse(read("data/secretariat-deliverables-sources.json"));
 const snapshot = JSON.parse(read("data/ppb-2027.json"));
 const { entities, budgetSections } = snapshot;
 
+// What the deliverables mapping reads of data/ppb-2027.json: the entities
+// without their results (performance, planned, origin) and the budget
+// sections. python/14-import_secretariat_deliverables.py records the
+// sha256 of this projection (mappingProjectionSha256) next to the sha256
+// of the whole snapshot it read (mappingSnapshotSha256). A results import
+// that changes only results keeps the projection, so the deliverables stay
+// bound to it without a mapping run that did not happen (R6).
+const resultKeys = new Set(["performance", "planned", "origin"]);
+const strip = (value) =>
+  Array.isArray(value)
+    ? value.map(strip)
+    : value && typeof value === "object"
+      ? Object.fromEntries(
+          Object.entries(value)
+            .filter(([key]) => !resultKeys.has(key))
+            .map(([key, item]) => [key, strip(item)]),
+        )
+      : value;
+const mappingProjectionSha256 = createHash("sha256")
+  .update(JSON.stringify({ entities: strip(entities), budgetSections }))
+  .digest("hex");
+
 test("deliverable observations preserve source scopes, periods, missingness and document links", () => {
   assert.equal(
     new Set(data.records.map((item) => item.id)).size,
@@ -19,10 +41,8 @@ test("deliverable observations preserve source scopes, periods, missingness and 
     evidence.numericLeaves + evidence.narrativeLeaves,
   );
   assert.equal(evidence.retrievedAt, data.retrievedAt);
-  assert.equal(
-    evidence.mappingSnapshotSha256,
-    createHash("sha256").update(read("data/ppb-2027.json")).digest("hex"),
-  );
+  assert.match(evidence.mappingSnapshotSha256, /^[0-9a-f]{64}$/);
+  assert.equal(evidence.mappingProjectionSha256, mappingProjectionSha256);
   assert.deepEqual(
     [...new Set(data.records.map((item) => item.categoryCode))].sort(),
     ["A", "B", "C", "D", "E"],
@@ -90,9 +110,14 @@ test("human-rights attribution and component distinctions survive the deliverabl
 });
 
 test("deliverables use canonical budget sections and explicit source hierarchy", () => {
-  assert.equal(
-    evidence.hierarchySource.manifestSha256,
-    snapshot.hashes.results_export_manifest,
+  // The mapping reads two datasets of the results export: they must be
+  // the snapshot's (the export manifest itself may differ).
+  assert.deepEqual(
+    evidence.hierarchySource.inputs.map((input) => [input.path, input.sha256]),
+    ["document_outline", "results_objectives"].map((name) => [
+      `portal-data/ppb/${name}/2027.json`,
+      snapshot.hashes[name],
+    ]),
   );
   for (const item of data.records) {
     const sectionNumber = /\(Sect\.\s*([0-9]+[A-Z]?)\)/.exec(item.symbol)?.[1];

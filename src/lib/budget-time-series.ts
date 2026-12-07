@@ -7,10 +7,16 @@ export type TimePoint = {
   period: string;
   status: Status;
   value: number;
+  /** Decimals the chart prints for this value (see BudgetFigurePoint). */
+  decimals?: number;
 };
 
 export type TimeSeries = {
+  /** The printed legend name ("" when the legend prints none). */
   name: string;
+  /** The chart data's own name, when it differs: tells series apart,
+   * never shown. */
+  dataName?: string;
   percent?: boolean;
   points: TimePoint[];
 };
@@ -29,7 +35,10 @@ function sourceStatus(label: string): Status {
 type FigureSeries = BudgetResult["figures"][number]["series"][number];
 
 function figurePointsForDisplay(series: FigureSeries, reportedThrough: number) {
-  const { name, points } = series;
+  // The chart data's own name says "(actual)" or "(planned)" also where
+  // the legend prints no name.
+  const name = series.dataName ?? series.name;
+  const { points } = series;
   if (
     /^dividers?$/i.test(name.trim()) ||
     (/^(?:x|#REF!)$/i.test(name.trim()) &&
@@ -51,7 +60,9 @@ function figurePointsForDisplay(series: FigureSeries, reportedThrough: number) {
   });
 }
 
-/** Raw-category fallback rows follow the same visibility policy as charts. */
+/** Raw-category fallback rows follow the same visibility policy as charts.
+ * A point without a value (null: the budget prints "–" or nothing) stays
+ * a row with no value. */
 export function figureDisplayRows(
   figure: BudgetResult["figures"][number],
   reportedThrough: number,
@@ -65,16 +76,24 @@ export function figureDisplayRows(
   );
 }
 
+/** The figure as time series, or undefined when its categories are not
+ * periods. Points without a value (null) are left out. `minYears`: the
+ * least number of years with a value (2 for a chart; the card fact takes
+ * one printed value, e.g. Fig. 17.I prints "–", "–", 110). */
 export function figureTimeSeries(
   figure: BudgetResult["figures"][number],
   reportedThrough: number,
+  minYears = 2,
 ): TimeSeries[] | undefined {
   const output: TimeSeries[] = [];
   for (const source of figure.series) {
     const { name, percent } = source;
+    const statusName = source.dataName ?? name;
     const points = figurePointsForDisplay(source, reportedThrough);
     const series: TimePoint[] = [];
-    for (const { category, value } of points) {
+    for (const { category, value, decimals } of points) {
+      // No value is no point: a "–" is never drawn as 0 (A4).
+      if (value === null) continue;
       const match = periodStart.exec(category.trim());
       if (!match) return undefined;
       const start = Number(match[1]);
@@ -82,12 +101,15 @@ export function figureTimeSeries(
       if (fiscal && Number(match[2]) !== (start + 1) % 100) return undefined;
       const categoryStatus = sourceStatus(category);
       const status =
-        categoryStatus === "unlabelled" ? sourceStatus(name) : categoryStatus;
+        categoryStatus === "unlabelled"
+          ? sourceStatus(statusName)
+          : categoryStatus;
       series.push({
         year: start + (fiscal ? 0.5 : 0),
         period: fiscal ? `${start}/${match[2]}` : match[1],
         status,
         value,
+        ...(decimals !== undefined ? { decimals } : {}),
       });
     }
     if (series.length === 0) continue;
@@ -98,13 +120,14 @@ export function figureTimeSeries(
       return undefined;
     output.push({
       name: /^(?:column\s*\d+|x|#REF!)$/i.test(name.trim()) ? "" : name,
+      ...(source.dataName !== undefined ? { dataName: source.dataName } : {}),
       ...(percent ? { percent } : {}),
       points: series.toSorted((a, b) => a.year - b.year),
     });
   }
   return new Set(
     output.flatMap((series) => series.points.map((point) => point.year)),
-  ).size >= 2
+  ).size >= minYears
     ? output
     : undefined;
 }

@@ -15,8 +15,15 @@ export function formatBudgetHeading(heading: string) {
   );
 }
 
-const paragraphNumber =
-  /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|\d{1,3}\.)\s+(?=[\p{Lu}“‘"'(])/u;
+/** A printed paragraph number, in every form of A/81/6: "9.22",
+ * "29B.12", "5.III.12", "31.II.2", the annex form "A.4" (Sect. 4 and 15,
+ * N1) and plain "136." (Sect. 3/Add.2–4). One pattern for the reading
+ * text, the objective and strategy texts and the citations. */
+export const paragraphNumberPattern = String.raw`\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|[A-Z]\.\d+\.?|\d{1,3}\.`;
+const paragraphNumber = new RegExp(
+  String.raw`^(?:${paragraphNumberPattern})\s+(?=[\p{Lu}“‘"'(])`,
+  "u",
+);
 /** The roman numeral after `index` items: nextRoman[4] is "v". */
 const nextRoman = [
   "i",
