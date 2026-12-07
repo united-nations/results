@@ -380,7 +380,8 @@
 .textButton:focus-visible,
 .searchClear:focus-visible,
 .docPill:focus-visible,
-.docCard:focus-visible,
+.docRow:focus-visible,
+.detailsToggle:focus-visible,
 .about summary:focus-visible {
   outline: 2px solid var(--color-un-blue);
   outline-offset: 2px;
@@ -507,10 +508,10 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 1.25rem;
 }
-/* Hierarchy inside a card: three text sizes (title 1.125rem, result 1rem,
-   everything else 0.8125rem), black and muted text, UN Blue for links,
-   the group colour only as the bar next to the result. */
-/* Every card has the same four rows (head, result, money and Goals,
+/* Hierarchy inside a card: three text sizes (title 1.125rem, result
+   0.9375rem, everything else 0.8125rem), black and muted text, grey link
+   pills, the group colour only as the bar next to the result. */
+/* Every card has the same four rows (head, result, count and money,
    links); subgrid makes each row as tall as the tallest of its grid row,
    so the rows line up from card to card. */
 .grid > li {
@@ -524,7 +525,7 @@
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
-  row-gap: 1.25rem;
+  row-gap: 1rem;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -578,32 +579,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Row 3 (secondary): one line of money, the largest Goals as small
-   icons. */
-.cardFacts {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.cardMoney {
-  min-width: 0;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-.cardMoney strong {
-  font-weight: 600;
-  color: var(--foreground);
-}
-.cardMoneyRest {
-  display: block;
-}
 /* Row 2 (the focal point): one result, with a bar in the group colour
-   (the same mark as the results in the side panel). A 2024 highlight (no
-   2025 result) has a grey bar, so the year difference shows at a
-   glance. */
+   (the same mark as the results in the side panel). No clamp: the card
+   picks a result short enough to show whole (cardResult). A 2024
+   placeholder has a grey bar and a label, so the year difference shows
+   at a glance. */
 .cardResult {
   display: flex;
   flex-direction: column;
@@ -611,55 +591,47 @@
   border-inline-start: 3px solid var(--tone);
   padding-inline-start: 0.875rem;
 }
-.cardResult[data-secondary],
-.cardResult[data-empty] {
+.cardResult[data-placeholder] {
   border-inline-start-color: var(--border);
 }
 .cardResult .resultStatement {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
-/* Shared credit, period and page: plain muted text, not badges. */
-.cardResult .resultMeta {
-  gap: 0.125rem 0.75rem;
-  margin-top: 0.125rem;
-}
-.cardResult .resultTag {
-  padding: 0;
-  background: none;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-weight: 400;
+/* Plain muted text, not a pill (the pills of row 4 are links). */
+.placeholderLabel {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 600;
   color: var(--muted-foreground);
 }
-.cardResult .pageNumber,
-.cardResult .pageLink {
-  font-weight: 400;
+/* Row 3 (quiet): one line, the number of 2025 results and the money. */
+.cardFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
 }
-.cardResult .cardMore {
-  margin-top: auto;
+.cardFacts strong {
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+}
+.cardFactsDot {
+  opacity: 0.6;
 }
 .cardEmpty {
   font-size: 0.8125rem;
   line-height: 1.25rem;
   color: var(--muted-foreground);
 }
-.blockLabel {
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-weight: 600;
-  color: var(--muted-foreground);
-}
 .cardQuote {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
 }
 .cardQuote strong {
   font-weight: 600;
@@ -671,15 +643,6 @@
   letter-spacing: normal;
   text-transform: none;
 }
-.panelQuotes strong {
-  font-weight: 700;
-  color: var(--tone-ink);
-}
-.cardMore {
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: var(--muted-foreground);
-}
 .department {
   display: block;
   margin-bottom: 0.125rem;
@@ -688,11 +651,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-.pageNumber {
-  font-size: 0.8125rem;
-  font-weight: 600;
   color: var(--muted-foreground);
 }
 .pageLink {
@@ -705,90 +663,41 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.cardGoals {
-  display: flex;
-  flex: none;
-  gap: 0.25rem;
-}
-.cardGoals li {
-  display: flex;
-}
-.cardGoalIcon,
-.cardGoals .goalBadge {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 0.25rem;
-}
-.goalBadge {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  border-radius: 0.3rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-/* Row 4 (tertiary): small text links, at the bottom of the card. */
+/* Row 4 (quiet): grey link pills, at the bottom of the card. */
 .cardDocs {
   position: relative;
   z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-end;
-  gap: 0 1rem;
-}
-.cardLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.125rem;
-  min-height: 1.75rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-un-blue-text);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 150ms ease-out;
-}
-.cardLink:hover {
-  text-decoration-color: currentColor;
-}
-.cardLink:focus-visible {
-  outline: 2px solid var(--color-un-blue);
-  outline-offset: 2px;
-  border-radius: 0.125rem;
-}
-.cardLink svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  flex: none;
-  opacity: 0.8;
+  gap: 0.375rem;
 }
 .docPill {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  min-height: 2.25rem;
+  min-height: 2rem;
   border-radius: 999px;
-  padding: 0.375rem 0.5rem 0.375rem 0.625rem;
-  background: var(--tone-tint);
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  background: var(--surface-warm-strong);
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--tone-ink);
-  transition: background-color 150ms ease-out;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 .docPill:hover {
-  background: var(--tone-tint-strong);
+  background: color-mix(in oklab, var(--surface-warm-strong) 100%, black 6%);
+  color: var(--foreground);
 }
 .docPill svg {
-  width: 0.9375rem;
-  height: 0.9375rem;
+  width: 0.875rem;
+  height: 0.875rem;
   flex: none;
 }
 .docArrow {
-  opacity: 0.7;
+  opacity: 0.6;
 }
 /* Logo / monogram: a wide slot, because most logos are wordmarks. The
    monogram fills the same slot, so titles line up on every card. */
@@ -910,70 +819,70 @@
   list-style: disc;
 }
 
-/* Side panel body (shell and header: look/SidePanel) -------------- */
+/* Side panel (shell and header: look/SidePanel) ------------------- */
+/* Header: logo next to the acronym and plain name (the title slot); the
+   official name, the System Chart description and the key money in the
+   meta slot. */
+.panelIdentity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.panelIdentity > .logo {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
 .panelPlain {
   display: block;
-  margin-top: 0.375rem;
-  font-size: clamp(1.25rem, 3.5vw, 1.5rem);
+  margin-top: 0.25rem;
+  font-size: clamp(1.125rem, 3vw, 1.3125rem);
   line-height: 1.2;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-.panelStats {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr;
-  align-items: stretch;
-  gap: 0.75rem;
+.panelMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 62ch;
 }
-.panelStats > .logo {
-  align-self: center;
+.panelOfficial {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
 }
+.panelDescription {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+}
+.panelKeyMoney {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.panelKeyMoney strong {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+@media (max-width: 30rem) {
+  .panelIdentity {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+}
+
+/* Body: results, reports and plans, spending, sources. */
 .panelStack {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-}
-.panelStack > * {
-  max-width: 62ch;
-}
-.panelStack > .panelStats {
-  max-width: none;
-}
-.panelScope {
-  margin-top: -1.25rem;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: var(--muted-foreground);
-}
-.panelStats > div:not(.logo) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  border-radius: 1rem;
-  padding: 1.25rem 1.5rem;
-  background: white;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-}
-.panelBig {
-  font-size: clamp(2rem, 6vw, 2.75rem);
-  line-height: 1;
-  font-weight: 300;
-  color: var(--data-navy);
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.panelBigLabel {
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
-}
-.panelLead {
-  font-size: 1.125rem;
-  line-height: 1.55;
-  font-weight: 300;
+  gap: 2.25rem;
 }
 .panelHeading {
-  margin-bottom: 0.875rem;
+  margin-bottom: 0.75rem;
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 700;
@@ -988,202 +897,283 @@
   font-size: 0.9375rem;
   color: var(--muted-foreground);
 }
+/* No 2025 results: what the 2024 highlights stand in for. */
+.placeholderNote {
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: var(--surface-warm-strong);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.placeholderNote strong {
+  font-weight: 600;
+}
+/* 2024 highlights (placeholder): grey bar, muted text. */
 .panelQuotes {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.5rem;
 }
 .panelQuotes li {
-  border-inline-start: 3px solid var(--tone);
+  border-inline-start: 3px solid var(--border);
   border-radius: 0 0.75rem 0.75rem 0;
   padding: 0.75rem 1rem;
   background: white;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
-  font-weight: 300;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
 }
-/* Results from the 2025 reports (ResultItem). */
+.panelQuotes strong {
+  font-weight: 600;
+}
+
+/* Results from the 2025 reports (ResultItem): one sentence each and a
+   "Details" button; the details open under the sentence. */
 .panelResults {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.5rem;
 }
 .panelResults > li {
   border-inline-start: 3px solid var(--tone);
   border-radius: 0 0.75rem 0.75rem 0;
-  padding: 0.75rem 1rem;
   background: white;
+}
+.resultLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem 0.5rem 0.625rem 1rem;
+}
+.resultLine .resultStatement {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.25rem;
 }
 .resultStatement {
   font-size: 1rem;
   line-height: 1.45;
 }
-.resultMeta {
-  display: flex;
-  flex-wrap: wrap;
+.detailsToggle {
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem 0.5rem;
-  margin-top: 0.25rem;
-}
-.resultTag {
+  gap: 0.125rem;
+  flex: none;
+  min-height: 2rem;
   border-radius: 999px;
-  padding: 0.0625rem 0.5rem;
-  background: var(--surface-warm-strong);
-  font-size: 0.75rem;
-  line-height: 1.125rem;
+  padding: 0 0.375rem 0 0.625rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--muted-foreground);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.detailsToggle:hover {
+  background: var(--surface-warm-strong);
   color: var(--foreground);
 }
-.resultQuote {
-  margin-top: 0.375rem;
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  color: var(--muted-foreground);
+.detailsToggle svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 150ms ease-out;
 }
-.resultQuote summary {
-  width: fit-content;
-  font-weight: 600;
-  cursor: pointer;
+.detailsToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
-.resultQuote blockquote {
-  margin-top: 0.375rem;
-  border-inline-start: 2px solid var(--border);
-  padding-inline-start: 0.75rem;
-}
-.docList {
-  display: grid;
-  gap: 0.625rem;
-}
-.docCard {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  border-radius: 1rem;
-  padding: 1rem 1.25rem 1rem 1rem;
-  background: white;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-  transition:
-    transform 200ms var(--ease),
-    box-shadow 200ms var(--ease);
-}
-.docCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -10px rgb(0 0 0 / 0.25);
-}
-.docIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.75rem;
-  background: var(--tone-tint-strong);
-  color: var(--tone-ink);
-}
-.docIcon svg {
-  width: 1.375rem;
-  height: 1.375rem;
-}
-.docTitle {
-  display: block;
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-.docHost {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
-}
-.docGo {
-  width: 1.25rem;
-  height: 1.25rem;
-  color: var(--color-un-blue-text);
-}
-.goalRows {
+.resultDetails {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  border-radius: 1rem;
-  padding: 0.75rem;
-  background: white;
+  gap: 0.625rem;
+  margin: 0 1rem;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
-.goalRows li {
-  display: grid;
-  grid-template-columns: 2.5rem 1fr auto;
-  grid-template-rows: auto auto;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
-  align-items: center;
-  padding: 0.375rem;
+.resultDetails[hidden] {
+  display: none;
 }
-.goalIcon,
-.goalIconBlank {
-  grid-row: span 2;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.375rem;
-}
-.goalIconBlank {
-  display: grid;
-  place-items: center;
-  background: var(--tone);
-  color: white;
-  font-weight: 700;
-}
-.goalRowName {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.goalRowFigures {
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
-.goalRowFigures span {
-  min-width: 2.5rem;
-  text-align: end;
-  color: var(--muted-foreground);
-}
-.goalRowTrack {
-  grid-column: 2 / -1;
-  height: 0.375rem;
-  border-radius: 999px;
-  background: #efece6;
-  overflow: hidden;
-}
-.goalRowTrack span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--tone);
-}
-.functionBar {
-  display: flex;
-  height: 0.875rem;
-  overflow: hidden;
-  border-radius: 999px;
-  gap: 2px;
-}
-.functionBar > span {
-  flex-basis: 0;
-  min-width: 3px;
-}
-.functionLegend {
+.resultFacts {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  margin-top: 0.875rem;
-  font-size: 0.9375rem;
 }
-.functionLegend li {
+.resultFacts dt {
+  display: inline;
+  font-weight: 600;
+}
+.resultFacts dt::after {
+  content: ": ";
+}
+.resultFacts dd {
+  display: inline;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+}
+.resultDetails blockquote {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Reports and plans: one compact row per link. */
+.docList {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: white;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.docList > li + li {
+  border-top: 1px solid var(--border);
+}
+.docRow {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  transition: background-color 150ms ease-out;
+}
+.docRow:hover {
+  background: var(--surface-warm);
+}
+.docRow:focus-visible {
+  outline-offset: -2px;
+}
+.docIcon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--tone-ink);
+}
+.docTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.docHost {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  text-align: end;
+}
+.docGo {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--muted-foreground);
+}
+@media (max-width: 30rem) {
+  .docRow {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .docHost {
+    order: 3;
+    flex-basis: 100%;
+    padding-inline-start: 1.875rem;
+    text-align: start;
+  }
+}
+
+.docSubheading {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+/* Spending (SpendingBar): thin stacked bars, parts on hover or focus. */
+.spendList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.spendHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.spendTitle {
+  font-weight: 600;
+}
+.spendTop {
+  color: var(--muted-foreground);
+}
+.spendWrap {
+  position: relative;
+}
+/* The focusable bar: a 1.625rem hit area around a thin 0.625rem track. */
+.spendBar {
+  display: block;
+  margin-block: -0.5rem;
+  padding-block: 0.5rem;
+  border-radius: 0.5rem;
+  cursor: default;
+}
+.spendBar:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 2px;
+}
+.spendTrack {
+  display: flex;
+  gap: 2px;
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.spendTrack > span {
+  flex-basis: 0;
+  min-width: 3px;
+  transition: opacity 150ms ease-out;
+}
+.spendTrack:has(> [data-active]) > span:not([data-active]) {
+  opacity: 0.35;
+}
+.spendParts {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  inset-inline: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: white;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.25);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+/* Bridge between the bar and the list, so the pointer can cross the gap. */
+.spendParts::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 0.5rem;
+}
+.spendParts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.spendParts li[data-active] {
+  font-weight: 600;
+}
+.spendParts li[data-dim] {
+  opacity: 0.55;
 }
 .legendDot {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.625rem;
+  height: 0.625rem;
   border-radius: 999px;
   flex: none;
 }
@@ -1192,27 +1182,19 @@
   line-height: 1.25rem;
   color: var(--muted-foreground);
 }
-@media (max-width: 30rem) {
-  .panelStats {
-    grid-template-columns: 1fr 1fr;
-  }
-  .panelStats > .logo {
-    display: none;
-  }
-  .panelStats > div:not(.logo) {
-    padding: 1rem;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .tile,
   .band,
   .card,
-  .docCard {
+  .docRow,
+  .docPill,
+  .detailsToggle,
+  .detailsToggle svg,
+  .spendTrack > span {
     transition: none;
   }
-  .card:hover,
-  .docCard:hover {
+  .card:hover {
     transform: none;
   }
 }

@@ -49,8 +49,11 @@ test("join: Secretariat departments with their verified report links", () => {
   // OCHA's report has no verified URL.
   assert.ok(!departments.includes("OCHA"));
   assert.ok(departments.includes("UNODC"));
-  for (const item of secretariat.departmentReports)
+  for (const item of secretariat.departmentReports) {
     assert.match(item.url, /^https:\/\//);
+    // The report's own title (not every link is a department annual report).
+    assert.ok(item.title.length > 0, item.department);
+  }
   assert.equal(card("Peacekeeping Operations").highlights2024.length, 5);
 });
 

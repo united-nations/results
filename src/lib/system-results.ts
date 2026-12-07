@@ -242,8 +242,14 @@ export type OrgResults = {
   /** Verified URL of its annual report, or null (no button). */
   annualReportUrl: string | null;
   /** Verified report links of the Secretariat departments that have
-   * highlights (UN Secretariat, Peacekeeping Operations). */
-  departmentReports: { department: string; url: string }[];
+   * highlights (UN Secretariat, Peacekeeping Operations), with the
+   * report's own title and its row in annual-reports-2025.json. */
+  departmentReports: {
+    department: string;
+    url: string;
+    title: string;
+    acronym: string;
+  }[];
   /** Only reviewed results. */
   results2025: ExtractedResult[];
 };
@@ -283,20 +289,30 @@ export function joinSystemResults({
     const highlights2024 = impacts.records.filter(
       (record) => record.code === code,
     );
-    const departmentReports = new Map<string, string>();
+    const departmentReports = new Map<
+      string,
+      { url: string; title: string; acronym: string }
+    >();
     for (const record of highlights2024) {
       if (!record.department || record.report === report.acronym) continue;
-      const url = byAcronym.get(record.report)?.url;
-      if (url) departmentReports.set(record.department, url);
+      const row = byAcronym.get(record.report);
+      if (!row?.url) continue;
+      if (!row.title)
+        throw new Error(`Report row ${row.acronym} has a URL but no title`);
+      departmentReports.set(record.department, {
+        url: row.url,
+        title: row.title,
+        acronym: row.acronym,
+      });
     }
     return {
       code,
       highlights2024,
       lead: highlights2024.find((record) => leads.has(record.id)) ?? null,
       annualReportUrl: report.url,
-      departmentReports: [...departmentReports].map(([department, url]) => ({
+      departmentReports: [...departmentReports].map(([department, row]) => ({
         department,
-        url,
+        ...row,
       })),
       results2025: extracted.results
         .filter((result) => result.code === code && result.reviewed)

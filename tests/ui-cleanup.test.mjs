@@ -21,9 +21,8 @@ const { SourceCitation } = await moduleAt(
 const { FigureChart, FigureSummary, figureChartText } = await moduleAt(
   "src/components/variants/shared/card/FigureChart.tsx",
 );
-const { ResultItem } = await moduleAt(
-  "src/components/system-orgs/ResultItem.tsx",
-);
+const { ResultItem, cardResult, cardStatementMax, cumulativeNote, periodText } =
+  await moduleAt("src/components/system-orgs/ResultItem.tsx");
 
 const read = (file) => readFileSync(file, "utf8");
 /** Text of the markup outside elements with the `hidden` attribute. */
@@ -34,7 +33,7 @@ const visibleText = (html) =>
     .replace(/\s+/g, " ")
     .trim();
 
-test("source icon: one button with a name, the citation hidden but kept", () => {
+test("source icon: one inline button with a name, the citation hidden but kept", () => {
   const html = renderToStaticMarkup(
     createElement(SourceCitation, {
       citation: {
@@ -45,7 +44,12 @@ test("source icon: one button with a name, the citation hidden but kept", () => 
       original: [{ role: "paragraph", raw: "30.49\tText" }],
     }),
   );
-  const button = html.match(/^<div class="cite"><button ([^>]*)>/);
+  // Inline (spans only): it can stand at the end of a paragraph.
+  // A word joiner first: the icon never wraps alone onto a new line.
+  const button = html.match(
+    /^<span class="cite"><span class="citeJoiner">\u2060<\/span><button ([^>]*)>/,
+  );
+  assert.doesNotMatch(html, /<(div|p)[ >]/);
   assert.ok(button, html);
   assert.match(button[1], /type="button"/);
   assert.match(button[1], /aria-label="Source"/);
@@ -54,15 +58,23 @@ test("source icon: one button with a name, the citation hidden but kept", () => 
   // The controlled element holds the citation, the page link and "Show
   // original", and is hidden until the button opens it.
   const details = html.match(
-    new RegExp(`<div id="${controls.replace(/[:]/g, "\\$&")}" hidden=""`),
+    new RegExp(`<span id="${controls.replace(/[:]/g, "\\$&")}" hidden=""`),
   );
   assert.ok(details, "details hidden: " + html);
   const after = html.slice(details.index);
   assert.match(after, /A\/81\/6 \(Sect\. 30\), paras 30\.49–30\.50, p\./);
   assert.match(after, /href="[^"]*#page=15"/);
   assert.match(after, /Show original/);
-  // Nothing of the citation shows before the button is used.
-  assert.equal(visibleText(html), "");
+  // Nothing of the citation shows before the button is used: all of it
+  // is in the hidden element.
+  assert.equal(
+    html
+      .slice(0, details.index)
+      .replace(/<[^>]+>/g, "")
+      .replace("\u2060", "")
+      .trim(),
+    "",
+  );
   // A custom name for the button.
   assert.match(
     renderToStaticMarkup(
@@ -109,15 +121,17 @@ test("chart values: every year in the accessible text", () => {
   );
 });
 
-test("chart values: hover tooltips, and one keyboard stop in the panel", () => {
+test("chart values: tooltips in the chart, one keyboard stop in the panel, no list under it", () => {
   const plain = renderToStaticMarkup(
     createElement(FigureChart, { figure, edition: 2027 }),
   );
   // Card: hidden from assistive technology (an sr-only text says it),
-  // not focusable, a tooltip on every point.
+  // not focusable, a tooltip for every year (one column each).
   assert.match(plain, /^<span class="chart"[^>]*aria-hidden="true"/);
   assert.doesNotMatch(plain, /tabindex/);
-  const tips = [...plain.matchAll(/<span class="pointTip">([^<]*)<\/span>/g)];
+  const tips = [
+    ...plain.matchAll(/<span class="pointTip"[^>]*>([^<]*)<\/span>/g),
+  ];
   assert.deepEqual(
     tips.map((tip) => tip[1]),
     everyValue.split("; "),
@@ -131,28 +145,54 @@ test("chart values: hover tooltips, and one keyboard stop in the panel", () => {
   assert.match(chart, /tabindex="0"/);
   assert.match(chart, new RegExp(`aria-label="Chart: ${everyValue}"`));
   assert.doesNotMatch(chart, /aria-hidden/);
-  // The line of all values shown on focus and hover.
+  // A screen-reader hint names the arrow keys.
+  const hint = chart.match(/aria-describedby="([^"]+)"/)[1];
   assert.match(
     panel,
-    new RegExp(`<span class="chartValues" aria-hidden="true">${everyValue}`),
+    new RegExp(
+      `<span id="${hint.replace(/[:]/g, "\\$&")}" class="sr-only">Use the arrow keys to move between years\\.</span>`,
+    ),
+  );
+  // No line of all values under the chart (owner, 7 Dec 2026): the
+  // values are in the tooltips and the accessible name only.
+  assert.doesNotMatch(panel, /chartValues/);
+  assert.equal(
+    [...panel.matchAll(/class="column"/g)].length,
+    everyValue.split("; ").length,
   );
 
   // The panel's figure block uses the focusable chart and no second,
-  // sr-only copy of the values.
+  // sr-only copy of the values (only the arrow-key hint).
   const summary = renderToStaticMarkup(
     createElement(FigureSummary, { figure, edition: 2027, detail: true }),
   );
   assert.match(summary, /role="img"/);
-  assert.doesNotMatch(summary, /class="sr-only"/);
+  assert.deepEqual(
+    [...summary.matchAll(/class="sr-only">([^<]*)</g)].map((m) => m[1]),
+    ["Use the arrow keys to move between years."],
+  );
+
+  // Tooltips stay inside the plot: flush with an edge near it, else
+  // centred and at most twice as wide as the distance to the nearer edge.
+  const tipStyles = [...plain.matchAll(/<span class="pointTip"([^>]*)>/g)].map(
+    (m) => m[1],
+  );
+  assert.match(tipStyles[0], /data-align="start" style="left:0;top:/);
+  assert.match(tipStyles.at(-1), /data-align="end" style="right:0;top:/);
+  for (const style of tipStyles.filter((t) => !/data-align/.test(t))) {
+    const left = Number(style.match(/left:([\d.]+)%/)[1]);
+    const width = Number(style.match(/max-width:([\d.]+)%/)[1]);
+    assert.ok(left - width / 2 >= -1e-9 && left + width / 2 <= 100 + 1e-9);
+  }
 });
 
-test("chart CSS: tooltips on hover, all values on focus", () => {
+test("chart CSS: tooltip on column hover, on focus and after a tap", () => {
   const css = read("src/components/variants/shared/card/card.module.css");
-  assert.match(css, /\.point:hover \.pointTip \{\s*opacity: 1;/);
   assert.match(
     css,
-    /\.chart\[data-interactive\]:focus-visible \.chartValues,\s*\.chart\[data-interactive\]:hover \.chartValues \{\s*display: block;/,
+    /\.column:hover \+ \.pointTip,[^{]*\.chart\[data-interactive\]:focus \.column\[data-active\] \+ \.pointTip,[^{]*\{\s*opacity: 1;/,
   );
+  assert.doesNotMatch(css, /chartValues/);
 });
 
 const systemResult = {
@@ -165,34 +205,67 @@ const systemResult = {
   page: 12,
   pdfSha256: "a".repeat(64),
   reportUrl: "https://example.org/report.pdf",
+  flags: [],
+  metrics: [],
 };
 
-test("UN System results: no page or period on cards; 'Read more' in panels", () => {
+test("UN System results: cards show only the sentence; panels one sentence and a Details button", () => {
+  const shared = { ...systemResult, attribution: "supported" };
   const card = renderToStaticMarkup(
-    createElement(ResultItem, { result: systemResult, card: true }),
+    createElement(ResultItem, { result: shared, card: true }),
   );
   assert.match(card, /Vaccinated 2 million children\./);
   // (The Sources overlay data attributes may name the page.)
-  assert.doesNotMatch(visibleText(card), /p\. 12|page|2024–25|Quote/);
-  assert.doesNotMatch(card, /href=|<blockquote/);
+  assert.doesNotMatch(
+    visibleText(card),
+    /p\. 12|page|2024–25|Quote|With partners|Details/,
+  );
+  assert.doesNotMatch(card, /href=|<blockquote|<button/);
 
   const panel = renderToStaticMarkup(
-    createElement(ResultItem, { result: systemResult }),
+    createElement(ResultItem, { result: shared }),
   );
-  assert.match(panel, /href="https:\/\/example\.org\/report\.pdf#page=12"/);
-  assert.match(panel, />Read more</);
-  // The page is read to screen readers only, never shown.
-  assert.doesNotMatch(
+  // One toggle, closed, that controls the hidden details.
+  const button = panel.match(/<button ([^>]*)>/)[1];
+  assert.match(button, /aria-expanded="false"/);
+  const controls = button.match(/aria-controls="([^"]+)"/)[1];
+  assert.match(
+    panel,
+    new RegExp(`<div id="${controls.replace(/[:]/g, "\\$&")}"[^>]*hidden=""`),
+  );
+  // Default view: the sentence and the visible "Details" button only;
+  // tags, period, quote and link wait in the details.
+  assert.equal(
     visibleText(panel.replace(/<span class="sr-only">[^<]*<\/span>/g, "")),
-    /p\. 12|page 12/,
+    "Vaccinated 2 million children. Details",
   );
+  // The details: period and credit explained, the quote, a link that
+  // opens the report at the page (the number read to screen readers only).
+  assert.match(panel, /<dt[^>]*>Period<\/dt>/);
+  assert.match(
+    panel,
+    /2024–25<\/span>\. The figure is not for the calendar year 2025 alone\./,
+  );
+  assert.match(
+    panel,
+    /<dt[^>]*>With partners<\/dt><dd>The organization achieved this together/,
+  );
+  assert.match(panel, /<blockquote[^>]*>“We vaccinated two million/);
+  assert.match(panel, /href="https:\/\/example\.org\/report\.pdf#page=12"/);
+  assert.match(panel, />Open the report at this page</);
+  assert.doesNotMatch(panel, /Read more/);
   assert.match(
     panel,
     /<span class="sr-only"> \(report, page 12, opens in new tab\)<\/span>/,
   );
-  // The quote stays.
-  assert.match(panel, /<blockquote[^>]*>“We vaccinated two million/);
-  assert.match(panel, /2024–25/);
+
+  // A direct 2025 result has no facts list in its details.
+  const plain = renderToStaticMarkup(
+    createElement(ResultItem, {
+      result: { ...systemResult, periodLabel: null },
+    }),
+  );
+  assert.doesNotMatch(plain, /<dl/);
 
   // No page link on the report's server: the report itself.
   const noLink = renderToStaticMarkup(
@@ -202,6 +275,46 @@ test("UN System results: no page or period on cards; 'Read more' in panels", () 
   );
   assert.match(noLink, /href="https:\/\/example\.org\/report\.pdf"/);
   assert.match(noLink, /the result is on page 12/);
+  assert.match(noLink, />Open the report</);
+});
+
+test("UN System results: the details explain a period from the result's data", () => {
+  const several = {
+    ...systemResult,
+    periodLabel: "Several years",
+    flags: ["cumulative_multi_year"],
+    metrics: [{ period: "programme to date", cumulative: true }],
+  };
+  assert.equal(
+    periodText(several),
+    `${cumulativeNote} The report gives the period as: programme to date.`,
+  );
+  assert.equal(
+    periodText({ ...several, metrics: [{ period: "not stated" }] }),
+    `${cumulativeNote} The report does not state the exact period.`,
+  );
+  assert.equal(
+    periodText(systemResult),
+    "The figure is not for the calendar year 2025 alone.",
+  );
+});
+
+test("UN System results: a card picks the best result that fits whole", () => {
+  const result = (id, rank, length, extra = {}) => ({
+    ...systemResult,
+    id,
+    rank,
+    level: "outcome",
+    statement: "x".repeat(length),
+    ...extra,
+  });
+  const long = result("long", 1, cardStatementMax + 1);
+  const short = result("short", 2, cardStatementMax);
+  const shared = result("shared", 0, 50, { attribution: "collective" });
+  assert.equal(cardResult([long, short, shared]).id, "short");
+  // Nothing short enough: the best one, shown whole.
+  assert.equal(cardResult([long, result("b", 3, 200)]).id, "long");
+  assert.equal(cardResult([]), null);
 });
 
 test("removed eyebrows, headers and notes stay out of the source", () => {

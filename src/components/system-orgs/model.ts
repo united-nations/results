@@ -532,3 +532,8 @@ export const secretariatScopeNote = (programmeBudget: string) =>
 
 /** Organizations that are also sections of the Secretariat budget. */
 export const alsoSecretariatSection = new Set(["UNHCR", "UNRWA"]);
+
+/** The one phrase for 2024 highlights that stand in for the 2025 results
+ * (card label and panel note). */
+export const placeholderText = (count = 1) =>
+  `${count === 1 ? "2024 highlight" : "2024 highlights"} — placeholder until we add the ${year} results`;

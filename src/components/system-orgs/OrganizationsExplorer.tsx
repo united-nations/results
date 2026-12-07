@@ -118,23 +118,23 @@ export function OrganizationsExplorer({
   const withHighlightOnly = results.filter(
     (item) => !item.results2025.length && item.lead,
   );
-  /* Search text: names, goals, function, type and the 2024 highlights. */
+  /* Search text: names, goals, function, type and the results the panel
+   * shows (the 2025 results, else the 2024 highlights that stand in). */
   const searchIndex = useMemo(
     () =>
       new Map(
-        entities.map((entity) => [
-          entity.code,
-          [
-            entitySearchText(entity),
-            ...(byCode.get(entity.code)?.results2025 ?? []).map((result) =>
-              normalizeSearchText(result.statement),
-            ),
-            ...(byCode.get(entity.code)?.highlights2024 ?? []).map(
-              (record) =>
-                `${record.searchText} ${(record.department ?? "").toLowerCase()}`,
-            ),
-          ].join(" "),
-        ]),
+        entities.map((entity) => {
+          const own = byCode.get(entity.code);
+          const shown = own?.results2025.length
+            ? own.results2025.map((result) =>
+                normalizeSearchText(result.statement),
+              )
+            : (own?.highlights2024 ?? []).map(
+                (record) =>
+                  `${record.searchText} ${(record.department ?? "").toLowerCase()}`,
+              );
+          return [entity.code, [entitySearchText(entity), ...shown].join(" ")];
+        }),
       ),
     [byCode],
   );
@@ -189,8 +189,9 @@ export function OrganizationsExplorer({
         </DisplayTitle>
         <p className={styles.lede}>
           Results from the annual reports of {withResults.length} organizations,
-          each with the page it comes from, and a highlight from 2024 for{" "}
-          {withHighlightOnly.length} more. For context: together they spent{" "}
+          each with the page it comes from. For {withHighlightOnly.length} more,
+          a 2024 highlight is a placeholder until we add the 2025 results. For
+          context: together they spent{" "}
           <SrcAggregate
             partsId={partsId("system-entities", "total")}
             build={systemTotalAggregate}
@@ -406,24 +407,26 @@ export function OrganizationsExplorer({
           </li>
           <li>{secretariatScopeNote(secretariatTotal)}</li>
           <li>
-            “Result in 2025” comes from each organization’s report for 2025: a
+            “Results in 2025” come from each organization’s report for 2025: a
             plain statement with the page and the verbatim quote it comes from,
             checked by a second reader. A card shows one result (where possible
-            one the organization achieved itself, at outcome level); the profile
-            shows all. “With partners” marks results achieved with governments
-            or other organizations; “Collective” a figure for a whole group.
-            IMO’s report is an online edition that cannot open at a page, so its
-            page numbers have no link.
+            one the organization achieved itself, at outcome level, and short
+            enough to show in full); the side panel shows all. A result’s
+            details give its period when the figure is not for 2025 alone, and
+            its shared credit: “With partners” (achieved with governments or
+            other organizations) or “Collective” (a figure for a whole group;
+            the organization’s share is not known). IMO’s report is an online
+            edition that cannot open at a page, so its links open the report.
           </li>
           <li>
             “2024 highlights” are one sentence each from the organizations’ 2024
-            annual reports, shown as written, without a page reference (
+            annual reports, shown as written, without a page reference. They
+            show only for organizations without 2025 results, as a placeholder
+            until we add those (
             <a href={highlightsSource.url} target="_blank" rel="noreferrer">
               {highlightsSource.attribution}
             </a>
-            ). Highlights of Secretariat departments (OCHA, DPPA, OHCHR, UNODC
-            and others) show under UN Secretariat; DPO and UNMAS under
-            Peacekeeping.
+            ). The highlights of DPO and UNMAS show under Peacekeeping.
           </li>
           <li>
             “Annual report” links only reports whose link was checked by hand.

@@ -170,7 +170,18 @@ test("the UN Secretariat card links to this site's Secretariat results; its pane
   await expect(panel).toContainText(
     /The Secretariat pages show \$[\d.]+B for 2025: the programme budget/,
   );
-  await expect(panel).not.toContainText("UNODC");
+  // UNODC is part of the Secretariat money: the scope note does not name
+  // it. Its report is listed under "Departments and offices", by its own
+  // title.
+  await expect(panel.getByText(/The Secretariat pages show/)).not.toContainText(
+    "UNODC",
+  );
+  await expect(
+    panel
+      .getByRole("list", { name: "Departments and offices" })
+      .getByRole("link", { name: /UNODC Annual Report 2025/ }),
+  ).toBeVisible();
+  await expect(panel).not.toContainText("OCHA Annual Report");
 });
 
 test("search filters organizations across groupings, reports no match and fits a 320px screen", async ({
