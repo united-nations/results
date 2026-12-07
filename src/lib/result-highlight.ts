@@ -382,6 +382,21 @@ function realPoints(group: Group, cumulative: boolean) {
   return { actual: realActual, planned: realPlanned };
 }
 
+/** True when a figure highlight shows every series of its printed figure
+ * (the figure has one series group): the result panel then draws that
+ * figure once, as the highlight chart, and not again in the budget
+ * details below it. */
+export function highlightCoversFigure(
+  highlight: ResultHighlight,
+  figure: BudgetResult["figures"][number],
+  reportedThrough: number,
+) {
+  if (highlight.kind !== "figure" || highlight.source !== figure.label)
+    return false;
+  const series = figureTimeSeries(figure, reportedThrough, 1);
+  return !!series && groupSeries(series).length === 1;
+}
+
 function figureHighlight(
   result: BudgetResult,
   reportedThrough: number,

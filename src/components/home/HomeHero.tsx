@@ -2,7 +2,7 @@ import Link from "next/link";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { homeResultsFigure } from "@/lib/result-counts";
-import { DisplayTitle, Eyebrow } from "@/components/look";
+import { DisplayTitle } from "@/components/look";
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import "@/components/look/tokens.css";
@@ -46,15 +46,12 @@ export function HomeHero({ data }: { data: HomeData }) {
   ];
   return (
     <section aria-labelledby="home-title">
-      <Eyebrow {...srcAttrs("repo", HOME_COPY)}>
-        United Nations · Results
-      </Eyebrow>
       <DisplayTitle
         as="h1"
         id="home-title"
         size="hero"
         lead="What the UN does,"
-        className="mt-4 max-w-5xl"
+        className="max-w-5xl"
         {...srcAttrs("repo", HOME_COPY)}
       >
         {" "}

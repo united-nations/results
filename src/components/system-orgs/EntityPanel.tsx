@@ -498,7 +498,7 @@ function PanelBody({
 }
 
 /** The organization's results, first in the panel: reviewed results from
- * its report for 2025 (with page links) when there are any, then its 2024
+ * its report for 2025 (each with a "Read more" link to its page) when there are any, then its 2024
  * highlights, by department for the Secretariat. */
 function PanelResults({
   entity,
@@ -585,8 +585,8 @@ function PanelResults({
   );
 }
 
-/** Reviewed results from the report for 2025, each with its page (or web
- * page) and its verbatim quote. */
+/** Reviewed results from the report for 2025, each with a "Read more"
+ * link to its page (or web page) and its verbatim quote. */
 function Results2025({ results }: { results: ExtractedResult[] }) {
   const code = results[0].code;
   return (
@@ -604,7 +604,7 @@ function Results2025({ results }: { results: ExtractedResult[] }) {
       <ul className={styles.panelResults}>
         {results.map((result) => (
           <li key={result.id}>
-            <ResultItem result={result} quote />
+            <ResultItem result={result} />
           </li>
         ))}
       </ul>

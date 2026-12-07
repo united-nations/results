@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { DisplayTitle, Eyebrow } from "@/components/look";
+import { DisplayTitle } from "@/components/look";
 import { cn } from "@/lib/utils";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
@@ -21,11 +21,10 @@ import {
   useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
-import { allSecretariatMoney, resultsScopeNote } from "../shared/money";
 import { ActionPill } from "@/components/look";
 import { buildProgrammeUnits } from "../shared/units";
 import { BudgetPanel, Trail, resultTrail } from "./BudgetPanel";
-import { BackLink } from "./Drawer";
+import { PanelNav } from "./Drawer";
 import { ResultNavProvider, type OpenResult } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
 import { programmeUnitKey } from "@/lib/secretariat-context";
@@ -327,10 +326,6 @@ export default function View(props: VariantProps) {
       filter.isSet ? new Set(filter.matches.map((result) => result.id)) : null,
     [filter.isSet, filter.matches],
   );
-  const scopeNote = useMemo(() => {
-    const all = allSecretariatMoney(budget);
-    return all ? resultsScopeNote(all) : null;
-  }, [budget]);
   // Every chapter is a priority area (buildStories stops on another area).
   const photoStories = stories.length;
   const filteredLead =
@@ -489,11 +484,10 @@ export default function View(props: VariantProps) {
         />
 
         <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
-          <Eyebrow>The year in review</Eyebrow>
           {filter.isSet && filter.ready ? (
             // With a filter the title says what is left (F5): the priority
             // areas; one area: its name; none: so.
-            <DisplayTitle lead={filteredLead} className="mt-3 max-w-5xl">
+            <DisplayTitle lead={filteredLead} className="max-w-5xl">
               {" "}
               {shown.length === 0
                 ? "has results that fit this sentence"
@@ -502,7 +496,7 @@ export default function View(props: VariantProps) {
           ) : (
             <DisplayTitle
               lead={`${numberWords[photoStories] ?? photoStories} priority areas`}
-              className="mt-3 max-w-5xl"
+              className="max-w-5xl"
             >
               {/* No break before the dash (S2). */}
               {
@@ -510,12 +504,6 @@ export default function View(props: VariantProps) {
               }
             </DisplayTitle>
           )}
-          {/* The one source of the result texts, figures and tables (e). */}
-          <p className="mt-3 max-w-[65ch] text-sm text-muted-foreground">
-            Source of the results: the proposed programme budget for {edition} (
-            {budgetDocumentSymbol(edition)}), with the programme performance in{" "}
-            {edition - 2}. Each text cites its section, paragraphs and page.
-          </p>
         </header>
 
         {/* The compact sentence (C4), sticky under the site header, on a
@@ -546,7 +534,6 @@ export default function View(props: VariantProps) {
             match={matches.get(story.id) ?? null}
             filter={filter}
             eager={index === 0 && filter.isSet}
-            scopeNote={index === 0 ? scopeNote : null}
             onBudget={openBudget}
             onAnchor={keepInView}
             edition={edition}
@@ -601,6 +588,12 @@ export default function View(props: VariantProps) {
           >
             Browse by budget section
           </ActionPill>
+          {/* The one source of the result texts, figures and tables (e). */}
+          <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">
+            Source of the results: the proposed programme budget for {edition} (
+            {budgetDocumentSymbol(edition)}), with the programme performance in{" "}
+            {edition - 2}. Each text cites its section, paragraphs and page.
+          </p>
         </section>
 
         {oldLink && (
@@ -643,10 +636,10 @@ export default function View(props: VariantProps) {
                     else fallbackFocus(top.level)?.focus();
                   }}
                   trail={
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      {nav.stack.length > 1 && <BackLink onBack={back} />}
-                      <Trail steps={resultTrail(unit)} onStep={go} />
-                    </div>
+                    <PanelNav
+                      onBack={nav.stack.length > 1 ? back : undefined}
+                      trail={<Trail steps={resultTrail(unit)} onStep={go} />}
+                    />
                   }
                 />
               );

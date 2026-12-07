@@ -25,7 +25,7 @@ export function StoryNav({
 }) {
   return (
     <nav
-      aria-label="Chapters"
+      aria-label="Priority areas"
       className={styles.dots}
       style={{ opacity: visible ? 1 : 0 }}
       inert={!visible}
@@ -38,7 +38,7 @@ export function StoryNav({
               <a
                 href={`#${story.id}`}
                 aria-current={story.id === current ? "location" : undefined}
-                aria-label={`Chapter ${number}: ${story.title}`}
+                aria-label={story.title}
                 data-muted={muted?.has(story.id) ? "" : undefined}
                 onClick={(event) => {
                   event.preventDefault();

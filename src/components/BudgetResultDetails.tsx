@@ -15,7 +15,7 @@ type Figure = BudgetResult["figures"][number];
  * field of the chart prints a value the chart computes; the export does
  * not give that text, so such points are left out, never filled with the
  * chart data (12.867728 is not what the page prints). */
-function PrintedValues({ figure }: { figure: Figure }) {
+export function PrintedValues({ figure }: { figure: Figure }) {
   const rows = figure.series.flatMap((entry, index) =>
     entry.points.flatMap((point, at) =>
       point.printed === undefined
@@ -60,15 +60,18 @@ function figureCaption(figure: Figure) {
  * figure carries its printed caption, a citation with its page ("A/81/6
  * (Sect. 15), Figure 15.IV, p. 15") and "Show original" (the printed
  * caption, heading, unit line, notes and, for a figure, the values as
- * printed); the printed notes show under the figure. */
+ * printed); the printed notes show under the figure. `skipFigures`:
+ * labels of figures drawn elsewhere (the result panel's key figure). */
 export function BudgetResultDetails({
   result,
   edition,
   citations = false,
+  skipFigures,
 }: {
   result: BudgetResult;
   edition: number;
   citations?: boolean;
+  skipFigures?: ReadonlySet<string>;
 }) {
   const tables = new Map(result.tables.map((table) => [table.label, table]));
   return (
@@ -103,6 +106,7 @@ export function BudgetResultDetails({
         />
       )}
       {result.figures.map((figure, figureIndex) => {
+        if (skipFigures?.has(figure.label)) return null;
         const series = figureTimeSeries(figure, edition - 2);
         // A figure with two printed value axes is one chart with one scale
         // per side; on one axis, percentages and counts get a chart each

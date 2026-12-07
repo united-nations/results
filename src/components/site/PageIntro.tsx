@@ -19,11 +19,15 @@ export function PageIntro({
   aside,
   segments,
   segmentsLabel,
+  hideTitle = false,
   className,
 }: {
   eyebrow?: ReactNode;
   /** The h1. Use <span className="font-light"> for a light second part. */
   title: ReactNode;
+  /** The h1 for screen readers only: the page content has its own visible
+   * title, and the band shows only the aside (the section tabs). */
+  hideTitle?: boolean;
   lead?: ReactNode;
   /** Right-hand slot on wide screens, below the lead on narrow ones. */
   aside?: ReactNode;
@@ -34,12 +38,19 @@ export function PageIntro({
 }) {
   return (
     <div className={cn(styles.intro, className)}>
-      <div className={cn(pageContainer, styles.introInner)}>
-        <div className="min-w-0">
-          {eyebrow && <p className={styles.introEyebrow}>{eyebrow}</p>}
-          <h1 className={styles.introTitle}>{title}</h1>
-          {lead && <p className={styles.introLead}>{lead}</p>}
-        </div>
+      <div
+        className={cn(pageContainer, styles.introInner)}
+        data-title-hidden={hideTitle || undefined}
+      >
+        {hideTitle ? (
+          <h1 className="sr-only">{title}</h1>
+        ) : (
+          <div className="min-w-0">
+            {eyebrow && <p className={styles.introEyebrow}>{eyebrow}</p>}
+            <h1 className={styles.introTitle}>{title}</h1>
+            {lead && <p className={styles.introLead}>{lead}</p>}
+          </div>
+        )}
         {aside && <div className={styles.introAside}>{aside}</div>}
       </div>
       {segments && (
@@ -53,18 +64,14 @@ export function PageIntro({
   );
 }
 
-const copy: Record<SiteSection["id"], { title: ReactNode; lead: string }> = {
-  secretariat: {
-    title: "UN Secretariat",
-    lead: "What its offices achieve, for whom, and what they deliver.",
-  },
-  system: {
-    title: "UN System",
-    lead: "How UN organizations and country teams serve the Global Goals.",
-  },
+const titles: Record<SiteSection["id"], string> = {
+  secretariat: "UN Secretariat",
+  system: "UN System",
 };
 
-/** The intro of the Secretariat and UN System pages, with their page tabs. */
+/** The intro of the Secretariat and UN System pages: their page tabs and
+ * the colour strip. The section name is the h1 for screen readers only;
+ * the site header and the page's own title already say it visibly. */
 export function SectionIntro({
   section: id,
   activeHref,
@@ -78,13 +85,8 @@ export function SectionIntro({
   );
   return (
     <PageIntro
-      title={
-        <>
-          {copy[id].title}
-          {page && <span className="sr-only">: {page.label}</span>}
-        </>
-      }
-      lead={copy[id].lead}
+      title={`${titles[id]}${page ? `: ${page.label}` : ""}`}
+      hideTitle
       segments={section.segments}
       segmentsLabel={section.segmentsLabel}
       aside={

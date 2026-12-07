@@ -42,17 +42,19 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export type TrailStep = {
-  /** "Part VI", "Section 24", "Subprogramme 3". */
+  /** Short: "Part VI", "Section 24", "Subprogramme 3", "OCHA". */
   label: string;
-  /** The full name; written out for the last two steps (F6). */
+  /** The full name: a tooltip, and read after the label by screen
+   * readers. Never written out on screen, so the path stays one short
+   * line next to "Back". */
   title?: string;
   /** null: the current level (not a link). */
   level: BudgetLevel | null;
 };
 
 /** The path of budget levels above a panel: Budget › Part › Section ›
- * programme. Each step but the current one opens that level. The last
- * two steps also show their names; the text wraps. */
+ * programme, in short labels. Each step but the current one opens that
+ * level. */
 export function Trail({
   steps,
   onStep,
@@ -61,29 +63,22 @@ export function Trail({
   onStep: (level: BudgetLevel) => void;
 }) {
   return (
-    <nav aria-label="Budget path" className="min-w-0 basis-full">
-      <ol className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm leading-snug">
+    <nav aria-label="Budget path" className="min-w-0 flex-1">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-snug">
         {steps.map((step, index) => {
-          const named =
-            index >= steps.length - 2 &&
-            step.title &&
-            step.title !== step.label;
+          const named = step.title && step.title !== step.label;
           const text = (
             <>
-              <span className={named ? "text-foreground/65" : undefined}>
-                {step.label}
-              </span>
-              {named && <> {step.title}</>}
+              <span className="block max-w-[14rem] truncate">{step.label}</span>
+              {named && <span className="sr-only">: {step.title}</span>}
             </>
           );
           return (
-            // The "›" follows its step, so a step that starts a new line
-            // starts at the same x as the first one (S11).
-            <li key={index} className="inline-flex max-w-full items-baseline">
+            <li key={index} className="inline-flex max-w-full items-center">
               {step.level ? (
                 <button
                   type="button"
-                  title={named ? undefined : step.title}
+                  title={named ? step.title : undefined}
                   onClick={() => onStep(step.level!)}
                   className={cn(
                     "rounded-sm text-start font-medium text-un-blue-text hover:underline hover:underline-offset-4",
@@ -95,7 +90,7 @@ export function Trail({
               ) : (
                 <span
                   aria-current="page"
-                  title={named ? undefined : step.title}
+                  title={named ? step.title : undefined}
                   className="font-medium text-foreground"
                 >
                   {text}
@@ -104,7 +99,7 @@ export function Trail({
               {index < steps.length - 1 && (
                 <ChevronRight
                   aria-hidden="true"
-                  className="ms-1.5 size-3.5 shrink-0 self-center text-foreground/40"
+                  className="ms-1.5 size-3.5 shrink-0 text-foreground/40"
                 />
               )}
             </li>
@@ -115,7 +110,7 @@ export function Trail({
   );
 }
 
-/** Budget › Part › Section › this programme. */
+/** Budget › Part › Section › programme; the programme is the current step. */
 export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
   const steps: TrailStep[] = [{ label: "Budget", level: { kind: "budget" } }];
   if (unit.part)
@@ -134,10 +129,14 @@ export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
     unit.subprogrammeId
       ? {
           label: `Subprogramme ${unit.number}`,
-          title: unitDisplayName(unit),
+          title: `${unitDisplayName(unit)} (${unit.entity.name})`,
           level: null,
         }
-      : { label: unitDisplayName(unit), title: unit.entity.name, level: null },
+      : {
+          label: entityLabel(unit.entity),
+          title: unit.entity.name,
+          level: null,
+        },
   );
   return steps;
 }

@@ -34,7 +34,7 @@ import { resolve } from "node:path";
 // for "achieved in 2025" (D1, src/lib/result-highlight.ts
 // resultAchievement), so the programme page counts what the results page
 // counts (tests/programme-backbone.test.mjs compares them).
-import { moduleAt } from "../tests/moduleAt.mjs";
+import { moduleAt } from "./lib/moduleAt.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => {

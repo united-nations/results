@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { Eyebrow, SectionTitle } from "@/components/look";
+import { SectionTitle } from "@/components/look";
 import { ResultCard } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
@@ -30,12 +30,7 @@ export function HomeFeatured({
     <section aria-labelledby="home-featured" className="mt-20 sm:mt-28">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
-          <Eyebrow {...srcAttrs("repo", HOME_COPY)}>Achieved in {year}</Eyebrow>
-          <SectionTitle
-            id="home-featured"
-            className="mt-3"
-            {...srcAttrs("repo", HOME_COPY)}
-          >
+          <SectionTitle id="home-featured" {...srcAttrs("repo", HOME_COPY)}>
             Results in {year}
           </SectionTitle>
         </div>

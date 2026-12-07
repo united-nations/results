@@ -10,21 +10,22 @@ import styles from "./orgs.module.css";
 
 const FILE = "data/system-results-2025.json";
 
-/** One result from a 2025 annual report: the plain statement, small labels
- * for shared credit and for a period other than 2025, and a "p. N" link to
- * the PDF page it comes from (plain "p. N" where the report URL cannot open
- * at a page). Web reports (no PDF): a link with the web page's short title
- * that scrolls to the quote (#:~:text=). `quote`: the verbatim quote behind
- * a small disclosure (side panel). Sources overlay: the statement and labels
- * are AI-written (checked by a second reader); the citation and the quote
- * cite the PDF page and the PDF's sha256, or the web page and the text
- * fragment. */
+/** One result from a 2025 annual report: the plain statement and a small
+ * label for shared credit. On a preview card (`card`) nothing more: no
+ * citation, page or period. In the side panel also the period when it is
+ * not 2025, a "Read more" link that opens the report at the page the
+ * result comes from (web reports: the web page, scrolled to the quote by
+ * #:~:text=; the page number is not shown, only read to screen readers),
+ * and the verbatim quote behind a small disclosure. Sources overlay: the
+ * statement and labels are AI-written (checked by a second reader); the
+ * link and the quote cite the PDF page and the PDF's sha256, or the web
+ * page and the text fragment. */
 export function ResultItem({
   result,
-  quote = false,
+  card = false,
 }: {
   result: ExtractedResult;
-  quote?: boolean;
+  card?: boolean;
 }) {
   const credit = attributionLabels[result.attribution];
   const at = `${FILE} → results["${result.id}"]`;
@@ -42,43 +43,44 @@ export function ResultItem({
       >
         {result.statement}
       </p>
-      <p className={styles.resultMeta}>
-        {credit && (
-          <span
-            className={styles.resultTag}
-            {...srcAttrs("ai", `${at}.attribution`)}
-          >
-            {credit}
-          </span>
-        )}
-        {result.periodLabel && (
-          <span
-            className={styles.resultTag}
-            {...srcAttrs("ai", `${at}.periodLabel`)}
-          >
-            {result.periodLabel}
-          </span>
-        )}
-        {citation.href === null ? (
-          <span className={styles.pageNumber} {...srcAttrs("data", page)}>
-            {citation.label}
-          </span>
-        ) : (
-          <ExternalLink
-            href={citation.href}
-            className={styles.pageLink}
-            newTabLabel={
-              citation.kind === "web"
-                ? "web page of the report, opens in new tab"
-                : "page of the report, opens in new tab"
-            }
-            {...srcAttrs("data", page)}
-          >
-            {citation.label}
-          </ExternalLink>
-        )}
-      </p>
-      {quote && (
+      {(credit || !card) && (
+        <p className={styles.resultMeta}>
+          {credit && (
+            <span
+              className={styles.resultTag}
+              {...srcAttrs("ai", `${at}.attribution`)}
+            >
+              {credit}
+            </span>
+          )}
+          {!card && result.periodLabel && (
+            <span
+              className={styles.resultTag}
+              {...srcAttrs("ai", `${at}.periodLabel`)}
+            >
+              {result.periodLabel}
+            </span>
+          )}
+          {!card && (
+            <ExternalLink
+              // Where the report cannot open at a page: the report itself.
+              href={citation.href ?? result.reportUrl}
+              className={styles.pageLink}
+              newTabLabel={
+                citation.kind === "web"
+                  ? `web page “${citation.label}”, opens in new tab`
+                  : citation.href
+                    ? `report, ${citation.label.replace("p.", "page")}, opens in new tab`
+                    : `report; the result is on ${citation.label.replace("p.", "page")}; opens in new tab`
+              }
+              {...srcAttrs("data", page)}
+            >
+              Read more
+            </ExternalLink>
+          )}
+        </p>
+      )}
+      {!card && (
         <details className={styles.resultQuote}>
           <summary>Quote</summary>
           <blockquote {...srcAttrs("quote", page, `${at}.quote`)}>

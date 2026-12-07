@@ -148,22 +148,27 @@ export function FigureCaption({
  * axis spans only the years with data; the y axis starts at zero so heights
  * compare honestly. Set `planned` to false to draw actual values only.
  *
- * The axis labels carry the numbers once: year and value at the first and
- * the last point (flush with the text edges of the card) and at the report
- * year when it falls between. No caption repeats them. The chart is hidden
- * from assistive technology; `figureChartText` gives the same words. */
+ * The axis labels name year and value at the first and the last point
+ * (flush with the text edges of the card) and at the report year when it
+ * falls between. Every point names its own year and value on hover. With
+ * `interactive` (panel) the chart is one keyboard stop (role "img", its
+ * accessible name lists every value) and, on focus or hover, a line under
+ * it lists every value. Without it the chart is hidden from assistive
+ * technology; `figureChartText` gives the same words for an sr-only text. */
 export function FigureChart({
   figure,
   edition,
   size = "md",
   planned: showPlanned = true,
+  interactive = false,
 }: {
   figure: Figure;
   edition: number;
   size?: "md" | "lg";
   planned?: boolean;
+  interactive?: boolean;
 }) {
-  const { actual, target } = figure;
+  const { actual } = figure;
   const planned = showPlanned ? figure.planned : [];
   const labels = chartLabels(figure, edition, showPlanned);
   if (!labels) return null;
@@ -174,14 +179,23 @@ export function FigureChart({
   const x = (year: number) => 2 + ((year - start) / (end - start)) * 96;
   const y = (value: number) => 92 - (value / max) * 80;
   const line = actual.map((point) => `${x(point.year)},${y(point.value)}`);
-  const latest = actual.at(-1);
+  const points = chartPoints(figure, showPlanned);
+  const text = points.map((point) => point.text).join("; ");
   return (
-    <span className={styles.chart} data-size={size} aria-hidden>
+    <span
+      className={styles.chart}
+      data-size={size}
+      data-interactive={interactive || undefined}
+      {...(interactive
+        ? { role: "img", tabIndex: 0, "aria-label": `Chart: ${text}` }
+        : { "aria-hidden": true })}
+    >
       <span className={styles.plot}>
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           className={styles.plotSvg}
+          aria-hidden
         >
           <line x1="0" x2="100" y1="92" y2="92" className={styles.baseline} />
           {planned.length > 1 && (
@@ -202,24 +216,28 @@ export function FigureChart({
             </>
           )}
         </svg>
-        {planned.map((point) => (
-          <span
-            key={`p${point.year}`}
-            className={styles.plannedDot}
-            data-target={point === target || undefined}
-            style={{ left: `${x(point.year)}%`, top: `${y(point.value)}%` }}
-          />
-        ))}
-        {actual.map((point) => (
-          <span
-            key={`a${point.year}`}
-            className={styles.actualDot}
-            data-latest={point === latest || undefined}
-            style={{ left: `${x(point.year)}%`, top: `${y(point.value)}%` }}
-          />
-        ))}
+        {points.map((point) => {
+          const left = x(point.year);
+          return (
+            <span
+              key={point.key}
+              className={styles.point}
+              data-align={left < 20 ? "start" : left > 80 ? "end" : undefined}
+              style={{ left: `${left}%`, top: `${y(point.value)}%` }}
+            >
+              <span
+                className={
+                  point.kind === "actual" ? styles.actualDot : styles.plannedDot
+                }
+                data-latest={point.latest || undefined}
+                data-target={point.kind === "target" || undefined}
+              />
+              <span className={styles.pointTip}>{point.text}</span>
+            </span>
+          );
+        })}
       </span>
-      <span className={styles.ticks}>
+      <span className={styles.ticks} aria-hidden>
         {labels.items.map((label, index) => (
           <span
             key={label.year}
@@ -252,8 +270,63 @@ export function FigureChart({
           </span>
         ))}
       </span>
+      {interactive && (
+        // Every value in one line, shown while the chart has focus or the
+        // pointer (the accessible name says the same).
+        <span className={styles.chartValues} aria-hidden>
+          {text}
+        </span>
+      )}
     </span>
   );
+}
+
+type ChartPoint = {
+  key: string;
+  year: number;
+  value: number;
+  kind: "actual" | "planned" | "target";
+  latest: boolean;
+  /** "2024: 120", "Planned 2026: 140", "Target 2027: 150 or fewer". */
+  text: string;
+};
+
+/** Every point FigureChart draws, in year order (actual before planned in
+ * one year), each with its words. */
+function chartPoints(figure: Figure, showPlanned: boolean): ChartPoint[] {
+  const planned = showPlanned ? figure.planned : [];
+  const all = [...figure.actual, ...planned];
+  const compact = all.some((point) => Math.abs(point.value) >= 1_000_000);
+  const orLess = figure.lowerIsBetter
+    ? figure.percent
+      ? " or lower"
+      : " or fewer"
+    : "";
+  const latest = figure.actual.at(-1);
+  const lastPlanned = planned.at(-1);
+  const value = (point: HighlightPoint) =>
+    figureValueText(figure, point.value, compact);
+  return [
+    ...figure.actual.map((point) => ({
+      key: `a${point.year}`,
+      year: point.year,
+      value: point.value,
+      kind: "actual" as const,
+      latest: point === latest,
+      text: `${point.period}: ${value(point)}`,
+    })),
+    ...planned.map((point) => {
+      const target = point === lastPlanned;
+      return {
+        key: `p${point.year}`,
+        year: point.year,
+        value: point.value,
+        kind: target ? ("target" as const) : ("planned" as const),
+        latest: false,
+        text: `${target ? "Target" : "Planned"} ${point.period}: ${value(point)}${orLess}`,
+      };
+    }),
+  ].sort((a, b) => a.year - b.year || (a.kind === "actual" ? -1 : 1));
 }
 
 type ChartLabel = {
@@ -305,21 +378,17 @@ function chartLabels(figure: Figure, edition: number, showPlanned: boolean) {
   return { start, end, items };
 }
 
-/** The words of FigureChart's axis, for a screen-reader text:
- * "2023: 128; 2025: 98". */
+/** The words of FigureChart for a screen-reader text: every point, year
+ * first: "2023: 128; 2024: 110; 2025: 98; Target 2027: 90". Null when no
+ * chart is drawn. */
 export function figureChartText(
   figure: Figure,
   edition: number,
   showPlanned = true,
 ) {
-  const labels = chartLabels(figure, edition, showPlanned);
-  return labels
-    ? labels.items
-        .filter((label) => label.value)
-        .map(
-          (label) =>
-            `${label.planned ? "target " : ""}${label.period}: ${label.value}`,
-        )
+  return chartLabels(figure, edition, showPlanned)
+    ? chartPoints(figure, showPlanned)
+        .map((point) => point.text)
         .join("; ")
     : null;
 }
@@ -327,21 +396,6 @@ export function figureChartText(
 /** True when FigureChart draws a chart for these points. */
 function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
   return chartLabels(figure, edition, showPlanned) !== null;
-}
-
-/** What the site made of a figure (C3, R8), in words for a visible line
- * and for screen readers: the value is printed in the budget, but the
- * site chose it and wrote its label; the note on a lower target is the
- * site's own. `detail`: the panel, which shows the note. The site
- * calculates no number (D4). */
-export function figureSiteMadeText(figure: Figure, detail = true) {
-  const latest = figure.actual.at(-1);
-  const { target } = figure;
-  const parts = [`Chosen and labelled by this site from ${figure.source}`];
-  // The card shows no note (FigureCaption without `detail`).
-  if (latest && target && targetBelowValue(figure) && detail)
-    parts.push("the note on the target is by this site");
-  return parts.join("; ") + ".";
 }
 
 /** A neutral note for a figure whose chart already names the values
@@ -355,6 +409,16 @@ function FigureNote({ figure }: { figure: Figure }) {
     <span className={styles.caption}>
       The {target.period} target is lower than the {latest.period} value.
     </span>
+  );
+}
+
+/** True when the panel's FigureSummary (`detail`) draws the full chart
+ * (actual and planned values) of this figure. */
+export function figureSummaryChart(figure: Figure, edition: number) {
+  return (
+    figureMode(figure) !== "value" &&
+    figureHasShape(figure) &&
+    chartDrawn(figure, edition, true)
   );
 }
 
@@ -393,22 +457,13 @@ export function FigureSummary({
   // The panel draws the full chart (actual and planned values) wherever
   // the values have a shape; the card draws a line for a trend only. A
   // chart names its values on the axis, so no caption repeats them.
-  const fullChart =
-    !compact &&
-    detail &&
-    mode !== "value" &&
-    figureHasShape(figure) &&
-    chartDrawn(figure, edition, true);
+  const fullChart = !compact && detail && figureSummaryChart(figure, edition);
   const trendChart =
     !compact &&
     !fullChart &&
     mode === "trend" &&
     chartDrawn(figure, edition, false);
-  const chartText = fullChart
-    ? figureChartText(figure, edition, true)
-    : trendChart
-      ? figureChartText(figure, edition, false)
-      : null;
+  const chartText = trendChart ? figureChartText(figure, edition, false) : null;
   return (
     <span className={styles.figure} data-size={size}>
       <span
@@ -455,8 +510,12 @@ export function FigureSummary({
       </span>
       {compact ? null : fullChart ? (
         <>
-          <FigureChart figure={figure} edition={edition} size={graphicSize} />
-          <span className="sr-only">{chartText}</span>
+          <FigureChart
+            figure={figure}
+            edition={edition}
+            size={graphicSize}
+            interactive
+          />
           <FigureNote figure={figure} />
         </>
       ) : trendChart ? (

@@ -258,24 +258,16 @@ test("Fig. 15.IV and 23.IV: no main number on the card; the chart has both serie
   }
 });
 
-test("cards carry no visible 'made by this site' mark; the panel keeps it", () => {
-  const card = readFileSync(
-    "src/components/variants/shared/card/ResultCard.tsx",
-    "utf8",
-  );
-  assert.doesNotMatch(card, /<SiteMade|styles\.siteMade/);
-  // The site-made words on the card are for screen readers only.
-  for (const call of card.matchAll(/SiteMadeText\(/g)) {
-    const before = card.slice(Math.max(0, call.index - 400), call.index);
-    assert.match(before, /className="sr-only"[^]*$/);
-  }
-  assert.match(
-    readFileSync(
-      "src/components/variants/shared/card/ResultDetailPanel.tsx",
+test("no 'made by this site' marks on cards or in the panel (owner, 7 Dec 2026)", () => {
+  // The source of the key figure or statement is behind the panel's
+  // source icon instead (tests/ui-cleanup.test.mjs).
+  for (const file of ["ResultCard.tsx", "ResultDetailPanel.tsx"]) {
+    const text = readFileSync(
+      `src/components/variants/shared/card/${file}`,
       "utf8",
-    ),
-    /<SiteMade>/,
-  );
+    );
+    assert.doesNotMatch(text, /SiteMade|siteMade|Chosen and labelled/, file);
+  }
 });
 
 test("Section 23: strategy and objective note of the whole section (export 5)", () => {

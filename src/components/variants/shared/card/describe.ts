@@ -180,29 +180,6 @@ export function oictWhereText(where: {
     .join(" · ");
 }
 
-/** The status note ("New for 2027") is the site's (R8): the budget does
- * not print it. */
-export function statusSiteMadeText(note: string) {
-  return `“${note}” is a status set by this site from the result text and figures; the budget does not print it.`;
-}
-
-/** The site chose a statement (a row of a table) to lead a card (C3).
- * `card`: the card shows only the first row (R8), the panel all rows. */
-export function statementSiteMadeText(
-  highlight: {
-    source: string;
-    row?: number;
-    otherRows?: readonly { row: number }[];
-  },
-  card = false,
-) {
-  const rows =
-    !card && highlight.otherRows?.length
-      ? ` (rows ${[highlight.row, ...highlight.otherRows.map((other) => other.row)].join(" and ")} shown)`
-      : "";
-  return `Chosen by this site from ${highlight.source}${highlight.row !== undefined ? `, row ${highlight.row}${rows}` : ""}.`;
-}
-
 /** Lead-in of a statement: "2025" for an actual, "Target 2027" for a
  * plan; callers add ": ". */
 export function statementLead(highlight: { year: number; type: string }) {

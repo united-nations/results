@@ -16,7 +16,6 @@ import {
   ActionPill,
   Chip,
   DisplayTitle,
-  Eyebrow,
   PillToggle,
   SectionTitle,
   SortMenu,
@@ -180,7 +179,6 @@ export function OrganizationsExplorer({
   return (
     <section aria-labelledby="orgs-title" className={styles.root}>
       <header className={styles.intro}>
-        <Eyebrow>UN system organizations · {year}</Eyebrow>
         <DisplayTitle
           id="orgs-title"
           lead="What UN organizations achieved"

@@ -3,13 +3,21 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, CircleDashed, Globe, MapPin } from "lucide-react";
 import { ExternalLink } from "@un-eosg/ui/components/external-link";
-import { BudgetResultDetails } from "@/components/BudgetResultDetails";
+import {
+  BudgetResultDetails,
+  PrintedValues,
+} from "@/components/BudgetResultDetails";
 import { overviewResultEntries } from "@/lib/budget-overview";
 import {
   budgetDocumentHref,
+  instrumentSource,
   narrativeSource,
   type BudgetCitation,
 } from "@/lib/budget-citation";
+import {
+  highlightCoversFigure,
+  type ResultHighlight,
+} from "@/lib/result-highlight";
 import type { BudgetResult } from "@/lib/programme-budget";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
@@ -28,15 +36,13 @@ import {
   resultStatus,
   resultTitles,
   statementLead,
-  statementSiteMadeText,
-  statusSiteMadeText,
   technicalCooperation,
 } from "./describe";
-import { FigureSummary, figureSiteMadeText } from "./FigureChart";
+import { FigureSummary, figureSummaryChart } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { useEntityFile, unitContents } from "./entity-file";
 import { ResultCard } from "./ResultCard";
-import { SiteMade, SourceCitation } from "./SourceCitation";
+import { SourceCitation } from "./SourceCitation";
 import { SourceText } from "./SourceText";
 import { relatedResults, sourceGroups } from "./text";
 import { WorldDots } from "./WorldDots";
@@ -277,6 +283,49 @@ function SourceNotes({ record }: { record?: BudgetResult }) {
   );
 }
 
+/** The source of the key figure or statement: the printed figure or
+ * table it comes from, behind the source icon, with "Show original" (for
+ * a figure, also the values as printed). */
+function HighlightSource({
+  highlight,
+  record,
+  notes,
+}: {
+  highlight: ResultHighlight;
+  record: BudgetResult;
+  /** Show the printed notes of the figure (it is not drawn again below,
+   * where they would show). */
+  notes: boolean;
+}) {
+  const instrument =
+    highlight.kind === "figure"
+      ? record.figures.find((figure) => figure.label === highlight.source)
+      : record.tables.find((table) => table.label === highlight.source);
+  if (!instrument)
+    throw new Error(
+      `No ${highlight.source} in ${record.symbol}: ${record.title}`,
+    );
+  return (
+    <>
+      {notes && instrument.notes && (
+        <div className={styles.panelSmall}>
+          {instrument.notes.split(" | ").map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </div>
+      )}
+      <SourceCitation
+        {...instrumentSource(record, instrument)}
+        extra={
+          "series" in instrument ? (
+            <PrintedValues figure={instrument} />
+          ) : undefined
+        }
+      />
+    </>
+  );
+}
+
 /** Other results of the same subprogramme as compact result cards (the
  * same card as on the page, size "sm"); a card opens that result in this
  * panel. The first few, then "Show all". */
@@ -402,9 +451,24 @@ export function ResultDetailPanel({
     related && onOpenResult
       ? achievementOrder(relatedResults(result, related))
       : [];
+  // The figure the panel already draws as its key figure (every series
+  // of it, as a chart) is not drawn again below (its source shows with
+  // the key figure).
+  const shownAbove = new Set(
+    budget.record &&
+      highlight?.kind === "figure" &&
+      figureSummaryChart(highlight, edition)
+      ? budget.record.figures
+          .filter((figure) =>
+            highlightCoversFigure(highlight, figure, edition - 2),
+          )
+          .map((figure) => figure.label)
+      : [],
+  );
   const hasDetails =
     !!budget.record &&
-    (budget.record.measures.length > 0 || budget.record.figures.length > 0);
+    (budget.record.measures.length > 0 ||
+      budget.record.figures.some((figure) => !shownAbove.has(figure.label)));
 
   // The panel stays mounted when it moves to another result: start the
   // new one at the top, with focus in the panel (not on a removed row).
@@ -454,7 +518,6 @@ export function ResultDetailPanel({
     >
       <div ref={body} tabIndex={-1} className={styles.panel}>
         {trail && <div className={styles.panelTrail}>{trail}</div>}
-        {status.note && <SiteMade>{statusSiteMadeText(status.note)}</SiteMade>}
 
         {(highlight || titles.also.length > 0) && (
           <section
@@ -475,14 +538,6 @@ export function ResultDetailPanel({
                   detail
                   query={query}
                 />
-                {highlight.fullLabel.toLowerCase() !==
-                  highlight.label.toLowerCase() && (
-                  <p className={styles.panelSmall}>
-                    Measure as published:{" "}
-                    <Highlight text={highlight.fullLabel} query={query} />
-                  </p>
-                )}
-                <SiteMade>{figureSiteMadeText(highlight)}</SiteMade>
               </>
             )}
             {highlight?.kind === "statement" && (
@@ -534,8 +589,12 @@ export function ResultDetailPanel({
                 {titles.also.map(formatBudgetHeading).join("; ")}.
               </p>
             )}
-            {highlight?.kind === "statement" && (
-              <SiteMade>{statementSiteMadeText(highlight)}</SiteMade>
+            {highlight && budget.record && (
+              <HighlightSource
+                highlight={highlight}
+                record={budget.record}
+                notes={shownAbove.has(highlight.source)}
+              />
             )}
             {result.verdict && (
               // The budget's own words on the planned target (D4), from
@@ -683,6 +742,7 @@ export function ResultDetailPanel({
                 result={{ ...budget.record, narrative: "" }}
                 edition={edition}
                 citations
+                skipFigures={shownAbove}
               />
             </div>
           )}

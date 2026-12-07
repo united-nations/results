@@ -61,7 +61,6 @@ export function ResultsPanel({
       open={open}
       onClose={onClose}
       returnFocus={returnFocus}
-      eyebrow={`Chapter ${String(story.number).padStart(2, "0")}`}
       title={story.title}
       color={story.color}
       subtitle={

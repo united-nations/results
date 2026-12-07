@@ -35,46 +35,47 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
       area.priority === "Maintenance of international peace and security",
   );
   if (!peace) throw new Error("Peace and security area is missing");
+  // Short titles and one count each, so the cards have the same height.
   const items: Shortcut[] = [
     {
       href: forHref(shortcuts.who),
-      title: "Results for women and girls",
-      text: `${resultCount(shortcuts.whoResults)} that serve women and girls`,
+      title: "For women and girls",
+      text: resultCount(shortcuts.whoResults),
       icon: beneficiaryIcon(shortcuts.who),
       accent: "#c5192d",
     },
     {
       href: "/secretariat/results/?in=region%3AAfrica",
-      title: "Results in Africa",
-      text: `${resultCount(shortcuts.africaResults)} with work in African countries`,
+      title: "In Africa",
+      text: resultCount(shortcuts.africaResults),
       icon: MapPinned,
       accent: "#d77b1c",
     },
     {
       href: `/secretariat/results/?about=${peace.slug}`,
       title: peace.name,
-      text: `${resultCount(peace.results)} in the priority area`,
+      text: resultCount(peace.results),
       icon: ShieldCheck,
       accent: peace.color,
     },
     {
       href: forHref(shortcuts.youth.group),
-      title: "Results for youth",
-      text: `${resultCount(shortcuts.youth.results)} that serve young people`,
+      title: "For young people",
+      text: resultCount(shortcuts.youth.results),
       icon: beneficiaryIcon(shortcuts.youth.group),
       accent: "#26bde2",
     },
     {
       href: forHref(shortcuts.vulnerable.group),
-      title: "Results for refugees and other vulnerable groups",
-      text: `${resultCount(shortcuts.vulnerable.results)} for refugees, minorities and other groups in vulnerable situations`,
+      title: "For refugees and other vulnerable groups",
+      text: resultCount(shortcuts.vulnerable.results),
       icon: beneficiaryIcon(shortcuts.vulnerable.group),
       accent: "#00689d",
     },
     {
       href: forHref(shortcuts.developing.group),
-      title: "Results for developing countries",
-      text: `${resultCount(shortcuts.developing.results)} for least developed, landlocked and small island developing countries, and others`,
+      title: "For developing countries",
+      text: resultCount(shortcuts.developing.results),
       icon: beneficiaryIcon(shortcuts.developing.group),
       accent: "#dd1367",
     },
@@ -89,7 +90,7 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
         >
           Start with
         </SectionTitle>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        <ul className="mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {items.map(({ href, title, text, icon: Icon, accent }) => (
             <li key={href} className="grid">
               <Link
@@ -112,7 +113,7 @@ export function HomeShortcuts({ data }: { data: HomeData }) {
                     {...srcAttrs(
                       "data",
                       `${HOME_DATA} shortcuts (results filtered by beneficiary tag, place or area)`,
-                      "Count from data; the words around it are repo copy.",
+                      "Count from data.",
                     )}
                   >
                     {text}

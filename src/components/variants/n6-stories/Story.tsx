@@ -23,13 +23,10 @@ import {
 import type { SentenceFilterState } from "../shared/sentence";
 import {
   allSecretariatMoney,
-  chfNote,
   formatMoneyOn,
   moneyValue,
-  moneyWords,
   peacekeepingNote,
   sectionOnlyMoney,
-  separateOrganizationsNote,
 } from "../shared/money";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { withBasePath } from "@/lib/paths";
@@ -127,7 +124,6 @@ function Hero({
 }) {
   const [ref, shown, armed] = useShown<HTMLDivElement>();
   const photo = story.photo;
-  const number = String(story.number).padStart(2, "0");
   if (!photo)
     return (
       <div
@@ -135,14 +131,11 @@ function Hero({
         {...revealData(shown, armed)}
         className={cn(pageContainer, styles.reveal, "pt-12 sm:pt-16")}
       >
-        <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-foreground/70 uppercase">
-          <span className="tabular-nums">Chapter {number}</span>
-          <span
-            aria-hidden="true"
-            className="h-0.5 w-10 rounded-full"
-            style={{ background: story.color }}
-          />
-        </p>
+        <span
+          aria-hidden="true"
+          className="block h-0.5 w-10 rounded-full"
+          style={{ background: story.color }}
+        />
         <h2
           id={headingId}
           // Focus target when a panel opened from a link closes.
@@ -183,19 +176,11 @@ function Hero({
           className={cn(styles.reveal, "max-w-3xl")}
           {...revealData(shown, armed)}
         >
-          <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
-            <span className="tabular-nums">Chapter {number}</span>
-            <span
-              aria-hidden="true"
-              className="h-0.5 w-10 rounded-full"
-              style={{ background: "white" }}
-            />
-          </p>
           <h2
             id={headingId}
             // Focus target when a panel opened from a link closes.
             tabIndex={-1}
-            className="mt-3 text-4xl leading-[0.95] font-bold tracking-tight outline-none sm:text-5xl"
+            className="text-4xl leading-[0.95] font-bold tracking-tight outline-none sm:text-5xl"
           >
             {story.title}
           </h2>
@@ -205,18 +190,19 @@ function Hero({
             </p>
           )}
           {story.headline && story.photo && (
-            // One source line in every chapter, linked to the chapter in the
-            // report PDF; a report spending figure is explained under "About
-            // these figures" (S3).
-            <p className="mt-3 text-xs text-white/65">
+            // One plain link per priority area to its chapter of the report
+            // (the link opens the PDF at that page); a report spending figure
+            // is explained under "About these figures" (S3).
+            <p className="mt-3 text-sm text-white/80">
+              Read more about this priority area in the{" "}
               <a
                 href={story.reportHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+                className="underline decoration-white/50 underline-offset-2 hover:text-white hover:decoration-white"
               >
-                Annual Report {priorityAreaPhotoReport.year} of the
-                Secretary-General, page {story.photo.pdfPage} (PDF)
+                Secretary-General’s Annual Report {priorityAreaPhotoReport.year}
+                <span className="sr-only"> (PDF, opens in a new tab)</span>
               </a>
             </p>
           )}
@@ -252,7 +238,6 @@ export function Story({
   match,
   filter,
   eager,
-  scopeNote,
   onBudget,
   onAnchor,
   edition,
@@ -267,8 +252,6 @@ export function Story({
   filter: SentenceFilterState;
   /** The first chapter on screen loads its photo at once. */
   eager: boolean;
-  /** What the chapter money leaves out (C1); given to the first chapter. */
-  scopeNote: string | null;
   /** Opens the budget browser at a level (from a programme's path). */
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
   /** Called before a chip changes the filter, to keep this chapter in view. */
@@ -379,13 +362,13 @@ export function Story({
     return unit.results.filter((result) => ids.has(result.id));
   };
 
-  // UNHCR and UNRWA are budget sections here and organizations in CEB data.
-  const separateOrganizations = story.units.some((unit) =>
-    /^(unhcr|unrwa)$/i.test(unit.entity.code ?? ""),
-  );
   const headingId = `${story.id}-heading`;
   const reportClaim = story.headline ? spendingClaim(story.headline) : null;
   const allSpending = formatMoneyOn(allSecretariatMoney(budget));
+  // The notes under "About these figures": only what the money leaves out
+  // (peacekeeping), where the area's text names it.
+  const peacekeeping = mentionsPeacekeeping(story) && !reportClaim;
+  const hasNotes = Boolean(reportClaim) || peacekeeping;
   const style = {
     ...areaStyle(story.name, context),
     // The page already pads scrolling by the site header height; leave
@@ -560,7 +543,7 @@ export function Story({
                     </ActionPill>
                   </div>
                 )}
-                {ready && (
+                {ready && hasNotes && (
                   <button
                     type="button"
                     aria-expanded={aboutOpen}
@@ -576,17 +559,12 @@ export function Story({
                   </button>
                 )}
               </div>
-              {ready && aboutOpen && (
-                // The notes on the money, out of the way until asked for.
+              {ready && hasNotes && aboutOpen && (
+                // Only the notes a reader needs: what the money leaves out.
                 <div
                   id={aboutId}
                   className="mt-3 max-w-3xl space-y-1.5 text-sm text-foreground/75"
                 >
-                  <p>
-                    Money is {moneyWords("all", year)}, for each programme. An
-                    office&apos;s money that is not split by programme shows
-                    once, so the figures add up.
-                  </p>
                   {reportClaim && (
                     // The report's own figure; not comparable with the
                     // programme money here (C1).
@@ -594,35 +572,11 @@ export function Story({
                       {reportClaim}
                       {allSpending
                         ? `; the ${allSpending} on this site does not include peacekeeping`
-                        : ""}{" "}
-                      (
-                      {story.headline && story.photo ? (
-                        // The same condition as the source line under the
-                        // headline, which links this chapter of the PDF.
-                        <>
-                          Annual Report {priorityAreaPhotoReport.year} of the
-                          Secretary-General, linked above
-                        </>
-                      ) : (
-                        <a
-                          href={story.reportHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="underline underline-offset-2"
-                        >
-                          Annual Report {priorityAreaPhotoReport.year} of the
-                          Secretary-General
-                        </a>
-                      )}
-                      ).
+                        : ""}
+                      .
                     </p>
                   )}
-                  {mentionsPeacekeeping(story) && <p>{peacekeepingNote}</p>}
-                  {separateOrganizations && <p>{separateOrganizationsNote}</p>}
-                  {scopeNote && <p>{scopeNote}</p>}
-                  {units.some((unit) => unit.entity.id === "itc") && (
-                    <p>{chfNote}</p>
-                  )}
+                  {peacekeeping && <p>{peacekeepingNote}</p>}
                 </div>
               )}
             </Rail>

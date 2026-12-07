@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Globe2 } from "lucide-react";
-import { Chip, DisplayTitle, Eyebrow, textStyles } from "@/components/look";
+import { Chip, DisplayTitle, textStyles } from "@/components/look";
 import { moneyScope } from "@/components/variants/shared/money";
 import { UninfoScopeComparison } from "@/components/UninfoScopeComparison";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
@@ -264,12 +264,7 @@ export function CountryResultsFrameworks({
       >
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-end">
           <div>
-            <Eyebrow>UN country teams</Eyebrow>
-            <DisplayTitle
-              id="country-frameworks"
-              lead="One plan per country,"
-              className="mt-3"
-            >
+            <DisplayTitle id="country-frameworks" lead="One plan per country,">
               {" "}
               agreed with its government
             </DisplayTitle>

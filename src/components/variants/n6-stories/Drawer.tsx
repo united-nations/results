@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SidePanel } from "@/components/look";
+import { cn } from "@/lib/utils";
 import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 
 /** Side panel of the Stories view: the site's SidePanel (C5) with a photo
@@ -28,7 +29,7 @@ export function Drawer({
 }: {
   open: boolean;
   onClose: () => void;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   subtitle?: ReactNode;
   color: string;
@@ -70,14 +71,45 @@ export function Drawer({
       }
       style={{ "--area": color } as CSSProperties}
     >
-      {(onBack || trail) && (
-        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {onBack && <BackLink onBack={onBack} label={backLabel} />}
-          {trail}
-        </div>
-      )}
+      <PanelNav
+        onBack={onBack}
+        backLabel={backLabel}
+        trail={trail}
+        className="-mt-2 mb-6"
+      />
       {children}
     </SidePanel>
+  );
+}
+
+/** "‹ Back" and the budget path on one line, a thin rule between them;
+ * the path wraps under "Back" only on narrow panels. Nothing without
+ * either. */
+export function PanelNav({
+  onBack,
+  backLabel,
+  trail,
+  className,
+}: {
+  onBack?: () => void;
+  backLabel?: string;
+  trail?: ReactNode;
+  className?: string;
+}) {
+  if (!onBack && !trail) return null;
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-2 text-sm",
+        className,
+      )}
+    >
+      {onBack && <BackLink onBack={onBack} label={backLabel} />}
+      {onBack && trail && (
+        <span aria-hidden="true" className="h-4 w-px bg-foreground/20" />
+      )}
+      {trail}
+    </div>
   );
 }
 

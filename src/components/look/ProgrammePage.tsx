@@ -997,6 +997,18 @@ function Results({
   const resultsLabel = `${facet.results === 1 ? "result" : "results"} in the programme budget ${meta.edition}`;
   const deliverablesLabel =
     facet.deliverables === 1 ? "deliverable" : "deliverables";
+  // No results (two Section 23 units): no "0 results", "0 achieved · 0
+  // new" or link to none; the deliverables stay.
+  if (facet.results === 0)
+    return (
+      <Figure
+        size={expanded ? "lg" : "sm"}
+        value={facet.deliverables.toLocaleString("en")}
+        label={deliverablesLabel}
+        from={at(record, "facets.results.deliverables")}
+        note="Records in public/data/secretariat-deliverables-2027.json."
+      />
+    );
   if (!expanded)
     return (
       <>

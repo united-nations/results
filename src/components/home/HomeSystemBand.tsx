@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Eyebrow } from "@/components/look";
 import {
   goalColors,
   goalShortNames,
@@ -36,12 +35,9 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
       aria-labelledby="home-system-band"
       className={`${styles.band} mt-14 px-4 py-6 sm:mt-20 sm:px-8 sm:py-8`}
     >
-      <Eyebrow {...srcAttrs("repo", HOME_COPY)}>
-        And across the UN System
-      </Eyebrow>
       <h2
         id="home-system-band"
-        className="mt-2 text-[1.375rem] leading-tight font-light tracking-tight sm:text-[1.625rem]"
+        className="text-[1.375rem] leading-tight font-light tracking-tight sm:text-[1.625rem]"
         {...srcAttrs("repo", HOME_COPY)}
       >
         <strong className="font-bold">The UN System</strong> and the 17 Goals

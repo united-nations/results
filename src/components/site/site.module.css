@@ -364,6 +364,13 @@
     padding-block: 1.75rem 1.5rem;
   }
 }
+/* Only the tabs show: one column, the tabs at the start. */
+@media (min-width: 64rem) {
+  .introInner[data-title-hidden] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 1rem;
+  }
+}
 .introEyebrow {
   margin-bottom: 0.375rem;
   font-size: 0.75rem;

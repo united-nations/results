@@ -15,11 +15,9 @@ import {
   resultTitles,
   statementLead,
   oictWhereText,
-  statementSiteMadeText,
-  statusSiteMadeText,
   technicalCooperation,
 } from "./describe";
-import { FigureSummary, figureSiteMadeText } from "./FigureChart";
+import { FigureSummary } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { ResultDetailPanel } from "./ResultDetailPanel";
 import { resultWhere } from "./world";
@@ -117,10 +115,6 @@ export function ResultCard({
           <span className={styles.top}>
             <Pill id={`${id}-status`} tone="outline" icon={CircleDashed}>
               {status.note}
-              <span className="sr-only">
-                {" "}
-                ({statusSiteMadeText(status.note)})
-              </span>
             </Pill>
           </span>
         )}
@@ -130,16 +124,6 @@ export function ResultCard({
         </span>
 
         <span id={`${id}-fact`} className={styles.fact}>
-          {/* Site-made (C3, R8): the card picks and words the fact. Said
-              to screen readers here; the panel that the card opens (by
-              click, tap or keyboard) shows the same words. */}
-          {highlight && (
-            <span className="sr-only">
-              {highlight.kind === "figure"
-                ? figureSiteMadeText(highlight, false)
-                : statementSiteMadeText(highlight, true)}{" "}
-            </span>
-          )}
           {label && <span className={styles.factLabel}>{label}</span>}
           {highlight?.kind === "figure" && (
             <FigureSummary
@@ -170,8 +154,9 @@ export function ResultCard({
           )}
           {result.sourceNote && size !== "sm" && (
             // Site text: the budget's chart and text disagree (the panel
-            // gives the full note with its pages).
-            <span className={styles.verdict} role="note">
+            // gives the full note with its pages). No role: the card is a
+            // button, whose content is plain text to assistive technology.
+            <span className={styles.verdict}>
               <span className="font-semibold">Note on the source:</span>{" "}
               {result.sourceNote}
             </span>

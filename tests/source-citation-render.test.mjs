@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const load = (name) => import(pathToFileURL(require.resolve(name)).href);
 const { renderToStaticMarkup } = await load("react-dom/server");
 const { createElement } = await load("react");
-const { SourceCitation, SiteMade } = await moduleAt(
+const { SourceCitation } = await moduleAt(
   "src/components/variants/shared/card/SourceCitation.tsx",
 );
 
@@ -99,61 +99,14 @@ test("the page links go to the PDF page", () => {
   );
 });
 
-// R8: the site-made marks are words on the page, not tooltips.
-const { figureSiteMadeText } = await moduleAt(
-  "src/components/variants/shared/card/FigureChart.tsx",
-);
-const { statusSiteMadeText, statementSiteMadeText, oictWhereText } =
-  await moduleAt("src/components/variants/shared/card/describe.ts");
-const H = await moduleAt("src/lib/result-highlight.ts");
-const ppb = JSON.parse(readFileSync("data/ppb-2027.json", "utf8"));
-const results = ppb.entities.flatMap((entity) =>
-  [
-    ...entity.overview,
-    ...entity.subprogrammes.flatMap((programme) => programme.sections),
-  ].flatMap((unit) =>
-    ["performance", "planned"].flatMap((kind) =>
-      unit[kind].map((result) => ({ kind, result })),
-    ),
-  ),
-);
-const highlights = results.map(({ kind, result }) =>
-  H.resultHighlight(result, kind, ppb.edition),
+// R8: the place tags are words, not only a tooltip. (The owner removed
+// the "Chosen and labelled by this site" lines, 7 Dec 2026: see
+// tests/ui-cleanup.test.mjs.)
+const { oictWhereText } = await moduleAt(
+  "src/components/variants/shared/card/describe.ts",
 );
 
-test("site-made marks are visible words (R8)", () => {
-  const share = highlights.find((h) => h?.source === "Figure 28.VII");
-  assert.equal(
-    figureSiteMadeText(share),
-    "Chosen and labelled by this site from Figure 28.VII.",
-  );
-  const lower = highlights.find(
-    (h) => h?.kind === "figure" && H.targetBelowValue(h),
-  );
-  assert.ok(lower);
-  assert.match(
-    figureSiteMadeText(lower),
-    /; the note on the target is by this site\.$/,
-  );
-  // The card shows no note on a lower target.
-  assert.doesNotMatch(figureSiteMadeText(lower, false), /note/);
-  assert.equal(
-    statementSiteMadeText({
-      source: "Table 29B.2",
-      row: 1,
-      otherRows: [{ row: 2 }],
-    }),
-    "Chosen by this site from Table 29B.2, row 1 (rows 1 and 2 shown).",
-  );
-  // The card shows row 1 only, and its screen-reader text says so (R8).
-  assert.equal(
-    statementSiteMadeText(
-      { source: "Table 29B.2", row: 1, otherRows: [{ row: 2 }] },
-      true,
-    ),
-    "Chosen by this site from Table 29B.2, row 1.",
-  );
-  // The place tags: words, not only a tooltip (R8).
+test("place tags are visible words (R8)", () => {
   assert.equal(
     oictWhereText({ kind: "places", names: ["Kenya", "Somalia"] }),
     "Kenya; Somalia · Tags: separate classification, not in the budget",
@@ -161,18 +114,6 @@ test("site-made marks are visible words (R8)", () => {
   assert.equal(
     oictWhereText({ kind: "global" }),
     "Tags: separate classification, not in the budget",
-  );
-  assert.match(
-    statusSiteMadeText("New for 2027"),
-    /^“New for 2027” is a status set by this site/,
-  );
-  // Rendered as text, with no title attribute.
-  const html = renderToStaticMarkup(
-    createElement(SiteMade, null, figureSiteMadeText(share)),
-  );
-  assert.equal(
-    html,
-    '<span class="siteMade">Chosen and labelled by this site from Figure 28.VII.</span>',
   );
 });
 

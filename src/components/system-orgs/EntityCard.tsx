@@ -278,7 +278,7 @@ function CardResult({
     return (
       <div className={styles.cardResult}>
         <span className={styles.blockLabel}>Result in {year}</span>
-        <ResultItem result={best} />
+        <ResultItem result={best} card />
         {more > 0 && (
           <SrcAggregate
             as="p"
