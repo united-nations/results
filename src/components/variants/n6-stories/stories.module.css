@@ -165,13 +165,6 @@
   background: color-mix(in oklab, var(--area) 7%, #f7f5f1);
 }
 
-/* Chapter chips: selection in the area colour instead of UN blue. */
-.areaChips > button[aria-pressed="true"] {
-  border-color: var(--area-ink);
-  background: var(--area-ink);
-  color: white;
-}
-
 .programmeTile {
   position: relative;
   overflow: hidden;

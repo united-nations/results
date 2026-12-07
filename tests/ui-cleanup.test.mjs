@@ -352,6 +352,13 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
       /scopeNote/,
       /Money is \{moneyWords/,
     ],
+    "src/components/variants/n6-stories/MatchList.tsx": [
+      /Chapter \{number\}/,
+      /chfNote/,
+      /separateOrganizationsNote/,
+      /scopeNote/,
+      /Money is \{moneyWords/,
+    ],
     "src/components/variants/n6-stories/ResultsPanel.tsx": [/Chapter \$/],
     "src/components/variants/n6-stories/StoryNav.tsx": [
       /aria-label="Chapters"/,

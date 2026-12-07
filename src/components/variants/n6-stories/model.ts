@@ -19,6 +19,7 @@ import {
   resultTitles,
 } from "../shared/card";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
+import { editorialLeads, rankingApplies } from "@/lib/editorial-order";
 import { declined, figureHasUnit } from "@/lib/result-highlight";
 import {
   annualReportQuote,
@@ -228,6 +229,33 @@ export function featuredResults(
         units.add(programmeUnitKey(result));
       }
   return picked;
+}
+
+/** The cards an area shows first, in the one order of this view (the
+ * chapters and the result list use it). Without a search, the editorial
+ * ranking leads (src/lib/editorial-order.ts) and featuredResults orders the
+ * rest. With a search, results that show the searched words on the card
+ * come first (S6); the others say where the words are. */
+export function leadResults(
+  results: ExplorerResult[],
+  count: number,
+  year: number,
+  query = "",
+): ExplorerResult[] {
+  if (rankingApplies({ query }))
+    return editorialLeads(results, count, (rest, left) =>
+      featuredResults(rest, left, year),
+    );
+  const visible = results.filter((result) => searchMatch(result, query).shown);
+  const first = featuredResults(visible, count, year);
+  return [
+    ...first,
+    ...featuredResults(
+      results.filter((result) => !visible.includes(result)),
+      count - first.length,
+      year,
+    ),
+  ];
 }
 
 /** The text a result card shows: title and figure label or statement. */

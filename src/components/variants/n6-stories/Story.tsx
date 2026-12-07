@@ -2,7 +2,6 @@
 
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import {
-  useCallback,
   useId,
   useMemo,
   useState,
@@ -10,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
-import { ArrowRight, Info, Users } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import { ResultCard, has2025Achievement, resultRowCell } from "../shared/card";
 import {
   ActionPill,
@@ -20,7 +19,6 @@ import {
   beneficiaryIcon,
   beneficiaryLabel,
 } from "@/components/look";
-import type { SentenceFilterState } from "../shared/sentence";
 import {
   allSecretariatMoney,
   formatMoneyOn,
@@ -28,45 +26,31 @@ import {
   peacekeepingNote,
   sectionOnlyMoney,
 } from "../shared/money";
-import type { ExplorerResult } from "@/lib/result-explorer";
 import { withBasePath } from "@/lib/paths";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import type { VariantProps } from "../types";
-import type { ProgrammeUnit } from "../shared/units";
 import {
-  countBeneficiaries,
-  featuredResults,
+  leadResults,
   mentionsPeacekeeping,
-  noOwnMoneyTexts,
   officeRests,
-  searchMatch,
   spendingClaim,
-  sectionShareBase,
-  storyMoney,
   type BudgetLevel,
   type Story as StoryData,
 } from "./model";
-import { Trail, unitTrail } from "./BudgetPanel";
-import { ResultNavProvider, useOpenResult } from "./ResultNav";
-import { editorialLeads, rankingApplies } from "@/lib/editorial-order";
-import { ProgrammePanel } from "./ProgrammePanel";
+import { useOpenResult } from "./ResultNav";
+import { AreaPanels, useAreaMoney, type AreaPanel } from "./AreaPanels";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
-import { ResultsPanel } from "./ResultsPanel";
 import { Reveal, revealData, useShown } from "./Reveal";
 import styles from "./stories.module.css";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
 
-/** Results and programmes of a chapter that pass the view's filter. */
-export type StoryMatch = {
-  results: ExplorerResult[];
-  units: ProgrammeUnit[];
-};
-
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
+/** Result cards of a chapter; "See all" opens the rest in a drawer. */
+const featuredCount = 3;
 /** Programme tiles shown before "Show all". */
 const tilePreview = 6;
 /** Beneficiary chips shown before "More" (one row at 1440). */
@@ -113,15 +97,7 @@ function Rail({
   );
 }
 
-function Hero({
-  story,
-  headingId,
-  eager,
-}: {
-  story: StoryData;
-  headingId: string;
-  eager: boolean;
-}) {
+function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
   const [ref, shown, armed] = useShown<HTMLDivElement>();
   const photo = story.photo;
   if (!photo)
@@ -140,7 +116,7 @@ function Hero({
           id={headingId}
           // Focus target when a panel opened from a link closes.
           tabIndex={-1}
-          className="mt-4 text-4xl leading-[0.95] font-bold tracking-tight text-foreground outline-none sm:text-5xl"
+          className="mt-4 rounded-sm text-4xl leading-[0.95] font-bold tracking-tight text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-5xl"
         >
           {story.title}
         </h2>
@@ -160,8 +136,6 @@ function Hero({
           width={photo.width}
           height={photo.height}
           sizes="(min-width: 1200px) 80rem, 100vw"
-          loading={eager ? "eager" : undefined}
-          fetchPriority={eager ? "high" : undefined}
           className={cn(styles.heroImage, styles.heroPhoto)}
         />
       )}
@@ -180,7 +154,7 @@ function Hero({
             id={headingId}
             // Focus target when a panel opened from a link closes.
             tabIndex={-1}
-            className="text-4xl leading-[0.95] font-bold tracking-tight outline-none sm:text-5xl"
+            className="rounded-sm text-4xl leading-[0.95] font-bold tracking-tight outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-5xl"
           >
             {story.title}
           </h2>
@@ -221,127 +195,62 @@ function Hero({
   );
 }
 
-type Panel =
-  | { kind: "results"; opener: HTMLElement }
-  | {
-      kind: "programme";
-      unit: ProgrammeUnit;
-      opener: HTMLElement;
-      /** Opened from the list of results: offer "Back". */
-      fromResults: boolean;
-    };
-
 type Sort = "size" | "money";
 
+/** One photo chapter of a priority area, for browsing (no filter or search
+ * is set; with one, the view shows the result list, MatchList.tsx). All
+ * figures here are of the whole area, so nothing moves under the reader. */
 export function Story({
   story,
-  match,
-  filter,
-  eager,
+  ready,
+  onChooseWho,
   onBudget,
-  onAnchor,
   edition,
   budget,
   mandates,
   context,
 }: {
   story: StoryData;
-  /** The chapter's part that passes the sentence filter; null: no filter. */
-  match: StoryMatch | null;
-  /** The view's sentence filter: the chips here set its "for". */
-  filter: SentenceFilterState;
-  /** The first chapter on screen loads its photo at once. */
-  eager: boolean;
+  /** False until the filter has read the URL: counts wait (C7). */
+  ready: boolean;
+  /** A "Who it serves" pill: sets the page's "for" (the whole page). */
+  onChooseWho: (storyId: string, value: string) => void;
   /** Opens the budget browser at a level (from a programme's path). */
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
-  /** Called before a chip changes the filter, to keep this chapter in view. */
-  onAnchor: (id: string) => void;
 } & Shared) {
-  const results = match?.results ?? story.results;
-  const units = match?.units ?? story.units;
-  const who = filter.state.who;
-  // Until the filter has read the URL, counts would flash (C7).
-  const ready = filter.ready;
+  const { results, units } = story;
   const [moreChips, setMoreChips] = useState(false);
   const [allTiles, setAllTiles] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const aboutId = useId();
   const [sort, setSort] = useState<Sort>("size");
-  const [panel, setPanel] = useState<Panel | null>(null);
-  const [resultsOpener, setResultsOpener] = useState<HTMLElement | null>(null);
+  const [panel, setPanel] = useState<AreaPanel | null>(null);
   const openResult = useOpenResult();
-  // Following the budget path from a result closes this chapter's panel.
-  const leave = useCallback(() => setPanel(null), []);
   const year = edition - 2;
 
-  // Chips: the chapter's groups. Without a "for", each shows how many of
-  // the results here it covers; with one, only the chosen group has a count
-  // (the others would need the counts without that choice).
-  const chips = useMemo(() => {
-    const here = countBeneficiaries(results);
-    if (!who) return here;
-    // The chosen group comes first, so it is never hidden under "more".
-    const others = countBeneficiaries(story.results)
-      .filter(({ value }) => value !== who)
-      .map(({ value }) => ({ value, count: undefined as number | undefined }));
-    return [{ value: who, count: results.length }, ...others];
-  }, [results, story.results, who]);
-  const chooseWho = (value: string | null) => {
-    onAnchor(story.id);
-    filter.set({ who: value });
-  };
+  // The area's groups with their counts over the whole area, most results
+  // first: a fixed order and fixed numbers (owner, 7 Dec 2026).
+  const chips = story.beneficiaries;
 
-  // With a filter and a small set, every matching result shows, so the
-  // count on the chosen chip is what the reader sees.
-  const featuredCount = match && results.length <= 6 ? results.length : 3;
-  // A free-text search: results that show the searched words on the card
-  // come first (S6); the others say where the words are.
-  const query = filter.state.query.trim();
-  // The editorial ranking leads where nothing else orders the cards: no
-  // search (filters only narrow the set; src/lib/editorial-order.ts).
-  const featured = useMemo(() => {
-    if (rankingApplies({ query }))
-      return editorialLeads(results, featuredCount, (rest, count) =>
-        featuredResults(rest, count, edition - 2),
-      );
-    const visible = results.filter(
-      (result) => searchMatch(result, query).shown,
-    );
-    const first = featuredResults(visible, featuredCount, edition - 2);
-    return [
-      ...first,
-      ...featuredResults(
-        results.filter((result) => !visible.includes(result)),
-        featuredCount - first.length,
-        edition - 2,
-      ),
-    ];
-  }, [results, featuredCount, edition, query]);
+  const featured = useMemo(
+    () => leadResults(results, featuredCount, year),
+    [results, year],
+  );
   const allIn2025 = featured.every(has2025Achievement);
 
-  // Money by the shared rule (as in the Zoom map): programmes carry their
-  // own share, offices their whole budget line; never a single result.
-  const money = useMemo(() => storyMoney(budget, story), [budget, story]);
-  const noMoney = useMemo(
-    () => noOwnMoneyTexts(budget, story),
-    [budget, story],
-  );
+  const { money, noMoney } = useAreaMoney(budget, story);
   const { tiles, extraRows } = useMemo(() => {
-    const ids = new Set(results.map((result) => result.id));
-    const shown = units.filter((unit) =>
-      unit.results.some((result) => ids.has(result.id)),
-    );
     // Office money not split by programme: once, so the tiles add up.
     const rests = officeRests({
-      units: shown,
+      units,
       offices: (entityId) => money.offices.get(entityId),
       own: (unit) => money.units.get(unit.key) ?? null,
       sections: sectionOnlyMoney(budget, results),
-      filtered: Boolean(match),
+      filtered: false,
     });
-    const list: TileUnit[] = shown.map((unit) => ({
+    const list: TileUnit[] = units.map((unit) => ({
       unit,
-      count: unit.results.filter((result) => ids.has(result.id)).length,
+      count: unit.results.length,
       money: money.units.get(unit.key) ?? null,
       noMoney: rests.words.get(unit.key) ?? noMoney.get(unit.key) ?? "",
       rest: rests.carry.get(unit.key) ?? null,
@@ -355,12 +264,7 @@ export function Story({
         a.unit.name.localeCompare(b.unit.name),
     );
     return { tiles: list, extraRows: rests.extra };
-  }, [results, units, money, noMoney, sort, match, budget]);
-  const matchedOf = (unit: ProgrammeUnit) => {
-    if (!match) return null;
-    const ids = new Set(results.map((result) => result.id));
-    return unit.results.filter((result) => ids.has(result.id));
-  };
+  }, [results, units, money, noMoney, sort, budget]);
 
   const headingId = `${story.id}-heading`;
   const reportClaim = story.headline ? spendingClaim(story.headline) : null;
@@ -381,273 +285,209 @@ export function Story({
   const shownTiles = allTiles ? tiles : tiles.slice(0, tilePreview);
 
   return (
-    <ResultNavProvider leave={leave}>
-      <section
-        id={story.id}
-        data-story
-        aria-labelledby={headingId}
-        style={style}
-        className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
-      >
-        <Hero story={story} headingId={headingId} eager={eager} />
+    <section
+      id={story.id}
+      data-story
+      aria-labelledby={headingId}
+      style={style}
+      className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
+    >
+      <Hero story={story} headingId={headingId} />
 
-        <div
-          className={cn(
-            pageContainer,
-            "mt-8 space-y-10 sm:mt-10 sm:space-y-12",
-          )}
-        >
-          {chips.length > 0 && (
-            <Rail label="Who it serves" color={story.color}>
-              <div
-                role="group"
-                aria-label="Show results for one group (changes the sentence above)"
-                className={cn(styles.areaChips, "flex flex-wrap gap-2")}
-              >
+      <div
+        className={cn(pageContainer, "mt-8 space-y-10 sm:mt-10 sm:space-y-12")}
+      >
+        {chips.length > 0 && (
+          <Rail
+            label="Who it serves"
+            color={story.color}
+            actions={
+              // Says what a pill does before the click (owner, 7 Dec).
+              <p className="text-xs text-foreground/60">
+                Choose a group to list its results on the whole page
+              </p>
+            }
+          >
+            {/* Plain buttons, not toggles: nothing is chosen while the
+                chapters show. A click sets "for" for the whole page, which
+                then lists the matching results (View.tsx). */}
+            <div
+              role="group"
+              aria-label="Show results for one group (filters the whole page)"
+              className="flex flex-wrap gap-2"
+            >
+              {visibleChips.map(({ value, count }) => (
                 <Chip
-                  selected={who === null}
-                  icon={Users}
-                  onClick={() => chooseWho(null)}
+                  key={value}
+                  // Chip is a toggle by default; this one only acts.
+                  aria-pressed={undefined}
+                  icon={beneficiaryIcon(value)}
+                  count={ready ? count : undefined}
+                  onClick={() => onChooseWho(story.id, value)}
+                  title={value}
                   className="shrink-0"
                 >
-                  Everyone
+                  {beneficiaryLabel(value)}
                 </Chip>
-                {visibleChips.map(({ value, count }) => (
-                  <Chip
-                    key={value}
-                    selected={who === value}
-                    icon={beneficiaryIcon(value)}
-                    count={ready ? count : undefined}
-                    onClick={() => chooseWho(who === value ? null : value)}
-                    title={value}
-                    className="shrink-0"
-                  >
-                    {value === who && filter.display.who
-                      ? filter.display.who
-                      : beneficiaryLabel(value)}
-                  </Chip>
-                ))}
-                {hiddenChips > 0 && (
-                  <button
-                    type="button"
-                    aria-expanded={moreChips}
-                    onClick={() => setMoreChips((value) => !value)}
-                    className={cn(
-                      "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
-                      focusRing,
-                    )}
-                  >
-                    {moreChips ? "Fewer" : `+${hiddenChips} more`}
-                  </button>
-                )}
-              </div>
-            </Rail>
-          )}
+              ))}
+              {hiddenChips > 0 && (
+                <button
+                  type="button"
+                  aria-expanded={moreChips}
+                  onClick={() => setMoreChips((value) => !value)}
+                  className={cn(
+                    "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
+                    focusRing,
+                  )}
+                >
+                  {moreChips ? "Fewer" : `+${hiddenChips} more`}
+                </button>
+              )}
+            </div>
+          </Rail>
+        )}
 
-          {featured.length > 0 && (
-            <Rail
-              label={
-                match
-                  ? "Matching results"
-                  : allIn2025
-                    ? "Results in 2025"
-                    : "Results"
+        {featured.length > 0 && (
+          <Rail
+            label={allIn2025 ? "Results in 2025" : "Results"}
+            color={story.color}
+            actions={
+              results.length > featured.length ? (
+                <ActionPill
+                  variant="primary"
+                  icon={ArrowRight}
+                  aria-haspopup="dialog"
+                  onClick={(event) =>
+                    setPanel({ kind: "results", opener: event.currentTarget })
+                  }
+                >
+                  See all {ready ? `${results.length} ` : ""}results
+                </ActionPill>
+              ) : null
+            }
+          >
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {featured.map((result) => (
+                <li key={result.id} className={resultRowCell}>
+                  <ResultCard
+                    result={result}
+                    context={context}
+                    edition={edition}
+                    onOpen={openResult}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Rail>
+        )}
+
+        {tiles.length > 0 && (
+          <Rail
+            label="The programmes behind it"
+            color={story.color}
+            actions={
+              <SortMenu
+                label="Sort programmes"
+                value={sort}
+                onChange={(value) => setSort(value as Sort)}
+                options={[
+                  { value: "size", label: "most results" },
+                  { value: "money", label: "most money" },
+                ]}
+                align="end"
+              />
+            }
+          >
+            <ProgrammeTiles
+              units={shownTiles}
+              extra={shownTiles.length === tiles.length ? extraRows : []}
+              phoneLimit={allTiles ? undefined : tilePreviewPhone}
+              showCounts={ready}
+              year={year}
+              onOpen={(unit, opener) =>
+                setPanel({
+                  kind: "programme",
+                  unit,
+                  opener,
+                  fromResults: false,
+                })
               }
-              color={story.color}
-              actions={
-                results.length > featured.length ? (
+            />
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {tiles.length > tilePreviewPhone && (
+                // A wrapper hides it: ActionPill's own display would win.
+                <div
+                  className={cn(
+                    !allTiles && tiles.length <= tilePreview && "sm:hidden",
+                  )}
+                >
+                  {/* Primary: the tint button would vanish on the band. */}
                   <ActionPill
                     variant="primary"
-                    icon={ArrowRight}
-                    aria-haspopup="dialog"
-                    onClick={(event) => {
-                      setResultsOpener(event.currentTarget);
-                      setPanel({
-                        kind: "results",
-                        opener: event.currentTarget,
-                      });
-                    }}
+                    aria-expanded={allTiles}
+                    onClick={() => setAllTiles((value) => !value)}
                   >
-                    See all {ready ? `${results.length} ` : ""}
-                    {match ? "matching " : ""}results
+                    {allTiles
+                      ? "Show fewer programmes"
+                      : `Show all ${tiles.length} programmes`}
                   </ActionPill>
-                ) : null
-              }
-            >
-              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {featured.map((result) => (
-                  <li key={result.id} className={resultRowCell}>
-                    <ResultCard
-                      result={result}
-                      context={context}
-                      edition={edition}
-                      onOpen={openResult}
-                      note={query ? searchMatch(result, query).note : null}
-                      query={query}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </Rail>
-          )}
-
-          {tiles.length > 0 && (
-            <Rail
-              label="The programmes behind it"
-              color={story.color}
-              actions={
-                <SortMenu
-                  label="Sort programmes"
-                  value={sort}
-                  onChange={(value) => setSort(value as Sort)}
-                  options={[
-                    { value: "size", label: "most results" },
-                    { value: "money", label: "most money" },
-                  ]}
-                  align="end"
-                />
-              }
-            >
-              <ProgrammeTiles
-                units={shownTiles}
-                extra={shownTiles.length === tiles.length ? extraRows : []}
-                phoneLimit={allTiles ? undefined : tilePreviewPhone}
-                showCounts={ready}
-                year={year}
-                onOpen={(unit, opener) =>
-                  setPanel({
-                    kind: "programme",
-                    unit,
-                    opener,
-                    fromResults: false,
-                  })
-                }
-              />
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {tiles.length > tilePreviewPhone && (
-                  // A wrapper hides it: ActionPill's own display would win.
-                  <div
-                    className={cn(
-                      !allTiles && tiles.length <= tilePreview && "sm:hidden",
-                    )}
-                  >
-                    {/* Primary: the tint button would vanish on the band. */}
-                    <ActionPill
-                      variant="primary"
-                      aria-expanded={allTiles}
-                      onClick={() => setAllTiles((value) => !value)}
-                    >
-                      {allTiles
-                        ? "Show fewer programmes"
-                        : `Show all ${tiles.length} programmes`}
-                    </ActionPill>
-                  </div>
-                )}
-                {ready && hasNotes && (
-                  <button
-                    type="button"
-                    aria-expanded={aboutOpen}
-                    aria-controls={aboutId}
-                    onClick={() => setAboutOpen((value) => !value)}
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
-                      focusRing,
-                    )}
-                  >
-                    <Info aria-hidden="true" className="size-4" />
-                    About these figures
-                  </button>
-                )}
-              </div>
-              {ready && hasNotes && aboutOpen && (
-                // Only the notes a reader needs: what the money leaves out.
-                <div
-                  id={aboutId}
-                  className="mt-3 max-w-3xl space-y-1.5 text-sm text-foreground/75"
-                >
-                  {reportClaim && (
-                    // The report's own figure; not comparable with the
-                    // programme money here (C1).
-                    <p>
-                      {reportClaim}
-                      {allSpending
-                        ? `; the ${allSpending} on this site does not include peacekeeping`
-                        : ""}
-                      .
-                    </p>
-                  )}
-                  {peacekeeping && <p>{peacekeepingNote}</p>}
                 </div>
               )}
-            </Rail>
-          )}
-        </div>
-
-        <ResultsPanel
-          story={story}
-          open={panel?.kind === "results"}
-          results={results}
-          units={units}
-          forWhom={who ? filter.display.who : null}
-          query={query}
-          // Back to "See all" on close; not while handing over to a programme.
-          returnFocus={panel?.kind === "programme" ? null : resultsOpener}
-          onClose={() => setPanel(null)}
-          onUnit={(unit) =>
-            panel &&
-            setPanel({
-              kind: "programme",
-              unit,
-              opener: panel.opener,
-              fromResults: true,
-            })
-          }
-          edition={edition}
-          context={context}
-        />
-        {panel?.kind === "programme" && (
-          <ProgrammePanel
-            story={story}
-            unit={panel.unit}
-            matched={matchedOf(panel.unit)}
-            query={query}
-            areaTotal={
-              // One base everywhere: the programme's budget section (S8).
-              panel.unit.section
-                ? sectionShareBase(
-                    budget,
-                    panel.unit.section,
-                    mentionsPeacekeeping(story),
-                  )
-                : null
-            }
-            unitMoney={money.units.get(panel.unit.key) ?? null}
-            office={money.offices.get(panel.unit.entity.id) ?? null}
-            noMoney={noMoney.get(panel.unit.key) ?? ""}
-            trail={
-              <Trail
-                steps={unitTrail(panel.unit)}
-                onStep={(level) => {
-                  const opener = panel.opener;
-                  setPanel(null);
-                  onBudget(level, opener);
-                }}
-              />
-            }
-            returnFocus={panel.opener}
-            onBack={
-              panel.fromResults
-                ? () => setPanel({ kind: "results", opener: panel.opener })
-                : undefined
-            }
-            onClose={() => setPanel(null)}
-            edition={edition}
-            budget={budget}
-            mandates={mandates}
-            context={context}
-          />
+              {ready && hasNotes && (
+                <button
+                  type="button"
+                  aria-expanded={aboutOpen}
+                  aria-controls={aboutId}
+                  onClick={() => setAboutOpen((value) => !value)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
+                    focusRing,
+                  )}
+                >
+                  <Info aria-hidden="true" className="size-4" />
+                  About these figures
+                </button>
+              )}
+            </div>
+            {ready && hasNotes && aboutOpen && (
+              // Only the notes a reader needs: what the money leaves out.
+              <div
+                id={aboutId}
+                className="mt-3 max-w-3xl space-y-1.5 text-sm text-foreground/75"
+              >
+                {reportClaim && (
+                  // The report's own figure; not comparable with the
+                  // programme money here (C1).
+                  <p>
+                    {reportClaim}
+                    {allSpending
+                      ? `; the ${allSpending} on this site does not include peacekeeping`
+                      : ""}
+                    .
+                  </p>
+                )}
+                {peacekeeping && <p>{peacekeepingNote}</p>}
+              </div>
+            )}
+          </Rail>
         )}
-      </section>
-    </ResultNavProvider>
+      </div>
+
+      <AreaPanels
+        story={story}
+        panel={panel}
+        onPanel={setPanel}
+        results={results}
+        units={units}
+        filtered={false}
+        forWhom={null}
+        query=""
+        onBudget={onBudget}
+        edition={edition}
+        budget={budget}
+        mandates={mandates}
+        context={context}
+      />
+    </section>
   );
 }

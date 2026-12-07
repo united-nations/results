@@ -39,7 +39,8 @@ const ids = (list) => list.map((entry) => entry.id);
 // The existing rule for the rest, here: keep the order, take `count`.
 const existing = (rest, count) => rest.slice(0, Math.max(0, count));
 
-/** The order Story.tsx shows (same branch as the component). */
+/** The order the Stories view shows (same branch as leadResults in
+ * n6-stories/model.ts). */
 function leads(results, count, query, userSort = false) {
   return rankingApplies({ query, userSort })
     ? editorialLeads(results, count, existing)
@@ -157,10 +158,22 @@ test("home: ranks 1 to 3 only, one per area first, fixed order", () => {
 test("the site calls the shared rules", () => {
   const read = (file) =>
     readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+  // One rule for the cards an area shows first (model.ts leadResults):
+  // the chapters (browse) and the result list (filter or search) call it.
+  const model = read("src/components/variants/n6-stories/model.ts");
+  assert.match(model, /rankingApplies\(\{ query \}\)/);
+  assert.match(model, /editorialLeads\(results, count/);
   const story = read("src/components/variants/n6-stories/Story.tsx");
-  assert.match(story, /rankingApplies\(\{ query \}\)/);
-  assert.match(story, /editorialLeads\(results, featuredCount/);
-  assert.doesNotMatch(story, /Selected results/);
+  const list = read("src/components/variants/n6-stories/MatchList.tsx");
+  assert.match(story, /leadResults\(results, featuredCount, year\)/);
+  assert.match(
+    list,
+    /leadResults\(results, groupPreview, edition - 2, query\)/,
+  );
+  for (const text of [story, list]) {
+    assert.doesNotMatch(text, /editorialLeads|rankingApplies/);
+    assert.doesNotMatch(text, /Selected results/);
+  }
   assert.match(
     read("src/components/variants/n6-stories/ResultsPanel.tsx"),
     /rankedFirst\(ordered\)/,

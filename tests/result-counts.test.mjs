@@ -252,6 +252,8 @@ test("no 'repeat' concept is left in the site or its data", () => {
     "src/components/variants/shared/card/ResultDetailPanel.tsx",
     "src/components/variants/shared/sentence/sentence-filter.ts",
     "src/components/variants/n6-stories/Story.tsx",
+    "src/components/variants/n6-stories/MatchList.tsx",
+    "src/components/variants/n6-stories/AreaPanels.tsx",
     "src/components/variants/n6-stories/ResultsPanel.tsx",
     "src/components/variants/n6-stories/ProgrammePanel.tsx",
   ])
@@ -428,4 +430,12 @@ test("the stories view has no “Other work” chapter: an unknown area stops it
     "utf8",
   );
   assert.doesNotMatch(view, /Other work|shownOther/);
+  const list = readFileSync(
+    new URL(
+      "../src/components/variants/n6-stories/MatchList.tsx",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  assert.doesNotMatch(list, /Other work|shownOther/);
 });

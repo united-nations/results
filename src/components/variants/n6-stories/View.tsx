@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useDeferredValue,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -14,14 +15,14 @@ import { cn } from "@/lib/utils";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
-import { slugify } from "../shared/sentence/sentence-filter";
+import { isSentenceSet, slugify } from "../shared/sentence/sentence-filter";
 import {
   updateUrlParams,
   urlChangeEvent,
   useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
-import { ActionPill } from "@/components/look";
+import { ActionPill, beneficiaryLabel } from "@/components/look";
 import { buildProgrammeUnits } from "../shared/units";
 import { BudgetPanel, Trail, resultTrail } from "./BudgetPanel";
 import { PanelNav } from "./Drawer";
@@ -40,7 +41,16 @@ import {
 import { AreaStrip } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
 import { budgetDocumentSymbol } from "@/lib/budget-citation";
-import { Story, type StoryMatch } from "./Story";
+import { Story } from "./Story";
+import { MatchList, listCountText, type AreaMatch } from "./MatchList";
+import {
+  focusAfterSwitch,
+  listChanged,
+  matchKey,
+  pillAreaFor,
+  scrollsToListStart,
+  type PendingPill,
+} from "./mode-switch";
 import { StoryNav } from "./StoryNav";
 import styles from "./stories.module.css";
 
@@ -82,6 +92,19 @@ const noSubscribe = () => () => {};
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** The control in the sentence bar that takes focus when the focused one
+ * went away (Reset): the search field, or on phones the summary button. */
+function barFocusTarget(bar: HTMLElement | null) {
+  const visible = [
+    ...(bar?.querySelectorAll<HTMLElement>(
+      "input[data-query-search], button",
+    ) ?? []),
+  ].filter((element) => element.getClientRects().length > 0);
+  return (
+    visible.find((element) => element.matches("input")) ?? visible[0] ?? null
+  );
 }
 
 /** Width of the page without a classic scrollbar (the root element keeps a
@@ -267,82 +290,58 @@ export default function View(props: VariantProps) {
     edition,
     topicChoice: false,
   });
-  // Each chapter shows only what fits the sentence; null: nothing is set.
-  const matches = useMemo(() => {
-    if (!filter.isSet)
-      return new Map<string, StoryMatch | null>(
-        stories.map((story) => [story.id, null]),
-      );
+  // Two modes (owner, 7 Dec 2026): the priority area is the scroll
+  // structure, the other blanks and the search are filters.
+  // - Browse (nothing set): one photo chapter per area.
+  // - List (a filter or a search): one compact list of the matches,
+  //   grouped by area in report order (MatchList.tsx).
+  // The mode follows a deferred copy of the choices, the copy that
+  // filter.matches follows, so the list never shows the matches of the
+  // choices before (from browse: every result).
+  const settled = useDeferredValue(filter.state);
+  const listMode = filter.ready && isSentenceSet(settled);
+  const settledWho = useRef(settled.who);
+  useLayoutEffect(() => {
+    settledWho.current = settled.who;
+  });
+  const groups = useMemo<AreaMatch[]>(() => {
+    if (!listMode) return [];
     const ids = new Set(filter.matches.map((result) => result.id));
-    return new Map<string, StoryMatch | null>(
+    return stories
+      .map((story) => ({
+        story,
+        results: story.results.filter((result) => ids.has(result.id)),
+        units: story.units.filter((unit) =>
+          unit.results.some((result) => ids.has(result.id)),
+        ),
+      }))
+      .filter((group) => group.results.length > 0);
+  }, [listMode, stories, filter.matches]);
+  // The areas on the page: all chapters, or the groups with matches (the
+  // strip and the dots keep report order).
+  const shown = listMode ? groups.map((group) => group.story) : stories;
+  const counts = useMemo(() => {
+    const matched = new Map(
+      groups.map((group) => [group.story.id, group.results.length]),
+    );
+    return new Map(
       stories.map((story) => [
         story.id,
-        {
-          results: story.results.filter((result) => ids.has(result.id)),
-          units: story.units.filter((unit) =>
-            unit.results.some((result) => ids.has(result.id)),
-          ),
-        },
+        listMode ? (matched.get(story.id) ?? 0) : story.results.length,
       ]),
     );
-  }, [stories, filter.isSet, filter.matches]);
-  // With a filter: only chapters with matches, still in report order (the
-  // strip above them keeps that order too).
-  const shown = useMemo(() => {
-    if (!filter.isSet) return stories;
-    return stories.filter((story) => matches.get(story.id)?.results.length);
-  }, [stories, matches, filter.isSet]);
-  const counts = useMemo(
-    () =>
-      new Map(
-        stories.map((story) => [
-          story.id,
-          matches.get(story.id)?.results.length ?? story.results.length,
-        ]),
-      ),
-    [stories, matches],
-  );
+  }, [stories, groups, listMode]);
   const empty = stories.filter((story) => !shown.includes(story));
-  // Until the filter has read the URL, nothing is muted (no flash).
-  const muted = new Set(
-    filter.isSet && filter.ready ? empty.map((story) => story.id) : [],
-  );
+  const muted = new Set(empty.map((story) => story.id));
   const matchIds = useMemo(
     () =>
-      filter.isSet ? new Set(filter.matches.map((result) => result.id)) : null,
-    [filter.isSet, filter.matches],
+      listMode ? new Set(filter.matches.map((result) => result.id)) : null,
+    [listMode, filter.matches],
   );
-
-  // A chapter chip changes the whole sentence; keep that chapter where the
-  // reader sees it while the chapters above it change.
-  // The filter updates in more than one render (the matches are deferred),
-  // so the anchor holds for a moment and is applied after each of them.
-  const anchor = useRef<{ id: string; top: number; until: number } | null>(
-    null,
+  const listTotal = groups.reduce(
+    (sum, group) => sum + group.results.length,
+    0,
   );
-  const keepInView = useCallback((id: string) => {
-    const element = document.getElementById(id);
-    if (element)
-      anchor.current = {
-        id,
-        top: element.getBoundingClientRect().top,
-        until: performance.now() + 1500,
-      };
-  }, []);
-  useLayoutEffect(() => {
-    const saved = anchor.current;
-    if (!saved) return;
-    if (performance.now() > saved.until) {
-      anchor.current = null;
-      return;
-    }
-    const element = document.getElementById(saved.id);
-    if (element)
-      window.scrollBy({
-        top: element.getBoundingClientRect().top - saved.top,
-        behavior: "instant",
-      });
-  });
 
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
@@ -424,18 +423,30 @@ export default function View(props: VariantProps) {
     return () => setPageCarry(null);
   }, [currentAbout]);
 
+  // Mode switch (below): the place in the chapters to come back to, kept
+  // by the scroll spy while the chapters show: the chapter in view and how
+  // far the window top is past its top (or the scroll position above the
+  // first chapter). Next.js leaves scroll restoration to the browser, which
+  // on Back restores a position of the shorter list, so the view does it.
+  const browseSpot = useRef<{ id: string | null; offset: number } | null>(null);
+  const listModeRef = useRef(listMode);
+
   useEffect(() => {
     const update = () => {
       if (jumping.current) return;
       const offset = headerHeight() + barHeight + window.innerHeight * 0.35;
-      let found: string | null = null;
+      let found: HTMLElement | null = null;
       for (const section of document.querySelectorAll<HTMLElement>(
         "[data-story]",
       )) {
-        if (section.getBoundingClientRect().top <= offset) found = section.id;
+        if (section.getBoundingClientRect().top <= offset) found = section;
         else break;
       }
-      setCurrent(found);
+      setCurrent(found?.id ?? null);
+      if (!listModeRef.current)
+        browseSpot.current = found
+          ? { id: found.id, offset: -found.getBoundingClientRect().top }
+          : { id: null, offset: window.scrollY };
     };
     let frame = 0;
     const onScroll = () => {
@@ -449,6 +460,167 @@ export default function View(props: VariantProps) {
       window.removeEventListener("scroll", onScroll);
     };
   }, []);
+
+  // The last focused element, and whether it was in the sentence bar: a
+  // switch can remove it (Reset, Back), and focus must not fall to <body>.
+  const bar = useRef<HTMLDivElement>(null);
+  const lastFocus = useRef<{ element: Element; inBar: boolean } | null>(null);
+  useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      if (event.target instanceof Element)
+        lastFocus.current = {
+          element: event.target,
+          inBar: bar.current?.contains(event.target) ?? false,
+        };
+    };
+    // A click on plain text (or a Safari click on a button) moves no
+    // focus: an older focused element must not count after it.
+    const onPointer = (event: PointerEvent) => {
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest(
+          "a[href], button, input, select, textarea, [tabindex]",
+        )
+      )
+        lastFocus.current = null;
+    };
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, []);
+
+  // A "Who it serves" pill sets "for" for the whole page (the sentence
+  // shows it); the list then opens at the pill's area.
+  const pendingPill = useRef<PendingPill | null>(null);
+  const setFilter = filter.set;
+  const chooseWho = useCallback(
+    (storyId: string, value: string) => {
+      pendingPill.current = { area: storyId, who: value };
+      setFilter({ who: value });
+    },
+    [setFilter],
+  );
+  // A pill whose click ended in the chapters (Back before the list showed,
+  // or a value the filter cleaned out) must not act at a later switch.
+  useEffect(() => {
+    if (filter.ready && !listMode && settled === filter.state)
+      pendingPill.current = null;
+  }, [filter.ready, listMode, settled, filter.state]);
+  // A hash on load can name a group of a shared list link; after the load,
+  // a hash is a place in the chapters (landing, dots, strip).
+  const atLoad = useRef(true);
+  useEffect(() => {
+    if (filter.ready) atLoad.current = false;
+  }, [filter.ready]);
+
+  // Each switch, whatever its source (typing, a blank, a pill, the phone
+  // sheet, Reset, Back): place the reader at once, after the new mode has
+  // rendered and before it paints.
+  // - To the list: a pill goes to its area's group and focuses its
+  //   heading; any other source goes to the list start (the count and the
+  //   strip) when the reader is further down. Focus stays in the field.
+  // - To the chapters: back to the place the reader left.
+  useLayoutEffect(() => {
+    if (listModeRef.current === listMode) return;
+    listModeRef.current = listMode;
+    const loading = atLoad.current;
+    const active = document.activeElement;
+    const last = lastFocus.current;
+    const area = listMode
+      ? pillAreaFor(pendingPill.current, settledWho.current)
+      : null;
+    pendingPill.current = null;
+    const focus = focusAfterSwitch({
+      pill: area !== null,
+      lost:
+        (active === null || active === document.body) &&
+        last !== null &&
+        !last.element.isConnected,
+      lastInBar: last?.inBar ?? false,
+      dialogOpen: document.querySelector('[role="dialog"]') !== null,
+    });
+    let heading: HTMLElement | null = null;
+    if (area) {
+      const group = document.getElementById(area);
+      heading = document.getElementById(`${area}-heading`);
+      // pillAreaFor checked that the list has the pill's group, and every
+      // result of a pill's group is in its area: a missing group is a
+      // data error, so it fails loudly (also in production).
+      if (!group || !heading)
+        throw new Error(`The result list has no group for ${area}`);
+      group.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (listMode) {
+      // A shared link of the list with an area (`?q=water#story-x`, the
+      // strip writes the hash) opens at that group. Later, a hash left by
+      // the chapters names no place in the list: it goes.
+      const hash = window.location.hash.startsWith("#story-")
+        ? window.location.hash.slice(1)
+        : null;
+      const linked = loading && hash ? hash : null;
+      const group = linked ? document.getElementById(linked) : null;
+      const start = strip.current;
+      if (group) group.scrollIntoView({ block: "start", behavior: "instant" });
+      else if (
+        start &&
+        scrollsToListStart(
+          start.getBoundingClientRect().top,
+          headerHeight() + barHeight,
+        )
+      )
+        start.scrollIntoView({ block: "start", behavior: "instant" });
+      heading = document.querySelector<HTMLElement>("[data-story] h2");
+      if (hash && !group)
+        history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search,
+        );
+    } else {
+      const spot = browseSpot.current;
+      const chapter = spot?.id ? document.getElementById(spot.id) : null;
+      if (spot && chapter) {
+        window.scrollTo({
+          top:
+            chapter.getBoundingClientRect().top + window.scrollY + spot.offset,
+          behavior: "instant",
+        });
+        heading = document.getElementById(`${chapter.id}-heading`);
+      } else if (spot)
+        window.scrollTo({ top: spot.offset, behavior: "instant" });
+    }
+    if (focus === "group" || focus === "heading")
+      (heading ?? barFocusTarget(bar.current))?.focus({ preventScroll: true });
+    else if (focus === "bar") barFocusTarget(bar.current)?.focus();
+  }, [listMode]);
+
+  // Further changes in the list (another blank, more words): the new first
+  // matches are in view, as in the Results finder.
+  const matchesKey = useMemo(
+    () => matchKey(filter.matches.map((result) => result.id)),
+    [filter.matches],
+  );
+  const listKey = listMode ? matchesKey : null;
+  const seenListKey = useRef(listKey);
+  useLayoutEffect(() => {
+    const before = seenListKey.current;
+    seenListKey.current = listKey;
+    if (!listChanged(before, listKey)) return;
+    const start = strip.current;
+    if (
+      start &&
+      scrollsToListStart(
+        start.getBoundingClientRect().top,
+        headerHeight() + barHeight,
+      )
+    )
+      start.scrollIntoView({
+        block: "start",
+        behavior: reducedMotion() ? "instant" : "smooth",
+      });
+  }, [listKey]);
 
   return (
     <ResultNavProvider open={openResult}>
@@ -473,15 +645,27 @@ export default function View(props: VariantProps) {
             full-width band of the page colour with a hairline below, like
             the header (no shadow; see .stickyBar). */}
         <div
+          ref={bar}
           className={cn(styles.stickyBar, "sticky z-30 py-2")}
           style={{ top: belowHeader }}
         >
           <SentenceFilter filter={filter} variant="compact" />
         </div>
 
-        {/* One compact pill per chapter, the same with and without a
-            filter; the large photo tiles are on the home page. */}
-        <div ref={strip} className="pt-6 pb-10 sm:pt-8">
+        {/* One compact pill per area, the same in both modes; the large
+            photo tiles are on the home page. In the list, the strip is
+            its index and the count line its total. The list start: the
+            page scrolls here after a change. */}
+        <div
+          ref={strip}
+          className="pt-6 pb-10 sm:pt-8"
+          style={{ scrollMarginTop: "4.5rem" }}
+        >
+          {listMode && listTotal > 0 && (
+            <p className="mb-4 text-sm text-foreground/75 tabular-nums">
+              {listCountText(listTotal, groups.length)}
+            </p>
+          )}
           <AreaStrip
             stories={stories}
             counts={filter.ready ? counts : null}
@@ -490,34 +674,68 @@ export default function View(props: VariantProps) {
           />
         </div>
 
-        {shown.map((story, index) => (
-          <Story
-            key={story.id}
-            story={story}
-            match={matches.get(story.id) ?? null}
-            filter={filter}
-            eager={index === 0 && filter.isSet}
+        {listMode && groups.length === 0 ? (
+          // Nothing matches: say so plainly, with the way out.
+          <div className="border-t border-foreground/15 pt-8">
+            <p className="text-2xl font-light text-foreground">
+              {settled.query.trim()
+                ? `No results for “${settled.query.trim()}”.`
+                : "No results match this sentence."}
+            </p>
+            <p className="mt-2 text-base text-foreground/75">
+              Try other words, or change a blank in the sentence above.
+            </p>
+            <ActionPill
+              variant="primary"
+              className="mt-5"
+              onClick={() => filter.reset()}
+            >
+              Show all results
+            </ActionPill>
+          </div>
+        ) : listMode ? (
+          <MatchList
+            groups={groups}
+            query={settled.query.trim()}
+            // The settled group (the list's); the bar's label only when
+            // the bar shows the same group.
+            forWhom={
+              settled.who === null
+                ? null
+                : settled.who === filter.state.who
+                  ? filter.display.who
+                  : beneficiaryLabel(settled.who)
+            }
             onBudget={openBudget}
-            onAnchor={keepInView}
             edition={edition}
             budget={budget}
             mandates={mandates}
             context={context}
           />
-        ))}
+        ) : (
+          stories.map((story) => (
+            <Story
+              key={story.id}
+              story={story}
+              ready={filter.ready}
+              onChooseWho={chooseWho}
+              onBudget={openBudget}
+              edition={edition}
+              budget={budget}
+              mandates={mandates}
+              context={context}
+            />
+          ))
+        )}
 
-        {filter.isSet && empty.length > 0 && (
+        {listMode && shown.length > 0 && empty.length > 0 && (
           <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
             <span>
-              {shown.length === 0
-                ? "No area has matching results."
-                : `${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
+              {`${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
             </span>
-            {shown.length > 0 && (
-              <span className="text-foreground/80">
-                {empty.map((story) => story.title).join(" · ")}
-              </span>
-            )}
+            <span className="text-foreground/80">
+              {empty.map((story) => story.title).join(" · ")}
+            </span>
             <button
               type="button"
               onClick={() => filter.reset()}
