@@ -373,7 +373,7 @@ function PanelBody({
                     <span
                       className={styles.docTitle}
                       {...srcAttrs(
-                        link.label === "Full programme page" ? "agent" : "repo",
+                        "repo",
                         "system-orgs/model.ts secretariatLinks",
                       )}
                     >

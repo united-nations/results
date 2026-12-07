@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { programmePageHref } from "@/lib/programme-backbone";
 import {
   Boxes,
   Building2,
@@ -492,12 +491,6 @@ export const groupLabel = (group: Group) =>
 /** Links to this site's Secretariat pages for organizations that are
  * (also) part of the UN Secretariat programme budget. */
 const resultsFor = (id: string) => `/secretariat/results/?by=entity:${id}`;
-/** The shared programme page (mandates, resources, results) of the
- * Secretariat budget entity, when the backbone snapshot has it. */
-const programmeFor = (id: string) => {
-  const href = programmePageHref(id);
-  return href ? [{ href, label: "Full programme page" }] : [];
-};
 export const secretariatLinks: Record<
   string,
   { href: string; label: string }[]
@@ -508,29 +501,24 @@ export const secretariatLinks: Record<
   ],
   UNHCR: [
     { href: resultsFor("unhcr"), label: "Results in the Secretariat budget" },
-    ...programmeFor("unhcr"),
   ],
   UNRWA: [
     { href: resultsFor("unrwa"), label: "Results in the Secretariat budget" },
-    ...programmeFor("unrwa"),
   ],
   UNEP: [
     { href: resultsFor("unep"), label: "Results in the Secretariat budget" },
-    ...programmeFor("unep"),
   ],
   "UN-Habitat": [
     {
       href: resultsFor("un-habitat"),
       label: "Results in the Secretariat budget",
     },
-    ...programmeFor("un-habitat"),
   ],
   "UN Women": [
     {
       href: resultsFor("un-women"),
       label: "Results in the Secretariat budget",
     },
-    ...programmeFor("un-women"),
   ],
 };
 
