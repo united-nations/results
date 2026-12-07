@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { sameProgrammeRow } from "./lib/budget-row-match.mjs";
 
 const [openRoot = "../open"] = process.argv.slice(2);
 const sourcePath = "public/data/budget-ppb-expenditure-2025.json";
@@ -142,6 +143,12 @@ const snapshot = {
         parentId: node.parentId,
         label: node.label,
         available: true,
+        // For the row test and the link: the kind and printed number of the
+        // row, and whether it holds regular-budget money.
+        kind: node.kind ?? null,
+        code: node.code ?? null,
+        regularBudget:
+          typeof node.metricValues?.expenditure?.regular_budget === "number",
       },
     ]),
   ),
@@ -173,7 +180,7 @@ for (const entity of results.entities) {
         (child) =>
           child.kind === "subprogramme" &&
           String(child.code) === String(programme.number) &&
-          normalize(child.label) === normalize(programme.name),
+          sameProgrammeRow(child.label, programme.name),
       );
       const highest = matches.filter(
         (child) =>

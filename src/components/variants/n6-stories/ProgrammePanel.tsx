@@ -8,6 +8,7 @@ import { programmePageHref } from "@/lib/programme-backbone";
 import { fundingSources } from "@un-eosg/ui/funding-sources";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
+import { sisterSites } from "@/components/look/sites";
 import {
   chfNote,
   formatMoney,
@@ -32,6 +33,9 @@ import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
 import { SourceText } from "../shared/card/SourceText";
 import { sourceGroups } from "../shared/card/text";
+
+/** Name of the site that the money link opens (same as ProgrammePage). */
+const openSiteName = sisterSites.find((site) => site.id === "open")!.name;
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -232,7 +236,9 @@ function Money({
               rel="noreferrer"
               className={`mt-4 inline-flex items-center gap-1 text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 ${focusRing}`}
             >
-              Open in the programme budget
+              {/* The link opens the expenditure view of Open UN, which
+                  shows the same "2025 expenditure" figures (C5). */}
+              Open on {openSiteName}
               <ArrowUpRight aria-hidden="true" className="size-4" />
             </a>
           </>

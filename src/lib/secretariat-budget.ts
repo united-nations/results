@@ -28,7 +28,16 @@ export type SecretariatBudget = {
   subprogrammes: Record<string, BudgetAllocation>;
   openNodes: Record<
     string,
-    { parentId: string | null; label: string; available: boolean }
+    {
+      parentId: string | null;
+      label: string;
+      available: boolean;
+      /** Row kind and printed number in Open UN ("subprogramme", "2"). */
+      kind?: string | null;
+      code?: string | number | null;
+      /** The row holds regular-budget money. */
+      regularBudget?: boolean;
+    }
   >;
 };
 
@@ -59,7 +68,23 @@ export function openBudgetLink(budget: SecretariatBudget, nodeIds: string[]) {
     paths[0]?.filter((id, index) =>
       paths.every((entry) => entry[index] === id),
     ) ?? [];
-  const node = common.findLast((id) => budget.openNodes[id].available);
+  // One subprogramme printed in two rows of different tables (regular
+  // budget and extrabudgetary, e.g. OCHA subprogramme 2): open its
+  // regular-budget row, not the office or the programme of work above both
+  // rows (F6). Only when all rows are the rows of one subprogramme entry of
+  // one office (R3); rows of several subprogrammes open their common parent.
+  const ids = new Set(nodeIds);
+  const oneSubprogramme =
+    nodeIds.length > 1 &&
+    Object.values(budget.subprogrammes).some(
+      (entry) =>
+        entry.nodeIds.length === ids.size &&
+        entry.nodeIds.every((id) => ids.has(id)),
+    ) &&
+    nodeIds.every((id) => budget.openNodes[id]?.available);
+  const node = oneSubprogramme
+    ? (nodeIds.find((id) => budget.openNodes[id].regularBudget) ?? nodeIds[0])
+    : common.findLast((id) => budget.openNodes[id].available);
   return {
     href: node
       ? `${openBudgetPage}#regular-budget=${encodeURIComponent(node)}`
