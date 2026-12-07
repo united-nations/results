@@ -8,7 +8,6 @@ import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
 import { sisterSites } from "@/components/look/sites";
 import {
-  chfNote,
   formatMoney,
   formatMoneyOn,
   moneySplit,
@@ -25,7 +24,7 @@ import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
-import { searchMatch, tint, unitDisplayName, type Story } from "./model";
+import { searchMatch, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
@@ -225,9 +224,6 @@ function Money({
                     </li>
                   ))}
                 </ul>
-                {unit.entity.id === "itc" && (
-                  <p className="mt-2 text-xs text-foreground/65">{chfNote}</p>
-                )}
               </>
             )}
             <a
@@ -558,13 +554,6 @@ function ProgrammePanelBody({
           entityId={unit.entity.id}
           label={`Evaluations · ${acronym}`}
         />
-        <p
-          className="rounded-2xl p-4 text-sm text-foreground/75"
-          style={{ background: tint(story.color, 10) }}
-        >
-          Money and mandates belong to the whole programme, not to single
-          results.
-        </p>
       </div>
     </Drawer>
   );

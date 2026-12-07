@@ -453,3 +453,185 @@ test("programme page: no results section with zero results", () => {
   const page = read("src/components/look/ProgrammePage.tsx");
   assert.match(page, /if \(facet\.results === 0\)\s*return \(\s*<Figure/);
 });
+
+// Round 2 of the clean-up (7 Dec 2026): the items left open in r7.
+test("round 2: eyebrows and method notes that repeat the page stay out", () => {
+  const gone = {
+    "src/components/deliverable-variants/d1-numbers/View.tsx": [
+      /2025 in numbers/,
+      /\{section\.code\} · \{section\.official\}/,
+      /Each figure adds up all outputs/,
+    ],
+    "src/components/country-teams/CountryIntro.tsx": [/<Eyebrow/],
+    "src/components/country-teams/Indicators.tsx": [
+      /Indicator results · UN INFO/,
+    ],
+    "src/components/variants/shared/card/ResultDetailPanel.tsx": [
+      /Tags: separate classification/,
+      /In the budget document<\/Eyebrow>/,
+      /at page \$\{budget\.record\.page\}/,
+      /subprogramme \{target\.subprogramme\}/,
+    ],
+    "src/components/variants/n6-stories/ProgrammePanel.tsx": [
+      /Money and mandates belong to the whole programme/,
+      /chfNote/,
+    ],
+    "src/components/variants/n6-stories/BudgetPanel.tsx": [
+      /Every part and section of the programme budget/,
+    ],
+    "src/components/variants/n6-stories/View.tsx": [
+      /orders the work in parts and sections/,
+    ],
+    "src/components/system-orgs/OrganizationsExplorer.tsx": [
+      /together they spent/,
+    ],
+    "src/components/system-orgs/EntityPanel.tsx": [
+      /checked by a second reader/,
+      /without a page reference/,
+      /panelOfficial/,
+    ],
+  };
+  for (const [file, patterns] of Object.entries(gone)) {
+    const text = read(file);
+    for (const pattern of patterns)
+      assert.doesNotMatch(text, pattern, `${file}: ${pattern}`);
+  }
+  // What stays: the meeting note (it changes how a figure reads), the
+  // shared-text note of Section 23, the link to the budget page, the
+  // contribution targets, the tag fact behind the icon, the credit.
+  const deliverables = read(
+    "src/components/deliverable-variants/d1-numbers/View.tsx",
+  );
+  assert.match(deliverables, /One meeting can be counted twice/);
+  const panel = read(
+    "src/components/variants/shared/card/ResultDetailPanel.tsx",
+  );
+  assert.match(panel, /The budget reports this result in one text with/);
+  assert.match(panel, /Open in the budget document/);
+  assert.match(panel, /\{target\.resultTitle\}/);
+  assert.match(panel, /note=\{tagsNote\}/);
+  assert.match(panel, /\{plan && <Eyebrow as="div">\{plan\}<\/Eyebrow>\}/);
+  const entity = read("src/components/system-orgs/EntityPanel.tsx");
+  assert.match(entity, /highlightsSource\.attribution/);
+});
+
+test("round 2: a note behind the source icon (no citation)", () => {
+  const html = renderToStaticMarkup(
+    createElement(SourceCitation, {
+      label: "About these tags",
+      note: "A separate classification, not in the budget.",
+    }),
+  );
+  assert.match(html, /aria-label="About these tags"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.match(
+    html,
+    /hidden=""[^>]*><span class="citeLine"><span>A separate classification, not in the budget\.<\/span><\/span>/,
+  );
+  assert.doesNotMatch(html, /Show original/);
+  assert.throws(() => renderToStaticMarkup(createElement(SourceCitation, {})));
+  // A note has no original text: fail loudly instead of ignoring it.
+  assert.throws(() =>
+    renderToStaticMarkup(
+      createElement(SourceCitation, {
+        note: "x",
+        original: [{ role: "paragraph", raw: "y" }],
+      }),
+    ),
+  );
+});
+
+test("round 2: organizations panel, two names and the sister sites at the end", () => {
+  const entity = read("src/components/system-orgs/EntityPanel.tsx");
+  // The official name is no longer a third line in the header.
+  assert.doesNotMatch(entity, /<p className=\{styles\.panelOfficial\}>/);
+  assert.match(
+    entity,
+    /<SourceCitation label="Official name" note=\{official\} \/>/,
+  );
+  // The link text tells screen readers that it opens a new tab.
+  assert.match(
+    entity,
+    /\{link\.label\}\s*<span className="sr-only"> \(opens in a new tab\)<\/span>\s*<\/a>/,
+  );
+  // Sister sites: one quiet line after the sources, not under "Reports
+  // and plans".
+  const documents = entity.slice(
+    entity.indexOf("function PanelDocuments"),
+    entity.indexOf("function PanelSpending"),
+  );
+  assert.doesNotMatch(documents, /sisterLinks/);
+  assert.match(entity, /More on other sites:/);
+  const body = entity.slice(entity.indexOf("function PanelBody"));
+  assert.ok(
+    body.indexOf("<PanelElsewhere") > body.indexOf("Description and logo"),
+  );
+});
+
+const { planMark, isPlanFormat, tagsNote, oictWhereText } = await moduleAt(
+  "src/components/variants/shared/card/describe.ts",
+);
+
+test("round 2: plan formats get the plan mark, performance formats do not", () => {
+  for (const kind of [
+    "proposed_plan",
+    "planned_results",
+    "response_expected",
+  ]) {
+    assert.ok(isPlanFormat(kind), kind);
+    assert.equal(planMark(kind, 2027), "Plan for 2027");
+  }
+  for (const kind of [
+    "performance",
+    "performance_and_target",
+    "response_provided",
+    undefined,
+    null,
+  ]) {
+    assert.equal(isPlanFormat(kind), false, String(kind));
+    assert.equal(planMark(kind, 2027), null, String(kind));
+  }
+});
+
+test("round 2: one text for the tags note on card and panel", () => {
+  assert.equal(oictWhereText({ kind: "global" }), tagsNote);
+});
+
+const { officialNameIfDifferent } = await moduleAt(
+  "src/components/system-orgs/names.ts",
+);
+
+test("round 2: the official name only when it says more (N1)", () => {
+  assert.equal(
+    officialNameIfDifferent(
+      "Joint United Nations Programme on HIV and AIDS",
+      "Joint UN Programme on HIV/AIDS",
+      "UNAIDS",
+    ),
+    undefined,
+  );
+  assert.equal(
+    officialNameIfDifferent(
+      "Office of the United Nations High Commissioner for Refugees",
+      "UN Refugee Agency",
+      "UNHCR",
+    ),
+    "Office of the United Nations High Commissioner for Refugees",
+  );
+  assert.equal(
+    officialNameIfDifferent(
+      "United Nations Office for Project Services",
+      "UN Office for Project Services",
+      "UNOPS",
+    ),
+    undefined,
+  );
+  assert.equal(
+    officialNameIfDifferent(
+      "UN Secretariat",
+      "Departments and offices",
+      "UN Secretariat",
+    ),
+    undefined,
+  );
+});

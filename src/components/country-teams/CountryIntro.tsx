@@ -2,12 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
-import {
-  DisplayTitle,
-  Eyebrow,
-  PillToggle,
-  textStyles,
-} from "@/components/look";
+import { DisplayTitle, PillToggle, textStyles } from "@/components/look";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { cn } from "@/lib/utils";
 import type {
@@ -15,14 +10,7 @@ import type {
   UninfoManifest,
   UninfoPlan,
 } from "@/lib/uninfo";
-import {
-  countryRegion,
-  money,
-  planKind,
-  planYears,
-  spendingOf,
-  unName,
-} from "./data";
+import { money, planKind, planYears, spendingOf, unName } from "./data";
 import { noSdgColor, sdgs } from "./sdg";
 import styles from "./country-teams.module.css";
 
@@ -233,7 +221,6 @@ export function CountryIntro({
   const country = manifest.countries[code];
   const summary = manifest.plans[String(planId)];
   const spending = spendingOf(code, annual);
-  const region = countryRegion(code);
   const plans = [...country.plan_ids]
     .map((id) => manifest.plans[String(id)])
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""));
@@ -247,11 +234,7 @@ export function CountryIntro({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Eyebrow>
-          UN country team
-          {region && ` · ${region}`}
-        </Eyebrow>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
           onClick={onChangeCountry}

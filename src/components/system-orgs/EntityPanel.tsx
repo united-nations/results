@@ -1,15 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Landmark,
-  ScrollText,
-  Wallet,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Landmark } from "lucide-react";
 import { SidePanel } from "@/components/look";
 import { sisterSites, type SisterSiteId } from "@/components/look/sites";
 import { Src, SrcAggregate } from "@/components/sources/Sourced";
@@ -56,6 +49,8 @@ import {
 } from "@/lib/system-results";
 import { documentLinks, EntityLogo } from "./EntityCard";
 import { HighlightText } from "./HighlightText";
+import { officialNameIfDifferent } from "./names";
+import { SourceCitation } from "@/components/variants/shared/card/SourceCitation";
 import { ResultItem, resultsCount } from "./ResultItem";
 import styles from "./orgs.module.css";
 
@@ -124,27 +119,23 @@ const PANEL = "system-orgs/EntityPanel.tsx (repo copy)";
 const SISTERS =
   "system-orgs/EntityPanel.tsx sisterLinks, lib/sister-sites.ts (across-sites draft)";
 
-/** "Across the sites": the organization on the sister sites, as link
- * buttons after its reports and plans (Mandates, then Resources, the order
- * of look/sites.ts). */
+/** "Across the sites": the organization on the sister sites (Mandates,
+ * then Resources, the order of look/sites.ts). */
 function sisterLinks(entity: Entity) {
   const links: {
     site: SisterSiteId;
     href: string;
     label: string;
-    icon: typeof Wallet;
   }[] = [
     {
       site: "mandates",
       href: mandatesSystemDirectoryUrl,
       label: "UN System directory",
-      icon: ScrollText,
     },
     {
       site: "open",
       href: openOrganizationUrl(entity.code, year),
       label: "Revenue, expenditure and staff",
-      icon: Wallet,
     },
   ];
   return links.map((link) => ({
@@ -153,32 +144,32 @@ function sisterLinks(entity: Entity) {
   }));
 }
 
+/** Two names at most (review N1): the short name and the plain name.
+ * The official name, when it says more, is behind an info icon after the
+ * plain name (a button: keyboard and touch reach it too). */
 function PanelTitle({ entity }: { entity: Entity }) {
   const name = plainName(entity);
+  const official = officialNameIfDifferent(
+    entity.name,
+    name,
+    entityTitle(entity),
+  );
   return (
     <>
       {entityTitle(entity)}
       {name !== entityTitle(entity) && (
-        <span className={styles.panelPlain}>{name}</span>
+        <span className={styles.panelPlain}>
+          {name}
+          {official && <SourceCitation label="Official name" note={official} />}
+        </span>
       )}
     </>
   );
 }
 
-/** The official name, when it says more than the plain name. */
-function officialName(entity: Entity) {
-  const short = entity.name
-    .replace(/^United Nations\b/, "UN")
-    .replace(/'/g, "’");
-  return short !== plainName(entity) && entity.name !== entity.code
-    ? entity.name
-    : undefined;
-}
-
 /** Header meta: the key money figure first, then the UN System Chart
- * description and the official name (when it says more). */
+ * description. */
 function PanelMeta({ entity }: { entity: Entity }) {
-  const official = officialName(entity);
   return (
     <div className={styles.panelMeta}>
       <p className={styles.panelKeyMoney}>
@@ -213,13 +204,6 @@ function PanelMeta({ entity }: { entity: Entity }) {
           )}
         >
           {entity.description}
-        </p>
-      )}
-      {official && (
-        <p className={styles.panelOfficial}>
-          <Src kind="data" from={`${ENTITIES} → entities[].name`}>
-            {official}
-          </Src>
         </p>
       )}
     </div>
@@ -264,14 +248,40 @@ function PanelBody({
         </a>
         .
       </p>
+      <PanelElsewhere entity={entity} />
     </div>
   );
 }
 
+/** The organization on the sister sites (review N6): one quiet line at
+ * the end of the panel, not under "Reports and plans". */
+function PanelElsewhere({ entity }: { entity: Entity }) {
+  return (
+    <p className={styles.panelSource}>
+      More on other sites:{" "}
+      {sisterLinks(entity).map((link, index) => (
+        <Fragment key={link.site}>
+          {index > 0 && " · "}
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            {...srcAttrs("agent", SISTERS)}
+          >
+            {link.label}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          ({link.siteName})
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
 /** Reports and plans: this site's Secretariat pages, the annual report,
- * strategic plan and results framework, the organization on the sister
- * sites, then (Secretariat) the reports of its departments and offices
- * under their own titles. One compact row each. */
+ * strategic plan and results framework, then (Secretariat) the reports of
+ * its departments and offices under their own titles. One compact row
+ * each. */
 function PanelDocuments({
   entity,
   results,
@@ -297,74 +307,56 @@ function PanelDocuments({
           {entity.code} yet.
         </p>
       )}
-      <ul className={styles.docList}>
-        {internal.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className={styles.docRow}>
-              <Landmark aria-hidden className={styles.docIcon} />
-              <span
-                className={styles.docTitle}
-                {...srcAttrs("repo", "system-orgs/model.ts secretariatLinks")}
+      {internal.length + docs.length > 0 && (
+        <ul className={styles.docList}>
+          {internal.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className={styles.docRow}>
+                <Landmark aria-hidden className={styles.docIcon} />
+                <span
+                  className={styles.docTitle}
+                  {...srcAttrs("repo", "system-orgs/model.ts secretariatLinks")}
+                >
+                  {link.label}
+                </span>
+                <span className={styles.docHost} {...srcAttrs("repo", PANEL)}>
+                  On this site
+                </span>
+                <ArrowRight aria-hidden className={styles.docGo} />
+              </Link>
+            </li>
+          ))}
+          {docs.map((doc) => (
+            <li key={doc.label}>
+              <a
+                href={doc.href}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.docRow}
               >
-                {link.label}
-              </span>
-              <span className={styles.docHost} {...srcAttrs("repo", PANEL)}>
-                On this site
-              </span>
-              <ArrowRight aria-hidden className={styles.docGo} />
-            </Link>
-          </li>
-        ))}
-        {docs.map((doc) => (
-          <li key={doc.label}>
-            <a
-              href={doc.href}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.docRow}
-            >
-              <doc.icon aria-hidden className={styles.docIcon} />
-              <span
-                className={styles.docTitle}
-                {...srcAttrs(
-                  "repo",
-                  "system-orgs/EntityCard.tsx documentLinks",
-                )}
-              >
-                {doc.label}
-              </span>
-              <span className={styles.docHost} {...srcAttrs("data", doc.from)}>
-                {new URL(doc.href).hostname.replace(/^www\./, "")}
-              </span>
-              <ArrowUpRight aria-hidden className={styles.docGo} />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </li>
-        ))}
-        {sisterLinks(entity).map((link) => (
-          <li key={link.site}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.docRow}
-            >
-              <link.icon aria-hidden className={styles.docIcon} />
-              <span className={styles.docTitle} {...srcAttrs("agent", SISTERS)}>
-                {link.label}
-              </span>
-              <span
-                className={styles.docHost}
-                {...srcAttrs("repo", "look/sites.ts sisterSites")}
-              >
-                {link.siteName}
-              </span>
-              <ArrowUpRight aria-hidden className={styles.docGo} />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+                <doc.icon aria-hidden className={styles.docIcon} />
+                <span
+                  className={styles.docTitle}
+                  {...srcAttrs(
+                    "repo",
+                    "system-orgs/EntityCard.tsx documentLinks",
+                  )}
+                >
+                  {doc.label}
+                </span>
+                <span
+                  className={styles.docHost}
+                  {...srcAttrs("data", doc.from)}
+                >
+                  {new URL(doc.href).hostname.replace(/^www\./, "")}
+                </span>
+                <ArrowUpRight aria-hidden className={styles.docGo} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {departments.length > 0 && (
         <>
           <h4
@@ -483,6 +475,17 @@ function PanelSpending({
   );
 }
 
+/** "Lennart Klein, impacts.unfck.org" from the credit "Compiled by
+ * Lennart Klein, impacts.unfck.org" (the text after "compiled by"). */
+function compiler(source: HighlightsSource) {
+  const match = /^Compiled by (.+)$/.exec(source.attribution);
+  if (!match)
+    throw new Error(
+      `Highlights credit does not start with "Compiled by": ${source.attribution}`,
+    );
+  return match[1];
+}
+
 /** The organization's results, first in the panel. Reviewed results from
  * its report for 2025, one sentence each. Only when it has none: its 2024
  * highlights (by department for the Secretariat), clearly marked as a
@@ -548,10 +551,9 @@ function PanelResults({
             className={`${styles.panelSource} mt-3`}
             {...srcAttrs("repo", PANEL)}
           >
-            {highlightLabel}s: one sentence each from the 2024 annual reports,
-            without a page reference.{" "}
+            {highlightLabel}s compiled by{" "}
             <ExternalLink href={highlightsSource.url} className="underline">
-              {highlightsSource.attribution}
+              {compiler(highlightsSource)}
             </ExternalLink>
             .
           </p>
@@ -584,10 +586,6 @@ function Results2025({ results }: { results: ExtractedResult[] }) {
           </li>
         ))}
       </ul>
-      <p className={`${styles.panelSource} mt-3`} {...srcAttrs("repo", PANEL)}>
-        From the organization’s report for 2025, checked by a second reader.
-        Open a result’s details for its period, shared credit, quote and page.
-      </p>
     </section>
   );
 }

@@ -755,11 +755,6 @@ export default function View(props: VariantProps) {
           >
             The same results by budget section
           </h2>
-          <p className="mt-2 max-w-[65ch] text-base text-foreground/75">
-            The programme budget orders the work in parts and sections, then by
-            office, programme and subprogramme. Walk down that structure to each
-            programme&apos;s objective, strategy, money and results.
-          </p>
           <ActionPill
             variant="primary"
             className="mt-5"

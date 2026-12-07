@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { ExternalLink as ExternalIcon, Search, X } from "lucide-react";
-import { ActionPill, Chip, Eyebrow, SectionTitle } from "@/components/look";
+import { ActionPill, Chip, SectionTitle } from "@/components/look";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import { cn } from "@/lib/utils";
@@ -871,8 +871,7 @@ export function CountryIndicators({
           section's figure at the right. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] lg:items-end">
         <div>
-          <Eyebrow>Indicator results · UN INFO</Eyebrow>
-          <SectionTitle as="h3" id="indicators-title" className="mt-2">
+          <SectionTitle as="h3" id="indicators-title">
             What changed
           </SectionTitle>
           <p className="mt-2 max-w-xl text-base">

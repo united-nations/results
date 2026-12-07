@@ -821,8 +821,7 @@
 
 /* Side panel (shell and header: look/SidePanel) ------------------- */
 /* Header: logo next to the acronym and plain name (the title slot); the
-   official name, the System Chart description and the key money in the
-   meta slot. */
+   key money and the System Chart description in the meta slot. */
 .panelIdentity {
   display: flex;
   align-items: center;
@@ -845,11 +844,6 @@
   flex-direction: column;
   gap: 0.5rem;
   max-width: 62ch;
-}
-.panelOfficial {
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: color-mix(in oklab, var(--foreground) 70%, transparent);
 }
 .panelDescription {
   font-size: 0.9375rem;

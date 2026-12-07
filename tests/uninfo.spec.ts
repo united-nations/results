@@ -274,7 +274,9 @@ test("?country= opens that country; without one or with an unknown code, no coun
   await expect(colombia.getByRole("heading", { level: 2 })).toHaveText(
     "Colombia",
   );
-  await expect(colombia.getByText(/^UN country team/)).toBeVisible();
+  await expect(
+    colombia.getByRole("button", { name: "Choose another country" }),
+  ).toBeVisible();
   await expect(
     colombia.getByRole("region", { name: "What changed" }),
   ).toBeVisible();
@@ -282,7 +284,9 @@ test("?country= opens that country; without one or with an unknown code, no coun
   for (const address of [page_, `${page_}&country=XXX`]) {
     await page.goto(address);
     await expect(page.getByText(/^Select a country above/)).toBeVisible();
-    await expect(page.getByText(/^UN country team/)).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Choose another country" }),
+    ).toHaveCount(0);
   }
 
   // A country without indicators on the page says so.

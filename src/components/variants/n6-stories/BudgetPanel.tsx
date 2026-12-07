@@ -647,12 +647,6 @@ export function BudgetPanel({
         </p>
       }
     >
-      <p className="mb-8 max-w-[65ch] text-base text-foreground/80">
-        Every part and section of the programme budget, with the money of the
-        whole section. The parts add up to the total
-        {total && ` of ${formatMoneyOn(total)}`}. Open a section to see its
-        programmes and subprogrammes with results.
-      </p>
       <BudgetLevelBody
         tree={tree}
         part={level.part}

@@ -190,15 +190,7 @@ export function OrganizationsExplorer({
         <p className={styles.lede}>
           Results from the annual reports of {withResults.length} organizations,
           each with the page it comes from. For {withHighlightOnly.length} more,
-          a 2024 highlight is a placeholder until we add the 2025 results. For
-          context: together they spent{" "}
-          <SrcAggregate
-            partsId={partsId("system-entities", "total")}
-            build={systemTotalAggregate}
-          >
-            {money(total)}
-          </SrcAggregate>{" "}
-          in {year}, and the overview below shows on which Goals.
+          a 2024 highlight is a placeholder until we add the 2025 results.
         </p>
       </header>
 
@@ -381,8 +373,15 @@ export function OrganizationsExplorer({
           </li>
           <li>
             Percentages on the tiles and in the panels are shares of all UN
-            system expenditure ({money(total)}). Percentages on a card are
-            shares of that organization’s own spending.
+            system expenditure (
+            <SrcAggregate
+              partsId={partsId("system-entities", "total")}
+              build={systemTotalAggregate}
+            >
+              {money(total)}
+            </SrcAggregate>
+            ). Percentages on a card are shares of that organization’s own
+            spending.
           </li>
           <li>
             “{nonGoalName}”: {nonGoalDescription} Unassigned reconciliation

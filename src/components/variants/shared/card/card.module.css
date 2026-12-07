@@ -1041,9 +1041,8 @@
   color: var(--muted-foreground);
   white-space: pre-wrap;
 }
-.tagSource {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  color: var(--muted-foreground);
+/* The tag note behind the icon of a fact label: plain case. */
+.facts dt .citeDetails {
+  letter-spacing: normal;
+  text-transform: none;
 }

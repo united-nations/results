@@ -128,6 +128,20 @@ const planFormats: ReadonlySet<string> = new Set([
   "response_expected",
 ]);
 
+/** Whether a printed part holds the plan for the budget year (D1). */
+export const isPlanFormat = (kind?: string | null) =>
+  !!kind && planFormats.has(kind);
+
+/** The mark above the result text of a plan-format result: "Plan for
+ * 2027". Null for performance formats (their text reports the year). */
+export function planMark(kind: string | null | undefined, edition: number) {
+  return isPlanFormat(kind) ? `Plan for ${edition}` : null;
+}
+
+/** "For whom" and "Where" are a separate classification, not budget
+ * text (C3, C4, D6): one text for the card tooltip and the panel note. */
+export const tagsNote = "Tags: separate classification, not in the budget";
+
 /** What the 2025 value of a plan-format result is (D1): "2025 actual
  * (performance measure)". The budget prints it as the baseline of a
  * performance measure of the plan; the text of the result is the plan.
@@ -174,7 +188,7 @@ export function oictWhereText(where: {
     where.kind === "places" && where.names?.length
       ? where.names.join("; ")
       : null,
-    "Tags: separate classification, not in the budget",
+    tagsNote,
   ]
     .filter(Boolean)
     .join(" · ");

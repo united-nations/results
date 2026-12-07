@@ -41,6 +41,8 @@ import { Eyebrow, Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
 import {
   achievementLabel,
+  planMark,
+  tagsNote,
   achievementOrder,
   resultProgramme,
   resultStatus,
@@ -287,16 +289,14 @@ function ProgrammeLink({
 
 /** Section 23: what the result contributes to, as the budget prints it
  * in the result heading, with a link to each result it names (on this
- * site) and the printed heading in "Show original". */
+ * site; no inline citation) and the printed heading in "Show original". */
 function Contribution({
   result,
   record,
-  edition,
   onOpenResultId,
 }: {
   result: ExplorerResult;
   record?: BudgetResult;
-  edition: number;
   onOpenResultId?: (id: string) => void;
 }) {
   const cooperation = technicalCooperation(result);
@@ -367,13 +367,7 @@ function Contribution({
               >
                 {target.resultTitle}
               </a>
-            )}{" "}
-            <span className="text-muted-foreground">
-              ({target.label}, subprogramme {target.subprogramme}
-              {target.component !== undefined &&
-                `, component ${target.component}`}
-              , A/{edition - 1946}/6 (Sect. {target.section}))
-            </span>
+            )}
           </li>
         ))}
       </ul>
@@ -633,6 +627,10 @@ export function ResultDetailPanel({
     highlight?.kind === "statement" && budget.record ? (
       <HighlightSource highlight={highlight} record={budget.record} />
     ) : null;
+  // "For whom" and "Where" are not budget text (C4, D6): said behind the
+  // info icon of the first of the two labels.
+  const plan = planMark(budget.record?.part?.kind, edition);
+  const tagNote = <SourceCitation label="About these tags" note={tagsNote} />;
   const hasDetails =
     !!budget.record &&
     (budget.record.measures.length > 0 ||
@@ -793,17 +791,13 @@ export function ResultDetailPanel({
         <Contribution
           result={result}
           record={budget.record}
-          edition={edition}
           onOpenResultId={onOpenResultId}
         />
 
         <section aria-label="Result text" className="space-y-3">
-          {budget.record?.part && (
-            // The printed part of the budget the text stands in: for a
-            // "Proposed programme plan for 2027" result the text is the
-            // plan, even where a 2025 value leads the panel (D1).
-            <Eyebrow as="div">{budget.record.part.heading}</Eyebrow>
-          )}
+          {/* A plan-format result: the text below is the plan, even where
+              a 2025 value leads the panel (D1). */}
+          {plan && <Eyebrow as="div">{plan}</Eyebrow>}
           {budget.record ? (
             budget.record.narrative ? (
               <Narrative
@@ -827,7 +821,10 @@ export function ResultDetailPanel({
           <dl className={styles.facts}>
             {result.beneficiaries.length > 0 && (
               <div>
-                <dt>For whom</dt>
+                <dt>
+                  For whom
+                  {tagNote}
+                </dt>
                 <dd>
                   <ul className={styles.panelWho}>
                     {result.beneficiaries.map((group) => {
@@ -845,7 +842,10 @@ export function ResultDetailPanel({
             )}
             {where && (
               <div className={styles.factWide}>
-                <dt>Where</dt>
+                <dt>
+                  Where
+                  {result.beneficiaries.length === 0 && tagNote}
+                </dt>
                 <dd>
                   {where.kind === "global" ? (
                     // A world map with every dot lit says nothing.
@@ -886,15 +886,8 @@ export function ResultDetailPanel({
             )}
           </dl>
         )}
-        {(result.beneficiaries.length > 0 || where) && (
-          // "For whom" and "Where" are not budget text (C4, D6).
-          <p className={styles.tagSource}>
-            Tags: separate classification, not in the budget
-          </p>
-        )}
 
         <section className={styles.panelSection} aria-label="Budget source">
-          <Eyebrow as="div">In the budget document</Eyebrow>
           {hasDetails && budget.record && (
             <div className={styles.panelDetails}>
               <BudgetResultDetails
@@ -910,9 +903,7 @@ export function ResultDetailPanel({
             href={result.reference.source}
             className="inline-block text-sm font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
           >
-            Open the budget document
-            {budget.record?.page !== undefined &&
-              ` at page ${budget.record.page}`}
+            Open in the budget document
           </ExternalLink>
         </section>
 

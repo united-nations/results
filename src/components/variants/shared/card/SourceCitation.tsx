@@ -73,16 +73,19 @@ function OriginalLine({ block }: { block: OriginalBlock }) {
  * `extra`: more printed matter for the original view (e.g. the table of
  * the values of a figure as printed: block content, so a citation with
  * `extra` must not stand inside a <p>). The one source control of every
- * side panel. */
+ * side panel. `note` instead of `citation`: a short plain note behind
+ * the same icon (e.g. that the tags are not budget text). */
 export function SourceCitation({
   citation,
+  note,
   original,
   originalFrom,
   extra,
   label = "Source",
   className,
 }: {
-  citation: BudgetCitation;
+  citation?: BudgetCitation;
+  note?: string;
   original?: readonly OriginalBlock[];
   /** Where the original text comes from when it is not the text as
    * printed (R9), shown above it: "Text from the Word version of A/81/6
@@ -99,6 +102,10 @@ export function SourceCitation({
   const root = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const hasOriginal = !!original?.length;
+  if (!citation === !note)
+    throw new Error("SourceCitation needs either a citation or a note");
+  if (note && (original || extra || originalFrom))
+    throw new Error("A SourceCitation note has no original text");
 
   // Escape closes the open citation first. The side panel (Radix
   // Dialog) listens on the document in the capture phase; a window
@@ -140,18 +147,22 @@ export function SourceCitation({
           {/* One inline run of text, links inside it: the spaces after the
               commas and after "p." stay (they would be lost at the edges of
               flex items). */}
-          <span>
-            {citation.symbol}
-            {citation.locator && `, ${citation.locator}`}
-            {citation.pages.length > 0 && ", "}
-            <Pages citation={citation} />
-            {!citation.pages.length && citation.missReason && (
-              <span data-miss-reason={citation.missReason}>
-                , page not located
-              </span>
-            )}
-          </span>
-          {hasOriginal && (
+          {citation ? (
+            <span>
+              {citation.symbol}
+              {citation.locator && `, ${citation.locator}`}
+              {citation.pages.length > 0 && ", "}
+              <Pages citation={citation} />
+              {!citation.pages.length && citation.missReason && (
+                <span data-miss-reason={citation.missReason}>
+                  , page not located
+                </span>
+              )}
+            </span>
+          ) : (
+            <span>{note}</span>
+          )}
+          {citation && hasOriginal && (
             <button
               type="button"
               className={styles.citeToggle}
@@ -167,7 +178,7 @@ export function SourceCitation({
             </button>
           )}
         </span>
-        {hasOriginal && (
+        {citation && hasOriginal && (
           <span
             id={id}
             role="region"

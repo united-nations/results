@@ -165,8 +165,9 @@ const categoryLooks: Record<
 
 export const categoryLabel = (key: string) => categoryLooks[key]?.one ?? key;
 
-/* Plain names for official names that are long or opaque. The official
- * name stays visible in the side panel. */
+/* Plain names for official names that are long or opaque. The side
+ * panel shows the official name behind an info icon next to the plain
+ * name, when it says more (system-orgs/names.ts). */
 const plainNames: Record<string, string> = {
   UNHCR: "UN Refugee Agency",
   UNRWA: "UN agency for Palestine refugees",

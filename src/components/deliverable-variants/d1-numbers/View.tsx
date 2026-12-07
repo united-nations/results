@@ -2,12 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
-import {
-  areaShortName,
-  DisplayTitle,
-  Eyebrow,
-  SectionTitle,
-} from "@/components/look";
+import { areaShortName, DisplayTitle, SectionTitle } from "@/components/look";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
 import { useDeliverables } from "../shared/data";
@@ -176,10 +171,7 @@ function SectionBlock({
   return (
     <section className="grid gap-x-12 gap-y-8 border-t border-un-black/8 pt-12 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <header className="lg:sticky lg:top-[calc(var(--site-header-height,0px)+2rem)] lg:self-start">
-        <Eyebrow>
-          {section.code} · {section.official}
-        </Eyebrow>
-        <SectionTitle className="mt-3">
+        <SectionTitle>
           {categoryTitles[section.code] ?? section.title}
         </SectionTitle>
         <p className="mt-3 text-[17px] leading-relaxed font-light text-muted-foreground">
@@ -294,20 +286,18 @@ export default function View({ context }: DeliverableViewProps) {
 
       {parts.length > 0 && (
         <div className="mt-12">
-          <Eyebrow className="mb-4">2025 in numbers</Eyebrow>
           <HeroFigures
             parts={parts}
             onOpen={(type) =>
               setSubject({ kind: "type", type, section: findSection(type) })
             }
           />
-          <p className="mt-4 text-sm text-muted-foreground">
-            Each figure adds up all outputs that report a 2025 result. The share
-            of plan compares only outputs that report both the plan and the
-            result.
-            {meetingTypes(parts) &&
-              " One meeting can be counted twice: once for substantive support and once for conference services."}
-          </p>
+          {meetingTypes(parts) && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              One meeting can be counted twice: once for substantive support and
+              once for conference services.
+            </p>
+          )}
         </div>
       )}
 
