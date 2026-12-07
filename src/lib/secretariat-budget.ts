@@ -8,7 +8,16 @@ export const budgetFundingSources = [
 ] as const;
 export type BudgetFundingSource = (typeof budgetFundingSources)[number];
 export type BudgetFundingValues = Partial<Record<BudgetFundingSource, number>>;
-export type BudgetChf = { amount: number; usdForLayout: number };
+/** ITC's extrabudgetary spending as printed in Swiss francs, and its US
+ * dollar equivalent at the UN budget rate. The allocation's `amount` and
+ * `extrabudgetary` already hold `usdEquivalent`: never convert again. */
+export type BudgetChf = {
+  amount: number;
+  usdEquivalent: number;
+  /** CHF per US dollar (UN budget rate of `rateYear`). */
+  chfPerUsd: number;
+  rateYear: number;
+};
 
 export type BudgetAllocation = {
   amount: number;
@@ -41,10 +50,13 @@ export type SecretariatBudget = {
   >;
 };
 
-/** Match Open UN: preserve printed CHF rather than publish a layout FX value. */
+/** Match Open UN: the printed CHF stay francs; the other money is US
+ * dollars. */
 export function formatExpenditure(amount: number, chf?: BudgetChf) {
   if (!chf) return formatBudget(amount);
-  const usd = amount - chf.usdForLayout;
+  const usd = amount - chf.usdEquivalent;
+  if (!Number.isFinite(usd))
+    throw new Error(`Expenditure ${amount} with CHF ${JSON.stringify(chf)}`);
   const francs = formatBudget(chf.amount).replace("$", "CHF ");
   return Math.abs(usd) < 0.005 ? francs : `${formatBudget(usd)} + ${francs}`;
 }
@@ -135,11 +147,26 @@ export function resultGroupBudget(
             (sum, entry) => sum + (entry.chf?.amount ?? 0),
             0,
           ),
-          usdForLayout: reported.reduce(
-            (sum, entry) => sum + (entry.chf?.usdForLayout ?? 0),
+          usdEquivalent: reported.reduce(
+            (sum, entry) => sum + (entry.chf?.usdEquivalent ?? 0),
             0,
           ),
+          ...oneChfRate(reported),
         }
       : undefined,
   };
+}
+
+/** The one CHF rate of several allocations; throws for two rates. */
+function oneChfRate(entries: { chf?: BudgetChf }[]) {
+  const rates = [
+    ...new Set(
+      entries.flatMap((entry) =>
+        entry.chf ? [`${entry.chf.chfPerUsd}|${entry.chf.rateYear}`] : [],
+      ),
+    ),
+  ];
+  if (rates.length !== 1) throw new Error(`CHF rates: ${rates.join(", ")}`);
+  const [chfPerUsd, rateYear] = rates[0].split("|").map(Number);
+  return { chfPerUsd, rateYear };
 }

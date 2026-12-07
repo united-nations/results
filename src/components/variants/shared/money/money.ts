@@ -12,7 +12,8 @@
  *   (their money is in the rest).
  * - All funding sources (regular budget, other assessed, voluntary) unless a
  *   view offers "Regular budget".
- * - Swiss francs (ITC) are converted at the UN budget rate (chf-rate.ts),
+ * - Swiss francs (ITC) come as their US dollar equivalent at the UN budget
+ *   rate (the source's `chf.usdEquivalent`; chf-rate.ts checks the rate),
  *   so every figure is one US dollar amount.
  * - Peacekeeping operations have their own budget and are not in this money.
  * - A zero row counts as not reported: every function returns null rather
@@ -28,7 +29,7 @@
 
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { programmeUnitKey } from "@/lib/secretariat-context";
-import { chfToUsd, expenditureYear } from "./chf-rate";
+import { chfBudgetRate, expenditureYear } from "./chf-rate";
 import {
   resultGroupBudget,
   type BudgetChf,
@@ -38,8 +39,8 @@ import {
 
 /** 2025 expenditure by funding source, in US dollars. */
 export type Money = {
-  /** All sources in US dollars (ITC's Swiss francs converted at the UN
-   * budget rate). */
+  /** All sources in US dollars (ITC's Swiss francs as their equivalent at
+   * the UN budget rate). */
   usd: number;
   regular: number;
   otherAssessed: number;
@@ -102,24 +103,39 @@ export function subtractMoney(a: Money, b: Money): Money {
   };
 }
 
-/** One allocation of the expenditure data as Money, in US dollars only:
- * ITC's Swiss francs are converted at the UN budget rate (chf-rate.ts),
- * not at the operational rate of the JSON's `chf.usdForLayout`. */
+/** One allocation of the expenditure data as Money, in US dollars only.
+ * ITC's Swiss francs are already in `amount` and `extrabudgetary` as their
+ * US dollar equivalent at the UN budget rate (`chf.usdEquivalent`, from
+ * the source): no second conversion. The source rate must be the rate of
+ * chf-rate.ts (the note on the page names it). */
 export function allocationMoney(allocation: {
   amount: number;
   values: BudgetFundingValues;
   chf?: BudgetChf;
 }): Money {
-  const operational = allocation.chf?.usdForLayout ?? 0;
-  const converted = allocation.chf ? chfToUsd(allocation.chf.amount) : 0;
-  return {
-    usd: allocation.amount - operational + converted,
+  if (allocation.chf) {
+    const rate = chfBudgetRate();
+    if (
+      allocation.chf.chfPerUsd !== rate.chfPerUsd ||
+      allocation.chf.rateYear !== rate.rateYear
+    )
+      throw new Error(
+        `CHF rate ${allocation.chf.chfPerUsd} (${allocation.chf.rateYear}) is not the rate of chf-rate.ts`,
+      );
+  }
+  const money = {
+    usd: allocation.amount,
     regular: allocation.values.regular_budget ?? 0,
     otherAssessed: allocation.values.other_assessed ?? 0,
-    voluntary:
-      (allocation.values.extrabudgetary ?? 0) - operational + converted,
+    voluntary: allocation.values.extrabudgetary ?? 0,
     chf: 0,
   };
+  for (const [key, value] of Object.entries(money))
+    if (!Number.isFinite(value))
+      throw new Error(
+        `Money ${key} is ${value}: ${JSON.stringify(allocation)}`,
+      );
+  return money;
 }
 
 /** US dollars of a Money on a basis (Swiss francs are separate: chfOf). */

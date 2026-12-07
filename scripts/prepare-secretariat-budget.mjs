@@ -1,12 +1,31 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { sameProgrammeRow } from "./lib/budget-row-match.mjs";
 
+// The Open UN input is pinned: read with `git show <commit>:<path>` from the
+// Open UN repository (default ../open; its working tree may hold newer,
+// unrelated changes), and its sha256 must equal the pinned value.
+// b53340e is the newest commit of Open UN main that changes this file.
+const sourcePin = {
+  commit: "b53340e95fd2d3164ea7381e7e4c4bffbc706f88",
+  path: "public/data/budget-ppb-expenditure-2025.json",
+  sha256: "d55341e8c6a6486e8e96e817831da7e15e0df2ede71efb9952e70e5983392d54",
+};
 const [openRoot = "../open"] = process.argv.slice(2);
-const sourcePath = "public/data/budget-ppb-expenditure-2025.json";
-const bytes = readFileSync(resolve(openRoot, sourcePath));
+const sourcePath = sourcePin.path;
+const bytes = execFileSync(
+  "git",
+  ["-C", resolve(openRoot), "show", `${sourcePin.commit}:${sourcePin.path}`],
+  { maxBuffer: 256 * 1024 * 1024 },
+);
+assert.equal(
+  createHash("sha256").update(bytes).digest("hex"),
+  sourcePin.sha256,
+  `${sourcePin.path} at ${sourcePin.commit} is not the pinned file`,
+);
 const source = JSON.parse(bytes);
 const results = JSON.parse(readFileSync("data/ppb-2027.json"));
 assert.equal(source.meta.edition, results.edition);
@@ -60,6 +79,46 @@ const descendants = (node) =>
     child,
     ...descendants(child),
   ]);
+// ITC reports its extrabudgetary spending in Swiss francs. The source
+// (Open UN b53340e) gives the printed CHF amount and its US dollar
+// equivalent at the UN budget rate (CHF 0.7737 per USD, A/80/480, para. 4);
+// the expenditure values (`extrabudgetary`, `amount`) already hold that
+// US dollar equivalent. The site shows `amount` as US dollars and never
+// converts the francs again.
+const chfOf = (node) => {
+  const { amount, usdEquivalent, chfPerUsd, rateYear } = node.chf;
+  for (const [name, value] of Object.entries({ amount, usdEquivalent }))
+    assert.ok(Number.isFinite(value), `${node.id}: chf.${name} ${value}`);
+  const rate = Number(chfPerUsd);
+  assert.ok(
+    Number.isFinite(rate) && rate > 0,
+    `${node.id}: chfPerUsd ${chfPerUsd}`,
+  );
+  assert.ok(Number.isInteger(rateYear), `${node.id}: rateYear ${rateYear}`);
+  // The US dollars are the francs at the stated rate (to the cent).
+  assert.ok(
+    Math.abs(amount / rate - usdEquivalent) < 0.01,
+    `${node.id}: CHF ${amount} / ${rate} is not USD ${usdEquivalent}`,
+  );
+  const extrabudgetary = node.metricValues?.expenditure?.extrabudgetary;
+  assert.ok(
+    typeof extrabudgetary === "number" &&
+      extrabudgetary >= usdEquivalent - 0.01,
+    `${node.id}: extrabudgetary ${extrabudgetary} does not hold the CHF equivalent`,
+  );
+  return { amount, usdEquivalent, chfPerUsd: rate, rateYear };
+};
+const sumChf = (a, b) => {
+  if (!a || !b) return a ?? b;
+  assert.equal(a.chfPerUsd, b.chfPerUsd, "Two CHF rates in one sum");
+  assert.equal(a.rateYear, b.rateYear, "Two CHF rate years in one sum");
+  return {
+    amount: a.amount + b.amount,
+    usdEquivalent: a.usdEquivalent + b.usdEquivalent,
+    chfPerUsd: a.chfPerUsd,
+    rateYear: a.rateYear,
+  };
+};
 const record = (node) => {
   const values = Object.fromEntries(
     fundingSources.flatMap((key) => {
@@ -71,11 +130,7 @@ const record = (node) => {
   return {
     amount: Object.values(values).reduce((sum, value) => sum + value, 0),
     values,
-    ...(node.chf
-      ? {
-          chf: { amount: node.chf.amount, usdForLayout: node.chf.usdForLayout },
-        }
-      : {}),
+    ...(node.chf ? { chf: chfOf(node) } : {}),
     nodeIds: [node.id],
     sources: [
       ...new Set(
@@ -106,14 +161,7 @@ const add = (target, key, node) => {
         : [];
     }),
   );
-  const chf =
-    previous.chf || entry.chf
-      ? {
-          amount: (previous.chf?.amount ?? 0) + (entry.chf?.amount ?? 0),
-          usdForLayout:
-            (previous.chf?.usdForLayout ?? 0) + (entry.chf?.usdForLayout ?? 0),
-        }
-      : undefined;
+  const chf = sumChf(previous.chf, entry.chf);
   target[key] = {
     amount: previous.amount + entry.amount,
     values,

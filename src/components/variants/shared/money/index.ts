@@ -48,9 +48,4 @@ export {
 } from "./scope";
 export { MoneyFigure } from "./MoneyFigure";
 export { MoneySplitBar } from "./MoneySplitBar";
-export {
-  chfBudgetRate,
-  chfToUsd,
-  expenditureYear,
-  type ChfBudgetRate,
-} from "./chf-rate";
+export { chfBudgetRate, expenditureYear, type ChfBudgetRate } from "./chf-rate";

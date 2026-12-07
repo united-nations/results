@@ -1,4 +1,4 @@
-/* The one place for the Swiss franc conversion (OpenUN's rule,
+/* The UN budget rate for Swiss francs (OpenUN's rule,
  * /home/agent/open/python/ppb_chf_layout.py and
  * data/un-chf-budget-rates.json there).
  *
@@ -7,8 +7,10 @@
  * convention of the annual report's ITC notes). These are budget-rate USD
  * equivalents, not transaction-date USD expenditure.
  *
- * Do not use `chf.usdForLayout` of the expenditure JSON: it uses the UN
- * operational rate (1.2018 USD per CHF), not the budget rate. */
+ * Since Open UN b53340e the expenditure data holds that equivalent itself
+ * (`chf.usdEquivalent`, already in `amount` and `extrabudgetary`). The site
+ * does not convert again: this file names the rate for the page note and
+ * checks that the data used the same rate (money.ts allocationMoney). */
 
 export type ChfBudgetRate = {
   /** CHF per USD. */
@@ -43,9 +45,4 @@ export function chfBudgetRate(year = expenditureYear): ChfBudgetRate {
       `No UN budget CHF rate stored for ${year + 1} (spending year ${year})`,
     );
   return rate;
-}
-
-/** Swiss francs in US dollars at the UN budget rate. */
-export function chfToUsd(chf: number, year = expenditureYear) {
-  return chf / chfBudgetRate(year).chfPerUsd;
 }
