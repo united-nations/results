@@ -18,7 +18,6 @@ import {
 } from "../shared/filter";
 import {
   countsLine,
-  formatCount,
   kit,
   Loading,
   PlanMeter,
@@ -275,12 +274,10 @@ export default function View({ context }: DeliverableViewProps) {
       aria-label="Secretariat deliverables in numbers"
       className="pt-8 pb-16"
     >
-      <DisplayTitle
-        as="h2"
-        lead={`${formatCount(filter.matches.length)} ${filter.matches.length === 1 ? "output" : "outputs"}`}
-      >
-        {" "}
-        planned for 2025: meetings, documents, training, publications
+      {/* A fixed title without numbers; filters do not change it (owner,
+          7 Dec 2026). */}
+      <DisplayTitle as="h2" lead="The work behind the results">
+        : meetings, documents, training and publications
       </DisplayTitle>
       <p className="mt-3 text-[15px] text-muted-foreground">
         {countsLine(filter.matches)}.

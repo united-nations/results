@@ -203,27 +203,23 @@ export function CountryResultsFrameworks({
     );
   }, [results, countries]);
 
-  // First country: the one in the address (?country=KEN), else the default
-  // framework with indicator results. Results load on the client only, so
-  // reading the address here never runs on the server.
+  // First country: only the one in the address (?country=KEN). With none,
+  // no country shows until the reader picks one (owner, 7 Dec 2026).
+  // Results load on the client only, so reading the address here never
+  // runs on the server.
   const initial = useMemo(() => {
     if (!results) return undefined;
     const asked = new URLSearchParams(window.location.search)
       .get("country")
       ?.toUpperCase();
-    if (asked && countries[asked]) return { code: asked, featured: false };
-    const fallback = Object.entries(countries).find(([, country]) =>
-      country.plan_ids.includes(results.defaultPlanId),
-    )?.[0];
-    return { code: fallback ?? entries[0][0], featured: true };
-  }, [results, countries, entries]);
-  const selected = chosen ?? initial?.code;
-  const featured = !chosen && !!initial?.featured;
+    return asked && countries[asked] ? asked : undefined;
+  }, [results, countries]);
+  const selected = chosen ?? initial;
 
   // A deep link (?country=GHA) lands on the country section.
   const deepLinked = useRef(false);
   useEffect(() => {
-    if (deepLinked.current || !initial || initial.featured) return;
+    if (deepLinked.current || !initial) return;
     deepLinked.current = true;
     document
       .getElementById("country-dossier")
@@ -397,13 +393,21 @@ export function CountryResultsFrameworks({
         </p>
       </section>
 
+      {!selected && (
+        <p
+          id="country-dossier"
+          className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
+        >
+          Select a country above — in the search, on the map or in the list — to
+          see its plan here.
+        </p>
+      )}
       {selected && results && entry && (
         <CountryGateway
           key={selected}
           code={selected}
           manifest={manifest}
           annual={annual}
-          featured={featured}
           onChangeCountry={() => scrollTo(explorer.current)}
         />
       )}
@@ -415,7 +419,6 @@ export function CountryResultsFrameworks({
           annual={annual}
           results={results.frameworks}
           withResults={withResults}
-          featured={featured}
           onSelect={select}
           onChangeCountry={() => scrollTo(explorer.current)}
         />

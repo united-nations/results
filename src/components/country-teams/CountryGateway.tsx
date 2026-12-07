@@ -72,13 +72,11 @@ export function CountryGateway({
   code,
   manifest,
   annual,
-  featured,
   onChangeCountry,
 }: {
   code: string;
   manifest: UninfoManifest;
   annual: UninfoAnnualExpenditure;
-  featured: boolean;
   onChangeCountry: () => void;
 }) {
   const country = manifest.countries[code];
@@ -110,7 +108,10 @@ export function CountryGateway({
   return (
     <section
       aria-labelledby="country-dossier-title"
-      className={cn(styles.reveal, "mt-14 scroll-mt-24")}
+      className={cn(
+        styles.reveal,
+        "mt-14 scroll-mt-24 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 sm:px-10 sm:py-10",
+      )}
       id="country-dossier"
     >
       <CountryIntro
@@ -119,7 +120,6 @@ export function CountryGateway({
         annual={annual}
         planId={planId}
         plan={plan}
-        featured={featured}
         onPlanChange={setPlanId}
         onChangeCountry={onChangeCountry}
       />

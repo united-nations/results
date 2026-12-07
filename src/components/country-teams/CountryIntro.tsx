@@ -217,7 +217,6 @@ export function CountryIntro({
   annual,
   planId,
   plan,
-  featured,
   onPlanChange,
   onChangeCountry,
   children,
@@ -227,7 +226,6 @@ export function CountryIntro({
   annual: UninfoAnnualExpenditure;
   planId: number;
   plan: UninfoPlan | undefined;
-  featured: boolean;
   onPlanChange: (planId: number) => void;
   onChangeCountry: () => void;
   children?: ReactNode;
@@ -248,10 +246,10 @@ export function CountryIntro({
     : country.name;
 
   return (
-    <div className="rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 sm:px-10 sm:py-10">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Eyebrow>
-          {featured ? "Featured country team" : "UN country team"}
+          UN country team
           {region && ` · ${region}`}
         </Eyebrow>
         <button

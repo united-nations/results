@@ -208,12 +208,11 @@ test("search opens a country with its plan, priorities and a priority panel", as
 test("indicators show a status summary, page in steps and open a panel", async ({
   page,
 }) => {
-  await page.goto(page_);
-  const featured = Object.entries(manifest.countries).find(([, country]) =>
-    country.plan_ids.includes(results.defaultPlanId),
-  )![1].name;
-  const section = countrySection(page, featured);
-  await expect(section.getByText(/^Featured country team/)).toBeVisible();
+  const [code, country] = Object.entries(manifest.countries).find(([, item]) =>
+    item.plan_ids.includes(results.defaultPlanId),
+  )!;
+  await page.goto(`${page_}&country=${code}`);
+  const section = countrySection(page, country.name);
   const indicators = section.getByRole("region", { name: "What changed" });
   await expect(
     indicators.getByRole("group", { name: "Filter by status" }),
@@ -267,7 +266,7 @@ test("indicators show a status summary, page in steps and open a panel", async (
   ).toHaveAttribute("target", "_blank");
 });
 
-test("?country= opens that country; an unknown code falls back to the featured one", async ({
+test("?country= opens that country; without one or with an unknown code, no country shows", async ({
   page,
 }) => {
   await page.goto(`${page_}&country=col`);
@@ -280,8 +279,11 @@ test("?country= opens that country; an unknown code falls back to the featured o
     colombia.getByRole("region", { name: "What changed" }),
   ).toBeVisible();
 
-  await page.goto(`${page_}&country=XXX`);
-  await expect(page.getByText(/^Featured country team/)).toBeVisible();
+  for (const address of [page_, `${page_}&country=XXX`]) {
+    await page.goto(address);
+    await expect(page.getByText(/^Select a country above/)).toBeVisible();
+    await expect(page.getByText(/^UN country team/)).toHaveCount(0);
+  }
 
   // A country without indicators on the page says so.
   await page.goto(`${page_}&country=SDN`);

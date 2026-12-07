@@ -258,13 +258,6 @@ export function Mosaic({
               height: Math.max(0, h),
             }}
           >
-            {(group.goal || (w >= 280 && h >= 220)) && (
-              <span aria-hidden className={styles.tileGhost}>
-                {group.goal
-                  ? group.goal.number || ""
-                  : Icon && <Icon strokeWidth={1.25} />}
-              </span>
-            )}
             {size === "xs" || size === "sm" ? (
               <span aria-hidden className={styles.tileTiny}>
                 {group.goal

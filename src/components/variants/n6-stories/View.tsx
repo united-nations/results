@@ -48,20 +48,6 @@ import styles from "./stories.module.css";
  * 3.5rem + 0.5rem). Chapters use it as scroll-margin-top (4.5rem). */
 const barHeight = 72;
 
-const numberWords = [
-  "No",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-];
-
 type NavEntry = {
   level: BudgetLevel;
   /** The row this level was left from (its data-nav-key). */
@@ -326,14 +312,6 @@ export default function View(props: VariantProps) {
       filter.isSet ? new Set(filter.matches.map((result) => result.id)) : null,
     [filter.isSet, filter.matches],
   );
-  // Every chapter is a priority area (buildStories stops on another area).
-  const photoStories = stories.length;
-  const filteredLead =
-    shown.length === 0
-      ? "No priority area"
-      : shown.length === 1
-        ? shown[0].title
-        : `${numberWords[shown.length] ?? shown.length} priority areas`;
 
   // A chapter chip changes the whole sentence; keep that chapter where the
   // reader sees it while the chapters above it change.
@@ -484,26 +462,11 @@ export default function View(props: VariantProps) {
         />
 
         <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
-          {filter.isSet && filter.ready ? (
-            // With a filter the title says what is left (F5): the priority
-            // areas; one area: its name; none: so.
-            <DisplayTitle lead={filteredLead} className="max-w-5xl">
-              {" "}
-              {shown.length === 0
-                ? "has results that fit this sentence"
-                : `· ${filter.matches.length.toLocaleString("en")} ${shown.length === 1 ? "" : "matching "}${filter.matches.length === 1 ? "result" : "results"}`}
-            </DisplayTitle>
-          ) : (
-            <DisplayTitle
-              lead={`${numberWords[photoStories] ?? photoStories} priority areas`}
-              className="max-w-5xl"
-            >
-              {/* No break before the dash (S2). */}
-              {
-                "\u00a0— the results, who they serve, and the programmes behind them"
-              }
-            </DisplayTitle>
-          )}
+          {/* One fixed title about the results; filters do not change it
+              (owner, 7 Dec 2026): the sentence below says what fits. */}
+          <DisplayTitle lead="What the Secretariat does," className="max-w-5xl">
+            {" for whom, and what it achieves in its priority areas"}
+          </DisplayTitle>
         </header>
 
         {/* The compact sentence (C4), sticky under the site header, on a

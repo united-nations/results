@@ -299,7 +299,6 @@ export function CountryDossier({
   annual,
   results,
   withResults,
-  featured,
   onSelect,
   onChangeCountry,
 }: {
@@ -308,7 +307,6 @@ export function CountryDossier({
   annual: UninfoAnnualExpenditure;
   results: ResultFramework[];
   withResults: Set<string>;
-  featured: boolean;
   onSelect: (code: string) => void;
   onChangeCountry: () => void;
 }) {
@@ -360,7 +358,10 @@ export function CountryDossier({
   return (
     <section
       aria-labelledby="country-dossier-title"
-      className={cn(styles.reveal, "mt-14 scroll-mt-24")}
+      className={cn(
+        styles.reveal,
+        "mt-14 scroll-mt-24 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 sm:px-10 sm:py-10",
+      )}
       id="country-dossier"
     >
       <CountryIntro
@@ -369,7 +370,6 @@ export function CountryDossier({
         annual={annual}
         planId={planId}
         plan={plan}
-        featured={featured}
         onPlanChange={(id) => {
           setPlanId(id);
           setShowAll(false);

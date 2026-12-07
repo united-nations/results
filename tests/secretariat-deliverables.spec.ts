@@ -83,9 +83,10 @@ test("the default In numbers view shows its headline and filters by office throu
     exact: true,
   });
   const headline = region.getByRole("heading", { level: 2 }).first();
-  await expect(headline).toHaveText(
-    new RegExp(`^${total} outputs planned for 2025`),
-  );
+  // A fixed title, without numbers; filters do not change it.
+  const title =
+    "The work behind the results: meetings, documents, training and publications";
+  await expect(headline).toHaveText(title);
   await region
     .getByRole("button", { name: "Office: any office", exact: true })
     .click();
@@ -97,7 +98,7 @@ test("the default In numbers view shows its headline and filters by office throu
     exact: true,
   });
   await expect(office).toBeVisible();
-  await expect(headline).not.toHaveText(new RegExp(`^${total} outputs`));
+  await expect(headline).toHaveText(title);
 
   // The URL alone restores the filter.
   await page.goto("/secretariat/deliverables/?by=entity:dppa");
