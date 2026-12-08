@@ -23,7 +23,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${roboto.variable} antialiased`}>
+    <html
+      lang="en"
+      className={`${roboto.variable} antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-screen flex-col">
         {children}
         {siteConfig.analytics.scriptUrl && siteConfig.analytics.websiteId && (

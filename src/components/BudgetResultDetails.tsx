@@ -60,26 +60,42 @@ function figureCaption(figure: Figure) {
  * figure carries its printed caption, a citation with its page ("A/81/6
  * (Sect. 15), Figure 15.IV, p. 15") and "Show original" (the printed
  * caption, heading, unit line, notes and, for a figure, the values as
- * printed); the printed notes show under the figure. `skipFigures`:
- * labels of figures drawn elsewhere (the result panel's key figure). */
+ * printed); the printed notes show under the figure. `skipFigures`,
+ * `skipTables`: labels of figures and tables shown elsewhere (the result
+ * panel's key figure or statement). `panel` (inside a side-panel
+ * section, r10 kit): h4 headings, and each citation is the `i` mark
+ * beside the caption or table name ("Source of Table 9.4"), not a lone
+ * icon under it. */
 export function BudgetResultDetails({
   result,
   edition,
   citations = false,
   skipFigures,
+  skipTables,
+  panel = false,
 }: {
   result: BudgetResult;
   edition: number;
   citations?: boolean;
   skipFigures?: ReadonlySet<string>;
+  skipTables?: ReadonlySet<string>;
+  panel?: boolean;
 }) {
   const tables = new Map(result.tables.map((table) => [table.label, table]));
+  const Heading = panel ? "h4" : "h3";
+  const measures = skipTables
+    ? result.measures.filter((measure) => !skipTables.has(measure.table))
+    : result.measures;
+  const notesClass = panel
+    ? "space-y-1 text-[length:var(--panel-meta)] leading-[1.4] text-muted-foreground"
+    : `${typography.caption} space-y-1`;
   return (
     <>
       {result.narrative && <BudgetProse paragraphs={[result.narrative]} />}
-      {result.measures.length > 0 && (
+      {measures.length > 0 && (
         <BudgetMeasures
-          measures={result.measures}
+          measures={measures}
+          headingLevel={panel ? 4 : 3}
           source={
             citations
               ? (label) => {
@@ -91,13 +107,24 @@ export function BudgetResultDetails({
                   return (
                     <div className="space-y-2">
                       {table.notes && (
-                        <div className={`${typography.caption} space-y-1`}>
+                        <div className={notesClass}>
                           {table.notes.split(" | ").map((note) => (
                             <p key={note}>{note}</p>
                           ))}
                         </div>
                       )}
-                      <SourceCitation {...instrumentSource(result, table)} />
+                      {panel ? (
+                        <p className="flex flex-wrap items-center gap-x-1.5 text-[length:var(--panel-meta)] text-muted-foreground">
+                          {label}
+                          <SourceCitation
+                            {...instrumentSource(result, table)}
+                            variant="mark"
+                            label={`Source of ${label}`}
+                          />
+                        </p>
+                      ) : (
+                        <SourceCitation {...instrumentSource(result, table)} />
+                      )}
                     </div>
                   );
                 }
@@ -129,11 +156,25 @@ export function BudgetResultDetails({
         );
         return (
           <section key={figureIndex} className="space-y-2 border-t pt-4">
-            <h3 className={typography.subTitle}>
-              {citations
-                ? figureCaption(figure)
-                : title || "Performance measure"}
-            </h3>
+            {panel ? (
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <Heading className="text-[length:var(--panel-sub)] leading-[1.4] font-semibold">
+                  {figureCaption(figure)}
+                </Heading>
+                <SourceCitation
+                  {...instrumentSource(result, figure)}
+                  extra={<PrintedValues figure={figure} />}
+                  variant="mark"
+                  label={`Source of ${figure.label}`}
+                />
+              </div>
+            ) : (
+              <Heading className={typography.subTitle}>
+                {citations
+                  ? figureCaption(figure)
+                  : title || "Performance measure"}
+              </Heading>
+            )}
             {series ? (
               [...byUnit].map(([percent, items]) => (
                 <BudgetTimeChart
@@ -151,13 +192,13 @@ export function BudgetResultDetails({
               />
             )}
             {citations && figure.notes && (
-              <div className={`${typography.caption} space-y-1`}>
+              <div className={notesClass}>
                 {figure.notes.split(" | ").map((note) => (
                   <p key={note}>{note}</p>
                 ))}
               </div>
             )}
-            {citations && (
+            {citations && !panel && (
               <SourceCitation
                 {...instrumentSource(result, figure)}
                 extra={<PrintedValues figure={figure} />}

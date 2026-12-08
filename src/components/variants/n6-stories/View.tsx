@@ -633,10 +633,14 @@ export default function View(props: VariantProps) {
           context={context}
         />
 
-        <header className="pt-2 pb-6 sm:pt-4 sm:pb-8">
+        <header className="pt-2 pb-6 sm:pt-4 sm:pb-8" data-page-title="repeat">
           {/* One fixed title about the results; filters do not change it
               (owner, 7 Dec 2026): the sentence below says what fits. */}
-          <DisplayTitle lead="What the Secretariat does," className="max-w-5xl">
+          <DisplayTitle
+            lead="What the Secretariat does,"
+            size="page"
+            className="max-w-5xl"
+          >
             {" for whom, and what it achieves in its priority areas"}
           </DisplayTitle>
         </header>

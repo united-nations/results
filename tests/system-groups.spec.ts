@@ -4,32 +4,26 @@ import { readFileSync } from "node:fs";
 type Entity = {
   code: string;
   sdgSpending: Record<string, number>;
-  primarySdg: number;
   category: string;
   strategicPlan: string | null;
 };
 const snapshot = JSON.parse(readFileSync("data/system-entities.json", "utf8"));
-const functions = JSON.parse(
-  readFileSync("data/system-entity-functions-2025.json", "utf8"),
-);
 const entities: Entity[] = snapshot.entities;
-const percent = (share: number) =>
-  new Intl.NumberFormat("en", {
-    style: "percent",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(share);
+const goals: { number: number; name: string }[] = snapshot.goals.filter(
+  (goal: { number: number }) => goal.number !== 0,
+);
 
 /** Card titles: the CEB code, or a short name (see entityTitle). */
 const title = (code: string) =>
   code === "Peacekeeping Operations" ? "Peacekeeping" : code;
+const byTitle = (a: string, b: string) => a.localeCompare(b, "en");
 
-const mosaic = (
-  page: Page,
-  lens: "goal" | "function" | "type of organization",
-) => page.getByRole("group", { name: new RegExp(`^Spending by ${lens}`) });
-const tiles = (page: Page, lens: Parameters<typeof mosaic>[1]) =>
-  mosaic(page, lens).getByRole("button");
+const goalTiles = (page: Page) =>
+  page
+    .getByRole("list", { name: "Show the organizations of a Goal" })
+    .getByRole("button");
+const goalTile = (page: Page, goal: number) =>
+  page.getByRole("button", { name: new RegExp(`^Goal ${goal},`) });
 const cardNames = (page: Page) =>
   page
     .getByRole("list", { name: "Organizations", exact: true })
@@ -38,97 +32,90 @@ const cardNames = (page: Page) =>
 
 /** Load the page and wait until it is interactive (dev builds hydrate late). */
 async function open(page: Page, search = "") {
-  await page.goto(`/system/${search}`);
+  await page.goto(`/system/organizations/${search}`);
   await page.waitForLoadState("networkidle");
 }
 
-test("the three groupings switch the mosaic, and the five Ps rearrange the same goals", async ({
+test("Goal and type of organization; the five Ps rearrange the same 17 Goals", async ({
   page,
 }) => {
   await open(page);
-  const lens = page.getByRole("radiogroup", { name: "Group spending by" });
-  await expect(lens.getByRole("radio", { name: "By Goal" })).toBeChecked();
-  await expect(tiles(page, "goal")).toHaveCount(snapshot.goals.length);
-  for (const goal of snapshot.goals) {
-    const label =
-      goal.number === 0 ? /^Other mandated work\./ : `Goal ${goal.number}:`;
-    await expect(
-      mosaic(page, "goal").getByRole("button", { name: label }).first(),
-    ).toHaveAccessibleName(new RegExp(`${percent(goal.share)} of 2025`));
-  }
+  const lens = page.getByRole("radiogroup", { name: "Show organizations by" });
+  await expect(lens.getByRole("radio", { name: "Goal" })).toBeChecked();
+  await expect(goalTiles(page)).toHaveCount(17);
+  await expect(
+    page.getByRole("link", { name: /For expenditure by Goal, see Open UN/ }),
+  ).toHaveAttribute("href", "https://open.un.org/system/goals/?year=2025");
 
-  const pillars = page.getByRole("button", {
-    name: "Group goals",
-  });
+  const pillars = page.getByRole("button", { name: "Group by the five Ps" });
   await pillars.click();
   await expect(pillars).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/pillars=1/);
-  await expect(tiles(page, "goal")).toHaveCount(snapshot.goals.length);
+  for (const name of ["People", "Planet", "Prosperity", "Peace", "Partnership"])
+    await expect(
+      page.getByRole("list", {
+        name: `Show the organizations of a Goal: ${name}`,
+      }),
+    ).toBeVisible();
+  // Grouped, the 17 tiles stay in two rows on a desktop screen.
+  const tops = await page
+    .getByRole("button", { name: /^Goal \d+,/ })
+    .evaluateAll((tiles) =>
+      tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
+    );
+  expect(tops).toHaveLength(17);
+  expect(new Set(tops).size).toBe(2);
 
-  await lens.getByRole("radio", { name: "By function" }).click();
-  await expect(tiles(page, "function")).toHaveCount(functions.functions.length);
+  await lens.getByRole("radio", { name: "Type of organization" }).click();
+  await expect(page).toHaveURL(/by=system/);
+  await expect(goalTiles(page)).toHaveCount(0);
   await expect(
-    page.getByRole("button", {
-      name: "Group goals",
-    }),
-  ).toHaveCount(0);
-
-  await lens.getByRole("radio", { name: "By type of organization" }).click();
-  await expect(tiles(page, "type of organization")).toHaveCount(
-    snapshot.categories.length,
-  );
+    page
+      .getByRole("navigation", { name: "Types of organization" })
+      .getByRole("link"),
+  ).toHaveCount(snapshot.categories.length);
   await expect(
-    mosaic(page, "type of organization").getByRole("button", {
-      name: /UN Secretariat and peacekeeping\./,
+    page.getByRole("heading", {
+      level: 2,
+      name: "UN Secretariat and peacekeeping",
     }),
-  ).toHaveCount(1);
+  ).toBeVisible();
+  // No money anywhere on the cards.
+  for (const text of await page.getByRole("article").allTextContents())
+    expect(text).not.toMatch(/\$|spent|spending/);
 });
 
-test("a Goal lists every organization that spends on it, largest first, and is in the URL", async ({
+test("a Goal lists its organizations (CEB), largest expenditure on the Goal first, and is in the URL", async ({
   page,
 }) => {
   await open(page);
-  const peace = mosaic(page, "goal").getByRole("button", {
-    name: /^Goal 16:/,
-  });
+  const peace = goalTile(page, 16);
   await peace.click();
   await expect(peace).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/group=sdg-16/);
   await expect(
     page.getByRole("heading", {
-      level: 3,
-      name: snapshot.goals.find(
-        (goal: { number: number }) => goal.number === 16,
-      ).name,
+      level: 2,
+      name: goals.find((goal) => goal.number === 16)!.name,
     }),
   ).toBeVisible();
-  const spenders = entities
+  await expect(
+    page.getByRole("link", { name: /Goal 16 expenditure on Open UN/ }),
+  ).toHaveAttribute("href", /#sdg=16$/);
+  // Owner, 8 Dec 2026: largest expenditure on the Goal first (CEB), A–Z
+  // on a tie; the cards show no amounts.
+  const expected = entities
     .filter((entity) => entity.sdgSpending["16"] > 0)
-    .sort((a, b) => b.sdgSpending["16"] - a.sdgSpending["16"]);
-  expect(await cardNames(page)).toEqual(
-    spenders.map((entity) => title(entity.code)),
-  );
+    .sort(
+      (a, b) =>
+        b.sdgSpending["16"] - a.sdgSpending["16"] ||
+        byTitle(title(a.code), title(b.code)),
+    )
+    .map((entity) => title(entity.code));
+  expect(await cardNames(page)).toEqual(expected);
   await page.getByRole("button", { name: "All organizations" }).click();
   await expect(peace).toHaveAttribute("aria-pressed", "false");
   await expect(page).not.toHaveURL(/group=/);
-
-  await page
-    .getByRole("radiogroup", { name: "Group spending by" })
-    .getByRole("radio", { name: "By function" })
-    .click();
-  await expect(page).toHaveURL(/by=function/);
-  for (const item of functions.functions) {
-    await mosaic(page, "function")
-      .getByRole("button", { name: new RegExp(`: ${item.label}\\.`) })
-      .click();
-    const expected = entities
-      .filter(
-        (entity) =>
-          (functions.entities[entity.code]?.spending[item.key] ?? 0) > 0,
-      )
-      .map((entity) => title(entity.code));
-    expect((await cardNames(page)).sort()).toEqual(expected.sort());
-  }
 });
 
 test("a shared link opens the same Goal and organization panel", async ({
@@ -137,13 +124,86 @@ test("a shared link opens the same Goal and organization panel", async ({
   await open(page, "?group=sdg-3&org=WHO");
   const panel = page.getByRole("dialog");
   await expect(panel.getByRole("heading", { level: 2 })).toContainText("WHO");
+  await expect(
+    panel.getByRole("heading", {
+      level: 3,
+      name: "What did WHO achieve in 2025?",
+    }),
+  ).toBeVisible();
+  await expect(panel.locator("blockquote")).toHaveCount(0);
+  // Visible, not behind a mark: where the highlights come from.
+  await expect(panel).toContainText("Selected highlights from its report:");
+  // Each result card: an arrow button "Read more" at the report page; the
+  // page number is only in its name, not in the text.
+  const readMore = panel
+    .getByRole("link", { name: /^Read more in the WHO report, page \d+/ })
+    .first();
+  await expect(readMore).toBeVisible();
+  await expect(readMore).toHaveText("Read more");
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(page).not.toHaveURL(/org=/);
   await expect(page).toHaveURL(/group=sdg-3/);
+  await expect(goalTile(page, 3)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("cards: version B browses the results with two buttons and no automatic change", async ({
+  page,
+}) => {
+  await open(page, "?orgcard=browse");
+  // The card versions: a labelled group in the prototype bar, the only
+  // text switch is gone (owner: short texts).
+  const cardGroup = page.getByRole("radiogroup", { name: "Card", exact: true });
+  await expect(cardGroup).toBeVisible();
   await expect(
-    mosaic(page, "goal").getByRole("button", { name: /^Goal 3:/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+    cardGroup.getByRole("radio", { name: "Browse results" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("radiogroup", { name: "Result text" }),
+  ).toHaveCount(0);
+  const carousel = page.getByRole("group", { name: "Results of WFP" });
+  await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
+  const next = carousel.getByRole("button", { name: "Next result" });
+  await next.click();
+  await expect(
+    carousel.getByText("Result 2 of", { exact: false }),
+  ).toBeAttached();
+  await carousel.getByRole("button", { name: "Previous result" }).click();
+  await expect(
+    carousel.getByText("Result 1 of", { exact: false }),
+  ).toBeAttached();
+});
+
+test("cards: version C rotates calmly, with a page-level Pause button", async ({
+  page,
+}) => {
+  await open(page, "?orgcard=live");
+  await expect(
+    page
+      .getByRole("radiogroup", { name: "Card", exact: true })
+      .getByRole("radio", { name: "Rotating results" }),
+  ).toBeChecked();
+  const pause = page.getByRole("button", { name: "Pause rotating results" });
+  await expect(pause).toBeVisible();
+  await pause.click();
+  await expect(
+    page.getByRole("button", { name: "Play rotating results" }),
+  ).toBeVisible();
+  // The manual buttons stay.
+  const carousel = page.getByRole("group", { name: "Results of WFP" });
+  await expect(
+    carousel.getByRole("button", { name: "Next result" }),
+  ).toBeVisible();
+});
+
+test("cards: under reduced motion version C does not move and has no Pause button", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "?orgcard=live");
+  await expect(
+    page.getByRole("button", { name: /rotating results/ }),
+  ).toHaveCount(0);
 });
 
 test("the UN Secretariat card links to this site's Secretariat results; its panel says why the total differs", async ({
@@ -157,8 +217,6 @@ test("the UN Secretariat card links to this site's Secretariat results; its pane
     card.getByRole("link", { name: "Secretariat results" }),
   ).toHaveAttribute("href", /\/secretariat\/results\/$/);
   await expect(card).toContainText("Departments and offices");
-  await expect(card).not.toContainText("CEB scope");
-  await expect(page.getByText("Plans not yet linked")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Peacekeeping", exact: true }),
   ).toBeVisible();
@@ -167,18 +225,26 @@ test("the UN Secretariat card links to this site's Secretariat results; its pane
     .getByRole("button", { name: "UN Secretariat", exact: true })
     .click();
   const panel = page.getByRole("dialog");
+  await expect(panel).toContainText(/Expenditure in 2025: \$/);
+  await panel
+    .getByRole("button", { name: "About the expenditure figure" })
+    .click();
   await expect(panel).toContainText(
     /The Secretariat pages show \$[\d.]+B for 2025: the programme budget/,
   );
-  // UNODC is part of the Secretariat money: the scope note does not name
-  // it. Its report is listed under "Departments and offices", by its own
-  // title.
-  await expect(panel.getByText(/The Secretariat pages show/)).not.toContainText(
-    "UNODC",
+  await expect(
+    panel.getByRole("link", { name: /Revenue, expenditure and staff/ }),
+  ).toHaveAttribute(
+    "href",
+    /^https:\/\/open\.un\.org\/system\/organizations\//,
   );
   await expect(
+    panel.getByRole("link", { name: /Where it sits in the UN system/ }),
+  ).toHaveAttribute("href", "https://systemchart.un.org/");
+  // Department reports, by their own titles.
+  await expect(
     panel
-      .getByRole("list", { name: "Departments and offices" })
+      .getByRole("region", { name: "Which reports cover its departments?" })
       .getByRole("link", { name: /UNODC Annual Report 2025/ }),
   ).toBeVisible();
   await expect(panel).not.toContainText("OCHA Annual Report");
@@ -194,9 +260,9 @@ test("search filters organizations across groupings, reports no match and fits a
   await search.fill("wfp");
   await expect(status).toHaveText("1 organization");
   expect(await cardNames(page)).toEqual(["WFP"]);
-  for (const label of ["By function", "By type of organization", "By goal"]) {
+  for (const label of ["Type of organization", "Goal"]) {
     await page
-      .getByRole("radiogroup", { name: "Group spending by" })
+      .getByRole("radiogroup", { name: "Show organizations by" })
       .getByRole("radio", { name: label })
       .click();
     await expect(search).toHaveValue("wfp");
@@ -218,9 +284,10 @@ test("an organization card opens its side panel with plan links, and Escape retu
 }) => {
   await open(page);
   const entity = entities.find((item) => item.strategicPlan)!;
-  const opener = page
-    .getByRole("list", { name: "Organizations", exact: true })
-    .getByRole("button", { name: entity.code, exact: true });
+  const opener = page.getByRole("button", {
+    name: title(entity.code),
+    exact: true,
+  });
   await opener.click();
   const panel = page.getByRole("dialog");
   await expect(panel).toBeVisible();

@@ -113,6 +113,10 @@ export type ExtractedResult = {
   sourceTitle?: string;
   quote: string;
   statement: string;
+  /** The statement with words removed (the organization as subject, the
+   * plain "in 2025"); proven by scripts/lib/headlines.mjs (Tier 1). Absent
+   * when no word can go: the page then shows the statement. */
+  headline?: string;
   level: ResultLevel;
   attribution: Attribution;
   partners?: string[];
@@ -139,6 +143,8 @@ export type ExtractedSource = {
   /** PDF reports: pdfSha256; web reports: webPages (no PDF). */
   report: {
     url: string;
+    /** The report's own title (Organizations panel). */
+    title?: string;
     pdfSha256?: string;
     webPages?: { page: number; url: string; sha256: string }[];
     symbol?: string | null;

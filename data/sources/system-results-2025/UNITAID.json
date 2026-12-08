@@ -171,6 +171,9 @@
       "section": "KPI 2.2",
       "quote": "For calendar year 2025, 99 peer reviewed publications supported by Unitaid funding were reported by Unitaid implementing partners.",
       "statement": "In 2025, Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "headline": "Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [
@@ -287,6 +290,9 @@
       "section": "Organizational KPI F, Implementer Diversity",
       "quote": "In 2025 alone, six grants were signed with South-based lead implementers, following three of five grants in 2023 and none in 2024 under the revised approach.",
       "statement": "In 2025, six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "headline": "Six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "activity",
       "attribution": "direct",
       "metrics": [

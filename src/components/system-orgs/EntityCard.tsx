@@ -1,27 +1,37 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Local logos. */
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Target,
 } from "lucide-react";
-import type { OrgResults } from "@/lib/system-results";
-import { SrcAggregate } from "@/components/sources/Sourced";
+import type { ExtractedResult, OrgResults } from "@/lib/system-results";
 import { srcAttrs } from "@/lib/sources/attrs";
-import { partsId } from "@/lib/sources/parts";
-import { cardResult, ResultItem, resultsCount } from "./ResultItem";
-import { groupAmountFrom } from "./sources";
+import {
+  cardResult,
+  orderedForCard,
+  resultText,
+  resultTextAttrs,
+} from "./ResultItem";
 import { HighlightText } from "./HighlightText";
+import type { CardVersion } from "./OrganizationsSwitcher";
+import {
+  firstSlide,
+  slideStep,
+  useRotatingCard,
+  type SlideState,
+} from "./Rotation";
 import { withBasePath } from "@/lib/paths";
 import {
   entityColor,
   entityTitle,
   logoOf,
-  money,
   monogram,
   placeholderText,
   plainName,
@@ -29,7 +39,6 @@ import {
   toneStyle,
   year,
   type Entity,
-  type Group,
 } from "./model";
 import styles from "./orgs.module.css";
 
@@ -106,35 +115,48 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
   ),
 ];
 
-/** One organization, in the same four rows on every card (the rows line up
- * across a grid row, see .card in orgs.module.css):
+/** One organization, in the same three rows on every card (the rows line
+ * up across a grid row, see .card in orgs.module.css):
  * 1. logo, acronym and plain name;
- * 2. one result: a reviewed result from its report for 2025 (cardResult:
- *    the best one that fits without a cut), else its 2024 highlight,
- *    marked as a placeholder, else a short note;
- * 3. one quiet line: how many 2025 results the panel has, and the money;
- * 4. quiet grey link pills.
- * The result is the focal point; the rest is quiet. Goals, shared credit,
- * periods and quotes are in the side panel. The acronym opens the panel;
- * the whole card is its click target. */
+ * 2. the result frame (a tinted box): version "one" shows one result and
+ *    "All results"; version "browse" shows the results one at a time with
+ *    Previous and Next buttons. Organizations without 2025 results show
+ *    their 2024 highlight, marked as a placeholder;
+ * 3. quiet grey link pills.
+ * No money and no count on the card. The acronym opens the panel; the
+ * whole card is its click target. */
 export function EntityCard({
   entity,
-  group,
+  goal,
   results,
+  version,
   onOpen,
 }: {
   entity: Entity;
-  group: Group | null;
+  /** The chosen Goal: the card shows a result tagged with it first. */
+  goal: number | null;
   results?: OrgResults;
-  onOpen: (entity: Entity) => void;
+  version: CardVersion;
+  /** `focus: "results"`: the panel opens at its results heading. */
+  onOpen: (entity: Entity, focus?: "results") => void;
 }) {
   const name = plainName(entity);
-  const here = group && group.lens !== "system" ? group.amountOf(entity) : 0;
   const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
-  const count = results?.results2025.length ?? 0;
+  const own = results?.results2025 ?? [];
+  const browse = version !== "one" && own.length > 1;
+  // Version "live": the whole card holds the rotation on hover and focus.
+  const stepRef = useRef<() => void>(null);
+  const { rotating, stop, cardProps } = useRotatingCard(
+    version === "live" && browse,
+    () => stepRef.current?.(),
+  );
   return (
-    <article className={styles.card} style={toneStyle(entityColor(entity))}>
+    <article
+      {...cardProps}
+      className={styles.card}
+      style={toneStyle(entityColor(entity))}
+    >
       <div className={styles.cardHead}>
         <EntityLogo entity={entity} />
         <div className="min-w-0">
@@ -154,53 +176,32 @@ export function EntityCard({
         </div>
       </div>
 
-      <CardResult entity={entity} results={results} />
-
-      <p className={styles.cardFacts}>
-        {count > 0 && results ? (
-          <SrcAggregate
-            partsId={partsId("system-results-2025", results.code)}
-            from={`data/system-results-2025.json → results[code="${results.code}"]`}
-            build={() =>
-              resultsCount(results.code, results.results2025, "Results in 2025")
-            }
-          >
-            {count} {count === 1 ? "result" : "results"} in {year}
-          </SrcAggregate>
-        ) : null}
-        {count > 0 && (
-          <span aria-hidden className={styles.cardFactsDot}>
-            ·
-          </span>
-        )}
-        {here > 0 && group ? (
-          <span>
-            <strong {...srcAttrs("data", groupAmountFrom(group, entity))}>
-              {money(here)}
-            </strong>{" "}
-            on {group.short.toLowerCase()}
-          </span>
-        ) : (
-          <span>
-            <strong
-              {...srcAttrs(
-                "data",
-                "data/system-entities.json → entities[].spending",
-                `${entity.code}; CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).`,
-              )}
-            >
-              {money(entity.spending)}
-            </strong>{" "}
-            spent
-          </span>
-        )}
-      </p>
+      {own.length === 0 ? (
+        <Placeholder entity={entity} results={results} />
+      ) : browse ? (
+        <BrowseResults
+          // A new Goal starts again at its first result.
+          key={goal ?? "all"}
+          entity={entity}
+          results={orderedForCard(own, goal)}
+          live={version === "live"}
+          rotating={rotating}
+          stepRef={stepRef}
+          onUserStep={stop}
+        />
+      ) : (
+        <OneResult
+          result={cardResult(own, goal)!}
+          more={own.length > 1}
+          onAll={() => onOpen(entity, "results")}
+        />
+      )}
 
       <div className={styles.cardDocs}>
         {internal.map((link) => (
           <Link key={link.href} href={link.href} className={styles.docPill}>
             {link.label}
-            <ArrowRight aria-hidden className={styles.docArrow} />
+            <ChevronRight aria-hidden className={styles.docArrow} />
           </Link>
         ))}
         {docs.map((doc) => (
@@ -221,28 +222,192 @@ export function EntityCard({
   );
 }
 
-/** Row 2 of a card: one result. A reviewed 2025 result when there is one
- * (cardResult), else the 2024 highlight, marked as a placeholder (grey
- * bar), else a note. */
-function CardResult({
+function ResultText({ result }: { result: ExtractedResult }) {
+  return (
+    <p className={styles.frameText} {...resultTextAttrs(result)}>
+      {resultText(result)}
+    </p>
+  );
+}
+
+/** Version "one": the best result, then a quiet "All results" that opens
+ * the panel at its results. The title button already opens the panel, so
+ * this is a pointer target only (no second tab stop, hidden from screen
+ * readers). */
+function OneResult({
+  result,
+  more,
+  onAll,
+}: {
+  result: ExtractedResult;
+  more: boolean;
+  onAll: () => void;
+}) {
+  return (
+    <div className={styles.frame}>
+      <ResultText result={result} />
+      {more && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          className={styles.frameMore}
+          onClick={onAll}
+        >
+          All results
+          <ChevronRight aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Most dots the frame shows; with more results it shows a "3 / 14"
+ * counter instead (no silent cut). Both only mark the position; they are
+ * not buttons. */
+const maxDots = 12;
+
+/** Version "browse": the WAI-ARIA APG basic carousel. A group ("Results of
+ * WFP", roledescription carousel) with one slide per result ("3 of 11");
+ * Previous and Next buttons (wrap around; no arrow keys, no swipe, no
+ * automatic change). All slides sit in one grid cell, so the frame is as
+ * tall as the longest one and never jumps; hidden slides are invisible
+ * and inert. A step moves the text: the old one slides out to the left,
+ * the new one slides in from the right ("Previous": the reverse), in a clipped
+ * cell (transform and opacity only); the dot moves on. A polite live
+ * region names the new slide after a button press only, with the position
+ * and the text. Version "live" uses the same carousel; the page clock
+ * steps it too (a slower slide), and its live region is off while it
+ * rotates. */
+function BrowseResults({
+  entity,
+  results,
+  live,
+  rotating,
+  stepRef,
+  onUserStep,
+}: {
+  entity: Entity;
+  results: ExtractedResult[];
+  /** Version "live": the page clock also steps it through `stepRef`
+   * (Rotation.tsx, held by the card); an automatic step is never
+   * announced. */
+  live: boolean;
+  /** It may change by itself now: its live region is off. */
+  rotating: boolean;
+  stepRef: RefObject<(() => void) | null>;
+  /** A reader's own step: the card stops rotating (APG). */
+  onUserStep: () => void;
+}) {
+  const [slide, setSlide] = useState<SlideState>(firstSlide);
+  const [announce, setAnnounce] = useState("");
+  const id = useId();
+  const count = results.length;
+  const index = slide.index;
+  useEffect(() => {
+    stepRef.current = () => {
+      setSlide((state) => slideStep(state, 1, count, "auto"));
+      setAnnounce("");
+    };
+    return () => {
+      stepRef.current = null;
+    };
+  }, [stepRef, count]);
+  const title = entityTitle(entity);
+  const go = (step: 1 | -1) => {
+    const next = slideStep(slide, step, count, "user");
+    if (live) onUserStep();
+    setSlide(next);
+    // The position and the text, so that no one must move back to read it.
+    setAnnounce(
+      `Result ${next.index + 1} of ${count}: ${resultText(results[next.index])}`,
+    );
+  };
+  return (
+    <div
+      className={styles.frame}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={`Results of ${title}`}
+      data-live={live || undefined}
+    >
+      <div
+        id={`${id}-slides`}
+        className={styles.slides}
+        data-dir={slide.from === null ? undefined : slide.dir}
+        data-by={slide.by}
+      >
+        {results.map((result, at) => (
+          <div
+            key={result.id}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${at + 1} of ${count}`}
+            className={styles.slide}
+            data-current={at === index || undefined}
+            data-leaving={(at !== index && at === slide.from) || undefined}
+            inert={at !== index}
+          >
+            <ResultText result={result} />
+          </div>
+        ))}
+      </div>
+      <div className={styles.frameFoot}>
+        <button
+          type="button"
+          className={styles.slideButton}
+          aria-controls={`${id}-slides`}
+          aria-label="Previous result"
+          onClick={() => go(-1)}
+        >
+          <ChevronLeft aria-hidden />
+        </button>
+        {count <= maxDots ? (
+          <span aria-hidden className={styles.dots}>
+            {results.map((result, at) => (
+              <span
+                key={result.id}
+                className={styles.dot}
+                data-current={at === index || undefined}
+              />
+            ))}
+          </span>
+        ) : (
+          // Too many for dots: a small "3 / 14" (the slides name it).
+          <span aria-hidden className={styles.counter}>
+            {index + 1} / {count}
+          </span>
+        )}
+        <button
+          type="button"
+          className={styles.slideButton}
+          aria-controls={`${id}-slides`}
+          aria-label="Next result"
+          onClick={() => go(1)}
+        >
+          <ChevronRight aria-hidden />
+        </button>
+        <span className="sr-only" aria-live={rotating ? "off" : "polite"}>
+          {announce}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** No 2025 results yet: the 2024 highlight, marked as a placeholder, else
+ * a short note. */
+function Placeholder({
   entity,
   results,
 }: {
   entity: Entity;
   results?: OrgResults;
 }) {
-  const best = cardResult(results?.results2025 ?? []);
   const lead = results?.lead ?? null;
-  if (best) {
+  if (lead)
     return (
-      <div className={styles.cardResult}>
-        <ResultItem result={best} card />
-      </div>
-    );
-  }
-  if (lead) {
-    return (
-      <div className={styles.cardResult} data-placeholder="">
+      <div className={styles.frame} data-placeholder="">
         <span className={styles.placeholderLabel}>{placeholderText()}</span>
         <p
           className={styles.cardQuote}
@@ -259,9 +424,8 @@ function CardResult({
         </p>
       </div>
     );
-  }
   return (
-    <div className={styles.cardResult} data-placeholder="">
+    <div className={styles.frame} data-placeholder="">
       <p className={styles.cardEmpty}>
         No {year} results yet. We are still researching the {year} results of{" "}
         {entity.code}.

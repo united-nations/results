@@ -2,6 +2,7 @@ import type { BudgetResultReference } from "./budget-result-index";
 import type { ResultAchievement, ResultHighlight } from "./result-highlight";
 import type { ResultThumbnailData } from "./result-thumbnail";
 import type { ResolvedContribution } from "./result-contributions";
+import type { TargetProgress } from "./target-progress";
 import { normalizeSearchText, searchTerms } from "./search-text";
 
 export type ExplorerResult = {
@@ -35,10 +36,13 @@ export type ExplorerResult = {
   /** The office that does the work, as printed, where it is not the
    * budget unit (Section 23 components; programme-budget.ts). */
   implementingEntity?: string;
-  /** The budget's own verdict on the planned target, quoted from the
-   * result narrative ("met the planned target"; D4,
-   * src/lib/target-verdict.ts); only for results achieved in 2025. */
-  verdict?: string;
+  /** The budget's own verdict on the planned target (D4), read from the
+   * result narrative ("met the planned target"): its kind and label, the
+   * printed planned and actual values where they can be read safely and,
+   * where the guards allow it, the target bar (2025 actual against the
+   * 2025 planned target; src/lib/target-progress.ts). Only for results
+   * achieved in 2025. */
+  progress?: TargetProgress;
   /** A short site line for the card where the budget's chart and text
    * disagree (reviewed source note, e.g. Figure 17.II); the side panel
    * gives the full note with its pages. */

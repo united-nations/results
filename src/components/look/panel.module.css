@@ -96,11 +96,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
   color: color-mix(in oklab, var(--panel-color) 78%, black);
 }
 .header[data-neutral] .eyebrow {
@@ -132,6 +130,12 @@
   font-size: 0.9375rem;
   line-height: 1.4;
   color: color-mix(in oklab, var(--foreground) 80%, transparent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 .header[data-photo] .meta {
   color: rgb(255 255 255 / 0.85);

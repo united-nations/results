@@ -1,17 +1,23 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Landmark } from "lucide-react";
-import { SidePanel } from "@/components/look";
-import { sisterSites, type SisterSiteId } from "@/components/look/sites";
-import { Src, SrcAggregate } from "@/components/sources/Sourced";
-import { srcAttrs } from "@/lib/sources/attrs";
-import { partsId } from "@/lib/sources/parts";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import {
-  mandatesSystemDirectoryUrl,
-  openOrganizationUrl,
-} from "@/lib/sister-sites";
+  PanelItem,
+  PanelLink,
+  PanelLinks,
+  PanelList,
+  PanelMeta,
+  PanelSection,
+  PanelSections,
+  PanelSiteLink,
+  SidePanel,
+  SourceMark,
+} from "@/components/look";
+import { Src } from "@/components/sources/Sourced";
+import { srcAttrs } from "@/lib/sources/attrs";
+import { openOrganizationUrl, systemChartUrl } from "@/lib/sister-sites";
 import {
   moneyScope,
   separateOrganizationsNote,
@@ -21,27 +27,18 @@ import {
   categoryLabel,
   entityColor,
   entityTitle,
-  functionSplit,
-  goalColors,
-  goalShortNames,
-  goalSplit,
   money,
-  openUnPage,
-  percent,
   placeholderText,
   plainName,
   secretariatLinks,
   secretariatScopeNote,
-  snapshot,
   toneStyle,
-  total,
   year,
   type Entity,
 } from "./model";
-import { SpendingBar, type BarPart } from "./SpendingBar";
-import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import {
-  highlightLabel,
+  attributionLabels,
+  resultCitation,
   type ExtractedResult,
   type Highlight,
   type HighlightsSource,
@@ -50,27 +47,40 @@ import {
 import { documentLinks, EntityLogo } from "./EntityCard";
 import { HighlightText } from "./HighlightText";
 import { officialNameIfDifferent } from "./names";
-import { SourceCitation } from "@/components/variants/shared/card/SourceCitation";
-import { ResultItem, resultsCount } from "./ResultItem";
+import { resultText, resultTextAttrs } from "./ResultItem";
 import styles from "./orgs.module.css";
 
-/** 640px side panel of one organization (the site's SidePanel). Header:
- * logo, name, what the organization is (UN System Chart) and what it
- * spent in 2025 (CEB). Body: its 2025 results (one sentence each, details
- * on demand), its reports and plans, then its spending by Goal and by
- * function as two thin bars. */
+const ENTITIES = "data/system-entities.json";
+const RESULTS = "data/system-results-2025.json";
+
+/** The report that an organization's 2025 results come from. */
+export type ResultReport = { title: string; url: string };
+
+/** 640px side panel of one organization (the site's SidePanel and the
+ * panel kit). Header: type, logo and name, the UN System Chart
+ * description, and its reports and plans as pills. Body, as questions:
+ * what it achieved in 2025 (each result with "Read more" at its report
+ * page); for the Secretariat, which reports cover its departments; where
+ * else to find it: one expenditure line, Open UN and the UN System Chart.
+ * `focus: "results"`: the results heading takes focus on open ("All
+ * results" on the card). */
 export function EntityPanel({
   entity,
+  focus,
   results,
+  resultReports,
   highlightsSource,
   secretariatTotal,
   onOpenChange,
 }: {
   entity: Entity | null;
+  focus: "results" | null;
   /** Results of the organization shown (by code). */
   results: ReadonlyMap<string, OrgResults>;
+  /** The report the 2025 results come from, by code. */
+  resultReports: Readonly<Record<string, ResultReport>>;
   highlightsSource: HighlightsSource;
-  /** All Secretariat spending on the Secretariat pages, formatted. */
+  /** All Secretariat expenditure on the Secretariat pages, formatted. */
   secretariatTotal: string;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -78,11 +88,20 @@ export function EntityPanel({
   const [last, setLast] = useState(entity);
   if (entity && entity !== last) setLast(entity);
   const shown = entity ?? last;
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
   if (!shown) return null;
+  const own = results.get(shown.code);
   return (
     <SidePanel
       open={entity !== null}
       onOpenChange={onOpenChange}
+      onOpenAutoFocus={(event) => {
+        // "All results" on the card: open at the results heading (one
+        // focus move, in place of the dialog's first control).
+        if (focus !== "results" || !resultsHeading.current) return;
+        event.preventDefault();
+        resultsHeading.current.focus();
+      }}
       color={entityColor(shown)}
       eyebrow={
         <Src kind="data" from={`${ENTITIES} → entities[].category`}>
@@ -101,99 +120,56 @@ export function EntityPanel({
           </Src>
         </span>
       }
-      meta={<PanelMeta entity={shown} />}
+      meta={<HeaderMeta entity={shown} />}
+      actions={<HeaderLinks entity={shown} results={own} />}
       style={toneStyle(entityColor(shown))}
     >
-      <PanelBody
-        entity={shown}
-        results={results.get(shown.code)}
-        highlightsSource={highlightsSource}
-        secretariatTotal={secretariatTotal}
-      />
+      <PanelSections>
+        <ResultsSection
+          entity={shown}
+          results={own}
+          report={resultReports[shown.code]}
+          highlightsSource={highlightsSource}
+          headingRef={resultsHeading}
+        />
+        <DepartmentReports results={own} />
+        <Elsewhere entity={shown} secretariatTotal={secretariatTotal} />
+      </PanelSections>
     </SidePanel>
   );
 }
 
-const ENTITIES = "data/system-entities.json";
-const PANEL = "system-orgs/EntityPanel.tsx (repo copy)";
-const SISTERS =
-  "system-orgs/EntityPanel.tsx sisterLinks, lib/sister-sites.ts (across-sites draft)";
-
-/** "Across the sites": the organization on the sister sites (Mandates,
- * then Resources, the order of look/sites.ts). */
-function sisterLinks(entity: Entity) {
-  const links: {
-    site: SisterSiteId;
-    href: string;
-    label: string;
-  }[] = [
-    {
-      site: "mandates",
-      href: mandatesSystemDirectoryUrl,
-      label: "UN System directory",
-    },
-    {
-      site: "open",
-      href: openOrganizationUrl(entity.code, year),
-      label: "Revenue, expenditure and staff",
-    },
-  ];
-  return links.map((link) => ({
-    ...link,
-    siteName: sisterSites.find((site) => site.id === link.site)!.name,
-  }));
-}
-
-/** Two names at most (review N1): the short name and the plain name.
- * The official name, when it says more, is behind an info icon after the
- * plain name (a button: keyboard and touch reach it too). */
+/** The acronym and the plain name (two names at most, review N1). */
 function PanelTitle({ entity }: { entity: Entity }) {
   const name = plainName(entity);
-  const official = officialNameIfDifferent(
-    entity.name,
-    name,
-    entityTitle(entity),
-  );
   return (
     <>
       {entityTitle(entity)}
       {name !== entityTitle(entity) && (
-        <span className={styles.panelPlain}>
-          {name}
-          {official && <SourceCitation label="Official name" note={official} />}
-        </span>
+        <span className={styles.panelPlain}>{name}</span>
       )}
     </>
   );
 }
 
-/** Header meta: the key money figure first, then the UN System Chart
- * description. */
-function PanelMeta({ entity }: { entity: Entity }) {
+/** Header meta: the official name when it says more (plain meta text: it
+ * is identity, not a caveat), then the UN System Chart description. */
+function HeaderMeta({ entity }: { entity: Entity }) {
+  const official = officialNameIfDifferent(
+    entity.name,
+    plainName(entity),
+    entityTitle(entity),
+  );
   return (
     <div className={styles.panelMeta}>
-      <p className={styles.panelKeyMoney}>
-        <strong
-          {...srcAttrs(
-            "data",
-            `${ENTITIES} → entities[].spending`,
-            "CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).",
-          )}
+      {official && (
+        <p
+          className={styles.panelOfficial}
+          {...srcAttrs("data", `${ENTITIES} → entities[].name`)}
         >
-          {money(entity.spending)}
-        </strong>{" "}
-        spent in {year} ·{" "}
-        <span
-          {...srcAttrs(
-            "data",
-            `${ENTITIES} → entities[].spending / totalSpending`,
-            "Share computed in the browser from one dataset.",
-          )}
-        >
-          {percent(entity.spending / total)}
-        </span>{" "}
-        of the UN system
-      </p>
+          {official}
+        </p>
+      )}
       {entity.description && (
         <p
           className={styles.panelDescription}
@@ -210,79 +186,10 @@ function PanelMeta({ entity }: { entity: Entity }) {
   );
 }
 
-/** The panel body, in the order of importance: results, reports and
- * plans, the spending breakdowns (compact), sources. Who the organization
- * is and what it spent are in the header. */
-function PanelBody({
-  entity,
-  results,
-  highlightsSource,
-  secretariatTotal,
-}: {
-  entity: Entity;
-  results: OrgResults | undefined;
-  highlightsSource: HighlightsSource;
-  secretariatTotal: string;
-}) {
-  return (
-    <div className={styles.panelStack}>
-      <PanelResults
-        entity={entity}
-        results={results}
-        highlightsSource={highlightsSource}
-      />
-      <PanelDocuments entity={entity} results={results} />
-      <PanelSpending entity={entity} secretariatTotal={secretariatTotal} />
-      <p className={styles.panelSource} {...srcAttrs("repo", PANEL)}>
-        Expenditure: {moneyScope.ceb}, published by{" "}
-        <a href={openUnPage} target="_blank" rel="noreferrer">
-          Open UN
-        </a>{" "}
-        (
-        <a href={snapshot.source} target="_blank" rel="noreferrer">
-          data
-        </a>
-        ). Description and logo:{" "}
-        <a href="https://systemchart.un.org" target="_blank" rel="noreferrer">
-          UN System Chart
-        </a>
-        .
-      </p>
-      <PanelElsewhere entity={entity} />
-    </div>
-  );
-}
-
-/** The organization on the sister sites (review N6): one quiet line at
- * the end of the panel, not under "Reports and plans". */
-function PanelElsewhere({ entity }: { entity: Entity }) {
-  return (
-    <p className={styles.panelSource}>
-      More on other sites:{" "}
-      {sisterLinks(entity).map((link, index) => (
-        <Fragment key={link.site}>
-          {index > 0 && " · "}
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noreferrer"
-            {...srcAttrs("agent", SISTERS)}
-          >
-            {link.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>{" "}
-          ({link.siteName})
-        </Fragment>
-      ))}
-    </p>
-  );
-}
-
-/** Reports and plans: this site's Secretariat pages, the annual report,
- * strategic plan and results framework, then (Secretariat) the reports of
- * its departments and offices under their own titles. One compact row
- * each. */
-function PanelDocuments({
+/** The reports and plans at the top: this site's Secretariat pages
+ * (chevron), then the annual report, strategic plan and results framework
+ * (verified URLs only; ArrowUpRight, new tab). */
+function HeaderLinks({
   entity,
   results,
 }: {
@@ -291,187 +198,95 @@ function PanelDocuments({
 }) {
   const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
-  const departments = results?.departmentReports ?? [];
+  if (!docs.length && !internal.length) return null;
   return (
-    <section aria-labelledby="panel-docs">
-      <h3
-        id="panel-docs"
-        className={styles.panelHeading}
-        {...srcAttrs("repo", PANEL)}
-      >
-        Reports and plans
-      </h3>
-      {docs.length === 0 && internal.length === 0 && (
-        <p className={`${styles.panelNote} mb-2`}>
-          No annual report, strategic plan or results framework is linked for{" "}
-          {entity.code} yet.
-        </p>
-      )}
-      {internal.length + docs.length > 0 && (
-        <ul className={styles.docList}>
-          {internal.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className={styles.docRow}>
-                <Landmark aria-hidden className={styles.docIcon} />
-                <span
-                  className={styles.docTitle}
-                  {...srcAttrs("repo", "system-orgs/model.ts secretariatLinks")}
-                >
-                  {link.label}
-                </span>
-                <span className={styles.docHost} {...srcAttrs("repo", PANEL)}>
-                  On this site
-                </span>
-                <ArrowRight aria-hidden className={styles.docGo} />
-              </Link>
-            </li>
-          ))}
-          {docs.map((doc) => (
-            <li key={doc.label}>
-              <a
-                href={doc.href}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.docRow}
-              >
-                <doc.icon aria-hidden className={styles.docIcon} />
-                <span
-                  className={styles.docTitle}
-                  {...srcAttrs(
-                    "repo",
-                    "system-orgs/EntityCard.tsx documentLinks",
-                  )}
-                >
-                  {doc.label}
-                </span>
-                <span
-                  className={styles.docHost}
-                  {...srcAttrs("data", doc.from)}
-                >
-                  {new URL(doc.href).hostname.replace(/^www\./, "")}
-                </span>
-                <ArrowUpRight aria-hidden className={styles.docGo} />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {departments.length > 0 && (
-        <>
-          <h4
-            id="panel-department-docs"
-            className={styles.docSubheading}
-            {...srcAttrs("repo", PANEL)}
+    <ul className={styles.panelActions} aria-label="Reports and plans">
+      {internal.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            className={styles.docPill}
+            {...srcAttrs("repo", "system-orgs/model.ts secretariatLinks")}
           >
-            Departments and offices
-          </h4>
-          <ul
-            className={styles.docList}
-            aria-labelledby="panel-department-docs"
+            {link.label}
+            <ChevronRight aria-hidden className={styles.docArrow} />
+          </Link>
+        </li>
+      ))}
+      {docs.map((doc) => (
+        <li key={doc.label}>
+          <a
+            href={doc.href}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.docPill}
+            {...srcAttrs("data", doc.from)}
           >
-            {departments.map((item) => (
-              <li key={item.department}>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.docRow}
-                >
-                  <BookOpen aria-hidden className={styles.docIcon} />
-                  <span
-                    className={styles.docTitle}
-                    {...srcAttrs(
-                      "data",
-                      `data/annual-reports-2025.json → reports[acronym="${item.acronym}"].title`,
-                    )}
-                  >
-                    {item.title}
-                  </span>
-                  <span
-                    className={styles.docHost}
-                    {...srcAttrs(
-                      "data",
-                      `data/annual-reports-2025.json → reports[acronym="${item.acronym}"].url (checked by hand)`,
-                    )}
-                  >
-                    {item.department} ·{" "}
-                    {new URL(item.url).hostname.replace(/^www\./, "")}
-                  </span>
-                  <ArrowUpRight aria-hidden className={styles.docGo} />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
+            {doc.label === "Annual report"
+              ? `Annual report ${year}`
+              : doc.label}
+            <ArrowUpRight aria-hidden className={styles.docArrow} />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** Spending in the year, low in the panel: one thin stacked bar by Goal
- * and one by CEB function, then what the money covers. */
-function PanelSpending({
-  entity,
-  secretariatTotal,
-}: {
-  entity: Entity;
-  secretariatTotal: string;
-}) {
-  const goals: BarPart[] = goalSplit(entity).map(({ goal, amount }) => ({
-    key: `goal-${goal.number}`,
-    label: goal.number
-      ? `${goal.number} ${goalShortNames[goal.number]}`
-      : goalShortNames[0],
-    amount,
-    color: goalColors[goal.number],
-  }));
-  const functions: BarPart[] = functionSplit(entity).map(
-    ({ item, look, amount }) => {
-      if (!look) throw new Error(`No look for CEB function ${item.key}`);
-      return { key: item.key, label: item.label, amount, color: look.color };
-    },
-  );
+/** "2024–25 · with partners": the plain tag line of a result, only when
+ * its figure is not for 2025 alone or its credit is shared. */
+function tagLine(result: ExtractedResult) {
+  const credit = attributionLabels[result.attribution];
   return (
-    <section aria-labelledby="panel-spending">
-      <h3
-        id="panel-spending"
-        className={styles.panelHeading}
-        {...srcAttrs("repo", PANEL)}
-      >
-        Spending in {year}
-      </h3>
-      <div className={styles.spendList}>
-        <SpendingBar
-          title="By goal"
-          label={`Spending by goal, ${year}`}
-          parts={goals}
-          from={`${ENTITIES} → entities[].sdgSpending`}
-          note="Percent computed in the browser from the same organization's goal split."
-        />
-        <SpendingBar
-          title="By function"
-          label={`Spending by function, ${year}`}
-          parts={functions}
-          from="data/system-entity-functions-2025.json"
-          note="Percent computed in the browser from the same organization's function split."
-        />
-      </div>
-      <p
-        className={`${styles.panelSource} mt-3`}
-        {...srcAttrs(
-          "repo",
-          "system-orgs/model.ts moneyScope, secretariatScopeNote",
-        )}
-      >
-        {moneyScope.ceb}, {year}.
-        {entity.code === "UN Secretariat" &&
-          ` ${secretariatScopeNote(secretariatTotal)}`}
-        {alsoSecretariatSection.has(entity.code) &&
-          ` ${separateOrganizationsNote}`}
-      </p>
-    </section>
+    [result.periodLabel, credit && credit.toLowerCase()]
+      .filter(Boolean)
+      .join(" · ") || undefined
+  );
+}
+
+/** "Read more" at the report page (PDF: the page; web reports: the web
+ * page, scrolled to the quote), as an arrow button at the foot of the
+ * result card. The page number is only in the link's name and the Sources
+ * overlay (owner, 8 Dec 2026: no page numbers in the text). */
+function ReadMore({
+  result,
+  title,
+}: {
+  result: ExtractedResult;
+  title: string;
+}) {
+  const citation = resultCitation(result);
+  const page = citation.label.replace("p.", "page");
+  // The first words of the result, so that two results on one page have
+  // different link names (review V6 #11).
+  const words = resultText(result).split(" ");
+  const start = `${words.slice(0, 6).join(" ")}${words.length > 6 ? "…" : ""}`;
+  const where =
+    citation.kind === "web"
+      ? `Read more on the ${title} web page “${citation.label}”`
+      : citation.href
+        ? `Read more in the ${title} report, ${page}`
+        : `Read more in the ${title} report; it is on ${page}`;
+  const name = `${where}: “${start}”`;
+  return (
+    <a
+      href={citation.href ?? result.reportUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={styles.resultMore}
+      aria-label={`${name} (opens in a new tab)`}
+      {...srcAttrs(
+        "quote",
+        citation.from,
+        `Quote (${RESULTS} → results["${result.id}"].quote): “${result.quote}”`,
+      )}
+    >
+      Read more
+      <span aria-hidden className={styles.resultArrow}>
+        <ArrowUpRight />
+      </span>
+    </a>
   );
 }
 
@@ -486,106 +301,228 @@ function compiler(source: HighlightsSource) {
   return match[1];
 }
 
-/** The organization's results, first in the panel. Reviewed results from
- * its report for 2025, one sentence each. Only when it has none: its 2024
- * highlights (by department for the Secretariat), clearly marked as a
- * placeholder while the 2025 results are researched. */
-function PanelResults({
+/** The organization's results, first in the body: one visible line names
+ * the report ("Selected highlights from its report:", then the report's
+ * own title, which carries its period; clamped to two lines, the full
+ * title stays in the link's name),
+ * then each 2025 result as a card: its short text, a plain tag line when
+ * needed, and an arrow button "Read more" at the report page. One "About
+ * these results" mark explains the tags. Without 2025 results: its 2024
+ * highlights, marked as placeholders. */
+function ResultsSection({
   entity,
   results,
+  report,
   highlightsSource,
+  headingRef,
 }: {
   entity: Entity;
   results: OrgResults | undefined;
+  report: ResultReport | undefined;
   highlightsSource: HighlightsSource;
+  headingRef: React.Ref<HTMLHeadingElement>;
 }) {
-  if (results && results.results2025.length > 0)
-    return <Results2025 results={results.results2025} />;
-  const highlights = results?.highlights2024 ?? [];
-  const byDepartment = new Map<string, Highlight[]>();
-  for (const record of highlights) {
-    const key = record.department ?? "";
-    byDepartment.set(key, [...(byDepartment.get(key) ?? []), record]);
-  }
-  return (
-    <section aria-labelledby="panel-results">
-      <h3
+  const title = entityTitle(entity);
+  const own = results?.results2025 ?? [];
+  const question = `What did ${title} achieve in ${year}?`;
+  if (own.length > 0) {
+    if (!report)
+      throw new Error(`${entity.code}: 2025 results but no source report`);
+    return (
+      <PanelSection
         id="panel-results"
-        className={styles.panelHeading}
-        {...srcAttrs("repo", PANEL)}
+        question={question}
+        hint={`${own.length} ${own.length === 1 ? "result" : "results"}`}
+        focusable
+        headingRef={headingRef}
+        source={
+          <SourceMark label="About these results">
+            Each result is a short form of a statement that an AI model wrote
+            from the report text; the Sources overlay shows the full statement.
+            “Read more” opens the report at the page the result is on. Tags
+            under a result: a period, when the figure is not for {year} alone;
+            “with partners”, when the organization achieved it together with
+            governments or other organizations; “collective”, when the figure is
+            for a whole group and the report does not give the organization’s
+            own share.
+          </SourceMark>
+        }
       >
-        Results in {year}
-      </h3>
-      <p className={styles.placeholderNote} {...srcAttrs("repo", PANEL)}>
-        {highlights.length > 0 ? (
-          <strong>{placeholderText(highlights.length)}.</strong>
-        ) : (
-          <strong>No {year} results yet.</strong>
-        )}{" "}
-        We are still researching the {year} results of {entity.code}.
-      </p>
+        <PanelMeta className={styles.resultSource}>
+          Selected highlights from its report:{" "}
+          <a
+            href={report.url}
+            target="_blank"
+            rel="noreferrer"
+            title={report.title}
+            className={styles.reportLink}
+            {...srcAttrs(
+              "data",
+              `${RESULTS} → sources[code="${entity.code}"].report.title, url`,
+            )}
+          >
+            <span className={styles.reportTitle}>{report.title}</span>
+            <ArrowUpRight aria-hidden className={styles.inlineGlyph} />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </PanelMeta>
+        <ul className={styles.resultCards}>
+          {own.map((result) => {
+            const tags = tagLine(result);
+            return (
+              <li key={result.id} className={styles.resultCard}>
+                <p className={styles.resultText} {...resultTextAttrs(result)}>
+                  {resultText(result)}
+                </p>
+                <div className={styles.resultFoot}>
+                  {tags && <span className={styles.resultTags}>{tags}</span>}
+                  <ReadMore result={result} title={title} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </PanelSection>
+    );
+  }
+
+  const highlights = results?.highlights2024 ?? [];
+  return (
+    <PanelSection
+      id="panel-results"
+      question={question}
+      focusable
+      headingRef={headingRef}
+    >
+      <PanelMeta>
+        We are still collecting the {year} results of {title}.
+        {highlights.length > 0 && ` ${placeholderText(highlights.length)}:`}
+      </PanelMeta>
       {highlights.length > 0 && (
         <>
-          {[...byDepartment].map(([department, records]) => (
-            <div key={department} className="mt-4">
-              <ul className={styles.panelQuotes}>
-                {records.map((record) => (
-                  <li
-                    key={record.id}
-                    {...srcAttrs(
-                      "quote",
-                      `data/un-impacts-2024.json → records[id=${record.id}]`,
-                      `Sentence from the ${record.report} 2024 annual report, as compiled by ${highlightsSource.attribution}; no page reference.`,
-                    )}
-                  >
-                    {department && (
-                      <span className={styles.department}>{department}</span>
-                    )}
-                    <HighlightText record={record} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p
-            className={`${styles.panelSource} mt-3`}
-            {...srcAttrs("repo", PANEL)}
-          >
-            {highlightLabel}s compiled by{" "}
-            <ExternalLink href={highlightsSource.url} className="underline">
+          <PanelList>
+            {highlights.map((record: Highlight) => (
+              <PanelItem
+                key={record.id}
+                meta={record.department}
+                className={styles.panelPlaceholder}
+              >
+                <span
+                  {...srcAttrs(
+                    "quote",
+                    `data/un-impacts-2024.json → records[id=${record.id}]`,
+                    `Sentence from the ${record.report} 2024 annual report, as compiled by ${highlightsSource.attribution}; no page reference.`,
+                  )}
+                >
+                  <HighlightText record={record} />
+                </span>
+              </PanelItem>
+            ))}
+          </PanelList>
+          <PanelMeta>
+            2024 highlights compiled by{" "}
+            <a
+              href={highlightsSource.url}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.inlineLink}
+            >
               {compiler(highlightsSource)}
-            </ExternalLink>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
             .
-          </p>
+          </PanelMeta>
         </>
       )}
-    </section>
+    </PanelSection>
   );
 }
 
-/** Reviewed results from the report for 2025: one sentence each, the
- * rest behind each result's "Details" button (ResultItem). */
-function Results2025({ results }: { results: ExtractedResult[] }) {
-  const code = results[0].code;
+/** UN Secretariat and Peacekeeping: the reports of its departments and
+ * offices, under their own titles. Other organizations have none. */
+function DepartmentReports({ results }: { results: OrgResults | undefined }) {
+  const departments = results?.departmentReports ?? [];
+  if (!departments.length) return null;
   return (
-    <section aria-labelledby="panel-results-2025">
-      <SrcAggregate
-        as="h3"
-        id="panel-results-2025"
-        className={styles.panelHeading}
-        partsId={partsId("system-results-2025", code)}
-        from={`data/system-results-2025.json → results[code="${code}"]`}
-        build={() => resultsCount(code, results, "Results in 2025")}
-      >
-        Results in 2025 · {results.length}
-      </SrcAggregate>
-      <ul className={styles.panelResults}>
-        {results.map((result) => (
-          <li key={result.id}>
-            <ResultItem result={result} />
-          </li>
+    <PanelSection
+      id="panel-departments"
+      question="Which reports cover its departments?"
+    >
+      <PanelLinks>
+        {departments.map((item) => (
+          <PanelLink
+            key={item.department}
+            href={item.url}
+            external
+            description={`${item.department} · ${new URL(item.url).hostname.replace(/^www\./, "")}`}
+          >
+            <span
+              {...srcAttrs(
+                "data",
+                `data/annual-reports-2025.json → reports[acronym="${item.acronym}"].title, url (checked by hand)`,
+              )}
+            >
+              {item.title}
+            </span>
+          </PanelLink>
         ))}
-      </ul>
-    </section>
+      </PanelLinks>
+    </PanelSection>
+  );
+}
+
+/** Where else: one expenditure line (what CEB reports; the scope is
+ * behind the mark), then Open UN (revenue, expenditure and staff) and the
+ * UN System Chart. No Mandate Registry link: it has no page per
+ * organization yet (owner decision D8). */
+function Elsewhere({
+  entity,
+  secretariatTotal,
+}: {
+  entity: Entity;
+  secretariatTotal: string;
+}) {
+  const title = entityTitle(entity);
+  return (
+    <PanelSection
+      id="panel-elsewhere"
+      question={`Where else can I find ${title}?`}
+      source={
+        <SourceMark label="About the expenditure figure">
+          {moneyScope.ceb}, {year}; published by Open UN.
+          {entity.code === "UN Secretariat" &&
+            ` ${secretariatScopeNote(secretariatTotal)}`}
+          {alsoSecretariatSection.has(entity.code) &&
+            ` ${separateOrganizationsNote}`}
+        </SourceMark>
+      }
+    >
+      <PanelMeta>
+        Expenditure in {year}:{" "}
+        <strong
+          {...srcAttrs(
+            "data",
+            `${ENTITIES} → entities[].spending`,
+            `${entity.code}; CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).`,
+          )}
+        >
+          {money(entity.spending)}
+        </strong>
+      </PanelMeta>
+      <PanelLinks>
+        <PanelSiteLink
+          site="Open UN"
+          title="Revenue, expenditure and staff"
+          description={`${title} on Open UN`}
+          href={openOrganizationUrl(entity.code, year)}
+        />
+        <PanelSiteLink
+          site="UN System Chart"
+          title="Where it sits in the UN system"
+          description="Leadership, website and the whole UN system"
+          href={systemChartUrl}
+        />
+      </PanelLinks>
+    </PanelSection>
   );
 }

@@ -33,6 +33,9 @@
       "section": "para. 2",
       "quote": "In 2025, an estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
       "statement": "In 2025, an estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "headline": "An estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -67,6 +70,9 @@
       "section": "para. 32 (Objective 2)",
       "quote": "UNRWA provided about 8.5 million primary healthcare consultations, including over 4.5 million consultations in Gaza alone.",
       "statement": "UNRWA provided about 8.5 million primary healthcare consultations, including over 4.5 million in Gaza alone.",
+      "headline": "Provided about 8.5 million primary healthcare consultations, including over 4.5 million in Gaza alone.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -100,6 +106,9 @@
       "section": "para. 32 (Objective 2)",
       "quote": "UNRWA maintained immunization coverage among Palestine refugee children in Jordan, Lebanon, the Syrian Arab Republic and the West Bank at above 95 per cent, exceeding the benchmarks of the World Health Organization.",
       "statement": "UNRWA kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "headline": "Kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [
@@ -134,6 +143,9 @@
       "section": "para. 33 (Objective 3)",
       "quote": "UNRWA provided in-person education to over 240,000 students across 423 schools in Jordan, Lebanon, the Syrian Arab Republic and the West Bank.",
       "statement": "UNRWA provided in-person education to over 240,000 students in 423 schools in Jordan, Lebanon, Syria and the West Bank.",
+      "headline": "Provided in-person education to over 240,000 students in 423 schools in Jordan, Lebanon, Syria and the West Bank.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -333,6 +345,9 @@
       "section": "para. 34 (Objective 3)",
       "quote": "The Agency provided dedicated support to 90 per cent of students identified with psychosocial needs (up from 72 per cent in 2024) in the West Bank, the Syrian Arab Republic, Lebanon and Jordan.",
       "statement": "UNRWA gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "headline": "Gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -453,6 +468,9 @@
       "section": "para. 39 (Objective 7)",
       "quote": "A total of 29 of the 50 recommendations set out in the Colonna Report had been implemented by the end of 2025, and the remainder were well on track.",
       "statement": "UNRWA had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
+      "headline": "Had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [

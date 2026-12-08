@@ -37,8 +37,8 @@ export function moneyParts(
 /** Words under a money figure: which money it is. */
 export function moneyWords(basis: MoneyBasis, year: number) {
   return basis === "regular"
-    ? `regular budget, spent in ${year}`
-    : `spent in ${year}, all sources`;
+    ? `regular-budget expenditure, ${year}`
+    : `expenditure in ${year}, all sources`;
 }
 
 /** "Regular budget $4.5M · Voluntary $0.9M": the parts that are not zero. */
@@ -63,7 +63,7 @@ export const peacekeepingNote =
 
 /** Say this where a filtered selection shows money. */
 export const filteredMoneyNote =
-  "Money of the programmes with matching results; where spending is reported only for a whole office, the whole office counts.";
+  "Money of the programmes with matching results; where expenditure is reported only for a whole office, the whole office counts.";
 
 const rate = chfBudgetRate();
 

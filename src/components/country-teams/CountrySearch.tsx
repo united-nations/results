@@ -71,7 +71,15 @@ export function CountrySearch({
           setActive(0);
           setOpen(true);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={(event) => {
+          // Focus put back by script (a closed side panel) does not open
+          // the list; only the reader's own focus does.
+          if (event.currentTarget.dataset.quietFocus !== undefined) {
+            delete event.currentTarget.dataset.quietFocus;
+            return;
+          }
+          setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {

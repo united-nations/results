@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SecretariatPage } from "@/components/SecretariatPage";
+import { DataDownloads } from "@/components/site/DataDownloads";
 import {
   DeliverablesPrototypeBar,
   DeliverablesSwitcher,
@@ -16,6 +17,7 @@ export default function Deliverables() {
     <SecretariatPage
       activeView="deliverables"
       topBar={<DeliverablesPrototypeBar />}
+      downloads={<DataDownloads set="secretariat-deliverables" />}
     >
       <DeliverablesSwitcher
         budget={budget}

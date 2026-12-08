@@ -1,5 +1,6 @@
 import type { SecretariatDisplayRecord } from "./secretariat-display";
 import { formatBudget } from "@un-eosg/ui/format-budget";
+import { SISTER_SITES } from "./sister-sites";
 
 export const budgetFundingSources = [
   "regular_budget",
@@ -61,8 +62,7 @@ export function formatExpenditure(amount: number, chf?: BudgetChf) {
   return Math.abs(usd) < 0.005 ? francs : `${formatBudget(usd)} + ${francs}`;
 }
 
-const openBudgetPage =
-  "https://open.un-two-zero.org/secretariat/programme-budget/";
+const openBudgetPage = `${SISTER_SITES.open}/secretariat/programme-budget/`;
 
 /** Open currently restores a node hash, but not the selected year or measure. */
 export function openBudgetLink(budget: SecretariatBudget, nodeIds: string[]) {

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   basePath,
   transpilePackages: ["@un-eosg/ui"],
+  // The download route writes Excel files at build time; exceljs stays a
+  // plain Node require (not bundled).
+  serverExternalPackages: ["exceljs"],
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },

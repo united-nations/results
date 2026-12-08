@@ -277,7 +277,9 @@ export function DisplayTitle({
 }: Omit<ComponentProps<"h2">, "ref"> & {
   as?: HeadingTag;
   lead?: ReactNode;
-  size?: "default" | "hero";
+  /** "page": the view title of a page with a versioned header (28–36px);
+   * also the country name in the country box. */
+  size?: "default" | "hero" | "page";
 }) {
   return (
     <Tag className={cn(styles.display, className)} data-size={size} {...props}>

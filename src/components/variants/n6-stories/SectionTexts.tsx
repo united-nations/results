@@ -1,9 +1,10 @@
 "use client";
 
 import { usePublicJson } from "@/hooks/usePublicJson";
+import { PanelDisclosure, PanelText } from "@/components/look/PanelKit";
 import type { BudgetSectionText } from "@/lib/programme-budget";
 import { SourceCitation } from "../shared/card/SourceCitation";
-import { SourceText } from "../shared/card/SourceText";
+import { SourceText, sourceTextMark } from "../shared/card/SourceText";
 
 /** The pointer the site shows for each kind of section-only source note:
  * a plain pointer to the printed paragraph (the citation and "Show
@@ -14,17 +15,36 @@ const noteLines: Record<string, (paragraph: string) => string> = {
   objective_printed_elsewhere: (paragraph) => `See para. ${paragraph}.`,
 };
 
-function Heading({ children }: { children: string }) {
+type SectionNote = BudgetSectionText["notes"][number];
+
+/** The citation of a section note: inline, or the mark beside the
+ * heading when it is the only one. */
+function NoteCitation({
+  symbol,
+  note,
+  variant = "inline",
+}: {
+  symbol: string;
+  note: SectionNote;
+  variant?: "inline" | "mark";
+}) {
   return (
-    <h3 className="text-xs font-semibold tracking-[0.14em] text-foreground/65 uppercase">
-      {children}
-    </h3>
+    <SourceCitation
+      citation={{
+        symbol,
+        locator: `para. ${note.paragraph}`,
+        pages: [note.paragraphPage],
+      }}
+      original={[{ role: "paragraph", raw: note.raw }]}
+      variant={variant}
+      label={variant === "mark" ? "Source of the objective note" : "Source"}
+    />
   );
 }
 
 /** Objective note and strategy of a budget section that no office owns,
- * as the budget prints them (with citation and "Show original"). Nothing
- * for other sections. */
+ * as the budget prints them (with citation and "Show original"), each a
+ * closed panel section (r10 kit). Nothing for other sections. */
 export function SectionTexts({
   section,
   query,
@@ -50,49 +70,60 @@ export function SectionTexts({
     );
   const text = file.data?.[section];
   if (!text) return null;
+  const strategyGroups = text.strategy.map((entry) => ({
+    title: null,
+    paragraphs: [entry.text],
+    source: entry.source,
+    symbol: text.symbol,
+    origin: entry.blocks,
+  }));
   return (
-    <div className="space-y-6">
+    <>
       {text.notes.length > 0 && (
-        <section className="space-y-2">
-          <Heading>Objective</Heading>
-          {text.notes.map((note) => {
-            const line = noteLines[note.kind];
-            if (!line)
-              throw new Error(`Unknown section note kind ${note.kind}`);
-            return (
-              <div key={note.kind} className="space-y-1">
-                <p>
+        <PanelDisclosure
+          question="What does it aim to achieve?"
+          source={
+            text.notes.length === 1 ? (
+              <NoteCitation
+                symbol={text.symbol}
+                note={text.notes[0]}
+                variant="mark"
+              />
+            ) : undefined
+          }
+        >
+          <PanelText>
+            {text.notes.map((note) => {
+              const line = noteLines[note.kind];
+              if (!line)
+                throw new Error(`Unknown section note kind ${note.kind}`);
+              return (
+                <p key={note.kind}>
                   {line(note.paragraph)}
-                  <SourceCitation
-                    citation={{
-                      symbol: text.symbol,
-                      locator: `para. ${note.paragraph}`,
-                      pages: [note.paragraphPage],
-                    }}
-                    original={[{ role: "paragraph", raw: note.raw }]}
-                  />
+                  {text.notes.length > 1 && (
+                    <NoteCitation symbol={text.symbol} note={note} />
+                  )}
                 </p>
-              </div>
-            );
-          })}
-        </section>
+              );
+            })}
+          </PanelText>
+        </PanelDisclosure>
       )}
       {text.strategy.length > 0 && (
-        <section>
-          <Heading>How it works</Heading>
-          <SourceText
-            className="mt-3"
-            query={query}
-            groups={text.strategy.map((entry) => ({
-              title: null,
-              paragraphs: [entry.text],
-              source: entry.source,
-              symbol: text.symbol,
-              origin: entry.blocks,
-            }))}
-          />
-        </section>
+        <PanelDisclosure
+          question="How does it work?"
+          source={sourceTextMark(strategyGroups, "Source of the strategy")}
+        >
+          <PanelText>
+            <SourceText
+              query={query}
+              collapsible={false}
+              groups={strategyGroups}
+              cite={strategyGroups.length === 1 ? "none" : "inline"}
+            />
+          </PanelText>
+        </PanelDisclosure>
       )}
-    </div>
+    </>
   );
 }

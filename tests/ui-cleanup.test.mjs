@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
+import ts from "typescript";
 import { moduleAt } from "./moduleAt.mjs";
 
 const require = createRequire(import.meta.url);
@@ -21,17 +22,10 @@ const { SourceCitation } = await moduleAt(
 const { FigureChart, FigureSummary, figureChartText } = await moduleAt(
   "src/components/variants/shared/card/FigureChart.tsx",
 );
-const { ResultItem, cardResult, cardStatementMax, cumulativeNote, periodText } =
+const { cardResult, cardStatementMax, resultText, resultTextAttrs } =
   await moduleAt("src/components/system-orgs/ResultItem.tsx");
 
 const read = (file) => readFileSync(file, "utf8");
-/** Text of the markup outside elements with the `hidden` attribute. */
-const visibleText = (html) =>
-  html
-    .replace(/<div [^>]*hidden=""[^>]*>[\s\S]*?<\/div>\s*<\/div>/g, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 
 test("source icon: one inline button with a name, the citation hidden but kept", () => {
   const html = renderToStaticMarkup(
@@ -209,94 +203,58 @@ const systemResult = {
   metrics: [],
 };
 
-test("UN System results: cards show only the sentence; panels one sentence and a Details button", () => {
-  const shared = { ...systemResult, attribution: "supported" };
-  const card = renderToStaticMarkup(
-    createElement(ResultItem, { result: shared, card: true }),
-  );
-  assert.match(card, /Vaccinated 2 million children\./);
-  // (The Sources overlay data attributes may name the page.)
+test("UN System results: the short headline, else the full statement (no ?orgtext=)", () => {
+  // Owner, 8 Dec 2026: "go with short texts". No text switch any more.
+  const withHeadline = {
+    ...systemResult,
+    headline: "2 million children vaccinated.",
+  };
+  assert.equal(resultText(withHeadline), "2 million children vaccinated.");
+  assert.equal(resultText(systemResult), "Vaccinated 2 million children.");
+  const attrs = resultTextAttrs(withHeadline);
+  assert.equal(attrs["data-src-kind"], "ai");
+  assert.match(attrs["data-src-from"], /\.headline$/);
+  assert.match(attrs["data-src-note"], /Vaccinated 2 million children\./);
+  assert.match(attrs["data-src-note"], /not yet read by a person/);
+  assert.match(resultTextAttrs(systemResult)["data-src-from"], /\.statement$/);
+  for (const file of [
+    "src/components/system-orgs/OrganizationsSwitcher.tsx",
+    "src/components/system-orgs/OrganizationsExplorer.tsx",
+    "src/components/system-orgs/EntityCard.tsx",
+    "src/components/system-orgs/EntityPanel.tsx",
+  ])
+    assert.doesNotMatch(read(file), /orgtext|Result text|TextVersion/);
+  // The verification, as it is: an AI pass, not a person.
+  for (const note of [
+    attrs["data-src-note"],
+    resultTextAttrs(systemResult)["data-src-note"],
+  ]) {
+    assert.match(note, /second AI pass, not by a person/);
+    assert.doesNotMatch(note, /second reader/);
+  }
   assert.doesNotMatch(
-    visibleText(card),
-    /p\. 12|page|2024–25|Quote|With partners|Details/,
+    read("src/components/system-orgs/OrganizationsExplorer.tsx"),
+    /second reader|proves that nothing else/,
   );
-  assert.doesNotMatch(card, /href=|<blockquote|<button/);
-
-  const panel = renderToStaticMarkup(
-    createElement(ResultItem, { result: shared }),
-  );
-  // One toggle, closed, that controls the hidden details.
-  const button = panel.match(/<button ([^>]*)>/)[1];
-  assert.match(button, /aria-expanded="false"/);
-  const controls = button.match(/aria-controls="([^"]+)"/)[1];
-  assert.match(
-    panel,
-    new RegExp(`<div id="${controls.replace(/[:]/g, "\\$&")}"[^>]*hidden=""`),
-  );
-  // Default view: the sentence and the visible "Details" button only;
-  // tags, period, quote and link wait in the details.
-  assert.equal(
-    visibleText(panel.replace(/<span class="sr-only">[^<]*<\/span>/g, "")),
-    "Vaccinated 2 million children. Details",
-  );
-  // The details: period and credit explained, the quote, a link that
-  // opens the report at the page (the number read to screen readers only).
-  assert.match(panel, /<dt[^>]*>Period<\/dt>/);
-  assert.match(
-    panel,
-    /2024–25<\/span>\. The figure is not for the calendar year 2025 alone\./,
-  );
-  assert.match(
-    panel,
-    /<dt[^>]*>With partners<\/dt><dd>The organization achieved this together/,
-  );
-  assert.match(panel, /<blockquote[^>]*>“We vaccinated two million/);
-  assert.match(panel, /href="https:\/\/example\.org\/report\.pdf#page=12"/);
-  assert.match(panel, />Open the report at this page</);
-  assert.doesNotMatch(panel, /Read more/);
-  assert.match(
-    panel,
-    /<span class="sr-only"> \(report, page 12, opens in new tab\)<\/span>/,
-  );
-
-  // A direct 2025 result has no facts list in its details.
-  const plain = renderToStaticMarkup(
-    createElement(ResultItem, {
-      result: { ...systemResult, periodLabel: null },
-    }),
-  );
-  assert.doesNotMatch(plain, /<dl/);
-
-  // No page link on the report's server: the report itself.
-  const noLink = renderToStaticMarkup(
-    createElement(ResultItem, {
-      result: { ...systemResult, pageLink: false },
-    }),
-  );
-  assert.match(noLink, /href="https:\/\/example\.org\/report\.pdf"/);
-  assert.match(noLink, /the result is on page 12/);
-  assert.match(noLink, />Open the report</);
 });
 
-test("UN System results: the details explain a period from the result's data", () => {
-  const several = {
-    ...systemResult,
-    periodLabel: "Several years",
-    flags: ["cumulative_multi_year"],
-    metrics: [{ period: "programme to date", cumulative: true }],
-  };
-  assert.equal(
-    periodText(several),
-    `${cumulativeNote} The report gives the period as: programme to date.`,
-  );
-  assert.equal(
-    periodText({ ...several, metrics: [{ period: "not stated" }] }),
-    `${cumulativeNote} The report does not state the exact period.`,
-  );
-  assert.equal(
-    periodText(systemResult),
-    "The figure is not for the calendar year 2025 alone.",
-  );
+test("UN System panel: no quote, no Details; Read more at the report page", () => {
+  const panel = read("src/components/system-orgs/EntityPanel.tsx");
+  assert.doesNotMatch(panel, /<blockquote|Details|detailsToggle/);
+  assert.match(panel, /What did \$\{title\} achieve in \$\{year\}\?/);
+  // Result cards (owner, 8 Dec 2026): the report named at the top, an
+  // arrow button "Read more" per card, no page number in the text.
+  assert.match(panel, /Selected highlights from its report:/);
+  assert.match(panel, />\s*Read more\s*</);
+  assert.doesNotMatch(panel, /`Read more, \$\{citation\.label\}`/);
+  assert.doesNotMatch(panel, /PanelSourceLink/);
+  // Expenditure: one meta line and Open UN; no bars, no "spending".
+  assert.doesNotMatch(panel, /SpendingBar|spending in|Spending in|spent/);
+  assert.match(panel, /Expenditure in \{year\}/);
+  assert.match(panel, /site="Open UN"/);
+  assert.match(panel, /site="UN System Chart"/);
+  // No Mandates link until the Registry has a page per organization.
+  assert.doesNotMatch(panel, /mandatesSystemDirectoryUrl/);
 });
 
 test("UN System results: a card picks the best result that fits whole", () => {
@@ -315,6 +273,16 @@ test("UN System results: a card picks the best result that fits whole", () => {
   // Nothing short enough: the best one, shown whole.
   assert.equal(cardResult([long, result("b", 3, 200)]).id, "long");
   assert.equal(cardResult([]), null);
+  // A chosen Goal: a result tagged with it first, if any.
+  const health = result("health", 5, 60, { sdgs: [3] });
+  const tagged = [short, health].map((item) => ({ sdgs: [], ...item }));
+  assert.equal(cardResult(tagged, 3).id, "health");
+  assert.equal(cardResult(tagged, 4).id, "short");
+  // The headline counts for the length, not the statement.
+  const shortened = result("shortened", 0, cardStatementMax + 20, {
+    headline: "x".repeat(cardStatementMax),
+  });
+  assert.equal(cardResult([long, shortened]).id, "shortened");
 });
 
 test("removed eyebrows, headers and notes stay out of the source", () => {
@@ -336,6 +304,12 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
       /with work in African countries/,
     ],
     "src/components/site/PageIntro.tsx": [
+      /What its offices achieve/,
+      /How UN organizations and country teams/,
+    ],
+    // Header versions (r10): the page titles do not bring the removed
+    // band leads back.
+    "src/components/site/page-titles.ts": [
       /What its offices achieve/,
       /How UN organizations and country teams/,
     ],
@@ -488,7 +462,6 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
     "src/components/system-orgs/EntityPanel.tsx": [
       /checked by a second reader/,
       /without a page reference/,
-      /panelOfficial/,
     ],
   };
   for (const [file, patterns] of Object.entries(gone)) {
@@ -498,7 +471,7 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
   }
   // What stays: the meeting note (it changes how a figure reads), the
   // shared-text note of Section 23, the link to the budget page, the
-  // contribution targets, the tag fact behind the icon, the credit.
+  // contribution targets, the tag fact as visible text, the credit.
   const deliverables = read(
     "src/components/deliverable-variants/d1-numbers/View.tsx",
   );
@@ -509,8 +482,10 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
   assert.match(panel, /The budget reports this result in one text with/);
   assert.match(panel, /Open in the budget document/);
   assert.match(panel, /\{target\.resultTitle\}/);
-  assert.match(panel, /note=\{tagsNote\}/);
-  assert.match(panel, /\{plan && <Eyebrow as="div">\{plan\}<\/Eyebrow>\}/);
+  // r10 panel kit: the tags note is visible meta text (no icon), and a
+  // plan-format result says "plan" in the question of its text section.
+  assert.match(panel, /<PanelMeta>\{tagsNote\}\.<\/PanelMeta>/);
+  assert.match(panel, /`What is the plan for \$\{edition\}\?`/);
   const entity = read("src/components/system-orgs/EntityPanel.tsx");
   assert.match(entity, /highlightsSource\.attribution/);
 });
@@ -541,31 +516,15 @@ test("round 2: a note behind the source icon (no citation)", () => {
   );
 });
 
-test("round 2: organizations panel, two names and the sister sites at the end", () => {
+test("r10: organizations panel, two names, official name as meta, sister sites last", () => {
   const entity = read("src/components/system-orgs/EntityPanel.tsx");
-  // The official name is no longer a third line in the header.
-  assert.doesNotMatch(entity, /<p className=\{styles\.panelOfficial\}>/);
-  assert.match(
-    entity,
-    /<SourceCitation label="Official name" note=\{official\} \/>/,
-  );
-  // The link text tells screen readers that it opens a new tab.
-  assert.match(
-    entity,
-    /\{link\.label\}\s*<span className="sr-only"> \(opens in a new tab\)<\/span>\s*<\/a>/,
-  );
-  // Sister sites: one quiet line after the sources, not under "Reports
-  // and plans".
-  const documents = entity.slice(
-    entity.indexOf("function PanelDocuments"),
-    entity.indexOf("function PanelSpending"),
-  );
-  assert.doesNotMatch(documents, /sisterLinks/);
-  assert.match(entity, /More on other sites:/);
-  const body = entity.slice(entity.indexOf("function PanelBody"));
-  assert.ok(
-    body.indexOf("<PanelElsewhere") > body.indexOf("Description and logo"),
-  );
+  // Review R1 #3: the official name is plain meta text in the header, not
+  // behind an icon.
+  assert.doesNotMatch(entity, /SourceCitation/);
+  assert.match(entity, /className=\{styles\.panelOfficial\}/);
+  // Sister sites: the last section, after the results.
+  const body = entity.slice(entity.indexOf("<PanelSections>"));
+  assert.ok(body.indexOf("<Elsewhere") > body.indexOf("<ResultsSection"));
 });
 
 const { planMark, isPlanFormat, tagsNote, oictWhereText } = await moduleAt(
@@ -633,5 +592,515 @@ test("round 2: the official name only when it says more (N1)", () => {
       "UN Secretariat",
     ),
     undefined,
+  );
+});
+
+// r10 (8 Dec 2026): the country box of the default views has no money and
+// no SDG breakdown (UN INFO owns that content); the page says
+// "expenditure", never "spending" or "spent", in what readers see.
+test("r10: the country box shows no money; the country page says expenditure", () => {
+  const gateway = read("src/components/country-teams/CountryGateway.tsx");
+  for (const file of [
+    "src/components/country-teams/CountryGateway.tsx",
+    "src/components/country-teams/CountryPanel.tsx",
+    "src/components/country-teams/useCountryPlan.ts",
+  ])
+    for (const pattern of [/FundingBar/, /money\(/, /SdgMix/, /CountryMoney/])
+      assert.doesNotMatch(read(file), pattern, file);
+  assert.match(gateway, /links\.uninfoOverview/);
+  // The words readers see: JSX text and string or template literals (not
+  // code names such as `spendingOf` or `resources.spent`).
+  const userText = (file) => {
+    const source = ts.createSourceFile(
+      file,
+      read(file),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const words = [];
+    const visit = (node) => {
+      if (
+        ts.isJsxText(node) ||
+        ts.isStringLiteral(node) ||
+        ts.isNoSubstitutionTemplateLiteral(node) ||
+        ts.isTemplateHead(node) ||
+        ts.isTemplateMiddle(node) ||
+        ts.isTemplateTail(node)
+      )
+        words.push(node.text);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    return words.join("\n");
+  };
+  for (const file of [
+    "src/components/CountryResultsFrameworks.tsx",
+    "src/components/UninfoScopeComparison.tsx",
+    "src/components/country-teams/CountryMap.tsx",
+    "src/components/country-teams/CountryIntro.tsx",
+    "src/components/country-teams/CountryDossier.tsx",
+    "src/components/country-teams/CountryGateway.tsx",
+    "src/components/country-teams/CountryPanel.tsx",
+    "src/app/system/country-teams/page.tsx",
+  ])
+    assert.doesNotMatch(userText(file), /\b(spent|spending|spend)\b/i, file);
+});
+
+// Owner rule (8 Dec 2026, corrected the same day): no thick coloured
+// border on one side of an element with a border radius, so that the
+// colour runs along and tapers around the rounded corner (the "AI slop"
+// card). A flat bar that does not bend is fine: a ::before/::after bar, a
+// background band, or a one-side border whose corners on that side are
+// square. Hairlines (under 2px) are fine. As far as a regex can tell
+// (lengths in px, rem or em; 2px = 0.125rem):
+// - a class list (a whole className={…}, cn(…) or clsx(…) expression, all
+//   its strings together) with `border-{t,r,b,l,s,e,x,y}-N` of 2px or more
+//   and a `rounded…` class on a corner of that side;
+// - a CSS rule (all rules with the same selector together) with a
+//   one-side border or a one-side inset shadow of 2px or more and a
+//   non-zero radius on a corner of that side;
+// - an inline style={{…}} with borderTop/Left/… of 2px or more and a
+//   borderRadius.
+// Limit (on purpose): a radius in a different selector (the parent,
+// :first-child, :hover) is not seen; the owner keeps the Finder selection
+// mark (an inset shadow on .segment[aria-pressed], radius on :first-child).
+// Logical sides are read as left-to-right.
+// SourceOverlay (a dev tool) is exempt.
+const lengthPx = (value) => {
+  const match = /^(-?\d*\.?\d+)(px|rem|em)$/.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1]) * (match[2] === "px" ? 1 : 16);
+};
+const atLeast2 = (value) => Math.abs(lengthPx(value) ?? 0) >= 2;
+/** The corners (tl, tr, br, bl) that touch each side. */
+const sideCorners = {
+  t: ["tl", "tr"],
+  r: ["tr", "br"],
+  b: ["br", "bl"],
+  l: ["tl", "bl"],
+  s: ["tl", "bl"],
+  e: ["tr", "br"],
+  x: ["tl", "tr", "br", "bl"],
+  y: ["tl", "tr", "br", "bl"],
+  ss: ["tl"],
+  se: ["tr"],
+  ee: ["br"],
+  es: ["bl"],
+  tl: ["tl"],
+  tr: ["tr"],
+  br: ["br"],
+  bl: ["bl"],
+  all: ["tl", "tr", "br", "bl"],
+};
+const touches = (side, corners) =>
+  sideCorners[side].some((corner) => corners.has(corner));
+/** The text of each className={…} / className="…" / cn(…) / clsx(…)
+ * expression, with balanced brackets. */
+function classExpressions(text) {
+  const found = [];
+  const start = /className=(?=["'{`])|\b(?:cn|clsx|cva)\(/g;
+  let covered = 0;
+  for (const match of text.matchAll(start)) {
+    // A cn(…) inside a className={…} that was read already.
+    if (match.index < covered) continue;
+    let index = match.index + match[0].length;
+    const open = match[0].endsWith("(") ? "(" : text[index];
+    if (open === '"' || open === "'") {
+      const end = text.indexOf(open, index + 1);
+      found.push(text.slice(index, end + 1));
+      covered = end + 1;
+      continue;
+    }
+    const close = open === "(" ? ")" : open === "{" ? "}" : "`";
+    if (open !== "(") index += 1;
+    let depth = 1;
+    let cursor = index;
+    for (; cursor < text.length && depth > 0; cursor += 1) {
+      if (text[cursor] === open && open !== "`") depth += 1;
+      else if (text[cursor] === close) depth -= 1;
+    }
+    found.push(text.slice(index, cursor));
+    covered = cursor;
+  }
+  return found;
+}
+/** The same, for style={{…}} objects. */
+function styleObjects(text) {
+  return [...text.matchAll(/style=\{\{/g)].map((match) => {
+    let depth = 2;
+    let cursor = match.index + match[0].length;
+    for (; cursor < text.length && depth > 0; cursor += 1) {
+      if (text[cursor] === "{") depth += 1;
+      else if (text[cursor] === "}") depth -= 1;
+    }
+    return text.slice(match.index, cursor);
+  });
+}
+/** Corners with a non-zero radius in a CSS declaration block. */
+function cssCorners(body) {
+  const corners = new Set();
+  const zero = (value) => /^0(?:px|r?em|%)?$/.test(value.trim());
+  for (const [, value] of body.matchAll(
+    /(?:^|[\s;])border-radius:\s*([^;]+)/g,
+  )) {
+    const parts = value.split("/")[0].trim().split(/\s+/);
+    const [a, b = a, c = a, d = b] = parts;
+    [a, b, c, d].forEach((part, index) => {
+      const corner = ["tl", "tr", "br", "bl"][index];
+      if (zero(part)) corners.delete(corner);
+      else corners.add(corner);
+    });
+  }
+  const longhands = {
+    "top-left": "tl",
+    "top-right": "tr",
+    "bottom-right": "br",
+    "bottom-left": "bl",
+    "start-start": "tl",
+    "start-end": "tr",
+    "end-end": "br",
+    "end-start": "bl",
+  };
+  for (const [, name, value] of body.matchAll(
+    /border-([a-z]+-[a-z]+)-radius:\s*([^;]+)/g,
+  )) {
+    const corner = longhands[name];
+    if (!corner) continue;
+    if (zero(value)) corners.delete(corner);
+    else corners.add(corner);
+  }
+  return corners;
+}
+const cssSides = {
+  top: "t",
+  right: "r",
+  bottom: "b",
+  left: "l",
+  "inline-start": "s",
+  "inline-end": "e",
+  "block-start": "t",
+  "block-end": "b",
+  inline: "x",
+  block: "y",
+};
+const sideRadiusRules = {
+  classList: (text) =>
+    classExpressions(text)
+      .map((expression) =>
+        [...expression.matchAll(/["'`]([^"'`]*)["'`]/g)]
+          .map((match) => match[1])
+          .join(" "),
+      )
+      .filter((list) => {
+        const corners = new Set();
+        const sides = [];
+        for (const token of list.split(/\s+/)) {
+          const bare = token.replace(/^(?:[a-z0-9-]+:)+/, "");
+          const round =
+            /^rounded(?:-(ss|se|ee|es|tl|tr|br|bl|t|r|b|l|s|e))?(?:-(.+))?$/.exec(
+              bare,
+            );
+          if (round) {
+            const value = round[2] ?? "";
+            const none = /^(?:none|\[0(?:px|rem)?\])$/.test(value);
+            for (const corner of sideCorners[round[1] ?? "all"]) {
+              // A variant (hover:, sm:) may only add a radius.
+              if (!none) corners.add(corner);
+              else if (bare === token) corners.delete(corner);
+            }
+            continue;
+          }
+          const border = /^border-([trblsexy])-(?:(\d+)|\[([^\]]+)\])$/.exec(
+            bare,
+          );
+          if (!border) continue;
+          const thick = border[2]
+            ? Number(border[2]) >= 2
+            : atLeast2(border[3]);
+          if (thick) sides.push(border[1]);
+        }
+        return sides.some((side) => touches(side, corners));
+      }),
+  inlineStyle: (text) =>
+    styleObjects(text).filter((style) => {
+      const radius = /borderRadius:\s*(["'`]?)([^,}\n]+)\1/.exec(style);
+      if (!radius) return false;
+      const corners = cssCorners(`border-radius: ${radius[2]};`);
+      return [
+        ...style.matchAll(
+          /border(Top|Right|Bottom|Left|InlineStart|InlineEnd)(?:Width)?:\s*["'`]?([\d.]+(?:px|r?em))/g,
+        ),
+      ].some((match) => {
+        const side = {
+          Top: "t",
+          Right: "r",
+          Bottom: "b",
+          Left: "l",
+          InlineStart: "s",
+          InlineEnd: "e",
+        }[match[1]];
+        return atLeast2(match[2]) && touches(side, corners);
+      });
+    }),
+  css: (text) => {
+    // One body per single selector (a selector list is split).
+    const bodies = new Map();
+    for (const [, list, body] of text
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const one of list.split(",")) {
+        const key = one.trim().replace(/\s+/g, " ");
+        bodies.set(key, `${bodies.get(key) ?? ""};${body}`);
+      }
+    }
+    const found = [];
+    const length = String.raw`(-?\d*\.?\d+(?:px|r?em))`;
+    const offset = String.raw`(-?\d*\.?\d+(?:px|r?em)|0)`;
+    for (const [selector, body] of bodies) {
+      const corners = cssCorners(body);
+      if (corners.size === 0) continue;
+      const sides = [];
+      for (const [, name, value] of body.matchAll(
+        new RegExp(
+          String.raw`(?:^|[\s;])border-(top|right|bottom|left|inline-start|inline-end|block-start|block-end|inline|block)(?:-width)?:\s*${length}`,
+          "g",
+        ),
+      ))
+        if (atLeast2(value)) sides.push(cssSides[name]);
+      // inset x y 0 [0] colour: a one-side inset shadow draws like a border.
+      for (const [, x, y] of body.matchAll(
+        new RegExp(
+          String.raw`inset\s+${offset}\s+${offset}\s+0(?:px)?(?:\s+0(?:px)?)?\s`,
+          "g",
+        ),
+      )) {
+        const [dx, dy] = [lengthPx(x), lengthPx(y)];
+        if (Math.abs(dx) >= 2) sides.push(dx > 0 ? "l" : "r");
+        if (Math.abs(dy) >= 2) sides.push(dy > 0 ? "t" : "b");
+      }
+      if (sides.some((side) => touches(side, corners))) found.push(selector);
+    }
+    return found;
+  },
+};
+
+test("owner rule: the guard catches a thick one-side border on a rounded element", () => {
+  const classHits = (source) => sideRadiusRules.classList(source).length;
+  // Fails: a one-side border of 2px or more, and a radius on that side.
+  for (const source of [
+    `<p className="rounded-[var(--radius-card)] border-t-[3px] border-[var(--data-navy)]" />`,
+    `<p className="rounded-xl border-l-4 border-(--area)" />`,
+    `<p className="rounded-lg border-s-2 border-red-500" />`,
+    `<p className="rounded-xl border-t-[0.25rem] border-red-500" />`,
+    `<p className="rounded-t-xl border-t-4 border-red-500" />`,
+    `<p className="rounded-xl border-b-2 border-red-500" />`,
+    // cn() with the radius and the border in separate strings.
+    `<p className={cn("rounded-2xl bg-white", open && "border-r-4 border-(--area)")} />`,
+  ])
+    assert.equal(classHits(source), 1, source);
+  // Passes: square corners on that side, a hairline, no radius, a bar.
+  for (const source of [
+    `<p className="rounded-b-xl border-t-4 border-(--area)" />`,
+    `<p className="rounded-xl rounded-t-none border-t-4 border-(--area)" />`,
+    `<p className="rounded-r-xl border-l-4 border-(--area)" />`,
+    `<p className="rounded-xl border border-t-0" />`,
+    `<p className="rounded-xl border-l border-(--area)" />`,
+    `<section className="border-s-2 border-un-blue-surface" />`,
+    `<p className="relative overflow-hidden rounded-xl before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-(--area)" />`,
+  ])
+    assert.equal(classHits(source), 0, source);
+
+  const cssHits = (source) => sideRadiusRules.css(source).length;
+  for (const source of [
+    `.card { border-radius: 1rem; border-left: 4px solid var(--area); }`,
+    `.box { border-radius: 8px; border-top: 0.25rem solid red; }`,
+    `.box { border-radius: 8px; border-inline-start: 3px solid red; }`,
+    `.tab { border-radius: 12px 12px 0 0; border-top: 4px solid red; }`,
+    // The radius and the border in two rules of the same selector.
+    `.card { border-radius: 1rem; }\n.card { border-bottom-width: 3px; }`,
+    `.card { border-start-start-radius: 1rem; border-left: 4px solid red; }`,
+    `.card { border-radius: 1rem; box-shadow: inset 4px 0 0 var(--area); }`,
+  ])
+    assert.equal(cssHits(source), 1, source);
+  for (const source of [
+    // Square corners on the bordered side.
+    `.header { border-top: 4px solid var(--area); border-radius: 0 0 24px 24px; }`,
+    `.side { border-left: 4px solid red; border-radius: 0 1rem 1rem 0; }`,
+    // No radius, a hairline, a bar, a band, a ring.
+    `.header { border-top: 4px solid var(--panel-color); }`,
+    `.a { border-radius: 1rem; border-top: 1px solid #eee; }`,
+    `.card { border-radius: 1rem; overflow: hidden; }\n.card::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--area); }`,
+    `.tile { border-radius: 14px; background: linear-gradient(red, red) top / 100% 6px no-repeat, white; }`,
+    `.c { border: 2px solid #ddd; border-radius: 8px; }`,
+    `.ring { border-radius: 8px; box-shadow: inset 0 0 0 2px var(--foreground); }`,
+    `.d::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 999px; }`,
+    // The radius in another selector is not seen: the Finder selection
+    // mark (owner decision, 8 Dec 2026, keep it) passes.
+    `.segment:first-child { border-end-start-radius: 0.75rem; }\n.segment[aria-pressed="true"] { box-shadow: inset 0 -4px 0 white; }`,
+  ])
+    assert.equal(cssHits(source), 0, source);
+
+  const styleHits = (source) => sideRadiusRules.inlineStyle(source).length;
+  assert.equal(
+    styleHits(`style={{ borderLeft: "4px solid red", borderRadius: 12 }}`),
+    1,
+  );
+  assert.equal(
+    styleHits(
+      `style={{ borderTop: "0.25rem solid red", borderRadius: "0 0 8px 8px" }}`,
+    ),
+    0,
+  );
+  assert.equal(styleHits(`style={{ borderTop: "4px solid red" }}`), 0);
+});
+
+test("owner rule: no thick one-side border on a rounded element in src", () => {
+  const { readdirSync } = require("node:fs");
+  const files = readdirSync("src", { recursive: true })
+    .map((file) => `src/${file}`)
+    .filter((file) => /\.(?:tsx?|css)$/.test(file))
+    .filter((file) => !file.endsWith("sources/SourceOverlay.tsx"));
+  assert.ok(files.length > 100);
+  const found = files.flatMap((file) => {
+    const text = read(file);
+    const hits = file.endsWith(".css")
+      ? sideRadiusRules.css(text)
+      : [
+          ...sideRadiusRules.classList(text),
+          ...sideRadiusRules.inlineStyle(text),
+        ];
+    return hits.map((hit) => `${file}: ${hit.slice(0, 120)}`);
+  });
+  assert.deepEqual(found, []);
+});
+
+test("Organizations: largest expenditure first in a type and in a Goal (owner, 8 Dec 2026)", async () => {
+  const { groupsByLens } = await moduleAt(
+    "src/components/system-orgs/model.ts",
+  );
+  for (const group of groupsByLens.system) {
+    const amounts = group.members.map((entity) => entity.spending);
+    assert.deepEqual(
+      amounts,
+      [...amounts].sort((a, b) => b - a),
+      group.id,
+    );
+  }
+  for (const group of groupsByLens.goal) {
+    const key = String(group.goal.number);
+    const amounts = group.members.map((entity) => entity.sdgSpending[key]);
+    assert.deepEqual(
+      amounts,
+      [...amounts].sort((a, b) => b - a),
+      group.id,
+    );
+  }
+  // No amounts on the cards; the order is said plainly.
+  assert.doesNotMatch(
+    read("src/components/system-orgs/EntityCard.tsx"),
+    /money\(|spending/,
+  );
+  assert.match(
+    read("src/components/system-orgs/OrganizationsExplorer.tsx"),
+    /largest expenditure first/,
+  );
+});
+
+test("Organizations, version live: one card at a time, calm, pausable, silent", async () => {
+  const { nextCard, stepMs, cardGapMs, slideStep, firstSlide } = await moduleAt(
+    "src/components/system-orgs/Rotation.tsx",
+  );
+  const card = (last, ready = true, inView = true) => ({
+    last,
+    inView,
+    ready: () => ready,
+  });
+  const now = 100_000;
+  const old = card(now - cardGapMs - 5000);
+  const older = card(now - cardGapMs - 9000);
+  const held = card(0, false);
+  const away = card(0, true, false);
+  const fresh = card(now - 1000);
+  // The ready card in view that waited longest; never one that is held,
+  // out of view or too new.
+  assert.equal(nextCard([old, older, held, away, fresh], now), older);
+  assert.equal(nextCard([fresh, held, away], now), null);
+  // One change every 1.5–3 s; a round of the visible cards in about 10 s.
+  assert.equal(stepMs(1), 3000);
+  assert.equal(stepMs(5), 2000);
+  assert.equal(stepMs(20), 1500);
+  const rotation = read("src/components/system-orgs/Rotation.tsx");
+  assert.match(rotation, /IntersectionObserver/);
+  assert.match(rotation, /prefers-reduced-motion: reduce/);
+  assert.match(rotation, /document\.hidden/);
+  assert.match(rotation, /Pause rotating results/);
+  // Review V7: a card that comes into view starts its wait again; one
+  // stable register (no re-registration on Pause/Play); a held clock
+  // while the panel is open; the hold covers the whole <article>.
+  assert.match(
+    rotation,
+    /entry\.isIntersecting && !item\.inView\) item\.last = now/,
+  );
+  assert.match(rotation, /const running = !paused && !reduced && !held/);
+  assert.match(rotation, /\}, \[enabled, register\]\);/);
+  // Owner, 8 Dec 2026: a step must show. The carousel knows the leaving
+  // slide and the direction; nothing moves before the first step.
+  assert.equal(firstSlide.from, null);
+  assert.deepEqual(slideStep(firstSlide, 1, 3, "auto"), {
+    index: 1,
+    from: 0,
+    dir: "next",
+    by: "auto",
+  });
+  assert.deepEqual(slideStep(firstSlide, -1, 3, "user"), {
+    index: 2,
+    from: 0,
+    dir: "prev",
+    by: "user",
+  });
+  const css = read("src/components/system-orgs/orgs.module.css");
+  assert.match(css, /\.slides \{[^}]*overflow: clip;[^}]*mask-image/);
+  // Owner decision: a horizontal slide that fits the ‹ › buttons (next:
+  // out to the left, in from the right), with side mask bands.
+  assert.match(css, /mask-image: linear-gradient\(\s*to right/);
+  assert.match(css, /padding-inline: 0\.5rem;\s*margin-inline: -0\.5rem;/);
+  assert.match(
+    css,
+    /@keyframes slideIn \{[^}]*translateX\(calc\(var\(--slide-shift\) \* var\(--slide-sign\)\)\)/,
+  );
+  assert.match(
+    css,
+    /@keyframes slideOut \{[\s\S]*?translateX\(calc\(var\(--slide-shift\) \* var\(--slide-sign\) \* -1\)\)/,
+  );
+  assert.doesNotMatch(css, /translateY\(calc\(var\(--slide-shift/);
+  // Review V8 C2: Safari has no overflow-clip-margin; a counter past 12.
+  assert.doesNotMatch(css, /overflow-clip-margin:/);
+  assert.match(css, /\.counter \{/);
+  assert.match(css, /@keyframes slideIn/);
+  assert.match(css, /@keyframes slideOut/);
+  assert.match(
+    css,
+    /prefers-reduced-motion: reduce\) \{\s*\.slides\[data-dir\] \.slide\[data-current\],\s*\.slides\[data-dir\] \.slide\[data-leaving\] \{\s*animation: none;/,
+  );
+  // Transform and opacity only: no height, top or margin in the keyframes.
+  for (const frames of css.match(/@keyframes slide\w+ \{[\s\S]*?\n\}/g))
+    assert.doesNotMatch(frames, /height|top|margin|width/);
+  const card2 = read("src/components/system-orgs/EntityCard.tsx");
+  assert.match(card2, /\{index \+ 1\} \/ \{count\}/);
+  assert.match(card2, /aria-live=\{rotating \? "off" : "polite"\}/);
+  assert.match(
+    card2,
+    /data-dir=\{slide\.from === null \? undefined : slide\.dir\}/,
+  );
+  assert.match(card2, /<article\s+\{\.\.\.cardProps\}/);
+  assert.match(card2, /if \(live\) onUserStep\(\);/);
+  assert.match(
+    read("src/components/system-orgs/OrganizationsExplorer.tsx"),
+    /held=\{org !== null\}/,
+  );
+  assert.match(
+    read("src/components/system-orgs/OrganizationsSwitcher.tsx"),
+    /id: "live",[\s\S]*label: "Rotating results"/,
   );
 });

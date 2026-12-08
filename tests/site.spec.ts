@@ -202,9 +202,15 @@ test("public pages share navigation, branded footer and keyboard skip link", asy
   page,
 }) => {
   await page.goto("/secretariat/results/");
+  // Header version B (default): the page title is the h1; the masthead
+  // marks the section.
   await expect(
-    page.getByRole("heading", { level: 1, name: "UN Secretariat" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "What the Secretariat does, for whom, and what it achieves in its priority areas",
+    }),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   const header = page.getByRole("banner");
   const secretariat = header.getByRole("button", {
     name: "UN Secretariat",
@@ -226,7 +232,10 @@ test("public pages share navigation, branded footer and keyboard skip link", asy
   await expect(system).toHaveAttribute("aria-expanded", "true");
   await header.getByRole("link", { name: /^Organizations/ }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "UN System" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /^What UN organizations report they achieved in \d{4}$/,
+    }),
   ).toBeVisible();
   await page.reload();
   await expect(page.getByRole("contentinfo")).toBeVisible();

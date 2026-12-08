@@ -19,18 +19,18 @@ import {
 /** The scope of a money figure, in words. */
 export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
-  all: "All Secretariat spending in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
+  all: "All Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
   /** S-results: selectionMoney over all results (results views). */
-  results: "Spending of the offices with results in 2025",
+  results: "Expenditure of the offices with results in 2025",
   /** A filtered selection in the results views. */
-  matching: "Spending of the programmes with matching results in 2025",
+  matching: "Expenditure of the programmes with matching results in 2025",
   /** UN System figures (organizations page, home UN System card). */
   ceb: "As reported to the UN System Chief Executives Board (CEB)",
 } as const;
 
 /** Under an S-results total: what it leaves out. `all` is allSecretariatMoney. */
 export function resultsScopeNote(all: Money) {
-  return `Offices with no results in this budget are not included (all Secretariat spending: ${formatMoneyOn(all)}).`;
+  return `Offices with no results in this budget are not included (all Secretariat expenditure: ${formatMoneyOn(all)}).`;
 }
 
 /** On the UN Secretariat card of the UN System pages. */
@@ -50,17 +50,17 @@ export function annualReportQuote(text: string) {
 /** One phrase each, in every view, for a programme without a figure. */
 export const noMoneyPhrase = {
   /** The office reports spending only as a whole. */
-  officeOnly: "spending reported only for the whole office",
+  officeOnly: "expenditure reported only for the whole office",
   /** Only the whole budget section reports spending (Section 23). */
-  sectionOnly: "spending reported only for the whole budget section",
+  sectionOnly: "expenditure reported only for the whole budget section",
   /** Nothing above zero is reported. */
-  none: "no reported spending",
+  none: "no reported expenditure",
 } as const;
 
 /** E5: "Spending reported only for the whole office (OHCHR: $454.5M)".
  * `total` must be officeTotal (the whole office), never the rest. */
 export function officeOnlyText(officeLabel: string, total: Money) {
-  return `Spending reported only for the whole office (${officeLabel}: ${formatMoneyOn(total)})`;
+  return `Expenditure reported only for the whole office (${officeLabel}: ${formatMoneyOn(total)})`;
 }
 
 /** "Spending reported only for the whole budget section (Section 23,
@@ -70,7 +70,7 @@ export function sectionOnlyText(section: {
   name: string;
   money: Money;
 }) {
-  return `Spending reported only for the whole budget section (${section.label}, ${section.name}: ${formatMoneyOn(section.money)})`;
+  return `Expenditure reported only for the whole budget section (${section.label}, ${section.name}: ${formatMoneyOn(section.money)})`;
 }
 
 /** S-all: the sum of all budget sections, or null when none is reported. */

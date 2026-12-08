@@ -6,7 +6,11 @@ import {
   allSecretariatMoney,
   formatMoneyOn,
 } from "@/components/variants/shared/money";
-import { systemResults, unImpacts } from "@/lib/system-results-data";
+import {
+  resultReports,
+  systemResults,
+  unImpacts,
+} from "@/lib/system-results-data";
 import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
 import { OrganizationsExplorer } from "./system-orgs/OrganizationsExplorer";
 
@@ -18,6 +22,7 @@ export function SystemEntityDocuments() {
     <OrganizationsExplorer
       secretariatTotal={total}
       results={systemResults}
+      resultReports={resultReports}
       highlightsSource={{
         attribution: unImpacts.attribution,
         site: unImpacts.site,

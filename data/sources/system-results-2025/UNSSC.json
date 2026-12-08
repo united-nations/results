@@ -33,6 +33,9 @@
       "section": "Learning snapshot",
       "quote": "TOTAL BENEFICIARIES 54,224 PARTICIPANTS IN ACTIVITIES OR EVENTS DIRECTLY DELIVERED BY THE COLLEGE 45,177",
       "statement": "UNSSC reached 54,224 beneficiaries, including 45,177 participants in activities or events it delivered directly.",
+      "headline": "Reached 54,224 beneficiaries, including 45,177 participants in activities or events it delivered directly.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -110,6 +113,9 @@
       "section": "Creating virtual spaces",
       "quote": "In 2025, the platform offered a growing collection of 230 modules, 27 learning paths, and specialized certifications, and served over 60,000 learners across 204 duty stations, with more than 33,000 module enrollments and nearly 20,000 course completions.",
       "statement": "In 2025, the Blue Line learning platform served over 60,000 learners across 204 duty stations, with nearly 20,000 course completions.",
+      "headline": "The Blue Line learning platform served over 60,000 learners across 204 duty stations, with nearly 20,000 course completions.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -154,6 +160,9 @@
       "section": "Enhancing personal and organizational resilience",
       "quote": "In total, we delivered over 2,600 co- aching sessions and 1,000 assessments, supporting personnel (including executive leaders) from 16 UN entities",
       "statement": "UNSSC delivered over 2,600 coaching sessions and 1,000 assessments for personnel, including executive leaders, from 16 UN entities.",
+      "headline": "Delivered over 2,600 coaching sessions and 1,000 assessments for personnel, including executive leaders, from 16 UN entities.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -277,6 +286,9 @@
       "section": "Mainstreaming two key peace and security agendas",
       "quote": "UNSSC led the instructional design and delivery, equipping 24 youth leaders and practi- tioners from the region with practical knowledge of the YPS–WPS agendas, facilitation skills, and tools",
       "statement": "UNSSC led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "headline": "Led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "joint",
       "partners": [
@@ -339,6 +351,9 @@
       "section": "UN system clients and partners",
       "quote": "In 2025, UNSSC worked with 45 UN system entities across the United Nations Secretariat, funds and programmes, specialized agencies, missions, and other UN organizations.",
       "statement": "In 2025, UNSSC worked with 45 UN system entities, from the Secretariat to funds, programmes, specialized agencies and missions.",
+      "headline": "Worked with 45 UN system entities, from the Secretariat to funds, programmes, specialized agencies and missions.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

@@ -241,6 +241,9 @@
       "section": "para. 17",
       "quote": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events (e.g. webinars, technical meetings and workshops) and resources (e.g. publications and e-learning modules).",
       "statement": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "headline": "The secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

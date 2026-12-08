@@ -8,11 +8,18 @@ import verified from "./reporting-links.json";
  *   as `workspace_id` in our plan data (checked: api.uninfo.org workspace 73
  *   is Sudan, plan 3625 has workspaceId 73; the UNSDG Kenya page links
  *   UN INFO location 135, Kenya's workspace).
+ * - UN INFO plan overview:
+ *   `https://uninfo.org/v2/location/{workspace id}/programming/overview`.
+ *   The same router sends /programming to "overview", which draws the
+ *   plan as a tree (checked in https://uninfo.org/main.js, 8 Dec 2026; a
+ *   curl check cannot prove it: the portal answers 200 for every path).
+ *   UN INFO shows the workspace's current plan there; the URL takes no plan.
  * - UNSDG and the country team website: only URLs that answered when we
  *   checked them (reporting-links.json; see its "method" field).
  */
 export type ReportingLinks = {
   uninfo: string;
+  uninfoOverview: string;
   unsdg: string | null;
   website: string | null;
 };
@@ -50,6 +57,7 @@ export function reportingLinks(
 ): ReportingLinks {
   return {
     uninfo: `https://uninfo.org/v2/location/${workspaceId}/programming/results`,
+    uninfoOverview: `https://uninfo.org/v2/location/${workspaceId}/programming/overview`,
     unsdg: links[code]?.unsdg ?? null,
     website: links[code]?.website ?? null,
   };

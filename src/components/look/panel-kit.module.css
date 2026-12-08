@@ -1,0 +1,383 @@
+/* Panel kit (r10): the body parts of every side panel. Tokens: tokens.css
+   (--panel-*). No uppercase. UN blue only for links and focus (C2). */
+
+.sections {
+  display: flex;
+  flex-direction: column;
+}
+.sections > * + * {
+  margin-top: var(--panel-gap);
+  padding-top: var(--panel-gap);
+  border-top: 1px solid var(--panel-rule);
+}
+
+.section {
+  min-width: 0;
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+
+.question {
+  font-size: var(--panel-question);
+  line-height: var(--panel-question-leading);
+  font-weight: 600;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.question:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hint {
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.content {
+  margin-top: var(--panel-heading-gap);
+}
+/* A closed disclosure ("until-found" keeps the box): no space under the
+   heading, so the space round the hairline stays the same on both sides. */
+.content[hidden] {
+  margin-top: 0;
+}
+
+/* Disclosure: the whole heading row is the button. */
+.disclosure {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: -0.5rem;
+  padding-block: 0.5rem;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.disclosure:hover > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.disclosure:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* The row keeps wrapping, so an open mark's details take a full line. */
+.headRow:has(.disclosure) {
+  align-items: center;
+}
+.headRow:has(.disclosure) .question {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.chevron {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--muted-foreground);
+}
+.section[data-open] .chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+}
+
+.sub {
+  font-size: var(--panel-sub);
+  line-height: var(--panel-sub-leading);
+  font-weight: 600;
+  color: var(--foreground);
+}
+* + .sub {
+  margin-top: 1.25rem;
+}
+.sub + * {
+  margin-top: 0.5rem;
+}
+
+.body {
+  max-width: var(--panel-measure);
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+  color: color-mix(in oklab, var(--foreground) 88%, transparent);
+}
+.body > * + * {
+  margin-top: 0.75rem;
+}
+.lead {
+  max-width: var(--panel-measure);
+  font-size: var(--panel-lead);
+  line-height: var(--panel-lead-leading);
+  font-weight: 300;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+.meta {
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  color: var(--muted-foreground);
+}
+* + .meta {
+  margin-top: 0.5rem;
+}
+
+/* Facts row: no boxes, thin rules between facts. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1rem;
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+  padding-inline: 1.5rem;
+}
+.fact:first-child {
+  padding-inline-start: 0;
+}
+.fact + .fact {
+  border-inline-start: 1px solid var(--panel-rule);
+}
+.factLabel {
+  order: 2;
+  margin-top: 0.375rem;
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  color: var(--muted-foreground);
+}
+.factValue {
+  order: 1;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.factLink {
+  order: 3;
+  margin-top: 0.25rem;
+}
+.factLink .link {
+  min-height: 2.75rem;
+  border: 0;
+}
+@media (max-width: 30rem) {
+  .facts {
+    flex-direction: column;
+  }
+  .fact,
+  .fact:first-child {
+    padding-inline: 0;
+  }
+  .fact + .fact {
+    border-inline-start: 0;
+    border-top: 1px solid var(--panel-rule);
+    padding-top: 1rem;
+  }
+}
+
+/* Link rows. */
+.links {
+  display: flex;
+  flex-direction: column;
+}
+.links > li + li {
+  border-top: 1px solid var(--panel-rule);
+}
+.link {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  text-align: start;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--link);
+  cursor: pointer;
+}
+.link:hover .linkLabel {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.linkText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.linkDescription {
+  margin-top: 0.125rem;
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.siteName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.linkGlyph {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Trailing source link ("p. 9"): meta size, 44px hit area. */
+.sourceLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  font-weight: 500;
+  color: var(--link);
+  white-space: nowrap;
+}
+.sourceLink::after {
+  content: "";
+  position: absolute;
+  inset: 50% -0.375rem auto;
+  height: 2.75rem;
+  translate: 0 -50%;
+}
+.sourceLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.sourceLink:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.sourceLinkGlyph {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Item list. */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.list > li + li {
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--panel-rule);
+}
+.itemText {
+  max-width: var(--panel-measure);
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+  color: color-mix(in oklab, var(--foreground) 88%, transparent);
+}
+.itemMeta {
+  margin-top: 0.25rem;
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  color: var(--muted-foreground);
+}
+
+/* Place: map beside names. */
+.place {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.placeMap {
+  min-width: 0;
+}
+.placeText {
+  min-width: 0;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+}
+@media (max-width: 30rem) {
+  .place {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .placeMap {
+    width: 10rem;
+  }
+}
+
+/* The i mark beside a heading. The root is display: contents, so in a
+   heading row (flex, wrap) the button sits beside the heading and the
+   details take the next full line. */
+.mark {
+  display: contents;
+}
+.markButton {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  align-self: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+/* 44px hit area round the 24px button. */
+.markButton::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem;
+}
+.markButton:hover,
+.markButton[aria-expanded="true"] {
+  color: var(--foreground);
+}
+.markButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.markIcon {
+  width: 1rem;
+  height: 1rem;
+}
+.markDetails {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  font-weight: 400;
+  color: var(--foreground);
+}
+.markDetails[hidden] {
+  display: none;
+}

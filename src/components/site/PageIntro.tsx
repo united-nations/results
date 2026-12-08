@@ -1,64 +1,35 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
+import { SecondaryHeader } from "@un-eosg/ui/components/secondary-header";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { ColorStrip } from "./ColorStrip";
-import type { StripSegment } from "./identity";
+import { CarryLink } from "./CarryLink";
+import { pageTitles, type PageTitle } from "./page-titles";
 import { SectionTabs } from "./SectionTabs";
 import { isCurrentPage, siteSections, type SiteSection } from "./sections";
 import styles from "./site.module.css";
-
-/** Full-bleed page intro on the warm band, compact (about 130px at 1440 so
- * the page content starts high): optional eyebrow, the h1 (40px/700), a
- * one-line lead (hidden below 640px), an optional slot on the title row
- * (tabs) and an optional colour strip along the bottom edge. Pass it to
- * `SiteShell`'s `intro`. */
-export function PageIntro({
-  eyebrow,
-  title,
-  lead,
-  aside,
-  segments,
-  segmentsLabel,
-  className,
-}: {
-  eyebrow?: ReactNode;
-  /** The h1. Use <span className="font-light"> for a light second part. */
-  title: ReactNode;
-  lead?: ReactNode;
-  /** Right-hand slot on wide screens, below the lead on narrow ones. */
-  aside?: ReactNode;
-  segments?: readonly StripSegment[];
-  /** What the strip stands for (each segment then names itself on hover). */
-  segmentsLabel?: string;
-  className?: string;
-}) {
-  return (
-    <div className={cn(styles.intro, className)}>
-      <div className={cn(pageContainer, styles.introInner)}>
-        <div className="min-w-0">
-          {eyebrow && <p className={styles.introEyebrow}>{eyebrow}</p>}
-          <h1 className={styles.introTitle}>{title}</h1>
-          {lead && <p className={styles.introLead}>{lead}</p>}
-        </div>
-        {aside && <div className={styles.introAside}>{aside}</div>}
-      </div>
-      {segments && (
-        <ColorStrip
-          segments={segments}
-          label={segmentsLabel}
-          className={styles.introStrip}
-        />
-      )}
-    </div>
-  );
-}
 
 const titles: Record<SiteSection["id"], string> = {
   secretariat: "UN Secretariat",
   system: "UN System",
 };
 
-/** The intro of the Secretariat and UN System pages, with their page tabs. */
+function Title({ title }: { title: PageTitle }) {
+  return (
+    <>
+      {title.strong}
+      <span className="font-light">{title.rest}</span>
+    </>
+  );
+}
+
+/** The intro of the Secretariat and UN System pages, with their page tabs.
+ * Prototype (r10): both header versions are in the HTML and CSS shows
+ * the chosen one (`data-header-only`, see header-version.ts). The hidden
+ * version is display: none, so it is not in the accessibility tree.
+ * A: the section band with a short colour key.
+ * B (default): the sister-site pattern, underline tabs and then the page
+ * title. */
 export function SectionIntro({
   section: id,
   activeHref,
@@ -70,23 +41,74 @@ export function SectionIntro({
   const page = section.pages.find((entry) =>
     isCurrentPage(activeHref, entry.href),
   );
-  return (
-    <PageIntro
-      title={
-        <>
-          {titles[id]}
-          {page && <span className="sr-only">: {page.label}</span>}
-        </>
-      }
-      segments={section.segments}
-      segmentsLabel={section.segmentsLabel}
-      aside={
-        <SectionTabs
-          items={section.pages}
-          activeHref={activeHref}
-          label={`${section.label} pages`}
-        />
-      }
+  if (!page)
+    throw new Error(`SectionIntro: no ${section.label} page at ${activeHref}`);
+  const title = pageTitles[page.href];
+  if (!title) throw new Error(`SectionIntro: no page title for ${page.href}`);
+  const tabs = (
+    <SectionTabs
+      items={section.pages}
+      activeHref={activeHref}
+      label={`${section.label} pages`}
     />
+  );
+  return (
+    <>
+      {/* A: the section name, a short key of its colours, the toggle. */}
+      <div
+        data-header-only="a"
+        className={cn(styles.intro, styles.introHairline)}
+      >
+        <div className={cn(pageContainer, styles.introInner)}>
+          <div className="min-w-0">
+            <h1 className={cn(styles.introTitle, styles.introTitleA)}>
+              {titles[id]}
+              <span className="sr-only">: {page.label}</span>
+            </h1>
+            <ColorStrip
+              segments={section.segments}
+              gap={false}
+              className={styles.introKey}
+            />
+          </div>
+          <div className={styles.introAside}>{tabs}</div>
+        </div>
+      </div>
+
+      {/* B: underline tabs (shared SecondaryHeader), then the page title. */}
+      <div data-header-only="b">
+        <SecondaryHeader
+          items={section.pages}
+          label={`${section.label} pages`}
+          activeHref={page.href}
+          transparency="none"
+          className="static top-auto"
+          containerClassName="max-w-6xl px-4 sm:px-8 lg:px-16"
+          renderLink={({ href, children, className, ...props }) => {
+            const item = section.pages.find((entry) => entry.href === href)!;
+            const linkClass = cn(className, styles.underlineTab);
+            return item.carry && item.href !== page.href ? (
+              <CarryLink
+                href={href}
+                carry={item.carry}
+                className={linkClass}
+                {...props}
+              >
+                {children}
+              </CarryLink>
+            ) : (
+              <Link href={href} className={linkClass} {...props}>
+                {children}
+              </Link>
+            );
+          }}
+        />
+        <div className={cn(pageContainer, styles.pageHead)}>
+          <h1 className={styles.pageTitle}>
+            <Title title={title} />
+          </h1>
+        </div>
+      </div>
+    </>
   );
 }

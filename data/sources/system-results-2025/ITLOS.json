@@ -173,6 +173,9 @@
       "section": "para. 92",
       "quote": "In 2025, 18 interns from 16 States (Brazil, Cameroon, China, France, Germany, Ghana, Greece, Indonesia, Iran (Islamic Republic of), Kenya, Slovakia, Slovenia, Spain, Togo, Uruguay and Venezuela (Bolivarian Republic of)) participated in the programme at the Tribunal.",
       "statement": "In 2025, 18 interns from 16 States took part in the Tribunal's internship programme.",
+      "headline": "18 interns from 16 States took part in the Tribunal's internship programme.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

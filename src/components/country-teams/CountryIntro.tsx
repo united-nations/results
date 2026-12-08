@@ -10,12 +10,19 @@ import type {
   UninfoManifest,
   UninfoPlan,
 } from "@/lib/uninfo";
-import { money, planKind, planYears, spendingOf, unName } from "./data";
+import {
+  money,
+  periodLabels,
+  planKind,
+  planYears,
+  spendingOf,
+  unName,
+} from "./data";
 import { noSdgColor, sdgs } from "./sdg";
 import styles from "./country-teams.module.css";
 
-/* Shared by the two views of the page (Full detail and Entry point): the
- * country header, its money and where the money went. */
+/* The country header (shared by all views of the page) and, for the Full
+ * detail view only, the country's expenditure and where it went. */
 
 type SdgFile = Record<
   string,
@@ -87,7 +94,7 @@ export function FundingKey({
     <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {(
         [
-          ["bg-[var(--data-navy)]", "Spent", spent],
+          ["bg-[var(--data-navy)]", "Expenditure", spent],
           ["bg-[var(--data-navy-45)]", "Available", available],
           ["bg-[var(--data-navy-25)]", "Required", required],
         ] as const
@@ -135,13 +142,13 @@ export function SdgMix({ code, year }: { code: string; year: number }) {
     )
     .join(", ");
   return (
-    <figure className="mt-8 border-t border-[#e2ddd3] pt-6">
+    <figure className="mt-8 border-t border-[var(--panel-rule)] pt-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-sm font-semibold text-foreground">
           Where the {year} money went, by Sustainable Development Goal
         </span>
         <span className="text-xs text-muted-foreground">
-          Share of {money(total)} spent
+          Share of {money(total)} expenditure
         </span>
       </figcaption>
       <div
@@ -197,12 +204,11 @@ export function SdgMix({ code, year }: { code: string; year: number }) {
   );
 }
 
-/** The top of a country section: name, plan, its money and its SDG mix.
- * `children` shows between the plan and the money (for notes). */
+/** The top of a country section: "Choose another country", the name, the
+ * plan and its period toggle. `children` shows under the plan (for notes). */
 export function CountryIntro({
   code,
   manifest,
-  annual,
   planId,
   plan,
   onPlanChange,
@@ -211,7 +217,6 @@ export function CountryIntro({
 }: {
   code: string;
   manifest: UninfoManifest;
-  annual: UninfoAnnualExpenditure;
   planId: number;
   plan: UninfoPlan | undefined;
   onPlanChange: (planId: number) => void;
@@ -220,17 +225,12 @@ export function CountryIntro({
 }) {
   const country = manifest.countries[code];
   const summary = manifest.plans[String(planId)];
-  const spending = spendingOf(code, annual);
   const plans = [...country.plan_ids]
     .map((id) => manifest.plans[String(id)])
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""));
   const sharedWith = plan?.workspace_countries
     .map(unName)
     .filter((name) => name !== country.name);
-  const total = plan?.resources;
-  const place = spending.shared
-    ? `the shared ${unName(spending.shared.label.split(" ·")[0])} plan`
-    : country.name;
 
   return (
     <div>
@@ -248,6 +248,7 @@ export function CountryIntro({
         as="h2"
         id="country-dossier-title"
         lead={country.name}
+        size="page"
         className="mt-3"
       />
       <p className="mt-3 text-lg font-light text-foreground/80 sm:text-xl">
@@ -268,23 +269,48 @@ export function CountryIntro({
             label="Framework period"
             value={String(planId)}
             onChange={(value) => onPlanChange(Number(value))}
-            options={plans.map((item) => ({
+            options={plans.map((item, index) => ({
               value: String(item.id),
-              label: planYears(item),
+              label: periodLabels(plans)[index],
             }))}
           />
         </div>
       )}
 
       {children}
+    </div>
+  );
+}
 
+/** Full detail view only: the country's expenditure in the year, over the
+ * plan so far, and its SDG mix. */
+export function CountryMoney({
+  code,
+  manifest,
+  annual,
+  plan,
+}: {
+  code: string;
+  manifest: UninfoManifest;
+  annual: UninfoAnnualExpenditure;
+  plan: UninfoPlan | undefined;
+}) {
+  const country = manifest.countries[code];
+  const spending = spendingOf(code, annual);
+  const total = plan?.resources;
+  const place = spending.shared
+    ? `the shared ${unName(spending.shared.label.split(" ·")[0])} plan`
+    : country.name;
+
+  return (
+    <div>
       {/* One figure and one sentence, then the bar. */}
       <div className="mt-8 max-w-3xl">
         {spending.amount != null ? (
           <>
             <p className={textStyles.figure}>{money(spending.amount)}</p>
             <p className="mt-2 text-lg leading-relaxed font-light">
-              spent by the UN in {place} in {annual.year}
+              UN expenditure in {place} in {annual.year}
               {spending.shared && " (one total for all its countries)"}.
               {total?.spent != null && (
                 <>
@@ -293,11 +319,11 @@ export function CountryIntro({
                   <strong className="font-semibold">
                     {money(total.spent)}
                   </strong>{" "}
-                  spent
+                  expenditure
                   {total.required != null && (
                     <>
                       {" "}
-                      of the{" "}
+                      against the{" "}
                       <strong className="font-semibold">
                         {money(total.required)}
                       </strong>{" "}
@@ -311,7 +337,7 @@ export function CountryIntro({
           </>
         ) : (
           <p className="text-lg leading-relaxed font-light">
-            UN INFO has no {annual.year} spending for {place}.
+            UN INFO has no {annual.year} expenditure for {place}.
             {total?.spent != null && (
               <>
                 {" "}
@@ -319,11 +345,11 @@ export function CountryIntro({
                 <strong className="font-semibold">
                   {money(total.spent)}
                 </strong>{" "}
-                spent
+                expenditure
                 {total.required != null && (
                   <>
                     {" "}
-                    of the{" "}
+                    against the{" "}
                     <strong className="font-semibold">
                       {money(total.required)}
                     </strong>{" "}

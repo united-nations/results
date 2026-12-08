@@ -168,7 +168,7 @@ export function ResultsLevel({
               href={funding.link.href}
               title={`${edition - 2} expenditure, all sources. Open UN: ${funding.link.label}`}
               figure={formatMoney(money.usd, money.chf)}
-              words={`spent in ${edition - 2}, all sources`}
+              words={`expenditure in ${edition - 2}, all sources`}
             />
           )}
           {funding.mandateHref && (

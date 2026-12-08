@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePublicJson } from "@/hooks/usePublicJson";
-import { cn } from "@/lib/utils";
+import { PanelDisclosure, PanelSub } from "@/components/look/PanelKit";
 import type {
   EvaluationBlock,
   EvaluationItem,
@@ -13,20 +13,12 @@ import { SourceCitation } from "../shared/card/SourceCitation";
 
 const path = "/data/evaluations.json";
 
-function Heading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="text-xs font-semibold tracking-[0.14em] text-foreground/65 uppercase">
-      {children}
-    </h3>
-  );
-}
-
 function Item({ item }: { item: EvaluationItem }) {
   return (
     <li className="space-y-1">
       <p>
         {item.evaluators.length > 0 && (
-          <span className="text-sm text-foreground/70">
+          <span className="text-[length:var(--panel-meta)] text-muted-foreground">
             Evaluator as printed: {item.evaluators.join("; ")} ·{" "}
           </span>
         )}
@@ -58,7 +50,7 @@ function Text({ entry }: { entry: EvaluationText }) {
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="space-y-2">
-      <h4 className="text-sm font-semibold">{title}</h4>
+      <PanelSub>{title}</PanelSub>
       <ul className="space-y-3">{children}</ul>
     </div>
   );
@@ -68,7 +60,7 @@ function Block({ block, note }: { block: EvaluationBlock; note?: string }) {
   return (
     <div className="space-y-4">
       {(note || block.printedOffice) && (
-        <p className="text-sm text-foreground/70">
+        <p className="text-[length:var(--panel-meta)] text-muted-foreground">
           {note ?? block.printedOffice}
         </p>
       )}
@@ -136,21 +128,36 @@ function Failed({ retry }: { retry: () => void }) {
   );
 }
 
-/** "Evaluations" of one office, as the budget prints them in its
+/** "2 completed in 2025 · 1 planned for 2027": the count hint of an
+ * evaluations section, counted from its blocks (top-level items). */
+export function evaluationsHint(blocks: readonly EvaluationBlock[]) {
+  const completed = blocks.reduce(
+    (sum, block) => sum + block.completed.length,
+    0,
+  );
+  const planned = blocks.reduce((sum, block) => sum + block.planned.length, 0);
+  return [
+    completed > 0 && `${completed} completed in 2025`,
+    planned > 0 && `${planned} planned for 2027`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** "Has it been evaluated?" for one office, as the budget prints its
  * "Evaluation activities": completed in 2025, what changed, planned for
- * 2027. With `shared`, also the text printed for a whole fascicle of
- * several offices (e.g. A/81/6 (Sect. 24)). Nothing when the budget
- * prints none. */
+ * 2027. A closed panel section (r10 kit), with the counts in its name.
+ * With `shared`, also the text printed for a whole fascicle of several
+ * offices (e.g. A/81/6 (Sect. 24)). Nothing when the budget prints
+ * none. */
 export function OfficeEvaluations({
   entityId,
   shared = true,
-  label = "Evaluations",
-  className,
+  question = "Has it been evaluated?",
 }: {
   entityId: string;
   shared?: boolean;
-  label?: ReactNode;
-  className?: string;
+  question?: string;
 }) {
   const {
     own,
@@ -164,25 +171,29 @@ export function OfficeEvaluations({
   if (failed) return <Failed retry={retry} />;
   if (!own.length && !common.length) return null;
   return (
-    <section className={cn("space-y-4", className)}>
-      <Heading>{label}</Heading>
-      {own.map((block) => (
-        <Block key={block.id} block={block} />
-      ))}
-      {common.map((block) => (
-        <Block
-          key={block.id}
-          block={block}
-          note={`Printed for the whole of ${block.symbol}, not for this office alone.`}
-        />
-      ))}
-    </section>
+    <PanelDisclosure
+      question={question}
+      hint={evaluationsHint([...own, ...common]) || undefined}
+    >
+      <div className="space-y-6">
+        {own.map((block) => (
+          <Block key={block.id} block={block} />
+        ))}
+        {common.map((block) => (
+          <Block
+            key={block.id}
+            block={block}
+            note={`Printed for the whole of ${block.symbol}, not for this office alone.`}
+          />
+        ))}
+      </div>
+    </PanelDisclosure>
   );
 }
 
-/** "Evaluations" printed for a whole fascicle of a budget section with
+/** Evaluations printed for a whole fascicle of a budget section with
  * several offices (A/81/6 (Sect. 24); the fascicles of special political
- * missions in Section 3). */
+ * missions in Section 3): a closed panel section. */
 export function SectionEvaluations({ section }: { section: string }) {
   const { shared, failed, retry } = useBlocks((file) => ({
     own: [],
@@ -191,15 +202,19 @@ export function SectionEvaluations({ section }: { section: string }) {
   if (failed) return <Failed retry={retry} />;
   if (!shared.length) return null;
   return (
-    <section className="space-y-4">
-      <Heading>Evaluations of the whole section</Heading>
-      {shared.map((block) => (
-        <Block
-          key={block.id}
-          block={block}
-          note={`Printed in ${block.symbol}.`}
-        />
-      ))}
-    </section>
+    <PanelDisclosure
+      question="Has the whole section been evaluated?"
+      hint={evaluationsHint(shared) || undefined}
+    >
+      <div className="space-y-6">
+        {shared.map((block) => (
+          <Block
+            key={block.id}
+            block={block}
+            note={`Printed in ${block.symbol}.`}
+          />
+        ))}
+      </div>
+    </PanelDisclosure>
   );
 }

@@ -132,7 +132,7 @@ export function CountryMap({
         viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a UN country-team framework, shaded by spending reported for ${annual.year}${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
+        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a UN country-team framework, shaded by expenditure reported for ${annual.year}${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
         onPointerMove={(event) => {
           const target = (event.target as Element).closest("[data-iso]");
           const code = target?.getAttribute("data-iso");
@@ -261,7 +261,7 @@ export function CountryMap({
                 <span className="font-semibold text-foreground tabular-nums">
                   {money(hoverSpend.amount)}
                 </span>{" "}
-                spent in {annual.year}
+                expenditure in {annual.year}
                 {hoverSpend.shared && (
                   <>
                     <br />
@@ -270,14 +270,14 @@ export function CountryMap({
                 )}
               </>
             ) : (
-              `No ${annual.year} spending reported`
+              `No ${annual.year} expenditure reported`
             )}
           </p>
           {withResults && (
             <p className="mt-1 font-medium">
               {withResults.has(hover.code)
                 ? "Indicators on this page"
-                : "Plan and money only; no indicators here yet"}
+                : "Plan and expenditure only; no indicators here yet"}
             </p>
           )}
         </div>
@@ -298,7 +298,9 @@ export function MapLegend({
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted-foreground">
       <div className="flex items-center gap-2">
-        <span className="font-medium text-foreground">Spent in {year}</span>
+        <span className="font-medium text-foreground">
+          Expenditure in {year}
+        </span>
         <span className="flex overflow-hidden rounded-full">
           {spendBins.map((bin) => (
             <span

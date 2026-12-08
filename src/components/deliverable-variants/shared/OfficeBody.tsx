@@ -84,7 +84,9 @@ function MoneyLine({
         <span className="text-[2.25rem] leading-none font-light tracking-[-0.02em] tabular-nums">
           {text}
         </span>
-        <span className="text-[15px] text-muted-foreground">spent in 2025</span>
+        <span className="text-[15px] text-muted-foreground">
+          expenditure in 2025
+        </span>
       </p>
       <p className="text-sm text-muted-foreground">
         Whole office: all its budget lines and funding sources.

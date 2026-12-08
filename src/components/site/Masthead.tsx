@@ -206,13 +206,7 @@ function NavGroup({
         {section.label}
         <ChevronDown aria-hidden />
       </button>
-      {active && (
-        <ColorStrip
-          segments={section.segments}
-          gap={false}
-          className={styles.navUnderline}
-        />
-      )}
+      {active && <span aria-hidden className={styles.navUnderline} />}
       <div id={panelId} className={styles.dropdown} hidden={!open}>
         <ColorStrip
           segments={section.segments}

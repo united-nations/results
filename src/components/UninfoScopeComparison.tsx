@@ -15,13 +15,13 @@ export function UninfoScopeComparison({
 }) {
   const rows = [
     {
-      label: "All UN system spending",
+      label: "All UN system expenditure",
       year: data.year,
       amount: data.cebExpenditure,
       color: "var(--data-navy-25)",
     },
     {
-      label: "Spent through UN country teams",
+      label: "Expenditure through UN country teams",
       year: data.countryTeamBenchmark.year,
       amount: data.countryTeamBenchmark.amount,
       color: "var(--data-navy-45)",
@@ -43,7 +43,7 @@ export function UninfoScopeComparison({
           id="uninfo-scope-title"
           className="text-sm font-semibold text-foreground"
         >
-          How much of UN spending these plans show
+          How much of UN expenditure these plans show
         </span>
       </figcaption>
       <dl className="mt-4 space-y-3">
@@ -97,11 +97,11 @@ export function UninfoScopeComparison({
           </p>
           <p>
             The middle bar uses the published {data.countryTeamBenchmark.year}
-            UN80 benchmark of {money(data.countryTeamBenchmark.amount)} spent
-            through UN country teams. The UN system and UN INFO bars use{" "}
-            {data.year}. The different years are intentional; no ratio to the
-            country-team benchmark is presented. Its published precision is one
-            decimal place in billions. The briefing attributes the figure to{" "}
+            UN80 benchmark of {money(data.countryTeamBenchmark.amount)}{" "}
+            expenditure through UN country teams. The UN system and UN INFO bars
+            use {data.year}. The different years are intentional; no ratio to
+            the country-team benchmark is presented. Its published precision is
+            one decimal place in billions. The briefing attributes the figure to{" "}
             {data.countryTeamBenchmark.upstreamAttribution}, but does not
             specify the complete calculation or filters. Current CEB
             country-attributed totals do not reproduce it, so a source-vintage
@@ -118,7 +118,7 @@ export function UninfoScopeComparison({
             expenditure is broader than the subset reported through Cooperation
             Frameworks. Country coverage therefore does not imply full
             expenditure coverage. The difference between the bars cannot be
-            assigned entirely to unreported spending or interpreted as a
+            assigned entirely to unreported expenditure or interpreted as a
             same-year funding gap.
           </p>
           <p>

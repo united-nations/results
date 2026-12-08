@@ -178,6 +178,18 @@ export function planYears(plan: UninfoPlanSummary) {
   return start === end ? start : `${start}–${end}`;
 }
 
+/** Labels of a country's period choice: the years, and where two plans
+ * have the same years (Seychelles: its own plan and the one shared with
+ * Mauritius), also whether the plan is shared. */
+export function periodLabels(plans: readonly UninfoPlanSummary[]) {
+  const years = plans.map(planYears);
+  return plans.map((plan, index) =>
+    years.indexOf(years[index]) === years.lastIndexOf(years[index])
+      ? years[index]
+      : `${years[index]} · ${(plan.workspace_countries?.length ?? 1) > 1 ? "shared plan" : "own plan"}`,
+  );
+}
+
 /** Plain name of a framework: most are "Cooperation Framework". */
 export function planKind(plan: UninfoPlanSummary) {
   const name = plan.name ?? "";

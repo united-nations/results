@@ -57,12 +57,13 @@
   margin-bottom: -1.25rem;
 }
 
-/* Header: area tint with a 4px area bar; optional photo to the right. */
+/* Header: area tint with a 4px area bar; optional photo to the right.
+   The top corners are square, so the bar stays straight. */
 .header {
   display: grid;
   overflow: hidden;
-  border-top: 4px solid var(--area);
   border-radius: 0 0 var(--radius-band, 24px) var(--radius-band, 24px);
+  border-top: 4px solid var(--area);
   background: var(--area-tint);
 }
 .header[data-photo] {

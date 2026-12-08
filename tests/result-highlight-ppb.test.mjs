@@ -198,15 +198,19 @@ test("units: percentages show as percentages, fractions have a unit (A5)", () =>
   assert.equal(savings.currency, "USD");
 });
 
-test("the card quotes the budget's verdict on the target, never a share (D4)", () => {
+test("the card shows the budget's verdict on the target, never a share (D4)", () => {
   assert.equal(H.targetShare, undefined);
   // 30.49: seven days against a target of nine days; the budget says
-  // whether the target was met, the site quotes it.
+  // whether the target was met, the site shows it.
   const days = withFigure("Figure 30.VIII").result;
   const verdict = V.targetVerdict(days.narrative);
   assert.ok(verdict, "Fig. 30.VIII prints a verdict");
   assert.ok(days.narrative.includes(verdict.printed));
-  assert.equal(R.resultVerdict(days, edition).verdict, verdict.quote);
+  // The card shows a label and printed figures, no quote (T2); the
+  // phrase it reads is the printed one.
+  const progress = R.resultVerdict(days, edition).progress;
+  assert.equal(progress.printed, verdict.printed);
+  assert.match(progress.label, /^Targets? (met|exceeded|not (fully )?met)$/);
   // Every quote is the printed phrase or its start: never site words.
   let quoted = 0;
   for (const { result } of records) {

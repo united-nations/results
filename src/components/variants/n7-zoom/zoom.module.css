@@ -581,7 +581,6 @@
   font-size: 12px;
 }
 
-/* Programme unit: a tint of the area colour. */
 /* Programme tile: the area tint, with a 6px area strip on top so a level
  * keeps its colour depth. */
 .unitTile {

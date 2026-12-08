@@ -8,11 +8,8 @@ import {
   HeartHandshake,
   Landmark,
   Leaf,
-  LifeBuoy,
   Link2,
   Shapes,
-  ShieldCheck,
-  Sprout,
   TrendingUp,
   Users,
   type LucideIcon,
@@ -28,21 +25,11 @@ export const money = formatBudget;
 
 export type Entity = (typeof snapshot.entities)[number];
 export type Goal = (typeof snapshot.goals)[number];
-export type Lens = "goal" | "function" | "system";
+/** How the page groups organizations: by Goal (CEB membership) or by
+ * type of organization (UN System Chart). */
+export type Lens = "goal" | "system";
 
 export const year = snapshot.year;
-export const total = snapshot.totalSpending;
-
-/** Shares of the UN system total: always one decimal ("39.0%",
- * "11.9%"), so that tiles compare at the same precision. */
-export const percent = (share: number) =>
-  share > 0 && share < 0.001
-    ? "<0.1%"
-    : new Intl.NumberFormat("en", {
-        style: "percent",
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }).format(share);
 
 /* Official SDG colours. 0 = expenditure reported as Non-SDG (a warm
  * neutral, apart from every goal colour). */
@@ -67,13 +54,11 @@ export const goalColors: Record<number, string> = {
   0: "#625f5a",
 };
 
-/* CEB code X00 ("Non-SDG"): spending on programmes that an organization
+/* CEB code X00 ("Non-SDG"): expenditure on programmes that an organization
  * does not align with one of the 17 Goals (the CEB data standard on SDGs
  * offers this code to such programmes). It is mandated work like the
  * rest, so the site names it for what it is, not for what it lacks. */
-export const nonGoalName = "Other mandated work";
-export const nonGoalDescription =
-  "Mandated work that organizations do not align with one of the 17 Goals (CEB reports it as Non-SDG, code X00). IAEA, UPU, UN Tourism and UNV report all of their spending here.";
+const nonGoalName = "Other mandated work";
 
 /** Short goal names for tiles and chips (the official icon wording). */
 export const goalShortNames: Record<number, string> = {
@@ -111,55 +96,65 @@ export const pillars: Pillar[] = [
   { name: nonGoalName, goals: [0], icon: Globe2 },
 ];
 
-const functionLooks: Record<
-  string,
-  { color: string; icon: LucideIcon; short: string }
-> = {
-  humanitarian: { color: "#d0342c", icon: LifeBuoy, short: "Humanitarian" },
-  development: { color: "#1f7a4c", icon: Sprout, short: "Development" },
-  global: { color: "#a86400", icon: Globe2, short: "Global agenda" },
-  peace: { color: "#0a6fb0", icon: ShieldCheck, short: "Peace operations" },
-};
-
+/* Types of organization, as the UN System Chart groups them: colour,
+ * icon, names and a one-line definition for the section heading. */
 const categoryLooks: Record<
   string,
-  { color: string; icon: LucideIcon; short: string; one: string }
+  {
+    color: string;
+    icon: LucideIcon;
+    short: string;
+    one: string;
+    definition: string;
+  }
 > = {
   "UN Secretariat": {
     color: "#0a6fb0",
     icon: Landmark,
     short: "UN Secretariat",
     one: "UN Secretariat",
+    definition:
+      "The departments and offices of the UN Secretariat, and UN peacekeeping operations.",
   },
   "Funds and Programmes": {
     color: "#1f7a4c",
     icon: Boxes,
     short: "Funds & programmes",
     one: "Fund or programme",
+    definition:
+      "Set up by the General Assembly for development and humanitarian work; most are funded by voluntary contributions.",
   },
   "Specialized Agencies": {
     color: "#8a3b8f",
     icon: Building2,
     short: "Specialized agencies",
     one: "Specialized agency",
+    definition:
+      "Independent organizations that work with the UN through agreements, each with its own members and budget.",
   },
   "Related Organizations": {
     color: "#a86400",
     icon: Link2,
     short: "Related organizations",
     one: "Related organization",
+    definition:
+      "Organizations with their own treaties or agreements that work closely with the UN.",
   },
   "Other Entities": {
     color: "#4b6475",
     icon: Shapes,
     short: "Other entities",
     one: "Other entity",
+    definition:
+      "Other UN bodies, offices and joint programmes, each with its own mandate.",
   },
   "Research and Training": {
     color: "#b03a5b",
     icon: GraduationCap,
     short: "Research & training",
     one: "Research and training",
+    definition:
+      "UN institutes, a college and a university for research and training.",
   },
 };
 
@@ -228,7 +223,7 @@ export const monogram = (entity: Entity) =>
         .join("")
         .toUpperCase());
 
-export const goalAllocation = (entity: Entity, goal: number) =>
+const goalAllocation = (entity: Entity, goal: number) =>
   entity.sdgSpending[String(goal) as keyof Entity["sdgSpending"]] ?? 0;
 
 type FunctionRecord = {
@@ -257,32 +252,8 @@ const functionsByEntity = (() => {
   }
   return out;
 })();
-export const functionAllocation = (entity: Entity, key: string) =>
-  functionsByEntity[entity.code]?.spending[key] ?? 0;
 export const primaryFunction = (entity: Entity) =>
   functionsByEntity[entity.code]?.primaryFunction ?? null;
-
-/** Goals of an entity with spending, largest first (Non-SDG included). */
-export function goalSplit(entity: Entity) {
-  return snapshot.goals
-    .map((goal) => ({
-      goal,
-      amount: goalAllocation(entity, goal.number),
-    }))
-    .filter((item) => item.amount > 0)
-    .sort((a, b) => b.amount - a.amount);
-}
-
-export function functionSplit(entity: Entity) {
-  return functionSnapshot.functions
-    .map((item) => ({
-      item,
-      look: functionLooks[item.key],
-      amount: functionAllocation(entity, item.key),
-    }))
-    .filter((entry) => entry.amount > 0)
-    .sort((a, b) => b.amount - a.amount);
-}
 
 /* Colour helpers: text colour with the better WCAG contrast on a fill. */
 function luminance(hex: string) {
@@ -318,10 +289,11 @@ export function toneStyle(color: string): ToneStyle {
   };
 }
 
-/** One group of the mosaic: a goal, a CEB function or a System Chart
- * group. `members`: for goals and functions every organization with
- * spending there, largest amount first; for the System Chart its
- * members. */
+/** One group of organizations: a Goal or a type of organization.
+ * `members`, largest 2025 expenditure first (CEB data; no amounts show):
+ * for a Goal every organization that reports expenditure on it to CEB,
+ * ordered by its expenditure on that Goal; for a type its members in the
+ * UN System Chart, ordered by their total expenditure. */
 export type Group = {
   id: string;
   lens: Lens;
@@ -332,113 +304,75 @@ export type Group = {
   color: string;
   icon?: LucideIcon;
   goal?: Goal;
-  spending: number;
-  share: number;
-  /** Amount of an organization's spending that counts toward this group. */
-  amountOf: (entity: Entity) => number;
   members: Entity[];
 };
 
-const byAmount =
-  (amountOf: (entity: Entity) => number) => (a: Entity, b: Entity) =>
-    amountOf(b) - amountOf(a);
+/** A–Z by the title on the card ("Peacekeeping", "UNDP"). */
+export const byTitle = (a: Entity, b: Entity) =>
+  entityTitle(a).localeCompare(entityTitle(b), "en");
 
+/** Largest 2025 expenditure first (CEB data; owner, 8 Dec 2026), A–Z on a
+ * tie. The page shows the order only, never the amounts. */
+const byExpenditure = (a: Entity, b: Entity) =>
+  b.spending - a.spending || byTitle(a, b);
+
+/** Largest 2025 expenditure on one Goal first (the absolute amount in the
+ * CEB data), A–Z on a tie. */
+const byGoalExpenditure = (goal: number) => (a: Entity, b: Entity) =>
+  goalAllocation(b, goal) - goalAllocation(a, goal) || byTitle(a, b);
+
+/* The 17 Goals. "Other mandated work" (CEB code X00) is not a Goal, so it
+ * has no tile and no group. */
 function goalGroups(): Group[] {
-  return snapshot.goals.map((goal) => {
-    const amountOf = (entity: Entity) => goalAllocation(entity, goal.number);
-    return {
+  return snapshot.goals
+    .filter((goal) => goal.number !== 0)
+    .map((goal) => ({
       id: `sdg-${goal.number}`,
       lens: "goal",
-      name: goal.number === 0 ? nonGoalName : goal.name,
+      name: goal.name,
       short: goalShortNames[goal.number],
-      kicker: goal.number === 0 ? "" : `Goal ${goal.number}`,
-      description: goal.number === 0 ? nonGoalDescription : goal.description,
+      kicker: `Goal ${goal.number}`,
+      description: goal.description,
       color: goalColors[goal.number],
-      icon: goal.number === 0 ? Globe2 : undefined,
       goal,
-      spending: goal.spending,
-      share: goal.share,
-      amountOf,
       members: snapshot.entities
-        .filter((entity) => amountOf(entity) > 0)
-        .sort(byAmount(amountOf)),
-    };
-  });
-}
-
-function functionGroups(): Group[] {
-  return functionSnapshot.functions.map((item) => {
-    const look = functionLooks[item.key];
-    const amountOf = (entity: Entity) => functionAllocation(entity, item.key);
-    return {
-      id: `function-${item.key}`,
-      lens: "function",
-      name: item.label,
-      short: look?.short ?? item.label,
-      kicker: "CEB function",
-      description: item.description,
-      color: look?.color ?? "#625f5a",
-      icon: look?.icon,
-      spending: item.spending,
-      share: item.share,
-      amountOf,
-      members: snapshot.entities
-        .filter((entity) => amountOf(entity) > 0)
-        .sort(byAmount(amountOf)),
-    };
-  });
+        .filter((entity) => goalAllocation(entity, goal.number) > 0)
+        .sort(byGoalExpenditure(goal.number)),
+    }));
 }
 
 function systemGroups(): Group[] {
-  return snapshot.categories.map((category) => {
-    const look = categoryLooks[category.key];
-    const amountOf = (entity: Entity) =>
-      entity.category === category.key ? entity.spending : 0;
-    const members = snapshot.entities
-      .filter((entity) => entity.category === category.key)
-      .sort(byAmount(amountOf));
-    const rest =
-      category.spending -
-      members.reduce((sum, entity) => sum + entity.spending, 0);
-    const secretariat = category.key === "UN Secretariat";
-    return {
-      id: `system-${category.key.toLowerCase().replace(/\W+/g, "-")}`,
-      lens: "system",
-      name: secretariat
-        ? "UN Secretariat and peacekeeping"
-        : category.label.replace("&", "and"),
-      short: secretariat
-        ? "UN Secretariat and peacekeeping"
-        : (look?.short ?? category.label),
-      kicker: "Type of organization (UN System Chart)",
-      description: `This group: ${members
-        .map((entity) =>
-          secretariat
-            ? `${entity.code === "Peacekeeping Operations" ? "UN peacekeeping operations" : entity.code} (${money(entity.spending)})`
-            : entity.code,
-        )
-        .join(secretariat ? " and " : ", ")}${
-        rest > 1e6
-          ? `, and ${money(rest)} from organizations without a card`
-          : ""
-      }.`,
-      color: look?.color ?? "#625f5a",
-      icon: look?.icon,
-      spending: category.spending,
-      share: category.spending / total,
-      amountOf,
-      members,
-    };
-  });
+  return [...snapshot.categories]
+    .sort((a, b) => a.order - b.order)
+    .map((category) => {
+      const look = categoryLooks[category.key];
+      if (!look) throw new Error(`No look for type ${category.key}`);
+      const secretariat = category.key === "UN Secretariat";
+      return {
+        id: `system-${category.key.toLowerCase().replace(/\W+/g, "-")}`,
+        lens: "system",
+        name: secretariat
+          ? "UN Secretariat and peacekeeping"
+          : category.label.replace("&", "and"),
+        short: secretariat ? "UN Secretariat and peacekeeping" : look.short,
+        kicker: "Type of organization (UN System Chart)",
+        description: look.definition,
+        color: look.color,
+        icon: look.icon,
+        members: snapshot.entities
+          .filter((entity) => entity.category === category.key)
+          .sort(byExpenditure),
+      };
+    });
 }
 
 export const groupsByLens: Record<Lens, Group[]> = {
   goal: goalGroups(),
-  function: functionGroups(),
   system: systemGroups(),
 };
 
-/** Primary colour of an organization: its largest goal. */
+/** Primary colour of an organization: its largest Goal by CEB
+ * expenditure (primarySdg). No amount shows; the About text says so. */
 export const entityColor = (entity: Entity) =>
   goalColors[entity.primarySdg ?? 0] ?? goalColors[0];
 
@@ -463,31 +397,17 @@ export function entitySearchText(entity: Entity) {
   );
 }
 
-export const entities = [...snapshot.entities].sort(
-  (a, b) => b.spending - a.spending,
-);
+/** All organizations, A–Z by the title on the card. */
+export const entities = [...snapshot.entities].sort(byTitle);
 
-/** "27 organizations spend on this Goal" style phrase for a group. */
+/** "21 organizations report expenditure on this Goal" (the membership
+ * rule, in words) or "8 organizations" for a type. */
 export function countPhrase(group: Group) {
   const count = group.members.length;
   const noun = count === 1 ? "organization" : "organizations";
   if (group.lens === "system") return `${count} ${noun}`;
-  const what =
-    group.lens === "function"
-      ? "this function"
-      : group.goal?.number === 0
-        ? "it"
-        : "this Goal";
-  return `${count} ${noun} report spending on ${what}`;
+  return `${count} ${noun} report expenditure on this Goal`;
 }
-
-/** Accessible and tooltip name of a group: "Goal 3: Good Health…". */
-/** Open UN (UN Transparency Portal): the page that shows this CEB data,
- * and the data file itself. */
-export const openUnPage = "https://open.un-two-zero.org/system/goals/";
-
-export const groupLabel = (group: Group) =>
-  group.kicker ? `${group.kicker}: ${group.name}` : group.name;
 
 /** Links to this site's Secretariat pages for organizations that are
  * (also) part of the UN Secretariat programme budget. */

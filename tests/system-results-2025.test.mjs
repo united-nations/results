@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
@@ -181,5 +182,53 @@ test("2025 results: text fragments decode; web and PDF citations cannot mix", ()
   assert.throws(
     () => build(changed(pdf, (file) => delete file.report.pdfSha256)),
     /PDF sha256/,
+  );
+});
+
+test("2025 results: headlines are Tier 1 and never touch statement or quote", () => {
+  // The statement and quote of every result, as verified (fixture of
+  // 8 Dec 2026, made before the headlines were added).
+  const fixture = read(
+    "tests/fixtures/system-results-2025-verified-text.json",
+  ).results;
+  const digest = (result) =>
+    createHash("sha256")
+      .update(JSON.stringify([result.statement, result.quote]))
+      .digest("hex");
+  let headlines = 0;
+  for (const { text } of files)
+    for (const result of JSON.parse(text).results) {
+      assert.equal(digest(result), fixture[result.id], result.id);
+      if (result.headline === undefined) continue;
+      headlines += 1;
+      assert.ok(result.headlineBy, result.id);
+      assert.ok(result.headlineCheckedBy, result.id);
+    }
+  assert.equal(
+    Object.keys(fixture).length,
+    files.reduce((sum, file) => sum + JSON.parse(file.text).results.length, 0),
+  );
+  // 136 since review V6 #5 (the name stays before "'s" or a noun).
+  assert.ok(headlines > 130, `${headlines} headlines`);
+  // The output carries the headline; a headline that is not Tier 1, or
+  // one without its checker, fails the build.
+  assert.ok(output.results.some((result) => result.headline));
+  const changed = (mutate) => {
+    const index = files.findIndex((file) =>
+      JSON.parse(file.text).results.some((result) => result.headline),
+    );
+    const file = JSON.parse(files[index].text);
+    mutate(file.results.find((result) => result.headline));
+    return files.map((entry, j) =>
+      j === index ? { name: entry.name, text: JSON.stringify(file) } : entry,
+    );
+  };
+  assert.throws(
+    () => build(changed((result) => (result.headline += " More."))),
+    /not Tier 1/,
+  );
+  assert.throws(
+    () => build(changed((result) => delete result.headlineCheckedBy)),
+    /headlineCheckedBy/,
   );
 });

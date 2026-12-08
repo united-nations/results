@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -8,7 +15,6 @@ import {
   Globe,
   MapPin,
 } from "lucide-react";
-import { ExternalLink } from "@un-eosg/ui/components/external-link";
 import {
   BudgetResultDetails,
   PrintedValues,
@@ -37,7 +43,18 @@ import {
   beneficiaryIcon,
   beneficiaryLabel,
 } from "@/components/look/beneficiary";
-import { Eyebrow, Pill } from "@/components/look/primitives";
+import {
+  PanelDisclosure,
+  PanelLink,
+  PanelLinks,
+  PanelMeta,
+  PanelPlace,
+  PanelSection,
+  PanelSections,
+  PanelSourceLink,
+  PanelSub,
+} from "@/components/look/PanelKit";
+import { Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
 import {
   achievementLabel,
@@ -55,6 +72,7 @@ import { Highlight } from "./Highlight";
 import { useEntityFile } from "./entity-file";
 import { ResultCard } from "./ResultCard";
 import { SourceCitation } from "./SourceCitation";
+import { TargetBar } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
 import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
@@ -114,21 +132,13 @@ function LoadState({
   );
 }
 
-/** The result narrative as body copy, with the search words marked and
- * `source` (the source icon) after its last words. A text longer than
- * `narrativeCollapseAt` starts clipped to about six lines, with "Read
- * more" (aria-expanded) under it and the source icon after that button
- * (the clip would hide it); a search word in the text opens it, so every
- * mark shows. Keyed per result by the caller (each starts collapsed). */
-function Narrative({
-  text,
-  query,
-  source,
-}: {
-  text: string;
-  query?: string | null;
-  source?: ReactNode;
-}) {
+/** The result narrative as body copy, with the search words marked. Its
+ * source is the mark beside the section heading (r10 kit). A text longer
+ * than `narrativeCollapseAt` starts clipped to about six lines, with
+ * "Read more" (aria-expanded) under it; a search word in the text opens
+ * it, so every mark shows. Keyed per result by the caller (each starts
+ * collapsed). */
+function Narrative({ text, query }: { text: string; query?: string | null }) {
   const id = useId();
   const search = query?.trim() ?? "";
   const long = text.length > narrativeCollapseAt;
@@ -142,9 +152,6 @@ function Narrative({
   const open = choice?.query === search ? choice.open : match;
   const collapsed = long && !open;
   const blocks = formatBudgetText([text]);
-  const last = blocks.length - 1;
-  const trailing = (index: number) =>
-    !collapsed && index === last ? source : null;
   return (
     <>
       <div
@@ -155,36 +162,28 @@ function Narrative({
         {blocks.map((block, index) =>
           block.kind === "list" ? (
             <ul key={index}>
-              {block.items.map((item, at) => {
-                const end = at === block.items.length - 1;
-                const children = item.children.length;
-                return (
-                  <li key={at}>
-                    <Highlight text={item.text} query={query} />
-                    {end && !children && trailing(index)}
-                    {children > 0 && (
-                      <ul>
-                        {item.children.map((child, at) => (
-                          <li key={at}>
-                            <Highlight text={child} query={query} />
-                            {end && at === children - 1 && trailing(index)}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
+              {block.items.map((item, at) => (
+                <li key={at}>
+                  <Highlight text={item.text} query={query} />
+                  {item.children.length > 0 && (
+                    <ul>
+                      {item.children.map((child, at) => (
+                        <li key={at}>
+                          <Highlight text={child} query={query} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
             </ul>
           ) : block.kind === "heading" ? (
             <p key={index} className="font-semibold text-foreground">
               <Highlight text={formatBudgetHeading(block.text)} query={query} />
-              {trailing(index)}
             </p>
           ) : (
             <p key={index}>
               <Highlight text={block.text} query={query} />
-              {trailing(index)}
             </p>
           ),
         )}
@@ -204,7 +203,6 @@ function Narrative({
               className={open ? "size-4 rotate-180" : "size-4"}
             />
           </button>
-          {collapsed && source}
         </div>
       )}
     </>
@@ -319,10 +317,26 @@ function Contribution({
         ...(pages.length ? {} : { missReason: "not found" }),
       }
     : null;
+  const keepParams = (id: string) => (event: MouseEvent) => {
+    // Keep the other parameters of the page (view=, filters): the href
+    // alone would drop them.
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    const url = new URL(window.location.href);
+    url.searchParams.set("result", id);
+    window.location.assign(url);
+  };
   return (
-    <section className={styles.panelSection} aria-label="Technical cooperation">
-      <p className={styles.panelSmall}>
-        {cooperation.lead} · contributes to:
+    <div className={styles.contribution}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <PanelSub>{cooperation.lead} · contributes to</PanelSub>
         {citation && heading && (
           <SourceCitation
             citation={citation}
@@ -330,48 +344,32 @@ function Contribution({
               role: block.role,
               raw: block.raw,
             }))}
+            variant="mark"
+            label="Source of the result heading"
           />
         )}
-      </p>
-      <ul className={styles.panelStatement}>
-        {cooperation.targets.map((target) => (
-          <li key={`${target.printed}-${target.id}`}>
-            {onOpenResultId ? (
-              <button
-                type="button"
-                className="text-start font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
-                onClick={() => onOpenResultId(target.id)}
-              >
-                {target.resultTitle}
-              </button>
-            ) : (
-              <a
-                href={`?result=${target.id}`}
-                className="font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
-                onClick={(event) => {
-                  // Keep the other parameters of the page (view=, filters):
-                  // the href alone would drop them.
-                  if (
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  )
-                    return;
-                  event.preventDefault();
-                  const url = new URL(window.location.href);
-                  url.searchParams.set("result", target.id);
-                  window.location.assign(url);
-                }}
-              >
-                {target.resultTitle}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+      </div>
+      <PanelLinks label="Results it contributes to">
+        {cooperation.targets.map((target) =>
+          onOpenResultId ? (
+            <PanelLink
+              key={`${target.printed}-${target.id}`}
+              onClick={() => onOpenResultId(target.id)}
+            >
+              {target.resultTitle}
+            </PanelLink>
+          ) : (
+            <PanelLink
+              key={`${target.printed}-${target.id}`}
+              href={`?result=${target.id}`}
+              onClick={keepParams(target.id)}
+            >
+              {target.resultTitle}
+            </PanelLink>
+          ),
+        )}
+      </PanelLinks>
+    </div>
   );
 }
 
@@ -396,23 +394,17 @@ function SourceNotes({ record }: { record?: BudgetResult }) {
           </p>
           <p>
             {record.symbol}, para. {note.paragraph},{" "}
-            <a
+            <PanelSourceLink
               href={budgetDocumentHref(record.symbol, note.paragraphPage)}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-4"
-            >
-              p. {note.paragraphPage}
-            </a>
+              label={`p. ${note.paragraphPage}`}
+              srName={`${record.symbol}, para. ${note.paragraph}, page ${note.paragraphPage}`}
+            />
             ; {note.figure},{" "}
-            <a
+            <PanelSourceLink
               href={budgetDocumentHref(record.symbol, note.figurePage)}
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-4"
-            >
-              p. {note.figurePage}
-            </a>
+              label={`p. ${note.figurePage}`}
+              srName={`${record.symbol}, ${note.figure}, page ${note.figurePage}`}
+            />
           </p>
         </div>
       ))}
@@ -433,10 +425,9 @@ function highlightInstrument(highlight: ResultHighlight, record: BudgetResult) {
   return instrument;
 }
 
-/** The source icon of the key figure or statement (after its label or
- * its last line): the printed figure or table, with "Show original" (for
- * a figure, also the values as printed; a table, so never inside a
- * <p>). */
+/** The source mark of the key figure or statement, beside the section
+ * heading: the printed figure or table, with "Show original" (for a
+ * figure, also the values as printed). */
 function HighlightSource({
   highlight,
   record,
@@ -448,6 +439,8 @@ function HighlightSource({
   return (
     <SourceCitation
       {...instrumentSource(record, instrument)}
+      variant="mark"
+      label={`Source of the key ${highlight.kind === "figure" ? "figure" : "statement"}`}
       extra={
         "series" in instrument ? (
           <PrintedValues figure={instrument} />
@@ -482,7 +475,6 @@ function HighlightNotes({
  * panel. The first few, then "Show all". */
 function RelatedResults({
   results,
-  programme,
   context,
   edition,
   query,
@@ -491,7 +483,6 @@ function RelatedResults({
   onExpandedChange,
 }: {
   results: ExplorerResult[];
-  programme: string;
   context: SecretariatContext;
   edition: number;
   query?: string | null;
@@ -504,10 +495,10 @@ function RelatedResults({
   const all = expanded;
   const shown = all ? results : results.slice(0, relatedShown);
   return (
-    <section className={styles.panelSection} aria-labelledby="related-title">
-      <Eyebrow id="related-title" as="div">
-        More from {programme}
-      </Eyebrow>
+    <PanelSection
+      question="What else does this programme achieve?"
+      hint={`${results.length} more ${results.length === 1 ? "result" : "results"}`}
+    >
       <ul className={styles.related}>
         {shown.map((result) => (
           <li
@@ -541,7 +532,7 @@ function RelatedResults({
           />
         </button>
       )}
-    </section>
+    </PanelSection>
   );
 }
 
@@ -608,6 +599,8 @@ export function ResultDetailPanel({
     related && onOpenResult
       ? achievementOrder(relatedResults(result, related))
       : [];
+  const baseId = `result-${useId().replace(/:/g, "")}`;
+  const cooperation = technicalCooperation(result);
   // The figure the panel already draws as its key figure (every series
   // of it, as a chart) is not drawn again below (its source shows with
   // the key figure).
@@ -622,18 +615,24 @@ export function ResultDetailPanel({
           .map((figure) => figure.label)
       : [],
   );
-  // The source icon of a key statement, after its last line.
-  const statementSource =
-    highlight?.kind === "statement" && budget.record ? (
-      <HighlightSource highlight={highlight} record={budget.record} />
-    ) : null;
-  // "For whom" and "Where" are not budget text (C4, D6): said behind the
-  // info icon of the first of the two labels.
+  // The table of a key statement is not shown again below when the
+  // statement shows every value of it (the years of the statement and of
+  // its target); a table with other years stays.
+  const tablesAbove = new Set<string>();
+  if (highlight?.kind === "statement" && budget.record) {
+    const years = new Set([highlight.year, highlight.target?.year]);
+    const cells = budget.record.measures.filter(
+      (measure) => measure.table === highlight.source,
+    );
+    if (cells.length && cells.every((measure) => years.has(measure.year)))
+      tablesAbove.add(highlight.source);
+  }
   const plan = planMark(budget.record?.part?.kind, edition);
-  const tagNote = <SourceCitation label="About these tags" note={tagsNote} />;
   const hasDetails =
     !!budget.record &&
-    (budget.record.measures.length > 0 ||
+    (budget.record.measures.some(
+      (measure) => !tablesAbove.has(measure.table),
+    ) ||
       budget.record.figures.some((figure) => !shownAbove.has(figure.label)));
 
   // The panel stays mounted when it moves to another result: start the
@@ -651,6 +650,9 @@ export function ResultDetailPanel({
     body.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 });
     body.current?.focus({ preventScroll: true });
   }, [result.id]);
+
+  const achieved = status.achieved;
+  const year = result.achievement?.year ?? edition - 2;
 
   return (
     <SidePanel
@@ -687,246 +689,275 @@ export function ResultDetailPanel({
       <div ref={body} tabIndex={-1} className={styles.panel}>
         {trail && <div className={styles.panelTrail}>{trail}</div>}
 
-        {(highlight || titles.also.length > 0) && (
-          <section
-            className={styles.panelLead}
-            aria-label={
-              highlight?.kind === "figure" ? "Key figure" : "Key statement"
-            }
-          >
-            {highlight && achievementLabel(result) && (
-              <Eyebrow>{achievementLabel(result)}</Eyebrow>
-            )}
-            {highlight?.kind === "figure" && (
-              <FigureSummary
-                figure={highlight}
-                edition={edition}
-                size="lg"
-                detail
-                query={query}
-                source={
-                  budget.record && (
-                    <HighlightSource
+        <PanelSections>
+          {(highlight || titles.also.length > 0 || cooperation) && (
+            <PanelSection
+              id={`${baseId}-key`}
+              question={
+                highlight?.kind === "figure"
+                  ? highlight.valueType === "actual"
+                    ? `What was achieved in ${highlight.year}?`
+                    : `What is planned for ${highlight.year}?`
+                  : highlight?.kind === "statement"
+                    ? highlight.type === "actual"
+                      ? `What was achieved in ${highlight.year}?`
+                      : `What is planned for ${highlight.year}?`
+                    : "What does it contribute to?"
+              }
+              // The question names the year: the hint says only what the
+              // value is (D1).
+              hint={
+                highlight && achievementLabel(result)
+                  ? "performance measure"
+                  : null
+              }
+              source={
+                highlight && budget.record ? (
+                  <HighlightSource
+                    highlight={highlight}
+                    record={budget.record}
+                  />
+                ) : null
+              }
+            >
+              <div className={styles.panelLead}>
+                {highlight?.kind === "figure" && (
+                  <FigureSummary
+                    figure={highlight}
+                    edition={edition}
+                    size="lg"
+                    detail
+                    query={query}
+                  />
+                )}
+                {highlight?.kind === "statement" && (
+                  <>
+                    <PanelSub>{statementLead(highlight)}</PanelSub>
+                    <ul className={styles.panelStatement}>
+                      {highlight.text.split("\n").map((line) => (
+                        <li key={line}>
+                          <Highlight text={line} query={query} />
+                        </li>
+                      ))}
+                    </ul>
+                    {/* A table with two data rows: each row of the same
+                        year as its own list, never joined (B3). */}
+                    {highlight.otherRows?.map((other) => (
+                      <ul
+                        key={other.row}
+                        className={styles.panelStatement}
+                        aria-label={`Row ${other.row} of ${highlight.source}`}
+                      >
+                        {other.text.split("\n").map((line) => (
+                          <li key={line}>
+                            <Highlight text={line} query={query} />
+                          </li>
+                        ))}
+                      </ul>
+                    ))}
+                    {highlight.target && (
+                      <>
+                        <PanelSub>
+                          {statementLead({
+                            ...highlight.target,
+                            type: "planned",
+                          })}
+                        </PanelSub>
+                        <ul className={styles.panelStatement} data-planned>
+                          {highlight.target.text.split("\n").map((line) => (
+                            <li key={line}>
+                              <Highlight text={line} query={query} />
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </>
+                )}
+                {result.progress && (
+                  // The budget's own verdict on the planned target (D4):
+                  // label and printed figures, no quote (T2; the citation
+                  // above covers them), and the target bar where the guards
+                  // allow it (r10).
+                  <TargetBar
+                    progress={result.progress}
+                    labelled
+                    valueShown={highlight?.kind === "figure"}
+                    shownYear={highlight?.year}
+                  />
+                )}
+                {titles.also.length > 0 && (
+                  // One budget record for several results (Section 23): the
+                  // text below covers all of them.
+                  <PanelMeta>
+                    The budget reports this result in one text with:{" "}
+                    {titles.also.map(formatBudgetHeading).join("; ")}.
+                  </PanelMeta>
+                )}
+                {highlight &&
+                  budget.record &&
+                  shownAbove.has(highlight.source) && (
+                    <HighlightNotes
                       highlight={highlight}
                       record={budget.record}
                     />
-                  )
-                }
-              />
-            )}
-            {highlight?.kind === "statement" && (
-              <>
-                <Eyebrow>{statementLead(highlight)}</Eyebrow>
-                <ul className={styles.panelStatement}>
-                  {highlight.text.split("\n").map((line, index, lines) => (
-                    <li key={line}>
-                      <Highlight text={line} query={query} />
-                      {!highlight.otherRows?.length &&
-                        !highlight.target &&
-                        index === lines.length - 1 &&
-                        statementSource}
-                    </li>
-                  ))}
-                </ul>
-                {/* A table with two data rows: each row of the same
-                    year as its own list, never joined (B3). */}
-                {highlight.otherRows?.map((other, row, rows) => (
-                  <ul
-                    key={other.row}
-                    className={styles.panelStatement}
-                    aria-label={`Row ${other.row} of ${highlight.source}`}
-                  >
-                    {other.text.split("\n").map((line, index, lines) => (
-                      <li key={line}>
-                        <Highlight text={line} query={query} />
-                        {!highlight.target &&
-                          row === rows.length - 1 &&
-                          index === lines.length - 1 &&
-                          statementSource}
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-                {highlight.target && (
-                  <>
-                    <Eyebrow>
-                      {statementLead({ ...highlight.target, type: "planned" })}
-                    </Eyebrow>
-                    <ul className={styles.panelStatement} data-planned>
-                      {highlight.target.text
-                        .split("\n")
-                        .map((line, index, lines) => (
-                          <li key={line}>
-                            <Highlight text={line} query={query} />
-                            {index === lines.length - 1 && statementSource}
-                          </li>
-                        ))}
-                    </ul>
-                  </>
-                )}
-              </>
-            )}
-            {titles.also.length > 0 && (
-              // One budget record for several results (Section 23): the
-              // text below covers all of them.
-              <p className={styles.panelSmall}>
-                The budget reports this result in one text with:{" "}
-                {titles.also.map(formatBudgetHeading).join("; ")}.
-              </p>
-            )}
-            {highlight && budget.record && shownAbove.has(highlight.source) && (
-              <HighlightNotes highlight={highlight} record={budget.record} />
-            )}
-            {result.verdict && (
-              // The budget's own words on the planned target (D4), from
-              // the result text below (its citation covers them).
-              <p className={styles.panelSmall}>
-                The budget text says: “{result.verdict}”
-              </p>
-            )}
-            <SourceNotes record={budget.record} />
-          </section>
-        )}
-
-        <Contribution
-          result={result}
-          record={budget.record}
-          onOpenResultId={onOpenResultId}
-        />
-
-        <section aria-label="Result text" className="space-y-3">
-          {/* A plan-format result: the text below is the plan, even where
-              a 2025 value leads the panel (D1). */}
-          {plan && <Eyebrow as="div">{plan}</Eyebrow>}
-          {budget.record ? (
-            budget.record.narrative ? (
-              <Narrative
-                key={result.id}
-                text={budget.record.narrative}
-                query={query}
-                source={<SourceCitation {...narrativeSource(budget.record)} />}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No narrative text was extracted for this result; see the budget
-                document.
-              </p>
-            )
-          ) : (
-            <LoadState {...budget} />
-          )}
-        </section>
-
-        {(result.beneficiaries.length > 0 || where) && (
-          <dl className={styles.facts}>
-            {result.beneficiaries.length > 0 && (
-              <div>
-                <dt>
-                  For whom
-                  {tagNote}
-                </dt>
-                <dd>
-                  <ul className={styles.panelWho}>
-                    {result.beneficiaries.map((group) => {
-                      const Icon = beneficiaryIcon(group);
-                      return (
-                        <li key={group} title={group}>
-                          <Icon aria-hidden />
-                          {beneficiaryLabel(group)}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </dd>
+                  )}
+                <SourceNotes record={budget.record} />
+                <Contribution
+                  result={result}
+                  record={budget.record}
+                  onOpenResultId={onOpenResultId}
+                />
               </div>
+            </PanelSection>
+          )}
+
+          <PanelSection
+            id={`${baseId}-text`}
+            question={
+              plan || !achieved
+                ? `What is the plan for ${edition}?`
+                : `What happened in ${year}?`
+            }
+            source={
+              budget.record?.narrative ? (
+                <SourceCitation
+                  {...narrativeSource(budget.record)}
+                  variant="mark"
+                  label="Source of the result text"
+                />
+              ) : null
+            }
+          >
+            {budget.record ? (
+              budget.record.narrative ? (
+                <Narrative
+                  key={result.id}
+                  text={budget.record.narrative}
+                  query={query}
+                />
+              ) : (
+                <PanelMeta>
+                  No narrative text was extracted for this result; see the
+                  budget document.
+                </PanelMeta>
+              )
+            ) : (
+              <LoadState {...budget} />
             )}
-            {where && (
-              <div className={styles.factWide}>
-                <dt>
-                  Where
-                  {result.beneficiaries.length === 0 && tagNote}
-                </dt>
-                <dd>
-                  {where.kind === "global" ? (
-                    // A world map with every dot lit says nothing.
-                    <span className={styles.globalBadge}>
-                      <span aria-hidden className={styles.globalIcon}>
-                        <Globe />
-                      </span>
-                      <span>
-                        <span className="block font-medium">Global</span>
-                        <span className="block text-sm text-muted-foreground">
-                          Tagged as global coverage
-                        </span>
+          </PanelSection>
+
+          {(result.beneficiaries.length > 0 || where) && (
+            <PanelSection
+              id={`${baseId}-who`}
+              question={
+                result.beneficiaries.length > 0 && where
+                  ? "Who benefits, and where?"
+                  : where
+                    ? "Where?"
+                    : "Who benefits?"
+              }
+            >
+              {result.beneficiaries.length > 0 && (
+                <ul className={styles.panelWho} aria-label="For whom">
+                  {result.beneficiaries.map((group) => {
+                    const Icon = beneficiaryIcon(group);
+                    return (
+                      <li key={group} title={group}>
+                        <Icon aria-hidden />
+                        {beneficiaryLabel(group)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {where &&
+                (where.kind === "global" ? (
+                  // A world map with every dot lit says nothing.
+                  <span className={styles.globalBadge}>
+                    <span aria-hidden className={styles.globalIcon}>
+                      <Globe />
+                    </span>
+                    <span>
+                      <span className="block font-medium">Global</span>
+                      <span className="block text-[length:var(--panel-meta)] text-muted-foreground">
+                        Tagged as global coverage
                       </span>
                     </span>
-                  ) : (
-                    <>
-                      <span className="flex items-center gap-1.5 font-medium">
-                        <MapPin
-                          aria-hidden
-                          className="size-4 flex-none text-[var(--area-ink)]"
-                        />
-                        {where.label}
-                      </span>
+                  </span>
+                ) : (
+                  <PanelPlace
+                    className={styles.panelPlace}
+                    map={
                       <WorldDots
                         where={where}
                         crop
                         className={styles.panelMap}
                       />
-                      {where.codes.length > 2 && (
-                        <p className="text-sm text-muted-foreground">
-                          {where.names.join("; ")}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </dd>
-              </div>
-            )}
-          </dl>
-        )}
-
-        <section className={styles.panelSection} aria-label="Budget source">
-          {hasDetails && budget.record && (
-            <div className={styles.panelDetails}>
-              <BudgetResultDetails
-                result={{ ...budget.record, narrative: "" }}
-                edition={edition}
-                citations
-                skipFigures={shownAbove}
-              />
-            </div>
+                    }
+                  >
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <MapPin
+                        aria-hidden
+                        className="size-4 flex-none text-[var(--area-ink)]"
+                      />
+                      {where.label}
+                    </span>
+                    {where.codes.length > 2 && (
+                      <PanelMeta>{where.names.join("; ")}</PanelMeta>
+                    )}
+                  </PanelPlace>
+                ))}
+              {/* Not budget text (C4, D6): said as visible text. */}
+              <PanelMeta>{tagsNote}.</PanelMeta>
+            </PanelSection>
           )}
-          {/* The page that holds the result's own text (C1). */}
-          <ExternalLink
-            href={result.reference.source}
-            className="inline-block text-sm font-medium text-[var(--color-un-blue-text)] underline underline-offset-4"
-          >
-            Open in the budget document
-          </ExternalLink>
-        </section>
 
-        {others.length > 0 && onOpenResult && (
-          <RelatedResults
-            key={result.id}
-            results={others}
-            programme={programme.name}
-            context={context}
-            edition={edition}
-            query={query}
-            onOpen={onOpenResult}
-            expanded={expanded.has(result.id)}
-            onExpandedChange={(next) =>
-              setExpanded((value) => {
-                const changed = new Set(value);
-                if (next) changed.add(result.id);
-                else changed.delete(result.id);
-                return changed;
-              })
-            }
-          />
-        )}
+          {hasDetails && budget.record && (
+            <PanelDisclosure
+              id={`${baseId}-measures`}
+              question="How is it measured?"
+            >
+              <div className={styles.panelDetails}>
+                <BudgetResultDetails
+                  result={{ ...budget.record, narrative: "" }}
+                  edition={edition}
+                  citations
+                  panel
+                  skipFigures={shownAbove}
+                  skipTables={tablesAbove}
+                />
+              </div>
+            </PanelDisclosure>
+          )}
+
+          {others.length > 0 && onOpenResult && (
+            <RelatedResults
+              key={result.id}
+              results={others}
+              context={context}
+              edition={edition}
+              query={query}
+              onOpen={onOpenResult}
+              expanded={expanded.has(result.id)}
+              onExpandedChange={(next) =>
+                setExpanded((value) => {
+                  const changed = new Set(value);
+                  if (next) changed.add(result.id);
+                  else changed.delete(result.id);
+                  return changed;
+                })
+              }
+            />
+          )}
+
+          {/* The page that holds the result's own text (C1). */}
+          <PanelLinks label="Budget document">
+            <PanelLink href={result.reference.source} external>
+              Open in the budget document
+            </PanelLink>
+          </PanelLinks>
+        </PanelSections>
       </div>
     </SidePanel>
   );

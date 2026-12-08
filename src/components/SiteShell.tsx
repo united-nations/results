@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { Masthead } from "./site/Masthead";
+import { HeaderVersionScript } from "./site/HeaderVersion";
+import { PrototypeBar } from "./prototype/PrototypeBar";
 import { SourceOverlayLoader } from "./sources/SourceOverlayLoader";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -32,7 +34,12 @@ export function SiteShell({
       >
         Skip to main content
       </a>
-      {topBar}
+      {/* Sets the header version on <html> before the first paint. */}
+      <HeaderVersionScript />
+      {/* A page with the versioned intro always gets a bar, so the Header
+          switch is there (a bare bar when the page has no versions). */}
+      {topBar ??
+        (intro && <PrototypeBar options={[]} groups={[]} defaultId="" />)}
       <Masthead activeHref={activeHref} />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {intro}

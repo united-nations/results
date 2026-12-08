@@ -377,7 +377,7 @@ export default function View({ context }: DeliverableViewProps) {
 
       <div className="mt-8 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-8">
-          <DisplayTitle lead={`${good}%`}>
+          <DisplayTitle lead={`${good}%`} size="page" data-page-title="own">
             {" "}
             of {plural(lines.length, "counted output")}{" "}
             {mode === "delivery"

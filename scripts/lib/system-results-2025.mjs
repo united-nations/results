@@ -12,6 +12,7 @@ import {
   periodLabels,
   webPageTitles,
 } from "./system-results-2025-map.mjs";
+import { checkHeadline, organizationAliases } from "./headlines.mjs";
 
 const periodFlags = ["period_differs_from_2025", "cumulative_multi_year"];
 
@@ -166,6 +167,28 @@ export function buildSystemResults2025({ files, cards, directory }) {
         throw new Error(`${id}: unknown level "${result.level}"`);
       if (!attributions.includes(result.attribution))
         throw new Error(`${id}: unknown attribution "${result.attribution}"`);
+      const label = periodLabel(result, report);
+      if (result.headline !== undefined) {
+        // Tier 1 only (scripts/lib/headlines.mjs): proven word removal,
+        // with who wrote it and who read it ("not yet checked by a
+        // person" until someone has).
+        assert.ok(result.headlineBy, `${id}: headline without headlineBy`);
+        assert.ok(
+          result.headlineCheckedBy,
+          `${id}: headline without headlineCheckedBy`,
+        );
+        const check = checkHeadline({
+          statement: result.statement.trim(),
+          headline: result.headline,
+          periodLabel: label,
+          aliases: organizationAliases({
+            code,
+            names: [acronym, file.entity.name],
+          }),
+        });
+        if (!check.ok)
+          throw new Error(`${id}: headline is not Tier 1 (${check.reason})`);
+      }
       results.push({
         id,
         code,
@@ -174,10 +197,11 @@ export function buildSystemResults2025({ files, cards, directory }) {
         ...citation,
         quote: result.quote.trim(),
         statement: result.statement.trim(),
+        ...(result.headline !== undefined ? { headline: result.headline } : {}),
         level: result.level,
         attribution: result.attribution,
         ...(result.partners?.length ? { partners: result.partners } : {}),
-        periodLabel: periodLabel(result, report),
+        periodLabel: label,
         flags: result.flags,
         metrics: result.metrics,
         confidence: result.confidence,

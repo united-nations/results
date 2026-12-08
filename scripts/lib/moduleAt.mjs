@@ -1,15 +1,26 @@
 // Loads a TypeScript module of src/ in node (scripts and node --test;
 // from Open UN's src/lib/tests/moduleAt.mjs; here also node: built-ins).
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 const require = createRequire(import.meta.url);
 const cache = new Map();
+// Each transpiled module is a file in a temp directory, linked by file URL.
+// (Nested base64 data URLs held each module's whole dependency tree, again
+// at each import level: about 2.8 GB for the budget modules.)
+const out = fs.mkdtempSync(path.join(os.tmpdir(), "module-at-"));
+process.on("exit", () => fs.rmSync(out, { recursive: true, force: true }));
+let count = 0;
 function moduleUrl(filename) {
   const absolute = path.resolve(filename);
   if (cache.has(absolute)) return cache.get(absolute);
+  const target = path.join(out, `${count++}.mjs`);
+  const url = pathToFileURL(target).href;
+  // In the cache before the imports are read, so import cycles resolve.
+  cache.set(absolute, url);
   // A CSS module becomes its class names (styles.cite === "cite"), so a
   // component renders in node with react-dom/server.
   let source = absolute.endsWith(".module.css")
@@ -21,19 +32,29 @@ function moduleUrl(filename) {
             module: ts.ModuleKind.ESNext,
             target: ts.ScriptTarget.ES2022,
             jsx: ts.JsxEmit.ReactJSX,
+            // A comment such as `from "For whom"` must not read as an import.
+            removeComments: true,
           },
         }).outputText;
   source = source.replace(/from ["']([^"']+)["']/g, (match, specifier) => {
     if (specifier.startsWith("node:")) return match;
     // React and its packages load as they are (not transpiled): one copy
-    // of React for the component and for react-dom/server.
+    // of React for the component and for react-dom/server. exceljs is
+    // CommonJS (the download writer). Radix and next/image: the side panel
+    // (SidePanel) of the download pill.
     if (
-      /^(react|react-dom|lucide-react|clsx|tailwind-merge)(\/|$)/.test(
+      /^(react|react-dom|lucide-react|clsx|tailwind-merge|exceljs|@radix-ui\/[^/]+|next\/image)(\/|$)/.test(
         specifier,
       )
     )
       return (
-        "from " + JSON.stringify(pathToFileURL(require.resolve(specifier)).href)
+        "from " +
+        JSON.stringify(
+          // Radix: its ESM build (the CommonJS build hides its exports).
+          specifier.startsWith("@radix-ui/")
+            ? import.meta.resolve(specifier)
+            : pathToFileURL(require.resolve(specifier)).href,
+        )
       );
     let dependency = specifier.startsWith("@/")
       ? path.resolve("src", specifier.slice(2))
@@ -44,9 +65,7 @@ function moduleUrl(filename) {
       dependency += fs.existsSync(dependency + ".tsx") ? ".tsx" : ".ts";
     return "from " + JSON.stringify(moduleUrl(dependency));
   });
-  const url =
-    "data:text/javascript;base64," + Buffer.from(source).toString("base64");
-  cache.set(absolute, url);
+  fs.writeFileSync(target, source);
   return url;
 }
 export const moduleAt = (filename) => import(moduleUrl(filename));

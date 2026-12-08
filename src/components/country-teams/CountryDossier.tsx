@@ -27,6 +27,7 @@ import {
 } from "./data";
 import {
   CountryIntro,
+  CountryMoney,
   FundingBar,
   FundingKey,
   linkClass,
@@ -98,7 +99,7 @@ function PriorityCard({
                 <span className="text-xl font-light tabular-nums">
                   {resources.spent != null ? money(resources.spent) : "—"}
                 </span>{" "}
-                <span className="text-muted-foreground">spent</span>
+                <span className="text-muted-foreground">expenditure</span>
               </span>
               {resources.required != null && (
                 <span className="text-xs text-muted-foreground tabular-nums">
@@ -148,7 +149,7 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
           <span className="font-semibold text-foreground">
             {money(resources.spent)}
           </span>{" "}
-          spent
+          expenditure
           {resources.required != null &&
             ` of ${money(resources.required)} required`}
         </p>
@@ -239,7 +240,7 @@ function PriorityPanelBody({
       )}
       {agencies.length > 0 && (
         <section>
-          <PanelHeading>Who spent it</PanelHeading>
+          <PanelHeading>Expenditure by organization</PanelHeading>
           <ul className="space-y-2.5 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
             {agencies.slice(0, 10).map((agency) => (
               <li
@@ -367,7 +368,6 @@ export function CountryDossier({
       <CountryIntro
         code={code}
         manifest={manifest}
-        annual={annual}
         planId={planId}
         plan={plan}
         onPlanChange={(id) => {
@@ -377,11 +377,11 @@ export function CountryDossier({
         onChangeCountry={onChangeCountry}
       >
         {!withResults.has(code) && (
-          <p className="mt-6 max-w-3xl rounded-[var(--radius-tile)] border border-[#e2ddd3] bg-white/70 px-4 py-3 text-sm leading-relaxed">
+          <p className="mt-6 max-w-3xl rounded-[var(--radius-tile)] border border-[var(--panel-rule)] bg-white/70 px-4 py-3 text-sm leading-relaxed">
             <span className="font-semibold">
               No indicators for {country.name} on this page yet.
             </span>{" "}
-            You see its plan and its money.{" "}
+            You see its plan and its expenditure.{" "}
             {suggestions.length > 0 && (
               <>
                 Plans with indicators:{" "}
@@ -403,12 +403,18 @@ export function CountryDossier({
           </p>
         )}
       </CountryIntro>
+      <CountryMoney
+        code={code}
+        manifest={manifest}
+        annual={annual}
+        plan={plan}
+      />
 
       <div className="mt-14">
         <SectionTitle as="h3">What the team set out to do</SectionTitle>
         <p className="mt-2 max-w-2xl text-base text-muted-foreground">
           The plan’s strategic priorities. Open one for its outcomes, outputs
-          and who spent the money.
+          and the expenditure by organization.
         </p>
         {failed ? (
           <div role="alert" className="mt-6 flex items-center gap-4">

@@ -1055,7 +1055,7 @@ export function CountryIndicators({
               <section key={group.id} aria-labelledby={`group-${group.id}`}>
                 <h4
                   id={`group-${group.id}`}
-                  className="flex items-baseline gap-3 border-t border-[#e2ddd3] pt-5"
+                  className="flex items-baseline gap-3 border-t border-[var(--panel-rule)] pt-5"
                 >
                   {group.label && (
                     <span className="text-[2rem] leading-none font-light text-[var(--data-navy)] tabular-nums">

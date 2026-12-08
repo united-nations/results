@@ -23,10 +23,14 @@ export type PanelPhoto = {
 
 export type PanelHeaderProps = {
   title: ReactNode;
-  /** Small uppercase line above the title, e.g. the area or goal name. */
+  /** Small sentence-case line above the title, e.g. the area or goal
+   * name (r10: no uppercase). */
   eyebrow?: ReactNode;
   /** One line under the title: status pill, programme, office, … */
   meta?: ReactNode;
+  /** Header actions under the meta line (e.g. report pills); they wrap
+   * on narrow screens. */
+  actions?: ReactNode;
   /** Identity colour (area, goal): tinted header with a 4px top bar.
    * Without it the header is warm neutral. */
   color?: string;
@@ -36,12 +40,14 @@ export type PanelHeaderProps = {
 };
 
 /** The header of every side panel (C5): identity tint and 4px bar, eyebrow
- * 12/600, title 30/700, meta 15/400, round close button top right. Must be
+ * 14/500 sentence case, title 30/700, meta 15/400, optional actions row,
+ * round close button top right. Must be
  * rendered inside a Radix `Dialog.Content` (SidePanel does that). */
 export function PanelHeader({
   title,
   eyebrow,
   meta,
+  actions,
   color,
   photo,
   closeLabel = "Close",
@@ -75,6 +81,7 @@ export function PanelHeader({
       )}
       <Dialog.Title className={styles.title}>{title}</Dialog.Title>
       {meta && <div className={styles.meta}>{meta}</div>}
+      {actions && <div className={styles.actions}>{actions}</div>}
       <Dialog.Close aria-label={closeLabel} className={styles.close}>
         <X aria-hidden className="size-5" />
       </Dialog.Close>
@@ -90,6 +97,7 @@ export function PanelHeader({
 export function SidePanel({
   open,
   onOpenChange,
+  onOpenAutoFocus,
   onCloseAutoFocus,
   className,
   style,
@@ -98,6 +106,9 @@ export function SidePanel({
 }: PanelHeaderProps & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Radix Dialog's open focus: call `event.preventDefault()` and focus
+   * another element (e.g. a section heading) to open the panel there. */
+  onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
   className?: string;
   style?: CSSProperties;
@@ -116,6 +127,7 @@ export function SidePanel({
           aria-describedby={undefined}
           className={cn(styles.shell, className)}
           style={style}
+          onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={(event) => {
             if (onCloseAutoFocus) return onCloseAutoFocus(event);
             if (opener.current?.isConnected) {

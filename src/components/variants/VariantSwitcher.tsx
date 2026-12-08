@@ -14,6 +14,9 @@ const groups = [
   { id: "next", label: "Current views" },
 ] as const;
 
+/** A switch of view keeps the sentence filter. */
+const carry = [...sentenceParamKeys];
+
 const options = variants.map(({ id, group, label, date, description }) => ({
   id,
   group,
@@ -29,7 +32,7 @@ export function ResultsPrototypeBar() {
       options={options}
       groups={groups}
       defaultId={defaultVariant}
-      carry={sentenceParamKeys}
+      carry={carry}
     />
   );
 }

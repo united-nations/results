@@ -332,7 +332,9 @@ test("the printed part of each result is recorded, not used for status (D1)", ()
 
 test("no share of a target is made by the site (D4)", () => {
   // The site never sets a value against a target ("86 % of target"); it
-  // quotes the budget's own verdict (src/lib/target-verdict.ts).
+  // quotes the budget's own verdict (src/lib/target-verdict.ts). The one
+  // bar (r10) sets the 2025 actual against the 2025 plan that the verdict
+  // names, and prints no ratio: tests/target-progress.test.mjs.
   assert.equal(H.targetShare, undefined);
   const { result, kind } = records.find(({ result }) =>
     result.figures.some((figure) => figure.label === "Figure 28.VII"),

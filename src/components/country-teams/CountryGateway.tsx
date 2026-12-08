@@ -1,26 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { SectionTitle } from "@/components/look";
+import { ActionPill, SectionTitle } from "@/components/look";
 import { UninfoEvaluationLinks } from "@/components/UninfoEvaluationLinks";
-import { usePublicJson } from "@/hooks/usePublicJson";
 import { cn } from "@/lib/utils";
-import type {
-  UninfoAnnualExpenditure,
-  UninfoManifest,
-  UninfoPlan,
-} from "@/lib/uninfo";
-import { CountryIntro, FundingBar } from "./CountryIntro";
-import {
-  countNodes,
-  money,
-  planForYear,
-  planYears,
-  resourcesOf,
-  stripLevel,
-} from "./data";
-import { coveringTeam, reportingLinks } from "./links";
+import type { UninfoManifest } from "@/lib/uninfo";
+import { CountryIntro } from "./CountryIntro";
+import { planYears } from "./data";
+import { FrameworkPreview } from "./FrameworkPreview";
+import { countPhrase } from "./preview";
+import { useCountryPlan } from "./useCountryPlan";
 import styles from "./country-teams.module.css";
 
 /** One place a country team reports its results (opens a new tab). */
@@ -47,7 +36,7 @@ function OutLink({
           "group flex w-full flex-col p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
         )}
       >
-        <span className="text-xs font-semibold tracking-wider text-[var(--data-navy)] uppercase">
+        <span className="text-xs font-semibold text-[var(--data-navy)]">
           {source}
         </span>
         <span className="mt-2 text-lg leading-snug font-bold text-foreground group-hover:underline">
@@ -66,44 +55,31 @@ function OutLink({
   );
 }
 
-/** Entry point view: the country's plan and money in short, and links to
- * where its team reports the results. No indicator detail here. */
+/** The country box of the default views: where the team reports its
+ * results, and a preview of its plan (no money: UN INFO owns that
+ * content). */
 export function CountryGateway({
   code,
   manifest,
-  annual,
   onChangeCountry,
 }: {
   code: string;
   manifest: UninfoManifest;
-  annual: UninfoAnnualExpenditure;
   onChangeCountry: () => void;
 }) {
-  const country = manifest.countries[code];
-  const [planId, setPlanId] = useState(() =>
-    planForYear(manifest, code, annual.year),
-  );
-  const summary = manifest.plans[String(planId)];
   const {
-    data: plan,
+    country,
+    planId,
+    setPlanId,
+    summary,
+    plan,
     failed,
     retry,
-  } = usePublicJson<UninfoPlan>(`/data/uninfo/plans/${planId}.json`);
-  const links = reportingLinks(code, summary.workspace_id);
-  const framework = plan?.framework ?? [];
-  const outcomes = countNodes(framework, 1);
-  const outputs = countNodes(framework, 2);
-  /* A shared (multi-country) plan: say which team covers this country. */
-  const sharedWith = (summary.workspace_countries?.length ?? 1) - 1;
-  const team = sharedWith > 0 ? coveringTeam(code) : null;
-  const reporter =
-    sharedWith === 0
-      ? `The UN team in ${country.name} reports its results itself.`
-      : team
-        ? team.includes(country.name.replace(/ \(.*\)$/, ""))
-          ? `The UN team in ${team} covers several countries and territories and reports its results itself.`
-          : `${country.name} shares its plan with ${sharedWith} other countries and territories. The UN team in ${team} covers ${country.name} and reports its results itself.`
-        : `${country.name} shares its plan with ${sharedWith} other countries and territories. The UN teams of this plan report its results themselves.`;
+    links,
+    shape,
+    older,
+    reporter,
+  } = useCountryPlan(code, manifest);
 
   return (
     <section
@@ -117,7 +93,6 @@ export function CountryGateway({
       <CountryIntro
         code={code}
         manifest={manifest}
-        annual={annual}
         planId={planId}
         plan={plan}
         onPlanChange={setPlanId}
@@ -143,8 +118,8 @@ export function CountryGateway({
           <OutLink
             href={links.uninfo}
             source="UN INFO"
-            title="Results of the plan"
-            text="The results framework with its indicators, and who does what with which money. UN INFO is the data portal of the UN country teams."
+            title="Indicator results"
+            text={`The results framework with its indicators, and who does what. UN INFO is the data portal of the UN country teams.${older ? " UN INFO opens on the current plan." : ""}`}
           />
           {links.unsdg && (
             <OutLink
@@ -180,79 +155,62 @@ export function CountryGateway({
               Try again
             </button>
           </div>
-        ) : !plan ? (
-          <p role="status" className="mt-4 text-muted-foreground">
-            Loading the plan…
-          </p>
-        ) : framework.length === 0 ? (
-          <p className="mt-4 text-muted-foreground">
+        ) : !shape ? (
+          <div role="status" className="mt-6">
+            <span className="sr-only">Loading the plan…</span>
+            <div aria-hidden="true" className="space-y-3">
+              {[0, 1, 2].map((row) => (
+                <div
+                  key={row}
+                  className={cn(
+                    "rounded-[var(--radius-card)] bg-white/60",
+                    row === 0 ? "h-28" : row === 1 ? "h-20" : "h-6",
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+        ) : shape.priorities.length === 0 ? (
+          <p className="mt-4 max-w-2xl text-base text-muted-foreground">
             UN INFO publishes no results framework for this plan.
+          </p>
+        ) : !shape.levelsOk ? (
+          <p className="mt-4 max-w-2xl text-base text-muted-foreground">
+            UN INFO publishes this framework in a form that this page cannot
+            draw.
           </p>
         ) : (
           <>
             <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-              The {planYears(summary)} plan has {framework.length} strategic{" "}
-              {framework.length === 1 ? "priority" : "priorities"}, {outcomes}{" "}
-              {outcomes === 1 ? "outcome" : "outcomes"} and {outputs}{" "}
-              {outputs === 1 ? "output" : "outputs"}. The full results framework
-              is in UN INFO.
+              The {planYears(summary)} plan has {countPhrase(shape)}. A short
+              preview of its results framework:
             </p>
-            <ol className="mt-6 divide-y divide-[#e2ddd3] border-y border-[#e2ddd3]">
-              {framework.map((node, index) => {
-                const resources = resourcesOf(node);
-                const nodeOutcomes = node.children?.length ?? 0;
-                const nodeOutputs = countNodes(node.children ?? [], 1);
-                return (
-                  <li
-                    key={node.id}
-                    className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[3rem_minmax(0,1fr)_minmax(0,16rem)] sm:items-center"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="text-2xl leading-none font-light text-[var(--data-navy)] tabular-nums"
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span>
-                      <span className="block leading-snug font-semibold">
-                        {stripLevel(node.name)}
-                      </span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">
-                        {nodeOutcomes}{" "}
-                        {nodeOutcomes === 1 ? "outcome" : "outcomes"}
-                        {nodeOutputs > 0 &&
-                          ` · ${nodeOutputs} ${nodeOutputs === 1 ? "output" : "outputs"}`}
-                      </span>
-                    </span>
-                    {resources.spent != null || resources.required != null ? (
-                      <span className="text-sm">
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span>
-                            <span className="font-semibold tabular-nums">
-                              {resources.spent != null
-                                ? money(resources.spent)
-                                : "—"}
-                            </span>{" "}
-                            <span className="text-muted-foreground">spent</span>
-                          </span>
-                          {resources.required != null && (
-                            <span className="text-xs text-muted-foreground tabular-nums">
-                              of {money(resources.required)}
-                            </span>
-                          )}
-                        </span>
-                        <FundingBar {...resources} className="mt-1.5" />
-                      </span>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">
-                        No amounts reported
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+            <FrameworkPreview
+              shape={shape}
+              name={`${country.name} ${planYears(summary)}`}
+            />
           </>
+        )}
+        {(failed || shape) && (
+          <div className="mt-8">
+            <ActionPill
+              href={links.uninfoOverview}
+              target="_blank"
+              rel="noreferrer"
+              variant="primary"
+              icon={ArrowUpRight}
+            >
+              {older
+                ? "Explore the current plan on UN INFO"
+                : "Explore the plan on UN INFO"}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </ActionPill>
+            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+              {older && "UN INFO opens on the current plan. "}UN INFO shows the
+              full plan: each outcome with its outputs, indicators and the UN
+              organizations that work on them.
+            </p>
+          </div>
         )}
       </div>
 

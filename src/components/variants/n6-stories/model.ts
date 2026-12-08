@@ -496,7 +496,7 @@ export function sectionShareBase(
   return money
     ? {
         money,
-        phrase: `spent in Section ${section.number}, ${section.name}`,
+        phrase: `expenditure of Section ${section.number}, ${section.name}`,
         peacekeeping,
       }
     : null;

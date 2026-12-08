@@ -1,0 +1,1541 @@
+{
+  "status": "Tier 2 drafts for owner review. Not shown on the site. Each needs a person's check against the quote before it can ship. Set verdict to “ok” or a reason for each draft. aiReviewNote: findings of an AI review (V2), not a person.",
+  "rules": "Each draft is a shorter version of the verified statement for the organization's card. Same claim, same scope, same credit; no new facts and no added numbers. Every number keeps its qualifier (over, more than, at least, nearly, about, an estimated), every negation is kept, and every period word is kept except a plain \"in 2025\"/\"during 2025\" when the row has no period label (the page already says 2025); other dates stay. The organization's own name is dropped as subject where possible and kept only inside a credit phrase or a proper noun; for non-direct attribution the credit words (with partners, helped, supported, contributed to) stay. Target 120 characters or fewer and always shorter than the statement. A secondary clause is dropped only when it adds no figure the card needs; any dropped figure is named in the note. Drafts start with the verb or the figure where possible and keep \"per cent\" as written. Where no good shorter form exists, draft is null with a reason.",
+  "drafts": [
+    {
+      "id": "CTBTO-2025-01",
+      "statement": "By the end of 2025, 293 International Monitoring System stations were installed and certified; one infrasound station was certified during 2025.",
+      "tier1": null,
+      "draft": "By end-2025, 293 International Monitoring System stations installed and certified; one infrasound station in 2025.",
+      "dropped": "\"certified\" repeated for the infrasound station",
+      "verdict": null
+    },
+    {
+      "id": "CTBTO-2025-06",
+      "statement": "In 2025, around 560 National Data Centre staff, station operators and experts took part in 24 CTBTO capacity building events.",
+      "tier1": "Around 560 National Data Centre staff, station operators and experts took part in 24 CTBTO capacity building events.",
+      "draft": "Around 560 National Data Centre staff, station operators and experts took part in 24 capacity-building events.",
+      "dropped": "CTBTO",
+      "verdict": null
+    },
+    {
+      "id": "CTBTO-2025-07",
+      "statement": "The CTBTO donated and installed 10 capacity building system (CBS) equipment packages.",
+      "tier1": null,
+      "draft": "Donated and installed 10 capacity building system equipment packages.",
+      "dropped": "(CBS)",
+      "verdict": null
+    },
+    {
+      "id": "FAO-2025-03",
+      "statement": "Ten countries and three regional organizations integrated anticipatory action into national risk management strategies and policies or developed roadmaps.",
+      "tier1": null,
+      "draft": "Ten countries and three regional bodies built anticipatory action into risk management policies or developed roadmaps.",
+      "dropped": "\"national\", \"strategies and\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "FAO-2025-06",
+      "statement": "Across 16 countries, 10,000 aquatic value chain actors, half of them women, gained skills in post-harvest loss reduction, sustainable production and business management.",
+      "tier1": null,
+      "draft": "In 16 countries, 10,000 aquatic value chain actors, half women, gained post-harvest, production and business skills.",
+      "dropped": "\"of them\", \"loss reduction\", \"sustainable\", \"management\"",
+      "verdict": null
+    },
+    {
+      "id": "FAO-2025-08",
+      "statement": "Through its EMPRES early warning programme, FAO issued 13 alerts to countries and regions on the spread of transboundary animal diseases.",
+      "tier1": null,
+      "draft": "Issued 13 EMPRES early warning alerts to countries and regions on the spread of transboundary animal diseases.",
+      "dropped": "FAO",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-01",
+      "statement": "In 2025, the IAEA carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "tier1": "The IAEA carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "draft": "Carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "dropped": "IAEA",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-02",
+      "statement": "The IAEA supported 20 835 instances of participation in its technical cooperation programme; women were 38% of all participants.",
+      "tier1": null,
+      "draft": "Supported 20 835 instances of participation in technical cooperation; women were 38% of all participants.",
+      "dropped": "IAEA, \"programme\"",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-04",
+      "statement": "Malawi opened its first public radiotherapy centre in July at Kamuzu Central Hospital in Lilongwe and has since treated more than 100 patients.",
+      "tier1": null,
+      "draft": "Malawi opened its first public radiotherapy centre in July and has since treated more than 100 patients.",
+      "dropped": "\"at Kamuzu Central Hospital in Lilongwe\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-05",
+      "statement": "Local ceasefires negotiated by the Director General enabled repairs that reconnected the 750 kV Dniprovska power line to the ZNPP on 23 October, after a month on diesel generators.",
+      "tier1": null,
+      "draft": "Local ceasefires negotiated by the Director General let repairs reconnect the ZNPP's 750 kV power line on 23 October.",
+      "dropped": "\"Dniprovska\", \"after a month on diesel generators\"",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-09",
+      "statement": "In June, the IAEA and the World Bank Group signed an agreement framework that marked the World Bank's first concrete step in decades to re-engage with nuclear power.",
+      "tier1": null,
+      "draft": "Signed an agreement framework with the World Bank Group in June: the Bank's first step in decades back to nuclear power.",
+      "dropped": "IAEA, \"concrete\", \"re-engage with\" became \"back to\"",
+      "note": "\"re-engage with\" became \"back to\".",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-10",
+      "statement": "Through more than 20 training events in 2025, the IAEA trained more than 380 experts from 79 States on safeguards-related topics.",
+      "tier1": "Through more than 20 training events, the IAEA trained more than 380 experts from 79 States on safeguards-related topics.",
+      "draft": "Trained more than 380 experts from 79 States on safeguards-related topics in more than 20 training events.",
+      "dropped": "IAEA",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-11",
+      "statement": "The IAEA gave 14 Member States bilateral legislative drafting assistance, commenting on draft and enacted national nuclear legislation.",
+      "tier1": null,
+      "draft": "Gave 14 Member States bilateral legislative drafting assistance, commenting on draft and enacted nuclear laws.",
+      "dropped": "IAEA, \"national\"",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-12",
+      "statement": "In 2025, 42 IAEA interregional events on nuclear power infrastructure and small modular reactors engaged 683 participants from 66 Member States.",
+      "tier1": "42 IAEA interregional events on nuclear power infrastructure and small modular reactors engaged 683 participants from 66 Member States.",
+      "draft": "42 interregional events on nuclear power infrastructure and small modular reactors drew 683 people from 66 Member States.",
+      "dropped": "IAEA, \"participants\" became \"people\"",
+      "note": "Over 120 characters (121).",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-02",
+      "statement": "An IARC modelling study informed a national screening pilot programme in France.",
+      "tier1": null,
+      "draft": "A modelling study informed a national screening pilot programme in France.",
+      "dropped": "IARC",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-06",
+      "statement": "With the WHO Regional Office for Europe, the IARC Handbooks developed a two-part volume on alcohol control, evaluating interventions to reduce alcohol consumption.",
+      "tier1": null,
+      "draft": "With the WHO Regional Office for Europe, produced a two-part IARC Handbooks volume on alcohol control measures.",
+      "dropped": "\"evaluating interventions to reduce alcohol consumption\"",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-07",
+      "statement": "More than 1,900 scientists and health professionals benefited from IARC learning events in 2024-2025.",
+      "tier1": null,
+      "draft": "More than 1,900 scientists and health professionals benefited from learning events in 2024-2025.",
+      "dropped": "IARC",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-09",
+      "statement": "IARC developed INTERVENER, a web tool to help screening programme managers find barriers and select interventions, and applied it in 27 Latin American and Caribbean countries.",
+      "tier1": "Developed INTERVENER, a web tool to help screening programme managers find barriers and select interventions, and applied it in 27 Latin American and Caribbean countries.",
+      "draft": "Built INTERVENER, a web tool for screening programme managers, and used it in 27 Latin American and Caribbean countries.",
+      "dropped": "\"to help ... find barriers and select interventions\"",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-02",
+      "statement": "In 2025, 154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "tier1": "154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "draft": "154 States filed new or updated CO2 action plans, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "dropped": "\"State\" in \"State Action Plans\", \"aviation\"",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-06",
+      "statement": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions in 2025.",
+      "tier1": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions.",
+      "draft": "Delivered more than 20 training sessions on sustainable aviation fuel through its ACT-SAF programme.",
+      "dropped": "ICAO, \"capacity-building\"",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-11",
+      "statement": "In 2025, Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "tier1": "Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "draft": "Adopted Annex 19 Amendment 2, expanding safety management rules and extending them to remotely piloted aircraft operators.",
+      "dropped": "\"(Safety Management)\"",
+      "note": "Over 120 characters (122). Statement is passive (\"was adopted\"); draft makes ICAO the actor, which the attribution 'direct' supports.",
+      "verdict": null
+    },
+    {
+      "id": "ICC-2025-01",
+      "statement": "On 6 October 2025 the ICC convicted Mr. Abd-Al-Rahman on 27 counts of crimes against humanity and war crimes, its first conviction from a Security Council referral.",
+      "tier1": null,
+      "draft": "On 6 October 2025, convicted Abd-Al-Rahman on 27 counts: its first conviction from a Security Council referral.",
+      "dropped": "\"Mr.\", \"of crimes against humanity and war crimes\"",
+      "note": "Doubtful: dropping the crime types loses gravity; reviewer may prefer dropping \"27 counts\" instead.",
+      "verdict": null
+    },
+    {
+      "id": "ICC-2025-02",
+      "statement": "Over 23,500 victims participated in ICC cases during the reporting period, including more than 7,000 at the reparations stage.",
+      "tier1": null,
+      "draft": "Over 23,500 victims took part in cases in the reporting period, including more than 7,000 at the reparations stage.",
+      "dropped": "ICC",
+      "verdict": null
+    },
+    {
+      "id": "ICC-2025-03",
+      "statement": "As at March 2026, 7,396 victims had received individualized reparations and more than 95,000 had benefited from collective reparations measures.",
+      "tier1": null,
+      "draft": "As at March 2026, 7,396 victims received individualized reparations; more than 95,000 benefited from collective ones.",
+      "dropped": "\"measures\"",
+      "verdict": null
+    },
+    {
+      "id": "ICC-2025-04",
+      "statement": "The ICC committed Joseph Kony to trial after the Court's first in absentia confirmation proceedings.",
+      "tier1": null,
+      "draft": "Committed Joseph Kony to trial after the Court's first in absentia confirmation proceedings.",
+      "dropped": "ICC",
+      "verdict": null
+    },
+    {
+      "id": "ICC-2025-07",
+      "statement": "During the reporting period, ICC Chambers issued 374 written decisions and held 32 hearings.",
+      "tier1": null,
+      "draft": "Chambers issued 374 written decisions and held 32 hearings during the reporting period.",
+      "dropped": "ICC",
+      "verdict": null
+    },
+    {
+      "id": "ILO-2025-01",
+      "statement": "During the biennium the ILO contributed to 1,196 country results under its eight policy outcomes, 5 per cent above the Programme and Budget target.",
+      "tier1": null,
+      "draft": "During the biennium, contributed to 1,196 country results under eight policy outcomes, 5 per cent above target.",
+      "dropped": "ILO, \"its\", \"the Programme and Budget\"",
+      "verdict": null
+    },
+    {
+      "id": "ILO-2025-05",
+      "statement": "Through the Better Work programme, 2,200 factories employing 3.6 million workers (65 per cent women) in 11 countries improved compliance, productivity, gender equality and industrial relations.",
+      "tier1": null,
+      "draft": "In 11 countries, 2,200 Better Work factories with 3.6 million workers (65 per cent women) improved compliance and output.",
+      "dropped": "\"productivity\" became \"output\", \"gender equality and industrial relations\"",
+      "note": "Over 120 characters (121). drops two of four outcomes.",
+      "verdict": null
+    },
+    {
+      "id": "ILO-2025-09",
+      "statement": "Migrant resource centres assisted more than 300,000 migrant workers and secured nearly US$2.5 million in compensation for abuses suffered during migration.",
+      "tier1": null,
+      "draft": "Migrant resource centres assisted more than 300,000 migrant workers and secured nearly US$2.5 million in compensation.",
+      "dropped": "\"for abuses suffered during migration\"",
+      "verdict": null
+    },
+    {
+      "id": "IMO-2025-02",
+      "statement": "During 2025, 62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "tier1": "62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "draft": "62 new instruments were deposited, boosting ratifications of IMO treaties.",
+      "dropped": "\"individual\"",
+      "verdict": null
+    },
+    {
+      "id": "IMO-2025-04",
+      "statement": "IMO's Legal Committee adopted guidelines, developed with ILO, to protect seafarers detained abroad over alleged crimes at sea from unfair treatment.",
+      "tier1": "Legal Committee adopted guidelines, developed with ILO, to protect seafarers detained abroad over alleged crimes at sea from unfair treatment.",
+      "draft": "Adopted guidelines, developed with ILO, for fair treatment of seafarers detained abroad over alleged crimes at sea.",
+      "dropped": "\"IMO's Legal Committee\"; \"to protect ... from unfair treatment\" became \"for fair treatment\"",
+      "verdict": null
+    },
+    {
+      "id": "IMO-2025-09",
+      "statement": "As of 31 December 2025, 19,000 participants from 192 countries were enrolled in IMO e-learning courses.",
+      "tier1": null,
+      "draft": "As of 31 December 2025, 19,000 participants from 192 countries were enrolled in e-learning courses.",
+      "dropped": "IMO",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-03",
+      "statement": "IOM WASH programmes reached 5.1 million people in camps, transit centres, health-care facilities and host communities in 61 countries and territories.",
+      "tier1": "WASH programmes reached 5.1 million people in camps, transit centres, health-care facilities and host communities in 61 countries and territories.",
+      "draft": "Water, sanitation and hygiene programmes reached 5.1 million people in 61 countries and territories.",
+      "dropped": "\"in camps, transit centres, health-care facilities and host communities\"",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-06",
+      "statement": "Humanitarian country teams drew on IOM's DTM displacement data for 95 per cent of humanitarian needs and response plans developed in 2025 (19 of 20).",
+      "tier1": "Humanitarian country teams drew on IOM's DTM displacement data for 95 per cent of humanitarian needs and response plans developed (19 of 20).",
+      "draft": "Country teams drew on DTM displacement data for 95 per cent (19 of 20) of humanitarian needs and response plans.",
+      "dropped": "\"Humanitarian\" before \"country teams\", IOM's",
+      "verdict": null,
+      "aiReviewNote": "Wrong: drops “Humanitarian” (another body), the IOM credit for DTM and “developed in 2025”."
+    },
+    {
+      "id": "IOM-2025-07",
+      "statement": "Through the Global Solutions Hub on Internal Displacement, with UNDP and UNHCR as key partners, IOM contributed to government-led strategies in 16 countries.",
+      "tier1": null,
+      "draft": "Via the Global Solutions Hub, with UNDP and UNHCR, helped shape government-led displacement strategies in 16 countries.",
+      "dropped": "\"on Internal Displacement\" (moved into \"displacement strategies\"), \"as key partners\"",
+      "note": "Doubtful: the statement does not say the strategies are on displacement, though the Hub name implies it.",
+      "verdict": null,
+      "aiReviewNote": "Needs edit: “helped shape” is stronger credit than “contributed to”; “displacement” is added."
+    },
+    {
+      "id": "IOM-2025-08",
+      "statement": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "tier1": "Supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "draft": "Helped develop 177 migration-related policies and laws, including 26 on labour migration and 19 on counter-trafficking.",
+      "dropped": "IOM",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-10",
+      "statement": "Across all IOM health programming, 1,922,009 people received vaccinations for diseases including measles, polio and hepatitis.",
+      "tier1": null,
+      "draft": "Through its health programmes, 1,922,009 people were vaccinated against diseases including measles, polio and hepatitis.",
+      "dropped": "\"all IOM\"",
+      "verdict": null
+    },
+    {
+      "id": "IRMCT-2025-06",
+      "statement": "The Witness Support and Protection Unit implemented 32 judicial orders varying protective measures for 34 witnesses in support of national proceedings.",
+      "tier1": null,
+      "draft": "Implemented 32 judicial orders varying protective measures for 34 witnesses in support of national proceedings.",
+      "dropped": "\"The Witness Support and Protection Unit\"",
+      "verdict": null
+    },
+    {
+      "id": "ISA-2025-01",
+      "statement": "On 23 December 2025, the ISA secretariat released a further revised consolidated text of the draft regulations on exploitation of mineral resources in the Area.",
+      "tier1": null,
+      "draft": "On 23 December 2025, released a further revised consolidated text of the draft exploitation regulations.",
+      "dropped": "\"the ISA secretariat\", \"of mineral resources in the Area\"",
+      "verdict": null
+    },
+    {
+      "id": "ISA-2025-02",
+      "statement": "As at 31 March 2026, 31 exploration contracts were in force, including one for polymetallic sulphides signed with India on 15 September 2025.",
+      "tier1": null,
+      "draft": "As at 31 March 2026, 31 exploration contracts were in force, including one with India signed on 15 September 2025.",
+      "dropped": "\"for polymetallic sulphides\"",
+      "verdict": null
+    },
+    {
+      "id": "ISA-2025-04",
+      "statement": "The ISA Council adopted a standardized procedure and template for developing, establishing and reviewing regional environmental management plans.",
+      "tier1": "The Council adopted a standardized procedure and template for developing, establishing and reviewing regional environmental management plans.",
+      "draft": "Council adopted a standardized procedure and template for regional environmental management plans.",
+      "dropped": "ISA, \"developing, establishing and reviewing\"",
+      "verdict": null
+    },
+    {
+      "id": "ISA-2025-05",
+      "statement": "In fulfilment of their training obligations, 11 contractors provided 70 new training opportunities under 19 programmes for personnel from developing member States and the Authority.",
+      "tier1": null,
+      "draft": "11 contractors provided 70 new training opportunities in 19 programmes for developing member States and the Authority.",
+      "dropped": "\"In fulfilment of their training obligations\", \"personnel from\"",
+      "verdict": null
+    },
+    {
+      "id": "ISA-2025-06",
+      "statement": "As at 31 March 2026, 276 participants, 118 of them women, had been certified by the Deep Dive online training programme on deep-sea governance.",
+      "tier1": null,
+      "draft": "As at 31 March 2026, 276 participants, 118 of them women, were certified by the Deep Dive deep-sea governance course.",
+      "dropped": "\"online training programme\" became \"course\"",
+      "verdict": null
+    },
+    {
+      "id": "ITLOS-2025-01",
+      "statement": "A Special Chamber of the Tribunal heard The M/T “Heroic Idun” (No. 2) Case (Marshall Islands/Equatorial Guinea), with oral proceedings from 6 to 14 October 2025.",
+      "tier1": null,
+      "draft": "A Special Chamber heard the M/T “Heroic Idun” (No. 2) Case, with oral proceedings from 6 to 14 October 2025.",
+      "dropped": "\"of the Tribunal\", \"(Marshall Islands/Equatorial Guinea)\"",
+      "verdict": null
+    },
+    {
+      "id": "ITLOS-2025-05",
+      "statement": "At the Foundation for the Law of the Sea's summer academy on Tribunal premises, judges and the Registrar lectured 41 participants from 35 countries.",
+      "tier1": null,
+      "draft": "Judges and the Registrar taught 41 participants from 35 countries at the Foundation for the Law of the Sea's summer academy.",
+      "dropped": "\"on Tribunal premises\"",
+      "note": "Over 120 characters (124). kept the Foundation as credit.",
+      "verdict": null
+    },
+    {
+      "id": "ITLOS-2025-06",
+      "statement": "In 2025 the Tribunal published its Yearbook 2024, its Reports of Judgments, Advisory Opinions and Orders 2024, and its Pleadings volume for 2024.",
+      "tier1": null,
+      "draft": "Published its Yearbook 2024, Reports of Judgments, Advisory Opinions and Orders 2024, and Pleadings volume for 2024.",
+      "dropped": "\"the Tribunal\"",
+      "verdict": null
+    },
+    {
+      "id": "ITLOS-2025-07",
+      "statement": "The Tribunal amended its guidelines on preparing and presenting cases on 25 September 2025, reflecting its practice and technological developments; they took effect immediately.",
+      "tier1": null,
+      "draft": "Amended its guidelines on preparing and presenting cases on 25 September 2025, with immediate effect.",
+      "dropped": "\"reflecting its practice and technological developments\"",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-03",
+      "statement": "ITU Academy completion rates rose from 68 to 90 per cent for face-to-face courses and from 28 to 45 per cent for online courses between 2023 and 2025.",
+      "tier1": "Academy completion rates rose from 68 to 90 per cent for face-to-face courses and from 28 to 45 per cent for online courses between 2023 and 2025.",
+      "draft": "Academy completion rates rose from 68 to 90 per cent in person and from 28 to 45 per cent online between 2023 and 2025.",
+      "dropped": "ITU, \"face-to-face\" became \"in person\", \"for ... courses\"",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-08",
+      "statement": "ITU's standardization capacity-building events reached over 1,000 participants in 2025 alone.",
+      "tier1": "Standardization capacity-building events reached over 1,000 participants in 2025 alone.",
+      "draft": "Standardization capacity-building events reached over 1,000 participants in 2025 alone.",
+      "dropped": "ITU's",
+      "note": "Same as Tier 1; \"in 2025 alone\" kept because \"alone\" adds emphasis.",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-10",
+      "statement": "The AI Standards Exchange Database was launched on 11 July 2025 with some 700 AI standards and related publications from ITU, ISO, IEC, IEEE and IETF.",
+      "tier1": null,
+      "draft": "AI Standards Exchange Database launched on 11 July 2025 with some 700 standards from ITU, ISO, IEC, IEEE and IETF.",
+      "dropped": "\"AI\" before \"standards\", \"and related publications\"",
+      "note": "Statement does not say who launched it, so the draft keeps it passive.",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-01",
+      "statement": "In October 2025, the OPCW verified that destruction operations were complete at the one chemical weapons destruction facility still operating in 2025, in the United States.",
+      "tier1": "In October 2025, the OPCW verified that destruction operations were complete at the one chemical weapons destruction facility still operating, in the United States.",
+      "draft": "In October 2025, verified the end of destruction at the last operating chemical weapons destruction facility, in the US.",
+      "dropped": "OPCW, \"operations\", \"the one ... still operating in 2025\" became \"the last operating\", \"United States\" became \"US\"",
+      "note": "Doubtful: \"the one facility still operating in 2025\" became \"the last operating facility\".",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-02",
+      "statement": "The OPCW conducted 230 inspections in 2025; 13 per cent were related to chemical weapons.",
+      "tier1": "The OPCW conducted 230 inspections; 13 per cent were related to chemical weapons.",
+      "draft": "Conducted 230 inspections; 13 per cent were related to chemical weapons.",
+      "dropped": "OPCW",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-05",
+      "statement": "Analyses by two OPCW designated laboratories found the riot control agent CS in grenade and soil samples from the confrontation lines in Ukraine.",
+      "tier1": null,
+      "draft": "Two OPCW designated laboratories found the riot control agent CS in samples from the confrontation lines in Ukraine.",
+      "dropped": "\"grenade and soil\"",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-06",
+      "statement": "From March 2025 to the report cut-off date, OPCW Declaration Assessment Team activities in Syria included visits to 19 declared or suspected chemical weapons locations.",
+      "tier1": null,
+      "draft": "From March 2025, the Declaration Assessment Team visited 19 declared or suspected chemical weapons locations in Syria.",
+      "dropped": "\"to the report cut-off date\", \"OPCW\", \"activities ... included\"",
+      "note": "End of period now only in periodLabel.",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-07",
+      "statement": "By end-2025, all 97 chemical weapons production facilities declared by 14 States Parties had been certified destroyed (74) or converted to permitted purposes (23).",
+      "tier1": null,
+      "draft": "By end-2025, all 97 production facilities declared by 14 States Parties were certified destroyed (74) or converted (23).",
+      "dropped": "\"chemical weapons\", \"to permitted purposes\"",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-08",
+      "statement": "In 2025, 56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "tier1": "56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "draft": "56 capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "dropped": "OPCW",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-09",
+      "statement": "In 2025, the OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "tier1": "The OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "draft": "Increased support to African labs seeking designation; a record seven from five African States Parties are in the process.",
+      "dropped": "OPCW, \"capacity-building\" before \"process\"",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-02",
+      "statement": "In 2025, PAHO's surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "tier1": "Surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "draft": "Analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "dropped": "PAHO's surveillance system",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-08",
+      "statement": "In January 2025, the Government of Argentina, Sinergium Biotech, Pfizer and PAHO signed an agreement for regional production of the PCV20 pneumococcal vaccine.",
+      "tier1": null,
+      "draft": "Signed an agreement in January 2025 with Argentina, Sinergium Biotech and Pfizer to produce PCV20 vaccine in the region.",
+      "dropped": "\"the Government of\", \"pneumococcal\"",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-09",
+      "statement": "The Santa Cruz Health Centre in Jamaica and three other smart health facilities remained fully operational throughout the Category 4 hurricane.",
+      "tier1": null,
+      "draft": "Jamaica's Santa Cruz Health Centre and three other smart facilities stayed fully operational in the Category 4 hurricane.",
+      "dropped": "\"health\" before \"facilities\"",
+      "note": "Over 120 characters (121). Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null,
+      "aiReviewNote": "Needs edit: “in the hurricane” is weaker than “throughout the hurricane”."
+    },
+    {
+      "id": "PAHO-2025-10",
+      "statement": "In 2025, PAHO launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "tier1": "Launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "draft": "Launched its Regional Suicide Prevention Initiative, focusing on the countries in the Americas with the most suicides.",
+      "dropped": "\"to reduce suicide mortality\", \"highest suicide rates\" became \"most suicides\"",
+      "verdict": null,
+      "aiReviewNote": "Check: “most suicides” is not “highest suicide rates”."
+    },
+    {
+      "id": "PAHO-2025-11",
+      "statement": "At Brazil's request, PAHO supported the Ministry of Health in shaping the health agenda at COP30 in Belém in November 2025.",
+      "tier1": null,
+      "draft": "At Brazil's request, helped its Ministry of Health shape the health agenda at COP30 in Belém in November 2025.",
+      "dropped": "PAHO",
+      "verdict": null
+    },
+    {
+      "id": "UN-2025-03",
+      "statement": "The UN directly assisted 66,500 survivors of torture and contemporary forms of slavery, and their families, to access remedies, reparations, justice and protection.",
+      "tier1": null,
+      "draft": "Directly assisted 66,500 survivors of torture and modern slavery, and their families, to access remedies and justice.",
+      "dropped": "\"contemporary forms of slavery\" became \"modern slavery\", \"reparations\", \"protection\"",
+      "verdict": null
+    },
+    {
+      "id": "UN-2025-06",
+      "statement": "Work in more than 70 countries helped raise data availability for gender-related SDG indicators to 63 per cent by 2025, up from 26 per cent in 2016.",
+      "tier1": null,
+      "draft": "Work in more than 70 countries helped lift gender SDG data availability from 26 per cent in 2016 to 63 per cent by 2025.",
+      "dropped": "\"-related ... indicators\"",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-01",
+      "statement": "The UN Statistical Commission adopted a new tourism employment indicator (8.9.2), so global tourism employment data are monitored in the SDG process for the first time.",
+      "tier1": null,
+      "draft": "UN Statistical Commission adopted tourism jobs indicator 8.9.2, bringing it into SDG monitoring for the first time.",
+      "dropped": "\"new\", \"global\", \"employment\" became \"jobs\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-06",
+      "statement": "From October 2024 to September 2025, UN Tourism launched 23 country Tourism Doing Business investment guidelines.",
+      "tier1": null,
+      "draft": "From October 2024 to September 2025, launched 23 country Tourism Doing Business investment guidelines.",
+      "dropped": "UN Tourism",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-08",
+      "statement": "UN Tourism ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "tier1": "Ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "draft": "Ran 41 technical cooperation projects in 28 countries in 2024-2025.",
+      "dropped": "topic list: human capital, planning and promotion, destination safety, data, Silk Road synergies",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-09",
+      "statement": "29 Member States adhere to the International Code for the Protection of Tourists; five have submitted initial national implementation reports.",
+      "tier1": null,
+      "draft": "29 Member States adhere to the International Code for the Protection of Tourists; five filed first implementation reports.",
+      "dropped": "\"national\"",
+      "note": "Over 120 characters (122). Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-11",
+      "statement": "As of December 2024, the 910 signatories of the Glasgow Declaration on Climate Action in Tourism had developed almost 400 climate action plans.",
+      "tier1": null,
+      "draft": "As of December 2024, the 910 Glasgow Declaration signatories had developed almost 400 climate action plans.",
+      "dropped": "\"on Climate Action in Tourism\"",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-04",
+      "statement": "From 2022 to 2025, partnerships with Member States led to the adoption of 59 new National Action Plans, bringing total coverage to 117 countries and territories.",
+      "tier1": null,
+      "draft": "From 2022 to 2025, partnerships led to 59 new National Action Plans, raising coverage to 117 countries and territories.",
+      "dropped": "\"with Member States\", \"the adoption of\", \"total\"",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-11",
+      "statement": "In the State of Palestine, UN-Women and over 25 local organizations reached over 323,000 people, 252,000 of them women and girls, with direct services.",
+      "tier1": null,
+      "draft": "In the State of Palestine, with over 25 local groups, reached over 323,000 people, 252,000 of them women and girls.",
+      "dropped": "UN-Women, \"organizations\" became \"groups\", \"with direct services\"",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-05",
+      "statement": "In 2025, 35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "tier1": "35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "draft": "With UN-Habitat support, 35 Member States improved access to policy-relevant data on housing, land and basic services.",
+      "dropped": "\"their\"",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-09",
+      "statement": "With UN-Habitat support, Sierra Leone enacted the Town and Country Planning Act 2025, modernizing its spatial planning and governance framework.",
+      "tier1": null,
+      "draft": "With UN-Habitat support, Sierra Leone enacted the Town and Country Planning Act 2025, modernizing spatial planning.",
+      "dropped": "\"its ... and governance framework\"",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-01",
+      "statement": "In 2025 UNAIDS led the development of the 2026–2031 Global AIDS Strategy, adopted by its Programme Coordinating Board in December 2025.",
+      "tier1": null,
+      "draft": "Led development of the 2026–2031 Global AIDS Strategy, adopted by its Programme Coordinating Board in December 2025.",
+      "dropped": "UNAIDS",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-04",
+      "statement": "In October 2025, WHO validated the Maldives as the first country to achieve triple elimination of vertical transmission of HIV, syphilis and hepatitis B.",
+      "tier1": null,
+      "draft": "In October 2025, WHO validated the Maldives as first to end vertical transmission of HIV, syphilis and hepatitis B.",
+      "dropped": "\"triple elimination\" became \"end\", \"country\"",
+      "note": "Statement credits WHO only; kept as is.",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-07",
+      "statement": "In 74 countries, Joint Programme support led by the UNAIDS Secretariat contributed to reviewing or updating national HIV strategic plans in line with the Global AIDS Strategy.",
+      "tier1": null,
+      "draft": "In 74 countries, Joint Programme support contributed to reviewing or updating national HIV strategic plans.",
+      "dropped": "\"led by the UNAIDS Secretariat\", \"in line with the Global AIDS Strategy\"",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-08",
+      "statement": "As of December 2025, 32 countries and two regional programmes had used the new UNAIDS Rapid AIDS Response Financing Tool to identify HIV financing gaps.",
+      "tier1": null,
+      "draft": "By December 2025, 32 countries and two regional programmes had used the new Rapid AIDS Response Financing Tool.",
+      "dropped": "UNAIDS, \"to identify HIV financing gaps\"",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-10",
+      "statement": "In 2025 UNESCO support reached 32.6 million learners with life skills-based HIV and sexuality education, over half of them girls.",
+      "tier1": null,
+      "draft": "UNESCO support reached 32.6 million learners with life skills-based HIV and sexuality education, over half girls.",
+      "dropped": "\"of them\"",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-11",
+      "statement": "In 23 countries where UNDP was interim Global Fund Principal Recipient, UNDP-supported programmes provided antiretroviral therapy to 1.7 million people.",
+      "tier1": null,
+      "draft": "UNDP-supported programmes in 23 countries provided antiretroviral therapy to 1.7 million people.",
+      "dropped": "\"where UNDP was interim Global Fund Principal Recipient\"",
+      "note": "Doubtful: the dropped clause defines which 23 countries; reviewer may want it back.",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-12",
+      "statement": "By December 2025, 25 countries had developed or were finalizing national commitments for the transition from donor funding to sustainable national HIV responses.",
+      "tier1": null,
+      "draft": "By December 2025, 25 countries had developed or were finalizing commitments to shift HIV responses off donor funding.",
+      "dropped": "\"national\", \"sustainable national\"",
+      "note": "Doubtful rewording of \"transition from donor funding to sustainable national HIV responses\".",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-01",
+      "statement": "Global Mechanism support to preparing project documents led to 22 projects approved for implementation: 16 national, 5 regional and 1 global.",
+      "tier1": null,
+      "draft": "Global Mechanism support led to 22 projects approved for implementation: 16 national, 5 regional and 1 global.",
+      "dropped": "\"to preparing project documents\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-02",
+      "statement": "As at 31 July 2026, 14 of 18 participating countries had refined and validated their revised land degradation neutrality targets; the other 4 were nearly done.",
+      "tier1": null,
+      "draft": "As at 31 July 2026, 14 of 18 countries had validated revised land degradation neutrality targets; 4 were nearly done.",
+      "dropped": "\"participating\", \"refined and\", \"the other\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-03",
+      "statement": "Project reports show the Great Green Wall initiative has so far put 1.66 million hectares under restoration, against a target of 100 million hectares.",
+      "tier1": null,
+      "draft": "Great Green Wall projects report 1.66 million hectares under restoration so far, against a 100 million hectare target.",
+      "dropped": "\"initiative\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-04",
+      "statement": "The G20 Global Land Initiative office launched GeoGLI in July 2025, a geospatial platform with more than 160 continuously updated global layers on land.",
+      "tier1": null,
+      "draft": "Launched GeoGLI in July 2025, a geospatial platform with more than 160 continuously updated global land layers.",
+      "dropped": "\"The G20 Global Land Initiative office\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-05",
+      "statement": "Two university restoration courses developed by the G20 Global Land Initiative office reach close to 25,000 students; the agricultural course is taught in over 600 institutions.",
+      "tier1": null,
+      "draft": "Two university restoration courses reach close to 25,000 students; the farming one is taught in over 600 institutions.",
+      "dropped": "\"developed by the G20 Global Land Initiative office\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-06",
+      "statement": "Following UNCCD outreach, accreditation requests from civil society organizations rose from 437 for COP 16 to 890 for COP 17.",
+      "tier1": null,
+      "draft": "Following its outreach, civil society accreditation requests rose from 437 for COP 16 to 890 for COP 17.",
+      "dropped": "UNCCD",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-07",
+      "statement": "Membership of UNCCD communities of learning and practice grew from around 150 in 2024 to 450 in 2026.",
+      "tier1": null,
+      "draft": "Learning and practice communities grew from around 150 members in 2024 to 450 in 2026.",
+      "dropped": "UNCCD",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-09",
+      "statement": "With the UN System Staff College, the G20 Global Land Initiative office has trained 82 parliamentarians from 49 countries in three Changemaker Academy sessions.",
+      "tier1": null,
+      "draft": "With the UN System Staff College, trained 82 parliamentarians from 49 countries in three Changemaker Academy sessions.",
+      "dropped": "\"the G20 Global Land Initiative office\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCCD-2025-11",
+      "statement": "Peace Forest Initiative pilots were launched this biennium in Bosnia and Herzegovina, Indonesia, Ireland, Timor-Leste and Central Asia, with UNDP, FAO and the World Bank.",
+      "tier1": null,
+      "draft": "Launched Peace Forest pilots in Bosnia and Herzegovina, Indonesia, Ireland, Timor-Leste and Central Asia with UNDP, FAO, World Bank.",
+      "dropped": "\"Initiative\", \"this biennium\"",
+      "note": "Over 120 characters (132). the place list and partners cannot be cut without adding a count or losing credit.",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-01",
+      "statement": "UNCDF operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions; two thirds were women.",
+      "tier1": "Operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions; two thirds were women.",
+      "draft": "Active in 67 countries, including 36 LDCs and 16 SIDS, reached approximately 3.3 million people; two thirds were women.",
+      "dropped": "UNCDF, \"through UNCDF-enabled solutions\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-03",
+      "statement": "More than $10 million was delivered to subnational governments in seven countries, supporting 189 completed investments, from climate-resilient water supply and irrigation to renewable energy.",
+      "tier1": null,
+      "draft": "More than $10 million reached subnational governments in seven countries, supporting 189 completed investments.",
+      "dropped": "examples: climate-resilient water supply, irrigation, renewable energy",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-04",
+      "statement": "During the previous strategic planning cycle, UNCDF contributed to adopting and strengthening over 150 policy and regulatory frameworks for inclusive finance, subnational fiscal systems and local investment.",
+      "tier1": null,
+      "draft": "In the previous strategic cycle, helped adopt and strengthen over 150 policy and regulatory frameworks.",
+      "dropped": "UNCDF, \"planning\", \"for inclusive finance, subnational fiscal systems and local investment\"; \"contributed to\" became \"helped\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-05",
+      "statement": "In six countries, the UNCDF program advanced reforms in digital public infrastructure, interoperability and consumer protection, and trained over 100 regulators.",
+      "tier1": null,
+      "draft": "In six countries, advanced digital public infrastructure and consumer protection reforms and trained over 100 regulators.",
+      "dropped": "\"the UNCDF program\", \"interoperability\"",
+      "note": "Over 120 characters (121).",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-06",
+      "statement": "The UNCDF programme supported 14 cities across five ASEAN countries, delivering two blended finance pilots and completing feasibility studies for 12 cities.",
+      "tier1": null,
+      "draft": "Supported 14 cities in five ASEAN countries: two blended finance pilots delivered, feasibility studies done for 12 cities.",
+      "dropped": "\"The UNCDF programme\", \"across\"",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-07",
+      "statement": "In Afghanistan, with UNDP, UNCDF expanded a guarantee facility; nearly 13,000 MSMEs accessed guaranteed financing across 15 provinces, almost one quarter of borrowers women.",
+      "tier1": null,
+      "draft": "With UNDP, expanded an Afghan guarantee facility: nearly 13,000 MSMEs in 15 provinces got loans, almost a quarter women.",
+      "dropped": "\"guaranteed financing\" became \"loans\", \"of borrowers\"",
+      "note": "kept the women share.",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-08",
+      "statement": "UNCDF helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold and restoring transaction functionality across neighbourhoods.",
+      "tier1": "Helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold and restoring transaction functionality across neighbourhoods.",
+      "draft": "Helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold.",
+      "dropped": "\"and restoring transaction functionality across neighbourhoods\"",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-09",
+      "statement": "Cumulative results over the strategic framework period show UNCDF contribution or support to more than 590,000 enterprises.",
+      "tier1": null,
+      "draft": "Contributed to or supported more than 590,000 enterprises over the strategic framework period.",
+      "dropped": "\"Cumulative results ... show\"",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-04",
+      "statement": "In Ukraine, UNDP helped restore and maintain energy services for more than 6.6 million people.",
+      "tier1": null,
+      "draft": "Helped restore and maintain energy services for more than 6.6 million people in Ukraine.",
+      "dropped": "UNDP",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-05",
+      "statement": "In Afghanistan, more than 16 million people, 5.7 million of them women, received primary health care, including disease prevention, treatment and vaccination.",
+      "tier1": null,
+      "draft": "In Afghanistan, more than 16 million people, 5.7 million of them women, received primary health care.",
+      "dropped": "\"including disease prevention, treatment and vaccination\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-07",
+      "statement": "More than 5.2 million migrants, including refugees, internally displaced people, returnees and host community members, benefited from integrated interventions.",
+      "tier1": null,
+      "draft": "More than 5.2 million migrants, including refugees, IDPs, returnees and host communities, gained from integrated support.",
+      "dropped": "\"internally displaced people\" became \"IDPs\", \"members\", \"interventions\" became \"support\"",
+      "note": "Over 120 characters (121).",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-09",
+      "statement": "Through the Climate Promise, UNDP directly supported 107 countries to strengthen their national climate pledges.",
+      "tier1": null,
+      "draft": "Through the Climate Promise, directly supported 107 countries to strengthen their national climate pledges.",
+      "dropped": "UNDP",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-01",
+      "statement": "As a result of UNEP work across 148 countries, at least 170,000 square kilometres of land and marine areas were under improved management in the 2025 fiscal year.",
+      "tier1": null,
+      "draft": "Its work in 148 countries put at least 170,000 square kilometres of land and sea under better management in fiscal 2025.",
+      "dropped": "\"As a result of UNEP\", \"marine areas\" became \"sea\"",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-02",
+      "statement": "Alerts from UNEP's International Methane Emissions Observatory to governments led to the repair of at least 19 leaks emitting 1,200 tonnes of methane every 24 hours.",
+      "tier1": null,
+      "draft": "Its methane observatory's alerts to governments led to repair of at least 19 leaks emitting 1,200 tonnes every 24 hours.",
+      "dropped": "\"International Methane Emissions Observatory\" name, \"of methane\"",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-03",
+      "statement": "With support from the UNEP-convened Climate and Clean Air Coalition, 35 nations developed methane reduction roadmaps and 25 countries put methane targets into their national climate pledges.",
+      "tier1": null,
+      "draft": "With Climate and Clean Air Coalition support, 35 nations made methane roadmaps; 25 put methane targets in climate pledges.",
+      "dropped": "\"UNEP-convened\", \"national\"",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-07",
+      "statement": "Through the UN-REDD Programme, UNEP supported 17 tropical countries to put in place forest safeguards that are prerequisites to accessing a combined US$3 billion in results-based payments.",
+      "tier1": null,
+      "draft": "Through UN-REDD, helped 17 tropical countries put in place forest safeguards needed to access US$3 billion in payments.",
+      "dropped": "\"Programme\", \"combined\", \"results-based\"",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-08",
+      "statement": "UNEP supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "tier1": "Supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "draft": "Supported 18 countries on national climate reporting systems and helped 24 prepare climate transparency reports.",
+      "dropped": "UNEP",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-10",
+      "statement": "UNEP and UNDP removed 22,000 tonnes of debris from 27 key access roads in the Gaza Strip, easing aid delivery and benefitting an estimated 200,000 people.",
+      "tier1": null,
+      "draft": "UNEP and UNDP removed 22,000 tonnes of debris from 27 key Gaza access roads, benefitting an estimated 200,000 people.",
+      "dropped": "\"easing aid delivery\"",
+      "verdict": null
+    },
+    {
+      "id": "UNFCCC-2025-02",
+      "statement": "The secretariat and partners held 21 in-person ETF support events for 740 experts from 118 developing countries, and 19 virtual events with around 2,250 participants.",
+      "tier1": null,
+      "draft": "With partners, ran 21 in-person ETF events for 740 experts from 118 developing countries and 19 online ones for around 2,250.",
+      "dropped": "\"The secretariat\", \"support\"",
+      "note": "Over 120 characters (125).",
+      "verdict": null
+    },
+    {
+      "id": "UNFCCC-2025-08",
+      "statement": "The UNFCCC regional collaboration centres provided coordination support and expert contributions to more than 300 capacity-building events.",
+      "tier1": null,
+      "draft": "Regional collaboration centres supported more than 300 capacity-building events with coordination and expert input.",
+      "dropped": "UNFCCC",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-01",
+      "statement": "In 2025, 41.7 million women, adolescents and youth benefited from UNFPA sexual and reproductive health services.",
+      "tier1": "41.7 million women, adolescents and youth benefited from UNFPA sexual and reproductive health services.",
+      "draft": "41.7 million women, adolescents and youth benefited from sexual and reproductive health services.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-03",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 17 million unintended pregnancies.",
+      "tier1": "Contraceptives supplied by UNFPA prevented an estimated 17 million unintended pregnancies.",
+      "draft": "Supplied contraceptives that prevented an estimated 17 million unintended pregnancies.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-04",
+      "statement": "In 2025, contraceptives supplied by UNFPA averted an estimated 38,000 maternal deaths.",
+      "tier1": "Contraceptives supplied by UNFPA averted an estimated 38,000 maternal deaths.",
+      "draft": "Supplied contraceptives that averted an estimated 38,000 maternal deaths.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-05",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 5.2 million unsafe abortions.",
+      "tier1": "Contraceptives supplied by UNFPA prevented an estimated 5.2 million unsafe abortions.",
+      "draft": "Supplied contraceptives that prevented an estimated 5.2 million unsafe abortions.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-07",
+      "statement": "In 2025, 14,000 women and girls living with obstetric fistula received treatment through UNFPA programmes.",
+      "tier1": "14,000 women and girls living with obstetric fistula received treatment through UNFPA programmes.",
+      "draft": "14,000 women and girls living with obstetric fistula received treatment through its programmes.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-08",
+      "statement": "In 2025, 260,000 girls were saved from female genital mutilation through UNFPA programmes.",
+      "tier1": "260,000 girls were saved from female genital mutilation through UNFPA programmes.",
+      "draft": "260,000 girls were saved from female genital mutilation through its programmes.",
+      "dropped": "UNFPA",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-01",
+      "statement": "UNICEF, the world's largest purchaser of vaccines, delivered 3.2 billion vaccine doses to 103 countries in 2025.",
+      "tier1": "UNICEF, the world's largest purchaser of vaccines, delivered 3.2 billion vaccine doses to 103 countries.",
+      "draft": "Delivered 3.2 billion vaccine doses to 103 countries as the world's largest purchaser of vaccines.",
+      "dropped": "UNICEF",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-02",
+      "statement": "More than 38.6 million children in humanitarian settings in 29 countries were vaccinated against measles, exceeding the target of 27 million.",
+      "tier1": null,
+      "draft": "More than 38.6 million children in crises in 29 countries were vaccinated against measles, exceeding the 27 million target.",
+      "dropped": "\"humanitarian settings\" became \"crises\"",
+      "note": "Over 120 characters (123).",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-03",
+      "statement": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries in 2025; 9 million received life-saving treatment for severe wasting.",
+      "tier1": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries; 9 million received life-saving treatment for severe wasting.",
+      "draft": "Wasting services reached 255 million children in 54 countries; 9 million got life-saving treatment for severe wasting.",
+      "dropped": "\"to prevent, detect and treat\"",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-07",
+      "statement": "With UNFPA, through the Global Programme to End Child Marriage, nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions in 2025.",
+      "tier1": "With UNFPA, through the Global Programme to End Child Marriage, nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions.",
+      "draft": "With UNFPA, reached nearly 10.4 million adolescent girls in 50 countries with child marriage prevention and care.",
+      "dropped": "\"through the Global Programme to End Child Marriage\"",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-10",
+      "statement": "Fourteen Governments used UNICEF's open-source AI tools to produce accessible digital textbooks, reaching nearly 2 million children, including 442,826 with disabilities, by end-2025.",
+      "tier1": null,
+      "draft": "Fourteen Governments used its AI tools for accessible textbooks reaching nearly 2 million children, 442,826 with disabilities, by end-2025.",
+      "dropped": "\"open-source\", \"digital\"",
+      "note": "Over 120 characters (139). kept the disability figure.",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-12",
+      "statement": "Nationally owned systems to routinely measure monetary child poverty were in place in 94 countries, up from 68 in 2024; multidimensional, 87, up from 72.",
+      "tier1": null,
+      "draft": "National systems routinely measure monetary child poverty in 94 countries (68 in 2024); multidimensional, 87 (72).",
+      "dropped": "\"owned\", \"were in place\", \"up from\"",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-03",
+      "statement": "UNICRI improved corruption prevention, investigation and prosecution and asset tracing, seizure and confiscation in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "tier1": "Improved corruption prevention, investigation and prosecution and asset tracing, seizure and confiscation in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "draft": "Improved anti-corruption work and asset recovery in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "dropped": "\"prevention, investigation and prosecution\", \"tracing, seizure and confiscation\"",
+      "note": "Over 120 characters (136). the country list cannot be cut without adding a count.",
+      "verdict": null,
+      "aiReviewNote": "Needs edit: “asset recovery” is broader than “asset tracing, seizure and confiscation”."
+    },
+    {
+      "id": "UNICRI-2025-04",
+      "statement": "With UNICRI support, Armenia, Azerbaijan, Georgia, the Republic of Moldova and Ukraine adopted and implemented modern asset recovery policies and practices.",
+      "tier1": null,
+      "draft": "With UNICRI support, Armenia, Azerbaijan, Georgia, the Republic of Moldova and Ukraine adopted modern asset recovery.",
+      "dropped": "\"and implemented\", \"policies and practices\"",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-05",
+      "statement": "In Georgia, Kazakhstan, Kyrgyzstan, the Republic of Moldova, Tajikistan, Ukraine and Uzbekistan, UNICRI supported sustainable national training systems, including adoption of specialized curricula.",
+      "tier1": null,
+      "draft": "Supported national training systems and specialized curricula in Georgia, Kazakhstan, Kyrgyzstan, the Republic of Moldova, Tajikistan, Ukraine and Uzbekistan.",
+      "dropped": "UNICRI, \"sustainable\", \"including adoption of\"",
+      "note": "Over 120 characters (158). the country list cannot be cut without adding a count.",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-07",
+      "statement": "Under a CBRN Executive Master's programme whose third edition UNICRI helped launch, 25 mid-career professionals from 11 African countries were trained in threat and risk management.",
+      "tier1": null,
+      "draft": "25 mid-career professionals from 11 African countries trained in a CBRN Executive Master's whose third edition it co-launched.",
+      "dropped": "\"in threat and risk management\"; \"helped launch\" became \"co-launched\"",
+      "note": "Over 120 characters (126).",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-09",
+      "statement": "A UNICRI regional tabletop exercise on crisis communication helped eight South-East Asian countries improve strategic communication and coordination during emergency situations.",
+      "tier1": null,
+      "draft": "A regional crisis communication exercise helped eight South-East Asian countries coordinate better in emergencies.",
+      "dropped": "UNICRI, \"tabletop\", \"strategic communication\"",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-01",
+      "statement": "UNIDO activities under the Montreal Protocol avoided 133 million tons of CO2-equivalent emissions in the reporting period by phasing out and down controlled substances.",
+      "tier1": "Activities under the Montreal Protocol avoided 133 million tons of CO2-equivalent emissions in the reporting period by phasing out and down controlled substances.",
+      "draft": "Montreal Protocol activities avoided 133 million tons of CO2-equivalent emissions in the reporting period.",
+      "dropped": "UNIDO, \"by phasing out and down controlled substances\"",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-02",
+      "statement": "Global Green Industrialization Dialogue deliberations led to the adoption of the Belém Declaration on Global Green Industrialization at COP30.",
+      "tier1": null,
+      "draft": "The Global Green Industrialization Dialogue led to the Belém Declaration on Global Green Industrialization at COP30.",
+      "dropped": "\"deliberations\", \"the adoption of\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-05",
+      "statement": "Enterprises in Ukraine taking part in the energy management project have saved more than 45 million kilowatt-hours per year through more efficient equipment.",
+      "tier1": null,
+      "draft": "Enterprises in the Ukraine energy management project save more than 45 million kWh per year with efficient equipment.",
+      "dropped": "\"kilowatt-hours\" became \"kWh\", \"have saved\" became \"save\", \"more\" before \"efficient\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-07",
+      "statement": "UNIDO assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps.",
+      "tier1": "Assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps.",
+      "draft": "Assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness.",
+      "dropped": "UNIDO, \"and developed tailored road maps\"",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-08",
+      "statement": "With the UN Global Digital Compact, UNIDO identified nearly 700 innovations worldwide showing how digital tools can drive economic inclusion and sustainable development.",
+      "tier1": null,
+      "draft": "With the UN Global Digital Compact, identified nearly 700 digital innovations for inclusion and sustainable development.",
+      "dropped": "UNIDO, \"worldwide\", \"economic\"",
+      "note": "\"showing how digital tools can drive\" became \"for\".",
+      "verdict": null
+    },
+    {
+      "id": "UNITAID-2025-09",
+      "statement": "In 2025, Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "tier1": "Implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "draft": "Its funding supported 99 peer-reviewed publications reported by implementing partners.",
+      "dropped": "\"Unitaid\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAID-2025-12",
+      "statement": "The Collaborative Registration Procedure was opened to vector-control products in June 2025; the first product was registered in Ghana in 28 working days.",
+      "tier1": null,
+      "draft": "Collaborative Registration opened to vector-control products in June 2025; Ghana registered the first in 28 working days.",
+      "dropped": "\"The\", \"Procedure\", \"product\"",
+      "note": "Over 120 characters (121).",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-02",
+      "statement": "In 2025, 77 per cent of surveyed respondents said they had applied the knowledge and skills from UNITAR training.",
+      "tier1": "77 per cent of surveyed respondents said they had applied the knowledge and skills from UNITAR training.",
+      "draft": "77 per cent of surveyed respondents said they had applied the knowledge and skills from its training.",
+      "dropped": "UNITAR",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-03",
+      "statement": "The UN Satellite Centre (UNOSAT) produced more than 790 maps and geospatial products for partners in over 41 countries hit by conflict or disasters.",
+      "tier1": null,
+      "draft": "UNOSAT made more than 790 maps and geospatial products for partners in over 41 countries hit by conflict or disasters.",
+      "dropped": "\"The UN Satellite Centre\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-04",
+      "statement": "During the Myanmar earthquake response, UNITAR geospatial analysis helped OCHA prioritise 700 sites from over 2,000 assessed locations.",
+      "tier1": null,
+      "draft": "In the Myanmar earthquake response, its geospatial analysis helped OCHA prioritise 700 sites from over 2,000 assessed.",
+      "dropped": "UNITAR, \"locations\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-05",
+      "statement": "UN CC:Learn, UNITAR's flagship climate change learning programme, gained nearly 200,000 new learners from 197 countries in 2025.",
+      "tier1": "UN CC:Learn, UNITAR's flagship climate change learning programme, gained nearly 200,000 new learners from 197 countries.",
+      "draft": "UN CC:Learn gained nearly 200,000 new learners from 197 countries.",
+      "dropped": "\"UNITAR's flagship climate change learning programme\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-08",
+      "statement": "170 military gender advisers from 33 troop-contributing countries strengthened their advisory skills; 98 per cent reported applying the advisory tools after the training.",
+      "tier1": null,
+      "draft": "Trained 170 military gender advisers from 33 countries; 98 per cent reported applying the advisory tools afterwards.",
+      "dropped": "\"troop-contributing\", \"strengthened their advisory skills\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-09",
+      "statement": "More than 500 officers and instructors from 18 countries took UN-standard police training; national training centres then built the methods into pre-deployment training.",
+      "tier1": null,
+      "draft": "More than 500 officers and instructors from 18 countries took UN-standard police training.",
+      "dropped": "\"national training centres then built the methods into pre-deployment training\"",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-10",
+      "statement": "UNITAR trained 45 automobile clubs and 22 road safety institutions from 27 countries; Latin American participants are implementing 12 road safety interventions.",
+      "tier1": "Trained 45 automobile clubs and 22 road safety institutions from 27 countries; Latin American participants are implementing 12 road safety interventions.",
+      "draft": "Trained 45 automobile clubs and 22 road safety bodies from 27 countries; Latin American ones run 12 road safety projects.",
+      "dropped": "UNITAR; \"participants are implementing 12 road safety interventions\" became \"ones run 12 road safety projects\"",
+      "note": "Over 120 characters (121). \"participants\" became \"ones\".",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-08",
+      "statement": "A UNOPS project implemented with IOM improved access to basic services across 20 counties in South Sudan, benefiting over 738,000 people.",
+      "tier1": null,
+      "draft": "A project with IOM improved access to basic services in 20 counties of South Sudan, benefiting over 738,000 people.",
+      "dropped": "UNOPS, \"implemented\"",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-09",
+      "statement": "UNOPS supported Quito's transport authority to replace a 30-year-old fleet with 60 electric trolleybuses; fleet reliability rose to 95 per cent for 3.2 million monthly users.",
+      "tier1": "Supported Quito's transport authority to replace a 30-year-old fleet with 60 electric trolleybuses; fleet reliability rose to 95 per cent for 3.2 million monthly users.",
+      "draft": "Helped Quito replace a 30-year-old fleet with 60 electric trolleybuses; 95 per cent reliability for 3.2 million monthly users.",
+      "dropped": "\"'s transport authority\", \"fleet reliability rose to\"",
+      "note": "Over 120 characters (126).",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-10",
+      "statement": "Programmes supported by ATscale, a partnership hosted by UNOPS, have provided over 1.68 million people with assistive technology products and services.",
+      "tier1": null,
+      "draft": "Programmes backed by ATscale, a partnership it hosts, gave over 1.68 million people assistive technology.",
+      "dropped": "\"products and services\"",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-11",
+      "statement": "The NDC Partnership, hosted by UNOPS, supported 101 countries in the 2025 cycle of nationally determined contributions.",
+      "tier1": null,
+      "draft": "The NDC Partnership, which it hosts, supported 101 countries in the 2025 NDC cycle.",
+      "dropped": "UNOPS",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-01",
+      "statement": "In 2025, an estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "tier1": "An estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "draft": "An estimated 3.25 million Palestine refugees accessed its services across all five fields of operation.",
+      "dropped": "UNRWA",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-03",
+      "statement": "UNRWA kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "tier1": "Kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "draft": "Kept immunization coverage of Palestine refugee children above 95 per cent in Jordan, Lebanon, Syria and the West Bank.",
+      "dropped": "\"exceeding WHO benchmarks\"",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-05",
+      "statement": "Nearly 84 per cent of UNRWA vocational training centre alumni outside Gaza were employed within one year of graduation.",
+      "tier1": null,
+      "draft": "Nearly 84 per cent of vocational training alumni outside Gaza were employed within one year of graduation.",
+      "dropped": "UNRWA, \"centre\"",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-09",
+      "statement": "UNRWA gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "tier1": "Gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "draft": "Supported 90 per cent of students with psychosocial needs in the West Bank, Syria, Lebanon and Jordan (72 per cent in 2024).",
+      "dropped": "\"dedicated\", \"identified\", \"up from\"",
+      "note": "Over 120 characters (124). the place list keeps the scope.",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-10",
+      "statement": "In Gaza, UNRWA reached over 50 per cent of the population with safe water through water trucking and a network of wells.",
+      "tier1": null,
+      "draft": "In Gaza, reached over 50 per cent of the population with safe water through trucking and wells.",
+      "dropped": "UNRWA, \"water\", \"a network of\"",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-11",
+      "statement": "In Gaza, UNRWA screened over 163,000 children for acute malnutrition and treated over 12,000 children with therapeutic food.",
+      "tier1": null,
+      "draft": "In Gaza, screened over 163,000 children for acute malnutrition and treated over 12,000 with therapeutic food.",
+      "dropped": "UNRWA",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-05",
+      "statement": "An impact evaluation of the UNRWA-UNSSC leadership programme found 90 per cent of participants shifted their team culture towards problem ownership rather than blame.",
+      "tier1": null,
+      "draft": "Evaluation: 90 per cent of UNRWA-UNSSC leadership programme participants moved team culture to ownership, not blame.",
+      "dropped": "\"An impact\", \"problem\" before \"ownership\"",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-07",
+      "statement": "UNSSC led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "tier1": "Led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "draft": "Led a training for 24 youth leaders and practitioners on the youth, peace and security and women, peace and security agendas.",
+      "dropped": "UNSSC, \"the design and delivery of\"",
+      "note": "Over 120 characters (125).",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-02",
+      "statement": "UNU-INWEH's Water Information Management Systems have strengthened drought early warning and water resource planning in six Caribbean countries.",
+      "tier1": null,
+      "draft": "Water Information Management Systems strengthened drought early warning and water planning in six Caribbean countries.",
+      "dropped": "UNU-INWEH's, \"resource\"",
+      "note": "Attribution is 'supported' but the statement has no credit words; none added.",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-06",
+      "statement": "UNU published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "tier1": "Published more than 250 publications, free to download with some 9,000 others in the UNU Collections repository.",
+      "draft": "Published more than 250 publications, free to download with some 9,000 others.",
+      "dropped": "UNU, \"in the UNU Collections repository\"",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-09",
+      "statement": "UNU-MERIT, with Samuel Hall and UNICEF Afghanistan, independently evaluated the Mother and Child Cash Transfer Programme across four Afghan provinces.",
+      "tier1": null,
+      "draft": "With Samuel Hall and UNICEF Afghanistan, independently evaluated a mother and child cash transfer programme in four provinces.",
+      "dropped": "UNU-MERIT, \"Afghan\" before \"provinces\", programme name lower-cased",
+      "note": "Over 120 characters (126).",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-10",
+      "statement": "UNU-VIE installed solar-powered irrigation systems for smallholder farmers in Mali and The Gambia, improving water access and crop productivity.",
+      "tier1": null,
+      "draft": "Installed solar-powered irrigation for smallholder farmers in Mali and The Gambia, improving water access and crop output.",
+      "dropped": "UNU-VIE, \"systems\", \"productivity\" became \"output\"",
+      "note": "Over 120 characters (122).",
+      "verdict": null,
+      "aiReviewNote": "Needs edit: “output” is a different measure from “productivity”."
+    },
+    {
+      "id": "UNV-2025-01",
+      "statement": "In 2025, 17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "tier1": "17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "draft": "17,169 UN Volunteers from 182 nationalities served, 17 per cent more than in 2024.",
+      "dropped": "\"through UNV\"",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-02",
+      "statement": "UNV supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "tier1": "Supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews, 16 substantially integrated volunteer contributions.",
+      "draft": "Supported volunteering in national plans; 16 of 35 Voluntary National Reviews substantially integrated volunteers.",
+      "dropped": "\"Member States presenting\", \"contributions\"",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-04",
+      "statement": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent in 2025.",
+      "tier1": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent.",
+      "draft": "Women's share of UN Volunteers in the five largest missions rose from 43 per cent before the Strategic Framework to over 46 per cent.",
+      "dropped": "\"volunteer-hosting\"",
+      "note": "Over 120 characters (133).",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-06",
+      "statement": "ILO and UNV held regional workshops on measuring volunteer work for national statistical offices from 38 Member States.",
+      "tier1": null,
+      "draft": "With ILO, held regional workshops on measuring volunteer work for national statistical offices from 38 Member States.",
+      "dropped": "UNV",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-07",
+      "statement": "127 UN Volunteers in nine Europe and Central Asia countries worked with UNDP, UNODC, UNESCO, UN-Habitat, OHCHR and UN-Women to co-create open-source digital solutions.",
+      "tier1": null,
+      "draft": "127 UN Volunteers in nine Europe and Central Asia countries built open-source digital solutions with UNDP, UNODC, UNESCO, UN-Habitat, OHCHR and UN-Women.",
+      "dropped": "\"co-create\" became \"built\"",
+      "note": "Over 120 characters (153). the partner list is credit and cannot be cut without adding a count.",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-08",
+      "statement": "In Guatemala, UNV Online Volunteers mapped 50,000 rural roads across 22 departments using satellite imagery and open-mapping tools.",
+      "tier1": null,
+      "draft": "In Guatemala, Online Volunteers mapped 50,000 rural roads in 22 departments using satellite imagery.",
+      "dropped": "UNV, \"and open-mapping tools\"",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-05",
+      "statement": "Through government-led programmes supported by WFP, 119 million children in 78 countries received school meals.",
+      "tier1": null,
+      "draft": "119 million children in 78 countries got school meals through government-led programmes it supported.",
+      "dropped": "WFP",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-08",
+      "statement": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "tier1": "78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "draft": "Helped 78 countries become better prepared for, and more able to respond to, emergencies.",
+      "dropped": "WFP's",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-10",
+      "statement": "WFP and its partners supported 6.2 million people in 56 countries with food and cash-based transfers linked to building community infrastructure and restoring ecosystems.",
+      "tier1": null,
+      "draft": "With its partners, gave 6.2 million people in 56 countries food and cash tied to building community assets and ecosystems.",
+      "dropped": "WFP, \"infrastructure\" became \"assets\", \"restoring ecosystems\" shortened",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-12",
+      "statement": "In the Sudan, rapid operational scale-up contributed to reversing famine conditions in areas that WFP could access.",
+      "tier1": null,
+      "draft": "In the Sudan, rapid scale-up contributed to reversing famine conditions in areas it could access.",
+      "dropped": "\"operational\", WFP",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-02",
+      "statement": "WHO supported Member State negotiations, with legal advice, that led to adoption of the WHO Pandemic Agreement and amendments to the International Health Regulations (2005).",
+      "tier1": "Supported Member State negotiations, with legal advice, that led to adoption of the WHO Pandemic Agreement and amendments to the International Health Regulations (2005).",
+      "draft": "Supported Member State negotiations that led to the Pandemic Agreement and International Health Regulations amendments.",
+      "dropped": "\"with legal advice\", \"WHO\" before \"Pandemic\", \"(2005)\"",
+      "note": "Drops the figure \"(2005)\" from the International Health Regulations name.",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-03",
+      "statement": "An estimated 567 million more people gained access to essential health services without catastrophic health spending, although the billion target remains unmet.",
+      "tier1": null,
+      "draft": "An estimated 567 million more people gained essential health services without catastrophic spending; the billion target is unmet.",
+      "dropped": "\"health\" before \"spending\", \"remains\"",
+      "note": "Over 120 characters (129).",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-05",
+      "statement": "WHO supported a three-year multistakeholder process that led 175 Member States to adopt the 2025 political declaration on noncommunicable diseases and mental health.",
+      "tier1": "Supported a three-year multistakeholder process that led 175 Member States to adopt the 2025 political declaration on noncommunicable diseases and mental health.",
+      "draft": "Supported a three-year process that led 175 Member States to adopt the 2025 declaration on NCDs and mental health.",
+      "dropped": "\"multistakeholder\", \"political\", \"noncommunicable diseases\" became \"NCDs\"",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-06",
+      "statement": "Through the Pandemic Fund, WHO helped 70 countries strengthen pandemic preparedness capacities, including surveillance systems, laboratory networks and workforce development.",
+      "tier1": null,
+      "draft": "Through the Pandemic Fund, helped 70 countries strengthen pandemic preparedness, including surveillance, labs and staff.",
+      "dropped": "\"capacities\", \"systems\", \"networks\", \"workforce development\" became \"staff\"",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-07",
+      "statement": "The International Coordination Group on Vaccine Provision approved 103.9 million vaccine doses for 113 emergency requests for meningitis, cholera, yellow fever and Ebola.",
+      "tier1": null,
+      "draft": "The International Coordination Group on Vaccine Provision approved 103.9 million doses for 113 emergency requests.",
+      "dropped": "\"vaccine\" before \"doses\", \"for meningitis, cholera, yellow fever and Ebola\"",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-10",
+      "statement": "Through the Build Better Before initiative, the share of countries with emergency mental health and psychosocial support systems rose from 28% to 48%.",
+      "tier1": null,
+      "draft": "Through Build Better Before, the share of countries with emergency mental health and psychosocial support systems rose from 28% to 48%.",
+      "dropped": "\"the ... initiative\"",
+      "note": "Over 120 characters (135). kept the full term \"mental health and psychosocial support\".",
+      "verdict": null
+    },
+    {
+      "id": "WIPO-2025-01",
+      "statement": "Two WIPO diplomatic conferences adopted the Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge (May 2024) and the Riyadh Design Law Treaty (November 2024).",
+      "tier1": null,
+      "draft": "Adopted the IP, Genetic Resources and Associated Traditional Knowledge Treaty (May 2024) and Riyadh Design Law Treaty (November 2024).",
+      "dropped": "\"Two WIPO diplomatic conferences\"",
+      "note": "Over 120 characters (134). Doubtful: treaty name reordered, and the actor (two diplomatic conferences) is now implied.",
+      "verdict": null,
+      "aiReviewNote": "Wrong: drops the actor; Member States in diplomatic conferences adopted the treaty, not WIPO."
+    },
+    {
+      "id": "WIPO-2025-03",
+      "statement": "The Marrakesh Treaty reached 100 parties in 2025 when Kazakhstan acceded, expanding access to published works for persons with print disabilities.",
+      "tier1": null,
+      "draft": "The Marrakesh Treaty for people with print disabilities reached 100 parties in 2025 when Kazakhstan acceded.",
+      "dropped": "\"expanding access to published works\"",
+      "verdict": null
+    },
+    {
+      "id": "WIPO-2025-04",
+      "statement": "The WIPO Arbitration and Mediation Center supported resolution of 2,319 IP, innovation and technology disputes in the biennium, an 88% increase on the prior biennium.",
+      "tier1": "The Arbitration and Mediation Center supported resolution of 2,319 IP, innovation and technology disputes in the biennium, an 88% increase on the prior biennium.",
+      "draft": "Arbitration and Mediation Center supported resolution of 2,319 disputes in the biennium, up 88% on the prior biennium.",
+      "dropped": "WIPO, \"IP, innovation and technology\"",
+      "verdict": null
+    },
+    {
+      "id": "WIPO-2025-08",
+      "statement": "By the end of 2024-25, 91 intellectual property offices were using WIPO's IP Office Suite, 26% more than in 2015.",
+      "tier1": null,
+      "draft": "By the end of 2024-25, 91 IP offices were using its IP Office Suite, 26% more than in 2015.",
+      "dropped": "\"intellectual property\" became \"IP\", WIPO's",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-01",
+      "statement": "The WTO Agreement on Fisheries Subsidies entered into force on 15 September 2025, after two-thirds of WTO members had accepted it.",
+      "tier1": "The Agreement on Fisheries Subsidies entered into force on 15 September 2025, after two-thirds of WTO members had accepted it.",
+      "draft": "The Agreement on Fisheries Subsidies entered into force on 15 September 2025, after two-thirds of members accepted it.",
+      "dropped": "WTO (twice), \"had\"",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-02",
+      "statement": "The Fish Fund approved its first 26 project grants to help developing economies and LDCs meet their obligations under the Fisheries Subsidies Agreement.",
+      "tier1": null,
+      "draft": "The Fish Fund approved its first 26 grants to help developing economies and LDCs implement the fisheries subsidies deal.",
+      "dropped": "\"project\"; \"meet their obligations under the Fisheries Subsidies Agreement\" became \"implement the fisheries subsidies deal\"",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-03",
+      "statement": "Around 13,250 government officials benefited from WTO technical assistance training in 2025, about 30 per cent fewer than the previous year.",
+      "tier1": "Around 13,250 government officials benefited from WTO technical assistance training, about 30 per cent fewer than the previous year.",
+      "draft": "Around 13,250 officials got technical assistance training, about 30 per cent fewer than the previous year.",
+      "dropped": "\"government\", WTO",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-05",
+      "statement": "Five WTO dispute settlement panel reports were circulated, one of them indicating a mutually agreed solution.",
+      "tier1": null,
+      "draft": "Five dispute settlement panel reports were circulated, one indicating a mutually agreed solution.",
+      "dropped": "WTO, \"of them\"",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-06",
+      "statement": "In 2025, Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "tier1": "Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "draft": "Enhanced Integrated Framework projects trained over 4,800 people in 26 LDCs, 60 per cent of them women.",
+      "dropped": "\"interim facility\", \"from governments and the private sector\"",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-07",
+      "statement": "The WEIDE Fund, a WTO-ITC initiative, began implementation in the Dominican Republic, Jordan, Mongolia and Nigeria, selecting 236 women entrepreneurs for support.",
+      "tier1": null,
+      "draft": "The WEIDE Fund, a WTO-ITC initiative, picked 236 women entrepreneurs in the Dominican Republic, Jordan, Mongolia and Nigeria.",
+      "dropped": "\"began implementation\", \"selecting\" became \"picked\", \"for support\"",
+      "note": "Over 120 characters (125).",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-08",
+      "statement": "66 WTO members, covering about 70 per cent of global trade, adopted a pathway to bring the Agreement on Electronic Commerce into force through interim arrangements.",
+      "tier1": null,
+      "draft": "66 members (about 70 per cent of global trade) adopted a pathway to bring the Agreement on Electronic Commerce into force.",
+      "dropped": "WTO, \"covering\", \"through interim arrangements\"",
+      "note": "Over 120 characters (122).",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-09",
+      "statement": "In 2025, Ethiopia signed bilateral market access agreements with four WTO members.",
+      "tier1": "Ethiopia signed bilateral market access agreements with four WTO members.",
+      "draft": "Ethiopia signed bilateral market access agreements with four WTO members.",
+      "dropped": "\"In 2025,\"",
+      "note": "Same as Tier 1.",
+      "verdict": null
+    }
+  ]
+}

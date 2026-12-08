@@ -68,7 +68,16 @@ const isMissing = (value: string) => /^[–—-]$/.test(value);
 const isNumeric = (value: string) =>
   /^[+-]?(?:\d+|\d{1,3}(?:[,\s]\d{3})+)(?:\.\d+)?\s*%?$/.test(value);
 
-function QualitativeTimeline({ measures }: { measures: Measure[] }) {
+/** Statements of one measure, year by year. Dots in the area ink
+ * (`--area-ink`, neutral data ink outside an area), not UN blue: UN blue
+ * is only for links (C2). Filled = actual, hollow = planned. */
+function QualitativeTimeline({
+  measures,
+  headingLevel,
+}: {
+  measures: Measure[];
+  headingLevel: 3 | 4 | 5;
+}) {
   const stages = new Map<
     string,
     { year: number; type: string; values: string[] }
@@ -93,11 +102,11 @@ function QualitativeTimeline({ measures }: { measures: Measure[] }) {
         >
           <span
             aria-hidden="true"
-            className={`absolute start-0 top-1.5 z-10 size-3 rounded-full border-2 border-un-blue-text ${stage.type === "actual" ? "bg-un-blue-text" : "bg-background"}`}
+            className={`absolute start-0 top-1.5 z-10 size-3 rounded-full border-2 border-[var(--area-ink,var(--data-ink))] ${stage.type === "actual" ? "bg-[var(--area-ink,var(--data-ink))]" : "bg-background"}`}
           />
-          <p className={`${typography.numeric} mb-1 font-medium`}>
+          <p className="mb-1 text-[length:var(--panel-body)] font-medium tabular-nums">
             {stage.year}
-            <span className={`${typography.caption} ms-2 font-normal`}>
+            <span className="ms-2 text-[length:var(--panel-meta)] font-normal text-muted-foreground">
               {stage.type === "actual" ? "Actual" : "Planned"}
             </span>
           </p>
@@ -105,7 +114,7 @@ function QualitativeTimeline({ measures }: { measures: Measure[] }) {
             paragraphs={stage.values.map((value) =>
               isMissing(value) ? "No value reported." : value,
             )}
-            headingLevel={4}
+            headingLevel={Math.min(headingLevel + 1, 5) as 4 | 5}
           />
         </li>
       ))}
@@ -118,9 +127,11 @@ function QualitativeTimeline({ measures }: { measures: Measure[] }) {
 function MeasureRow({
   entries,
   heading,
+  headingLevel,
 }: {
   entries: Measure[];
   heading: string;
+  headingLevel: 3 | 4 | 5;
 }) {
   const ordered = entries.toSorted(
     (a, b) => a.year - b.year || a.type.localeCompare(b.type),
@@ -151,21 +162,25 @@ function MeasureRow({
       </TableBody>
     </Table>
   ) : (
-    <QualitativeTimeline measures={ordered} />
+    <QualitativeTimeline measures={ordered} headingLevel={headingLevel} />
   );
 }
 
 /** The measure tables of a result. A table with several data rows shows
  * each row on its own ("Row 1 of 2"), so two cells of one year are never
  * merged or lost (B3). `source(table)`: the citation of a printed table
- * ("Table 17.4"), shown under it. */
+ * ("Table 17.4"), shown under it. `headingLevel`: of the measure
+ * headings (4 inside a side-panel section). */
 export function BudgetMeasures({
   measures,
   source,
+  headingLevel = 3,
 }: {
   measures: Measure[];
   source?: (table: string) => ReactNode;
+  headingLevel?: 3 | 4;
 }) {
+  const Heading = `h${headingLevel}` as const;
   const groups = new Map<string, Measure[]>();
   for (const measure of measures) {
     const group = groups.get(measure.label) ?? [];
@@ -182,7 +197,15 @@ export function BudgetMeasures({
         return (
           <section key={label} className="space-y-3 border-t pt-4">
             {label && (groups.size > 1 || !/^Table\s/i.test(label)) && (
-              <h3 className={typography.subTitle}>{heading}</h3>
+              <Heading
+                className={
+                  headingLevel === 4
+                    ? "text-[length:var(--panel-sub)] leading-[1.4] font-semibold"
+                    : typography.subTitle
+                }
+              >
+                {heading}
+              </Heading>
             )}
             {rows.length > 1 ? (
               rows.map(([row, cells]) => (
@@ -193,11 +216,16 @@ export function BudgetMeasures({
                   <MeasureRow
                     entries={cells}
                     heading={`${heading}, row ${row}`}
+                    headingLevel={headingLevel}
                   />
                 </div>
               ))
             ) : (
-              <MeasureRow entries={entries} heading={heading} />
+              <MeasureRow
+                entries={entries}
+                heading={heading}
+                headingLevel={headingLevel}
+              />
             )}
             {source &&
               tables.map((table) => <div key={table}>{source(table)}</div>)}

@@ -168,6 +168,9 @@
       "section": "Bolstering the governance of the natural world",
       "quote": "In 2025, the organization supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework",
       "statement": "In 2025, UNEP supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
+      "headline": "Supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [
@@ -201,6 +204,9 @@
       "section": "Adapting to climate change",
       "quote": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
       "statement": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
+      "headline": "Led 90 climate adaptation projects in 54 countries.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "activity",
       "attribution": "direct",
       "metrics": [
@@ -325,6 +331,9 @@
       "section": "Backing the Paris Agreement",
       "quote": "UNEP supported 18 countries as they strengthened their national climate reporting systems. This allowed nations to better track greenhouse gas emissions, develop more ambitious climate policies and open up access to new climate-related financing. UNEP also assisted 24 countries as they prepared their climate transparency reports",
       "statement": "UNEP supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "headline": "Supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [

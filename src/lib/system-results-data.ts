@@ -32,3 +32,22 @@ export const systemResults = joinSystemResults({
   reports: annualReports,
   extracted,
 });
+
+/** The report that each organization's 2025 results come from (its own
+ * title and URL), by card code: "Selected highlights from …" in the
+ * Organizations panel. Not always the report of the "Annual report" pill
+ * (annual-reports-2025.json): e.g. UNICEF's results come from the
+ * Executive Director's report. */
+export const resultReports: Record<string, { title: string; url: string }> =
+  Object.fromEntries(
+    extractedData.sources.map((source) => {
+      if (!source.report.title)
+        throw new Error(
+          `system-results-2025: no report title for ${source.code}`,
+        );
+      return [
+        source.code,
+        { title: source.report.title, url: source.report.url },
+      ];
+    }),
+  );

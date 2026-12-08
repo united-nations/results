@@ -159,7 +159,9 @@ function shortWords(words: string, sizeBy: SizeBy, figure: string | null) {
   if (!figure) return words;
   if (sizeBy === "results") return words.split(" ").at(-1);
   const year = words.match(/\d{4}/)?.[0] ?? "";
-  return sizeBy === "regular" ? `regular budget ${year}` : `spent ${year}`;
+  return sizeBy === "regular"
+    ? `regular budget ${year}`
+    : `expenditure ${year}`;
 }
 
 /** Key figure of a tile: [number or null, words]. */
@@ -184,7 +186,7 @@ export function keyFigure(
     return [
       null,
       sizeBy === "regular" && node.money
-        ? "no regular-budget spending reported"
+        ? "no regular-budget expenditure reported"
         : noMoneyPhrase.none,
     ];
   const peace =

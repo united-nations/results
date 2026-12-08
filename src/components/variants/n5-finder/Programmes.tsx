@@ -62,7 +62,7 @@ const rowName = (row: TableRow) =>
 
 /** The part of an office's money that is not split by programme (its
  * rest). Its whole-office figure is shown beside it when different. */
-const notSplit = "spending not split by programme";
+const notSplit = "expenditure not split by programme";
 
 /** True when the office's rest is its whole money (no programme has a
  * figure of its own): then the row is the whole office. */
@@ -372,7 +372,9 @@ function Row({
                     {shareLabel(value / totalValue)}
                   </span>
                 )}
-                <span className={styles.mobileLabel}>spent in {year}</span>
+                <span className={styles.mobileLabel}>
+                  expenditure in {year}
+                </span>
               </span>
               <span className={styles.moneyTrack} aria-hidden>
                 <span

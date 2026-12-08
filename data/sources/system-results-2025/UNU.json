@@ -126,6 +126,9 @@
       "section": "Fostering Global Conversations",
       "quote": "In 2025, UNU organized and co-organized 1,154 events, ranging from high-level diplomatic forums to practitioner workshops.",
       "statement": "UNU organized or co-organized 1,154 events in 2025, from high-level diplomatic forums to practitioner workshops.",
+      "headline": "Organized or co-organized 1,154 events in 2025, from high-level diplomatic forums to practitioner workshops.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "activity",
       "attribution": "direct",
       "metrics": [
@@ -159,6 +162,9 @@
       "section": "Non-degree Training Programmes and Activities (infographic)",
       "quote": "47 Long-term (>2 months) 32,006 Participants* 199 Short-term (<2 months) 246 52% Conducted Entirely or Partially Online 67% From Developing Countries 126 70% Women Research Fellows Non-degree Training Programmes and Activities",
       "statement": "UNU ran 246 non-degree training programmes and activities with 32,006 participants.",
+      "headline": "Ran 246 non-degree training programmes and activities with 32,006 participants.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -204,6 +210,9 @@
       "section": "Sharing Knowledge",
       "quote": "Some 9,000 UNU publications — including more than 250 published in 2025 — can be downloaded free of charge through the online UNU Collections repository.",
       "statement": "UNU published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "headline": "Published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

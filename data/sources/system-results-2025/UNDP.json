@@ -33,6 +33,9 @@
       "section": "Summary",
       "quote": "In 2025, UNDP served 1.1 billion people in 170 countries, supporting expanded access to services, governance, and economic opportunities.",
       "statement": "UNDP served 1.1 billion people in 170 countries, supporting access to services, governance and economic opportunities.",
+      "headline": "Served 1.1 billion people in 170 countries, supporting access to services, governance and economic opportunities.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -82,6 +85,9 @@
       "section": "para. 3",
       "quote": "In 2025, poverty and inequality programmes reached 572 million people in over 120 countries.",
       "statement": "UNDP poverty and inequality programmes reached 572 million people in more than 120 countries in 2025.",
+      "headline": "UNDP poverty and inequality programmes reached 572 million people in more than 120 countries.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -127,6 +133,9 @@
       "section": "para. 40",
       "quote": "In 2025 alone, 95 million registered voters were reached across 18 elections in 18 countries.",
       "statement": "UNDP electoral support reached 95 million registered voters in 18 elections in 18 countries in 2025.",
+      "headline": "UNDP electoral support reached 95 million registered voters in 18 elections in 18 countries.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [
@@ -253,6 +262,9 @@
       "section": "para. 59",
       "quote": "In 2025, 2.6 million people benefited from jobs and improved livelihoods in crisis or post-crisis settings, 48 per cent of them women.",
       "statement": "In 2025, 2.6 million people in crisis or post-crisis settings benefited from jobs and improved livelihoods; 48 per cent were women.",
+      "headline": "2.6 million people in crisis or post-crisis settings benefited from jobs and improved livelihoods; 48 per cent were women.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "supported",
       "metrics": [

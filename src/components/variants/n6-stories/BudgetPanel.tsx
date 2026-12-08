@@ -5,6 +5,11 @@ import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { cn } from "@/lib/utils";
 import {
+  PanelSection,
+  PanelSections,
+  PanelSub,
+} from "@/components/look/PanelKit";
+import {
   allSecretariatMoney,
   formatMoneyOn,
   MoneyFigure,
@@ -190,7 +195,7 @@ function Row({
     <>
       <span className="min-w-0 flex-1">
         {detail && (
-          <span className="block text-xs font-medium tracking-wide text-foreground/60 uppercase">
+          <span className="block text-[length:var(--panel-meta)] text-muted-foreground">
             {detail}
           </span>
         )}
@@ -295,13 +300,13 @@ function BudgetLevelBody({
           <h3
             id={`budget-part-${node.number}`}
             ref={node.number === part ? target : undefined}
-            className="flex scroll-mt-4 items-baseline gap-4 text-xs font-semibold tracking-[0.12em] text-foreground/70 uppercase"
+            className="flex scroll-mt-4 items-baseline gap-4 text-[length:var(--panel-sub)] leading-[1.4] font-semibold text-foreground"
           >
             <span className="min-w-0 flex-1">
               Part {node.number} · {node.title}
             </span>
             {node.money && (
-              <span className="tracking-normal whitespace-nowrap normal-case tabular-nums">
+              <span className="text-[length:var(--panel-meta)] font-normal whitespace-nowrap text-muted-foreground tabular-nums">
                 <MoneyFigure money={node.money} />
               </span>
             )}
@@ -449,59 +454,70 @@ function SectionLevelBody({
   onOpen: (level: BudgetLevel) => void;
 }) {
   const several = section.offices.length > 1;
+  const name = (office: (typeof section.offices)[number]) =>
+    entityLabel(office.entity);
+  // Rows first (the navigation), then the budget texts and evaluations,
+  // each closed (r10 kit, P1 §3.3).
   return (
-    <div className="space-y-8">
+    <PanelSections>
+      <PanelSection question="Which programmes does it cover?">
+        <div className="space-y-6">
+          {section.offices.map((office) => {
+            // An office header only where it groups rows: more than one
+            // office in the section, and more than one unit in this office.
+            const header = several && office.units.length > 1;
+            return (
+              <div key={office.entity.id}>
+                {header && (
+                  <PanelSub>
+                    {office.entity.name}
+                    {name(office) !== office.entity.name &&
+                      ` · ${name(office)}`}
+                  </PanelSub>
+                )}
+                <ul className={cn("space-y-2", header && "mt-3")}>
+                  <UnitRows
+                    units={office.units}
+                    all={units}
+                    office={several && !header}
+                    budget={budget}
+                    year={year}
+                    onOpen={onOpen}
+                  />
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </PanelSection>
       <SectionTexts section={section.number} query={query} />
-      {section.offices.map((office) => {
-        // An office header only where it groups rows: more than one office
-        // in the section, and more than one unit in this office.
-        const header = several && office.units.length > 1;
+      {section.offices.map((office) =>
         // The office overview (in full, as in the budget) where it is about
-        // this office alone: under its header, or above the rows of a
-        // one-office section.
-        const overview = header || !several;
-        return (
-          <section key={office.entity.id}>
-            {header && (
-              <h3 className="text-xs font-semibold tracking-[0.12em] text-foreground/70 uppercase">
-                {office.entity.name}
-                {entityLabel(office.entity) !== office.entity.name &&
-                  ` · ${entityLabel(office.entity)}`}
-              </h3>
-            )}
-            {overview && (
-              <OfficeOverview
-                entityId={office.entity.id}
-                label={null}
-                query={query}
-                className={header ? "mt-2" : undefined}
-              />
-            )}
-            <ul className={cn("space-y-2", (header || overview) && "mt-4")}>
-              <UnitRows
-                units={office.units}
-                all={units}
-                office={several && !header}
-                budget={budget}
-                year={year}
-                onOpen={onOpen}
-              />
-            </ul>
-            <OfficeEvaluations
-              entityId={office.entity.id}
-              shared={false}
-              className="mt-6"
-              label={
-                several
-                  ? `Evaluations · ${entityLabel(office.entity)}`
-                  : "Evaluations"
-              }
-            />
-          </section>
-        );
-      })}
+        // this office alone: an office with its own header, or the one
+        // office of the section.
+        (several && office.units.length > 1) || !several ? (
+          <OfficeOverview
+            key={`overview-${office.entity.id}`}
+            entityId={office.entity.id}
+            question={`About ${name(office)}`}
+            query={query}
+          />
+        ) : null,
+      )}
+      {section.offices.map((office) => (
+        <OfficeEvaluations
+          key={`evaluations-${office.entity.id}`}
+          entityId={office.entity.id}
+          shared={false}
+          question={
+            several
+              ? `Has ${name(office)} been evaluated?`
+              : "Has it been evaluated?"
+          }
+        />
+      ))}
       <SectionEvaluations section={section.number} />
-    </div>
+    </PanelSections>
   );
 }
 

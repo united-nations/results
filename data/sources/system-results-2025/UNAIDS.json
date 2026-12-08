@@ -54,6 +54,9 @@
       "section": "para. 231",
       "quote": "Support provided to 193 countries for quality and timely reporting against GAM indicators, resulted in 158 countries submitting GAM reports in 2025.",
       "statement": "UNAIDS support to 193 countries for Global AIDS Monitoring reporting resulted in 158 countries submitting reports in 2025.",
+      "headline": "UNAIDS support to 193 countries for Global AIDS Monitoring reporting resulted in 158 countries submitting reports.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

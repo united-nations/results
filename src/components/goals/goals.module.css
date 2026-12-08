@@ -1,0 +1,212 @@
+/* The 17 Goals as square tiles (GoalTiles): home band and Organizations
+   page. Phone: 3 columns (4 columns clip "Responsible consumption" and
+   "Partnerships" below 480px); 4, then 5 and 6 as the space grows, so each
+   square stays wide enough for the longest names; 9 on wide screens (two
+   rows, 9 + 8). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}
+.grid > li {
+  display: grid;
+}
+
+/* Goal tiles are squares, as the Goals are usually shown. */
+.tile {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  padding: 0.375rem 0.5rem 0.5rem;
+  border-radius: var(--radius-tile, 12px);
+  background: var(--goal);
+  color: var(--goal-ink);
+  text-align: start;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    transform var(--duration, 250ms) var(--ease-out, ease-out),
+    box-shadow var(--duration, 250ms) var(--ease-out, ease-out),
+    opacity var(--duration, 250ms) var(--ease-out, ease-out);
+}
+.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.tile:focus-visible {
+  outline: 2px solid var(--focus, #009edb);
+  outline-offset: 3px;
+}
+/* Organizations page: the chosen Goal keeps its colour and gets a ring;
+   the others step back. */
+.tile[aria-pressed="true"] {
+  outline: 3px solid var(--goal);
+  outline-offset: 3px;
+}
+.tile[data-dimmed] {
+  opacity: 0.45;
+}
+.tile[data-dimmed]:hover,
+.tile[data-dimmed]:focus-visible {
+  opacity: 1;
+}
+.number {
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.name {
+  margin-top: auto;
+  padding-top: 0.375rem;
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  font-weight: 700;
+  hyphens: none;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .number {
+    font-size: 1.5rem;
+  }
+  .name {
+    font-size: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+  }
+  .tile:hover {
+    transform: none;
+  }
+}
+
+/* Grouped by the five Ps: one grid; each P spans its Goals, with its
+   name and a hairline above them. 10 columns from 1280px (two rows:
+   People + Planet; Prosperity + Peace + Partnership), 5 from 640px (four
+   rows; at 1024–1279px ten columns would need hyphens in the names). On
+   phones a P of five Goals takes the full width. */
+.pillars {
+  --cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 0.875rem 0.375rem;
+}
+@media (min-width: 480px) {
+  .pillars {
+    --cols: 4;
+  }
+}
+.pillar {
+  min-width: 0;
+}
+.pillar[data-wide] {
+  grid-column: 1 / -1;
+}
+.pillarGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.pillar:not([data-wide]) .pillarGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .pillars {
+    --cols: 5;
+    column-gap: 0.5rem;
+  }
+  .pillar,
+  .pillar[data-wide] {
+    grid-column: span var(--span);
+  }
+  .pillarGrid,
+  .pillar:not([data-wide]) .pillarGrid {
+    grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  .pillars {
+    --cols: 10;
+  }
+}
+.pillarGrid > li {
+  display: grid;
+}
+.pillarName {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  font-weight: 600;
+  white-space: nowrap;
+  color: color-mix(in oklab, currentColor 75%, transparent);
+}
+.pillarIcon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Small squares (about 76px at 320px, 84px at 1024px with nine columns):
+   less padding and type, so "consumption" and "Partnerships" fit. Below
+   360px they still do not fit whole, so long words break with a hyphen. */
+@media (max-width: 359.98px) {
+  .tile {
+    padding-inline: 0.375rem;
+  }
+  .name {
+    font-size: 0.65625rem;
+    hyphens: auto;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .tile {
+    padding-inline: 0.375rem;
+  }
+  .name {
+    font-size: 0.65625rem;
+  }
+}
+/* A P of one Goal (Peace, Partnership) has the width of one tile: its
+   name without the icon, smaller, and cut with an ellipsis if it must. */
+.pillar:not([data-wide]) .pillarIcon {
+  display: none;
+}
+.pillar:not([data-wide]) .pillarName {
+  display: block;
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}

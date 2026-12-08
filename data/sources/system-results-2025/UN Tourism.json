@@ -265,6 +265,9 @@
       "section": "Objective 1: Diversification of services",
       "quote": "Technical cooperation in 2024-2025: 41 projects in 28 countries, covering a wide range of areas: Human Capital Development, Strategic Planning & Promotion, Safety of Destinations, and Data- Driven Decisions and Silk Road Synergies",
       "statement": "UN Tourism ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "headline": "Ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -353,6 +356,9 @@
       "section": "Priority 3: Tourism Education Quality Assurance Programme",
       "quote": "2024: 39 new programmes accredited TedQual, and 13 in 2025",
       "statement": "UN Tourism accredited 39 new tourism education programmes under TedQual in 2024 and 13 in 2025.",
+      "headline": "Accredited 39 new tourism education programmes under TedQual in 2024 and 13 in 2025.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [

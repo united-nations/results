@@ -75,6 +75,9 @@
       "section": "para. 8",
       "quote": "IOM’s shelter and settlements programmes delivered context-specific support to ensure safety and dignity and enable recovery. In 2025, these operations reached 7.3 million people in 88 countries and territories.",
       "statement": "IOM shelter and settlements operations reached 7.3 million people in 88 countries and territories in 2025.",
+      "headline": "IOM shelter and settlements operations reached 7.3 million people in 88 countries and territories.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -207,6 +210,9 @@
       "section": "para. 9",
       "quote": "In 2025, IOM reached over 1.89 million beneficiaries (of these, 1.7 million people were in crisis settings) through cash- based interventions in 94 countries and territories.",
       "statement": "IOM reached over 1.89 million people with cash-based assistance in 94 countries and territories in 2025, 1.7 million of them in crisis settings.",
+      "headline": "Reached over 1.89 million people with cash-based assistance in 94 countries and territories in 2025, 1.7 million of them in crisis settings.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -317,6 +323,9 @@
       "section": "para. 31",
       "quote": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
       "statement": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "headline": "Supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [

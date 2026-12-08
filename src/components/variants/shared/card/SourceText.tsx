@@ -96,6 +96,21 @@ function GroupCitation({ group }: { group: SourceGroup }) {
   return <SourceCitation {...outlineSource(group.symbol, group.origin)} />;
 }
 
+/** The source of a text with one part as the `i` mark beside its section
+ * heading (r10 kit): pass it as the section's `source` and render the
+ * text with `cite="none"`. Null for several parts (each keeps its icon
+ * at its end). */
+export function sourceTextMark(groups: readonly SourceGroup[], label: string) {
+  if (groups.length !== 1) return null;
+  return (
+    <SourceCitation
+      {...outlineSource(groups[0].symbol, groups[0].origin)}
+      variant="mark"
+      label={label}
+    />
+  );
+}
+
 /** A text of the budget document (objective, strategy, overview) as it is
  * there, without the paragraph numbers ("9.87"): every list item with its
  * marker, nothing else shortened or reworded (objectives come without
@@ -112,14 +127,19 @@ export function SourceText({
   query,
   lead = false,
   collapsible = true,
+  cite = "inline",
   className,
 }: {
   groups: readonly SourceGroup[];
   query?: string | null;
   lead?: boolean;
   collapsible?: boolean;
+  /** "none": the source is the mark beside the heading (sourceTextMark). */
+  cite?: "inline" | "none";
   className?: string;
 }) {
+  const citeOf = (group: SourceGroup) =>
+    cite === "inline" ? <GroupCitation group={group} /> : undefined;
   const id = useId();
   // The reader's choice, for the search it was made with.
   const [choice, setChoice] = useState<{
@@ -191,7 +211,7 @@ export function SourceText({
             <Block
               block={parts[0].blocks[0]}
               query={query}
-              trailing={toggle ? undefined : <GroupCitation group={parts[0]} />}
+              trailing={toggle ? undefined : citeOf(parts[0])}
             />
           </div>
         ) : (
@@ -204,9 +224,7 @@ export function SourceText({
                   block={block}
                   query={query}
                   trailing={
-                    at === part.blocks.length - 1 ? (
-                      <GroupCitation group={part} />
-                    ) : undefined
+                    at === part.blocks.length - 1 ? citeOf(part) : undefined
                   }
                 />
               ))}
@@ -230,7 +248,7 @@ export function SourceText({
             />
           </button>
         )}
-        {collapsed && toggle && <GroupCitation group={parts[0]} />}
+        {collapsed && toggle && citeOf(parts[0])}
       </div>
     </div>
   );

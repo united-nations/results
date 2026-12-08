@@ -1,9 +1,5 @@
-import Link from "next/link";
-import {
-  goalColors,
-  goalShortNames,
-  inkOn,
-} from "@/components/system-orgs/model";
+import { GoalTiles } from "@/components/goals/GoalTiles";
+import { goalShortNames } from "@/components/system-orgs/model";
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import styles from "./home.module.css";
@@ -65,7 +61,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
             primary
             href="/system/organizations/"
             title="Organizations and their results"
-            text="What each organization reports it achieved, how much it spends and on which Goals"
+            text={`What each organization reports it achieved in ${system.year}, with its annual report`}
           />
           <HomeEntry
             href="/system/country-teams"
@@ -74,46 +70,16 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           />
         </ul>
       </div>
-      <ul
-        className={`${styles.goals} mt-8`}
-        aria-label="The 17 Sustainable Development Goals"
-      >
-        {system.goals.map((goal) => {
-          const color = goalColors[goal.number];
-          return (
-            <li key={goal.number}>
-              <Link
-                href={`/system/organizations/?group=sdg-${goal.number}`}
-                className={styles.goal}
-                style={
-                  {
-                    "--goal": color,
-                    "--goal-ink": inkOn(color),
-                  } as React.CSSProperties
-                }
-                title={`${goal.organizations} organizations spent money on this Goal in ${system.year} (CEB data)`}
-                aria-label={`Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations spent money on this Goal in ${system.year}`}
-              >
-                <span
-                  className={styles.goalNumber}
-                  {...srcAttrs(
-                    "data",
-                    "data/system-entities.json → goals[].number",
-                  )}
-                >
-                  {goal.number}
-                </span>
-                <span
-                  className={styles.goalName}
-                  {...srcAttrs("repo", "system-orgs/model.ts goalShortNames")}
-                >
-                  {goalShortNames[goal.number]}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <GoalTiles
+        className="mt-8"
+        label="The 17 Sustainable Development Goals"
+        hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
+        goals={system.goals.map((goal) => ({
+          number: goal.number,
+          title: `${goal.organizations} organizations report expenditure on this Goal in ${system.year} (CEB data)`,
+          label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure on this Goal in ${system.year}`,
+        }))}
+      />
     </section>
   );
 }

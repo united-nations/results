@@ -34,6 +34,9 @@
       "section": "BL3 in numbers",
       "quote": "36.6 million and 26.6 million People reached with emergency interventions in 2024 and 2025",
       "statement": "FAO reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "headline": "Reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -287,6 +290,9 @@
       "section": "BE1 Highlight, para. 99 a)",
       "quote": "FAO supported countries in integrating agrifood system solutions in 127 NDCs (including 42 least-developed countries (LDCs), 37 Small Island Developing States (SIDS), and 105 NAPs",
       "statement": "FAO supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "headline": "Supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "supported",
       "metrics": [

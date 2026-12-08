@@ -22,14 +22,21 @@ const views: {
     group: "current",
     label: "Full detail",
     description:
-      "Map and money, then each plan with its priorities, outcomes, outputs and indicator results.",
+      "Map and expenditure, then each plan with its priorities, outcomes, outputs, expenditure and indicator results.",
   },
   {
     id: "entry",
     group: "new",
-    label: "Entry point",
+    label: "Framework chart",
     description:
-      "Map and money, each plan in short, its evaluations, and links to where the team reports results: UN INFO, the UNSDG and its website.",
+      "Map and expenditure above; in the country box, where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
+  },
+  {
+    id: "panel",
+    group: "new",
+    label: "Side panel",
+    description:
+      "Map and expenditure; a country opens in the side panel, not below: where the team reports its results, its plan as a list of priorities and outcomes, and its evaluations.",
   },
 ];
 

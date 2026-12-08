@@ -187,7 +187,7 @@ test("every card quote is a whole printed clause (snapshot of all quotes)", () =
   const quotes = [...indexedBudgetResults.values()]
     .flat()
     .flatMap(({ result, kind }) => {
-      const verdict = resultVerdict(result, ppb.edition).verdict;
+      const verdict = resultVerdict(result, ppb.edition).progress;
       if (!verdict) return [];
       const found = V.targetVerdict(result.narrative);
       // The phrase is printed. When it names its target ("of …", "for

@@ -4,6 +4,8 @@ import { Suspense, useCallback, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SourcesToggle } from "@/components/sources/SourceOverlayLoader";
+import { HeaderSwitch } from "@/components/site/HeaderVersion";
+import { headerParam } from "@/components/site/header-version";
 import { carryParams } from "@/lib/carry-params";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +29,14 @@ export function useVariantSelection<T extends { id: string }>(
   options: readonly T[],
   defaultId: string,
   carry: readonly string[] = carryNone,
+  /** The query key of this choice; "view" unless an area registers its own
+   * key (e.g. "orgcard" on the Organizations page). */
+  param = "view",
 ) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const requested = params.get("view");
+  const requested = params.get(param);
   const active =
     options.find((option) => option.id === requested) ??
     // Undefined only for a bar without versions (options: []).
@@ -39,7 +44,7 @@ export function useVariantSelection<T extends { id: string }>(
   const select = useCallback(
     (id: string) => {
       const next = new URLSearchParams();
-      if (id !== defaultId) next.set("view", id);
+      if (id !== defaultId) next.set(param, id);
       for (const [key, value] of new URLSearchParams(
         carryParams(window.location.search, carry),
       ))
@@ -48,12 +53,17 @@ export function useVariantSelection<T extends { id: string }>(
       // with history.replaceState, so read the live URL).
       if (new URLSearchParams(window.location.search).get("sources") === "1")
         next.set("sources", "1");
+      // The header version is site-wide (see site/header-version.ts).
+      const header = new URLSearchParams(window.location.search).get(
+        headerParam,
+      );
+      if (header !== null) next.set(headerParam, header);
       const query = next.toString();
       router.replace(`${pathname}${query ? `?${query}` : ""}`, {
         scroll: false,
       });
     },
-    [defaultId, pathname, router, carry],
+    [defaultId, pathname, router, carry, param],
   );
   return { active, select };
 }
@@ -64,6 +74,8 @@ type BarProps = {
   defaultId: string;
   /** Query parameters a switch keeps (see useVariantSelection). */
   carry?: readonly string[];
+  /** Query key of the versions (default "view"; see useVariantSelection). */
+  param?: string;
 };
 
 function LiveBar(props: BarProps) {
@@ -71,6 +83,7 @@ function LiveBar(props: BarProps) {
     props.options,
     props.defaultId,
     props.carry,
+    props.param,
   );
   return <BarView {...props} active={active} select={select} />;
 }
@@ -120,7 +133,7 @@ function BarView({
             <div
               key={group.id}
               role="radiogroup"
-              aria-label={group.label}
+              aria-label={group.label.replace(/:$/, "")}
               className="flex shrink-0 items-center gap-1"
             >
               <span className="me-1.5 text-xs whitespace-nowrap text-white/50">
@@ -165,6 +178,7 @@ function BarView({
                 })}
             </div>
           ))}
+          <HeaderSwitch />
           <SourcesToggle className="ms-auto inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs whitespace-nowrap text-white/80 ring-1 ring-white/15 ring-inset hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#1b1a17]" />
         </div>
         {/* The description of the chosen view: in each pill's tooltip, and

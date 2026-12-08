@@ -76,3 +76,16 @@ export const shadows = {
   card: "var(--shadow-card)",
   lift: "var(--shadow-lift)",
 } as const;
+
+/** Panel body type scale (r10 panel kit), as CSS values. Size / line
+ * height / weight: question 18/1.35/600, sub 16/1.4/600, lead
+ * 20/1.45/300, body 16/1.6/400, meta 14/1.4/400 muted, micro 13 (chart
+ * ticks only). */
+export const panelType = {
+  question: "var(--panel-question)",
+  sub: "var(--panel-sub)",
+  lead: "var(--panel-lead)",
+  body: "var(--panel-body)",
+  meta: "var(--panel-meta)",
+  micro: "var(--panel-micro)",
+} as const;

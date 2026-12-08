@@ -24,9 +24,11 @@ import styles from "./card.module.css";
 type Figure = Extract<ResultHighlight, { kind: "figure" }>;
 
 /** How a figure is drawn:
- * - "progress": an actual value and a higher target → both values in
- *   words (no bar: the site does not set the value against the target,
- *   owner decision D4);
+ * - "progress": an actual value and a higher target → the chart of actual
+ *   and planned values (panel; card version "chart"). The site sets no
+ *   value against the 2027 target and prints no ratio (D4). The one bar
+ *   is the target bar (TargetBar.tsx): the 2025 actual against the 2025
+ *   planned target that the budget's own verdict names (r10);
  * - "neutral": an actual value and a target at or below it (lower may be
  *   better, or the basis changed) → both values in words, no graphic;
  * - "trend": two or more actual values that really change → line;
@@ -109,9 +111,9 @@ export function FigureCaption({
     );
   }
   if (latest && target)
-    // No site-made ratio to the target (D4): the 2027 target is not the target of
-    // the 2025 value. The budget's own verdict shows with the card
-    // (ExplorerResult `verdict`, src/lib/result-verdict.ts).
+    // No site-made ratio to the target (D4): the 2027 target is not the
+    // target of the 2025 value. The budget's own verdict shows with the
+    // card (ExplorerResult `progress`, src/lib/target-progress.ts).
     return (
       <span className={styles.caption}>
         <span>
@@ -547,8 +549,11 @@ export function figureSummaryChart(figure: Figure, edition: number) {
   );
 }
 
-/** The figure block of a card or panel: big number, label, the one graphic
- * that fits the data (see figureMode) and the caption. */
+/** The figure block of a card or panel: big number, label, and the one
+ * graphic that fits the data (see figureMode), plus the caption in the
+ * panel. A card shows no small numbers outside a plot (r10): no caption;
+ * the chart of actual and planned values, not interactive, or the trend
+ * line (the owner chose the "chart" card, 8 Dec 2026). */
 export function FigureSummary({
   figure,
   edition,
@@ -578,22 +583,28 @@ export function FigureSummary({
   const compact = size === "sm";
   const graphicSize = size === "lg" ? "lg" : "md";
   // An actual value of an earlier year than the reported one (the 2025
-  // value is missing in the data) names its year before the number, so it
-  // never reads as the 2025 result (A6).
+  // value is missing in the data) names its year after the number ("453
+  // in 2024"), so it never reads as the 2025 result (A6).
   const earlier =
     figure.valueType === "actual" && figure.year < edition - 2
       ? (figure.actual.at(-1)?.period ?? String(figure.year))
       : null;
-  // The panel draws the full chart (actual and planned values) wherever
-  // the values have a shape; the card draws a line for a trend only. A
-  // chart names its values on the axis, so no caption repeats them.
-  const fullChart = !compact && detail && figureSummaryChart(figure, edition);
+  // The panel and the card draw the full chart (actual and planned
+  // values) wherever the values have a shape, else a line for a trend. A
+  // chart names its values on the axis, so no caption repeats them. A
+  // compact card draws nothing under the number.
+  const charted = !compact;
+  const fullChart = charted && figureSummaryChart(figure, edition);
   const trendChart =
-    !compact &&
+    charted &&
     !fullChart &&
     mode === "trend" &&
     chartDrawn(figure, edition, false);
-  const chartText = trendChart ? figureChartText(figure, edition, false) : null;
+  const chartText = trendChart
+    ? figureChartText(figure, edition, false)
+    : fullChart && !detail
+      ? figureChartText(figure, edition, true)
+      : null;
   return (
     <span className={styles.figure} data-size={size}>
       <span
@@ -615,8 +626,9 @@ export function FigureSummary({
             />
           </span>
         ) : earlier ? (
+          // The year after the number, never in front of it (owner, 8 Dec
+          // 2026): "453 in 2024" still says it is not the 2025 value.
           <span className={styles.targetLine}>
-            <span className={styles.targetPrefix}>{earlier}:</span>
             <BigNumber
               value={figureDisplayNumber(figure.value, figure.digits)}
               percent={figure.percent}
@@ -624,6 +636,9 @@ export function FigureSummary({
               currency={figure.currency}
               size={numberSize ?? (compact ? "sm" : graphicSize)}
             />
+            <span className={styles.targetPrefix} data-earlier>
+              in {earlier}
+            </span>
           </span>
         ) : (
           <BigNumber
@@ -636,7 +651,7 @@ export function FigureSummary({
         )}
         <span
           className={styles.figureLabel}
-          data-sourced={source ? true : undefined}
+          data-sourced={source || detail ? true : undefined}
         >
           {/* The full label on hover of the words only, not of the
               source icon and its citation. */}
@@ -646,7 +661,7 @@ export function FigureSummary({
           {source}
         </span>
       </span>
-      {compact ? null : fullChart ? (
+      {compact ? null : fullChart && detail ? (
         <>
           <FigureChart
             figure={figure}
@@ -655,6 +670,13 @@ export function FigureSummary({
             interactive
           />
           <FigureNote figure={figure} />
+        </>
+      ) : fullChart ? (
+        <>
+          {/* On a card (a button): not interactive, the words for screen
+              readers. */}
+          <FigureChart figure={figure} edition={edition} size={graphicSize} />
+          <span className="sr-only">{chartText}</span>
         </>
       ) : trendChart ? (
         <>
@@ -666,9 +688,9 @@ export function FigureSummary({
           />
           <span className="sr-only">{chartText}</span>
         </>
-      ) : (
-        <FigureCaption figure={figure} detail={detail} />
-      )}
+      ) : detail ? (
+        <FigureCaption figure={figure} detail />
+      ) : null}
     </span>
   );
 }

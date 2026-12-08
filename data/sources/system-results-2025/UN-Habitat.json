@@ -33,6 +33,9 @@
       "section": "Reducing inequality",
       "quote": "2,760,000+ 3 million 37,000+ people gained access to basic services",
       "statement": "In 2025, more than 2,760,000 people gained access to basic services.",
+      "headline": "More than 2,760,000 people gained access to basic services.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [
@@ -66,6 +69,9 @@
       "section": "Reducing inequality",
       "quote": "37,000+ people gained access to basic services people in UN-Habitat partner cities gained convenient access to open public space households gained secure tenure rights to land with officially recognized documentation In 2025, UN-Habitat reduced inequality through the following achievements:",
       "statement": "In 2025, more than 37,000 households gained secure tenure rights to land with officially recognized documentation.",
+      "headline": "More than 37,000 households gained secure tenure rights to land with officially recognized documentation.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [
@@ -99,6 +105,9 @@
       "section": "Our impact",
       "quote": "Our impact 816,000 more 93 Voluntary37,000+ 93 more270,000+ 2,760,000+ people benefitted from access to safe, equitable public transport",
       "statement": "In 2025, 816,000 more people benefited from access to safe, equitable public transport.",
+      "headline": "816,000 more people benefited from access to safe, equitable public transport.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [
@@ -132,6 +141,9 @@
       "section": "Acting for climate change and nature",
       "quote": "270,000+ 13,000 35 people benefited from climate change adaptation actions",
       "statement": "In 2025, more than 270,000 people benefited from climate change adaptation actions.",
+      "headline": "More than 270,000 people benefited from climate change adaptation actions.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [
@@ -165,6 +177,9 @@
       "section": "Acting for climate change and nature",
       "quote": "35 people benefited from climate change adaptation actions students and practitioners enrolled in the UN-Habitat Learn Platform Member States have improved access to policy-relevant data on housing, land and basic services, to support their decision-making In 2025, UN-Habitat supported climate change action through the following:",
       "statement": "In 2025, 35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "headline": "35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "supported",
       "metrics": [
@@ -231,6 +246,9 @@
       "section": "Building resilience to crises",
       "quote": "1,300+ 9 City are implementing disaster risk reduction strategies in line with the Sendai Framework for Disaster Risk Reduction land title deeds were issued in support of displaced communities Recovery Plans were developed, providing long-term approaches for cities to restore infrastructure and revive economies after disasters In 2025, UN-Habitat contributed to the following outcomes:",
       "statement": "In 2025, more than 1,300 land title deeds were issued in support of displaced communities.",
+      "headline": "More than 1,300 land title deeds were issued in support of displaced communities.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "supported",
       "metrics": [
@@ -264,6 +282,9 @@
       "section": "Promoting prosperity",
       "quote": "14 cities 80 cities 93 Voluntary implemented participatory approaches, ensuring meaningful engagement in urban management processes joined the SDG Cities Global Community, accelerating sustainable development and improving well-being for all Local Reviews were developed and published globally, accelerating the process of localizing the SDGs Promoting prosperity In 2025, UN-Habitat contributed to the following outcomes:",
       "statement": "In 2025, UN-Habitat contributed to 93 Voluntary Local Reviews being developed and published globally, accelerating the localization of the SDGs.",
+      "headline": "Contributed to 93 Voluntary Local Reviews being developed and published globally, accelerating the localization of the SDGs.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "supported",
       "metrics": [

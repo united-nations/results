@@ -1,0 +1,958 @@
+{
+  "status": "Tier 1 headlines for a person to read. The Organizations page shows them in place of the statement (owner decision, 8 Dec 2026), but no person has read them yet. The script proves only that words were removed (the organization as subject, the plain “in 2025”) and that the numbers are unchanged; it does not prove the same meaning. For each row, set verdict to “ok” or a reason, then write your name in headlineCheckedBy of the source file.",
+  "made": "node scripts/check-headlines.mjs --write-review",
+  "headlines": [
+    {
+      "id": "CTBTO-2025-02",
+      "statement": "During 2025, five next-generation noble gas monitoring systems were installed and one system was revalidated.",
+      "headline": "Five next-generation noble gas monitoring systems were installed and one system was revalidated.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "CTBTO-2025-03",
+      "statement": "In 2025, the Commission progressed or completed 62 recapitalization projects at certified International Monitoring System facilities worldwide.",
+      "headline": "The Commission progressed or completed 62 recapitalization projects at certified International Monitoring System facilities worldwide.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "CTBTO-2025-06",
+      "statement": "In 2025, around 560 National Data Centre staff, station operators and experts took part in 24 CTBTO capacity building events.",
+      "headline": "Around 560 National Data Centre staff, station operators and experts took part in 24 CTBTO capacity building events.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "CTBTO-2025-08",
+      "statement": "In 2025, the Commission concluded a facility agreement with Indonesia, and the agreement entered into force.",
+      "headline": "The Commission concluded a facility agreement with Indonesia, and the agreement entered into force.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "FAO-2025-01",
+      "statement": "FAO reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "headline": "Reached 26.6 million people with emergency interventions in 2025, after 36.6 million in 2024.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "FAO-2025-07",
+      "statement": "FAO supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "headline": "Supported countries in integrating agrifood system solutions into 127 Nationally Determined Contributions and 105 National Adaptation Plans.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-01",
+      "statement": "In 2025, the IAEA carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "headline": "The IAEA carried out 2899 verification activities and, on that basis, drew conclusions for 179 of the 190 States.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-07",
+      "statement": "Under Atoms4Food, 6 regional courses trained over 500 professionals from 29 Member States in 2025.",
+      "headline": "Under Atoms4Food, 6 regional courses trained over 500 professionals from 29 Member States.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IAEA-2025-12",
+      "statement": "In 2025, 42 IAEA interregional events on nuclear power infrastructure and small modular reactors engaged 683 participants from 66 Member States.",
+      "headline": "42 IAEA interregional events on nuclear power infrastructure and small modular reactors engaged 683 participants from 66 Member States.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-04",
+      "statement": "IARC published Monographs Volumes 133 to 136 in 2024-2025, covering agents including aspartame, PFOA, PFOS, talc and acrylonitrile.",
+      "headline": "Published Monographs Volumes 133 to 136 in 2024-2025, covering agents including aspartame, PFOA, PFOS, talc and acrylonitrile.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-05",
+      "statement": "IARC updated the European Code Against Cancer; the fifth edition (ECAC5) was launched in October 2025.",
+      "headline": "Updated the European Code Against Cancer; the fifth edition (ECAC5) was launched in October 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-08",
+      "statement": "IARC hosted 320 early career and visiting scientists from about 60 countries in 2024-2025.",
+      "headline": "Hosted 320 early career and visiting scientists from about 60 countries in 2024-2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-09",
+      "statement": "IARC developed INTERVENER, a web tool to help screening programme managers find barriers and select interventions, and applied it in 27 Latin American and Caribbean countries.",
+      "headline": "Developed INTERVENER, a web tool to help screening programme managers find barriers and select interventions, and applied it in 27 Latin American and Caribbean countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IARC-2025-11",
+      "statement": "IARC welcomed three new Participating States in 2024-2025: Saudi Arabia and Egypt in May 2024 and Portugal in May 2025.",
+      "headline": "Welcomed three new Participating States in 2024-2025: Saudi Arabia and Egypt in May 2024 and Portugal in May 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-01",
+      "statement": "ICAO trained over 30,000 professionals in 2025.",
+      "headline": "Trained over 30,000 professionals.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-02",
+      "statement": "In 2025, 154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "headline": "154 States submitted new or updated State Action Plans to reduce aviation CO2, covering more than 99 per cent of global revenue tonne-kilometres.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-03",
+      "statement": "In 2025, 128 States reported emissions through the CORSIA Central Registry, covering 99 per cent of international aviation CO2.",
+      "headline": "128 States reported emissions through the CORSIA Central Registry, covering 99 per cent of international aviation CO2.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-04",
+      "statement": "In 2025, three Significant Security Concerns, urgent deficiencies posing an immediate risk to aviation security, were resolved.",
+      "headline": "Three Significant Security Concerns, urgent deficiencies posing an immediate risk to aviation security, were resolved.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-05",
+      "statement": "In 2025, there were 15 audits and six validation missions under the USOAP CMA, and 28 audits and two validation missions under the USAP-CMA.",
+      "headline": "There were 15 audits and six validation missions under the USOAP CMA, and 28 audits and two validation missions under the USAP-CMA.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-06",
+      "statement": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions in 2025.",
+      "headline": "Through its ACT-SAF capacity-building programme on sustainable aviation fuel, ICAO delivered more than 20 training sessions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-07",
+      "statement": "ICAO partnered with 137 States and 12 international organizations to deploy infrastructure and technology through 109 targeted projects.",
+      "headline": "Partnered with 137 States and 12 international organizations to deploy infrastructure and technology through 109 targeted projects.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ICAO-2025-11",
+      "statement": "In 2025, Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "headline": "Amendment 2 to Annex 19 (Safety Management) was adopted, expanding safety management requirements and extending them to remotely piloted aircraft operators.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IMO-2025-02",
+      "statement": "During 2025, 62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "headline": "62 new instruments were deposited, boosting the number of ratifications of individual IMO treaties.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-02",
+      "statement": "IOM shelter and settlements operations reached 7.3 million people in 88 countries and territories in 2025.",
+      "headline": "IOM shelter and settlements operations reached 7.3 million people in 88 countries and territories.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-05",
+      "statement": "IOM reached over 1.89 million people with cash-based assistance in 94 countries and territories in 2025, 1.7 million of them in crisis settings.",
+      "headline": "Reached over 1.89 million people with cash-based assistance in 94 countries and territories in 2025, 1.7 million of them in crisis settings.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "IOM-2025-08",
+      "statement": "IOM supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "headline": "Supported the development of 177 migration-related policies and laws, including 26 labour migration policies and 19 counter-trafficking policies.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ITLOS-2025-04",
+      "statement": "In 2025, 18 interns from 16 States took part in the Tribunal's internship programme.",
+      "headline": "18 interns from 16 States took part in the Tribunal's internship programme.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-01",
+      "statement": "In 2025, ITU's Telecommunication Development Bureau implemented or helped implement 106 projects.",
+      "headline": "ITU's Telecommunication Development Bureau implemented or helped implement 106 projects.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-06",
+      "statement": "ITU supported more than 25 countries to develop National Emergency Telecommunication Plans, completing 41 plans in 2022-2025.",
+      "headline": "Supported more than 25 countries to develop National Emergency Telecommunication Plans, completing 41 plans in 2022-2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "ITU-2025-11",
+      "statement": "ITU has supported 16 countries to develop national child online protection frameworks or related assessments.",
+      "headline": "Has supported 16 countries to develop national child online protection frameworks or related assessments.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-02",
+      "statement": "The OPCW conducted 230 inspections in 2025; 13 per cent were related to chemical weapons.",
+      "headline": "The OPCW conducted 230 inspections; 13 per cent were related to chemical weapons.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-03",
+      "statement": "During 2025, three States Parties (the Marshall Islands, the Philippines and Samoa) adopted comprehensive national implementing legislation.",
+      "headline": "Three States Parties (the Marshall Islands, the Philippines and Samoa) adopted comprehensive national implementing legislation.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-08",
+      "statement": "In 2025, 56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "headline": "56 OPCW capacity-building events and support activities benefited 835 participants from 49 African States Parties.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "OPCW-2025-09",
+      "statement": "In 2025, the OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "headline": "The OPCW increased support to African laboratories seeking OPCW designation; a record seven laboratories from five African States Parties are in the capacity-building process.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-02",
+      "statement": "In 2025, PAHO's surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "headline": "PAHO's surveillance system analyzed 2.1 million signals and, with 78 events reported by National IHR Focal Points, detected 157 public health events.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-07",
+      "statement": "In 2025, the Regional Revolving Funds procured about 25% of influenza vaccine demand from regional manufacturers.",
+      "headline": "The Regional Revolving Funds procured about 25% of influenza vaccine demand from regional manufacturers.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "PAHO-2025-10",
+      "statement": "In 2025, PAHO launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "headline": "Launched its Regional Suicide Prevention Initiative to reduce suicide mortality in the Americas, focusing on countries with the highest suicide rates.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-08",
+      "statement": "UN Tourism ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "headline": "Ran 41 technical cooperation projects in 28 countries in 2024-2025, on human capital, planning and promotion, destination safety, data and Silk Road synergies.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNTourism-2025-10",
+      "statement": "UN Tourism accredited 39 new tourism education programmes under TedQual in 2024 and 13 in 2025.",
+      "headline": "Accredited 39 new tourism education programmes under TedQual in 2024 and 13 in 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-01",
+      "statement": "In 2025, more than 2,760,000 people gained access to basic services.",
+      "headline": "More than 2,760,000 people gained access to basic services.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-02",
+      "statement": "In 2025, more than 37,000 households gained secure tenure rights to land with officially recognized documentation.",
+      "headline": "More than 37,000 households gained secure tenure rights to land with officially recognized documentation.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-03",
+      "statement": "In 2025, 816,000 more people benefited from access to safe, equitable public transport.",
+      "headline": "816,000 more people benefited from access to safe, equitable public transport.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-04",
+      "statement": "In 2025, more than 270,000 people benefited from climate change adaptation actions.",
+      "headline": "More than 270,000 people benefited from climate change adaptation actions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-05",
+      "statement": "In 2025, 35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "headline": "35 Member States improved their access to policy-relevant data on housing, land and basic services, with UN-Habitat support.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-07",
+      "statement": "In 2025, more than 1,300 land title deeds were issued in support of displaced communities.",
+      "headline": "More than 1,300 land title deeds were issued in support of displaced communities.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Habitat-2025-08",
+      "statement": "In 2025, UN-Habitat contributed to 93 Voluntary Local Reviews being developed and published globally, accelerating the localization of the SDGs.",
+      "headline": "Contributed to 93 Voluntary Local Reviews being developed and published globally, accelerating the localization of the SDGs.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-01",
+      "statement": "UN-Women supported the adoption or amendment of 394 laws to advance gender equality and women's empowerment, 69 of them in 2025.",
+      "headline": "Supported the adoption or amendment of 394 laws to advance gender equality and women's empowerment, 69 of them in 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-03",
+      "statement": "UN-Women supported implementation of 32 laws and 98 strategies, policies and action plans on ending violence against women in 2025.",
+      "headline": "Supported implementation of 32 laws and 98 strategies, policies and action plans on ending violence against women.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-05",
+      "statement": "In 2025, eight countries incorporated gender targets into national financing frameworks.",
+      "headline": "Eight countries incorporated gender targets into national financing frameworks.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-06",
+      "statement": "In 2025, 73 per cent of humanitarian needs and response plans integrated gender equality measures, up from 54 per cent in 2021.",
+      "headline": "73 per cent of humanitarian needs and response plans integrated gender equality measures, up from 54 per cent in 2021.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-08",
+      "statement": "UN-Women increased the data available to measure SDG 5 by over 60 per cent since 2022, with 110 data-collection initiatives in 2025.",
+      "headline": "Increased the data available to measure SDG 5 by over 60 per cent since 2022, with 110 data-collection initiatives in 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-09",
+      "statement": "UN-Women trained over 19,000 women leaders, candidates and office holders to enhance their leadership skills.",
+      "headline": "Trained over 19,000 women leaders, candidates and office holders to enhance their leadership skills.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UN-Women-2025-10",
+      "statement": "In 2025, UN-Women helped safeguard access to life-saving services for more than 350,000 women and girls in Afghanistan.",
+      "headline": "Helped safeguard access to life-saving services for more than 350,000 women and girls in Afghanistan.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNAIDS-2025-02",
+      "statement": "UNAIDS support to 193 countries for Global AIDS Monitoring reporting resulted in 158 countries submitting reports in 2025.",
+      "headline": "UNAIDS support to 193 countries for Global AIDS Monitoring reporting resulted in 158 countries submitting reports.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-01",
+      "statement": "UNCDF operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions; two thirds were women.",
+      "headline": "Operated in 67 countries, including 36 LDCs and 16 SIDS, reaching approximately 3.3 million people through UNCDF-enabled solutions; two thirds were women.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-02",
+      "statement": "In 2025, UNCDF loans and guarantees helped unlock a total of $50 million for 19 countries.",
+      "headline": "UNCDF loans and guarantees helped unlock a total of $50 million for 19 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNCDF-2025-08",
+      "statement": "UNCDF helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold and restoring transaction functionality across neighbourhoods.",
+      "headline": "Helped onboard more than 900 merchants, expanding the digital payment acceptance network nearly twentyfold and restoring transaction functionality across neighbourhoods.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-01",
+      "statement": "UNDP served 1.1 billion people in 170 countries, supporting access to services, governance and economic opportunities.",
+      "headline": "Served 1.1 billion people in 170 countries, supporting access to services, governance and economic opportunities.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-02",
+      "statement": "UNDP poverty and inequality programmes reached 572 million people in more than 120 countries in 2025.",
+      "headline": "UNDP poverty and inequality programmes reached 572 million people in more than 120 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-03",
+      "statement": "UNDP electoral support reached 95 million registered voters in 18 elections in 18 countries in 2025.",
+      "headline": "UNDP electoral support reached 95 million registered voters in 18 elections in 18 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNDP-2025-06",
+      "statement": "In 2025, 2.6 million people in crisis or post-crisis settings benefited from jobs and improved livelihoods; 48 per cent were women.",
+      "headline": "2.6 million people in crisis or post-crisis settings benefited from jobs and improved livelihoods; 48 per cent were women.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-04",
+      "statement": "In 2025, UNEP supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
+      "headline": "Supported 70 nations to develop national biodiversity strategies and align them with the Kunming-Montreal Global Biodiversity Framework.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-05",
+      "statement": "In 2025, UNEP led 90 climate adaptation projects in 54 countries.",
+      "headline": "Led 90 climate adaptation projects in 54 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNEP-2025-08",
+      "statement": "UNEP supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "headline": "Supported 18 countries to strengthen national climate reporting systems and assisted 24 countries in preparing their climate transparency reports.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFCCC-2025-07",
+      "statement": "In 2025, the secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "headline": "The secretariat provided capacity-building support through more than 350 activities, including events and resources.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-01",
+      "statement": "In 2025, 41.7 million women, adolescents and youth benefited from UNFPA sexual and reproductive health services.",
+      "headline": "41.7 million women, adolescents and youth benefited from UNFPA sexual and reproductive health services.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-02",
+      "statement": "In 2025, UNFPA-procured contraceptives provided 73.4 million couple years of protection.",
+      "headline": "UNFPA-procured contraceptives provided 73.4 million couple years of protection.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-03",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 17 million unintended pregnancies.",
+      "headline": "Contraceptives supplied by UNFPA prevented an estimated 17 million unintended pregnancies.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-04",
+      "statement": "In 2025, contraceptives supplied by UNFPA averted an estimated 38,000 maternal deaths.",
+      "headline": "Contraceptives supplied by UNFPA averted an estimated 38,000 maternal deaths.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-05",
+      "statement": "In 2025, contraceptives supplied by UNFPA prevented an estimated 5.2 million unsafe abortions.",
+      "headline": "Contraceptives supplied by UNFPA prevented an estimated 5.2 million unsafe abortions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-06",
+      "statement": "In 2025, UNFPA's provision of female and male condoms prevented an estimated 118,000 HIV infections.",
+      "headline": "UNFPA's provision of female and male condoms prevented an estimated 118,000 HIV infections.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-07",
+      "statement": "In 2025, 14,000 women and girls living with obstetric fistula received treatment through UNFPA programmes.",
+      "headline": "14,000 women and girls living with obstetric fistula received treatment through UNFPA programmes.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-08",
+      "statement": "In 2025, 260,000 girls were saved from female genital mutilation through UNFPA programmes.",
+      "headline": "260,000 girls were saved from female genital mutilation through UNFPA programmes.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-09",
+      "statement": "In 2025, 11.6 million marginalized girls were reached with life-skills programmes.",
+      "headline": "11.6 million marginalized girls were reached with life-skills programmes.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNFPA-2025-10",
+      "statement": "In 2025, UNFPA safely assisted half a million childbirths in crisis settings.",
+      "headline": "UNFPA safely assisted half a million childbirths in crisis settings.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-01",
+      "statement": "UNICEF, the world's largest purchaser of vaccines, delivered 3.2 billion vaccine doses to 103 countries in 2025.",
+      "headline": "UNICEF, the world's largest purchaser of vaccines, delivered 3.2 billion vaccine doses to 103 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-03",
+      "statement": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries in 2025; 9 million received life-saving treatment for severe wasting.",
+      "headline": "Services to prevent, detect and treat wasting reached 255 million children in 54 countries; 9 million received life-saving treatment for severe wasting.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-07",
+      "statement": "With UNFPA, through the Global Programme to End Child Marriage, nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions in 2025.",
+      "headline": "With UNFPA, through the Global Programme to End Child Marriage, nearly 10.4 million adolescent girls in 50 countries benefited from child marriage prevention and care interventions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-08",
+      "statement": "In 2025, UNICEF supported 4.5 million children affected by violence to access health, social work, justice and law enforcement services in 112 countries.",
+      "headline": "Supported 4.5 million children affected by violence to access health, social work, justice and law enforcement services in 112 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICEF-2025-11",
+      "statement": "In 2025, 1,767 solar-powered water systems were installed in 70 countries.",
+      "headline": "1,767 solar-powered water systems were installed in 70 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-03",
+      "statement": "UNICRI improved corruption prevention, investigation and prosecution and asset tracing, seizure and confiscation in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "headline": "Improved corruption prevention, investigation and prosecution and asset tracing, seizure and confiscation in Algeria, Egypt, Jordan, Lebanon, Libya, Morocco, the State of Palestine and Tunisia.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-06",
+      "statement": "UNICRI delivered over 60 in-person and online training activities.",
+      "headline": "Delivered over 60 in-person and online training activities.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-08",
+      "statement": "UNICRI developed 14 action-oriented research and technical tools for practitioners and policymakers.",
+      "headline": "Developed 14 action-oriented research and technical tools for practitioners and policymakers.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNICRI-2025-10",
+      "statement": "UNICRI co-organized Africa Shield 2025, a counterproliferation workshop with 100 participants from 13 countries.",
+      "headline": "Co-organized Africa Shield 2025, a counterproliferation workshop with 100 participants from 13 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-03",
+      "statement": "UNIDO convened the new Global Alliance for Responsible and Green Minerals, which welcomed its first members, Finland and Germany.",
+      "headline": "Convened the new Global Alliance for Responsible and Green Minerals, which welcomed its first members, Finland and Germany.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-06",
+      "statement": "In 2025, UNIDO integrated industrial development considerations into 12 new UN Sustainable Development Cooperation Frameworks.",
+      "headline": "UNIDO integrated industrial development considerations into 12 new UN Sustainable Development Cooperation Frameworks.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNIDO-2025-07",
+      "statement": "UNIDO assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps.",
+      "headline": "Assessed over 120 enterprises in Côte d'Ivoire and Tunisia, 20 per cent female-led, for Industry 4.0 readiness and developed tailored road maps.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAID-2025-09",
+      "statement": "In 2025, Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "headline": "Unitaid implementing partners reported 99 peer-reviewed publications supported by Unitaid funding.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAID-2025-13",
+      "statement": "In 2025, six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "headline": "Six grants were signed with South-based lead implementers, up from none in 2024 under the revised approach.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-01",
+      "statement": "UNITAR reached 577,018 individuals in 2025, a three per cent increase from the previous year.",
+      "headline": "Reached 577,018 individuals in 2025, a three per cent increase from the previous year.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-02",
+      "statement": "In 2025, 77 per cent of surveyed respondents said they had applied the knowledge and skills from UNITAR training.",
+      "headline": "77 per cent of surveyed respondents said they had applied the knowledge and skills from UNITAR training.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-05",
+      "statement": "UN CC:Learn, UNITAR's flagship climate change learning programme, gained nearly 200,000 new learners from 197 countries in 2025.",
+      "headline": "UN CC:Learn, UNITAR's flagship climate change learning programme, gained nearly 200,000 new learners from 197 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-07",
+      "statement": "UNITAR diplomatic training at UN Headquarters in New York reached more than 8,000 diplomats and delegates in 93 events in 2025.",
+      "headline": "UNITAR diplomatic training at UN Headquarters in New York reached more than 8,000 diplomats and delegates in 93 events.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-10",
+      "statement": "UNITAR trained 45 automobile clubs and 22 road safety institutions from 27 countries; Latin American participants are implementing 12 road safety interventions.",
+      "headline": "Trained 45 automobile clubs and 22 road safety institutions from 27 countries; Latin American participants are implementing 12 road safety interventions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNITAR-2025-11",
+      "statement": "UNITAR awarded certificates of participation and completion to 142,893 learners in events with objective assessment of knowledge.",
+      "headline": "Awarded certificates of participation and completion to 142,893 learners in events with objective assessment of knowledge.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-01",
+      "statement": "In 2025, UNOPS implemented more than 1,100 projects across over 130 countries.",
+      "headline": "Implemented more than 1,100 projects across over 130 countries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-02",
+      "statement": "UNOPS completed 53 hospitals and health clinics and 64 schools in 2025.",
+      "headline": "Completed 53 hospitals and health clinics and 64 schools.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-03",
+      "statement": "UNOPS completed 103 kilometres of road in 2025.",
+      "headline": "Completed 103 kilometres of road.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-05",
+      "statement": "UNOPS sourced 53 per cent of the goods and services it procured from suppliers registered in the same country as the project.",
+      "headline": "Sourced 53 per cent of the goods and services it procured from suppliers registered in the same country as the project.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-06",
+      "statement": "UNOPS trained more than 1,800 micro, small and medium enterprises and women-owned businesses to develop supply-chain capacity.",
+      "headline": "Trained more than 1,800 micro, small and medium enterprises and women-owned businesses to develop supply-chain capacity.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-07",
+      "statement": "UNOPS provided employment contracts and paid salaries for 9,811 personnel on behalf of partners.",
+      "headline": "Provided employment contracts and paid salaries for 9,811 personnel on behalf of partners.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNOPS-2025-09",
+      "statement": "UNOPS supported Quito's transport authority to replace a 30-year-old fleet with 60 electric trolleybuses; fleet reliability rose to 95 per cent for 3.2 million monthly users.",
+      "headline": "Supported Quito's transport authority to replace a 30-year-old fleet with 60 electric trolleybuses; fleet reliability rose to 95 per cent for 3.2 million monthly users.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-01",
+      "statement": "In 2025, an estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "headline": "An estimated 3.25 million Palestine refugees accessed UNRWA services across all five fields of operation.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-02",
+      "statement": "UNRWA provided about 8.5 million primary healthcare consultations, including over 4.5 million in Gaza alone.",
+      "headline": "Provided about 8.5 million primary healthcare consultations, including over 4.5 million in Gaza alone.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-03",
+      "statement": "UNRWA kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "headline": "Kept immunization coverage among Palestine refugee children in Jordan, Lebanon, Syria and the West Bank above 95 per cent, exceeding WHO benchmarks.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-04",
+      "statement": "UNRWA provided in-person education to over 240,000 students in 423 schools in Jordan, Lebanon, Syria and the West Bank.",
+      "headline": "Provided in-person education to over 240,000 students in 423 schools in Jordan, Lebanon, Syria and the West Bank.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-09",
+      "statement": "UNRWA gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "headline": "Gave dedicated support to 90 per cent of students identified with psychosocial needs, up from 72 per cent in 2024, in the West Bank, Syria, Lebanon and Jordan.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNRWA-2025-12",
+      "statement": "UNRWA had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
+      "headline": "Had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-01",
+      "statement": "UNSSC reached 54,224 beneficiaries, including 45,177 participants in activities or events it delivered directly.",
+      "headline": "Reached 54,224 beneficiaries, including 45,177 participants in activities or events it delivered directly.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-03",
+      "statement": "In 2025, the Blue Line learning platform served over 60,000 learners across 204 duty stations, with nearly 20,000 course completions.",
+      "headline": "The Blue Line learning platform served over 60,000 learners across 204 duty stations, with nearly 20,000 course completions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-04",
+      "statement": "UNSSC delivered over 2,600 coaching sessions and 1,000 assessments for personnel, including executive leaders, from 16 UN entities.",
+      "headline": "Delivered over 2,600 coaching sessions and 1,000 assessments for personnel, including executive leaders, from 16 UN entities.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-07",
+      "statement": "UNSSC led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "headline": "Led the design and delivery of a training that equipped 24 youth leaders and practitioners with knowledge of the youth, peace and security and women, peace and security agendas.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNSSC-2025-10",
+      "statement": "In 2025, UNSSC worked with 45 UN system entities, from the Secretariat to funds, programmes, specialized agencies and missions.",
+      "headline": "Worked with 45 UN system entities, from the Secretariat to funds, programmes, specialized agencies and missions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-04",
+      "statement": "UNU organized or co-organized 1,154 events in 2025, from high-level diplomatic forums to practitioner workshops.",
+      "headline": "Organized or co-organized 1,154 events in 2025, from high-level diplomatic forums to practitioner workshops.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-05",
+      "statement": "UNU ran 246 non-degree training programmes and activities with 32,006 participants.",
+      "headline": "Ran 246 non-degree training programmes and activities with 32,006 participants.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNU-2025-06",
+      "statement": "UNU published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "headline": "Published more than 250 publications in 2025, free to download with some 9,000 others in the UNU Collections repository.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-01",
+      "statement": "In 2025, 17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "headline": "17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-02",
+      "statement": "UNV supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "headline": "Supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-03",
+      "statement": "UNV enabled assignments for 325 UN Volunteers with disabilities across 24 UN entities in 2025, a 15 per cent increase from 2024.",
+      "headline": "Enabled assignments for 325 UN Volunteers with disabilities across 24 UN entities in 2025, a 15 per cent increase from 2024.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-04",
+      "statement": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent in 2025.",
+      "headline": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-05",
+      "statement": "UNV gave technical support to 18 UN country teams to integrate volunteerism in common country assessments and cooperation frameworks.",
+      "headline": "Gave technical support to 18 UN country teams to integrate volunteerism in common country assessments and cooperation frameworks.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "UNV-2025-10",
+      "statement": "UNV deployed national UN Volunteers in a median of 17 days in 2025, well below its 29-day benchmark.",
+      "headline": "Deployed national UN Volunteers in a median of 17 days in 2025, well below its 29-day benchmark.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-01",
+      "statement": "WFP reached 121 million people in 2025; women and children were the majority of beneficiaries.",
+      "headline": "Reached 121 million people; women and children were the majority of beneficiaries.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-02",
+      "statement": "WFP provided malnutrition prevention and treatment services to nearly 23 million women and children.",
+      "headline": "Provided malnutrition prevention and treatment services to nearly 23 million women and children.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-03",
+      "statement": "In 2025, WFP distributed 2.3 million metric tonnes of food in 69 countries, 47 percent of needs-based requirements.",
+      "headline": "Distributed 2.3 million metric tonnes of food in 69 countries, 47 percent of needs-based requirements.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-04",
+      "statement": "WFP directly assisted 19.3 million schoolchildren in fragile and emergency settings with food, cash-based transfers and capacity strengthening.",
+      "headline": "Directly assisted 19.3 million schoolchildren in fragile and emergency settings with food, cash-based transfers and capacity strengthening.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-06",
+      "statement": "WFP supported 2.1 million smallholders in 56 countries to strengthen value chains and market access, 144 percent of its target.",
+      "headline": "Supported 2.1 million smallholders in 56 countries to strengthen value chains and market access, 144 percent of its target.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-07",
+      "statement": "WFP provided 10.3 million people with financial protection from climate hazards, exceeding its target.",
+      "headline": "Provided 10.3 million people with financial protection from climate hazards, exceeding its target.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WFP-2025-08",
+      "statement": "In 2025, 78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "headline": "78 countries were better prepared for, and more able to respond to, emergencies as a result of WFP's support.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-02",
+      "statement": "WHO supported Member State negotiations, with legal advice, that led to adoption of the WHO Pandemic Agreement and amendments to the International Health Regulations (2005).",
+      "headline": "Supported Member State negotiations, with legal advice, that led to adoption of the WHO Pandemic Agreement and amendments to the International Health Regulations (2005).",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-05",
+      "statement": "WHO supported a three-year multistakeholder process that led 175 Member States to adopt the 2025 political declaration on noncommunicable diseases and mental health.",
+      "headline": "Supported a three-year multistakeholder process that led 175 Member States to adopt the 2025 political declaration on noncommunicable diseases and mental health.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-11",
+      "statement": "WHO organized the transport of 952 trucks of emergency health supplies into the Gaza Strip despite complex logistics constraints.",
+      "headline": "Organized the transport of 952 trucks of emergency health supplies into the Gaza Strip despite complex logistics constraints.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WHO-2025-12",
+      "statement": "WHO trained over 4000 public health professionals.",
+      "headline": "Trained over 4000 public health professionals.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-04",
+      "statement": "The WTO Trade Policy Review Body examined the trade policies of 16 members in 2025.",
+      "headline": "The WTO Trade Policy Review Body examined the trade policies of 16 members.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-06",
+      "statement": "In 2025, Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "headline": "Enhanced Integrated Framework interim facility projects trained over 4,800 people, 60 per cent of them women, from governments and the private sector in 26 LDCs.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    },
+    {
+      "id": "WTO-2025-09",
+      "statement": "In 2025, Ethiopia signed bilateral market access agreements with four WTO members.",
+      "headline": "Ethiopia signed bilateral market access agreements with four WTO members.",
+      "checkedBy": "not yet checked by a person",
+      "verdict": null
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SecretariatPage } from "@/components/SecretariatPage";
 import {
   ResultsPrototypeBar,
@@ -34,7 +35,11 @@ import {
   budgetEdition,
 } from "@/lib/programme-budget";
 
-export function SecretariatOverview() {
+export function SecretariatOverview({
+  downloads,
+}: {
+  downloads?: ReactNode;
+} = {}) {
   const tagsByResult = new Map(
     taggedEntities.flatMap((entity) =>
       entity.results.map((result) => [result.id, result] as const),
@@ -269,7 +274,7 @@ export function SecretariatOverview() {
   };
 
   return (
-    <SecretariatPage topBar={<ResultsPrototypeBar />}>
+    <SecretariatPage topBar={<ResultsPrototypeBar />} downloads={downloads}>
       <VariantSwitcher
         results={results}
         filterOptions={options}

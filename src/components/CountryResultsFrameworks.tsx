@@ -14,6 +14,7 @@ import { UninfoScopeComparison } from "@/components/UninfoScopeComparison";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
 import { CountryGateway } from "@/components/country-teams/CountryGateway";
+import { CountryPanel } from "@/components/country-teams/CountryPanel";
 import { CountrySearch } from "@/components/country-teams/CountrySearch";
 import {
   countryRegion,
@@ -30,6 +31,8 @@ import type { UninfoAnnualExpenditure, UninfoManifest } from "@/lib/uninfo";
 import type { CountryResultsManifest } from "@/lib/uninfo-results";
 
 const annual = annualExpenditure as UninfoAnnualExpenditure;
+
+const subscribeNothing = () => () => {};
 
 /** Phones get a 4:3 map that opens on Africa (most country teams). */
 const phoneQuery = "(max-width: 639px)";
@@ -54,7 +57,7 @@ function scrollTo(element: HTMLElement | null) {
   });
 }
 
-/** Ranking of the largest country teams (by 2025 spending) in the region. */
+/** Ranking of the largest country teams (by 2025 expenditure) in the region. */
 function Ranking({
   manifest,
   region,
@@ -93,7 +96,7 @@ function Ranking({
     <div>
       <p className="text-sm font-semibold">
         Largest country teams{region ? ` in ${region}` : ""}, by {annual.year}{" "}
-        spending
+        expenditure
       </p>
       <ol className="mt-4 space-y-1">
         {shown.map((row, index) => (
@@ -141,16 +144,18 @@ function Ranking({
         >
           {all
             ? "Show the top 8"
-            : `Show all ${rows.length} country teams with ${annual.year} spending`}
+            : `Show all ${rows.length} country teams with ${annual.year} expenditure`}
         </button>
       )}
     </div>
   );
 }
 
-/** The two views of the page: "full" shows each plan with its indicators;
- * "entry" shows the overview and links out to where the teams report. */
-export type CountryTeamsDetail = "full" | "entry";
+/** The views of the page: "full" shows each plan with its money and
+ * indicators; "entry" shows the overview, a preview of the plan (the
+ * framework chart) and links out to where the teams report; "panel"
+ * shows the same country information in the side panel, not below. */
+export type CountryTeamsDetail = "full" | "entry" | "panel";
 
 export function CountryResultsFrameworks({
   manifest: rawManifest,
@@ -159,7 +164,8 @@ export function CountryResultsFrameworks({
   manifest: UninfoManifest;
   detail?: CountryTeamsDetail;
 }) {
-  const entry = detail === "entry";
+  const entry = detail !== "full";
+  const inPanel = detail === "panel";
   const manifest = useMemo(() => withUnNames(rawManifest), [rawManifest]);
   const { data: resultsManifest, failed: resultsFailed } =
     usePublicJson<CountryResultsManifest>("/data/uninfo/results/manifest.json");
@@ -170,7 +176,8 @@ export function CountryResultsFrameworks({
       (resultsFailed ? { defaultPlanId: -1, frameworks: [] } : undefined),
     [resultsManifest, resultsFailed],
   );
-  const [chosen, setChosen] = useState<string>();
+  // null: the reader closed the country (the side panel).
+  const [chosen, setChosen] = useState<string | null>();
   const phone = usePhone();
   // undefined = not chosen yet: Africa on phones, the world elsewhere.
   const [regionChoice, setRegion] = useState<Region | null>();
@@ -207,24 +214,35 @@ export function CountryResultsFrameworks({
   // no country shows until the reader picks one (owner, 7 Dec 2026).
   // Results load on the client only, so reading the address here never
   // runs on the server.
+  // The side panel needs only the manifest, so it does not wait for the
+  // indicator results (it reads the address once the page runs).
+  const mounted = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   const initial = useMemo(() => {
-    if (!results) return undefined;
+    if (!results && !(inPanel && mounted)) return undefined;
     const asked = new URLSearchParams(window.location.search)
       .get("country")
       ?.toUpperCase();
     return asked && countries[asked] ? asked : undefined;
-  }, [results, countries]);
-  const selected = chosen ?? initial;
+  }, [results, countries, inPanel, mounted]);
+  const selected = chosen === undefined ? initial : (chosen ?? undefined);
+  // Side panel: where focus goes back on close (the list item or the
+  // search field; a map click leaves no focused element, so the search).
+  const opener = useRef<HTMLElement | null>(null);
+  const mapRegion = useRef<HTMLDivElement>(null);
 
   // A deep link (?country=GHA) lands on the country section.
   const deepLinked = useRef(false);
   useEffect(() => {
-    if (deepLinked.current || !initial) return;
+    if (deepLinked.current || !initial || inPanel) return;
     deepLinked.current = true;
     document
       .getElementById("country-dossier")
       ?.scrollIntoView({ behavior: "auto", block: "start" });
-  }, [initial]);
+  }, [initial, inPanel]);
 
   useEffect(() => {
     if (!scrollNext.current || !selected) return;
@@ -233,8 +251,11 @@ export function CountryResultsFrameworks({
   }, [selected]);
 
   function select(code: string) {
+    const active = document.activeElement;
+    opener.current =
+      active instanceof HTMLElement && active !== document.body ? active : null;
     setChosen(code);
-    scrollNext.current = true;
+    scrollNext.current = !inPanel;
     const url = new URL(window.location.href);
     url.searchParams.set("country", code);
     window.history.replaceState(window.history.state, "", url);
@@ -260,9 +281,14 @@ export function CountryResultsFrameworks({
       >
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-end">
           <div>
-            <DisplayTitle id="country-frameworks" lead="One plan per country,">
+            <DisplayTitle
+              id="country-frameworks"
+              size="page"
+              data-page-title="repeat"
+              lead="A shared UN plan in each country,"
+            >
               {" "}
-              agreed with its government
+              agreed with the government
             </DisplayTitle>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
               {entry ? (
@@ -270,7 +296,7 @@ export function CountryResultsFrameworks({
                   In each country, the UN organizations work to one shared plan:
                   a few priorities, the change they want to see, and what each
                   organization delivers. This page shows where the plans are and
-                  what they spend. Each country team reports its own results:
+                  their expenditure. Each country team reports its own results:
                   find a country, then follow its links to UN INFO, the UNSDG
                   and the team’s website.
                 </>
@@ -279,7 +305,7 @@ export function CountryResultsFrameworks({
                   In each country, the UN organizations work to one shared plan:
                   a few priorities, the change they want to see, and what each
                   organization delivers. Find a country to open its plan and its
-                  money; for some, also its indicators.
+                  expenditure; for some, also its indicators.
                 </>
               )}
             </p>
@@ -303,8 +329,8 @@ export function CountryResultsFrameworks({
             )}
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
-                spent through these plans in {annual.year}, of{" "}
-                {money(annual.cebExpenditure)} UN system spending
+                expenditure through these plans in {annual.year}, of{" "}
+                {money(annual.cebExpenditure)} UN system expenditure
                 <span className="sr-only"> ({moneyScope.ceb})</span>
                 <sup aria-hidden="true" title={moneyScope.ceb}>
                   *
@@ -353,7 +379,13 @@ export function CountryResultsFrameworks({
           </div>
         </div>
 
-        <div className="mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 sm:p-6">
+        <div
+          ref={mapRegion}
+          role="region"
+          aria-label="Map of the country teams"
+          tabIndex={-1}
+          className="mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] sm:p-6"
+        >
           <CountryMap
             manifest={manifest}
             annual={annual}
@@ -389,11 +421,11 @@ export function CountryResultsFrameworks({
             year: "numeric",
           })}
           . A shared plan has one total for all its countries. * UN system
-          spending: {moneyScope.ceb}.
+          expenditure: {moneyScope.ceb}.
         </p>
       </section>
 
-      {!selected && (
+      {!selected && !inPanel && (
         <p
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
@@ -402,12 +434,36 @@ export function CountryResultsFrameworks({
           see its plan here.
         </p>
       )}
-      {selected && results && entry && (
+      {selected && inPanel && (
+        <CountryPanel
+          key={selected}
+          code={selected}
+          manifest={manifest}
+          onClose={() => {
+            setChosen(null);
+            const url = new URL(window.location.href);
+            url.searchParams.delete("country");
+            window.history.replaceState(window.history.state, "", url);
+          }}
+          onCloseAutoFocus={(event) => {
+            // Back to the element that opened the panel (a ranking button
+            // or the search field, without opening its list). A map click
+            // or a link leaves no such element: then the map.
+            event.preventDefault();
+            const target = opener.current;
+            if (target?.isConnected) {
+              if (target.getAttribute("role") === "combobox")
+                target.dataset.quietFocus = "";
+              target.focus();
+            } else mapRegion.current?.focus();
+          }}
+        />
+      )}
+      {selected && results && entry && !inPanel && (
         <CountryGateway
           key={selected}
           code={selected}
           manifest={manifest}
-          annual={annual}
           onChangeCountry={() => scrollTo(explorer.current)}
         />
       )}

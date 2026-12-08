@@ -129,10 +129,10 @@ function OfficeCard({
         <span>{matchText(matched, office)}</span>
         {spent && (
           <span
-            title={`Spent in 2025 by the ${wholeOfficeMoney}, all funding sources. The Results views count only the programmes with results, so they can show less for the same office.`}
+            title={`Expenditure in 2025 of the ${wholeOfficeMoney}, all funding sources. The Results views count only the programmes with results, so they can show less for the same office.`}
           >
-            <b className="font-semibold text-foreground">{spent}</b> spent in
-            2025 (whole office)
+            <b className="font-semibold text-foreground">{spent}</b> expenditure
+            in 2025 (whole office)
           </span>
         )}
       </span>
@@ -191,7 +191,7 @@ function OfficeRow({
         )}
       </span>
       <span className="col-span-2 text-[13px] text-muted-foreground sm:col-span-1 sm:text-end">
-        {spent ? `${spent} spent in 2025 · ` : ""}
+        {spent ? `${spent} expenditure in 2025 · ` : ""}
         {matchText(matched, office)}
       </span>
     </button>
@@ -219,7 +219,7 @@ function AreaGroup({
       className="flex flex-col gap-5"
       style={areaStyle(priority, context)}
     >
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 rounded-[var(--radius-tile,0.75rem)] border-t-4 border-(--area) bg-(--area-tint) px-5 py-4">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 rounded-b-[var(--radius-tile,0.75rem)] border-t-4 border-(--area) bg-(--area-tint) px-5 py-4">
         <SectionTitle as="h2" className="text-(--area-ink)">
           {areaShortName(priority, context)}
         </SectionTitle>
@@ -301,6 +301,8 @@ export default function View({ budget, context }: DeliverableViewProps) {
     <section aria-label="Office profiles" className="pt-8 pb-16">
       <DisplayTitle
         as="h2"
+        size="page"
+        data-page-title="own"
         lead={`${formatCount(visible.length)} ${visible.length === 1 ? "office" : "offices"}`}
       >
         {" "}
@@ -348,7 +350,7 @@ export default function View({ budget, context }: DeliverableViewProps) {
         <div className="mt-10 flex flex-col gap-5">
           <Eyebrow>
             {sort === "money"
-              ? "Largest 2025 spending first (whole office, all sources)"
+              ? "Largest 2025 expenditure first (whole office, all sources)"
               : "Most outputs first"}
           </Eyebrow>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

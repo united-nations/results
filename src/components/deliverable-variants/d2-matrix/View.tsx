@@ -433,7 +433,12 @@ export default function View({ budget, context }: DeliverableViewProps) {
     >
       <header className="mb-8">
         <Eyebrow>Output matrix</Eyebrow>
-        <DisplayTitle className="mt-3 max-w-4xl" lead="Who delivered what">
+        <DisplayTitle
+          className="mt-3 max-w-4xl"
+          lead="Who delivered what"
+          size="page"
+          data-page-title="own"
+        >
           {" "}
           in 2025: offices against the types of output they count
         </DisplayTitle>

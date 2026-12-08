@@ -350,12 +350,12 @@ test("on mobile, search works when the basemap fails, without sideways scroll", 
   ).toBeLessThanOrEqual(390);
 });
 
-test("Entry point view (default): map, the plan in short and links out", async ({
+test("Framework chart view (default): map, the plan in short and links out", async ({
   page,
 }) => {
   await page.goto(`${base}?country=KEN`);
   await expect(
-    page.getByRole("radio", { name: /^Entry point/ }),
+    page.getByRole("radio", { name: /^Framework chart/ }),
   ).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("uninfo-map").getByRole("img")).toBeVisible();
   const kenya = countrySection(page, "Kenya");
@@ -379,10 +379,28 @@ test("Entry point view (default): map, the plan in short and links out", async (
     reports.getByRole("link", { name: /^Country team website/ }),
   ).toHaveAttribute("href", /^https:\/\/kenya\.un\.org\//);
 
-  // The plan in short and the evaluations; no indicator cards here.
+  // The plan in short: the framework graphic and a link to the plan on
+  // UN INFO (its overview page); no money; the evaluations; no indicator
+  // cards here.
   await expect(
     kenya.getByRole("heading", { name: "The plan in short" }),
   ).toBeVisible();
+  const framework = kenya.getByRole("list", {
+    name: /^Results framework of the Kenya 2022–2027 plan/,
+  });
+  await expect(framework).toBeVisible();
+  await expect(framework.locator(":scope > li")).toHaveCount(3);
+  const explore = kenya.getByRole("link", {
+    name: /^Explore the plan on UN INFO/,
+  });
+  await expect(explore).toHaveAttribute(
+    "href",
+    "https://uninfo.org/v2/location/135/programming/overview",
+  );
+  await expect(explore).toHaveAttribute("target", "_blank");
+  await expect(kenya).not.toContainText("spent");
+  await expect(kenya).not.toContainText("required");
+  await expect(kenya).not.toContainText("Sustainable Development Goal");
   await expect(
     kenya.getByRole("link", { name: /Kenya 2022–2027 framework evaluation/ }),
   ).toBeVisible();
@@ -391,7 +409,7 @@ test("Entry point view (default): map, the plan in short and links out", async (
   );
 });
 
-test("Entry point: a shared plan names the team that covers the country; years and the CEB note are clear", async ({
+test("Framework chart: a shared plan names the team that covers the country; years and the CEB note are clear", async ({
   page,
 }) => {
   await page.goto(`${base}?country=AIA`);
@@ -408,10 +426,97 @@ test("Entry point: a shared plan names the team that covers the country; years a
 
   // The UN80 benchmark bar is from another year: it says so.
   const scope = page.getByRole("figure", {
-    name: "How much of UN spending these plans show",
+    name: "How much of UN expenditure these plans show",
   });
   await expect(scope).toContainText("(2024, latest year available)");
-  await expect(scope).not.toContainText("UN system spending:");
+  await expect(scope).not.toContainText("UN system expenditure:");
+});
+
+test("an older plan period: the UN INFO link says it opens the current plan", async ({
+  page,
+}) => {
+  await page.goto(`${base}?country=KEN`);
+  const kenya = countrySection(page, "Kenya");
+  await kenya
+    .getByRole("radio", { name: years(manifest.plans["838"]) })
+    .click();
+  await expect(
+    kenya.getByRole("link", { name: /^Explore the current plan on UN INFO/ }),
+  ).toBeVisible();
+  await expect(kenya).toContainText("UN INFO opens on the current plan.");
+});
+
+test("Side panel view: a country opens in the side panel, not below the map; close returns focus", async ({
+  page,
+}) => {
+  await page.goto(`${base}?view=panel&country=KEN`);
+  await expect(
+    page.getByRole("radio", { name: /^Side panel/ }),
+  ).toHaveAttribute("aria-checked", "true");
+  const panel = page.getByRole("dialog", { name: "Kenya" });
+  await expect(panel).toBeVisible();
+  // Nothing opens below the map.
+  await expect(page.locator("#country-dossier")).toHaveCount(0);
+
+  const reports = panel.getByRole("list", {
+    name: "Where the team reports its results",
+  });
+  await expect(
+    reports.getByRole("link", { name: /^Indicator results/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://uninfo.org/v2/location/135/programming/results",
+  );
+  await expect(
+    panel.getByRole("heading", { name: "What does the plan set out to do?" }),
+  ).toBeVisible();
+  await expect(
+    panel
+      .getByRole("list", { name: /^Results framework of the Kenya 2022–2027/ })
+      .locator(":scope > li"),
+  ).toHaveCount(3);
+  await expect(
+    panel.getByRole("link", { name: /^Explore the plan on UN INFO/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://uninfo.org/v2/location/135/programming/overview",
+  );
+  // Evaluations start closed.
+  await expect(
+    panel.getByRole("button", { name: /^Has the plan been evaluated\?/ }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).not.toContainText("spent");
+
+  // Escape closes it and removes ?country=. Opened from the address,
+  // it has no opener: focus goes to the map, and the country list stays
+  // closed.
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(page).not.toHaveURL(/[?&]country=/);
+  await expect(
+    page.getByRole("region", { name: "Map of the country teams" }),
+  ).toBeFocused();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+
+  // From the search: focus returns to the field, without its list.
+  const search = page.getByRole("combobox", { name: "Find a country" });
+  await search.fill("Kenya");
+  await search.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Kenya" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute("aria-expanded", "false");
+
+  // From the ranking list: focus returns to the list item.
+  const first = page
+    .locator("p", { hasText: /^Largest country teams/ })
+    .locator("xpath=following-sibling::ol[1]")
+    .getByRole("button")
+    .first();
+  await first.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: /^Close / }).click();
+  await expect(first).toBeFocused();
 });
 
 test("Full detail at 390px: the indicator section fits the screen", async ({

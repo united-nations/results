@@ -20,6 +20,7 @@ import {
 import { FigureSummary } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { ResultDetailPanel } from "./ResultDetailPanel";
+import { VerdictLine } from "./TargetBar";
 import { resultWhere } from "./world";
 import styles from "./card.module.css";
 
@@ -88,7 +89,14 @@ export function ResultCard({
   const where = resultWhere(result.locations, context);
   const highlight = result.highlight;
   const PlaceIcon = where?.kind === "global" ? Globe : MapPin;
-  const label = highlight ? achievementLabel(result) : null;
+  // A plan-format result's value is a performance measure (D1). Figure
+  // cards say so, with the year last; statement cards show no label, so
+  // no card leads with a year after its title (owner, V8 M1). The panel
+  // keeps the year in its question.
+  const label =
+    highlight?.kind === "figure" && achievementLabel(result)
+      ? `Performance measure · ${result.achievement?.year}`
+      : null;
   const cooperation = technicalCooperation(result);
 
   return (
@@ -135,22 +143,32 @@ export function ResultCard({
           )}
           {highlight?.kind === "statement" && (
             <span className={styles.statement}>
-              <span className={styles.statementLead}>
-                {statementLead(highlight)}:
-              </span>{" "}
+              {/* No year in front of a 2025 statement (owner, 8 Dec 2026):
+                  the page and the label above say the year. A planned
+                  statement keeps "Target 2027:", which says what it is. */}
+              {highlight.type === "planned" && (
+                <>
+                  <span className={styles.statementLead}>
+                    {statementLead(highlight)}:
+                  </span>{" "}
+                </>
+              )}
               <Highlight
                 text={highlight.text.split("\n").join(" · ")}
                 query={query}
               />
             </span>
           )}
-          {result.verdict && size !== "sm" && (
-            // The budget's own words on the planned target (D4), quoted
-            // from the result text; the site sets no value against it.
-            <span className={styles.verdict}>
-              <span className="sr-only">The budget text says: </span>“
-              {result.verdict}”
-            </span>
+          {result.progress && size !== "sm" && (
+            // The budget's own verdict on the planned target (D4): mark,
+            // label and the printed figures, no quote (T2). The big number
+            // names the actual, so a figure card prints only the plan. The
+            // target bar stays in the panel (r10).
+            <VerdictLine
+              progress={result.progress}
+              valueShown={highlight?.kind === "figure"}
+              shownYear={highlight?.year}
+            />
           )}
           {result.sourceNote && size !== "sm" && (
             // Site text: the budget's chart and text disagree (the panel

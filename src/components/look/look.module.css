@@ -269,6 +269,11 @@
 .display[data-size="hero"] {
   font-size: var(--type-display-hero);
 }
+/* Opt-in page-title size (header versions, r10): 28–32px, below the
+   36px page h1; the default display size stays for the other uses. */
+.display[data-size="page"] {
+  font-size: clamp(1.75rem, 1.4rem + 0.8vw, 2rem);
+}
 .display strong,
 .displayLead {
   font-weight: 700;

@@ -59,4 +59,25 @@
   /* Side panels (C5). 100% (not 100vw) so a fixed panel never sits under
      a classic scrollbar. */
   --panel-width: min(40rem, 100%);
+
+  /* Panel body type scale (r10 panel kit, PanelKit.tsx). Each step is
+     visible: the question is 2px over the body; the sub-heading has the
+     body size and carries by weight; meta is muted. No uppercase. */
+  --panel-question: 1.125rem; /* 18/1.35/600 */
+  --panel-question-leading: 1.35;
+  --panel-sub: 1rem; /* 16/1.4/600 */
+  --panel-sub-leading: 1.4;
+  --panel-lead: 1.25rem; /* 20/1.45/300 */
+  --panel-lead-leading: 1.45;
+  --panel-body: 1rem; /* 16/1.6/400 */
+  --panel-body-leading: 1.6;
+  --panel-meta: 0.875rem; /* 14/1.4/400 muted */
+  --panel-meta-leading: 1.4;
+  --panel-micro: 0.8125rem; /* 13: chart ticks only */
+  /* Space above and below the hairline between sections (same on both
+     sides), and between a heading and its content. */
+  --panel-gap: 1.75rem;
+  --panel-heading-gap: 0.75rem;
+  --panel-rule: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --panel-measure: 62ch;
 }

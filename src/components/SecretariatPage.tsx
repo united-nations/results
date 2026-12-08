@@ -8,10 +8,13 @@ export function SecretariatPage({
   children,
   activeView = "results",
   topBar,
+  downloads,
 }: {
   children: ReactNode;
   activeView?: "results" | "deliverables";
   topBar?: ReactNode;
+  /** The "Download data" pill (DataDownloads), above "Further resources". */
+  downloads?: ReactNode;
 }) {
   const activeHref = `/secretariat/${activeView}/`;
   return (
@@ -21,6 +24,7 @@ export function SecretariatPage({
       intro={<SectionIntro section="secretariat" activeHref={activeHref} />}
     >
       {children}
+      {downloads}
       <RelatedResources
         id="secretariat-resources"
         resources={secretariatResources}

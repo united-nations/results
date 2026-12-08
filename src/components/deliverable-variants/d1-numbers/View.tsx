@@ -268,7 +268,12 @@ export default function View({ context }: DeliverableViewProps) {
     >
       {/* A fixed title without numbers; filters do not change it (owner,
           7 Dec 2026). */}
-      <DisplayTitle as="h2" lead="The work behind the results">
+      <DisplayTitle
+        as="h2"
+        lead="The work behind the results"
+        size="page"
+        data-page-title="repeat"
+      >
         : meetings, documents, training and publications
       </DisplayTitle>
       <p className="mt-3 text-[15px] text-muted-foreground">

@@ -32,6 +32,9 @@
       "section": "para. 2",
       "quote": "In 2025, UNV delivered results at unprecedented scale, with 17,169 United Nations Volunteers from 182 nationalities. This historic surge—17 per cent higher than 2024 and more than double 2019 levels",
       "statement": "In 2025, 17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "headline": "17,169 UN Volunteers from 182 nationalities served through UNV, 17 per cent more than in 2024.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -76,6 +79,9 @@
       "section": "para. 38",
       "quote": "In 2025, UNV supported Member States to increase volunteering into national development plans and Voluntary National Reviews. During the year, 35 Member States presented these reviews, of which 23 acknowledged the positive impact of volunteers on the Sustainable Development Goals, 16 substantially integrated volunteer contributions in national development strategies",
       "statement": "UNV supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "headline": "Supported Member States on volunteering in national plans; of 35 Member States presenting Voluntary National Reviews in 2025, 16 substantially integrated volunteer contributions.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "supported",
       "metrics": [
@@ -109,6 +115,9 @@
       "section": "para. 21",
       "quote": "In 2025, UNV enabled productive assignments for 325 United Nations Volunteers with disabilities across 24 United Nations entities, a 15 per cent increase from 2024.",
       "statement": "UNV enabled assignments for 325 UN Volunteers with disabilities across 24 UN entities in 2025, a 15 per cent increase from 2024.",
+      "headline": "Enabled assignments for 325 UN Volunteers with disabilities across 24 UN entities in 2025, a 15 per cent increase from 2024.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -141,6 +150,9 @@
       "section": "para. 20",
       "quote": "The ratio of women in the five missions with the largest participation of United Nations Volunteers (UNMISS, MINUSCA, MONUSCO, UNVMC and UNAMA) increased from 43 per cent prior to the start of the current Strategic Framework to over 46 per cent in 2025.",
       "statement": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent in 2025.",
+      "headline": "The share of women among UN Volunteers in the five largest volunteer-hosting missions rose from 43 per cent before the Strategic Framework to over 46 per cent.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
       "attribution": "direct",
       "metrics": [
@@ -186,6 +198,9 @@
       "section": "para. 39",
       "quote": "UNV provided technical support to 18 United Nations country teams9 for the integration of volunteerism in common country assessments and sustainable development cooperation frameworks.",
       "statement": "UNV gave technical support to 18 UN country teams to integrate volunteerism in common country assessments and cooperation frameworks.",
+      "headline": "Gave technical support to 18 UN country teams to integrate volunteerism in common country assessments and cooperation frameworks.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
@@ -364,6 +379,9 @@
       "section": "para. 32",
       "quote": "UNV exceeded its deployment speed target for national United Nations Volunteers, achieving a median deployment time of 17 days in 2025, well below the 29‑day benchmark in the Strategic Framework.",
       "statement": "UNV deployed national UN Volunteers in a median of 17 days in 2025, well below its 29-day benchmark.",
+      "headline": "Deployed national UN Volunteers in a median of 17 days in 2025, well below its 29-day benchmark.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
       "level": "output",
       "attribution": "direct",
       "metrics": [
