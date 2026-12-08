@@ -203,31 +203,38 @@ test("keys are unique and every foreign key resolves", () => {
   resolves("country-teams", "evaluations", "countryCode", countries);
 });
 
-test("money: one basis per file, shared frameworks named in the header", () => {
-  const orgs = table("system-organizations", "organizations");
-  assert.deepEqual(
-    orgs.columns
-      .filter(({ type }) => type === "usd")
-      .map(({ header }) => header),
-    ["Expenditure 2025 (USD, CEB)"],
-  );
+test("no money: no monetary column, unit or wording in any file", () => {
+  const money =
+    /expend|spending|usd|\$|budget20|regularbudget|extrabudgetary|assessed|amount|chf|largest share/i;
+  for (const id of ids) {
+    const { about, tables } = sets[id];
+    for (const { sheet, columns, rows } of tables) {
+      for (const { key, header, type, description } of columns) {
+        assert.doesNotMatch(key, money, `${id} ${sheet}.${key}`);
+        assert.doesNotMatch(header, money, `${id} ${sheet}.${key}`);
+        assert.doesNotMatch(description, money, `${id} ${sheet}.${key}`);
+        assert.notEqual(type, "usd", `${id} ${sheet}.${key}`);
+      }
+      for (const row of rows)
+        for (const key of Object.keys(row))
+          assert.doesNotMatch(key, money, `${id} ${sheet} row ${key}`);
+    }
+    const text = [about.summary, about.source, about.licence, ...about.notes];
+    for (const line of text) assert.doesNotMatch(line, money, id);
+  }
   assert.ok(
-    !sets["system-organizations"].tables.some(({ key }) => /goal/i.test(key)),
+    !table("system-organizations", "organizations").columns.some(
+      ({ key }) => key === "mainGoal",
+    ),
   );
-  const ceb = read("data/system-entities.json").entities;
-  for (const code of ["UN Secretariat", "Peacekeeping Operations"])
-    assert.equal(
-      orgs.rows.find((row) => row.organizationCode === code).expenditure2025,
-      ceb.find((entity) => entity.code === code).spending,
-    );
+});
+
+test("country teams: shared frameworks named in the header", () => {
   const country = table("country-teams", "countryTeams");
   const headers = country.columns.map(({ header }) => header);
-  assert.ok(
-    headers.includes("Framework expenditure 2025 (USD, whole framework)"),
-  );
   assert.ok(headers.includes("Framework ID"));
   assert.ok(headers.includes("Countries in this framework"));
-  // A shared framework repeats its total on each country, and says how many.
+  // A shared framework gives the same Framework ID on each country, and says how many.
   const annual = read("public/data/uninfo/annual-expenditure-2025.json");
   for (const workspace of Object.values(annual.workspaces).filter(
     (w) => w.codes.length > 1,
@@ -240,7 +247,7 @@ test("money: one basis per file, shared frameworks named in the header", () => {
     }
   assert.match(
     sets["country-teams"].about.notes.join(" "),
-    /Do not add the column across countries/,
+    /frameworks cover more than one country/,
   );
 });
 

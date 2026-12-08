@@ -1,7 +1,7 @@
 /* The two Secretariat download sets: results (A/81/6 results with their
  * measures and figure data) and deliverables. Both share the Offices and
  * Subprogrammes sheets (same keys as the site: office id, subprogramme
- * id) with the 2025 expenditure of the programme budget. */
+ * id). The files hold no monetary amounts. */
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import {
@@ -12,15 +12,12 @@ import {
 } from "@/lib/programme-budget";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
 import { taggedEntities } from "@/lib/tagged-budget-results";
-import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import snapshot from "../../../data/ppb-2027.json";
-import expenditureFile from "../../../data/secretariat-expenditure-2025.json";
 import locationNames from "../../../data/result-locations.json";
 import deliverablesFile from "../../../public/data/secretariat-deliverables-2027.json";
 import deliverableSources from "../../../data/secretariat-deliverables-sources.json";
 import type { Column, DownloadSet, Row, Table } from "./types";
 
-const expenditure = expenditureFile as SecretariatBudget;
 const names = locationNames as Record<string, { name: string }>;
 
 const commit = snapshot.extraction.producerGitHead;
@@ -33,11 +30,7 @@ const dataDate = deliverablesFile.retrievedAt.slice(0, 10);
 const shortCommit = commit.slice(0, 7);
 const repository = "https://github.com/united-nations/programme-budget-data";
 
-const licence = `The extracted data is offered by Programme Budget Data under the MIT licence (${repository}). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority. Expenditure: from the same Programme Budget Data release (licence: see the release).`;
-
-/** Exact US dollars for the About notes (no rounding to "$12.2B"). */
-const usd = (amount: number) =>
-  `${amount.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD`;
+const licence = `The extracted data is offered by Programme Budget Data under the MIT licence (${repository}). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority.`;
 
 const column = (
   key: string,
@@ -61,67 +54,6 @@ const contents = (entity: BudgetEntity) => [
   ...entity.overview,
   ...entity.subprogrammes.flatMap(({ sections }) => sections),
 ];
-
-type Money = { amount: number; values: Record<string, number | undefined> };
-const sum = (entries: Money[]) =>
-  entries.length
-    ? {
-        amount: entries.reduce((total, { amount }) => total + amount, 0),
-        regular: entries.reduce(
-          (t, { values }) => t + (values.regular_budget ?? 0),
-          0,
-        ),
-        assessed: entries.reduce(
-          (t, { values }) => t + (values.other_assessed ?? 0),
-          0,
-        ),
-        extra: entries.reduce(
-          (t, { values }) => t + (values.extrabudgetary ?? 0),
-          0,
-        ),
-      }
-    : null;
-
-const officeMoney = (id: string) =>
-  sum(
-    Object.entries(expenditure.entities)
-      .filter(([key]) => key.split("|")[0] === id)
-      .map(([, value]) => value),
-  );
-
-const moneyColumns = (what: string): Column[] => [
-  column(
-    "expenditure2025",
-    "Expenditure 2025 (USD)",
-    "usd",
-    `Reported 2025 expenditure of the ${what}, all funding sources, as the proposed programme budget for 2027 prints it. Empty: the budget gives no amount for the ${what}.`,
-  ),
-  column(
-    "regularBudget2025",
-    "Regular budget 2025 (USD)",
-    "usd",
-    "Part of the 2025 expenditure from the regular budget.",
-  ),
-  column(
-    "otherAssessed2025",
-    "Other assessed 2025 (USD)",
-    "usd",
-    "Part of the 2025 expenditure from other assessed contributions.",
-  ),
-  column(
-    "extrabudgetary2025",
-    "Extrabudgetary 2025 (USD)",
-    "usd",
-    "Part of the 2025 expenditure from extrabudgetary (voluntary) contributions.",
-  ),
-];
-
-const moneyCells = (money: ReturnType<typeof sum>) => ({
-  expenditure2025: money?.amount ?? null,
-  regularBudget2025: money ? money.regular : null,
-  otherAssessed2025: money ? money.assessed : null,
-  extrabudgetary2025: money ? money.extra : null,
-});
 
 function officesTable(count: {
   header: string;
@@ -165,7 +97,6 @@ function officesTable(count: {
         "list",
         "Sections of the budget (A/81/6) with programme text of the office.",
       ),
-      ...moneyColumns("office"),
       column("count", count.header, "number", count.description),
       column(
         "subprogrammes",
@@ -183,7 +114,6 @@ function officesTable(count: {
       budgetSections: [
         ...new Set(contents(entity).map(({ section }) => section)),
       ],
-      ...moneyCells(officeMoney(entity.id)),
       count: count.of(entity.id),
       subprogrammes: entity.subprogrammes.length,
     })),
@@ -243,7 +173,6 @@ function subprogrammesTable(count: {
         "longtext",
         "The objective of the subprogramme, as printed (paragraph number first).",
       ),
-      ...moneyColumns("subprogramme"),
       column("count", count.header, "number", count.description),
       column(
         "sourceLink",
@@ -269,53 +198,11 @@ function subprogrammesTable(count: {
           programme.sections
             .flatMap(({ objectives }) => objectives)
             .join("\n") || null,
-        ...moneyCells(
-          sum(
-            [expenditure.subprogrammes[`${entity.id}:${programme.id}`]].filter(
-              (entry) => entry !== undefined,
-            ),
-          ),
-        ),
         count: count.of(programme.id),
         sourceLink: programme.sections[0]?.source ?? null,
       })),
     ),
   };
-}
-
-/** What the office rows add up to, against the budget total: money that
- * stands only at section level is in no office row. */
-function moneyNotes() {
-  const officeTotal = offices.reduce(
-    (total, { id }) => total + (officeMoney(id)?.amount ?? 0),
-    0,
-  );
-  const officeSections = new Set(
-    Object.keys(expenditure.entities).map((key) => key.split("|")[1]),
-  );
-  const sectionOnly = Object.keys(expenditure.sections)
-    .filter((key) => !officeSections.has(key))
-    .map((key) => key.replace("section:", ""))
-    .sort((a, b) => Number(a) - Number(b));
-  const francs = Object.entries(expenditure.entities).flatMap(([key, entry]) =>
-    entry.chf
-      ? [
-          {
-            office:
-              offices.find(({ id }) => id === key.split("|")[0])?.code ?? key,
-            chf: entry.chf,
-          },
-        ]
-      : [],
-  );
-  return [
-    `Expenditure: the reported 2025 expenditure that the proposed programme budget for 2027 prints (“${expenditure.label}”), read by Programme Budget Data (${expenditure.source.release}). The budget total is ${usd(expenditure.total)}. The office rows add up to ${usd(officeTotal)}: the rest stands at budget-section level, not under one office (all of sections ${sectionOnly.join(", ")}, and parts of others). Subprogramme amounts are parts of their office amount: do not add the two sheets together.`,
-    ...francs.map(
-      ({ office, chf }) =>
-        `Swiss francs (${office}): the budget prints CHF ${chf.amount.toLocaleString("en-US")} of extrabudgetary expenditure. The file gives the US dollar equivalent, ${usd(chf.usdEquivalent)}, at the UN budget rate of ${chf.rateYear} (${chf.chfPerUsd} CHF per USD), as the website does.`,
-    ),
-    "Do not add these amounts to the UN System organizations file: that file uses the CEB financial statistics, another basis.",
-  ];
 }
 
 /* ---------- Results ---------- */
@@ -446,7 +333,6 @@ export function secretariatResultsSet(): DownloadSet {
         "Section 23 (regular programme of technical cooperation): its results stand under their implementing office, as on the website. The budget section, symbol and component stay as printed.",
         "Beneficiaries and locations are classifications of this website, not printed in the budget. Empty: the result has no classification.",
         "Measures and figure values are as printed. The file has no computed achievement status and no comparison with targets.",
-        ...moneyNotes(),
       ],
     },
     tables: [
@@ -850,7 +736,6 @@ export function secretariatDeliverablesSet(): DownloadSet {
               `${unknownSubprogrammes} deliverables name a subprogramme that the results export does not have under that ID. Their Subprogramme ID is empty; “Subprogramme” gives the name as printed.`,
             ]
           : []),
-        ...moneyNotes(),
       ],
     },
     tables: [

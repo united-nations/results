@@ -15,7 +15,6 @@ const widths: Record<Column["type"], number> = {
   text: 32,
   longtext: 60,
   number: 14,
-  usd: 18,
   year: 10,
   url: 40,
   list: 32,
@@ -111,7 +110,6 @@ export async function toXlsx(set: DownloadSet): Promise<Uint8Array> {
       );
       table.columns.forEach(({ type }, index) => {
         const cell = added.getCell(index + 1);
-        if (type === "usd") cell.numFmt = "#,##0";
         if (type === "url")
           cell.font = { color: { argb: headerFill }, underline: true };
       });

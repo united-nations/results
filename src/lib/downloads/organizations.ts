@@ -1,13 +1,7 @@
-/* The UN System organizations download set: the organizations (CEB 2025
- * basis for every row), their results from the 2025 annual reports and
- * the figures of those results. No expenditure by goal: the
- * Organizations page sends readers to Open UN for that. */
-import { formatBudget } from "@un-eosg/ui/format-budget";
-import {
-  categoryLabel,
-  plainName,
-  secretariatScopeNote,
-} from "@/components/system-orgs/model";
+/* The UN System organizations download set: the organizations (the CEB
+ * 2025 statistics), their results from the 2025 annual reports and the figures
+ * of those results. The files hold no monetary amounts. */
+import { categoryLabel, plainName } from "@/components/system-orgs/model";
 import { openOrganizationUrl } from "@/lib/sister-sites";
 import {
   resultCitation,
@@ -19,11 +13,7 @@ import {
 import snapshot from "../../../data/system-entities.json";
 import reportsFile from "../../../data/annual-reports-2025.json";
 import extractedFile from "../../../data/system-results-2025.json";
-import secretariatBudget from "../../../data/secretariat-expenditure-2025.json";
 import type { Column, DownloadSet, Row } from "./types";
-
-const usd = (amount: number) =>
-  `${amount.toLocaleString("en-US", { maximumFractionDigits: 0 })} USD`;
 
 const column = (
   key: string,
@@ -129,7 +119,6 @@ export function systemOrganizationsSet(): DownloadSet {
       throw new Error(`Annual reports: two rows for ${report.code}`);
     reports.set(report.code, report);
   }
-  const goals = new Map(snapshot.goals.map((goal) => [goal.number, goal.name]));
   const codes = new Set(snapshot.entities.map(({ code }) => code));
   const names = new Map(
     snapshot.entities.map(({ code, name }) => [code, name]),
@@ -137,17 +126,11 @@ export function systemOrganizationsSet(): DownloadSet {
 
   const organizations: Row[] = snapshot.entities.map((entity) => {
     const report = reports.get(entity.code);
-    const goal = entity.primarySdg;
     return {
       organizationCode: entity.code,
       name: entity.name,
       shortName: plainName(entity),
       category: categoryLabel(entity.category),
-      mainGoal:
-        goal === null || goal === undefined
-          ? null
-          : `${goal} ${goals.get(goal) ?? ""}`.trim(),
-      expenditure2025: entity.spending,
       strategicPlan: entity.strategicPlan,
       resultsFramework: entity.resultsFramework,
       annualReport: report?.title ?? null,
@@ -220,15 +203,14 @@ export function systemOrganizationsSet(): DownloadSet {
     main: "results",
     about: {
       title: `UN System organizations – ${snapshot.year}`,
-      summary: `${organizations.length} UN System organizations with their ${snapshot.year} expenditure (CEB) and annual reports, and ${resultRows.length} results from the ${snapshot.year} annual reports of ${new Set(results.map(({ code }) => code)).size} organizations, with their figures. Filters on the website do not change this file.`,
-      source: `Organizations and expenditure: UN System Chief Executives Board for Coordination (CEB) financial statistics for ${snapshot.year}, as published by the UN Transparency Portal data (${snapshot.source}). Results: the ${snapshot.year} annual report of each organization (title and link in each row).`,
+      summary: `${organizations.length} UN System organizations with their annual reports, and ${resultRows.length} results from the ${snapshot.year} annual reports of ${new Set(results.map(({ code }) => code)).size} organizations, with their figures. Filters on the website do not change this file.`,
+      source: `Organizations: UN System Chief Executives Board for Coordination (CEB) statistics for ${snapshot.year}, as published by the UN Transparency Portal data (${snapshot.source}). Results: the ${snapshot.year} annual report of each organization (title and link in each row).`,
       licence:
         "Licence: see the source (CEB data and each organization's annual report).",
       dataVersion: `CEB ${snapshot.year} · results checked ${verifiedOn.join(", ")}`,
       generated: verifiedOn.at(-1)!,
       notes: [
-        `Expenditure: CEB basis for every row. “UN Secretariat” (${usd(secretariat.spending)}) and “Peacekeeping Operations” (${usd(peacekeeping.spending)}) are separate rows.`,
-        `${secretariatScopeNote(formatBudget(secretariatBudget.total))} The UN Secretariat downloads use that programme budget. Do not add this file and the Secretariat files together.`,
+        `“${secretariat.code}” and “${peacekeeping.code}” are separate rows. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.`,
         `Results: ${aiExtractionNote} Each result has the verbatim quote and the page (or web page) of the report. The statement is a short summary of this website; the quote is the report's text.`,
         "Rank 1 is the result that this website shows first for the organization (an editorial choice).",
         "Flags are notes of the AI extraction on how to read a result. Goals are Sustainable Development Goal numbers.",
@@ -260,18 +242,6 @@ export function systemOrganizationsSet(): DownloadSet {
             "Category",
             "text",
             "Kind of organization in the UN System.",
-          ),
-          column(
-            "mainGoal",
-            "Main goal",
-            "text",
-            "The Sustainable Development Goal with the largest share of the organization's expenditure (CEB).",
-          ),
-          column(
-            "expenditure2025",
-            `Expenditure ${snapshot.year} (USD, CEB)`,
-            "usd",
-            `Total ${snapshot.year} expenditure, CEB financial statistics.`,
           ),
           column(
             "strategicPlan",
@@ -313,7 +283,7 @@ export function systemOrganizationsSet(): DownloadSet {
             "openUn",
             "Open UN link",
             "url",
-            "The organization on Open UN, with its expenditure by Goal.",
+            "The organization on Open UN.",
           ),
         ],
         rows: organizations,

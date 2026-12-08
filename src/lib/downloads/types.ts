@@ -3,10 +3,10 @@
  * one set into one file. Pure types: no data imports. */
 
 /** How a column is written. "list" cells hold arrays ("; " in CSV and
- * Excel, arrays in JSON); "url" cells become links in Excel; "usd" cells
- * get a thousands format in Excel (the value stays the raw number). */
+ * Excel, arrays in JSON); "url" cells become links in Excel. The downloads hold no monetary
+ * amounts, so there is no currency type. */
 export type ColumnType =
-  "id" | "text" | "longtext" | "number" | "usd" | "year" | "url" | "list";
+  "id" | "text" | "longtext" | "number" | "year" | "url" | "list";
 
 export type Column = {
   /** JSON key (camelCase). */

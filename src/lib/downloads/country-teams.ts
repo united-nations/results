@@ -1,6 +1,8 @@
 /* The UN country teams download set (minimal): one row per country with
- * its current framework, the 2025 expenditure of its whole framework
- * (UN INFO) and its reporting links, plus the framework evaluations. */
+ * its current framework and its reporting links, plus the framework
+ * evaluations. No monetary amounts. The UN INFO annual file
+ * (annual-expenditure-2025.json) gives only the framework workspaces, the
+ * countries of each framework, the year and the retrieval date. */
 import { countryRegion, unName } from "@/components/country-teams/data";
 import { reportingLinks } from "@/components/country-teams/links";
 import type { UninfoManifest } from "@/lib/uninfo";
@@ -38,7 +40,7 @@ const years = (plan: { start: string | null; end: string | null }) =>
     ? `${plan.start.slice(0, 4)}–${plan.end.slice(0, 4)}`
     : null;
 
-/** How many countries the framework covers: from the expenditure file,
+/** How many countries the framework covers: from the UN INFO annual file,
  * else from the plan. */
 function countriesIn(
   code: string,
@@ -83,15 +85,11 @@ export function countryTeamsSet(): DownloadSet {
     string,
     {
       id: number;
-      expenditure: number | null;
       countries: string[];
       codes: string[];
     }
   >;
-  const records = annual.countries as Record<
-    string,
-    { workspace_id: number; expenditure: number | null }
-  >;
+  const records = annual.countries as Record<string, { workspace_id: number }>;
   const evaluations = evaluationsFile.countries as Record<
     string,
     { current: Evaluation[]; previous: Evaluation[] }
@@ -112,7 +110,6 @@ export function countryTeamsSet(): DownloadSet {
         throw new Error(
           `Country teams: ${code} reports under workspace ${record.workspace_id}, its plan under ${plan.workspace_id}`,
         );
-      const amount = workspace?.expenditure;
       const evaluation = evaluations[code];
       return {
         countryCode: code,
@@ -123,8 +120,6 @@ export function countryTeamsSet(): DownloadSet {
         planId: plan.id,
         frameworkId: plan.workspace_id,
         countriesInFramework: countriesIn(code, workspace?.codes, plan),
-        // As the website: no amount when the framework reports none (≤ 0).
-        frameworkExpenditure2025: amount != null && amount > 0 ? amount : null,
         uninfoLink: reportingLinks(code, plan.workspace_id).uninfo,
         unsdgPage: reportingLinks(code, plan.workspace_id).unsdg,
         website: reportingLinks(code, plan.workspace_id).website,
@@ -170,13 +165,9 @@ export function countryTeamsSet(): DownloadSet {
     (total, { codes }) => total + codes.length,
     0,
   );
-  const notInPlans = Object.keys(records)
-    .filter((code) => !manifest.countries[code])
-    .map((code) => {
-      if (records[code].expenditure)
-        throw new Error(`Country teams: ${code} has expenditure but no plan`);
-      return code;
-    });
+  const notInPlans = Object.keys(records).filter(
+    (code) => !manifest.countries[code],
+  );
   const retrieved = annual.retrieved_at.slice(0, 10);
   const dates = [
     retrieved,
@@ -188,17 +179,16 @@ export function countryTeamsSet(): DownloadSet {
     main: "countryTeams",
     about: {
       title: `UN country teams – ${annual.year}`,
-      summary: `${countries.length} countries with a UN country team framework in UN INFO: the current framework, the ${annual.year} expenditure of the whole framework, the reporting links, and ${evaluationRows.length} framework evaluations. Filters on the website do not change this file.`,
-      source: `UN INFO (uninfo.org): frameworks and ${annual.year} reported expenditure, retrieved ${retrieved}. Evaluations: UNSDG key documents (unsdg.un.org), retrieved ${evaluationsFile.retrievedAt.slice(0, 10)}. Links checked ${linksFile.retrievedAt.slice(0, 10)}.`,
+      summary: `${countries.length} countries with a UN country team framework in UN INFO: the current framework, the reporting links, and ${evaluationRows.length} framework evaluations. Filters on the website do not change this file.`,
+      source: `UN INFO (uninfo.org): frameworks, retrieved ${retrieved}. Evaluations: UNSDG key documents (unsdg.un.org), retrieved ${evaluationsFile.retrievedAt.slice(0, 10)}. Links checked ${linksFile.retrievedAt.slice(0, 10)}.`,
       licence: "Licence: see the source (UN INFO and UNSDG).",
       dataVersion: `UN INFO ${annual.year}, retrieved ${retrieved}`,
       generated: dates.at(-1)!,
       notes: [
-        `Framework expenditure is the ${annual.year} expenditure of the whole framework, not of one country. ${shared.length} frameworks cover more than one country (${shared.map(({ id, codes }) => `Framework ID ${id}: ${codes.length} countries`).join("; ")}); their ${sharedCountries} countries each show the shared total. Do not add the column across countries: add one row per Framework ID.`,
-        `Expenditure: the sum of all reported SDG groups of the framework in UN INFO, including unclassified. Empty: the framework reports no ${annual.year} expenditure.`,
+        `${shared.length} frameworks cover more than one country (${shared.map(({ id, codes }) => `Framework ID ${id}: ${codes.length} countries`).join("; ")}); their ${sharedCountries} countries share one Framework ID.`,
         ...(notInPlans.length
           ? [
-              `Not in the file: ${notInPlans.map((code) => `${code} (${unName((annual.workspaces as Record<string, { countries: string[]; codes: string[] }>)[String(records[code].workspace_id)]?.countries[0] ?? code)})`).join(", ")}. The UN INFO expenditure file lists them with no amount, and the framework list of UN INFO has no plan for them.`,
+              `Not in the file: ${notInPlans.map((code) => `${code} (${unName((annual.workspaces as Record<string, { countries: string[]; codes: string[] }>)[String(records[code].workspace_id)]?.countries[0] ?? code)})`).join(", ")}. UN INFO lists them, but the framework list of UN INFO has no plan for them.`,
             ]
           : []),
         "Current framework: the latest plan of the country in UN INFO. UN INFO link: the framework's results in UN INFO.",
@@ -242,12 +232,6 @@ export function countryTeamsSet(): DownloadSet {
             "Countries in this framework",
             "number",
             "Number of countries that the framework covers (1: the country only).",
-          ),
-          column(
-            "frameworkExpenditure2025",
-            `Framework expenditure ${annual.year} (USD, whole framework)`,
-            "usd",
-            `Reported ${annual.year} expenditure of the whole framework in UN INFO. A framework of more than one country gives its total on each of its countries: do not add this column across countries.`,
           ),
           column(
             "uninfoLink",

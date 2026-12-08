@@ -38,15 +38,12 @@
         }
       ],
       "source": "United Nations, proposed programme budget for 2027 (A/81/6), extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit c06242067fd30b23262e7929e4c7a63d0fdae697).",
-      "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority. Expenditure: from the same Programme Budget Data release (licence: see the release).",
+      "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority.",
       "notes": [
         "Result ID is the ID of the result on this website (the ?result= value of a result link).",
         "Section 23 (regular programme of technical cooperation): its results stand under their implementing office, as on the website. The budget section, symbol and component stay as printed.",
         "Beneficiaries and locations are classifications of this website, not printed in the budget. Empty: the result has no classification.",
-        "Measures and figure values are as printed. The file has no computed achievement status and no comparison with targets.",
-        "Expenditure: the reported 2025 expenditure that the proposed programme budget for 2027 prints (“Reported expenditure by funding source”), read by Programme Budget Data (https://github.com/united-nations/programme-budget-data/releases/tag/financial-data-v1.8). The budget total is 12,226,482,729 USD. The office rows add up to 11,304,681,929 USD: the rest stands at budget-section level, not under one office (all of sections 23, 32, 33, 35, 36, and parts of others). Subprogramme amounts are parts of their office amount: do not add the two sheets together.",
-        "Swiss francs (ITC): the budget prints CHF 109,410,100 of extrabudgetary expenditure. The file gives the US dollar equivalent, 141,411,529 USD, at the UN budget rate of 2026 (0.7737 CHF per USD), as the website does.",
-        "Do not add these amounts to the UN System organizations file: that file uses the CEB financial statistics, another basis."
+        "Measures and figure values are as printed. The file has no computed achievement status and no comparison with targets."
       ]
     },
     "secretariat-deliverables": {
@@ -82,16 +79,13 @@
         }
       ],
       "source": "United Nations, proposed programme budget for 2027 (A/81/6), deliverables tables, extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit c06242067fd30b23262e7929e4c7a63d0fdae697).",
-      "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority. Expenditure: from the same Programme Budget Data release (licence: see the release).",
+      "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority.",
       "notes": [
         "Values are as printed. The file has no computed achievement status and no comparison of actual with planned values.",
         "Narrative deliverables have no values.",
         "The JSON file also holds each printed value with its year, measure (planned or actual), printed text and note (table “observations”).",
         "Attribution “Budget unit (no single office)”: the budget prints these deliverables under a unit that is not one office (for example special political missions). Their Office ID is empty; “Office” gives the unit as printed.",
-        "12 deliverables name a subprogramme that the results export does not have under that ID. Their Subprogramme ID is empty; “Subprogramme” gives the name as printed.",
-        "Expenditure: the reported 2025 expenditure that the proposed programme budget for 2027 prints (“Reported expenditure by funding source”), read by Programme Budget Data (https://github.com/united-nations/programme-budget-data/releases/tag/financial-data-v1.8). The budget total is 12,226,482,729 USD. The office rows add up to 11,304,681,929 USD: the rest stands at budget-section level, not under one office (all of sections 23, 32, 33, 35, 36, and parts of others). Subprogramme amounts are parts of their office amount: do not add the two sheets together.",
-        "Swiss francs (ITC): the budget prints CHF 109,410,100 of extrabudgetary expenditure. The file gives the US dollar equivalent, 141,411,529 USD, at the UN budget rate of 2026 (0.7737 CHF per USD), as the website does.",
-        "Do not add these amounts to the UN System organizations file: that file uses the CEB financial statistics, another basis."
+        "12 deliverables name a subprogramme that the results export does not have under that ID. Their Subprogramme ID is empty; “Subprogramme” gives the name as printed."
       ]
     },
     "system-organizations": {
@@ -119,11 +113,10 @@
           "description": "One row per figure (number) of a result."
         }
       ],
-      "source": "Organizations and expenditure: UN System Chief Executives Board for Coordination (CEB) financial statistics for 2025, as published by the UN Transparency Portal data (https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/sdg-expenses-2025.json). Results: the 2025 annual report of each organization (title and link in each row).",
+      "source": "Organizations: UN System Chief Executives Board for Coordination (CEB) statistics for 2025, as published by the UN Transparency Portal data (https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/sdg-expenses-2025.json). Results: the 2025 annual report of each organization (title and link in each row).",
       "licence": "Licence: see the source (CEB data and each organization's annual report).",
       "notes": [
-        "Expenditure: CEB basis for every row. “UN Secretariat” (7,913,451,162 USD) and “Peacekeeping Operations” (6,146,167,051 USD) are separate rows.",
-        "The Secretariat pages show $12.2B for 2025: the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own cards here) and leaves out the separate peacekeeping budget. The UN Secretariat downloads use that programme budget. Do not add this file and the Secretariat files together.",
+        "“UN Secretariat” and “Peacekeeping Operations” are separate rows. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.",
         "Results: Extracted from the annual reports with an AI model and checked against the report text in a second AI pass; not checked by a person. Each result has the verbatim quote and the page (or web page) of the report. The statement is a short summary of this website; the quote is the report's text.",
         "Rank 1 is the result that this website shows first for the organization (an editorial choice).",
         "Flags are notes of the AI extraction on how to read a result. Goals are Sustainable Development Goal numbers.",
@@ -149,28 +142,27 @@
           "description": "One row per framework evaluation of a country."
         }
       ],
-      "source": "UN INFO (uninfo.org): frameworks and 2025 reported expenditure, retrieved 2026-11-17. Evaluations: UNSDG key documents (unsdg.un.org), retrieved 2026-11-20. Links checked 2026-12-04.",
+      "source": "UN INFO (uninfo.org): frameworks, retrieved 2026-11-17. Evaluations: UNSDG key documents (unsdg.un.org), retrieved 2026-11-20. Links checked 2026-12-04.",
       "licence": "Licence: see the source (UN INFO and UNSDG).",
       "notes": [
-        "Framework expenditure is the 2025 expenditure of the whole framework, not of one country. 3 frameworks cover more than one country (Framework ID 26: 3 countries; Framework ID 241: 14 countries; Framework ID 252: 22 countries); their 39 countries each show the shared total. Do not add the column across countries: add one row per Framework ID.",
-        "Expenditure: the sum of all reported SDG groups of the framework in UN INFO, including unclassified. Empty: the framework reports no 2025 expenditure.",
-        "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). The UN INFO expenditure file lists them with no amount, and the framework list of UN INFO has no plan for them.",
+        "3 frameworks cover more than one country (Framework ID 26: 3 countries; Framework ID 241: 14 countries; Framework ID 252: 22 countries); their 39 countries share one Framework ID.",
+        "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). UN INFO lists them, but the framework list of UN INFO has no plan for them.",
         "Current framework: the latest plan of the country in UN INFO. UN INFO link: the framework's results in UN INFO."
       ]
     }
   },
   "files": {
-    "un-secretariat-results-2027.xlsx": 893868,
+    "un-secretariat-results-2027.xlsx": 886638,
     "un-secretariat-results-2027.csv": 1611760,
-    "un-secretariat-results-2027.json": 5483408,
-    "un-secretariat-deliverables-2027.xlsx": 566259,
+    "un-secretariat-results-2027.json": 5453027,
+    "un-secretariat-deliverables-2027.xlsx": 559515,
     "un-secretariat-deliverables-2027.csv": 2306434,
-    "un-secretariat-deliverables-2027.json": 5200999,
-    "un-system-organizations-2025.xlsx": 140759,
+    "un-secretariat-deliverables-2027.json": 5170618,
+    "un-system-organizations-2025.xlsx": 139396,
     "un-system-organizations-2025.csv": 297545,
-    "un-system-organizations-2025.json": 527360,
-    "un-country-teams-2025.xlsx": 49163,
-    "un-country-teams-2025.csv": 39276,
-    "un-country-teams-2025.json": 112249
+    "un-system-organizations-2025.json": 523419,
+    "un-country-teams-2025.xlsx": 47346,
+    "un-country-teams-2025.csv": 37339,
+    "un-country-teams-2025.json": 105360
   }
 }
