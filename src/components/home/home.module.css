@@ -10,6 +10,67 @@
   text-wrap: pretty;
 }
 
+/* ---------- Header versions (?home=, site/header-version.ts) ---------- */
+
+/* An inline script sets data-home on <html> before the first paint (no
+   jump on a hard load). No attribute shows the large version. The hidden
+   intro is display: none, so it is not in the accessibility tree. */
+:global(html:not([data-home="sister"])) .sisterOnly,
+:global(html[data-home="sister"]) .largeOnly {
+  display: none;
+}
+/* Sister-site title: the pageTitle tier of @un-eosg/ui (36/40, 700,
+   tight), as on mandates.un.org and transcripts.un.org; 30/36 on phones,
+   as the Results page titles (site.module.css .pageTitle). */
+:global(html[data-home="sister"]) h1.homeTitle {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 48rem) {
+  :global(html[data-home="sister"]) h1.homeTitle {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+/* The intro under the title: the lead of the sister sites (18px, relaxed,
+   regular weight, at most 48rem wide). */
+.sisterLead {
+  max-width: 48rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
+:global(html[data-home="sister"]) .heroGrid {
+  margin-top: 2rem;
+}
+@media (min-width: 64rem) {
+  /* Without the intro in the grid, figures and links start at the top. */
+  :global(html[data-home="sister"]) .heroAside {
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}
+/* Below a 36px page title, the section titles of the page step down to
+   24px (the section heading of mandates.un.org), and every h2 has one
+   weight, 700, as on the sister sites (no light + bold mix: "The UN
+   System and the 17 Goals", "Start with a question"). */
+:global(html[data-home="sister"]) .homePage {
+  --type-section: 1.5rem;
+}
+:global(html[data-home="sister"]) .homePage h2 {
+  font-size: var(--type-section);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+:global(html[data-home="sister"]) .homePage h2 * {
+  font-weight: inherit;
+}
+
 .number {
   font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.02em;
@@ -107,6 +168,12 @@
 .tile:hover .tileImage,
 .tile:focus-within .tileImage {
   transform: scale(1.06);
+}
+
+/* Area colours "UN blue" (?areas=blue, site/header-version.ts): every
+   tile and its overlay in UN blue instead of the area's own colour. */
+:global(html[data-areas="blue"]) .tile {
+  --area: var(--color-un-blue) !important;
 }
 
 .tileShade {

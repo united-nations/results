@@ -3,11 +3,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SidePanel } from "@/components/look";
+import type { PanelShare } from "@/components/look/SidePanel";
 import { cn } from "@/lib/utils";
 import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 
 /** Side panel of the Stories view: the site's SidePanel (C5) with a photo
- * or an area-tinted header, an optional "Back" link, then free content. */
+ * header or the plain one, an optional "Back" link, then free content.
+ * Budget panels pass `level` (the budget level line, r11 M3: "Budget
+ * section · Part II", "Office · Section 3", "Subprogramme 7 · Section 3")
+ * instead of `eyebrow` (the priority area, with its dot). With a `trail`
+ * the level line is left out (the path names the levels). */
 /** Where focus goes when a panel closes: the element that opened it, or a
  * function that finds a target then (a panel opened from the URL has no
  * opener). */
@@ -17,6 +22,8 @@ export function Drawer({
   open,
   onClose,
   eyebrow,
+  level,
+  share,
   title,
   subtitle,
   color,
@@ -29,7 +36,12 @@ export function Drawer({
 }: {
   open: boolean;
   onClose: () => void;
+  /** The priority area line (with the area dot). */
   eyebrow?: string;
+  /** The budget level line (no dot, no area ink); wins over `eyebrow`. */
+  level?: string;
+  /** "Copy link" (only for a panel that a link opens again). */
+  share?: PanelShare;
   title: string;
   subtitle?: ReactNode;
   color: string;
@@ -55,10 +67,16 @@ export function Drawer({
           typeof returnFocus === "function" ? returnFocus() : returnFocus;
         if (target?.isConnected) target.focus();
       }}
-      eyebrow={eyebrow}
+      // A budget path in the body already names the levels: no level
+      // line above the title then (r11 V2 S7, one context line).
+      eyebrow={level && trail ? undefined : (level ?? eyebrow)}
+      dot={level ? false : undefined}
+      share={share}
       title={title}
       meta={subtitle}
-      color={color}
+      // The area colour stays on the panel (`--area`, below) for the
+      // result cards; a budget level line is not in the area ink.
+      color={level ? undefined : color}
       photo={
         photo
           ? {

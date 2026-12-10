@@ -77,11 +77,13 @@ export const shadows = {
   lift: "var(--shadow-lift)",
 } as const;
 
-/** Panel body type scale (r10 panel kit), as CSS values. Size / line
- * height / weight: question 18/1.35/600, sub 16/1.4/600, lead
- * 20/1.45/300, body 16/1.6/400, meta 14/1.4/400 muted, micro 13 (chart
- * ticks only). */
+/** Panel type scale (r11: one scale for every side panel), as CSS
+ * values. Size / line height / weight: title 20/1.3/600 (header),
+ * question 18/1.35/600, body 16/1.5/400, meta 14/1.45/400 muted, micro 13
+ * (chart ticks only). `sub` and `lead` have the body size (sub: weight
+ * 600 only; lead: plain body). */
 export const panelType = {
+  title: "var(--panel-title)",
   question: "var(--panel-question)",
   sub: "var(--panel-sub)",
   lead: "var(--panel-lead)",

@@ -165,11 +165,10 @@ The country map uses pale framework-coverage shading with proportional
 blue expenditure circles styled after Open UN, using the same colours for single
 and shared frameworks. Each circle shows reported expenditure
 for calendar 2025; hover to see the annual USD amount. Shared country-team
-workspaces have one joint circle rather than duplicated country totals. A compact
-three-bar note compares 2025 CEB system expenditure, the published 2024 UN
-country-team benchmark and 2025 reported UN INFO expenditure; each label shows
-its year, and definitions and sources are in its
-expander. `python/09-fetch_uninfo_annual.py --years 2025` refreshes the annual raw
+workspaces have one joint circle rather than duplicated country totals. The page
+no longer compares UN INFO expenditure with all UN system expenditure (owner,
+10 Dec 2026); the payload keeps those values (see `docs/uninfo-methodology.md`).
+`python/09-fetch_uninfo_annual.py --years 2025` refreshes the annual raw
 observations; `python/11-export_uninfo_annual.py --year 2025` creates
 `public/data/uninfo/annual-expenditure-2025.json`. The CEB function input is kept
 at `data/system-function-expenditure-2025.json`; the published country-team

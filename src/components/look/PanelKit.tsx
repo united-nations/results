@@ -1,17 +1,27 @@
 "use client";
 
-/** The panel kit (r10): one set of parts for the body of every side panel
- * (Secretariat result, programme and budget panels, UN System
- * organizations). Use these parts; do not add local panel components.
+/** The panel kit (r10, r11): one set of parts for the body of every side
+ * panel (Secretariat result, programme and budget panels, UN System
+ * organizations, country teams). Use these parts; do not add local panel
+ * components.
  *
- * Type scale (tokens in tokens.css, `--panel-*`):
- * - question 18/1.35/600 – every section heading (a full question)
- * - sub 16/1.4/600 – a nested heading (office name, "Completed in 2025")
- * - lead 20/1.45/300 – one per panel (objective or key statement)
- * - body 16/1.6/400 – prose and lists
- * - meta 14/1.4/400 muted – hints, counts, notes, tag lines
+ * Type scale (r11, one scale for all panels; tokens in tokens.css,
+ * `--panel-*`):
+ * - title 20/1.3/600 – the panel header (SidePanel)
+ * - question 18/1.35/600 – every section heading (a full question); the
+ *   one heading level of the body
+ * - body 16/1.5/400 – all prose, lists, statements, year rows
+ * - meta 14/1.45/400 muted – hints, counts, notes, tag lines
  * - micro 13 – chart ticks only
- * No uppercase inside the body.
+ * `PanelSub` (16/600) and `PanelText lead` keep their API but have the
+ * body size: weight only, no second size. No uppercase anywhere.
+ *
+ * Long text: `PanelReadMore` – one rule for every long text of every
+ * panel (over about 400 characters: clipped to 4 lines + "Read more").
+ *
+ * Body style: `?panel=a|b|c` (html[data-panel], site/header-version.ts):
+ * A warm body with white cards, B plain white with dividers (default),
+ * C white with bordered boxes. CSS only (panel-kit.module.css).
  *
  * Link glyph rule: a link inside the site has a chevron (ChevronRight);
  * a link that leaves the site (reports, PDFs, Open UN, Mandates, System
@@ -197,7 +207,8 @@ export function PanelDisclosure({
   );
 }
 
-/** A nested heading inside a section (`<h4>`, 16/600). */
+/** A nested heading inside a section (`<h4>`, 16/600: the body size,
+ * set apart by weight only). */
 export function PanelSub({
   children,
   className,
@@ -208,8 +219,8 @@ export function PanelSub({
   return <h4 className={cn(styles.sub, className)}>{children}</h4>;
 }
 
-/** Body text (16/1.6), max 62ch. `lead`: the one larger light text of a
- * panel (objective, key statement). */
+/** Body text (16/1.5), max 62ch. `lead` (r11): the same body size, kept
+ * for callers; it no longer makes a larger light text. */
 export function PanelText({
   children,
   lead = false,
@@ -226,7 +237,77 @@ export function PanelText({
   );
 }
 
-/** Muted meta text (14/1.4): notes, counts, tag lines. */
+/** A text longer than this (characters) starts clipped with "Read more"
+ * (r11 review M2: "long text always only show a little bit"). A text of
+ * this length or less (about 4 lines at 62ch) shows in full, so "Read
+ * more" never hides only one line. */
+export const readMoreAt = 400;
+/** Lines shown of a clipped text. */
+export const readMoreLines = 4;
+
+/** The one "Read more" of the panels (r11): a long text (`length` over
+ * `readMoreAt` characters) starts clipped to 4 lines of body text, the
+ * last one fading; "Read more" / "Show less" under it (16/500, link
+ * colour, `aria-expanded`, `aria-controls`). `reveal`: open it (e.g. a
+ * search word is inside, so every mark shows); the reader's own choice
+ * wins until `revealKey` (e.g. the search) changes. Focus moving into
+ * the clipped text (Tab to a link or mark in it) opens it. Key it per record
+ * where the panel moves from record to record (each starts clipped).
+ * Children: body-size content (PanelText, paragraphs, lists). */
+export function PanelReadMore({
+  length,
+  reveal = false,
+  revealKey = "",
+  className,
+  children,
+}: {
+  /** Characters of the text (e.g. the sum of its paragraphs). */
+  length: number;
+  reveal?: boolean;
+  revealKey?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const [choice, setChoice] = useState<{ key: string; open: boolean } | null>(
+    null,
+  );
+  const long = length > readMoreAt;
+  const open = choice?.key === revealKey ? choice.open : reveal;
+  const clipped = long && !open;
+  return (
+    <>
+      <div
+        id={id}
+        className={cn(styles.readMoreText, className)}
+        data-clipped={clipped || undefined}
+        // A link or source button in the hidden part must not take focus
+        // while it cannot be seen: focus inside opens the text (r11 V2
+        // S6). Not `inert`: that would also hide the 4 shown lines from
+        // screen readers.
+        onFocusCapture={
+          clipped ? () => setChoice({ key: revealKey, open: true }) : undefined
+        }
+      >
+        {children}
+      </div>
+      {long && (
+        <button
+          type="button"
+          className={styles.readMore}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setChoice({ key: revealKey, open: !open })}
+        >
+          {open ? "Show less" : "Read more"}
+          <ChevronDown aria-hidden className={styles.readMoreGlyph} />
+        </button>
+      )}
+    </>
+  );
+}
+
+/** Muted meta text (14/1.45): notes, counts, tag lines. */
 export function PanelMeta({
   children,
   className,
@@ -237,8 +318,9 @@ export function PanelMeta({
   return <p className={cn(styles.meta, className)}>{children}</p>;
 }
 
-/** A row of one to three facts, no boxes: value (32 px light), label at
- * meta size, an optional link under it. Thin rules between facts; one
+/** A row of one to three facts, no boxes: label at meta size, then the
+ * value at body size 600 (r11, `?panel=b|c`; `?panel=a`: value 32 px
+ * light over the label), an optional link under it. Thin rules between facts; one
  * column under 30rem. Children: `PanelFact`s. */
 export function PanelFacts({
   children,
@@ -465,8 +547,9 @@ export function PanelItem({
   );
 }
 
-/** A map beside the place names: map 12rem | names and notes; under 30rem
- * the map (10rem) stands above the names. */
+/** Text and a small map (r11): the text first (in the DOM and on the
+ * left), the map on the right, top-aligned, so the map never pushes the
+ * text in. Under 30rem the map (11rem) stands under the text. */
 export function PanelPlace({
   map,
   children,
@@ -478,8 +561,8 @@ export function PanelPlace({
 }) {
   return (
     <div className={cn(styles.place, className)}>
-      <div className={styles.placeMap}>{map}</div>
       <div className={styles.placeText}>{children}</div>
+      <div className={styles.placeMap}>{map}</div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   fallbackFocusId,
   panelFromSearch,
+  panelHref,
   panelOnPopstate,
   panelPatch,
 } from "../src/components/variants/n6-stories/panel-url.ts";
@@ -29,20 +30,66 @@ test("?programme=<unitKey> names the programme panel", () => {
   });
 });
 
-test("the patch writes the panel on top and removes the other key", () => {
+const none = { result: null, programme: null, office: null, section: null };
+
+test("?office=<section>:<office> and ?section=<number> name the budget panels (r11)", () => {
+  assert.deepEqual(panelFromSearch("?office=3%3Adppa"), {
+    kind: "office",
+    section: "section:3",
+    entity: "dppa",
+  });
+  assert.deepEqual(panelFromSearch("?section=29A"), {
+    kind: "section",
+    id: "section:29A",
+  });
+  // The deepest level is the panel on top.
+  assert.deepEqual(panelFromSearch("?section=3&office=3:dppa"), {
+    kind: "office",
+    section: "section:3",
+    entity: "dppa",
+  });
+  assert.deepEqual(panelFromSearch("?section=3&programme=dppa%3A2"), {
+    kind: "unit",
+    key: "dppa:2",
+  });
+  // A malformed office value fails loudly.
+  assert.throws(() => panelFromSearch("?office=dppa"), /<section>:<office>/);
+  assert.throws(() => panelFromSearch("?office=3:"), /<section>:<office>/);
+});
+
+test("the patch writes the panel on top and removes the other keys", () => {
   assert.deepEqual(panelPatch({ kind: "result", id: "r-12" }), {
+    ...none,
     result: "r-12",
-    programme: null,
   });
   assert.deepEqual(panelPatch({ kind: "unit", key: "dppa:2" }), {
-    result: null,
+    ...none,
     programme: "dppa:2",
   });
-  assert.deepEqual(panelPatch(undefined), { result: null, programme: null });
-  assert.deepEqual(panelPatch({ kind: "section", id: "3" }), {
-    result: null,
-    programme: null,
+  assert.deepEqual(panelPatch(undefined), none);
+  assert.deepEqual(panelPatch({ kind: "section", id: "section:3" }), {
+    ...none,
+    section: "3",
   });
+  assert.deepEqual(
+    panelPatch({ kind: "office", section: "section:3", entity: "dppa" }),
+    { ...none, office: "3:dppa" },
+  );
+  assert.deepEqual(panelPatch({ kind: "budget" }), none);
+  assert.throws(() => panelPatch({ kind: "section", id: "3" }), /section id/);
+});
+
+test("the copy link of a panel opened outside the Results page", () => {
+  assert.equal(
+    panelHref({ kind: "unit", key: "dppa:3-sp-7" }),
+    "/secretariat/results/?programme=dppa%3A3-sp-7",
+  );
+  assert.equal(
+    panelHref({ kind: "office", section: "section:3", entity: "dppa" }),
+    "/secretariat/results/?office=3%3Adppa",
+  );
+  // The budget browser has no key: no link (no share button).
+  assert.equal(panelHref({ kind: "budget" }), undefined);
 });
 
 test("Back/Forward opens or closes the panel to match the URL", () => {
@@ -67,10 +114,22 @@ test("Back/Forward opens or closes the panel to match the URL", () => {
     action: "open",
     level: result,
   });
-  // No key: close a result or programme panel; keep levels without a key.
+  const office = { kind: "office", section: "section:3", entity: "dppa" };
+  assert.deepEqual(panelOnPopstate("?office=3:dppa", office), {
+    action: "keep",
+  });
+  assert.deepEqual(panelOnPopstate("?section=3", office), {
+    action: "open",
+    level: { kind: "section", id: "section:3" },
+  });
+  // No key: close a panel that has one; keep the budget browser (no key).
   assert.deepEqual(panelOnPopstate("?for=none", result), { action: "close" });
   assert.deepEqual(panelOnPopstate("", unit), { action: "close" });
-  assert.deepEqual(panelOnPopstate("", { kind: "section", id: "3" }), {
+  assert.deepEqual(panelOnPopstate("", office), { action: "close" });
+  assert.deepEqual(panelOnPopstate("", { kind: "section", id: "section:3" }), {
+    action: "close",
+  });
+  assert.deepEqual(panelOnPopstate("", { kind: "budget" }), {
     action: "keep",
   });
   assert.deepEqual(panelOnPopstate("", undefined), { action: "keep" });

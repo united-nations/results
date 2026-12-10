@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Local logos. */
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -21,30 +21,24 @@ import {
 } from "./ResultItem";
 import { HighlightText } from "./HighlightText";
 import type { CardVersion } from "./OrganizationsSwitcher";
-import {
-  firstSlide,
-  slideStep,
-  useRotatingCard,
-  type SlideState,
-} from "./Rotation";
+import { firstSlide, slideStep, type SlideState } from "./slides";
 import { withBasePath } from "@/lib/paths";
 import {
-  entityColor,
   entityTitle,
   logoOf,
   monogram,
   placeholderText,
   plainName,
   secretariatLinks,
-  toneStyle,
   year,
   type Entity,
 } from "./model";
 import styles from "./orgs.module.css";
 
 /** The organization's logo (UN System Chart, or researched: see
- * data/sources/org-logos.json); the acronym monogram on the tint of its
- * largest Goal where no logo is known. */
+ * data/sources/org-logos.json); where no logo is known, the acronym on
+ * the same quiet warm grey as the report pills (owner, 10 Dec 2026: one
+ * colour for all, no Goal colours). */
 export function EntityLogo({
   entity,
   size = "md",
@@ -59,7 +53,6 @@ export function EntityLogo({
       className={styles.logo}
       data-size={size}
       data-image={logo ? "" : undefined}
-      style={toneStyle(entityColor(entity))}
     >
       {logo ? (
         <img
@@ -118,13 +111,16 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
 /** One organization, in the same three rows on every card (the rows line
  * up across a grid row, see .card in orgs.module.css):
  * 1. logo, acronym and plain name;
- * 2. the result frame (a tinted box): version "one" shows one result and
- *    "All results"; version "browse" shows the results one at a time with
- *    Previous and Next buttons. Organizations without 2025 results show
- *    their 2024 highlight, marked as a placeholder;
+ * 2. the result frame (a quiet warm grey box, the same for every
+ *    organization): version "one" shows one result; version "browse"
+ *    shows the results one at a time with small Previous and Next
+ *    buttons and a "2 / 7" counter. Both end with "All 7 results" (or
+ *    "Details" for one result), which opens the panel at its results.
+ *    Organizations without 2025 results show their 2024 highlight,
+ *    marked as a placeholder;
  * 3. quiet grey link pills.
- * No money and no count on the card. The acronym opens the panel; the
- * whole card is its click target. */
+ * No money on the card. The acronym opens the panel; the whole card is
+ * its click target. */
 export function EntityCard({
   entity,
   goal,
@@ -144,19 +140,16 @@ export function EntityCard({
   const docs = documentLinks(entity, results);
   const internal = secretariatLinks[entity.code] ?? [];
   const own = results?.results2025 ?? [];
-  const browse = version !== "one" && own.length > 1;
-  // Version "live": the whole card holds the rotation on hover and focus.
-  const stepRef = useRef<() => void>(null);
-  const { rotating, stop, cardProps } = useRotatingCard(
-    version === "live" && browse,
-    () => stepRef.current?.(),
+  const browse = version === "browse" && own.length > 1;
+  const all = (
+    <AllResults
+      entity={entity}
+      count={own.length}
+      onAll={() => onOpen(entity, "results")}
+    />
   );
   return (
-    <article
-      {...cardProps}
-      className={styles.card}
-      style={toneStyle(entityColor(entity))}
-    >
+    <article className={styles.card}>
       <div className={styles.cardHead}>
         <EntityLogo entity={entity} />
         <div className="min-w-0">
@@ -177,24 +170,20 @@ export function EntityCard({
       </div>
 
       {own.length === 0 ? (
-        <Placeholder entity={entity} results={results} />
+        <Placeholder entity={entity} results={results} all={all} />
       ) : browse ? (
         <BrowseResults
           // A new Goal starts again at its first result.
           key={goal ?? "all"}
           entity={entity}
           results={orderedForCard(own, goal)}
-          live={version === "live"}
-          rotating={rotating}
-          stepRef={stepRef}
-          onUserStep={stop}
+          all={all}
         />
       ) : (
-        <OneResult
-          result={cardResult(own, goal)!}
-          more={own.length > 1}
-          onAll={() => onOpen(entity, "results")}
-        />
+        <div className={styles.frame}>
+          <ResultText result={cardResult(own, goal)!} />
+          <div className={styles.frameFoot}>{all}</div>
+        </div>
       )}
 
       <div className={styles.cardDocs}>
@@ -230,93 +219,65 @@ function ResultText({ result }: { result: ExtractedResult }) {
   );
 }
 
-/** Version "one": the best result, then a quiet "All results" that opens
- * the panel at its results. The title button already opens the panel, so
- * this is a pointer target only (no second tab stop, hidden from screen
- * readers). */
-function OneResult({
-  result,
-  more,
+/** "All 7 results" ("Details" for one result): a quiet text link at the
+ * foot of the frame that opens the panel at its results heading. It says
+ * that the card opens and that it holds more (owner, 10 Dec 2026). It
+ * sits above the card's click overlay; the card's hover underlines it.
+ * A real button (its own tab stop): it goes to the results, while the
+ * title opens the panel at its top. */
+function AllResults({
+  entity,
+  count,
   onAll,
 }: {
-  result: ExtractedResult;
-  more: boolean;
+  entity: Entity;
+  count: number;
   onAll: () => void;
 }) {
+  // 0 (2024 placeholder) or 1 result: "Details".
+  const text = count > 1 ? `All ${count} results` : "Details";
   return (
-    <div className={styles.frame}>
-      <ResultText result={result} />
-      {more && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden
-          className={styles.frameMore}
-          onClick={onAll}
-        >
-          All results
-          <ChevronRight aria-hidden />
-        </button>
-      )}
-    </div>
+    <button
+      type="button"
+      className={styles.frameMore}
+      aria-haspopup="dialog"
+      aria-label={`${text} of ${entityTitle(entity)}`}
+      onClick={onAll}
+    >
+      {text}
+      <ChevronRight aria-hidden />
+    </button>
   );
 }
 
-/** Most dots the frame shows; with more results it shows a "3 / 14"
- * counter instead (no silent cut). Both only mark the position; they are
- * not buttons. */
-const maxDots = 12;
-
 /** Version "browse": the WAI-ARIA APG basic carousel. A group ("Results of
  * WFP", roledescription carousel) with one slide per result ("3 of 11");
- * Previous and Next buttons (wrap around; no arrow keys, no swipe, no
- * automatic change). All slides sit in one grid cell, so the frame is as
- * tall as the longest one and never jumps; hidden slides are invisible
- * and inert. A step moves the text: the old one slides out to the left,
- * the new one slides in from the right ("Previous": the reverse), in a clipped
- * cell (transform and opacity only); the dot moves on. A polite live
- * region names the new slide after a button press only, with the position
- * and the text. Version "live" uses the same carousel; the page clock
- * steps it too (a slower slide), and its live region is off while it
- * rotates. */
+ * small Previous and Next buttons round a "3 / 11" counter (wrap around;
+ * no arrow keys, no swipe, no automatic change). All slides sit in one
+ * grid cell, so the frame is as tall as the longest one and never jumps;
+ * hidden slides are invisible and inert. A step moves the text: the old
+ * one slides out to the left, the new one slides in from the right
+ * ("Previous": the reverse), in a clipped cell (transform and opacity
+ * only). A polite live region names the new slide after a button press,
+ * with the position and the text. "All 11 results" at the right end. */
 function BrowseResults({
   entity,
   results,
-  live,
-  rotating,
-  stepRef,
-  onUserStep,
+  all,
 }: {
   entity: Entity;
   results: ExtractedResult[];
-  /** Version "live": the page clock also steps it through `stepRef`
-   * (Rotation.tsx, held by the card); an automatic step is never
-   * announced. */
-  live: boolean;
-  /** It may change by itself now: its live region is off. */
-  rotating: boolean;
-  stepRef: RefObject<(() => void) | null>;
-  /** A reader's own step: the card stops rotating (APG). */
-  onUserStep: () => void;
+  /** The "All N results" link. */
+  all: ReactNode;
 }) {
   const [slide, setSlide] = useState<SlideState>(firstSlide);
   const [announce, setAnnounce] = useState("");
   const id = useId();
   const count = results.length;
   const index = slide.index;
-  useEffect(() => {
-    stepRef.current = () => {
-      setSlide((state) => slideStep(state, 1, count, "auto"));
-      setAnnounce("");
-    };
-    return () => {
-      stepRef.current = null;
-    };
-  }, [stepRef, count]);
   const title = entityTitle(entity);
   const go = (step: 1 | -1) => {
-    const next = slideStep(slide, step, count, "user");
-    if (live) onUserStep();
+    const next = slideStep(slide, step, count);
     setSlide(next);
     // The position and the text, so that no one must move back to read it.
     setAnnounce(
@@ -329,13 +290,11 @@ function BrowseResults({
       role="group"
       aria-roledescription="carousel"
       aria-label={`Results of ${title}`}
-      data-live={live || undefined}
     >
       <div
         id={`${id}-slides`}
         className={styles.slides}
         data-dir={slide.from === null ? undefined : slide.dir}
-        data-by={slide.by}
       >
         {results.map((result, at) => (
           <div
@@ -353,41 +312,32 @@ function BrowseResults({
         ))}
       </div>
       <div className={styles.frameFoot}>
-        <button
-          type="button"
-          className={styles.slideButton}
-          aria-controls={`${id}-slides`}
-          aria-label="Previous result"
-          onClick={() => go(-1)}
-        >
-          <ChevronLeft aria-hidden />
-        </button>
-        {count <= maxDots ? (
-          <span aria-hidden className={styles.dots}>
-            {results.map((result, at) => (
-              <span
-                key={result.id}
-                className={styles.dot}
-                data-current={at === index || undefined}
-              />
-            ))}
-          </span>
-        ) : (
-          // Too many for dots: a small "3 / 14" (the slides name it).
+        <div className={styles.stepper}>
+          <button
+            type="button"
+            className={styles.slideButton}
+            aria-controls={`${id}-slides`}
+            aria-label="Previous result"
+            onClick={() => go(-1)}
+          >
+            <ChevronLeft aria-hidden />
+          </button>
+          {/* The slides name the position ("3 of 11"). */}
           <span aria-hidden className={styles.counter}>
             {index + 1} / {count}
           </span>
-        )}
-        <button
-          type="button"
-          className={styles.slideButton}
-          aria-controls={`${id}-slides`}
-          aria-label="Next result"
-          onClick={() => go(1)}
-        >
-          <ChevronRight aria-hidden />
-        </button>
-        <span className="sr-only" aria-live={rotating ? "off" : "polite"}>
+          <button
+            type="button"
+            className={styles.slideButton}
+            aria-controls={`${id}-slides`}
+            aria-label="Next result"
+            onClick={() => go(1)}
+          >
+            <ChevronRight aria-hidden />
+          </button>
+        </div>
+        {all}
+        <span className="sr-only" aria-live="polite">
           {announce}
         </span>
       </div>
@@ -396,13 +346,16 @@ function BrowseResults({
 }
 
 /** No 2025 results yet: the 2024 highlight, marked as a placeholder, else
- * a short note. */
+ * a short note; then "Details" (review V-impl1 S1). */
 function Placeholder({
   entity,
   results,
+  all,
 }: {
   entity: Entity;
   results?: OrgResults;
+  /** "Details": the card opens the panel too. */
+  all: ReactNode;
 }) {
   const lead = results?.lead ?? null;
   if (lead)
@@ -422,6 +375,7 @@ function Placeholder({
           )}
           <HighlightText record={lead} />
         </p>
+        <div className={styles.frameFoot}>{all}</div>
       </div>
     );
   return (
@@ -430,6 +384,7 @@ function Placeholder({
         No {year} results yet. We are still researching the {year} results of{" "}
         {entity.code}.
       </p>
+      <div className={styles.frameFoot}>{all}</div>
     </div>
   );
 }

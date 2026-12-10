@@ -130,7 +130,7 @@ function CategoryTabs({
           >
             <span
               className={cn(
-                "text-xs font-semibold tracking-[0.12em] uppercase",
+                "text-sm font-semibold",
                 active ? "text-white/80" : "text-muted-foreground",
               )}
             >
@@ -275,7 +275,7 @@ export function SecretariatDeliverables({
         return (
           <div key={code} className="mt-14">
             <header className="mb-2">
-              <p className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              <p className="text-sm font-semibold text-muted-foreground">
                 {code} · {formatCount(rows.length)} outputs
               </p>
               <SectionTitle className="mt-2">

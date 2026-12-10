@@ -4,8 +4,11 @@ import { Suspense, useCallback, useEffect, useRef } from "react";
 import { FlaskConical } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SourcesToggle } from "@/components/sources/SourceOverlayLoader";
-import { HeaderSwitch } from "@/components/site/HeaderVersion";
-import { headerParam } from "@/components/site/header-version";
+import { SiteSwitches } from "@/components/site/HeaderVersion";
+import {
+  siteSwitches,
+  type SiteSwitchParam,
+} from "@/components/site/header-version";
 import { carryParams } from "@/lib/carry-params";
 import { cn } from "@/lib/utils";
 
@@ -53,11 +56,12 @@ export function useVariantSelection<T extends { id: string }>(
       // with history.replaceState, so read the live URL).
       if (new URLSearchParams(window.location.search).get("sources") === "1")
         next.set("sources", "1");
-      // The header version is site-wide (see site/header-version.ts).
-      const header = new URLSearchParams(window.location.search).get(
-        headerParam,
-      );
-      if (header !== null) next.set(headerParam, header);
+      // The pre-paint versions (site/header-version.ts) stay.
+      const live = new URLSearchParams(window.location.search);
+      for (const { param: key } of siteSwitches) {
+        const value = live.get(key);
+        if (value !== null) next.set(key, value);
+      }
       const query = next.toString();
       router.replace(`${pathname}${query ? `?${query}` : ""}`, {
         scroll: false,
@@ -76,7 +80,12 @@ type BarProps = {
   carry?: readonly string[];
   /** Query key of the versions (default "view"; see useVariantSelection). */
   param?: string;
+  /** The pre-paint switches that act on this page (default: the section
+   * header only). */
+  switches?: readonly SiteSwitchParam[];
 };
+
+const headerOnly: readonly SiteSwitchParam[] = ["header"];
 
 function LiveBar(props: BarProps) {
   const { active, select } = useVariantSelection(
@@ -91,6 +100,7 @@ function LiveBar(props: BarProps) {
 function BarView({
   options,
   groups,
+  switches = headerOnly,
   active,
   select,
 }: BarProps & {
@@ -125,7 +135,7 @@ function BarView({
           ref={row}
           className="flex [scrollbar-width:none] items-center gap-x-5 gap-y-2 overflow-x-auto max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)] max-sm:px-4 md:flex-wrap [&::-webkit-scrollbar]:hidden"
         >
-          <p className="flex shrink-0 items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-white/55 uppercase">
+          <p className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-white/55">
             <FlaskConical aria-hidden className="size-3.5" />
             Prototype
           </p>
@@ -178,7 +188,7 @@ function BarView({
                 })}
             </div>
           ))}
-          <HeaderSwitch />
+          <SiteSwitches params={switches} />
           <SourcesToggle className="ms-auto inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs whitespace-nowrap text-white/80 ring-1 ring-white/15 ring-inset hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#1b1a17]" />
         </div>
         {/* The description of the chosen view: in each pill's tooltip, and

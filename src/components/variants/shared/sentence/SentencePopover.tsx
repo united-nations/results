@@ -177,7 +177,7 @@ export function PopoverHeading({
 }) {
   return (
     <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4 pb-2">
-      <span className="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+      <span className="text-sm font-semibold text-muted-foreground">
         {children}
       </span>
       {aside}

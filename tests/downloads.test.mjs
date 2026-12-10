@@ -510,7 +510,7 @@ test("the download pill, its panel and the no-script links", async () => {
   assert.equal((panel.match(/ download="/g) ?? []).length, 3);
   assert.match(panel, /All 951 results/);
   assert.match(panel, /Filters on this page do not change the files/);
-  assert.match(panel, /1\.6 MB/);
+  assert.match(panel, /1\.5 MB/);
   assert.match(panel, /Figure data/);
   assert.match(panel, /in the JSON file only|the CSV file holds this table/);
   assert.match(panel, /MIT licence/);

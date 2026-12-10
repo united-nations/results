@@ -66,6 +66,10 @@ const detailNumber = new Intl.NumberFormat("en", {
 
 type Side = "primary" | "secondary";
 
+/** The @un-eosg/ui table header is uppercase and tracked; r11: no
+ * all-caps on this site. */
+export const sentenceCase = "normal-case tracking-normal";
+
 /** A time chart of budget values. Series on two value axes (a figure that
  * prints a left and a right axis, e.g. Fig. 31.II.II: a count and a
  * percentage) get one scale per side, as printed: the left scale for the
@@ -75,12 +79,17 @@ export function BudgetTimeChart({
   label,
   series,
   percent = false,
+  highlightYear,
 }: {
   label: string;
   series: TimeSeries[];
   /** One axis: the values are percentages. With two axes, each side is a
    * percentage scale when all its series are. */
   percent?: boolean;
+  /** The latest reported year (r11: 2025): its x label 600 in the area
+   * ink, its points one unit larger, a dashed guide at that year. Only
+   * when the chart has the year. */
+  highlightYear?: number;
 }) {
   const points = series.flatMap((item) => item.points);
   const years = [
@@ -142,6 +151,12 @@ export function BudgetTimeChart({
     colors[metrics.indexOf(metricKey(item)) % colors.length];
   const gap = (point: TimePoint, previous: TimePoint) =>
     point.year - previous.year > 1;
+  const marked =
+    highlightYear !== undefined &&
+    years.some(([year]) => year === highlightYear)
+      ? highlightYear
+      : undefined;
+  const markInk = "var(--area-ink, var(--data-ink))";
 
   return (
     <ChartFrame
@@ -211,10 +226,12 @@ export function BudgetTimeChart({
             <Table aria-label={`${label} values`}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Year</TableHead>
-                  <TableHead>Series</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead numeric>Value</TableHead>
+                  <TableHead className={sentenceCase}>Year</TableHead>
+                  <TableHead className={sentenceCase}>Series</TableHead>
+                  <TableHead className={sentenceCase}>Status</TableHead>
+                  <TableHead numeric className={sentenceCase}>
+                    Value
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -279,16 +296,28 @@ export function BudgetTimeChart({
               {suffixOf("secondary")}
             </text>
           ))}
+        {marked !== undefined && (
+          <path
+            d={`M ${x(marked)} ${baseline - 150} V ${baseline}`}
+            stroke={markInk}
+            strokeWidth="1"
+            strokeDasharray="3 3"
+            aria-hidden
+          />
+        )}
         {years.map(([year, period], index) =>
           years.length <= 7 ||
           index === 0 ||
           index === years.length - 1 ||
-          index % Math.ceil(years.length / 6) === 0 ? (
+          index % Math.ceil(years.length / 6) === 0 ||
+          year === marked ? (
             <text
               key={year}
               x={x(year)}
               y={baseline + 18}
               textAnchor="middle"
+              fontWeight={year === marked ? 600 : undefined}
+              style={year === marked ? { fill: markInk } : undefined}
               className={cn(
                 typography.caption,
                 "fill-current tabular-nums max-sm:text-base",
@@ -345,7 +374,7 @@ export function BudgetTimeChart({
                   <circle
                     cx={x(point.year)}
                     cy={y(point.value, sideOf(item))}
-                    r="3.7"
+                    r={point.year === marked ? "4.7" : "3.7"}
                     stroke={color(item)}
                     strokeWidth="1.8"
                     fill={

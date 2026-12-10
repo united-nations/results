@@ -6,6 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@un-eosg/ui/components/data-table";
+import { sentenceCase } from "@/components/BudgetTimeChart";
 import { figureDisplayRows } from "@/lib/budget-time-series";
 import type { BudgetResult } from "@/lib/programme-budget";
 
@@ -25,9 +26,11 @@ export function BudgetFigureTable({
     <Table aria-label={`${label} data`}>
       <TableHeader>
         <TableRow>
-          <TableHead>Series</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead numeric>Value</TableHead>
+          <TableHead className={sentenceCase}>Series</TableHead>
+          <TableHead className={sentenceCase}>Category</TableHead>
+          <TableHead numeric className={sentenceCase}>
+            Value
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

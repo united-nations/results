@@ -5,13 +5,14 @@ import { resultCountText } from "@/lib/result-counts";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
 import { sisterSites } from "@/components/look/sites";
+import type { PanelShare } from "@/components/look/SidePanel";
 import {
-  PanelDisclosure,
   PanelFact,
   PanelFacts,
   PanelLink,
   PanelLinks,
   PanelMeta,
+  PanelReadMore,
   PanelSection,
   PanelSections,
   PanelText,
@@ -27,7 +28,11 @@ import {
   type Money as MoneyData,
   type OfficeMoney,
 } from "../shared/money";
-import { sectionMandatesHref } from "@/lib/secretariat-mandates";
+import {
+  officeMandates,
+  sectionMandatesHref,
+  type MandateScope,
+} from "@/lib/secretariat-mandates";
 import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
@@ -43,11 +48,13 @@ import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
 import { SourceText, sourceTextMark } from "../shared/card/SourceText";
-import { OfficeEvaluations } from "./Evaluations";
-import { sourceGroups } from "../shared/card/text";
+import { OfficeEvaluations, OfficeEvaluationsPointer } from "./Evaluations";
+import { sourceGroups, type SourceGroup } from "../shared/card/text";
 
 /** Name of the site that the money link opens (same as ProgrammePage). */
-const openSiteName = sisterSites.find((site) => site.id === "open")!.name;
+export const openSiteName = sisterSites.find(
+  (site) => site.id === "open",
+)!.name;
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -75,36 +82,56 @@ function useFunding(
   }, [unit, budget, mandates]);
 }
 
-export type AreaTotal = {
-  /** The money of the programme's budget section (sectionShareBase). */
-  money: MoneyData;
-  /** What the money is, after "of the $X": "expenditure of Section 9,
-   * Economic and social affairs". */
-  phrase: string;
-  /** The chapter's headline names peacekeeping (not in this money). */
-  peacekeeping: boolean;
-};
+/** "26 mandates" / "1 mandate". */
+export function mandateCount(count: number) {
+  return `${count.toLocaleString("en")} ${count === 1 ? "mandate" : "mandates"}`;
+}
 
-/** The facts row of a programme (r10 kit, R1 #14 and #18): 2025
- * expenditure (with its share of the section, the office rest, and the
- * link to Open UN; no funding section of its own) and the mandates. No
+/** One mandates fact: the count and the link to the list on
+ * mandates.un.org. */
+export function MandatesFact({
+  label,
+  scope,
+}: {
+  label: ReactNode;
+  scope: MandateScope;
+}) {
+  return (
+    <PanelFact
+      label={label}
+      value={scope.count.toLocaleString("en")}
+      link={
+        <PanelLink href={scope.href} external>
+          See them on mandates.un.org
+        </PanelLink>
+      }
+    />
+  );
+}
+
+/** The facts row of a programme (r11, owner 10 Dec 2026): the 2025
+ * expenditure (the amount and the link to Open UN; no share of a section
+ * or office anywhere) and the mandates. A subprogramme for which the
+ * budget prints no mandate list of its own shows the list of its office,
+ * said plainly ("The budget lists mandates for DPPA as a whole"). No
  * boxes. The result count is the hint of the results section. */
 function Facts({
   unit,
   edition,
   budget,
   mandates,
-  areaTotal,
   unitMoney,
   office,
   noMoney,
+  peacekeeping,
 }: {
   unit: ProgrammeUnit;
   /** Words for a programme without its own figure (from the tile). */
   noMoney: string;
-  areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;
+  /** The chapter's headline names peacekeeping (not in this money). */
+  peacekeeping: boolean;
 } & Shared) {
   const funding = useFunding(unit, budget, mandates);
   const year = edition - 2;
@@ -114,30 +141,35 @@ function Facts({
   const whole = officeTotal(budget, unit.entity.id);
   const forOffice = !unitMoney && Boolean(whole);
   const shown = unitMoney ?? whole;
-  const share =
-    unitMoney &&
-    areaTotal &&
-    !unitMoney.chf &&
-    !areaTotal.money.chf &&
-    areaTotal.money.usd > 0
-      ? (unitMoney.usd / areaTotal.money.usd) * 100
-      : null;
+  const acronym = entityLabel(unit.entity);
   const single =
     funding.scopes.length === 1 && !funding.unmatched
       ? funding.scopes[0]
       : null;
-  // The share stays visible; the other notes of the figure are behind
-  // one mark beside its label (V1 #15).
-  const shareNote =
-    share !== null && areaTotal
-      ? `${share < 0.1 ? "Less than 0.1%" : `${Math.round(share * 10) / 10}%`} of the ${formatMoneyOn(areaTotal.money)} ${areaTotal.phrase}.`
-      : null;
+  // No mandate list of the subprogramme's own (A/81/6 prints sub-lists
+  // only for some subprogrammes; 37 have none): the office's list.
+  let officeScope: MandateScope | null = null;
+  if (single && single.count === 0) {
+    if (!unit.section)
+      throw new Error(`Programme unit ${unit.key} has no budget section`);
+    const scopes = officeMandates(
+      mandates,
+      unit.section.number,
+      unit.entity.id,
+    );
+    officeScope = scopes.find((scope) => scope.count > 0) ?? null;
+    if (!officeScope)
+      throw new Error(
+        `No mandates for ${unit.key}, and none for its office (${unit.section.number}:${unit.entity.id})`,
+      );
+  }
+  // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     unitMoney &&
       office?.rest &&
-      `${entityLabel(unit.entity)} also reports ${formatMoneyOn(office.rest)} not split by programme${whole ? ` (whole office: ${formatMoneyOn(whole)})` : ""}.`,
+      `${acronym} also reports ${formatMoneyOn(office.rest)} not split by programme${whole ? ` (whole office: ${formatMoneyOn(whole)})` : ""}.`,
     shown && `${moneySplit(shown)}.`,
-    areaTotal?.peacekeeping && peacekeepingNote,
+    peacekeeping && peacekeepingNote,
   ].filter((note): note is string => Boolean(note));
   return (
     <div>
@@ -145,7 +177,7 @@ function Facts({
         <PanelFact
           label={
             forOffice
-              ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${entityLabel(unit.entity)})`
+              ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
               : `Expenditure in ${year}, all sources`
           }
           value={shown ? <MoneyFigure money={shown} /> : noMoney}
@@ -171,56 +203,56 @@ function Facts({
           }
         />
         {single && single.count > 0 && (
-          <PanelFact
-            label={single.count === 1 ? "mandate" : "mandates"}
-            value={single.count.toLocaleString("en")}
-            link={
-              <PanelLink href={single.href} external>
-                See them on mandates.un.org
-              </PanelLink>
-            }
+          <MandatesFact label="Mandates" scope={single} />
+        )}
+        {officeScope && (
+          <MandatesFact
+            label={`The budget lists mandates for ${acronym} as a whole`}
+            scope={officeScope}
           />
         )}
       </PanelFacts>
-      {shareNote && <PanelMeta>{shareNote}</PanelMeta>}
-      {single && single.count === 0 && (
-        <PanelLinks label="Mandates">
-          <PanelLink href={single.href} external>
-            See the mandates on mandates.un.org
-          </PanelLink>
-        </PanelLinks>
-      )}
       {!single && funding.scopes.length > 0 && (
-        <PanelLinks label="Mandates">
-          {funding.scopes.map((scope) => (
-            <PanelLink
-              key={scope.href}
-              href={scope.href}
-              external
-              description={
-                scope.count > 0
-                  ? `${scope.count.toLocaleString("en")} ${scope.count === 1 ? "mandate" : "mandates"}`
-                  : undefined
-              }
-            >
-              {scope.label}
-            </PanelLink>
-          ))}
-        </PanelLinks>
+        <>
+          <PanelMeta>Mandates the budget lists</PanelMeta>
+          <PanelLinks label="Mandates the budget lists">
+            {funding.scopes.map((scope) => (
+              <PanelLink
+                key={scope.href}
+                href={scope.href}
+                external
+                description={
+                  scope.count > 0 ? mandateCount(scope.count) : undefined
+                }
+              >
+                {scope.label}
+              </PanelLink>
+            ))}
+          </PanelLinks>
+        </>
       )}
       {funding.scopes.length === 0 && funding.fallback && (
-        <PanelLinks label="Mandates">
-          <PanelLink href={funding.fallback} external>
-            Mandates of budget section {unit.section?.number}
-          </PanelLink>
-        </PanelLinks>
+        <>
+          <PanelMeta>Mandates the budget lists</PanelMeta>
+          <PanelLinks label="Mandates the budget lists">
+            <PanelLink href={funding.fallback} external>
+              Mandates of budget section {unit.section?.number}
+            </PanelLink>
+          </PanelLinks>
+        </>
       )}
     </div>
   );
 }
 
 /** Loading or failure line of the budget texts (objective, strategy). */
-function TextState({ failed, retry }: { failed?: boolean; retry: () => void }) {
+export function TextState({
+  failed,
+  retry,
+}: {
+  failed?: boolean;
+  retry: () => void;
+}) {
   return (
     <p role="status" className="text-sm text-muted-foreground">
       {failed ? (
@@ -241,51 +273,115 @@ function TextState({ failed, retry }: { failed?: boolean; retry: () => void }) {
   );
 }
 
-/** The overview of a whole office (the overall orientation of its budget
- * section, before the subprogrammes), in full as in the budget, for the
- * panels of its subprogrammes and the budget section level: a closed
- * panel section (r10 kit) with `question` as its heading. Nothing when
- * the budget has no such text. */
-export function OfficeOverview({
-  entityId,
-  question,
+/** A long budget text in the one "Read more" of the panels: clipped to 4
+ * lines over 400 characters; open when a search word is inside, so every
+ * mark shows. The citations stay with the text (SourceText, not
+ * collapsible itself). */
+function LongText({
+  groups,
   query,
 }: {
-  entityId: string;
-  question: string;
+  groups: SourceGroup[];
   query?: string | null;
 }) {
-  const file = useEntityFile(entityId);
-  if (!file.entity) return file.failed ? <TextState {...file} /> : null;
+  const text = groups.flatMap((group) => group.paragraphs).join(" ");
+  const words = (query ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 1);
+  const lower = text.toLowerCase();
   return (
-    <OfficeOverviewText
-      entity={file.entity}
-      question={question}
-      query={query}
-    />
+    <PanelReadMore
+      length={text.length}
+      reveal={words.some((word) => lower.includes(word))}
+      revealKey={query ?? ""}
+    >
+      <PanelText>
+        <SourceText
+          groups={groups}
+          query={query}
+          collapsible={false}
+          cite={groups.length === 1 ? "none" : "inline"}
+        />
+      </PanelText>
+    </PanelReadMore>
   );
 }
 
-function OfficeOverviewText({
+/** "What does it do?": the office's "Mandates and background" as printed
+ * (paragraph numbers left out; citation and "Show original" with them).
+ * Long texts start clipped ("Read more"). Nothing when the budget
+ * prints none for the office (no placeholder). */
+export function OfficeBackground({
   entity,
-  question,
   query,
 }: {
   entity: BudgetEntity;
-  question: string;
   query?: string | null;
 }) {
-  const contents = unitContents(entity);
-  const objectives = sourceGroups(contents, "objectives");
-  const strategy = sourceGroups(contents, "strategy");
-  if (!objectives.length && !strategy.length) return null;
+  const groups: SourceGroup[] = (entity.mandatesAndBackground ?? []).map(
+    (part) => ({
+      title: null,
+      paragraphs: [part.text],
+      source: part.source,
+      symbol: part.symbol,
+      origin: part.blocks,
+    }),
+  );
+  if (!groups.length) return null;
   return (
-    <PanelDisclosure question={question}>
-      <PanelText>
-        <SourceText groups={objectives} query={query} collapsible={false} />
-        <SourceText groups={strategy} query={query} collapsible={false} />
-      </PanelText>
-    </PanelDisclosure>
+    <PanelSection
+      question="What does it do?"
+      source={sourceTextMark(groups, "Source of the mandates and background")}
+    >
+      <LongText groups={groups} query={query} />
+    </PanelSection>
+  );
+}
+
+/** "What does it aim for, and how?": the objective and the strategy of a
+ * programme unit together (the strategy is the "how" of the objective),
+ * at the body size, after the results. Long texts start clipped. */
+function Aims({
+  contents,
+  query,
+  question = "What does it aim for, and how?",
+}: {
+  contents: ReturnType<typeof unitContents>;
+  query?: string | null;
+  question?: string;
+}) {
+  const groups = [
+    ...sourceGroups(contents, "objectives"),
+    ...sourceGroups(contents, "strategy"),
+  ];
+  if (!groups.length) return null;
+  return (
+    <PanelSection
+      question={question}
+      source={sourceTextMark(groups, "Source of the objective and strategy")}
+    >
+      <LongText groups={groups} query={query} />
+    </PanelSection>
+  );
+}
+
+/** "How does it work?" on the office panel: the office's own objective
+ * and strategy (its "Overall orientation" after "Mandates and
+ * background"; DPPA paras 3.I.3–3.I.10). */
+export function OfficeAims({
+  entity,
+  query,
+}: {
+  entity: BudgetEntity;
+  query?: string | null;
+}) {
+  return (
+    <Aims
+      contents={unitContents(entity)}
+      query={query}
+      question="How does it work?"
+    />
   );
 }
 
@@ -301,19 +397,28 @@ type ProgrammePanelProps = {
   /** The budget path above this programme (D4). */
   trail?: ReactNode;
   returnFocus?: ReturnFocus;
-  areaTotal: AreaTotal | null;
   unitMoney: MoneyData | null;
   office: OfficeMoney | null;
   noMoney: string;
+  /** The chapter's headline names peacekeeping (said beside the money). */
+  peacekeeping?: boolean;
+  /** Opens the office panel of this unit's office ("Who runs it?"). Absent
+   * when the unit is the office itself (an office without subprogrammes):
+   * its panel then holds the office texts and evaluations. */
+  onOpenOffice?: () => void;
+  /** "Copy link" of the panel. */
+  share?: PanelShare;
   /** The free-text search: its words are marked on the result cards and
    * in the budget texts. */
   query?: string | null;
 } & Shared &
   WithContext;
 
-/** Everything about one programme unit: the only place in this view with
- * objective, strategy, office, money and mandates. The objective and
- * strategy are the budget's own texts in full (no summary). */
+/** Everything about one programme unit (r11 order): money and mandates,
+ * what it achieved, what it aims for and how (objective and strategy, the
+ * budget's own texts), who runs it and its evaluations. Office texts stand
+ * only on the office panel (a subprogramme links to it), except for an
+ * office without subprogrammes, whose panel this is. */
 export function ProgrammePanel(props: ProgrammePanelProps) {
   return props.unit ? (
     <ProgrammePanelBody {...props} unit={props.unit} />
@@ -329,10 +434,12 @@ function ProgrammePanelBody({
   backLabel = "All results",
   trail,
   returnFocus,
-  areaTotal,
   unitMoney,
   office,
   noMoney,
+  peacekeeping = false,
+  onOpenOffice,
+  share,
   edition,
   budget,
   mandates,
@@ -351,8 +458,8 @@ function ProgrammePanelBody({
   const contents = file.entity
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
-  const objectives = sourceGroups(contents, "objectives");
-  const strategy = sourceGroups(contents, "strategy");
+  const isOffice = !onOpenOffice;
+  const section = unit.section ? `Section ${unit.section.number}` : null;
   return (
     <Drawer
       open
@@ -361,47 +468,40 @@ function ProgrammePanelBody({
       backLabel={backLabel}
       trail={trail}
       returnFocus={returnFocus}
-      eyebrow={story.title}
+      level={[
+        unit.subprogrammeId && unit.number !== undefined
+          ? `Subprogramme ${unit.number}`
+          : "Office",
+        section,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      share={share}
       title={unitDisplayName(unit)}
       color={story.color}
       subtitle={
-        <p>
-          {unit.subprogrammeId && unit.number !== undefined && (
-            <span>Subprogramme {unit.number} of the </span>
-          )}
-          {unit.entity.name}
-          {acronym !== unit.entity.name && (
-            <span className="font-semibold"> · {acronym}</span>
-          )}
-        </p>
+        unit.subprogrammeId ? (
+          <p>
+            {unit.entity.name}
+            {acronym !== unit.entity.name && ` (${acronym})`}
+          </p>
+        ) : acronym !== unitDisplayName(unit) ? (
+          <p>{acronym}</p>
+        ) : undefined
       }
     >
       <PanelSections>
         {!file.entity && <TextState {...file} />}
         <Facts
-          areaTotal={areaTotal}
           unitMoney={unitMoney}
           office={office}
           noMoney={noMoney}
+          peacekeeping={peacekeeping}
           unit={unit}
           edition={edition}
           budget={budget}
           mandates={mandates}
         />
-        {objectives.length > 0 && (
-          <PanelSection
-            question="What does it aim to achieve?"
-            source={sourceTextMark(objectives, "Source of the objective")}
-          >
-            <SourceText
-              key={unit.key}
-              groups={objectives}
-              query={query}
-              lead
-              cite={objectives.length === 1 ? "none" : "inline"}
-            />
-          </PanelSection>
-        )}
         <PanelSection
           id="programme-results"
           question="What did it achieve?"
@@ -431,33 +531,41 @@ function ProgrammePanelBody({
             ))}
           </ul>
         </PanelSection>
-        {strategy.length > 0 && (
-          <PanelSection
-            question="How does it work?"
-            source={sourceTextMark(strategy, "Source of the strategy")}
-          >
-            <PanelText>
-              <SourceText
-                key={unit.key}
-                groups={strategy}
-                query={query}
-                cite={strategy.length === 1 ? "none" : "inline"}
-              />
-            </PanelText>
-          </PanelSection>
-        )}
-        {unit.subprogrammeId && file.entity && (
-          <OfficeOverviewText
-            key={unit.key}
+        {isOffice && file.entity && (
+          <OfficeBackground
+            key={`background-${unit.key}`}
             entity={file.entity}
-            question={`About ${acronym}`}
             query={query}
           />
         )}
-        <OfficeEvaluations
-          key={`evaluations-${unit.entity.id}`}
-          entityId={unit.entity.id}
-        />
+        <Aims key={`aims-${unit.key}`} contents={contents} query={query} />
+        {onOpenOffice && (
+          <PanelSection question="Who runs it?">
+            <PanelText>
+              <p>
+                {unit.subprogrammeId
+                  ? `Subprogramme ${unit.number} of the ${unit.entity.name}.`
+                  : `Run by the ${unit.entity.name}.`}
+              </p>
+            </PanelText>
+            <PanelLinks>
+              <PanelLink onClick={onOpenOffice}>About {acronym}</PanelLink>
+            </PanelLinks>
+          </PanelSection>
+        )}
+        {onOpenOffice ? (
+          <OfficeEvaluationsPointer
+            key={`evaluations-${unit.entity.id}`}
+            entityId={unit.entity.id}
+            office={acronym}
+            onOpenOffice={onOpenOffice}
+          />
+        ) : (
+          <OfficeEvaluations
+            key={`evaluations-${unit.entity.id}`}
+            entityId={unit.entity.id}
+          />
+        )}
       </PanelSections>
     </Drawer>
   );

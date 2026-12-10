@@ -1,0 +1,146 @@
+/* Rows of the budget panels (budget browser, section, office): one row
+   per section, office or programme. The look follows the panel body
+   style of ?panel= (html[data-panel], site/header-version.ts):
+   - b (default, no attribute): a list with hairlines between rows, no
+     boxes, as mandates.un.org;
+   - a: white cards with a soft shadow on the warm body (the earlier look);
+   - c: the sections are bordered cards (kit); rows stay a hairline list.
+   One reading size (16/1.5) for the row name; meta 14 muted. */
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--panel-rule, var(--border));
+}
+.rows > li + li {
+  border-top: 1px solid var(--panel-rule, var(--border));
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem;
+  text-align: start;
+  font-size: var(--panel-body, 1rem);
+  line-height: var(--panel-body-leading, 1.5);
+  color: var(--foreground);
+  background: transparent;
+}
+button.row {
+  cursor: pointer;
+}
+button.row:hover {
+  background: var(--muted);
+}
+button.row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.rowText {
+  min-width: 0;
+  flex: 1;
+}
+.rowDetail,
+.rowMeta {
+  display: block;
+  font-size: var(--panel-meta, 0.875rem);
+  line-height: var(--panel-meta-leading, 1.45);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.rowMeta {
+  margin-top: 0.125rem;
+}
+.rowTitle {
+  display: block;
+  text-wrap: pretty;
+  font-weight: 600;
+}
+.row[data-plain] .rowTitle {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--foreground) 80%, transparent);
+}
+.rowGlyph {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  color: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+/* An office inside "Which programmes does it cover?": its name as a row
+   of body size and weight (not a second heading level, R S8), the "About"
+   link beside it, then its programmes. */
+.group + .group {
+  margin-top: var(--panel-gap, 1.5rem);
+}
+.groupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--panel-body, 1rem);
+  line-height: var(--panel-body-leading, 1.5);
+}
+.groupName {
+  font-weight: 600;
+}
+.groupLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.25rem;
+  font-size: var(--panel-meta, 0.875rem);
+  font-weight: 500;
+  color: var(--link, var(--color-un-blue-text));
+}
+.groupLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.groupLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ?panel=a: white cards with a soft shadow on the warm body. */
+:global(html[data-panel="a"]) .rows {
+  display: grid;
+  gap: 0.5rem;
+  border-block: 0;
+}
+:global(html[data-panel="a"]) .rows > li + li {
+  border-top: 0;
+}
+:global(html[data-panel="a"]) .row {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: white;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+:global(html[data-panel="a"]) .row[data-plain] {
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: none;
+}
+:global(html[data-panel="a"]) button.row:hover {
+  background: white;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* ?panel=c: the question sections are the cards (panel-kit.module.css);
+   rows inside them stay the B list with hairlines (one level of boxes,
+   no boxes in boxes). */
+:global(html[data-panel="c"]) .rows {
+  display: block;
+  border-block: 0;
+}
+:global(html[data-panel="c"]) .rows > li + li {
+  border-top: 1px solid var(--panel-rule, var(--border));
+}

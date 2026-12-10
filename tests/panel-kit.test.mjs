@@ -199,3 +199,139 @@ test("disclosure row wraps (an open mark takes a full line); a closed one adds n
   assert.doesNotMatch(row, /nowrap/);
   assert.match(css, /\.content\[hidden\] \{\s*margin-top: 0;/);
 });
+
+test("r11: one Read more for every panel, 4 lines over 400 characters", () => {
+  const short = render(
+    h(kit.PanelReadMore, { length: kit.readMoreAt }, h("p", null, "Short")),
+  );
+  assert.doesNotMatch(short, /Read more|data-clipped/);
+  const long = render(
+    h(kit.PanelReadMore, { length: 900 }, h("p", null, "Long")),
+  );
+  assert.match(
+    long,
+    /<div id="([^"]+)" class="readMoreText" data-clipped="true">/,
+  );
+  const id = long.match(/<div id="([^"]+)"/)[1];
+  assert.match(
+    long,
+    new RegExp(
+      `<button type="button" class="readMore" aria-expanded="false" aria-controls="${id}">Read more`,
+    ),
+  );
+  // A search word inside: open from the start, so every mark shows.
+  const found = render(
+    h(kit.PanelReadMore, { length: 900, reveal: true }, "x"),
+  );
+  assert.doesNotMatch(found, /data-clipped/);
+  assert.match(found, /aria-expanded="true" aria-controls="[^"]+">Show less/);
+  assert.equal(kit.readMoreLines, 4);
+});
+
+test("r11: place text first, the map on the right", () => {
+  const html = render(h(kit.PanelPlace, { map: "MAP" }, "TEXT"));
+  assert.match(
+    html,
+    /<div class="place"><div class="placeText">TEXT<\/div><div class="placeMap">MAP<\/div><\/div>/,
+  );
+  const css = readFileSync("src/components/look/panel-kit.module.css", "utf8");
+  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 11rem;/);
+});
+
+test("r11: one type scale for all panels (16/1.5 body, 24px dividers)", () => {
+  const tokens = readFileSync("src/components/look/tokens.css", "utf8");
+  for (const [name, value] of [
+    ["--panel-title", "1.25rem"],
+    ["--panel-question", "1.125rem"],
+    ["--panel-body", "1rem"],
+    ["--panel-body-leading", "1.5"],
+    ["--panel-lead", "1rem"],
+    ["--panel-meta-leading", "1.45"],
+    ["--panel-gap", "1.5rem"],
+    ["--panel-rule", "var\\(--border\\)"],
+  ])
+    assert.match(tokens, new RegExp(`${name}: ${value};`), name);
+});
+
+// The ES module build, as SidePanel.tsx imports it (one Dialog context).
+const Dialog = await import("@radix-ui/react-dialog");
+const { PanelHeader } = await moduleAt("src/components/look/SidePanel.tsx");
+
+test("r11: the panel header – DetailPanel controls, sentence case, copy link", () => {
+  const header = (props) =>
+    render(
+      h(
+        Dialog.Root,
+        { open: true },
+        h(PanelHeader, {
+          title: "Strengthened capacity",
+          eyebrow: "Peace and security",
+          color: "#123456",
+          closeLabel: "Close result",
+          onClose: () => {},
+          ...props,
+        }),
+      ),
+    );
+  const html = header({ share: { label: "Copy link to this result" } });
+  assert.doesNotMatch(html, /uppercase/);
+  // Copy link before close (DetailPanelControls), 32px round buttons.
+  assert.match(
+    html,
+    /aria-label="Copy link to this result"[\s\S]*aria-label="Close result"/,
+  );
+  // The title takes the first focus (not "Copy link").
+  assert.match(html, /<h2 [^>]*tabindex="-1"[^>]*>Strengthened capacity<\/h2>/);
+  // "Link copied" is said in a live region that is there from the start.
+  assert.match(html, /<span role="status" class="sr-only"><\/span>/);
+  assert.match(
+    html,
+    /<span aria-hidden="true" class="dot"><\/span>Peace and security/,
+  );
+  // No share button where no link can open the panel again.
+  assert.doesNotMatch(header({}), /Copy link/);
+  // A budget-level line: no dot.
+  assert.doesNotMatch(header({ dot: false }), /class="dot"/);
+});
+
+test("r11: copy link – the page address or a site path, without the versions", async () => {
+  const { panelShareHref } = await moduleAt(
+    "src/components/look/SidePanel.tsx",
+  );
+  const here = {
+    href: "https://x.org/secretariat/results/?q=water&result=r1&bg=white&panel=c",
+    origin: "https://x.org",
+  };
+  assert.equal(
+    panelShareHref({ label: "Copy link" }, here),
+    "https://x.org/secretariat/results/?q=water&result=r1",
+  );
+  assert.match(
+    panelShareHref(
+      { label: "Copy link", url: () => "/secretariat/results/?result=r2" },
+      here,
+    ),
+    /^https:\/\/x\.org\/(?:[^?]*\/)?secretariat\/results\/\?result=r2$/,
+  );
+  const { resultShareUrl } = await moduleAt(
+    "src/components/variants/shared/card/share.ts",
+  );
+  // The Results page that shows this result: its address (filters kept).
+  assert.equal(
+    resultShareUrl("r1", { href: here.href, search: "?q=water&result=r1" }),
+    here.href,
+  );
+  // Any other page: the plain Results link of the result.
+  assert.equal(
+    resultShareUrl("r1", { href: "https://x.org/", search: "" }),
+    "/secretariat/results/?result=r1",
+  );
+});
+
+test("r11: Read more – focus in the clipped text opens it", () => {
+  const kitSource = readFileSync("src/components/look/PanelKit.tsx", "utf8");
+  assert.match(
+    kitSource,
+    /onFocusCapture=\{\s*clipped \? \(\) => setChoice\(\{ key: revealKey, open: true \}\) : undefined\s*\}/,
+  );
+});

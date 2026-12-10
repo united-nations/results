@@ -48,3 +48,23 @@ export function resultGroupMandates(
   }
   return { scopes: [...entries.values()], unmatched };
 }
+
+/** The mandates the budget lists for a whole office in one budget section
+ * (`entities["3:dppa"]`; DPPA: 217). Empty when there is no such list. */
+export function officeMandates(
+  data: SecretariatMandates,
+  section: string,
+  entityId: string,
+): MandateScope[] {
+  return data.entities[`${section}:${entityId}`] ?? [];
+}
+
+/** The mandates the budget lists for a budget section, one scope per
+ * fascicle (Section 3: 253; Add.2: 77; Add.3: 60; Add.4: 43). The scopes
+ * can overlap: never add them up. */
+export function sectionMandates(
+  data: SecretariatMandates,
+  section: string,
+): MandateScope[] {
+  return data.sections[section] ?? [];
+}

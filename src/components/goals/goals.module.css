@@ -106,54 +106,36 @@
   }
 }
 
-/* Grouped by the five Ps: one grid; each P spans its Goals, with its
-   name and a hairline above them. 10 columns from 1280px (two rows:
-   People + Planet; Prosperity + Peace + Partnership), 5 from 640px (four
-   rows; at 1024–1279px ten columns would need hyphens in the names). On
-   phones a P of five Goals takes the full width. */
+/* Grouped by the five Ps (always compact tiles): each P is a labelled
+   group with its name and a hairline above its Goals. Phones: the Ps wrap
+   as small groups. From 640px one grid of 10 columns, two rows: People +
+   Planet; Prosperity + Peace + Partnership (owner, 10 Dec 2026: at most
+   two rows). */
 .pillars {
-  --cols: 3;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 0.875rem 0.375rem;
-}
-@media (min-width: 480px) {
-  .pillars {
-    --cols: 4;
-  }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
 }
 .pillar {
   min-width: 0;
 }
-.pillar[data-wide] {
-  grid-column: 1 / -1;
-}
 .pillarGrid {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.375rem;
-}
-.pillar:not([data-wide]) .pillarGrid {
-  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 640px) {
   .pillars {
-    --cols: 5;
-    column-gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0.75rem 0.375rem;
   }
-  .pillar,
-  .pillar[data-wide] {
+  .pillar {
     grid-column: span var(--span);
   }
-  .pillarGrid,
-  .pillar:not([data-wide]) .pillarGrid {
+  .pillarGrid {
+    display: grid;
     grid-template-columns: repeat(var(--span), minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-}
-@media (min-width: 1280px) {
-  .pillars {
-    --cols: 10;
   }
 }
 .pillarGrid > li {
@@ -164,7 +146,7 @@
   align-items: center;
   gap: 0.375rem;
   min-width: 0;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.375rem;
   padding-bottom: 0.25rem;
   border-bottom: 1px solid color-mix(in oklab, currentColor 18%, transparent);
   font-size: 0.8125rem;
@@ -177,6 +159,79 @@
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
+}
+/* A P of one Goal (Peace, Partnership) is one tile wide: its name without
+   the icon. "Partnership" is wider than a tile at 640–1023px; it is the
+   last group of the second row, so it runs on into the free columns and
+   is never cut. */
+.pillar:not([data-wide]) .pillarIcon {
+  display: none;
+}
+
+/* Compact tiles (Organizations page): filters, like chips, not squares.
+   Below 1024px: the number only (2.5rem tall; at least 2.5rem wide on
+   phones); a caption under the tiles names the Goal under the pointer or
+   focus (OrganizationsExplorer). From 1024px: the number and the short
+   name at 12px, about 3.75rem tall (the squares are about 6rem). The
+   longest word, "consumption", is about 71px in 12px Roboto Bold; a
+   tile is about 84px wide at 1024px (10 columns), 74px inside. Smaller
+   type is not used (review V-impl1 S2: 12px at least). */
+.grid[data-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+@media (min-width: 640px) {
+  .grid[data-compact] {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+[data-compact] .tile {
+  aspect-ratio: auto;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  justify-content: center;
+  align-items: center;
+  padding: 0 0.375rem;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+[data-compact] .tile:hover {
+  transform: none;
+  box-shadow: var(--shadow-card);
+}
+[data-compact] .number {
+  font-size: 1rem;
+  font-weight: 600;
+}
+[data-compact] .name {
+  display: none;
+}
+@media (min-width: 1024px) {
+  [data-compact] .tile {
+    height: auto;
+    min-height: 3.75rem;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.375rem 0.3125rem 0.4375rem;
+  }
+  [data-compact] .number {
+    font-size: 0.9375rem;
+  }
+  [data-compact] .name {
+    display: block;
+    margin-top: 0;
+    padding-top: 0;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+}
+@media (min-width: 1280px) {
+  [data-compact] .tile {
+    padding-inline: 0.5rem;
+  }
 }
 
 /* Small squares (about 76px at 320px, 84px at 1024px with nine columns):
@@ -198,15 +253,4 @@
   .name {
     font-size: 0.65625rem;
   }
-}
-/* A P of one Goal (Peace, Partnership) has the width of one tile: its
-   name without the icon, smaller, and cut with an ellipsis if it must. */
-.pillar:not([data-wide]) .pillarIcon {
-  display: none;
-}
-.pillar:not([data-wide]) .pillarName {
-  display: block;
-  overflow: hidden;
-  font-size: 0.75rem;
-  text-overflow: ellipsis;
 }

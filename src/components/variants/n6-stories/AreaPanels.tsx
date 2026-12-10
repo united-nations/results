@@ -7,14 +7,15 @@ import type { ProgrammeUnit } from "../shared/units";
 import {
   mentionsPeacekeeping,
   noOwnMoneyTexts,
-  sectionShareBase,
   storyMoney,
   type BudgetLevel,
   type Story,
 } from "./model";
 import { Trail, unitTrail } from "./BudgetPanel";
-import { ResultNavProvider } from "./ResultNav";
+import { ResultNavProvider, useAllUnits } from "./ResultNav";
 import { ProgrammePanel } from "./ProgrammePanel";
+import { officeLevelFor } from "./office-level";
+import { panelHref } from "./panel-url";
 import { ResultsPanel } from "./ResultsPanel";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
@@ -148,35 +149,36 @@ function ProgrammeDrawer({
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
   const { money, noMoney } = useAreaMoney(budget, story);
+  // The office panel and the budget path open the budget panel (the
+  // area drawer closes first).
+  const toBudget = (level: BudgetLevel) => {
+    const opener = panel.opener;
+    onPanel(null);
+    onBudget(level, opener);
+  };
+  // All units of the view: the office may run subprogrammes in another
+  // area's chapter (then this unit is not the office).
+  const office = officeLevelFor(panel.unit, useAllUnits());
   return (
     <ProgrammePanel
       story={story}
       unit={panel.unit}
       matched={matched}
       query={query}
-      areaTotal={
-        // One base everywhere: the programme's budget section (S8).
-        panel.unit.section
-          ? sectionShareBase(
-              budget,
-              panel.unit.section,
-              mentionsPeacekeeping(story),
-            )
-          : null
-      }
+      peacekeeping={mentionsPeacekeeping(story)}
       unitMoney={money.units.get(panel.unit.key) ?? null}
       office={money.offices.get(panel.unit.entity.id) ?? null}
       noMoney={noMoney.get(panel.unit.key) ?? ""}
-      trail={
-        <Trail
-          steps={unitTrail(panel.unit)}
-          onStep={(level) => {
-            const opener = panel.opener;
-            onPanel(null);
-            onBudget(level, opener);
-          }}
-        />
-      }
+      onOpenOffice={office ? () => toBudget(office) : undefined}
+      // This drawer has no key in the page URL: the link opens the
+      // programme on the Results page.
+      share={{
+        label: panel.unit.subprogrammeId
+          ? "Copy link to this subprogramme"
+          : "Copy link to this office",
+        url: panelHref({ kind: "unit", key: panel.unit.key }),
+      }}
+      trail={<Trail steps={unitTrail(panel.unit, office)} onStep={toBudget} />}
       returnFocus={panel.opener}
       onBack={
         panel.fromResults

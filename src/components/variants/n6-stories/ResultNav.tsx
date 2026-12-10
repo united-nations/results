@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { ExplorerResult } from "@/lib/result-explorer";
+import type { ProgrammeUnit } from "../shared/units";
 
 /** Opens the view's one result panel. `leave` runs when the reader leaves
  * the result for a budget level (the trail), to close the panel the result
@@ -51,4 +52,25 @@ export function useOpenResult() {
         ? document.activeElement
         : null,
     );
+}
+
+/** Every programme unit of the view (all chapters), for the office level
+ * of a unit (officeLevelFor): an area drawer must see the office's units
+ * in other areas too. The view provides it; a drawer outside it fails. */
+const AllUnits = createContext<readonly ProgrammeUnit[] | null>(null);
+
+export function AllUnitsProvider({
+  units,
+  children,
+}: {
+  units: readonly ProgrammeUnit[];
+  children: ReactNode;
+}) {
+  return <AllUnits.Provider value={units}>{children}</AllUnits.Provider>;
+}
+
+export function useAllUnits() {
+  const units = useContext(AllUnits);
+  if (!units) throw new Error("useAllUnits needs an AllUnitsProvider");
+  return units;
 }

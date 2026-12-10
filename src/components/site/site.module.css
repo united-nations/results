@@ -148,13 +148,13 @@
 .dropdownBody {
   padding: 1rem 0.5rem 0.5rem;
 }
+/* Small heading (sentence case, no tracking; owner, 10 Dec 2026: no
+   all-caps labels). */
 .dropdownEyebrow {
   padding-inline: 0.75rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted-foreground);
 }
 .dropdownScope {
@@ -531,13 +531,16 @@
   height: 1px;
   background: color-mix(in oklab, var(--foreground) 10%, transparent);
 }
+/* "Further resources": a section title of the page (as on
+   mandates.un.org), not an all-caps label (owner, 10 Dec 2026). Same
+   values as the look's SectionTitle (look.module.css .section). */
 .resourcesTitle {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+  font-size: var(--type-section);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+  text-wrap: balance;
 }
 .resourceGrid {
   display: grid;

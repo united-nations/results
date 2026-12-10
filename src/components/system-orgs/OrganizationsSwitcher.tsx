@@ -9,9 +9,10 @@ import {
 /** Card versions of the Organizations page (?orgcard=, owner taste
  * choice r10). A: one result per card (default). B: a small carousel of
  * all results, which the owner asked for; built in full so that the two
- * compare fairly. C: B with a calm automatic rotation (Rotation.tsx;
- * owner, 8 Dec 2026). The rest of the page is the same in all. */
-export type CardVersion = "one" | "browse" | "live";
+ * compare fairly. (C, "Rotating results", is gone: owner, 10 Dec 2026;
+ * an old ?orgcard=live link shows the default.) The rest of the page is
+ * the same in all. */
+export type CardVersion = "one" | "browse";
 
 const versions: {
   id: CardVersion;
@@ -24,21 +25,14 @@ const versions: {
     group: "cards",
     label: "One result",
     description:
-      "Each card shows one result and a link to all results in the side panel.",
+      "Each card shows one result and a link to all its results in the side panel.",
   },
   {
     id: "browse",
     group: "cards",
     label: "Browse results",
     description:
-      "Each card shows its results one at a time, with Previous and Next buttons (the carousel the owner asked for). No automatic change.",
-  },
-  {
-    id: "live",
-    group: "cards",
-    label: "Rotating results",
-    description:
-      "As Browse results, but the cards in view change their result by themselves, one card at a time (each card every 10 seconds or more): the old result slides out to the left, the new one slides in from the right (as with the › button), and the dot moves on. Holds on hover and on focus anywhere on the card, after a ‹ › press, while the panel is open, and with the Pause button; no motion with reduced motion.",
+      "Each card shows its results one at a time, with small Previous and Next buttons and a counter, and a link to all its results in the side panel. No automatic change.",
   },
 ];
 
@@ -59,6 +53,7 @@ export function OrganizationsPrototypeBar() {
       defaultId={defaultCardVersion}
       carry={carry}
       param={cardParam}
+      switches={["header", "panel"]}
     />
   );
 }

@@ -1,5 +1,7 @@
-/* Panel kit (r10): the body parts of every side panel. Tokens: tokens.css
-   (--panel-*). No uppercase. UN blue only for links and focus (C2). */
+/* Panel kit (r10, r11): the body parts of every side panel. Tokens:
+   tokens.css (--panel-*). No uppercase. UN blue only for links and focus
+   (C2). Body style versions (?panel=, html[data-panel]): B (no attribute
+   or "b") is the default below; A and C are the :global(...) rules. */
 
 .sections {
   display: flex;
@@ -10,6 +12,20 @@
   padding-top: var(--panel-gap);
   border-top: 1px solid var(--panel-rule);
 }
+/* C: each question in a bordered box (radius 12, no shadow, no coloured
+   edge); no hairlines between the boxes. */
+:global(html[data-panel="c"]) .sections {
+  gap: 1rem;
+}
+:global(html[data-panel="c"]) .sections > * {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tile, 12px);
+}
+:global(html[data-panel="c"]) .sections > * + * {
+  margin-top: 0;
+}
+/* A: the warm body; the sections stay divided by hairlines. */
 
 .section {
   min-width: 0;
@@ -121,13 +137,53 @@
 .body > * + * {
   margin-top: 0.75rem;
 }
+/* r11: no lead size; the old lead is body text in full ink. */
 .lead {
   max-width: var(--panel-measure);
-  font-size: var(--panel-lead);
-  line-height: var(--panel-lead-leading);
-  font-weight: 300;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
   color: var(--foreground);
   text-wrap: pretty;
+}
+.lead > * + * {
+  margin-top: 0.75rem;
+}
+
+/* PanelReadMore: 4 lines of body text, the last one fading. */
+.readMoreText[data-clipped] {
+  max-height: calc(var(--panel-body) * var(--panel-body-leading) * 4);
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+.readMore {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+  font-weight: 500;
+  color: var(--link);
+  cursor: pointer;
+}
+.readMore:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.readMore:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.readMoreGlyph {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.readMore[aria-expanded="true"] .readMoreGlyph {
+  transform: rotate(180deg);
 }
 .meta {
   font-size: var(--panel-meta);
@@ -156,21 +212,32 @@
 .fact + .fact {
   border-inline-start: 1px solid var(--panel-rule);
 }
+/* B and C (default): label, then the value at body size (one size). */
 .factLabel {
-  order: 2;
-  margin-top: 0.375rem;
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading);
   color: var(--muted-foreground);
 }
 .factValue {
+  margin-top: 0.125rem;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--foreground);
+}
+/* A (earlier look): the value 32 px light over the label. */
+:global(html[data-panel="a"]) .factLabel {
+  order: 2;
+  margin-top: 0.375rem;
+}
+:global(html[data-panel="a"]) .factValue {
   order: 1;
+  margin-top: 0;
   font-size: 2rem;
   line-height: 1;
   font-weight: 300;
-  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -0.02em;
-  color: var(--foreground);
 }
 .factLink {
   order: 3;
@@ -212,8 +279,8 @@
   gap: 0.75rem;
   padding-block: 0.5rem;
   text-align: start;
-  font-size: 0.9375rem;
-  line-height: 1.35;
+  font-size: var(--panel-body);
+  line-height: 1.4;
   font-weight: 500;
   color: var(--link);
   cursor: pointer;
@@ -306,11 +373,12 @@
   color: var(--muted-foreground);
 }
 
-/* Place: map beside names. */
+/* Place (r11): text left, a small map right, top-aligned; under 30rem
+   one column with the map under the text. */
 .place {
   display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) 11rem;
+  gap: 1.5rem;
   align-items: start;
 }
 .placeMap {
@@ -326,7 +394,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .placeMap {
-    width: 10rem;
+    width: 11rem;
   }
 }
 

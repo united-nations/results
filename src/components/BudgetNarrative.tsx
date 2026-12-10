@@ -1,17 +1,11 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@un-eosg/ui/components/data-table";
 import { typography } from "@un-eosg/ui/typography";
 import type { ReactNode } from "react";
 import { BudgetTimeChart } from "@/components/BudgetTimeChart";
+import { PanelReadMore } from "@/components/look/PanelKit";
 import { measureTimeSeries } from "@/lib/budget-time-series";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
 import type { BudgetResult } from "@/lib/programme-budget";
+import { cn } from "@/lib/utils";
 
 export function BudgetProse({
   paragraphs,
@@ -68,15 +62,27 @@ const isMissing = (value: string) => /^[–—-]$/.test(value);
 const isNumeric = (value: string) =>
   /^[+-]?(?:\d+|\d{1,3}(?:[,\s]\d{3})+)(?:\.\d+)?\s*%?$/.test(value);
 
-/** Statements of one measure, year by year. Dots in the area ink
- * (`--area-ink`, neutral data ink outside an area), not UN blue: UN blue
- * is only for links (C2). Filled = actual, hollow = planned. */
-function QualitativeTimeline({
+/** The values of one measure, year by year (r11): a list of year rows
+ * in the panel rhythm, for statements and for numbers that are not
+ * charted. Left the year (16/600) with "Actual" / "Planned" under it;
+ * right the value or statement (16/1.5), numbers right-aligned. A
+ * hairline between rows; no dots, no vertical line. The row of
+ * `highlightYear` (2025, the latest reported year), when it is an
+ * actual, is marked by weight, a dot and the area ink (`--area-ink`,
+ * neutral data ink outside an area), and says "(latest reported year)"
+ * to screen readers; the other rows are in 80% ink. A table for screen
+ * readers (row header: year and status), styled as rows. A statement
+ * over 400 characters uses the panel "Read more". */
+function YearList({
   measures,
-  headingLevel,
+  label,
+  numeric,
+  highlightYear,
 }: {
   measures: Measure[];
-  headingLevel: 3 | 4 | 5;
+  label: string;
+  numeric: boolean;
+  highlightYear?: number;
 }) {
   const stages = new Map<
     string,
@@ -92,46 +98,105 @@ function QualitativeTimeline({
     if (!stage.values.includes(measure.value)) stage.values.push(measure.value);
     stages.set(id, stage);
   }
-
   return (
-    <ol className="max-w-[72ch]">
-      {[...stages.values()].map((stage) => (
-        <li
-          key={`${stage.year}-${stage.type}`}
-          className="relative ps-7 pb-5 before:absolute before:start-[5px] before:top-2 before:-bottom-2 before:w-px before:bg-border last:pb-0 last:before:hidden"
-        >
-          <span
-            aria-hidden="true"
-            className={`absolute start-0 top-1.5 z-10 size-3 rounded-full border-2 border-[var(--area-ink,var(--data-ink))] ${stage.type === "actual" ? "bg-[var(--area-ink,var(--data-ink))]" : "bg-background"}`}
-          />
-          <p className="mb-1 text-[length:var(--panel-body)] font-medium tabular-nums">
-            {stage.year}
-            <span className="ms-2 text-[length:var(--panel-meta)] font-normal text-muted-foreground">
-              {stage.type === "actual" ? "Actual" : "Planned"}
-            </span>
-          </p>
-          <BudgetProse
-            paragraphs={stage.values.map((value) =>
-              isMissing(value) ? "No value reported." : value,
-            )}
-            headingLevel={Math.min(headingLevel + 1, 5) as 4 | 5}
-          />
-        </li>
-      ))}
-    </ol>
+    <table className="w-full max-w-[62ch] border-collapse text-[length:var(--panel-body)] leading-[var(--panel-body-leading)]">
+      <caption className="sr-only">{label}</caption>
+      <thead className="sr-only">
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col">{numeric ? "Value" : "Statement"}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...stages.values()].map((stage) => {
+          const latest =
+            stage.year === highlightYear && stage.type === "actual";
+          const values = stage.values.map((value) =>
+            isMissing(value) ? "No value reported." : value,
+          );
+          const length = values.join(" ").length;
+          return (
+            <tr
+              key={`${stage.year}-${stage.type}`}
+              data-latest={latest || undefined}
+              className={cn(
+                "border-t border-border first:border-t-0",
+                !latest &&
+                  "text-[color-mix(in_oklab,var(--foreground)_80%,transparent)]",
+              )}
+            >
+              <th
+                scope="row"
+                className="w-[4.5rem] py-3 pe-4 text-start align-top font-normal"
+              >
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 font-semibold tabular-nums",
+                    latest
+                      ? "text-[var(--area-ink,var(--data-ink))]"
+                      : "text-foreground",
+                  )}
+                >
+                  {latest && (
+                    <span
+                      aria-hidden
+                      className="size-2 flex-none rounded-full bg-[var(--area,var(--data-ink))]"
+                    />
+                  )}
+                  {stage.year}
+                </span>
+                <span
+                  className={cn(
+                    "block text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)]",
+                    latest
+                      ? "text-[var(--area-ink,var(--data-ink))]"
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {stage.type === "actual" ? "Actual" : "Planned"}
+                </span>
+                {latest && (
+                  <span className="sr-only">(latest reported year)</span>
+                )}
+              </th>
+              <td
+                className={cn(
+                  "py-3 align-top",
+                  numeric && "text-end tabular-nums",
+                  latest && "text-foreground",
+                )}
+              >
+                {numeric ? (
+                  values.join("; ")
+                ) : (
+                  <PanelReadMore length={length}>
+                    {values.map((value, index) => (
+                      <p key={index} className={index ? "mt-2" : undefined}>
+                        {value}
+                      </p>
+                    ))}
+                  </PanelReadMore>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
-/** The measures of one table row (or of a one-row table) as a chart, a
- * table of numbers or a timeline of statements. */
+/** The measures of one table row (or of a one-row table) as a chart, or
+ * as a list of year rows (numbers or statements). `highlightYear`: the
+ * latest reported year (2025), marked in the chart and the rows. */
 function MeasureRow({
   entries,
   heading,
-  headingLevel,
+  highlightYear,
 }: {
   entries: Measure[];
   heading: string;
-  headingLevel: 3 | 4 | 5;
+  highlightYear?: number;
 }) {
   const ordered = entries.toSorted(
     (a, b) => a.year - b.year || a.type.localeCompare(b.type),
@@ -141,28 +206,18 @@ function MeasureRow({
     ({ value }) => isNumeric(value) || isMissing(value),
   );
   return chart ? (
-    <BudgetTimeChart label={heading || "Performance over time"} {...chart} />
-  ) : numeric ? (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Year</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead numeric>Value</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {ordered.map(({ year, type, value }, index) => (
-          <TableRow key={index}>
-            <TableCell>{year}</TableCell>
-            <TableCell>{type === "actual" ? "Actual" : "Planned"}</TableCell>
-            <TableCell numeric>{value}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <BudgetTimeChart
+      label={heading || "Performance over time"}
+      {...chart}
+      highlightYear={highlightYear}
+    />
   ) : (
-    <QualitativeTimeline measures={ordered} headingLevel={headingLevel} />
+    <YearList
+      measures={ordered}
+      label={heading || "Performance measure"}
+      numeric={numeric}
+      highlightYear={highlightYear}
+    />
   );
 }
 
@@ -170,15 +225,18 @@ function MeasureRow({
  * each row on its own ("Row 1 of 2"), so two cells of one year are never
  * merged or lost (B3). `source(table)`: the citation of a printed table
  * ("Table 17.4"), shown under it. `headingLevel`: of the measure
- * headings (4 inside a side-panel section). */
+ * headings (4 inside a side-panel section, where a heading is a caption
+ * at body size 16/500, not a second heading size). */
 export function BudgetMeasures({
   measures,
   source,
   headingLevel = 3,
+  highlightYear,
 }: {
   measures: Measure[];
   source?: (table: string) => ReactNode;
   headingLevel?: 3 | 4;
+  highlightYear?: number;
 }) {
   const Heading = `h${headingLevel}` as const;
   const groups = new Map<string, Measure[]>();
@@ -189,18 +247,23 @@ export function BudgetMeasures({
   }
 
   return (
-    <div className="space-y-5">
+    <div className={headingLevel === 4 ? "space-y-6" : "space-y-5"}>
       {[...groups].map(([label, entries]) => {
         const heading = formatBudgetHeading(label);
         const rows = [...Map.groupBy(entries, (entry) => entry.row ?? 0)];
         const tables = [...new Set(entries.map((entry) => entry.table))];
         return (
-          <section key={label} className="space-y-3 border-t pt-4">
+          <section
+            key={label}
+            className={
+              headingLevel === 4 ? "space-y-3" : "space-y-3 border-t pt-4"
+            }
+          >
             {label && (groups.size > 1 || !/^Table\s/i.test(label)) && (
               <Heading
                 className={
                   headingLevel === 4
-                    ? "text-[length:var(--panel-sub)] leading-[1.4] font-semibold"
+                    ? "text-[length:var(--panel-body)] leading-[var(--panel-body-leading)] font-medium text-foreground"
                     : typography.subTitle
                 }
               >
@@ -216,7 +279,7 @@ export function BudgetMeasures({
                   <MeasureRow
                     entries={cells}
                     heading={`${heading}, row ${row}`}
-                    headingLevel={headingLevel}
+                    highlightYear={highlightYear}
                   />
                 </div>
               ))
@@ -224,7 +287,7 @@ export function BudgetMeasures({
               <MeasureRow
                 entries={entries}
                 heading={heading}
-                headingLevel={headingLevel}
+                highlightYear={highlightYear}
               />
             )}
             {source &&

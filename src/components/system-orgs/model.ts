@@ -274,18 +274,14 @@ export type ToneStyle = CSSProperties & {
   "--tone": string;
   "--tone-ink": string;
   "--tone-tint": string;
-  "--tone-tint-strong": string;
-  "--tone-on": string;
 };
 /** Custom properties of a group colour, like areaStyle() of the
- * Secretariat views: marks, tints, AA ink on white/tints, text on fill. */
+ * Secretariat views: marks, a tint, AA ink on white and on the tint. */
 export function toneStyle(color: string): ToneStyle {
   return {
     "--tone": color,
     "--tone-ink": `color-mix(in oklab, ${color} 72%, black)`,
     "--tone-tint": `color-mix(in oklab, ${color} 10%, white)`,
-    "--tone-tint-strong": `color-mix(in oklab, ${color} 22%, white)`,
-    "--tone-on": inkOn(color),
   };
 }
 

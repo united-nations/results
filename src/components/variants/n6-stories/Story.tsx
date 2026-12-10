@@ -82,11 +82,12 @@ function Rail({
       )}
     >
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h3 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-foreground/75 uppercase">
+        <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
+          {/* var(--area): UN blue in the area-colour version ?areas=blue. */}
           <span
             aria-hidden="true"
             className="h-0.5 w-6 rounded-full"
-            style={{ background: color }}
+            style={{ background: `var(--area, ${color})` }}
           />
           {label}
         </h3>
@@ -110,7 +111,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
         <span
           aria-hidden="true"
           className="block h-0.5 w-10 rounded-full"
-          style={{ background: story.color }}
+          style={{ background: `var(--area, ${story.color})` }}
         />
         <h2
           id={headingId}

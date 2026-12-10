@@ -23,17 +23,26 @@ type Common = {
   /** Accessible name of the list of tiles. */
   label: string;
   /** Grouped by the five Ps (People, Planet, Prosperity, Peace,
-   * Partnership): each P names its Goals, in the same two rows as the
-   * flat grid on wide screens; else one grid of 17. */
+   * Partnership): each P names its Goals, in two rows from 640px
+   * (People + Planet; Prosperity + Peace + Partnership); else one grid
+   * of 17. Always small tiles (`compact`). */
   byPillar?: boolean;
+  /** Small filter tiles, not squares (Organizations page; owner, 10 Dec
+   * 2026: "they are filters, they should not be so huge"): the number,
+   * and the short name from 1024px (12px). Two rows from 640px; a wrapping row
+   * of small number tiles on phones. The name is always in the tooltip
+   * and the accessible name; the button tiles carry `data-goal` for a
+   * caption of the page. */
+  compact?: boolean;
   className?: string;
 };
 
 /** The 17 Goals as square tiles in their official colours, with the
  * number and the short name (the official icon wording). Home: links
  * (`hrefFor`). Organizations page: toggle buttons (`onSelect`, with
- * aria-pressed on the selected Goal). The grid is 3 → 4 → 5 → 6 → 9
- * columns; grouped by the five Ps, 3 → 4 → 5 → 10 (from 1280px). */
+ * aria-pressed on the selected Goal). The grid of squares is 3 → 4 → 5 →
+ * 6 → 9 columns; the compact grid has 10 columns from 640px, and grouped
+ * by the five Ps 10 columns from 640px (two rows). */
 export function GoalTiles(
   props: Common &
     (
@@ -50,6 +59,7 @@ export function GoalTiles(
     ),
 ) {
   const { goals, label, byPillar = false, className } = props;
+  const compact = byPillar || props.compact || undefined;
   const byNumber = new Map(goals.map((goal) => [goal.number, goal]));
   const tile = (goal: GoalTile) => {
     const color = goalColors[goal.number];
@@ -92,6 +102,7 @@ export function GoalTiles(
             style={style}
             title={goal.title}
             aria-label={goal.label}
+            data-goal={goal.number}
             aria-pressed={props.selected === goal.number}
             data-dimmed={
               (props.selected !== null && props.selected !== goal.number) ||
@@ -112,17 +123,23 @@ export function GoalTiles(
 
   if (!byPillar)
     return (
-      <ul className={`${styles.grid} ${className ?? ""}`} aria-label={label}>
+      <ul
+        className={`${styles.grid} ${className ?? ""}`}
+        data-compact={compact}
+        aria-label={label}
+      >
         {goals.map(tile)}
       </ul>
     );
-  // The five Ps as labelled groups inside one grid (owner, 8 Dec 2026:
-  // two rows, as without grouping). From 1280px the grid has 10 columns:
-  // People and Planet, then Prosperity, Peace and Partnership. From
-  // 640px: 5 columns. On phones each P of five Goals takes the full width;
-  // Peace and Partnership share a row.
+  // The five Ps as labelled groups inside one grid (owner, 8 and 10 Dec
+  // 2026: at most two rows, small tiles). From 640px the grid has 10
+  // columns: People and Planet, then Prosperity, Peace and Partnership.
+  // On phones the Ps wrap as small groups of number tiles.
   return (
-    <div className={`${styles.pillars} ${className ?? ""}`}>
+    <div
+      className={`${styles.pillars} ${className ?? ""}`}
+      data-compact={compact}
+    >
       {pillars.map((pillar) => {
         const members = pillar.goals.flatMap((number) => {
           const goal = byNumber.get(number);

@@ -252,7 +252,8 @@ test("UN System panel: no quote, no Details; Read more at the report page", () =
   assert.doesNotMatch(panel, /SpendingBar|spending in|Spending in|spent/);
   assert.match(panel, /Expenditure in \{year\}/);
   assert.match(panel, /site="Open UN"/);
-  assert.match(panel, /site="UN System Chart"/);
+  // Owner, 10 Dec 2026: no "Where it sits in the UN system" link.
+  assert.doesNotMatch(panel, /UN System Chart"|Where it sits|systemChartUrl/);
   // No Mandates link until the Registry has a page per organization.
   assert.doesNotMatch(panel, /mandatesSystemDirectoryUrl/);
 });
@@ -480,11 +481,12 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
     "src/components/variants/shared/card/ResultDetailPanel.tsx",
   );
   assert.match(panel, /The budget reports this result in one text with/);
-  assert.match(panel, /Open in the budget document/);
+  // r11: the budget page link is in the header meta ("Budget document").
+  assert.match(panel, /label="Budget document"/);
   assert.match(panel, /\{target\.resultTitle\}/);
-  // r10 panel kit: the tags note is visible meta text (no icon), and a
-  // plan-format result says "plan" in the question of its text section.
-  assert.match(panel, /<PanelMeta>\{tagsNote\}\.<\/PanelMeta>/);
+  // r11 (owner): no tags note; a plan-format result says "plan" in the
+  // question of its text section.
+  assert.doesNotMatch(panel, /tagsNote|separate classification/);
   assert.match(panel, /`What is the plan for \$\{edition\}\?`/);
   const entity = read("src/components/system-orgs/EntityPanel.tsx");
   assert.match(entity, /highlightsSource\.attribution/);
@@ -527,7 +529,7 @@ test("r10: organizations panel, two names, official name as meta, sister sites l
   assert.ok(body.indexOf("<Elsewhere") > body.indexOf("<ResultsSection"));
 });
 
-const { planMark, isPlanFormat, tagsNote, oictWhereText } = await moduleAt(
+const { planMark, isPlanFormat, oictWhereText } = await moduleAt(
   "src/components/variants/shared/card/describe.ts",
 );
 
@@ -552,8 +554,14 @@ test("round 2: plan formats get the plan mark, performance formats do not", () =
   }
 });
 
-test("round 2: one text for the tags note on card and panel", () => {
-  assert.equal(oictWhereText({ kind: "global" }), tagsNote);
+test("r11: no tags note on the card; the tooltip names the places only", () => {
+  assert.equal(oictWhereText({ kind: "global" }), null);
+  assert.equal(
+    oictWhereText({ kind: "places", names: ["Benin", "Togo"] }),
+    "Benin; Togo",
+  );
+  const describe = read("src/components/variants/shared/card/describe.ts");
+  assert.doesNotMatch(describe, /separate classification/);
 });
 
 const { officialNameIfDifferent } = await moduleAt(
@@ -636,7 +644,6 @@ test("r10: the country box shows no money; the country page says expenditure", (
   };
   for (const file of [
     "src/components/CountryResultsFrameworks.tsx",
-    "src/components/UninfoScopeComparison.tsx",
     "src/components/country-teams/CountryMap.tsx",
     "src/components/country-teams/CountryIntro.tsx",
     "src/components/country-teams/CountryDossier.tsx",
@@ -1007,62 +1014,36 @@ test("Organizations: largest expenditure first in a type and in a Goal (owner, 8
   );
 });
 
-test("Organizations, version live: one card at a time, calm, pausable, silent", async () => {
-  const { nextCard, stepMs, cardGapMs, slideStep, firstSlide } = await moduleAt(
-    "src/components/system-orgs/Rotation.tsx",
+test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one colour", async () => {
+  const { existsSync } = require("node:fs");
+  // No "Rotating results" version.
+  assert.equal(existsSync("src/components/system-orgs/Rotation.tsx"), false);
+  const switcher = read("src/components/system-orgs/OrganizationsSwitcher.tsx");
+  assert.match(switcher, /export type CardVersion = "one" \| "browse";/);
+  assert.doesNotMatch(switcher, /id: "live"|label: "Rotating results"/);
+  const explorer = read("src/components/system-orgs/OrganizationsExplorer.tsx");
+  assert.doesNotMatch(explorer, /Rotation|RotatingIf/);
+  // The carousel knows the leaving slide and the direction; nothing
+  // moves before the first step.
+  const { slideStep, firstSlide } = await moduleAt(
+    "src/components/system-orgs/slides.ts",
   );
-  const card = (last, ready = true, inView = true) => ({
-    last,
-    inView,
-    ready: () => ready,
-  });
-  const now = 100_000;
-  const old = card(now - cardGapMs - 5000);
-  const older = card(now - cardGapMs - 9000);
-  const held = card(0, false);
-  const away = card(0, true, false);
-  const fresh = card(now - 1000);
-  // The ready card in view that waited longest; never one that is held,
-  // out of view or too new.
-  assert.equal(nextCard([old, older, held, away, fresh], now), older);
-  assert.equal(nextCard([fresh, held, away], now), null);
-  // One change every 1.5–3 s; a round of the visible cards in about 10 s.
-  assert.equal(stepMs(1), 3000);
-  assert.equal(stepMs(5), 2000);
-  assert.equal(stepMs(20), 1500);
-  const rotation = read("src/components/system-orgs/Rotation.tsx");
-  assert.match(rotation, /IntersectionObserver/);
-  assert.match(rotation, /prefers-reduced-motion: reduce/);
-  assert.match(rotation, /document\.hidden/);
-  assert.match(rotation, /Pause rotating results/);
-  // Review V7: a card that comes into view starts its wait again; one
-  // stable register (no re-registration on Pause/Play); a held clock
-  // while the panel is open; the hold covers the whole <article>.
-  assert.match(
-    rotation,
-    /entry\.isIntersecting && !item\.inView\) item\.last = now/,
-  );
-  assert.match(rotation, /const running = !paused && !reduced && !held/);
-  assert.match(rotation, /\}, \[enabled, register\]\);/);
-  // Owner, 8 Dec 2026: a step must show. The carousel knows the leaving
-  // slide and the direction; nothing moves before the first step.
   assert.equal(firstSlide.from, null);
-  assert.deepEqual(slideStep(firstSlide, 1, 3, "auto"), {
+  assert.deepEqual(slideStep(firstSlide, 1, 3), {
     index: 1,
     from: 0,
     dir: "next",
-    by: "auto",
   });
-  assert.deepEqual(slideStep(firstSlide, -1, 3, "user"), {
+  assert.deepEqual(slideStep(firstSlide, -1, 3), {
     index: 2,
     from: 0,
     dir: "prev",
-    by: "user",
   });
   const css = read("src/components/system-orgs/orgs.module.css");
   assert.match(css, /\.slides \{[^}]*overflow: clip;[^}]*mask-image/);
-  // Owner decision: a horizontal slide that fits the ‹ › buttons (next:
-  // out to the left, in from the right), with side mask bands.
+  // A horizontal slide that fits the ‹ › buttons (next: out to the left,
+  // in from the right), with side mask bands; Safari has no
+  // overflow-clip-margin.
   assert.match(css, /mask-image: linear-gradient\(\s*to right/);
   assert.match(css, /padding-inline: 0\.5rem;\s*margin-inline: -0\.5rem;/);
   assert.match(
@@ -1073,12 +1054,7 @@ test("Organizations, version live: one card at a time, calm, pausable, silent", 
     css,
     /@keyframes slideOut \{[\s\S]*?translateX\(calc\(var\(--slide-shift\) \* var\(--slide-sign\) \* -1\)\)/,
   );
-  assert.doesNotMatch(css, /translateY\(calc\(var\(--slide-shift/);
-  // Review V8 C2: Safari has no overflow-clip-margin; a counter past 12.
   assert.doesNotMatch(css, /overflow-clip-margin:/);
-  assert.match(css, /\.counter \{/);
-  assert.match(css, /@keyframes slideIn/);
-  assert.match(css, /@keyframes slideOut/);
   assert.match(
     css,
     /prefers-reduced-motion: reduce\) \{\s*\.slides\[data-dir\] \.slide\[data-current\],\s*\.slides\[data-dir\] \.slide\[data-leaving\] \{\s*animation: none;/,
@@ -1086,21 +1062,158 @@ test("Organizations, version live: one card at a time, calm, pausable, silent", 
   // Transform and opacity only: no height, top or margin in the keyframes.
   for (const frames of css.match(/@keyframes slide\w+ \{[\s\S]*?\n\}/g))
     assert.doesNotMatch(frames, /height|top|margin|width/);
-  const card2 = read("src/components/system-orgs/EntityCard.tsx");
-  assert.match(card2, /\{index \+ 1\} \/ \{count\}/);
-  assert.match(card2, /aria-live=\{rotating \? "off" : "polite"\}/);
+  // Quiet stepper: ghost chevrons (no white circle, no shadow) round a
+  // small counter; no dots, no rotation bar.
+  const button = css.match(/\n\.slideButton \{[^}]*\}/)[0];
+  assert.doesNotMatch(button, /background:|box-shadow/);
+  assert.match(css, /\.counter \{/);
+  assert.doesNotMatch(css, /\.dots? \{|rotation|data-by|data-live/);
+  // One colour: the frame and the monogram take the warm grey of the
+  // report pills, no Goal tint on the card.
+  const rule = (name) => css.match(new RegExp(`\\n\\.${name} \\{[^}]*\\}`))[0];
+  for (const name of ["frame", "monogram", "docPill"])
+    assert.match(rule(name), /var\(--surface-warm-strong\)/, name);
+  const card = read("src/components/system-orgs/EntityCard.tsx");
+  assert.doesNotMatch(card, /toneStyle|entityColor|useRotatingCard/);
+  assert.match(card, /\{index \+ 1\} \/ \{count\}/);
+  assert.match(card, /aria-live="polite"/);
   assert.match(
-    card2,
+    card,
     /data-dir=\{slide\.from === null \? undefined : slide\.dir\}/,
   );
-  assert.match(card2, /<article\s+\{\.\.\.cardProps\}/);
-  assert.match(card2, /if \(live\) onUserStep\(\);/);
+  // "All 7 results" / "Details": a real button that opens the panel at
+  // its results, in both versions.
+  assert.match(card, /count > 1 \? `All \$\{count\} results` : "Details"/);
+  assert.match(card, /onOpen\(entity, "results"\)/);
+  assert.doesNotMatch(card, /tabIndex=\{-1\}/);
+  // Review V-impl1: the cue shows only over the card's open area (not
+  // over a pill or a chevron); 2024 placeholder cards have "Details" too.
+  assert.match(css, /\.card:has\(\.cardOpen:hover\) \.frameMore \{/);
+  assert.doesNotMatch(css, /\.card:hover \.frameMore/);
+  assert.equal(
+    card.match(/<div className=\{styles\.frameFoot\}>\{all\}<\/div>/g).length,
+    3,
+  );
+  assert.doesNotMatch(css, /\.frame\[data-placeholder\] \{/);
+});
+
+test("Goal tiles on the Organizations page are small filters; five Ps in two rows", () => {
+  const tiles = read("src/components/goals/GoalTiles.tsx");
+  assert.match(
+    tiles,
+    /const compact = byPillar \|\| props\.compact \|\| undefined;/,
+  );
   assert.match(
     read("src/components/system-orgs/OrganizationsExplorer.tsx"),
-    /held=\{org !== null\}/,
+    /byPillar=\{byPillar\}\s*compact/,
+  );
+  const css = read("src/components/goals/goals.module.css");
+  // From 640px the five Ps are one grid of 10 columns (two rows).
+  assert.match(
+    css,
+    /@media \(min-width: 640px\) \{\s*\.pillars \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 1fr\)\);/,
+  );
+  // Compact tiles are no squares and stay small.
+  assert.match(
+    css,
+    /\[data-compact\] \.tile \{[^}]*aspect-ratio: auto;[^}]*height: 2\.5rem;/,
+  );
+  // Names only where 12px fits (from 1024px); no smaller type in the
+  // compact tiles; below that, a caption names the Goal.
+  const compactCss = css.slice(
+    css.indexOf("/* Compact tiles"),
+    css.indexOf("/* Small squares"),
+  );
+  for (const size of compactCss.matchAll(/font-size: ([\d.]+)rem/g))
+    assert.ok(Number(size[1]) >= 0.75, size[0]);
+  const explorer = read("src/components/system-orgs/OrganizationsExplorer.tsx");
+  assert.match(explorer, /<GoalCaption selected=\{goalNumber\}>/);
+  assert.match(tiles, /data-goal=\{goal\.number\}/);
+  // The home page keeps its squares (no compact there).
+  assert.doesNotMatch(
+    read("src/components/home/HomeSystemBand.tsx"),
+    /compact|byPillar/,
+  );
+});
+
+test("owner rule (10 Dec 2026): no all-caps headings or labels in src", () => {
+  const { readdirSync } = require("node:fs");
+  const files = readdirSync("src", { recursive: true })
+    .map((file) => `src/${file}`)
+    .filter((file) => /\.(?:tsx?|css)$/.test(file));
+  assert.ok(files.length > 100);
+  const found = files.flatMap((file) =>
+    read(file)
+      // Comments may name the rule: blank them, keep the line numbers.
+      .replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, (comment) =>
+        comment.replace(/[^\n]/g, " "),
+      )
+      .split("\n")
+      .map((line, index) => ({ line, at: `${file}:${index + 1}` }))
+      .filter(({ line }) =>
+        /(?<![\w-])uppercase(?![\w-])|text-transform:\s*uppercase|tracking-widest|font-variant(?:-caps)?:\s*(?:all-)?small-caps/.test(
+          line,
+        ),
+      )
+      .map(({ at }) => at),
+  );
+  // The one allowed rule: the card title's ::first-letter (a first letter
+  // set in capitals is sentence case, not all caps).
+  assert.deepEqual(found, [
+    "src/components/variants/shared/card/card.module.css:162",
+  ]);
+  assert.match(
+    read("src/components/variants/shared/card/card.module.css"),
+    /\.title::first-letter \{\s+text-transform: uppercase;/,
+  );
+});
+
+test("Further resources is a sentence-case section title, as on mandates.un.org", () => {
+  const css = read("src/components/site/site.module.css");
+  const rule = css.match(/\.resourcesTitle \{([^}]*)\}/)[1];
+  assert.match(rule, /font-size: var\(--type-section\)/);
+  assert.match(rule, /font-weight: 700/);
+  assert.doesNotMatch(rule, /uppercase|letter-spacing: 0\.\d/);
+});
+
+test("home header versions: ?home=large (default) and ?home=sister, pre-paint", async () => {
+  const { homeSwitch, homeScript } =
+    await import("../src/components/site/header-version.ts");
+  assert.equal(homeSwitch.param, "home");
+  assert.equal(homeSwitch.defaultId, "large");
+  assert.equal(homeSwitch.persist, false);
+  assert.doesNotMatch(homeScript, /localStorage/);
+  assert.match(
+    read("src/components/site/HeaderVersion.tsx"),
+    /<InlineScript html=\{homeScript\} \/>/,
+  );
+  // The home bar shows only the switches that act on home.
+  assert.match(
+    read("src/app/page.tsx"),
+    /switches=\{\["home", "areas"\]\}[\s\S]*<div className=\{styles\.homePage\}>/,
   );
   assert.match(
-    read("src/components/system-orgs/OrganizationsSwitcher.tsx"),
-    /id: "live",[\s\S]*label: "Rotating results"/,
+    read("src/components/variants/VariantSwitcher.tsx"),
+    /const switches = \["header", "areas", "bg", "panel"\] as const;/,
   );
+  assert.match(
+    read("src/components/prototype/PrototypeBar.tsx"),
+    /const headerOnly: readonly SiteSwitchParam\[\] = \["header"\];/,
+  );
+  // One h1 in both versions; only the intro moves.
+  const hero = read("src/components/home/HomeHero.tsx");
+  assert.equal(hero.match(/as="h1"/g).length, 1);
+  assert.match(hero, /styles\.sisterOnly/);
+  assert.match(hero, /styles\.largeOnly/);
+  const css = read("src/components/home/home.module.css");
+  assert.match(
+    css,
+    /:global\(html:not\(\[data-home="sister"\]\)\) \.sisterOnly,\s+:global\(html\[data-home="sister"\]\) \.largeOnly \{\s+display: none;/,
+  );
+  // The pageTitle tier of @un-eosg/ui: 36/40, 700; one weight per h2.
+  assert.match(
+    css,
+    /h1\.homeTitle \{\s+font-size: 2\.25rem;\s+line-height: 2\.5rem;/,
+  );
+  assert.match(css, /\.homePage h2 \*\s+\{\s+font-weight: inherit;/);
 });

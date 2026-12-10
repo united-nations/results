@@ -135,7 +135,7 @@ export function OfficeChooser({
           {visible.map((office, index) => (
             <div key={office.value}>
               {office.budgetLine && !visible[index - 1]?.budgetLine && (
-                <div className="mx-3 mt-2 border-t border-un-black/5 pt-3 pb-1 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+                <div className="mx-3 mt-2 border-t border-un-black/5 pt-3 pb-1 text-sm font-semibold text-muted-foreground">
                   Other budget lines
                 </div>
               )}

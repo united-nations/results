@@ -108,15 +108,12 @@ const { oictWhereText } = await moduleAt(
   "src/components/variants/shared/card/describe.ts",
 );
 
-test("place tags are visible words (R8)", () => {
+test("place tags are visible words (R8); no tags note (r11)", () => {
   assert.equal(
     oictWhereText({ kind: "places", names: ["Kenya", "Somalia"] }),
-    "Kenya; Somalia · Tags: separate classification, not in the budget",
+    "Kenya; Somalia",
   );
-  assert.equal(
-    oictWhereText({ kind: "global" }),
-    "Tags: separate classification, not in the budget",
-  );
+  assert.equal(oictWhereText({ kind: "global" }), null);
 });
 
 test("objective and strategy originals name the Word file (R9)", async () => {

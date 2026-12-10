@@ -4,109 +4,138 @@ import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { InlineScript } from "./InlineScript";
 import {
-  defaultHeaderVersion,
-  headerAttribute,
-  headerParam,
+  areaColourScript,
+  areaColourSwitch,
+  backgroundScript,
+  backgroundSwitch,
   headerScript,
-  headerStorageKey,
-  headerVersions,
-  isHeaderVersion,
-  type HeaderVersionId,
+  headerSwitch,
+  homeScript,
+  homeSwitch,
+  panelStyleScript,
+  panelStyleSwitch,
+  siteSwitches,
+  type SiteSwitch,
+  type SiteSwitchParam,
 } from "./header-version";
 
-function store(id: HeaderVersionId) {
+const isVersion = (choice: SiteSwitch, value: string | null) =>
+  choice.versions.some((version) => version.id === value);
+
+function store(choice: SiteSwitch, id: string) {
+  if (choice.persist === false) return;
   try {
-    localStorage.setItem(headerStorageKey, id);
+    localStorage.setItem(choice.storageKey, id);
   } catch (error) {
-    console.error("Header version: the choice cannot be stored", error);
+    console.error(`${choice.name} version: the choice cannot be stored`, error);
   }
 }
 
-function stored() {
+function stored(choice: SiteSwitch) {
   try {
-    return localStorage.getItem(headerStorageKey);
+    return localStorage.getItem(choice.storageKey);
   } catch (error) {
-    console.error("Header version: the stored choice cannot be read", error);
+    console.error(
+      `${choice.name} version: the stored choice cannot be read`,
+      error,
+    );
     return null;
   }
 }
 
-/** The inline script that sets the header version before the first paint.
- * In development, React's Strict Mode remount resets the attributes of
- * <html>; the layout effect sets the attribute again (no-op in
- * production, where the script already set it). */
+/** The inline scripts that set the pre-paint versions (home header,
+ * header, area colours, Results background, panel style) before the first paint. In development, React's Strict Mode
+ * remount resets the attributes of <html>; the layout effect sets them
+ * again (no-op in production, where the scripts already set them). */
 export function HeaderVersionScript() {
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (root.hasAttribute(headerAttribute)) return;
-    const requested = new URLSearchParams(window.location.search).get(
-      headerParam,
-    );
-    if (isHeaderVersion(requested)) {
-      root.setAttribute(headerAttribute, requested);
-      store(requested);
-      return;
+    for (const choice of siteSwitches) {
+      if (root.hasAttribute(choice.attribute)) continue;
+      const requested = new URLSearchParams(window.location.search).get(
+        choice.param,
+      );
+      if (isVersion(choice, requested)) {
+        root.setAttribute(choice.attribute, requested!);
+        store(choice, requested!);
+        continue;
+      }
+      if (choice.persist === false) continue;
+      const kept = stored(choice);
+      if (isVersion(choice, kept)) root.setAttribute(choice.attribute, kept!);
     }
-    const kept = stored();
-    if (isHeaderVersion(kept)) root.setAttribute(headerAttribute, kept);
   }, []);
-  return <InlineScript html={headerScript} />;
+  return (
+    <>
+      <InlineScript html={homeScript} />
+      <InlineScript html={headerScript} />
+      <InlineScript html={areaColourScript} />
+      <InlineScript html={backgroundScript} />
+      <InlineScript html={panelStyleScript} />
+    </>
+  );
 }
 
-function subscribe(onChange: () => void) {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: [headerAttribute],
-  });
-  window.addEventListener("popstate", onChange);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener("popstate", onChange);
+function subscribeTo(attribute: string) {
+  return (onChange: () => void) => {
+    const observer = new MutationObserver(onChange);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: [attribute],
+    });
+    window.addEventListener("popstate", onChange);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("popstate", onChange);
+    };
   };
 }
 
-const activeVersion = (): HeaderVersionId => {
-  const value = document.documentElement.getAttribute(headerAttribute);
-  return isHeaderVersion(value) ? value : defaultHeaderVersion;
-};
-
-/** A ?header= value that is not a version ("" when there is none). */
-const unknownRequest = () => {
-  const value = new URLSearchParams(window.location.search).get(headerParam);
-  return value !== null && !isHeaderVersion(value) ? value : "";
-};
-
-/** The "Header" radio group of the prototype bar: sets the attribute on
- * <html>, keeps the choice and writes ?header= into the URL. */
-export function HeaderSwitch() {
+/** A radio group of the prototype bar for one site-wide choice: sets the
+ * attribute on <html>, keeps the choice and writes the parameter into the
+ * URL. */
+function SiteSwitchGroup({ choice }: { choice: SiteSwitch }) {
+  const [subscribe] = useState(() => subscribeTo(choice.attribute));
   const active = useSyncExternalStore(
     subscribe,
-    activeVersion,
-    () => defaultHeaderVersion,
+    () => {
+      const value = document.documentElement.getAttribute(choice.attribute);
+      return isVersion(choice, value) ? value! : choice.defaultId;
+    },
+    () => choice.defaultId,
   );
-  const unknown = useSyncExternalStore(subscribe, unknownRequest, () => "");
+  // A parameter value that is not a version ("" when there is none).
+  const unknown = useSyncExternalStore(
+    subscribe,
+    () => {
+      const value = new URLSearchParams(window.location.search).get(
+        choice.param,
+      );
+      return value !== null && !isVersion(choice, value) ? value : "";
+    },
+    () => "",
+  );
   // Announced after a switch only, not on load.
   const [said, setSaid] = useState("");
-  const select = (id: HeaderVersionId) => {
-    document.documentElement.setAttribute(headerAttribute, id);
-    store(id);
+  const select = (id: string) => {
+    document.documentElement.setAttribute(choice.attribute, id);
+    store(choice, id);
     const url = new URL(window.location.href);
-    url.searchParams.set(headerParam, id);
+    url.searchParams.set(choice.param, id);
     window.history.replaceState(window.history.state, "", url);
-    const chosen = headerVersions.find((version) => version.id === id)!;
-    setSaid(`Header ${chosen.label}. ${chosen.description}`);
+    const chosen = choice.versions.find((version) => version.id === id)!;
+    setSaid(`${choice.name} ${chosen.label}. ${chosen.description}`);
   };
   return (
     <div
       role="radiogroup"
-      aria-label="Header"
+      aria-label={choice.name}
       className="flex shrink-0 items-center gap-1"
     >
       <span className="me-1.5 text-xs whitespace-nowrap text-white/50">
-        Header
+        {choice.name}
       </span>
-      {headerVersions.map((version) => {
+      {choice.versions.map((version) => {
         const selected = version.id === active;
         return (
           <button
@@ -129,7 +158,7 @@ export function HeaderSwitch() {
       })}
       {unknown && (
         <span role="alert" className="ms-1.5 text-xs text-[#fe9b48]">
-          Header: unknown &ldquo;{unknown}&rdquo;
+          {choice.name}: unknown &ldquo;{unknown}&rdquo;
         </span>
       )}
       <span className="sr-only" aria-live="polite">
@@ -137,4 +166,24 @@ export function HeaderSwitch() {
       </span>
     </div>
   );
+}
+
+const byParam: Record<SiteSwitchParam, SiteSwitch> = {
+  home: homeSwitch,
+  header: headerSwitch,
+  areas: areaColourSwitch,
+  bg: backgroundSwitch,
+  panel: panelStyleSwitch,
+};
+
+/** The radio groups of the pre-paint switches named in `params`, in that
+ * order (?home=, ?header=, ?areas=, ?bg=, ?panel=). */
+export function SiteSwitches({
+  params,
+}: {
+  params: readonly SiteSwitchParam[];
+}) {
+  return params.map((param) => (
+    <SiteSwitchGroup key={param} choice={byParam[param]} />
+  ));
 }

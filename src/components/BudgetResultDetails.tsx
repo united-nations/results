@@ -63,9 +63,10 @@ function figureCaption(figure: Figure) {
  * printed); the printed notes show under the figure. `skipFigures`,
  * `skipTables`: labels of figures and tables shown elsewhere (the result
  * panel's key figure or statement). `panel` (inside a side-panel
- * section, r10 kit): h4 headings, and each citation is the `i` mark
- * beside the caption or table name ("Source of Table 9.4"), not a lone
- * icon under it. */
+ * section, r10 kit): h4 captions at body size 16/500 (r11: no second
+ * heading size), and each citation is the `i` mark beside the caption or
+ * table name ("Source of Table 9.4"), not a lone icon under it. Charts
+ * and year rows mark `edition - 2` (2025), the latest reported year. */
 export function BudgetResultDetails({
   result,
   edition,
@@ -87,7 +88,7 @@ export function BudgetResultDetails({
     ? result.measures.filter((measure) => !skipTables.has(measure.table))
     : result.measures;
   const notesClass = panel
-    ? "space-y-1 text-[length:var(--panel-meta)] leading-[1.4] text-muted-foreground"
+    ? "space-y-1 text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)] text-muted-foreground"
     : `${typography.caption} space-y-1`;
   return (
     <>
@@ -96,6 +97,7 @@ export function BudgetResultDetails({
         <BudgetMeasures
           measures={measures}
           headingLevel={panel ? 4 : 3}
+          highlightYear={edition - 2}
           source={
             citations
               ? (label) => {
@@ -155,10 +157,13 @@ export function BudgetResultDetails({
           [figure.title, subtitle].filter(Boolean).join(" · "),
         );
         return (
-          <section key={figureIndex} className="space-y-2 border-t pt-4">
+          <section
+            key={figureIndex}
+            className={panel ? "space-y-3" : "space-y-2 border-t pt-4"}
+          >
             {panel ? (
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <Heading className="text-[length:var(--panel-sub)] leading-[1.4] font-semibold">
+                <Heading className="text-[length:var(--panel-body)] leading-[var(--panel-body-leading)] font-medium text-foreground">
                   {figureCaption(figure)}
                 </Heading>
                 <SourceCitation
@@ -182,6 +187,7 @@ export function BudgetResultDetails({
                   label={title || "Performance over time"}
                   series={items}
                   percent={percent}
+                  highlightYear={edition - 2}
                 />
               ))
             ) : (

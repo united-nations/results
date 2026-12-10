@@ -153,7 +153,25 @@ html:not([data-header="a"]) [data-page-title="own"] {
   font-size: var(--type-section);
 }
 /* B: the page h1 is 36px, so in-page section titles step down to
-   30px, only on pages with the versioned header. */
+   24px (the section heading of mandates.un.org), only on pages with the
+   versioned header. */
 html:not([data-header="a"]):has([data-header-only]) {
-  --type-section: clamp(1.5rem, 1.2rem + 0.8vw, 1.875rem);
+  --type-section: 1.5rem;
+}
+
+/* Prototype: area colours "UN blue" (?areas=blue, header-version.ts).
+   The priority-area stories (n6) take UN blue for the photo overlay and
+   the accents of each story; the !important beats the inline area style.
+   The home tiles: home.module.css. */
+html[data-areas="blue"] [data-story] {
+  --area: var(--color-un-blue) !important;
+  --area-vivid: var(--color-un-blue) !important;
+  --area-tint: color-mix(in oklab, var(--color-un-blue) 12%, white) !important;
+  --area-tint-strong: color-mix(
+    in oklab,
+    var(--color-un-blue) 22%,
+    white
+  ) !important;
+  --area-ink: var(--color-un-blue-text-aaa) !important;
+  --area-strong: var(--color-un-blue-text-aaa) !important;
 }

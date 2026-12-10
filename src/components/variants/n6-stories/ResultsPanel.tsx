@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { resultCountText } from "@/lib/result-counts";
-import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { VariantProps } from "../types";
 import type { ProgrammeUnit } from "../shared/units";
 import { ActionPill } from "@/components/look";
+import {
+  PanelLink,
+  PanelLinks,
+  PanelSection,
+  PanelSections,
+} from "@/components/look/PanelKit";
 import { Drawer } from "./Drawer";
-import { searchMatch, tint, unitDisplayName, type Story } from "./model";
+import { searchMatch, unitDisplayName, type Story } from "./model";
 import { ResultCard, achievementOrder, resultRowCell } from "../shared/card";
 import { useOpenResult } from "./ResultNav";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
@@ -71,31 +76,21 @@ export function ResultsPanel({
         </p>
       }
     >
-      <div className="space-y-10">
+      <PanelSections>
         {groups.slice(0, shown).map(({ unit, results: unitResults }) => (
-          <section key={unit.key} aria-label={unitDisplayName(unit)}>
-            <button
-              type="button"
-              onClick={() => onUnit(unit)}
-              className="group flex w-full items-center gap-3 rounded-full py-1 pe-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span
-                className="inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-semibold tabular-nums"
-                style={{ background: tint(story.color, 18) }}
-              >
-                {unitResults.length}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-base font-semibold group-hover:text-un-blue-text">
-                {unitDisplayName(unit)}
-              </span>
-              <span className="hidden text-sm text-un-blue-text group-hover:underline sm:inline">
+          // One kit section per programme (r11): the name in full (no
+          // ellipsis, E10) as the heading, the count as meta, the link to
+          // the programme panel as a kit link row.
+          <PanelSection
+            key={unit.key}
+            question={unitDisplayName(unit)}
+            hint={resultCountText(unitResults.length)}
+          >
+            <PanelLinks>
+              <PanelLink onClick={() => onUnit(unit)}>
                 About this programme
-              </span>
-              <ChevronRight
-                aria-hidden="true"
-                className="size-4 shrink-0 text-un-blue-text"
-              />
-            </button>
+              </PanelLink>
+            </PanelLinks>
             <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {unitResults.map((result) => (
                 <li key={result.id} className={resultRowCell}>
@@ -111,18 +106,20 @@ export function ResultsPanel({
                 </li>
               ))}
             </ul>
-          </section>
+          </PanelSection>
         ))}
         {remaining > 0 && (
-          <ActionPill
-            className="mx-auto flex w-fit"
-            onClick={() => setShown((count) => count + pageSize)}
-          >
-            Show {Math.min(pageSize, remaining)} more programmes ({remaining}{" "}
-            left)
-          </ActionPill>
+          <div>
+            <ActionPill
+              className="mx-auto flex w-fit"
+              onClick={() => setShown((count) => count + pageSize)}
+            >
+              Show {Math.min(pageSize, remaining)} more programmes ({remaining}{" "}
+              left)
+            </ActionPill>
+          </div>
         )}
-      </div>
+      </PanelSections>
     </Drawer>
   );
 }

@@ -1,14 +1,19 @@
 "use client";
 
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { DetailPanelControls } from "@un-eosg/ui/components/detail-panel-controls";
+import { Check, Share2, X } from "lucide-react";
+import { withoutVersionParams } from "@/components/site/header-version";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import styles from "./panel.module.css";
@@ -21,79 +26,202 @@ export type PanelPhoto = {
   credit: string;
 };
 
+/** The "Copy link" button of a panel (r11, as mandates.un.org). Give it
+ * only to a panel that a link can open again (a URL key such as
+ * `?result=`, `?programme=`, `?org=`, `?country=`); a panel without a key
+ * gets no share button.
+ * - `url` absent: the link is the current page address. Use it where the
+ *   page writes the panel key into its URL (the Results page, the
+ *   Organizations page, Country teams): the link keeps the filters.
+ * - `url` given: that link (a path inside the site, without the base
+ *   path, e.g. `/secretariat/results/?result=<id>`; or a full URL).
+ * Both leave out the prototype version parameters (`?header=`, `?bg=`,
+ * `?panel=`, … and `?sources=`), so a shared link never changes the look
+ * the recipient chose. */
+export type PanelShare = {
+  /** Accessible name and tooltip, e.g. "Copy link to this result". */
+  label: string;
+  url?: string | (() => string);
+};
+
 export type PanelHeaderProps = {
   title: ReactNode;
-  /** Small sentence-case line above the title, e.g. the area or goal
-   * name (r10: no uppercase). */
+  /** Small sentence-case line above the title (r11 M3): the priority area
+   * on result panels and area drawers, the budget level ("Section 3 ·
+   * Subprogramme 7") on budget panels. Never uppercase. */
   eyebrow?: ReactNode;
-  /** One line under the title: status pill, programme, office, … */
+  /** Show the area dot before the eyebrow (default: when `color` is
+   * given). Budget-level lines pass false. */
+  dot?: boolean;
+  /** Lines under the title: programme, office, status pill, links. */
   meta?: ReactNode;
   /** Header actions under the meta line (e.g. report pills); they wrap
    * on narrow screens. */
   actions?: ReactNode;
-  /** Identity colour (area, goal): tinted header with a 4px top bar.
-   * Without it the header is warm neutral. */
+  /** Identity colour (area, goal): the dot and the eyebrow ink. The
+   * header itself is white (r11, as mandates.un.org). */
   color?: string;
   /** Photo header (area drawers only): photo, dark gradient, white text. */
   photo?: PanelPhoto | null;
   closeLabel?: string;
+  share?: PanelShare;
 };
 
-/** The header of every side panel (C5): identity tint and 4px bar, eyebrow
- * 14/500 sentence case, title 30/700, meta 15/400, optional actions row,
- * round close button top right. Must be
- * rendered inside a Radix `Dialog.Content` (SidePanel does that). */
+const copiedFor = 2000;
+
+/** The link that "Copy link" copies, for the page at `here` (pure; the
+ * button passes `window.location`). */
+export function panelShareHref(
+  share: PanelShare,
+  here: { href: string; origin: string },
+) {
+  const url = typeof share.url === "function" ? share.url() : share.url;
+  if (url === undefined) return withoutVersionParams(here.href);
+  const absolute = /^https?:\/\//.test(url)
+    ? url
+    : new URL(withBasePath(url), here.origin).href;
+  return withoutVersionParams(absolute);
+}
+
+/** The copy-link state: "idle", "copied" for 2 s, or "failed". The
+ * failure is logged and said in visible text (never silent). */
+function useCopyLink(share: PanelShare | undefined) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  useEffect(() => {
+    if (state !== "copied") return;
+    const timer = window.setTimeout(() => setState("idle"), copiedFor);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  const copy = () => {
+    if (!share) return;
+    const href = panelShareHref(share, window.location);
+    if (!navigator.clipboard) {
+      // Not a secure context (plain http) or an old browser.
+      console.error("Copy link: navigator.clipboard is not available");
+      setState("failed");
+      return;
+    }
+    navigator.clipboard.writeText(href).then(
+      () => setState("copied"),
+      (error: unknown) => {
+        console.error("Copy link: the link could not be copied", error);
+        setState("failed");
+      },
+    );
+  };
+  return { state, copy };
+}
+
+/** The header of every side panel (r11): the DetailPanel layout of
+ * @un-eosg/ui (mandates.un.org) with its real `DetailPanelControls`
+ * (share, close), but a sentence-case eyebrow (DetailPanel's eyebrow is
+ * uppercase). White, a hairline under it; eyebrow 14/500 with the area
+ * dot; title 20/1.3/600; meta 14/1.45. The controls stay at the top
+ * right while the panel scrolls; the header itself stays in view only on
+ * screens of 30rem × 40rem and more (on a phone it scrolls away, so it
+ * never fills the screen). Must be rendered inside a Radix
+ * `Dialog.Content` (SidePanel does that). */
 export function PanelHeader({
   title,
   eyebrow,
+  dot,
   meta,
   actions,
   color,
   photo,
   closeLabel = "Close",
-}: PanelHeaderProps) {
+  share,
+  onClose,
+  titleRef,
+}: PanelHeaderProps & {
+  onClose: () => void;
+  titleRef?: RefObject<HTMLHeadingElement | null>;
+}) {
+  const { state, copy } = useCopyLink(share);
+  const showDot = (dot ?? !!color) && !photo;
   return (
-    <header
-      className={styles.header}
-      data-neutral={!color && !photo ? "" : undefined}
-      data-photo={photo ? "" : undefined}
-      style={{ "--panel-color": color ?? "#3b3936" } as CSSProperties}
-    >
-      {photo && (
-        <>
-          <Image
-            src={withBasePath(photo.src)}
-            alt=""
-            width={photo.width}
-            height={photo.height}
-            sizes="40rem"
-            className={styles.photo}
-          />
-          <span aria-hidden className={styles.photoShade} />
-          <span className={styles.credit}>{photo.credit}</span>
-        </>
-      )}
-      {eyebrow && (
-        <p className={styles.eyebrow}>
-          {color && <span aria-hidden className={styles.dot} />}
-          {eyebrow}
-        </p>
-      )}
-      <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-      {meta && <div className={styles.meta}>{meta}</div>}
-      {actions && <div className={styles.actions}>{actions}</div>}
-      <Dialog.Close aria-label={closeLabel} className={styles.close}>
-        <X aria-hidden className="size-5" />
-      </Dialog.Close>
-    </header>
+    <>
+      {/* First in the DOM (as a close button often is) and sticky with no
+          height, so the buttons stay at the top right over the header and
+          the body while the panel scrolls. */}
+      <div className={styles.controls} data-photo={photo ? "" : undefined}>
+        <DetailPanelControls
+          share={
+            share
+              ? {
+                  label: state === "copied" ? "Link copied" : share.label,
+                  icon:
+                    state === "copied" ? (
+                      <Check aria-hidden className="size-4" />
+                    ) : (
+                      <Share2 aria-hidden className="size-4" />
+                    ),
+                  onClick: copy,
+                }
+              : undefined
+          }
+          close={{
+            label: closeLabel,
+            icon: <X aria-hidden className="size-4" />,
+            onClick: onClose,
+          }}
+        />
+      </div>
+      <header
+        className={styles.header}
+        data-photo={photo ? "" : undefined}
+        data-share={share ? "" : undefined}
+        style={
+          color ? ({ "--panel-color": color } as CSSProperties) : undefined
+        }
+      >
+        {photo && (
+          <>
+            <Image
+              src={withBasePath(photo.src)}
+              alt=""
+              width={photo.width}
+              height={photo.height}
+              sizes="40rem"
+              className={styles.photo}
+            />
+            <span aria-hidden className={styles.photoShade} />
+            <span className={styles.credit}>{photo.credit}</span>
+          </>
+        )}
+        {eyebrow && (
+          <p className={styles.eyebrow} data-tone={color ? "area" : undefined}>
+            {showDot && <span aria-hidden className={styles.dot} />}
+            {eyebrow}
+          </p>
+        )}
+        <Dialog.Title ref={titleRef} tabIndex={-1} className={styles.title}>
+          {title}
+        </Dialog.Title>
+        {meta && <div className={styles.meta}>{meta}</div>}
+        {actions && <div className={styles.actions}>{actions}</div>}
+        {state === "failed" && (
+          <p className={styles.copyFailed}>Could not copy the link.</p>
+        )}
+        <span role="status" className="sr-only">
+          {state === "copied"
+            ? "Link copied"
+            : state === "failed"
+              ? "Could not copy the link."
+              : ""}
+        </span>
+      </header>
+    </>
   );
 }
 
-/** The one side panel of the site: 640px from the right, warm body, the
- * PanelHeader on top. Controlled by `open`/`onOpenChange`. On close, focus
- * returns to the element that had it when the panel opened, unless
- * `onCloseAutoFocus` is given. `style` is set on the panel (e.g. an
- * `areaStyle()` for the content). */
+/** The one side panel of the site: 40rem from the right, white, the
+ * PanelHeader on top. Controlled by `open`/`onOpenChange`. On open, focus
+ * goes to the title (not to "Copy link"), unless `onOpenAutoFocus` moves
+ * it (it calls `event.preventDefault()`). On close, focus returns to the
+ * element that had it when the panel opened, unless `onCloseAutoFocus`
+ * is given. `style` is set on the panel (e.g. an `areaStyle()` for the
+ * content). The body style follows `?panel=` (`html[data-panel]`). */
 export function SidePanel({
   open,
   onOpenChange,
@@ -115,6 +243,7 @@ export function SidePanel({
   children: ReactNode;
 }) {
   const opener = useRef<HTMLElement | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (open && document.activeElement instanceof HTMLElement)
       opener.current = document.activeElement;
@@ -127,7 +256,12 @@ export function SidePanel({
           aria-describedby={undefined}
           className={cn(styles.shell, className)}
           style={style}
-          onOpenAutoFocus={onOpenAutoFocus}
+          onOpenAutoFocus={(event) => {
+            onOpenAutoFocus?.(event);
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+            title.current?.focus({ preventScroll: true });
+          }}
           onCloseAutoFocus={(event) => {
             if (onCloseAutoFocus) return onCloseAutoFocus(event);
             if (opener.current?.isConnected) {
@@ -136,8 +270,14 @@ export function SidePanel({
             }
           }}
         >
-          <PanelHeader {...header} />
-          <div className={styles.body}>{children}</div>
+          <PanelHeader
+            {...header}
+            titleRef={title}
+            onClose={() => onOpenChange(false)}
+          />
+          <div className={styles.body} data-panel-body="">
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

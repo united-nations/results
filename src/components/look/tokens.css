@@ -60,24 +60,28 @@
      a classic scrollbar. */
   --panel-width: min(40rem, 100%);
 
-  /* Panel body type scale (r10 panel kit, PanelKit.tsx). Each step is
-     visible: the question is 2px over the body; the sub-heading has the
-     body size and carries by weight; meta is muted. No uppercase. */
+  /* Panel type scale (r11, one scale for every side panel; PanelKit.tsx).
+     One heading level (the question, 2px over the body); one reading size
+     (16/1.5) for all prose, lists and statements; meta 14 muted; 13 only
+     for chart ticks. The old sub and lead steps now have the body size
+     (sub carries by weight only; lead is plain body). No uppercase. */
+  --panel-title: 1.25rem; /* 20/1.3/600, the panel header title */
   --panel-question: 1.125rem; /* 18/1.35/600 */
   --panel-question-leading: 1.35;
-  --panel-sub: 1rem; /* 16/1.4/600 */
-  --panel-sub-leading: 1.4;
-  --panel-lead: 1.25rem; /* 20/1.45/300 */
-  --panel-lead-leading: 1.45;
-  --panel-body: 1rem; /* 16/1.6/400 */
-  --panel-body-leading: 1.6;
-  --panel-meta: 0.875rem; /* 14/1.4/400 muted */
-  --panel-meta-leading: 1.4;
+  --panel-sub: 1rem; /* 16/1.5/600 (weight only, not a size step) */
+  --panel-sub-leading: 1.5;
+  --panel-lead: 1rem; /* = body (r11: no lead size) */
+  --panel-lead-leading: 1.5;
+  --panel-body: 1rem; /* 16/1.5/400 */
+  --panel-body-leading: 1.5;
+  --panel-meta: 0.875rem; /* 14/1.45/400 muted */
+  --panel-meta-leading: 1.45;
   --panel-micro: 0.8125rem; /* 13: chart ticks only */
   /* Space above and below the hairline between sections (same on both
-     sides), and between a heading and its content. */
-  --panel-gap: 1.75rem;
+     sides, 24px as mandates.un.org), and between a heading and its
+     content. The rule is the site border colour (mandates divide-border). */
+  --panel-gap: 1.5rem;
   --panel-heading-gap: 0.75rem;
-  --panel-rule: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --panel-rule: var(--border);
   --panel-measure: 62ch;
 }

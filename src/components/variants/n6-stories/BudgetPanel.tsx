@@ -3,28 +3,36 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
+import { openBudgetLink } from "@/lib/secretariat-budget";
+import { officeMandates, sectionMandates } from "@/lib/secretariat-mandates";
 import { cn } from "@/lib/utils";
 import {
+  PanelFact,
+  PanelFacts,
+  PanelLink,
+  PanelLinks,
   PanelSection,
   PanelSections,
-  PanelSub,
 } from "@/components/look/PanelKit";
 import {
   allSecretariatMoney,
   formatMoneyOn,
   MoneyFigure,
   moneyWords,
+  officeTotal,
   type Money,
 } from "../shared/money";
-import { entityLabel, type ProgrammeUnit } from "../shared/units";
+import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
+import { officeLevelFor } from "./office-level";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import {
+  hasOfficeLevel,
   officeRests,
-  sectionShareBase,
   unitDisplayName,
   unitMoney,
   type BudgetLevel,
+  type BudgetOffice,
   type BudgetPartNode,
   type BudgetSectionNode,
   type OfficeRest,
@@ -33,10 +41,16 @@ import {
 import { OfficeEvaluations, SectionEvaluations } from "./Evaluations";
 import { SectionTexts } from "./SectionTexts";
 import {
-  OfficeOverview,
+  MandatesFact,
+  OfficeAims,
+  OfficeBackground,
   ProgrammePanel,
-  type AreaTotal,
+  TextState,
+  mandateCount,
+  openSiteName,
 } from "./ProgrammePanel";
+import { useEntityFile } from "../shared/card/entity-file";
+import styles from "./budget.module.css";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
 
@@ -45,6 +59,11 @@ const budgetInk = "#3b3936";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+/** "Copy link" of a budget panel: the Results page writes the panel key
+ * (?section=, ?office=, ?programme=) into its URL, so the current address
+ * is the link (it keeps the filters). */
+const copyLink = (label: string) => ({ label });
 
 export type TrailStep = {
   /** Short: "Part VI", "Section 24", "Subprogramme 3", "OCHA". */
@@ -115,8 +134,13 @@ export function Trail({
   );
 }
 
-/** Budget › Part › Section › programme; the programme is the current step. */
-export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
+/** Budget › Part › Section › office › programme; the programme is the
+ * current step. The office step only where the office has a panel of its
+ * own (`office`, from officeLevelFor). */
+export function unitTrail(
+  unit: ProgrammeUnit,
+  office: BudgetLevel | null = null,
+): TrailStep[] {
   const steps: TrailStep[] = [{ label: "Budget", level: { kind: "budget" } }];
   if (unit.part)
     steps.push({
@@ -129,6 +153,12 @@ export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
       label: `Section ${unit.section.number}`,
       title: unit.section.name,
       level: { kind: "section", id: unit.section.id },
+    });
+  if (office)
+    steps.push({
+      label: entityLabel(unit.entity),
+      title: unit.entity.name,
+      level: office,
     });
   steps.push(
     unit.subprogrammeId
@@ -149,11 +179,14 @@ export function unitTrail(unit: ProgrammeUnit): TrailStep[] {
 /** From a result: Budget › Part › Section, each a link. The programme
  * step is left out: the result panel names its programme in a link of
  * its own ("Programme: …" in the header; owner, 7 Dec 2026). */
-export function resultTrail(unit: ProgrammeUnit): TrailStep[] {
-  return unitTrail(unit).slice(0, -1);
+export function resultTrail(
+  unit: ProgrammeUnit,
+  office: BudgetLevel | null = null,
+): TrailStep[] {
+  return unitTrail(unit, office).slice(0, -1);
 }
 
-function sectionTrail(section: BudgetSectionNode): TrailStep[] {
+function sectionTrail(section: BudgetSectionNode, current = true): TrailStep[] {
   return [
     { label: "Budget", level: { kind: "budget" } },
     {
@@ -161,7 +194,25 @@ function sectionTrail(section: BudgetSectionNode): TrailStep[] {
       title: section.part.title,
       level: { kind: "budget", part: section.part.number },
     },
-    { label: `Section ${section.number}`, title: section.name, level: null },
+    {
+      label: `Section ${section.number}`,
+      title: section.name,
+      level: current ? null : { kind: "section", id: section.id },
+    },
+  ];
+}
+
+function officeTrail(
+  section: BudgetSectionNode,
+  office: BudgetOffice,
+): TrailStep[] {
+  return [
+    ...sectionTrail(section, false),
+    {
+      label: entityLabel(office.entity),
+      title: office.entity.name,
+      level: null,
+    },
   ];
 }
 
@@ -169,9 +220,10 @@ function count(results: number) {
   return `${results.toLocaleString("en")} ${results === 1 ? "result" : "results"}`;
 }
 
-/** One row of the budget browser in the view's card look: label line,
- * name, then results and money. Without `onOpen` it is plain (no results
- * here, or office money not split by programme). */
+/** One row of the budget browser: label line, name, then results and
+ * money. Without `onOpen` it is plain (no results here, or office money
+ * not split by programme). Its look follows ?panel= (budget.module.css).
+ * Put rows in a `<ul className={styles.rows}>` (RowList). */
 function Row({
   navKey,
   detail,
@@ -193,36 +245,21 @@ function Row({
 }) {
   const body = (
     <>
-      <span className="min-w-0 flex-1">
-        {detail && (
-          <span className="block text-[length:var(--panel-meta)] text-muted-foreground">
-            {detail}
-          </span>
-        )}
-        <span
-          className={cn(
-            "block text-pretty",
-            onOpen ? "font-semibold text-foreground" : "text-foreground/80",
-          )}
-          title={fullTitle}
-        >
+      <span className={styles.rowText}>
+        {detail && <span className={styles.rowDetail}>{detail}</span>}
+        <span className={styles.rowTitle} title={fullTitle}>
           {title}
         </span>
-        <span className="mt-0.5 block text-sm text-foreground/70 tabular-nums">
+        <span className={styles.rowMeta}>
           {meta && <>{meta} · </>}
           {money}
         </span>
       </span>
       {onOpen && (
-        <ChevronRight
-          aria-hidden="true"
-          className="size-5 shrink-0 text-foreground/40"
-        />
+        <ChevronRight aria-hidden="true" className={styles.rowGlyph} />
       )}
     </>
   );
-  const className =
-    "flex w-full items-center gap-4 rounded-xl bg-white px-4 py-3 text-start shadow-sm";
   return (
     <li data-nav-key={navKey}>
       {onOpen ? (
@@ -230,19 +267,21 @@ function Row({
           type="button"
           onClick={onOpen}
           aria-label={label}
-          className={cn(
-            className,
-            "transition-shadow hover:shadow-md",
-            focusRing,
-          )}
+          className={styles.row}
         >
           {body}
         </button>
       ) : (
-        <div className={cn(className, "bg-white/60 shadow-none")}>{body}</div>
+        <div className={styles.row} data-plain="">
+          {body}
+        </div>
       )}
     </li>
   );
+}
+
+function RowList({ children }: { children: ReactNode }) {
+  return <ul className={styles.rows}>{children}</ul>;
 }
 
 function MoneyText({ row, year }: { row: MoneyRow; year: number }) {
@@ -300,7 +339,7 @@ function BudgetLevelBody({
           <h3
             id={`budget-part-${node.number}`}
             ref={node.number === part ? target : undefined}
-            className="flex scroll-mt-4 items-baseline gap-4 text-[length:var(--panel-sub)] leading-[1.4] font-semibold text-foreground"
+            className="flex scroll-mt-4 items-baseline gap-4 text-[length:var(--panel-sub)] leading-[var(--panel-body-leading)] font-semibold text-foreground"
           >
             <span className="min-w-0 flex-1">
               Part {node.number} · {node.title}
@@ -311,45 +350,47 @@ function BudgetLevelBody({
               </span>
             )}
           </h3>
-          <ul className="mt-3 space-y-2">
-            {node.sections.map((section) => {
-              const money = section.money ? (
-                <>
-                  <MoneyFigure money={section.money} />{" "}
-                  {moneyWords("all", year)}
-                </>
-              ) : (
-                "No figure reported"
-              );
-              return section.results > 0 ? (
-                <Row
-                  key={section.id}
-                  navKey={section.id}
-                  detail={`Section ${section.number}`}
-                  title={section.name}
-                  meta={count(section.results)}
-                  money={money}
-                  onOpen={() => onOpen({ kind: "section", id: section.id })}
-                  label={[
-                    `Section ${section.number} ${section.name}`,
-                    count(section.results),
-                    section.money &&
-                      `${formatMoneyOn(section.money)} ${moneyWords("all", year)}`,
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                />
-              ) : (
-                <Row
-                  key={section.id}
-                  detail={`Section ${section.number}`}
-                  title={section.name}
-                  meta="No results in this budget"
-                  money={money}
-                />
-              );
-            })}
-          </ul>
+          <div className="mt-3">
+            <RowList>
+              {node.sections.map((section) => {
+                const money = section.money ? (
+                  <>
+                    <MoneyFigure money={section.money} />{" "}
+                    {moneyWords("all", year)}
+                  </>
+                ) : (
+                  "No figure reported"
+                );
+                return section.results > 0 ? (
+                  <Row
+                    key={section.id}
+                    navKey={section.id}
+                    detail={`Section ${section.number}`}
+                    title={section.name}
+                    meta={count(section.results)}
+                    money={money}
+                    onOpen={() => onOpen({ kind: "section", id: section.id })}
+                    label={[
+                      `Section ${section.number} ${section.name}`,
+                      count(section.results),
+                      section.money &&
+                        `${formatMoneyOn(section.money)} ${moneyWords("all", year)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
+                ) : (
+                  <Row
+                    key={section.id}
+                    detail={`Section ${section.number}`}
+                    title={section.name}
+                    meta="No results in this budget"
+                    money={money}
+                  />
+                );
+              })}
+            </RowList>
+          </div>
         </section>
       ))}
     </div>
@@ -437,10 +478,17 @@ function UnitRows({
   );
 }
 
+/** The section panel (r11): the programmes it covers, grouped by office
+ * (each office with subprogrammes: its name and "About <office>", the
+ * office panel); the section's own texts only where the budget prints
+ * them (Sect. 23); the mandates the budget lists for the section, per
+ * fascicle; the evaluations printed for a whole fascicle only (office
+ * evaluations are on the office panels). */
 function SectionLevelBody({
   section,
   units,
   budget,
+  mandates,
   year,
   query,
   onOpen,
@@ -448,83 +496,185 @@ function SectionLevelBody({
   section: BudgetSectionNode;
   units: ProgrammeUnit[];
   budget: Shared["budget"];
+  mandates: Shared["mandates"];
   year: number;
-  /** The free-text search: its words are marked in the overview. */
+  /** The free-text search: its words are marked in the budget texts. */
   query?: string | null;
   onOpen: (level: BudgetLevel) => void;
 }) {
   const several = section.offices.length > 1;
-  const name = (office: (typeof section.offices)[number]) =>
-    entityLabel(office.entity);
-  // Rows first (the navigation), then the budget texts and evaluations,
-  // each closed (r10 kit, P1 §3.3).
+  const scopes = sectionMandates(mandates, section.number);
   return (
     <PanelSections>
-      <PanelSection question="Which programmes does it cover?">
-        <div className="space-y-6">
-          {section.offices.map((office) => {
-            // An office header only where it groups rows: more than one
-            // office in the section, and more than one unit in this office.
-            const header = several && office.units.length > 1;
-            return (
-              <div key={office.entity.id}>
-                {header && (
-                  <PanelSub>
-                    {office.entity.name}
-                    {name(office) !== office.entity.name &&
-                      ` · ${name(office)}`}
-                  </PanelSub>
-                )}
-                <ul className={cn("space-y-2", header && "mt-3")}>
-                  <UnitRows
-                    units={office.units}
-                    all={units}
-                    office={several && !header}
-                    budget={budget}
-                    year={year}
-                    onOpen={onOpen}
-                  />
-                </ul>
-              </div>
-            );
-          })}
-        </div>
-      </PanelSection>
+      {/* The section's own text first (only where the budget prints one,
+          Sect. 23), then its programmes (owner, 10 Dec 2026). */}
       <SectionTexts section={section.number} query={query} />
-      {section.offices.map((office) =>
-        // The office overview (in full, as in the budget) where it is about
-        // this office alone: an office with its own header, or the one
-        // office of the section.
-        (several && office.units.length > 1) || !several ? (
-          <OfficeOverview
-            key={`overview-${office.entity.id}`}
-            entityId={office.entity.id}
-            question={`About ${name(office)}`}
-            query={query}
-          />
-        ) : null,
+      <PanelSection question="Which programmes does it cover?">
+        {section.offices.map((office) => {
+          const own = hasOfficeLevel(office);
+          // An office group where it has a panel of its own (it runs
+          // subprogrammes), or groups several rows.
+          const group = own || (several && office.units.length > 1);
+          const name = entityLabel(office.entity);
+          return (
+            <div key={office.entity.id} className={styles.group}>
+              {group && (
+                <div className={styles.groupHead}>
+                  <span className={styles.groupName}>
+                    {office.entity.name}
+                    {name !== office.entity.name && ` (${name})`}
+                  </span>
+                  {own && (
+                    <button
+                      type="button"
+                      className={styles.groupLink}
+                      onClick={() =>
+                        onOpen({
+                          kind: "office",
+                          section: section.id,
+                          entity: office.entity.id,
+                        })
+                      }
+                    >
+                      About {name}
+                      <ChevronRight aria-hidden="true" className="size-4" />
+                    </button>
+                  )}
+                </div>
+              )}
+              <RowList>
+                <UnitRows
+                  units={office.units}
+                  all={units}
+                  office={several && !group}
+                  budget={budget}
+                  year={year}
+                  onOpen={onOpen}
+                />
+              </RowList>
+            </div>
+          );
+        })}
+      </PanelSection>
+      {scopes.length > 0 && (
+        <PanelSection question="Which mandates does the budget list for it?">
+          <PanelLinks>
+            {scopes.map((scope) => (
+              <PanelLink
+                key={scope.href}
+                href={scope.href}
+                external
+                description={mandateCount(scope.count)}
+              >
+                {scope.label}
+              </PanelLink>
+            ))}
+          </PanelLinks>
+        </PanelSection>
       )}
-      {section.offices.map((office) => (
-        <OfficeEvaluations
-          key={`evaluations-${office.entity.id}`}
-          entityId={office.entity.id}
-          shared={false}
-          question={
-            several
-              ? `Has ${name(office)} been evaluated?`
-              : "Has it been evaluated?"
-          }
-        />
-      ))}
       <SectionEvaluations section={section.number} />
     </PanelSections>
   );
 }
 
+/** The office panel (r11, an office with subprogrammes): its money and
+ * mandates, what it does ("Mandates and background"), the subprogrammes
+ * it runs in this section, how it works (its own strategy) and its
+ * evaluations, each text once, at the office level. */
+function OfficeLevelBody({
+  section,
+  office,
+  units,
+  budget,
+  mandates,
+  year,
+  query,
+  onOpen,
+}: {
+  section: BudgetSectionNode;
+  office: BudgetOffice;
+  units: ProgrammeUnit[];
+  budget: Shared["budget"];
+  mandates: Shared["mandates"];
+  year: number;
+  query?: string | null;
+  onOpen: (level: BudgetLevel) => void;
+}) {
+  const file = useEntityFile(office.entity.id);
+  const money = officeTotal(budget, office.entity.id);
+  const link = useMemo(
+    () =>
+      openBudgetLink(
+        budget,
+        unitFunding(
+          budget,
+          mandates,
+          office.units.flatMap((unit) => unit.results),
+        ).money.nodeIds,
+      ),
+    [budget, mandates, office],
+  );
+  const scope = officeMandates(mandates, section.number, office.entity.id).find(
+    (entry) => entry.count > 0,
+  );
+  const name = entityLabel(office.entity);
+  return (
+    <PanelSections>
+      {!file.entity && <TextState {...file} />}
+      {(money || scope) && (
+        <PanelFacts>
+          {money && (
+            <PanelFact
+              label={`Expenditure in ${year}, all sources`}
+              value={<MoneyFigure money={money} />}
+              link={
+                <PanelLink href={link.href} external>
+                  Open on {openSiteName}
+                </PanelLink>
+              }
+            />
+          )}
+          {scope && <MandatesFact label="Mandates" scope={scope} />}
+        </PanelFacts>
+      )}
+      {file.entity && (
+        <OfficeBackground
+          key={`background-${office.entity.id}`}
+          entity={file.entity}
+          query={query}
+        />
+      )}
+      <PanelSection question={`Which subprogrammes does ${name} run?`}>
+        <RowList>
+          <UnitRows
+            units={office.units}
+            all={units}
+            office={false}
+            budget={budget}
+            year={year}
+            onOpen={onOpen}
+          />
+        </RowList>
+      </PanelSection>
+      {file.entity && (
+        <OfficeAims
+          key={`aims-${office.entity.id}`}
+          entity={file.entity}
+          query={query}
+        />
+      )}
+      <OfficeEvaluations
+        key={`evaluations-${office.entity.id}`}
+        entityId={office.entity.id}
+      />
+    </PanelSections>
+  );
+}
+
 /** The budget browser (D4, F6, F7): one side panel that walks down the
- * programme budget (budget → section → programme) and back. The programme
- * level is the same panel as from a chapter's programme table, but its
- * money compares with the section. */
+ * programme budget (budget → section → office → programme) and back. The
+ * programme level is the same panel as from a chapter's programme
+ * table. */
 export function BudgetPanel({
   stack,
   tree,
@@ -574,24 +724,28 @@ export function BudgetPanel({
     if (!story) throw new Error(`No chapter for priority ${unit.priority}`);
     if (!unit.section)
       throw new Error(`Programme unit ${unit.key} has no budget section`);
-    const section = sections.get(unit.section.id);
-    if (!section) throw new Error(`Unknown budget section ${unit.section.id}`);
+    if (!sections.has(unit.section.id))
+      throw new Error(`Unknown budget section ${unit.section.id}`);
     const money = unitMoney(budget, unit, units);
     const matched: ExplorerResult[] | null = matches
       ? unit.results.filter((result) => matches.has(result.id))
       : null;
-    // A programme compares with its budget section (S8).
-    const sectionTotal: AreaTotal | null = sectionShareBase(budget, section);
+    const office = officeLevelFor(unit, units);
     return (
       <ProgrammePanel
         story={story}
         unit={unit}
         matched={matched}
-        areaTotal={sectionTotal}
         unitMoney={money.own}
         office={money.office}
         noMoney={money.noMoney}
-        trail={<Trail steps={unitTrail(unit)} onStep={onOpen} />}
+        onOpenOffice={office ? () => onOpen(office) : undefined}
+        share={copyLink(
+          unit.subprogrammeId
+            ? "Copy link to this subprogramme"
+            : "Copy link to this office",
+        )}
+        trail={<Trail steps={unitTrail(unit, office)} onStep={onOpen} />}
         onBack={back}
         backLabel="Back"
         returnFocus={returnFocus}
@@ -602,6 +756,54 @@ export function BudgetPanel({
         context={context}
         query={query}
       />
+    );
+  }
+
+  if (level.kind === "office") {
+    const section = sections.get(level.section);
+    if (!section) throw new Error(`Unknown budget section ${level.section}`);
+    const office = section.offices.find(
+      (entry) => entry.entity.id === level.entity,
+    );
+    if (!office || !hasOfficeLevel(office))
+      throw new Error(
+        `No office panel for ${level.entity} in budget section ${section.number}`,
+      );
+    const programmes = office.units.filter((unit) => unit.subprogrammeId);
+    const name = entityLabel(office.entity);
+    return (
+      <Drawer
+        open
+        onClose={onClose}
+        onBack={back}
+        backLabel="Back"
+        trail={<Trail steps={officeTrail(section, office)} onStep={onOpen} />}
+        returnFocus={returnFocus}
+        level={`Office · Section ${section.number}`}
+        share={copyLink("Copy link to this office")}
+        title={office.entity.name}
+        color={budgetInk}
+        subtitle={
+          <p>
+            {name !== office.entity.name && `${name} · `}
+            {programmes.length.toLocaleString("en")}{" "}
+            {programmes.length === 1
+              ? "subprogramme with results"
+              : "subprogrammes with results"}
+          </p>
+        }
+      >
+        <OfficeLevelBody
+          section={section}
+          office={office}
+          units={units}
+          budget={budget}
+          mandates={mandates}
+          query={query}
+          year={year}
+          onOpen={onOpen}
+        />
+      </Drawer>
     );
   }
 
@@ -616,7 +818,8 @@ export function BudgetPanel({
         backLabel="Back"
         trail={<Trail steps={sectionTrail(section)} onStep={onOpen} />}
         returnFocus={returnFocus}
-        eyebrow={`Part ${section.part.number} · Section ${section.number}`}
+        level={`Budget section ${section.number} · Part ${section.part.number}`}
+        share={copyLink("Copy link to this budget section")}
         title={section.name}
         color={budgetInk}
         subtitle={
@@ -633,6 +836,7 @@ export function BudgetPanel({
           section={section}
           units={units}
           budget={budget}
+          mandates={mandates}
           query={query}
           year={year}
           onOpen={onOpen}
@@ -652,7 +856,7 @@ export function BudgetPanel({
       onBack={back}
       backLabel="Back"
       returnFocus={returnFocus}
-      eyebrow="Programme budget"
+      level="Programme budget"
       title="Browse by budget section"
       color={budgetInk}
       subtitle={

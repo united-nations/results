@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 import { formatValue } from "./format";
 import styles from "./look.module.css";
 
-/** Small uppercase label above a heading. Uses `--area-ink` when set. */
+/** Small sentence-case heading above a title (no all-caps, owner 10 Dec
+ * 2026). Uses `--area-ink` when set. */
 export function Eyebrow({
   className,
   as: Tag = "p",

@@ -42,7 +42,7 @@ function Report({
           <FileText className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          <span className="block text-sm font-semibold text-muted-foreground">
             {current ? "Current plan" : "Earlier plan"} · {report.period}
           </span>
           <span className="mt-1 block leading-snug font-semibold text-foreground group-hover:text-un-blue-text">

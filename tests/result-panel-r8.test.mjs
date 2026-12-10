@@ -29,12 +29,19 @@ test("result panel: a link to the programme, no programme block", () => {
   assert.match(panel, /<RelatedResults/);
 });
 
-test("result panel: long result text behind 'Read more'", () => {
-  assert.match(panel, /export const narrativeCollapseAt = 1400;/);
-  assert.match(panel, /aria-expanded=\{open\}/);
-  assert.match(panel, /\{open \? "Show less" : "Read more"\}/);
-  const css = read("src/components/variants/shared/card/card.module.css");
-  assert.match(css, /\.panelProse\[data-collapsed\] \{[^}]*max-height/);
+test("result panel: long result text behind the one panel 'Read more' (r11)", () => {
+  assert.match(
+    panel,
+    /<PanelReadMore length=\{text\.length\} reveal=\{match\} revealKey=\{search\}>/,
+  );
+  const kit = read("src/components/look/PanelKit.tsx");
+  assert.match(kit, /export const readMoreAt = 400;/);
+  assert.match(kit, /\{open \? "Show less" : "Read more"\}/);
+  const css = read("src/components/look/panel-kit.module.css");
+  assert.match(
+    css,
+    /\.readMoreText\[data-clipped\] \{\s+max-height: calc\(var\(--panel-body\) \* var\(--panel-body-leading\) \* 4\);/,
+  );
 });
 
 test("source icon: at the end of the last paragraph of a text", () => {
@@ -83,7 +90,7 @@ test("result panel: the programme opens in the side panel; no programme step in 
   const view = read("src/components/variants/n6-stories/View.tsx");
   assert.match(view, /onOpenProgramme=\{go\}/);
   const budget = read("src/components/variants/n6-stories/BudgetPanel.tsx");
-  assert.match(budget, /return unitTrail\(unit\)\.slice\(0, -1\);/);
+  assert.match(budget, /return unitTrail\(unit, office\)\.slice\(0, -1\);/);
 });
 
 test("source icon: Escape closes an open citation before the panel", () => {

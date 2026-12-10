@@ -9,15 +9,17 @@ import {
   PanelLinks,
   PanelList,
   PanelMeta,
+  PanelReadMore,
   PanelSection,
   PanelSections,
+  PanelText,
   PanelSiteLink,
   SidePanel,
   SourceMark,
 } from "@/components/look";
 import { Src } from "@/components/sources/Sourced";
 import { srcAttrs } from "@/lib/sources/attrs";
-import { openOrganizationUrl, systemChartUrl } from "@/lib/sister-sites";
+import { openOrganizationUrl } from "@/lib/sister-sites";
 import {
   moneyScope,
   separateOrganizationsNote,
@@ -57,11 +59,13 @@ const RESULTS = "data/system-results-2025.json";
 export type ResultReport = { title: string; url: string };
 
 /** 640px side panel of one organization (the site's SidePanel and the
- * panel kit). Header: type, logo and name, the UN System Chart
- * description, and its reports and plans as pills. Body, as questions:
+ * panel kit). Header: type, logo and name, the official name when it
+ * says more. Body, as questions: what it does (the
+ * UN System Chart description, "Read more"; its reports and plans as
+ * pills);
  * what it achieved in 2025 (each result with "Read more" at its report
  * page); for the Secretariat, which reports cover its departments; where
- * else to find it: one expenditure line, Open UN and the UN System Chart.
+ * else to find it: one expenditure line and Open UN.
  * `focus: "results"`: the results heading takes focus on open ("All
  * results" on the card). */
 export function EntityPanel({
@@ -121,10 +125,12 @@ export function EntityPanel({
         </span>
       }
       meta={<HeaderMeta entity={shown} />}
-      actions={<HeaderLinks entity={shown} results={own} />}
+      // The page writes ?org= into its address (OrganizationsExplorer).
+      share={{ label: `Copy link to ${entityTitle(shown)}` }}
       style={toneStyle(entityColor(shown))}
     >
       <PanelSections>
+        <About entity={shown} results={own} />
         <ResultsSection
           entity={shown}
           results={own}
@@ -152,37 +158,54 @@ function PanelTitle({ entity }: { entity: Entity }) {
   );
 }
 
-/** Header meta: the official name when it says more (plain meta text: it
- * is identity, not a caveat), then the UN System Chart description. */
+/** Header meta: the official name when it says more (plain meta text:
+ * it is identity, not a caveat). r11: the header stays short (title and
+ * this line); the description is in the body ("What does it do?"). */
 function HeaderMeta({ entity }: { entity: Entity }) {
   const official = officialNameIfDifferent(
     entity.name,
     plainName(entity),
     entityTitle(entity),
   );
+  if (!official) return null;
   return (
-    <div className={styles.panelMeta}>
-      {official && (
-        <p
-          className={styles.panelOfficial}
-          {...srcAttrs("data", `${ENTITIES} → entities[].name`)}
-        >
-          {official}
-        </p>
-      )}
-      {entity.description && (
-        <p
-          className={styles.panelDescription}
-          {...srcAttrs(
-            "data",
-            `${ENTITIES} → entities[].description`,
-            "Description from the UN System Chart (systemchart.un.org).",
-          )}
-        >
-          {entity.description}
-        </p>
-      )}
-    </div>
+    <p
+      className={styles.panelOfficial}
+      {...srcAttrs("data", `${ENTITIES} → entities[].name`)}
+    >
+      {official}
+    </p>
+  );
+}
+
+/** The first section of the body (r11): the UN System Chart description
+ * behind the panel "Read more", then the reports and plans. */
+function About({
+  entity,
+  results,
+}: {
+  entity: Entity;
+  results: OrgResults | undefined;
+}) {
+  const links = <HeaderLinks entity={entity} results={results} />;
+  if (!entity.description) return links;
+  return (
+    <PanelSection question="What does it do?">
+      <PanelReadMore length={entity.description.length}>
+        <PanelText>
+          <p
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].description`,
+              "Description from the UN System Chart (systemchart.un.org).",
+            )}
+          >
+            {entity.description}
+          </p>
+        </PanelText>
+      </PanelReadMore>
+      <div className="mt-4">{links}</div>
+    </PanelSection>
   );
 }
 
@@ -472,8 +495,10 @@ function DepartmentReports({ results }: { results: OrgResults | undefined }) {
 }
 
 /** Where else: one expenditure line (what CEB reports; the scope is
- * behind the mark), then Open UN (revenue, expenditure and staff) and the
- * UN System Chart. No Mandate Registry link: it has no page per
+ * behind the mark), then Open UN (revenue, expenditure and staff). No UN
+ * System Chart link (owner, 10 Dec 2026: "leadership, website and the
+ * whole UN system" was not accurate; it links the whole chart, not the
+ * organization) and no Mandate Registry link: it has no page per
  * organization yet (owner decision D8). */
 function Elsewhere({
   entity,
@@ -515,12 +540,6 @@ function Elsewhere({
           title="Revenue, expenditure and staff"
           description={`${title} on Open UN`}
           href={openOrganizationUrl(entity.code, year)}
-        />
-        <PanelSiteLink
-          site="UN System Chart"
-          title="Where it sits in the UN system"
-          description="Leadership, website and the whole UN system"
-          href={systemChartUrl}
         />
       </PanelLinks>
     </PanelSection>

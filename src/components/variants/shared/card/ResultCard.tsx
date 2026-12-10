@@ -203,12 +203,16 @@ export function ResultCard({
               <span className={styles.acronym}>{programme.acronym}</span>
             )}
             {where && (
-              <span className={styles.where} title={oictWhereText(where)}>
+              <span
+                className={styles.where}
+                title={oictWhereText(where) ?? undefined}
+              >
                 <PlaceIcon aria-hidden className={styles.placeIcon} />
                 <span className={styles.whereText}>{where.label}</span>
-                {/* The tooltip in words for screen readers (R8); the
-                    panel shows the same note as visible text. */}
-                <span className="sr-only"> ({oictWhereText(where)})</span>
+                {/* The tooltip in words for screen readers (R8). */}
+                {oictWhereText(where) && (
+                  <span className="sr-only"> ({oictWhereText(where)})</span>
+                )}
               </span>
             )}
           </span>

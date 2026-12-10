@@ -14,6 +14,11 @@ const groups = [
   { id: "next", label: "Current views" },
 ] as const;
 
+/** The section header, the area colours (they act on the story heroes
+ * of the default view), the page background (r11, the bands of the
+ * default view) and the side-panel style. */
+const switches = ["header", "areas", "bg", "panel"] as const;
+
 /** A switch of view keeps the sentence filter. */
 const carry = [...sentenceParamKeys];
 
@@ -33,6 +38,7 @@ export function ResultsPrototypeBar() {
       groups={groups}
       defaultId={defaultVariant}
       carry={carry}
+      switches={switches}
     />
   );
 }

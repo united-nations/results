@@ -57,6 +57,7 @@ export function CountryTeamsPrototypeBar() {
       groups={groups}
       defaultId={defaultCountryTeamsView}
       carry={carry}
+      switches={["header", "panel"]}
     />
   );
 }

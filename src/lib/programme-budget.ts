@@ -211,6 +211,17 @@ export type BudgetResultContext = {
   subprogramme?: { id: string; number: number; name: string };
 };
 
+/** "Mandates and background" of an office (the first part of its
+ * "Overall orientation", e.g. A/81/6 (Sect. 3), paras 3.I.1–3.I.2), as
+ * printed: `text` without the paragraph numbers, one line per printed
+ * paragraph; `blocks` the printed paragraphs (for the citation). */
+export type BudgetBackground = {
+  symbol: string;
+  source: string;
+  text: string;
+  blocks: BudgetOutlineBlock[];
+};
+
 export type BudgetEntity = {
   id: string;
   code: string | null;
@@ -218,6 +229,8 @@ export type BudgetEntity = {
   kind: string;
   priorities: string[];
   mainPriority: string | null;
+  /** Absent when the budget prints none for the office (r11 import). */
+  mandatesAndBackground?: BudgetBackground[];
   overview: BudgetContent[];
   subprogrammes: BudgetSubprogramme[];
 };
@@ -295,9 +308,23 @@ function withTechnicalCooperation(entities: BudgetEntity[]): BudgetEntity[] {
   );
 }
 
+/** "Mandates and background" by office id: kept apart from `entities` in
+ * the snapshot (the deliverables mapping hashes `entities`), joined here. */
+const officeBackground = snapshot.mandatesAndBackground as Record<
+  string,
+  BudgetBackground[]
+>;
+
 export const budgetEntities = withTechnicalCooperation(
   snapshot.entities as BudgetEntity[],
+).map((entity) =>
+  officeBackground[entity.id]
+    ? { ...entity, mandatesAndBackground: officeBackground[entity.id] }
+    : entity,
 );
+for (const id of Object.keys(officeBackground))
+  if (!budgetEntities.some((entity) => entity.id === id))
+    throw new Error(`Mandates and background for an unknown office: ${id}`);
 export const budgetSections = snapshot.budgetSections;
 
 /** Texts of a whole budget section that no office owns (export 5): the
@@ -305,6 +332,8 @@ export const budgetSections = snapshot.budgetSections;
  * source notes (Sect. 23: "objective_printed_elsewhere"). */
 export type BudgetSectionText = {
   symbol: string;
+  /** The overview of a section with several offices (Sect. 29, 35). */
+  mandatesAndBackground?: BudgetBackground;
   strategy: {
     heading: string;
     source: string;

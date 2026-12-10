@@ -746,6 +746,33 @@ function notesOf(item) {
     }),
   );
 }
+// The last paragraph of most result narratives only points to the
+// performance measure ("3.I.100 Progress towards the objective is
+// presented in the performance measure below (see table 3.I.16)."). The
+// measure may not stand below it on the site, so the reading text drops
+// it (owner, 10 Dec 2026). The source blocks keep it: "Show original"
+// stays the printed text. A pointer to another document (A/81/6 (Sect.
+// 23), paras 23.93 and 23.95: "…in the proposed programme budget for 2027
+// (A/81/6 (Sect. 16))") is kept: it tells where the figures are.
+const objectivePointer =
+  /^(?:[\dA-Z]+(?:\.[\dIVXA-Z]+)*\.?\s+)?(?:Expected )?progress towards the objective\b/i;
+const pointerStats = { dropped: 0, kept: 0 };
+function withoutObjectivePointer(narrative) {
+  const lines = narrative.split("\n");
+  const isPointer = (line) =>
+    objectivePointer.test(line) && line.includes("presented in");
+  // Only ever the last paragraph, never the only one.
+  for (const line of lines.slice(0, -1))
+    assert(!isPointer(line), `Pointer paragraph not last: ${line}`);
+  if (!isPointer(lines.at(-1))) return narrative;
+  assert(lines.length > 1, `Narrative is only a pointer: ${narrative}`);
+  if (lines.at(-1).includes("(A/81/6")) {
+    pointerStats.kept += 1;
+    return narrative;
+  }
+  pointerStats.dropped += 1;
+  return lines.slice(0, -1).join("\n");
+}
 const linkStats = { narrative: 0, heading: 0, instrument: 0, none: 0 };
 function blocksOf(item) {
   return [...item.positions]
@@ -772,6 +799,7 @@ function attachSources(item) {
     item.narrative,
     `Narrative differs from its blocks: ${item.symbol} ${item.title}`,
   );
+  item.narrative = withoutObjectivePointer(item.narrative);
   item.blocks = blocks.map((block) => ({
     ...sourceBlock(block),
     ...(item.narrativeLines.has(block.position) ? { narrative: true } : {}),
@@ -957,14 +985,18 @@ function componentParent(row, headings) {
 }
 
 const entities = new Map();
-function getEntity(identity) {
+/** The site identifier and code of an office (from its finance code). */
+function entityKey(identity) {
   const finance = findFinance(identity);
-  const name = identity.canonicalName;
   const code =
     finance?.code === "OSASG-Cyprus"
       ? "GOM-Cyprus"
       : (finance?.code ?? identity.acronym);
-  const id = slug(code ?? name);
+  return { finance, code, id: slug(code ?? identity.canonicalName) };
+}
+function getEntity(identity) {
+  const { finance, code, id } = entityKey(identity);
+  const name = identity.canonicalName;
   const existing = entities.get(id);
   if (existing) {
     assert.equal(existing.name, name, `Conflicting entity identifier: ${id}`);
@@ -1155,6 +1187,101 @@ for (const item of strategy) {
   usedStrategy.add(item);
 }
 
+// "Mandates and background", the first part of each office's "Overall
+// orientation" (A/81/6 (Sect. 3), paras 3.I.1–3.I.2: "The Department of
+// Political and Peacebuilding Affairs is responsible for…"). The site
+// shows it on the office panel (owner, 10 Dec 2026). Each text joins its
+// office, in this order:
+// 1. the entity overlay: the one office whose relationship cites this
+//    text as evidence (an "implementing_entity" relationship does not
+//    own a text, as in ownerOf);
+// 2. else the rule that places the results (ownerOf): the office that
+//    its printed heading names (the special political missions of
+//    Sect. 3/Add.2–4), else the one office of its section. That office
+//    must be in the snapshot.
+// The overview of a section with several offices (Sect. 29 "Overview",
+// Sect. 35 "Overall orientation") is a text of the whole section: it goes
+// to `sectionTexts`. Any other text that joins no office stops the import.
+const paragraphNumberStart =
+  /^(?:\d{1,3}[A-Z]?(?:\.(?:[IVXLCDM]+|\d+))*\.\d+\.?|[A-Z]\.\d+\.?|\d{1,3}\.)\s+/u;
+const backgroundOwners = Map.groupBy(
+  identity.relationships.filter(
+    (item) =>
+      item.evidence?.evidenceKind === "mandates_and_background" &&
+      item.relationship !== "implementing_entity",
+  ),
+  (item) => `${item.evidence.symbol}|${item.evidence.positionStart}`,
+);
+const sectionOverviewHeadings = new Set(["Overview", "Overall orientation"]);
+const unplacedBackground = [];
+// Kept apart from `entities` (like `sectionTexts`): the deliverables
+// mapping reads `entities` without their results, and records the sha256
+// of that projection (python/14-import_secretariat_deliverables.py).
+const officeBackground = {};
+const sectionBackground = [];
+const backgroundStats = { overlay: 0, heading: 0, noPanel: [], cut: [] };
+/** The printed paragraphs of a "Mandates and background" extract: the
+ * part ends at the next heading. Two extracts (A/81/6 (Sect. 24),
+ * IIMP-Syria and IIMA, offices without results) run on over "Strategy
+ * for 2027", "Reporting" and a table caption: they are cut there. */
+function backgroundText(item, where, label) {
+  const span = (outlineBySymbol.get(item.symbol) ?? []).filter(
+    (row) =>
+      row.position >= item.position_start && row.position <= item.position_end,
+  );
+  const end = span.findIndex((row) => row.node_kind !== "text");
+  const rows = end < 0 ? span : span.slice(0, end);
+  assert(rows.length, `No outline rows for mandates and background: ${where}`);
+  const printed = rows.map((row) => flat(row.text)).join(" ");
+  if (end < 0) assert.equal(printed, flat(item.text), where);
+  else {
+    assert(flat(item.text).startsWith(printed), where);
+    backgroundStats.cut.push(label);
+  }
+  return {
+    symbol: item.symbol,
+    source: doc(item.symbol, pageOf(rows[0])),
+    // The reading text without the printed paragraph numbers.
+    text: rows
+      .map((row) => clean(row.text).replace(paragraphNumberStart, ""))
+      .join("\n"),
+    blocks: rows.map(outlineText),
+  };
+}
+for (const item of narratives.filter(
+  (row) => row.family === "mandates_and_background",
+)) {
+  const where = `${item.symbol} ${item.unit_path}`;
+  assert(clean(item.text), `Empty mandates and background: ${where}`);
+  const owners = new Set(
+    (backgroundOwners.get(`${item.symbol}|${item.position_start}`) ?? []).map(
+      (relation) => relation.entityId,
+    ),
+  );
+  assert(owners.size <= 1, `Two offices for mandates and background: ${where}`);
+  const heading = plainHeading(leaf(item.unit_path)).replace(/^[A-Z]\.\s+/, "");
+  const owner = owners.size
+    ? entitiesById.get([...owners][0])
+    : ownerOf({ ...item, unit_name: heading, unit_type: "entity" });
+  const entity = entities.get(entityKey(owner).id);
+  if (!entity) {
+    // An office of the entity overlay that has no unit in the snapshot.
+    if (owner.entityId) backgroundStats.noPanel.push(owner.canonicalName);
+    else if (sectionOverviewHeadings.has(heading)) sectionBackground.push(item);
+    else unplacedBackground.push(where);
+    continue;
+  }
+  backgroundStats[owners.size ? "overlay" : "heading"] += 1;
+  (officeBackground[entity.id] ??= []).push(
+    backgroundText(item, where, entity.code ?? entity.id),
+  );
+}
+assert.deepEqual(
+  unplacedBackground,
+  [],
+  `Mandates and background that joins no office:\n${unplacedBackground.join("\n")}`,
+);
+
 const output = [...entities.values()]
   .map((entity) => ({
     ...entity,
@@ -1257,6 +1384,20 @@ for (const item of strategy) {
   });
   usedStrategy.add(item);
 }
+for (const item of sectionBackground) {
+  const entry = sectionText(String(item.section), item.symbol);
+  assert.equal(
+    entry.symbol,
+    item.symbol,
+    `Two fascicles for section ${item.section}`,
+  );
+  assert(!entry.mandatesAndBackground, `Two overviews: ${item.section}`);
+  entry.mandatesAndBackground = backgroundText(
+    item,
+    `${item.symbol} ${item.unit_path}`,
+    `Section ${item.section}`,
+  );
+}
 for (const note of sourceNotes.filter(
   (entry) => entry.result_position === null,
 )) {
@@ -1298,6 +1439,7 @@ const snapshot = {
   priorities,
   budgetSections,
   sectionTexts,
+  mandatesAndBackground: officeBackground,
   entities: output,
 };
 // No private-use glyph reaches the site (R2): web fonts show it as a box.
@@ -1327,6 +1469,20 @@ assert.equal(
   "A source note joins no result or section",
 );
 console.log(`Source notes: ${usedNotes.size} joined.`);
+console.log(
+  `Result narratives: ${pointerStats.dropped} lose the pointer paragraph to the performance measure; ${pointerStats.kept} keep a pointer to another document.`,
+);
+const withBackground = output.filter((entity) => officeBackground[entity.id]);
+console.log(
+  `Mandates and background: ${backgroundStats.overlay + backgroundStats.heading} office texts (${backgroundStats.overlay} through the entity overlay, ${backgroundStats.heading} through their heading or section, as the results), ${sectionBackground.length} section texts (${sectionBackground.map((item) => item.section).join(", ")}). ${withBackground.length} of ${output.length} offices have one; ${backgroundStats.noPanel.length} texts belong to offices not in the snapshot: ${backgroundStats.noPanel.join("; ") || "none"}. Cut at the next heading: ${backgroundStats.cut.join(", ") || "none"}.`,
+);
+console.log(
+  "Offices without mandates and background:",
+  output
+    .filter((entity) => !officeBackground[entity.id])
+    .map((entity) => entity.code ?? entity.name)
+    .join("; "),
+);
 for (const name of Object.keys(reviewedPriority))
   assert(
     usedReviewedPriority.has(name),

@@ -212,7 +212,7 @@ function NodeLabel({
   if (node.kind === "part")
     return (
       <span className="min-w-0 flex-1 py-0.5">
-        <span className="block text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+        <span className="block text-xs font-semibold text-muted-foreground">
           {node.number}
         </span>
         <span

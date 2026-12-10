@@ -1004,10 +1004,8 @@
 
 .stripEyebrow {
   color: var(--area-ink);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .stripTitle {

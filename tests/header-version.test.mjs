@@ -114,3 +114,96 @@ test("the template layout lets the script change <html>", () => {
     /<html[^>]*suppressHydrationWarning/,
   );
 });
+
+test("area colours: ?areas=blue sets data-areas and is kept", async () => {
+  const { areaColourScript, areaColourSwitch, siteSwitches } =
+    await import("../src/components/site/header-version.ts");
+  assert.deepEqual(
+    areaColourSwitch.versions.map((version) => version.id),
+    ["own", "blue"],
+  );
+  assert.equal(areaColourSwitch.defaultId, "own");
+  assert.deepEqual(
+    siteSwitches.map((choice) => choice.param),
+    ["home", "header", "areas", "bg", "panel"],
+  );
+  const attributes = {};
+  const errors = [];
+  const storage = {};
+  const page = (search) => ({
+    URLSearchParams,
+    location: { search },
+    localStorage: {
+      getItem: (key) => (key in storage ? storage[key] : null),
+      setItem: (key, value) => (storage[key] = value),
+    },
+    console: { error: (...args) => errors.push(args.join(" ")) },
+    document: {
+      documentElement: {
+        setAttribute: (name, value) => (attributes[name] = value),
+      },
+    },
+  });
+  vm.runInNewContext(areaColourScript, page("?areas=blue"));
+  assert.equal(attributes["data-areas"], "blue");
+  assert.equal(storage["results-areas"], "blue");
+  assert.equal(attributes["data-header"], undefined);
+  vm.runInNewContext(areaColourScript, page("?areas=red"));
+  assert.match(errors[0], /Area colours version: unknown \?areas="red"/);
+  // UN blue overrides the inline area style of the tiles and stories.
+  assert.match(
+    readFileSync("src/app/globals.css", "utf8"),
+    /html\[data-areas="blue"\] \[data-story\] \{\s+--area: var\(--color-un-blue\) !important;/,
+  );
+  assert.match(
+    readFileSync("src/components/home/home.module.css", "utf8"),
+    /:global\(html\[data-areas="blue"\]\) \.tile \{\s+--area: var\(--color-un-blue\) !important;/,
+  );
+});
+
+test("r11: ?bg=tint|white and ?panel=a|b|c are pre-paint switches", async () => {
+  const {
+    backgroundSwitch,
+    backgroundScript,
+    panelStyleSwitch,
+    panelStyleScript,
+    withoutVersionParams,
+  } = await import("../src/components/site/header-version.ts");
+  assert.deepEqual(
+    backgroundSwitch.versions.map((version) => version.id),
+    ["tint", "white"],
+  );
+  assert.equal(backgroundSwitch.defaultId, "tint");
+  assert.equal(backgroundSwitch.attribute, "data-bg");
+  assert.deepEqual(
+    panelStyleSwitch.versions.map((version) => version.id),
+    ["a", "b", "c"],
+  );
+  assert.equal(panelStyleSwitch.defaultId, "b");
+  assert.equal(panelStyleSwitch.attribute, "data-panel");
+  const version = readFileSync("src/components/site/HeaderVersion.tsx", "utf8");
+  assert.match(version, /<InlineScript html=\{backgroundScript\} \/>/);
+  assert.match(version, /<InlineScript html=\{panelStyleScript\} \/>/);
+  assert.match(backgroundScript, /"bg"/);
+  assert.match(panelStyleScript, /"panel"/);
+  // A copied panel link leaves the versions out, keeps the panel and
+  // the filters.
+  assert.equal(
+    withoutVersionParams(
+      "https://x.org/secretariat/results/?q=water&bg=white&result=r1&panel=c&header=a&areas=blue&sources=1",
+    ),
+    "https://x.org/secretariat/results/?q=water&result=r1",
+  );
+  // CSS reads the attributes.
+  const stories = readFileSync(
+    "src/components/variants/n6-stories/stories.module.css",
+    "utf8",
+  );
+  assert.match(
+    stories,
+    /:global\(html\[data-bg="white"\]\) \.band \{\s+background: transparent;/,
+  );
+  const kit = readFileSync("src/components/look/panel-kit.module.css", "utf8");
+  assert.match(kit, /:global\(html\[data-panel="c"\]\) \.sections > \*/);
+  assert.match(kit, /:global\(html\[data-panel="a"\]\) \.factValue/);
+});

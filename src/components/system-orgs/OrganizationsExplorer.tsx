@@ -42,7 +42,6 @@ import {
   type Lens,
 } from "./model";
 import { EntityCard } from "./EntityCard";
-import { RotationProvider } from "./Rotation";
 import { EntityPanel, type ResultReport } from "./EntityPanel";
 import { statementCheck } from "./ResultItem";
 import { WithCardVersion, type CardVersion } from "./OrganizationsSwitcher";
@@ -92,7 +91,7 @@ export function OrganizationsExplorer({
 }) {
   const { lens, goal, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
-  /* The panel opens at its results heading when "All results" opened it. */
+  /* The panel opens at its results heading when "All N results" opened it. */
   const [panelFocus, setPanelFocus] = useState<"results" | null>(null);
 
   const byCode = useMemo(
@@ -240,17 +239,20 @@ export function OrganizationsExplorer({
       {lens === "goal" ? (
         <>
           <GoalsExplainer />
-          <GoalTiles
-            label="Show the organizations of a Goal"
-            byPillar={byPillar}
-            selected={goalNumber}
-            onSelect={selectGoal}
-            goals={groupsByLens.goal.map((group) => ({
-              number: group.goal!.number,
-              label: `Goal ${group.goal!.number}, ${goalShortNames[group.goal!.number]}`,
-              title: group.name,
-            }))}
-          />
+          <GoalCaption selected={goalNumber}>
+            <GoalTiles
+              label="Show the organizations of a Goal"
+              byPillar={byPillar}
+              compact
+              selected={goalNumber}
+              onSelect={selectGoal}
+              goals={groupsByLens.goal.map((group) => ({
+                number: group.goal!.number,
+                label: `Goal ${group.goal!.number}, ${goalShortNames[group.goal!.number]}`,
+                title: group.name,
+              }))}
+            />
+          </GoalCaption>
           <p className={styles.rule}>
             Organizations are listed under a Goal when they report work on it in
             their expenditure data to CEB, largest expenditure first.{" "}
@@ -288,54 +290,51 @@ export function OrganizationsExplorer({
       </div>
 
       <WithCardVersion>
-        {(version) => (
-          <RotatingIf live={version === "live"} held={org !== null}>
-            {!shown.length ? (
-              <div className={styles.empty}>
-                <p>
-                  No organization{" "}
-                  {goal ? `in ${goal.short.toLowerCase()} ` : ""}
-                  matches “{query}”.
-                </p>
-                {goal && (
-                  <button
-                    type="button"
-                    className={styles.textButton}
-                    onClick={() => selectGoal(null)}
-                  >
-                    Search all organizations
-                  </button>
-                )}
-              </div>
-            ) : goal || terms.length ? (
-              list(
-                version,
-                goal ? shown : [...shown].sort(byTitle),
-                "Organizations",
-              )
-            ) : (
-              groupsByLens.system.map((group) => (
-                <section
-                  key={group.id}
-                  id={sectionId(group)}
-                  aria-labelledby={`${sectionId(group)}-title`}
-                  className={styles.typeSection}
-                  style={toneStyle(group.color)}
+        {(version) =>
+          !shown.length ? (
+            <div className={styles.empty}>
+              <p>
+                No organization {goal ? `in ${goal.short.toLowerCase()} ` : ""}
+                matches “{query}”.
+              </p>
+              {goal && (
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  onClick={() => selectGoal(null)}
                 >
-                  <SectionTitle
-                    as="h2"
-                    id={`${sectionId(group)}-title`}
-                    className={styles.typeTitle}
-                  >
-                    {group.name}
-                  </SectionTitle>
-                  <p className={styles.typeDefinition}>{group.description}</p>
-                  {list(version, group.members, group.name)}
-                </section>
-              ))
-            )}
-          </RotatingIf>
-        )}
+                  Search all organizations
+                </button>
+              )}
+            </div>
+          ) : goal || terms.length ? (
+            list(
+              version,
+              goal ? shown : [...shown].sort(byTitle),
+              "Organizations",
+            )
+          ) : (
+            groupsByLens.system.map((group) => (
+              <section
+                key={group.id}
+                id={sectionId(group)}
+                aria-labelledby={`${sectionId(group)}-title`}
+                className={styles.typeSection}
+                style={toneStyle(group.color)}
+              >
+                <SectionTitle
+                  as="h2"
+                  id={`${sectionId(group)}-title`}
+                  className={styles.typeTitle}
+                >
+                  {group.name}
+                </SectionTitle>
+                <p className={styles.typeDefinition}>{group.description}</p>
+                {list(version, group.members, group.name)}
+              </section>
+            ))
+          )
+        }
       </WithCardVersion>
 
       <details className={styles.about}>
@@ -372,8 +371,9 @@ export function OrganizationsExplorer({
             across all organizations lists A–Z; a search under a Goal keeps the
             Goal order. The page shows no amounts. Under a Goal, a card shows a
             result tagged with that Goal when there is one; an AI model assigned
-            most of these Goal tags. The colour of a card is the Goal with the
-            largest amount in the same data. The amounts are on{" "}
+            most of these Goal tags. The colour of the dot in the side panel
+            header is the Goal with the largest amount in the same data. The
+            amounts are on{" "}
             <a href={openGoalsUrl(year)} target="_blank" rel="noreferrer">
               Open UN
             </a>
@@ -422,22 +422,40 @@ export function OrganizationsExplorer({
   );
 }
 
-/** Card version "live": the rotation clock and its Pause button round
- * the cards; the other versions: the cards alone. */
-function RotatingIf({
-  live,
-  held,
+/** Below 1024px the compact Goal tiles show only their number: one line
+ * under them names the Goal under the pointer or the focus, else the
+ * chosen Goal, else says what the tiles do (review V-impl1 S2). It is
+ * aria-hidden: the tiles have their names ("Goal 3, Good health"). The
+ * tiles mark themselves with data-goal; pointer and focus events bubble
+ * up to this wrapper. CSS hides the caption where the tiles show names. */
+function GoalCaption({
+  selected,
   children,
 }: {
-  live: boolean;
-  /** The organization panel is open: nothing rotates behind it. */
-  held: boolean;
+  selected: number | null;
   children: ReactNode;
 }) {
-  return live ? (
-    <RotationProvider held={held}>{children}</RotationProvider>
-  ) : (
-    children
+  const [active, setActive] = useState<number | null>(null);
+  const goalOf = (target: EventTarget) => {
+    const tile =
+      target instanceof Element ? target.closest("[data-goal]") : null;
+    return tile ? Number(tile.getAttribute("data-goal")) : null;
+  };
+  const shown = active ?? selected;
+  return (
+    <div
+      onPointerOver={(event) => setActive(goalOf(event.target))}
+      onPointerLeave={() => setActive(null)}
+      onFocus={(event) => setActive(goalOf(event.target))}
+      onBlur={() => setActive(null)}
+    >
+      {children}
+      <p aria-hidden className={styles.goalCaption}>
+        {shown === null
+          ? "Choose a Goal to see its organizations"
+          : `Goal ${shown} · ${goalShortNames[shown]}`}
+      </p>
+    </div>
   );
 }
 

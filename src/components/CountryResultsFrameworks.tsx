@@ -9,8 +9,6 @@ import {
 } from "react";
 import { Globe2 } from "lucide-react";
 import { Chip, DisplayTitle, textStyles } from "@/components/look";
-import { moneyScope } from "@/components/variants/shared/money";
-import { UninfoScopeComparison } from "@/components/UninfoScopeComparison";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
 import { CountryGateway } from "@/components/country-teams/CountryGateway";
@@ -20,7 +18,6 @@ import {
   countryRegion,
   money,
   regions,
-  spendingOf,
   withUnNames,
   type Region,
 } from "@/components/country-teams/data";
@@ -55,100 +52,6 @@ function scrollTo(element: HTMLElement | null) {
       : "smooth",
     block: "start",
   });
-}
-
-/** Ranking of the largest country teams (by 2025 expenditure) in the region. */
-function Ranking({
-  manifest,
-  region,
-  withResults,
-  onSelect,
-}: {
-  manifest: UninfoManifest;
-  region: Region | null;
-  withResults?: Set<string>;
-  onSelect: (code: string) => void;
-}) {
-  const [all, setAll] = useState(false);
-  const rows = useMemo(() => {
-    const seen = new Set<string>();
-    return Object.entries(manifest.countries)
-      .filter(([code]) => !region || countryRegion(code) === region)
-      .flatMap(([code, country]) => {
-        const spend = spendingOf(code, annual);
-        const key = spend.shared?.label ?? code;
-        if (seen.has(key) || spend.amount == null) return [];
-        seen.add(key);
-        return [
-          {
-            code,
-            name: spend.shared?.label ?? country.name,
-            amount: spend.amount,
-            results: !!withResults?.has(code),
-          },
-        ];
-      })
-      .sort((a, b) => b.amount - a.amount);
-  }, [manifest, region, withResults]);
-  const shown = all ? rows : rows.slice(0, 8);
-  const maximum = rows[0]?.amount ?? 1;
-  return (
-    <div>
-      <p className="text-sm font-semibold">
-        Largest country teams{region ? ` in ${region}` : ""}, by {annual.year}{" "}
-        expenditure
-      </p>
-      <ol className="mt-4 space-y-1">
-        {shown.map((row, index) => (
-          <li key={row.code}>
-            <button
-              type="button"
-              onClick={() => onSelect(row.code)}
-              className="group grid w-full grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-lg px-2 py-1.5 text-start text-sm transition-colors hover:bg-[var(--surface-warm)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] sm:grid-cols-[1.5rem_minmax(0,12rem)_1fr_4.5rem]"
-            >
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {index + 1}
-              </span>
-              <span className="flex min-w-0 items-center gap-1.5 font-medium group-hover:text-[var(--link)]">
-                <span>{row.name}</span>
-                {row.results && (
-                  <span
-                    title="Indicators on this page"
-                    className="size-2.5 shrink-0 rounded-full border-2 border-[var(--data-ink)] bg-white"
-                  >
-                    <span className="sr-only">(indicators on this page)</span>
-                  </span>
-                )}
-              </span>
-              <span
-                aria-hidden="true"
-                className="col-start-2 col-end-4 row-start-2 h-2 rounded-full bg-[var(--data-track)] sm:col-start-3 sm:col-end-4 sm:row-start-1"
-              >
-                <span
-                  className="block h-full rounded-full bg-[var(--data-navy)]"
-                  style={{ width: `${(row.amount / maximum) * 100}%` }}
-                />
-              </span>
-              <span className="col-start-3 row-start-1 text-end font-semibold tabular-nums sm:col-start-4">
-                {money(row.amount)}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {rows.length > 8 && (
-        <button
-          type="button"
-          onClick={() => setAll(!all)}
-          className="ms-2 mt-3 rounded-full text-sm font-semibold text-[var(--link)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
-        >
-          {all
-            ? "Show the top 8"
-            : `Show all ${rows.length} country teams with ${annual.year} expenditure`}
-        </button>
-      )}
-    </div>
-  );
 }
 
 /** The views of the page: "full" shows each plan with its money and
@@ -329,12 +232,7 @@ export function CountryResultsFrameworks({
             )}
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
-                expenditure through these plans in {annual.year}, of{" "}
-                {money(annual.cebExpenditure)} UN system expenditure
-                <span className="sr-only"> ({moneyScope.ceb})</span>
-                <sup aria-hidden="true" title={moneyScope.ceb}>
-                  *
-                </sup>
+                expenditure through these plans in {annual.year}
               </dt>
               <dd className={textStyles.figure}>
                 {money(annual.uninfoExpenditure)}
@@ -400,28 +298,13 @@ export function CountryResultsFrameworks({
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <Ranking
-              key={region ?? "world"}
-              manifest={manifest}
-              region={region}
-              withResults={entry ? undefined : withResults}
-              onSelect={select}
-            />
-          </div>
-          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
-            <UninfoScopeComparison data={annual} />
-          </div>
-        </div>
         <p className="mt-4 text-xs text-muted-foreground">
           Source: UN INFO, {annual.year} expenditure retrieved{" "}
           {new Date(annual.retrieved_at).toLocaleDateString("en-GB", {
             month: "long",
             year: "numeric",
           })}
-          . A shared plan has one total for all its countries. * UN system
-          expenditure: {moneyScope.ceb}.
+          . A shared plan has one total for all its countries.
         </p>
       </section>
 
@@ -430,8 +313,8 @@ export function CountryResultsFrameworks({
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
         >
-          Select a country above — in the search, on the map or in the list — to
-          see its plan here.
+          Select a country above — in the search or on the map — to see its plan
+          here.
         </p>
       )}
       {selected && inPanel && (
@@ -446,9 +329,9 @@ export function CountryResultsFrameworks({
             window.history.replaceState(window.history.state, "", url);
           }}
           onCloseAutoFocus={(event) => {
-            // Back to the element that opened the panel (a ranking button
-            // or the search field, without opening its list). A map click
-            // or a link leaves no such element: then the map.
+            // Back to the element that opened the panel (the search field,
+            // without opening its list). A map click or a link leaves no
+            // such element: then the map.
             event.preventDefault();
             const target = opener.current;
             if (target?.isConnected) {

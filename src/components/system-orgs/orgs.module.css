@@ -1,7 +1,6 @@
 /* UN system organizations: Goal tiles, organization cards, side panel.
-   Group colours come from toneStyle(): --tone (marks), --tone-tint /
-   --tone-tint-strong (surfaces), --tone-ink (text, AA), --tone-on (text on
-   a --tone fill). */
+   Group colours come from toneStyle(): --tone (marks), --tone-tint
+   (surfaces), --tone-ink (text, AA). The cards have no group colour. */
 
 .root {
   min-width: 0;
@@ -50,6 +49,26 @@
     white-space: normal;
     line-height: 1.0625rem;
     text-wrap: balance;
+  }
+}
+
+/* The caption under the compact Goal tiles (number-only below 1024px):
+   the name of the Goal under the pointer or focus, else the chosen one.
+   One line; hidden where the tiles show their names. */
+.goalCaption {
+  margin-top: 0.5rem;
+  min-height: 1.25rem;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+}
+@media (min-width: 1024px) {
+  .goalCaption {
+    display: none;
   }
 }
 
@@ -370,7 +389,9 @@
 }
 /* Hierarchy inside a card: three text sizes (title 1.125rem, result
    1rem, everything else 0.8125rem), black and muted text, grey link
-   pills, the organization's colour only as the tint of the result frame. */
+   pills. No organization or Goal colour on the card (owner, 10 Dec 2026):
+   the result frame and the logo placeholder take the warm grey of the
+   report pills. */
 /* Every card has the same three rows (head, result frame, links); subgrid
    makes each row as tall as the tallest of its grid row, so the rows line
    up from card to card. */
@@ -439,49 +460,64 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* Row 2 (the focal point): the result frame, a card within the card in
-   the tint of the organization's largest Goal. No clamp: the card picks a
-   result short enough to show whole (cardResult). A 2024 placeholder has a
-   neutral frame and a label, so the year difference shows at a glance. */
+/* Row 2 (the focal point): the result frame, a card within the card, in
+   the warm grey of the report pills (the same for every organization).
+   No clamp: the card picks a result short enough to show whole
+   (cardResult). A 2024 placeholder has the same frame and a label
+   that names the year. */
 .frame {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
-  background: var(--tone-tint);
+  padding: 0.875rem 1rem 0.625rem;
+  background: var(--surface-warm-strong);
 }
-.frame[data-placeholder] {
-  background: var(--muted);
-}
+/* The 2024 placeholder has the same frame colour (one colour on every
+   card); its label says the year. */
 .frameText {
   font-size: 1rem;
   line-height: 1.45;
   font-weight: 500;
   text-wrap: pretty;
 }
-/* "All results": quiet, at the foot of the frame; above the card's click
-   overlay (.cardOpen::after) so that it opens the panel at its results. */
+/* "All 7 results" / "Details": a quiet text link at the right end of the
+   frame foot (inside .frameFoot, above the card's click overlay). A
+   hover on the card's open area (the title button and its ::after
+   overlay; not the pills or the chevrons) underlines it and moves its
+   chevron, so the reader sees what a click there does. 24px tall (WCAG 2.5.8);
+   44px on touch screens. */
 .frameMore {
   position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-  margin-top: auto;
-  width: fit-content;
+  min-height: 1.5rem;
+  margin-inline-start: auto;
+  border-radius: 0.25rem;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--tone-ink);
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
   cursor: pointer;
-}
-.frameMore:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .frameMore svg {
   width: 0.875rem;
   height: 0.875rem;
+  transition: transform 150ms ease-out;
+}
+.frameMore:hover,
+.card:has(.cardOpen:hover) .frameMore {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.frameMore:hover svg,
+.card:has(.cardOpen:hover) .frameMore svg {
+  transform: translateX(2px);
+}
+.frameMore:focus-visible {
+  outline: 2px solid var(--color-un-blue);
+  outline-offset: 2px;
 }
 /* Version "browse": all slides in one grid cell, so the frame is as tall
    as the longest result and never changes height. */
@@ -490,10 +526,9 @@
      the old text slides out to the left and fades out, the new one
      slides in from the right and fades in, as the ‹ › buttons suggest
      ("Previous": the reverse; owner decision). Transform and opacity
-     only, clipped to this cell, so nothing else on the page moves. A ‹ ›
-     press is short; an automatic step (version "live") is slower and
-     travels further, so it shows at the edge of the eye but stays calm.
-     No motion before the first step, and none under reduced motion. */
+     only, clipped to this cell, so nothing else on the page moves. Short
+     (150ms out, 250ms in). No motion before the first step, and none
+     under reduced motion. */
   --slide-shift: 1.25rem;
   --slide-sign: 1;
   --slide-out: 150ms;
@@ -518,12 +553,6 @@
 }
 .slides[data-dir="prev"] {
   --slide-sign: -1;
-}
-.slides[data-by="auto"] {
-  --slide-shift: 2.5rem;
-  --slide-out: 300ms;
-  --slide-in: 450ms;
-  --slide-delay: 100ms;
 }
 .slide {
   grid-area: 1 / 1;
@@ -559,48 +588,8 @@
     transform: translateX(calc(var(--slide-shift) * var(--slide-sign) * -1));
   }
 }
-/* The page-level Pause/Play button of the rotation (WCAG 2.2.2). */
-/* After the cards; it sticks to the bottom of the window while the cards
-   scroll by, so it is always near them. Hidden under reduced motion
-   (nothing rotates then). */
-.rotationBar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 5;
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1.5rem;
-  pointer-events: none;
-}
-.rotationBar > * {
-  pointer-events: auto;
-}
-.rotationButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: white;
-  box-shadow: var(--shadow-card);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--foreground);
-  cursor: pointer;
-}
-.rotationButton:hover {
-  border-color: color-mix(in oklab, var(--foreground) 35%, transparent);
-}
-.rotationButton:focus-visible {
-  outline: 2px solid var(--color-un-blue);
-  outline-offset: 2px;
-}
-.rotationIcon {
-  width: 1rem;
-  height: 1rem;
-}
+/* The foot of the frame: the stepper at the left, "All 7 results" at the
+   right; above the card's click overlay (.cardOpen::after). */
 .frameFoot {
   position: relative;
   z-index: 1;
@@ -609,78 +598,71 @@
   gap: 0.5rem;
   margin-top: auto;
 }
+/* Browse: two small ghost chevrons round a "2 / 7" counter (owner,
+   10 Dec 2026: quieter than round white buttons, but clearly more than
+   one result). 28px targets (WCAG 2.5.8 asks 24px); 44px on touch. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: -0.375rem;
+}
 .slideButton {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 999px;
-  background: white;
-  color: var(--tone-ink);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
   cursor: pointer;
-  transition: box-shadow 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 .slideButton:hover {
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: var(--foreground);
 }
 .slideButton:focus-visible {
   outline: 2px solid var(--color-un-blue);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 .slideButton svg {
   width: 1rem;
   height: 1rem;
 }
-/* Touch: a 44px hit area around the 32px button. */
+/* Touch: a 44px tall hit area round the small buttons and the link.
+   The buttons are 28px wide and sit side by side, so their areas are
+   36px wide (44px would overlap the counter and the other button). */
 @media (pointer: coarse) {
-  .slideButton {
-    position: relative;
-  }
-  .slideButton::before {
+  .slideButton::before,
+  .frameMore::before {
     content: "";
     position: absolute;
-    inset: -0.375rem;
+    inset: -0.5rem -0.25rem;
   }
 }
-.dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
-.dot {
-  width: 0.375rem;
-  height: 0.375rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--tone-ink) 30%, transparent);
-  transition:
-    transform 300ms ease-out,
-    background-color 300ms ease-out;
-}
-/* The dot of the current result is darker and a little larger; it moves
-   on with each step (a second cue, beside the sliding text). */
-.dot[data-current] {
-  background: var(--tone-ink);
-  transform: scale(1.35);
-}
-/* More results than dots: a small position counter. */
+/* The position: small, tabular, muted. */
 .counter {
+  min-width: 2.25rem;
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--tone-ink);
+  text-align: center;
+  color: color-mix(in oklab, var(--foreground) 70%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .slides[data-dir] .slide[data-current],
   .slides[data-dir] .slide[data-leaving] {
     animation: none;
   }
-  .dot {
+  .frameMore svg {
     transition: none;
   }
-  .rotationBar {
-    display: none;
+  .frameMore:hover svg,
+  .card:has(.cardOpen:hover) .frameMore svg {
+    transform: none;
   }
 }
 /* Plain muted text, not a pill (the pills of row 3 are links). */
@@ -787,7 +769,12 @@
   width: 100%;
   height: 100%;
   max-width: none;
-  padding: 0.375rem;
+  /* Little side padding: wide wordmarks (UNAIDS, UN-Habitat, UNESCO,
+     UNHCR, IARC; aspect 4–6) are limited by the width of the slot, so
+     they get 84px, not 76px (review V-impl1 S5). Square and tall logos
+     are limited by the height, so the side padding does not change
+     them. */
+  padding: 0.375rem 0.125rem;
   object-fit: contain;
   object-position: center;
 }
@@ -796,8 +783,8 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  background: var(--tone-tint-strong);
-  color: var(--tone-ink);
+  background: var(--surface-warm-strong);
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -885,25 +872,15 @@
 .panelIdentity > .logo {
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
+/* The plain name under the acronym: body size (r11, one panel scale). */
 .panelPlain {
   display: block;
-  margin-top: 0.25rem;
-  font-size: clamp(1.125rem, 3vw, 1.3125rem);
-  line-height: 1.2;
+  margin-top: 0.125rem;
+  font-size: var(--panel-body);
+  line-height: 1.35;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-wrap: balance;
-}
-.panelMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 62ch;
-}
-.panelDescription {
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
 }
 @media (max-width: 30rem) {
   .panelIdentity {
@@ -915,8 +892,8 @@
 
 /* Header: the official name (plain meta text) and the report pills. */
 .panelOfficial {
-  font-size: 0.875rem;
-  line-height: 1.4;
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
   color: var(--muted-foreground);
 }
 .panelActions {

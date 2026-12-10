@@ -1,12 +1,12 @@
 /* Shared visual language of the round-3 views. Colours come from the area
    custom properties (see area.ts) with UN blue for interaction and focus. */
 
+/* Small heading above a title: sentence case, normal tracking (owner,
+   10 Dec 2026: no all-caps labels). */
 .eyebrow {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted-foreground);
 }
 
@@ -280,7 +280,7 @@
 }
 .section {
   font-size: var(--type-section);
-  line-height: 1.1;
+  line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -316,11 +316,9 @@
   border-bottom: 1px solid var(--border);
 }
 .facets dt {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.5rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted-foreground);
 }
 .facets dd {

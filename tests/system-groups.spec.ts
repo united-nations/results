@@ -57,14 +57,30 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
         name: `Show the organizations of a Goal: ${name}`,
       }),
     ).toBeVisible();
-  // Grouped, the 17 tiles stay in two rows on a desktop screen.
-  const tops = await page
-    .getByRole("button", { name: /^Goal \d+,/ })
-    .evaluateAll((tiles) =>
-      tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
-    );
-  expect(tops).toHaveLength(17);
-  expect(new Set(tops).size).toBe(2);
+  // Grouped, the 17 small tiles stay in two rows at 640px and up
+  // (owner, 10 Dec 2026), and they are small filters, not big squares.
+  for (const width of [640, 800, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = await page
+      .getByRole("button", { name: /^Goal \d+,/ })
+      .evaluateAll((tiles) =>
+        tiles.map((tile) => {
+          const box = tile.getBoundingClientRect();
+          return { top: Math.round(box.top), height: box.height };
+        }),
+      );
+    expect(boxes).toHaveLength(17);
+    expect(new Set(boxes.map((box) => box.top)).size, `${width}px`).toBe(2);
+    for (const box of boxes) expect(box.height).toBeLessThanOrEqual(64);
+  }
+  // Below 1024px the tiles show numbers; a caption names the Goal under
+  // the pointer.
+  await page.setViewportSize({ width: 800, height: 900 });
+  await goalTile(page, 12).hover();
+  await expect(
+    page.getByText("Goal 12 · Responsible consumption"),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 900 });
 
   await lens.getByRole("radio", { name: "Type of organization" }).click();
   await expect(page).toHaveURL(/by=system/);
@@ -147,7 +163,7 @@ test("a shared link opens the same Goal and organization panel", async ({
   await expect(goalTile(page, 3)).toHaveAttribute("aria-pressed", "true");
 });
 
-test("cards: version B browses the results with two buttons and no automatic change", async ({
+test("cards: version B browses the results with two small buttons and a counter, no automatic change", async ({
   page,
 }) => {
   await open(page, "?orgcard=browse");
@@ -163,47 +179,46 @@ test("cards: version B browses the results with two buttons and no automatic cha
   ).toHaveCount(0);
   const carousel = page.getByRole("group", { name: "Results of WFP" });
   await expect(carousel).toHaveAttribute("aria-roledescription", "carousel");
+  await expect(carousel).toContainText(/1 \/ \d+/);
   const next = carousel.getByRole("button", { name: "Next result" });
   await next.click();
   await expect(
     carousel.getByText("Result 2 of", { exact: false }),
   ).toBeAttached();
+  await expect(carousel).toContainText(/2 \/ \d+/);
   await carousel.getByRole("button", { name: "Previous result" }).click();
   await expect(
     carousel.getByText("Result 1 of", { exact: false }),
   ).toBeAttached();
+  // "All N results" opens the panel at its results heading.
+  await carousel
+    .getByRole("button", { name: /^All \d+ results of WFP$/ })
+    .click();
+  const panel = page.getByRole("dialog");
+  await expect(
+    panel.getByRole("heading", {
+      level: 3,
+      name: "What did WFP achieve in 2025?",
+    }),
+  ).toBeFocused();
 });
 
-test("cards: version C rotates calmly, with a page-level Pause button", async ({
+test("cards: no rotating version; an old ?orgcard=live link shows the default", async ({
   page,
 }) => {
   await open(page, "?orgcard=live");
+  const cardGroup = page.getByRole("radiogroup", { name: "Card", exact: true });
+  await expect(cardGroup.getByRole("radio")).toHaveCount(2);
   await expect(
-    page
-      .getByRole("radiogroup", { name: "Card", exact: true })
-      .getByRole("radio", { name: "Rotating results" }),
+    cardGroup.getByRole("radio", { name: "One result" }),
   ).toBeChecked();
-  const pause = page.getByRole("button", { name: "Pause rotating results" });
-  await expect(pause).toBeVisible();
-  await pause.click();
-  await expect(
-    page.getByRole("button", { name: "Play rotating results" }),
-  ).toBeVisible();
-  // The manual buttons stay.
-  const carousel = page.getByRole("group", { name: "Results of WFP" });
-  await expect(
-    carousel.getByRole("button", { name: "Next result" }),
-  ).toBeVisible();
-});
-
-test("cards: under reduced motion version C does not move and has no Pause button", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await open(page, "?orgcard=live");
   await expect(
     page.getByRole("button", { name: /rotating results/ }),
   ).toHaveCount(0);
+  // Version A also says that a card holds more than one result.
+  await expect(
+    page.getByRole("button", { name: /^All \d+ results of WFP$/ }),
+  ).toBeVisible();
 });
 
 test("the UN Secretariat card links to this site's Secretariat results; its panel says why the total differs", async ({
@@ -238,9 +253,10 @@ test("the UN Secretariat card links to this site's Secretariat results; its pane
     "href",
     /^https:\/\/open\.un\.org\/system\/organizations\//,
   );
+  // Owner, 10 Dec 2026: no UN System Chart link in the panel.
   await expect(
     panel.getByRole("link", { name: /Where it sits in the UN system/ }),
-  ).toHaveAttribute("href", "https://systemchart.un.org/");
+  ).toHaveCount(0);
   // Department reports, by their own titles.
   await expect(
     panel

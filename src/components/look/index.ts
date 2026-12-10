@@ -33,6 +33,7 @@ export {
   SidePanel,
   type PanelHeaderProps,
   type PanelPhoto,
+  type PanelShare,
 } from "./SidePanel";
 export { SortMenu, type SortMenuOption } from "./SortMenu";
 export {
@@ -54,6 +55,7 @@ export {
   PanelList,
   PanelMeta,
   PanelPlace,
+  PanelReadMore,
   PanelSection,
   PanelSections,
   PanelSiteLink,

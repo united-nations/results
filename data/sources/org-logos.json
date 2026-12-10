@@ -1,6 +1,6 @@
 {
   "title": "Logos of the organizations on /system/organizations/",
-  "method": "'systemchart': the UN System Chart logo file (copied by scripts/prepare-system-entities.mjs). 'researched': no System Chart logo; the official logo was found on Wikimedia Commons (via the organization's Wikidata logo) or on the organization's own website, checked by eye, and saved unchanged under public/images/org-logos/ (four SVGs without a viewBox got one, and the white margins of IOM, IMO, UNHCR and Unitaid were trimmed; see their notes). 'missing': no file found; the card shows the acronym. Records are meant to go into the System Chart Airtable (entity_logo_url, entity_logo_page, entity_logo_available).",
+  "method": "'systemchart': the UN System Chart logo file (copied by scripts/prepare-system-entities.mjs). 'researched': no System Chart logo; the official logo was found on Wikimedia Commons (via the organization's Wikidata logo) or on the organization's own website, checked by eye, and saved unchanged under public/images/org-logos/ (five SVGs without a viewBox got one, and the white margins of IOM, IMO, UNHCR and Unitaid were trimmed; see their notes). 'missing': no file found; the card shows the acronym. Records are meant to go into the System Chart Airtable (entity_logo_url, entity_logo_page, entity_logo_available).",
   "retrieved": "2026-12-06",
   "logos": [
     {
@@ -279,37 +279,37 @@
       "publisher": null,
       "licence": null,
       "terms": null,
-      "retrieved": "2026-12-06",
+      "retrieved": "2026-12-10",
       "sha256": null,
-      "note": "Not on Wikimedia Commons or Wikidata; unwomen.org refuses automated requests (HTTP 403). Get the file from UN Women's brand or media page."
+      "note": "No official file found. unwomen.org and its regional sites refuse automated requests (HTTP 403). Wikidata has no logo. Commons has only a user-made trace (File:UN_WOMEN_Logo.svg, CC BY-SA 4.0) and English Wikipedia a non-free copy sourced via seeklogo.com; not used. data.unwomen.org shows only a co-branded 'UN Women | Women Count' logo; not used. Get the file from UN Women's brand or media page."
     },
     {
       "entity": "UN-Habitat",
       "name": "United Nations Human Settlements Programme",
-      "status": "missing",
-      "file": null,
-      "source": null,
+      "status": "researched",
+      "file": "/images/org-logos/UN-Habitat.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/5/52/UNHABITAT.svg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:UNHABITAT.svg",
       "publisher": "Wikimedia Commons",
       "licence": "Public domain",
-      "terms": null,
-      "retrieved": "2026-12-06",
-      "sha256": null,
-      "note": "Logo found on Wikimedia Commons (sourcePage), but the download was refused (HTTP 429, rate limit) on 2026-12-06. Download it from sourcePage and set status to researched."
+      "terms": "Wikimedia Commons marks this file as Public domain and trademarked. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
+      "retrieved": "2026-12-10",
+      "sha256": "de57066dcc19b812aa4752a27204f11d0cee32c745e0839ece1cc6ef363c1ece",
+      "note": "Commons gives UN-Habitat documents as the source. Downloaded on 2026-12-10 and saved unchanged."
     },
     {
       "entity": "UNAIDS",
       "name": "Joint United Nations Programme on HIV and AIDS",
-      "status": "missing",
-      "file": null,
-      "source": null,
+      "status": "researched",
+      "file": "/images/org-logos/UNAIDS.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/e/ee/UNAIDS.svg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:UNAIDS.svg",
       "publisher": "Wikimedia Commons",
       "licence": "Public domain",
-      "terms": null,
-      "retrieved": "2026-12-06",
-      "sha256": null,
-      "note": "Logo found on Wikimedia Commons (sourcePage), but the download was refused (HTTP 429, rate limit) on 2026-12-06. Download it from sourcePage and set status to researched."
+      "terms": "Wikimedia Commons marks this file as Public domain. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
+      "retrieved": "2026-12-10",
+      "sha256": "3a99fcbe438e826b7b61ce7b9afb35c60174b9a4c11b23bcc9c1a5eea44fb1d6",
+      "note": "Commons gives UNAIDS as the author and source. Downloaded on 2026-12-10 and saved unchanged."
     },
     {
       "entity": "UNCCD",
@@ -328,16 +328,16 @@
     {
       "entity": "UNCDF",
       "name": "United Nations Capital Development Fund",
-      "status": "missing",
-      "file": null,
-      "source": null,
+      "status": "researched",
+      "file": "/images/org-logos/UNCDF.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/b/b2/UNCDF_Logo.svg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:UNCDF_Logo.svg",
       "publisher": "Wikimedia Commons",
       "licence": "CC BY 4.0",
-      "terms": null,
-      "retrieved": "2026-12-06",
-      "sha256": null,
-      "note": "Logo found on Wikimedia Commons (sourcePage), but the download was refused (HTTP 429, rate limit) on 2026-12-06. Download it from sourcePage and set status to researched."
+      "terms": "Wikimedia Commons gives this file under CC BY 4.0; author: United Nations Capital Development Fund (UNCDF) Strategic Communications Team. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
+      "retrieved": "2026-12-10",
+      "sha256": "3bc925d25c86c4cf9807172e2825bc631a990558e6745b4059edbe66dd0603d2",
+      "note": "Commons gives uncdf.org as the source. Downloaded on 2026-12-10 and saved unchanged."
     },
     {
       "entity": "UNDP",
@@ -370,30 +370,30 @@
     {
       "entity": "UNESCO",
       "name": "United Nations Educational, Scientific and Cultural Organization",
-      "status": "missing",
-      "file": null,
-      "source": null,
+      "status": "researched",
+      "file": "/images/org-logos/UNESCO.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Logo_UNESCO_2021.svg",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Logo_UNESCO_2021.svg",
       "publisher": "Wikimedia Commons",
       "licence": "Public domain",
-      "terms": null,
-      "retrieved": "2026-12-06",
-      "sha256": null,
-      "note": "Logo found on Wikimedia Commons (sourcePage), but the download was refused (HTTP 429, rate limit) on 2026-12-06. Download it from sourcePage and set status to researched."
+      "terms": "Wikimedia Commons marks this file as Public domain and trademarked. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
+      "retrieved": "2026-12-10",
+      "sha256": "f39b68f421b159834385bd0ce282691b4cec1442566d6fe8864651c860365a81",
+      "note": "UNESCO logo (2021); Commons gives unesco.org as the source. Only change to the downloaded file: a viewBox equal to its width and height was added on 2026-12-10, so the logo scales inside the card slot (without it, browsers crop it)."
     },
     {
       "entity": "UNFCCC",
       "name": "United Nations Framework Convention on Climate Change Secretariat",
-      "status": "missing",
-      "file": null,
-      "source": null,
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:UNFCCC_logo_with_text.svg",
+      "status": "researched",
+      "file": "/images/org-logos/UNFCCC.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/c/cc/UNFCCC_logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:UNFCCC_logo.svg",
       "publisher": "Wikimedia Commons",
       "licence": "Public domain",
-      "terms": null,
-      "retrieved": "2026-12-06",
-      "sha256": null,
-      "note": "Logo found on Wikimedia Commons (sourcePage), but the download was refused (HTTP 429, rate limit) on 2026-12-06. Download it from sourcePage and set status to researched."
+      "terms": "Wikimedia Commons marks the letters as {{PD-textlogo}} and trademarked, and the olive branch design as {{PD-US-no notice-UN}}. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
+      "retrieved": "2026-12-10",
+      "sha256": "2b04f845ad1975fd166d4afeee7e06a684f2da897be0c47173b416b89b07f3be",
+      "note": "The emblem without the text line (the wordmark version was about 3px of text in the card slot; review V-impl1 S5). Commons says the file was extracted from the UN Climate Change Annual Report 2018 (unfccc.int). Downloaded on 2026-12-10 and saved unchanged."
     },
     {
       "entity": "UNFPA",

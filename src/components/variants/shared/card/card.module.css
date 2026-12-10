@@ -16,9 +16,12 @@
   /* Long one-line footer text must not widen grid or flex parents. */
   contain: inline-size;
   border-radius: var(--radius-card, 16px);
-  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-  /* A trace of the area hue, so a grid of cards carries the chapter. */
-  background: color-mix(in oklab, var(--area) 3%, white);
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 8%, transparent));
+  /* A trace of the area hue, so a grid of cards carries the chapter.
+     `--card-surface` / `--card-edge` (r11): white with a 12% hairline on
+     the Results page under ?bg=white (stories.module.css). */
+  background: var(--card-surface, color-mix(in oklab, var(--area) 3%, white));
   padding: 1.25rem 1.25rem 1rem;
   text-align: start;
   color: var(--foreground);
@@ -41,7 +44,11 @@
 }
 .card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in oklab, var(--area) 30%, transparent);
+  border-color: color-mix(
+    in oklab,
+    var(--area) var(--card-hover-mix, 30%),
+    transparent
+  );
   box-shadow: var(--shadow-lift);
 }
 .card:hover::before {
@@ -673,19 +680,17 @@
   stroke-opacity: 0.55;
 }
 
-/* Detail panel: one family with the Stories programme panel. */
+/* Detail panel (r11): the panel type scale of the kit (tokens.css
+   --panel-*): one reading size 16/1.5, meta 14/1.45. */
 .panelHeaderMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-top: 1rem;
-  font-size: 0.875rem;
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  gap: 0.25rem 1rem;
 }
 /* The budget path (or another trail) at the top of the panel body. */
 .panelTrail {
-  margin-bottom: -1rem;
+  margin-bottom: -0.5rem;
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading);
   color: var(--muted-foreground);
@@ -710,23 +715,20 @@
   outline-offset: 2px;
 }
 .programmeLinkLead {
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  color: var(--muted-foreground);
 }
 .programmeLinkName {
-  font-weight: 600;
+  font-weight: 500;
 }
 .programmeLinkIcon {
   width: 1rem;
   height: 1rem;
   flex: none;
 }
-.pillOnTint {
-  background: white;
-}
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 .panel:focus {
   outline: none;
@@ -745,45 +747,41 @@
   line-height: var(--panel-meta-leading);
   color: var(--muted-foreground);
 }
+/* A key statement: body size (r11: no lead size); the year lead is the
+   first words of the line, set apart by weight only. */
 .panelStatement {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.5;
-  font-weight: 300;
+  gap: 0.375rem;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
   color: var(--foreground);
 }
 .panelStatement[data-planned] {
-  font-size: var(--panel-body);
   color: color-mix(in oklab, var(--foreground) 80%, white);
+}
+.statementLead {
+  font-weight: 600;
 }
 /* The result text of the budget: the body copy of the panel. */
 .panelProse {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  gap: 0.75rem;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
   color: color-mix(in oklab, var(--foreground) 88%, white);
   text-wrap: pretty;
-}
-/* A long result text, collapsed: about six lines, the last one fading
-   out ("Read more" under it shows the rest). */
-.panelProse[data-collapsed] {
-  max-height: calc(1.0625rem * 1.7 * 6);
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 65%, transparent);
 }
 .panelProse ul {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.375rem;
   padding-inline-start: 1.25rem;
   list-style: disc;
 }
 .panelProse ul ul {
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
   list-style: circle;
 }
 .panelProse li::marker {
@@ -799,42 +797,47 @@
   font-size: var(--panel-body);
   line-height: var(--panel-body-leading);
 }
-/* Section 23: what the result contributes to (in the key section). */
-.contribution {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-/* The map beside the place names (PanelPlace). */
-.panelPlace .panelMap {
-  width: 100%;
-}
+/* "Who benefits, and where?": plain lines of body text (no bold, no
+   indent), the groups inline with their icons. */
 .panelMap {
   width: 100%;
-  margin-block: 0.75rem;
 }
-.panelWho {
+.panelWhoText {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.5rem;
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+  color: color-mix(in oklab, var(--foreground) 88%, white);
+}
+.panelWhoLead {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.panelWho {
+  display: inline;
 }
 .panelWho li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: inline;
+  white-space: nowrap;
+}
+.panelWho li + li::before {
+  content: "·";
+  margin-inline: 0.5rem;
+  color: var(--muted-foreground);
 }
 .panelWho svg {
+  display: inline-block;
   width: 1rem;
   height: 1rem;
-  flex: none;
+  margin-inline-end: 0.3125rem;
+  vertical-align: -0.1875rem;
   color: var(--area-ink);
 }
 .panelDetails {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  font-size: 0.9375rem;
+  gap: 1.5rem;
 }
 /* Related results: compact cards in a row grid (resultRowCell). */
 .related {
@@ -842,13 +845,16 @@
   grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   gap: 0.75rem;
 }
+/* "Show all N results" under the related cards (the "Read more" style
+   of the kit: 16/500, link colour). */
 .readMore {
   display: inline-flex;
   width: fit-content;
+  min-height: 2.75rem;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--panel-body);
+  font-weight: 500;
   color: var(--color-un-blue-text, #00699b);
 }
 .readMore:hover {
@@ -859,25 +865,6 @@
   outline: 2px solid var(--focus, #009edb);
   outline-offset: 2px;
   border-radius: 4px;
-}
-.globalBadge {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-.globalIcon {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 999px;
-  background: var(--area-tint-strong);
-  color: var(--area-ink);
-}
-.globalIcon svg {
-  width: 1.75rem;
-  height: 1.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -185,7 +185,7 @@ const BlankTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
             className,
           )}
         >
-          <span className="w-14 shrink-0 text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+          <span className="w-14 shrink-0 text-sm font-semibold text-muted-foreground">
             {word}
           </span>
           {color && set && (

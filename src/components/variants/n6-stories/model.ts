@@ -485,23 +485,6 @@ export function noOwnMoneyTexts(
   return texts;
 }
 
-/** The money of a programme's budget section, for the share line in the
- * programme panel: one base everywhere (S8), the section named in words. */
-export function sectionShareBase(
-  budget: SecretariatBudget,
-  section: { id: string; number: string; name: string },
-  peacekeeping = false,
-) {
-  const money = reported(sectionMoney(budget, section.id));
-  return money
-    ? {
-        money,
-        phrase: `expenditure of Section ${section.number}, ${section.name}`,
-        peacekeeping,
-      }
-    : null;
-}
-
 /** Money of one programme unit seen on its own (budget browser): its own
  * figure, and its office with all the office's units that have results. */
 export function unitMoney(
@@ -555,8 +538,20 @@ export type BudgetPartNode = {
 export type BudgetLevel =
   | { kind: "budget"; part?: string }
   | { kind: "section"; id: string }
+  /** An office with subprogrammes in one budget section (r11): its own
+   * texts ("Mandates and background", strategy), its subprogrammes, its
+   * mandates and evaluations. `section` is the section id ("section:3"),
+   * `entity` the office id ("dppa"). An office without subprogrammes has
+   * no level of its own: its programme unit is the office. */
+  | { kind: "office"; section: string; entity: string }
   | { kind: "unit"; key: string }
   | { kind: "result"; id: string };
+
+/** Does this office have a level of its own in the section (it runs
+ * subprogrammes there)? */
+export function hasOfficeLevel(office: BudgetOffice) {
+  return office.units.some((unit) => unit.subprogrammeId);
+}
 
 const romans: Record<string, number> = { I: 1, V: 5, X: 10, L: 50 };
 function romanValue(text: string) {

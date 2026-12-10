@@ -64,7 +64,7 @@ export function Ranking({
             className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-un-black/12 bg-white px-4 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
           >
             <span className="min-w-0">
-              <span className="block text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              <span className="block text-sm font-semibold text-muted-foreground">
                 Output type
               </span>
               <span className="block text-[17px] leading-snug font-semibold">

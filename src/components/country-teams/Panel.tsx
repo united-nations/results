@@ -37,11 +37,12 @@ export function Panel({
   );
 }
 
-/** A heading inside a panel. */
-export function PanelHeading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="mb-3 text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-      {children}
-    </h3>
-  );
-}
+/** Body text of the panel kit (16/1.5, the kit tokens), for lists and
+ * tables that are not a kit part. r11: the panels of this page use the
+ * kit (PanelSections, PanelSection questions); there is no own heading. */
+export const bodyText =
+  "text-[length:var(--panel-body)] leading-[var(--panel-body-leading)]";
+
+/** Meta text of the panel kit (14/1.45, muted). */
+export const metaText =
+  "text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)] text-muted-foreground";

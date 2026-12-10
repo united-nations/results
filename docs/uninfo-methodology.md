@@ -42,7 +42,7 @@ country-team workspace totals sum reported `Total Expenditure` across all SDG
 groups, including the unclassified group. These groups are not added to the
 separate framework hierarchy or project totals. There is no full-period fallback.
 
-`python/11-export_uninfo_annual.py` prepares the map and comparison payload at
+`python/11-export_uninfo_annual.py` prepares the map payload (and the values of the former comparison) at
 `public/data/uninfo/annual-expenditure-2025.json`, with the exact source query,
 year, retrieval time and reconciliation values. The 2025 global UN INFO amount
 is $15,521,335,435.275 before display rounding; it matches the sum of unique
@@ -60,7 +60,12 @@ and descending only when it is absent. They are not used for map circles.
 
 ## Scope comparison
 
-The compact context note above the map shows three zero-based bars with explicit
+Not shown on the site since 10 Dec 2026: the owner found the comparison of all
+UN system expenditure with UN INFO framework expenditure not substantiated, and
+the page also dropped its ranking of the largest country teams. The annual
+payload still carries the values below; this section documents them.
+
+The compact context note above the map showed three zero-based bars with explicit
 years on every label:
 
 - CEB UN system expenditure (2025): **$64.4 billion**.

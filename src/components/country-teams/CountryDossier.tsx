@@ -3,6 +3,14 @@
 import { useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ActionPill, SectionTitle } from "@/components/look";
+import {
+  PanelLink,
+  PanelLinks,
+  PanelReadMore,
+  PanelSection,
+  PanelSections,
+  PanelText,
+} from "@/components/look/PanelKit";
 import { UninfoEvaluationLinks } from "@/components/UninfoEvaluationLinks";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { cn } from "@/lib/utils";
@@ -33,7 +41,7 @@ import {
   linkClass,
 } from "./CountryIntro";
 import { CountryIndicators } from "./Indicators";
-import { Panel, PanelHeading } from "./Panel";
+import { Panel, bodyText } from "./Panel";
 import styles from "./country-teams.module.css";
 
 /** Plans and money of the UN System: SDG 17 navy (not UN blue). */
@@ -129,7 +137,8 @@ function PriorityCard({
 }
 
 /** One outcome with its outputs, in the full official wording: the panel
- * is the place for the full text. */
+ * is the place for the full text. A row of the panel list (kit rhythm:
+ * hairlines, body size, no cards). */
 function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
   const resources = resourcesOf(outcome);
   const outputs = outcome.children ?? [];
@@ -139,13 +148,13 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
   );
   const title = stripLevel(outcome.name);
   return (
-    <li className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
-      <p className="text-xs font-semibold tracking-wider text-[var(--data-navy)] uppercase">
+    <li className="border-t border-[var(--panel-rule)] pt-4 first:border-t-0 first:pt-0">
+      <p className="text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)] text-muted-foreground">
         Outcome {outcome.code}
       </p>
-      <p className="mt-1.5 leading-snug font-semibold">{title}</p>
+      <p className="font-semibold text-foreground">{title}</p>
       {resources.spent != null && (
-        <p className="mt-2 text-sm text-muted-foreground tabular-nums">
+        <p className="mt-1 text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)] text-muted-foreground tabular-nums">
           <span className="font-semibold text-foreground">
             {money(resources.spent)}
           </span>{" "}
@@ -155,20 +164,20 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
         </p>
       )}
       {outputs.length > 0 && (
-        <ul className="mt-4 space-y-3 border-t pt-4">
+        <ul className="mt-3 space-y-3">
           {outputs.map((output) => {
             const spent = resourcesOf(output).spent;
             const name = stripLevel(output.name);
             return (
-              <li key={output.id} className="text-sm">
+              <li key={output.id}>
                 <div className="flex items-start justify-between gap-4">
-                  <span className="min-w-0 leading-snug">
-                    <span className="me-1.5 font-semibold text-muted-foreground tabular-nums">
+                  <span className="min-w-0">
+                    <span className="me-1.5 text-muted-foreground tabular-nums">
                       {output.code}
                     </span>
                     {name}
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums">
+                  <span className="shrink-0 tabular-nums">
                     {spent != null ? money(spent) : "—"}
                   </span>
                 </div>
@@ -188,6 +197,9 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
   );
 }
 
+/** The body of a strategic-priority panel, on the panel kit (r11): one
+ * level of questions with hairlines, body 16/1.5, meta 14, the plan's
+ * description behind the panel "Read more". No cards. */
 function PriorityPanelBody({
   node,
   onIndicators,
@@ -196,7 +208,6 @@ function PriorityPanelBody({
   onIndicators?: () => void;
 }) {
   const resources = resourcesOf(node);
-  const [more, setMore] = useState(false);
   const agencies = [...(node.agencies ?? [])]
     .filter((agency) => (agency.spent ?? 0) > 0)
     .sort((a, b) => (b.spent ?? 0) - (a.spent ?? 0));
@@ -205,51 +216,50 @@ function PriorityPanelBody({
     node.description && node.description.trim() !== node.name.trim()
       ? node.description.trim()
       : null;
-  const lead = description ? firstSentence(description, 80) : null;
   const outcomes = node.children ?? [];
   return (
-    <div className="space-y-10">
+    <PanelSections>
       {outcomes.length > 0 && (
-        <section>
-          <PanelHeading>
-            {outcomes.length} {outcomes.length === 1 ? "outcome" : "outcomes"},
-            with their outputs
-          </PanelHeading>
-          <ol className="space-y-4">
+        <PanelSection
+          question="What are its outcomes?"
+          hint={`${outcomes.length} ${outcomes.length === 1 ? "outcome" : "outcomes"}, with their outputs`}
+        >
+          <ol className={bodyText}>
             {outcomes.map((outcome) => (
               <OutcomeItem key={outcome.id} outcome={outcome} />
             ))}
           </ol>
-        </section>
-      )}
-      {onIndicators && (
-        <ActionPill variant="primary" icon={ArrowRight} onClick={onIndicators}>
-          See the indicators of this priority
-        </ActionPill>
+          {onIndicators && (
+            <PanelLinks className="mt-3">
+              <PanelLink onClick={onIndicators}>
+                See the indicators of this priority
+              </PanelLink>
+            </PanelLinks>
+          )}
+        </PanelSection>
       )}
       {(resources.spent != null || resources.required != null) && (
-        <section>
-          <PanelHeading>Money over the plan period</PanelHeading>
-          <div className="rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
-            <FundingBar {...resources} className="h-2.5" />
-            <div className="mt-3">
-              <FundingKey {...resources} />
-            </div>
+        <PanelSection question="How much money does the plan need and get?">
+          <FundingBar {...resources} className="h-2.5" />
+          <div className="mt-3">
+            <FundingKey {...resources} />
           </div>
-        </section>
+        </PanelSection>
       )}
       {agencies.length > 0 && (
-        <section>
-          <PanelHeading>Expenditure by organization</PanelHeading>
-          <ul className="space-y-2.5 rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-card)]">
+        <PanelSection
+          question="Which organizations have the most expenditure?"
+          hint={agencies.length > 10 ? "the 10 largest" : undefined}
+        >
+          <ul className={cn(bodyText, "space-y-2.5")}>
             {agencies.slice(0, 10).map((agency) => (
               <li
                 key={agency.id}
-                className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-3 text-sm"
+                className="grid grid-cols-[5.5rem_1fr_5.5rem] items-center gap-3"
               >
                 <abbr
                   title={agency.name}
-                  className="font-semibold break-words no-underline"
+                  className="font-medium break-words no-underline"
                 >
                   {agency.code || agency.name}
                 </abbr>
@@ -270,27 +280,16 @@ function PriorityPanelBody({
               </li>
             ))}
           </ul>
-        </section>
+        </PanelSection>
       )}
-      {description && lead && (
-        <section>
-          <PanelHeading>The plan’s description</PanelHeading>
-          <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/85">
-            {more ? description : lead.lead}
-          </p>
-          {lead.more && (
-            <button
-              type="button"
-              aria-expanded={more}
-              onClick={() => setMore(!more)}
-              className={cn(linkClass, "mt-2 text-sm")}
-            >
-              {more ? "Show less" : "Read the full text"}
-            </button>
-          )}
-        </section>
+      {description && (
+        <PanelSection question="What does the plan say?">
+          <PanelReadMore length={description.length}>
+            <PanelText className="whitespace-pre-line">{description}</PanelText>
+          </PanelReadMore>
+        </PanelSection>
       )}
-    </div>
+    </PanelSections>
   );
 }
 

@@ -483,7 +483,7 @@ export function Fact({
 }) {
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+      <dt className="mb-1 text-sm font-semibold text-muted-foreground">
         {term}
       </dt>
       <dd>{children}</dd>

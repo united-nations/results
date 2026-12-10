@@ -138,10 +138,6 @@ export function planMark(kind: string | null | undefined, edition: number) {
   return isPlanFormat(kind) ? `Plan for ${edition}` : null;
 }
 
-/** "For whom" and "Where" are a separate classification, not budget
- * text (C3, C4, D6): one text for the card tooltip and the panel note. */
-export const tagsNote = "Tags: separate classification, not in the budget";
-
 /** What the 2025 value of a plan-format result is (D1): "2025 actual
  * (performance measure)". The budget prints it as the baseline of a
  * performance measure of the plan; the text of the result is the plan.
@@ -177,21 +173,17 @@ export function resultStatus(result: Ranked, edition: number) {
       };
 }
 
-/** The place tags of a card: a separate classification, not the budget
- * (C3, R8). Places by name, then the source. The name keeps its old
- * "oict" prefix (a name only, not the source of the tags). */
+/** The places of a card's place tag, by name, for its tooltip and
+ * screen-reader text; null for a global tag. r11 (owner): no note that
+ * the tags are not budget data.
+ * The name keeps its old "oict" prefix (a name only). */
 export function oictWhereText(where: {
   kind: string;
   names?: readonly string[];
 }) {
-  return [
-    where.kind === "places" && where.names?.length
-      ? where.names.join("; ")
-      : null,
-    tagsNote,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return where.kind === "places" && where.names?.length
+    ? where.names.join("; ")
+    : null;
 }
 
 /** Lead-in of a statement: "2025" for an actual, "Target 2027" for a

@@ -12,6 +12,9 @@ import { HOME_COPY, HOME_DATA } from "./sources";
 
 const priorityAreas = "/secretariat/results/";
 
+const intro =
+  "What the UN Secretariat set out to do in its nine priority areas, and what it achieved, year by year.";
+
 /** Opening: what the site is, and the nine priority areas of the UN
  * Secretariat as a photo mosaic (annual report photos, credits shown). Each
  * tile opens the default results view on that area. */
@@ -51,21 +54,33 @@ export function HomeHero({ data }: { data: HomeData }) {
         id="home-title"
         size="hero"
         lead="What the UN does,"
-        className="max-w-5xl"
+        className={`${styles.homeTitle} max-w-5xl`}
         {...srcAttrs("repo", HOME_COPY)}
       >
         {" "}
         for whom, and what it achieves
       </DisplayTitle>
-      <div className="mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
+      {/* Two header versions (?home=, HomeVersion.tsx): the large title
+          with the intro beside the figures, or the sister-site title with
+          the intro under it. CSS shows one of the two intros. */}
+      <p
+        className={`${styles.sisterOnly} ${styles.sisterLead}`}
+        {...srcAttrs("repo", HOME_COPY)}
+      >
+        {intro}
+      </p>
+      <div
+        className={`${styles.heroGrid} mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0`}
+      >
         <p
-          className={`${styles.lead} max-w-xl lg:col-span-4`}
+          className={`${styles.largeOnly} ${styles.lead} max-w-xl lg:col-span-4`}
           {...srcAttrs("repo", HOME_COPY)}
         >
-          What the UN Secretariat set out to do in its nine priority areas, and
-          what it achieved, year by year.
+          {intro}
         </p>
-        <div className="max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-6">
+        <div
+          className={`${styles.heroAside} max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-6`}
+        >
           <dl className="grid gap-4 border-t pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:content-start">
             {figures.map(([from, value, label]) => (
               <div key={label} className={styles.figureItem}>

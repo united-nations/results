@@ -137,7 +137,8 @@ test("no reading text starts with a paragraph number of any form (N1)", () => {
         lines += 1;
         assert.doesNotMatch(block.text, numberAtStart, block.text.slice(0, 60));
       }
-  assert.ok(lines > 3500, String(lines));
+  // 908 narratives lose their pointer paragraph at import (r11).
+  assert.ok(lines > 2900, String(lines));
   assert.equal(
     B.formatBudgetText(["A.2 The subprogramme’s work contributed."])[0].text,
     "The subprogramme’s work contributed.",

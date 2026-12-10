@@ -269,6 +269,8 @@ export function CountryPanel({
         ) : undefined
       }
       closeLabel={`Close ${country.name}`}
+      // The page writes ?country= into its address and opens it on load.
+      share={{ label: `Copy link to ${country.name}` }}
     >
       <Body code={code} manifest={manifest} data={data} />
     </SidePanel>

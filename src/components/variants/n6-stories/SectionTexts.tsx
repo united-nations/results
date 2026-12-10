@@ -1,7 +1,11 @@
 "use client";
 
 import { usePublicJson } from "@/hooks/usePublicJson";
-import { PanelDisclosure, PanelText } from "@/components/look/PanelKit";
+import {
+  PanelReadMore,
+  PanelSection,
+  PanelText,
+} from "@/components/look/PanelKit";
 import type { BudgetSectionText } from "@/lib/programme-budget";
 import { SourceCitation } from "../shared/card/SourceCitation";
 import { SourceText, sourceTextMark } from "../shared/card/SourceText";
@@ -43,8 +47,9 @@ function NoteCitation({
 }
 
 /** Objective note and strategy of a budget section that no office owns,
- * as the budget prints them (with citation and "Show original"), each a
- * closed panel section (r10 kit). Nothing for other sections. */
+ * as the budget prints them (with citation and "Show original"), each an
+ * open panel section; a long text clips with "Read more" (r11). Nothing
+ * for other sections. */
 export function SectionTexts({
   section,
   query,
@@ -77,10 +82,20 @@ export function SectionTexts({
     symbol: text.symbol,
     origin: entry.blocks,
   }));
+  // Long texts in the one "Read more" of the panels; open when a search
+  // word is inside.
+  const strategyText = text.strategy
+    .map((entry) => entry.text)
+    .join(" ")
+    .toLowerCase();
+  const words = (query ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((word) => word.length > 1);
   return (
     <>
       {text.notes.length > 0 && (
-        <PanelDisclosure
+        <PanelSection
           question="What does it aim to achieve?"
           source={
             text.notes.length === 1 ? (
@@ -107,22 +122,28 @@ export function SectionTexts({
               );
             })}
           </PanelText>
-        </PanelDisclosure>
+        </PanelSection>
       )}
       {text.strategy.length > 0 && (
-        <PanelDisclosure
+        <PanelSection
           question="How does it work?"
           source={sourceTextMark(strategyGroups, "Source of the strategy")}
         >
-          <PanelText>
-            <SourceText
-              query={query}
-              collapsible={false}
-              groups={strategyGroups}
-              cite={strategyGroups.length === 1 ? "none" : "inline"}
-            />
-          </PanelText>
-        </PanelDisclosure>
+          <PanelReadMore
+            length={strategyText.length}
+            reveal={words.some((word) => strategyText.includes(word))}
+            revealKey={query ?? ""}
+          >
+            <PanelText>
+              <SourceText
+                query={query}
+                collapsible={false}
+                groups={strategyGroups}
+                cite={strategyGroups.length === 1 ? "none" : "inline"}
+              />
+            </PanelText>
+          </PanelReadMore>
+        </PanelSection>
       )}
     </>
   );

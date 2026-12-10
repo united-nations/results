@@ -8,13 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  CircleDashed,
-  Globe,
-  MapPin,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, CircleDashed } from "lucide-react";
 import {
   BudgetResultDetails,
   PrintedValues,
@@ -32,6 +26,7 @@ import {
 } from "@/lib/result-highlight";
 import type { BudgetResult } from "@/lib/programme-budget";
 import { formatBudgetHeading, formatBudgetText } from "@/lib/budget-text";
+import { figureTimeSeries } from "@/lib/budget-time-series";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import {
   programmeUnitKey,
@@ -44,22 +39,20 @@ import {
   beneficiaryLabel,
 } from "@/components/look/beneficiary";
 import {
-  PanelDisclosure,
   PanelLink,
   PanelLinks,
   PanelMeta,
   PanelPlace,
+  PanelReadMore,
   PanelSection,
   PanelSections,
   PanelSourceLink,
-  PanelSub,
 } from "@/components/look/PanelKit";
 import { Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
 import {
   achievementLabel,
   planMark,
-  tagsNote,
   achievementOrder,
   resultProgramme,
   resultStatus,
@@ -76,16 +69,11 @@ import { TargetBar } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
 import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
+import { resultShareUrl } from "./share";
 import styles from "./card.module.css";
 
 /** Related results shown before "Show all". */
 const relatedShown = 5;
-
-/** A result text longer than this (characters) starts collapsed to a few
- * lines with "Read more"; a shorter one shows in full. (Built data, 7 Dec
- * 2026: the top quarter of the result texts, about 220 of 951, is longer
- * than 1,400 characters; the clip shows about 500.) */
-export const narrativeCollapseAt = 1400;
 
 /** The budget record of the result (narrative, measures, figures), loaded
  * from the entity file on demand like the site's other result panels. */
@@ -132,33 +120,21 @@ function LoadState({
   );
 }
 
-/** The result narrative as body copy, with the search words marked. Its
- * source is the mark beside the section heading (r10 kit). A text longer
- * than `narrativeCollapseAt` starts clipped to about six lines, with
- * "Read more" (aria-expanded) under it; a search word in the text opens
- * it, so every mark shows. Keyed per result by the caller (each starts
- * collapsed). */
+/** The result narrative as body copy (16/1.5), with the search words
+ * marked. Its source is the mark beside the section heading (r10 kit).
+ * A long text starts clipped to 4 lines with the panel "Read more"
+ * (PanelReadMore, r11); a search word in the text opens it, so every
+ * mark shows. Keyed per result by the caller (each starts clipped). The
+ * "Progress towards the objective … below" paragraph is not in the data
+ * (the import drops it, r11). */
 function Narrative({ text, query }: { text: string; query?: string | null }) {
-  const id = useId();
   const search = query?.trim() ?? "";
-  const long = text.length > narrativeCollapseAt;
   const match =
     !!search && highlightParts(text, search).some((part) => part.match);
-  // The reader's choice, for the search it was made with.
-  const [choice, setChoice] = useState<{
-    query: string;
-    open: boolean;
-  } | null>(null);
-  const open = choice?.query === search ? choice.open : match;
-  const collapsed = long && !open;
   const blocks = formatBudgetText([text]);
   return (
-    <>
-      <div
-        id={id}
-        className={styles.panelProse}
-        data-collapsed={collapsed || undefined}
-      >
+    <PanelReadMore length={text.length} reveal={match} revealKey={search}>
+      <div className={styles.panelProse}>
         {blocks.map((block, index) =>
           block.kind === "list" ? (
             <ul key={index}>
@@ -188,24 +164,7 @@ function Narrative({ text, query }: { text: string; query?: string | null }) {
           ),
         )}
       </div>
-      {long && (
-        <div className={styles.sourceActions}>
-          <button
-            type="button"
-            className={styles.readMore}
-            aria-expanded={open}
-            aria-controls={id}
-            onClick={() => setChoice({ query: search, open: !open })}
-          >
-            {open ? "Show less" : "Read more"}
-            <ChevronDown
-              aria-hidden
-              className={open ? "size-4 rotate-180" : "size-4"}
-            />
-          </button>
-        </div>
-      )}
-    </>
+    </PanelReadMore>
   );
 }
 
@@ -285,14 +244,17 @@ function ProgrammeLink({
   );
 }
 
-/** Section 23: what the result contributes to, as the budget prints it
- * in the result heading, with a link to each result it names (on this
- * site; no inline citation) and the printed heading in "Show original". */
+/** Section 23: "What does it contribute to?", as the budget prints it in
+ * the result heading, with a link to each result it names (on this site;
+ * no inline citation) and the printed heading in "Show original" (the
+ * mark beside the question). Nothing for other results. */
 function Contribution({
+  id,
   result,
   record,
   onOpenResultId,
 }: {
+  id: string;
   result: ExplorerResult;
   record?: BudgetResult;
   onOpenResultId?: (id: string) => void;
@@ -334,10 +296,12 @@ function Contribution({
     window.location.assign(url);
   };
   return (
-    <div className={styles.contribution}>
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <PanelSub>{cooperation.lead} · contributes to</PanelSub>
-        {citation && heading && (
+    <PanelSection
+      id={id}
+      question="What does it contribute to?"
+      hint={cooperation.lead}
+      source={
+        citation && heading ? (
           <SourceCitation
             citation={citation}
             original={heading.map((block) => ({
@@ -347,8 +311,9 @@ function Contribution({
             variant="mark"
             label="Source of the result heading"
           />
-        )}
-      </div>
+        ) : null
+      }
+    >
       <PanelLinks label="Results it contributes to">
         {cooperation.targets.map((target) =>
           onOpenResultId ? (
@@ -369,7 +334,7 @@ function Contribution({
           ),
         )}
       </PanelLinks>
-    </div>
+    </PanelSection>
   );
 }
 
@@ -536,14 +501,128 @@ function RelatedResults({
   );
 }
 
-/** Side panel with the full result, in reading order: header (area,
- * title, status, a link to its programme); the key figure or statement;
- * the result text of the budget as body copy (long texts behind "Read
- * more"); for whom and where; the measures and figures of the budget with
- * the source link; then the other results of the same subprogramme. The
- * programme's own texts (objective, strategy) are in the programme panel,
- * not here (owner, 7 Dec 2026). No boxes inside the panel: sections are
- * divided by space and thin rules.
+/** The key statement of a result (a table value in words): each line at
+ * body size (r11: no lead size); the year lead ("2025", "Target 2027")
+ * is the first words of the first line, not a heading. A plan line is in
+ * 80% ink. */
+function Statement({
+  lead,
+  text,
+  query,
+  planned = false,
+  label,
+}: {
+  lead: string;
+  text: string;
+  query?: string | null;
+  planned?: boolean;
+  label?: string;
+}) {
+  return (
+    <ul
+      className={styles.panelStatement}
+      data-planned={planned || undefined}
+      aria-label={label}
+    >
+      {text.split("\n").map((line, index) => (
+        <li key={line}>
+          {index === 0 && (
+            <span className={styles.statementLead}>{lead}: </span>
+          )}
+          <Highlight text={line} query={query} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Who benefits, and where?" (r11): the text on the left – "For:" with
+ * the groups inline, "Where:" with the place label and, for more than
+ * two places, their names in the same line – and a small map on the
+ * right (PanelPlace). Global or no places: no map. */
+function WhoAndWhere({
+  result,
+  where,
+}: {
+  result: ExplorerResult;
+  where: ReturnType<typeof resultWhere>;
+}) {
+  const text = (
+    <div className={styles.panelWhoText}>
+      {result.beneficiaries.length > 0 && (
+        <div className={styles.panelWhoLine}>
+          <span className={styles.panelWhoLead}>For:</span>{" "}
+          <ul className={styles.panelWho} aria-label="For whom">
+            {result.beneficiaries.map((group) => {
+              const Icon = beneficiaryIcon(group);
+              return (
+                <li key={group} title={group}>
+                  <Icon aria-hidden />
+                  {beneficiaryLabel(group)}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {where && (
+        <p className={styles.panelWhoLine}>
+          <span className={styles.panelWhoLead}>Where:</span>{" "}
+          {where.kind === "global" ? "Global" : where.label}
+          {where.kind === "places" && where.codes.length > 2 && (
+            <> – {where.names.join(", ")}</>
+          )}
+        </p>
+      )}
+    </div>
+  );
+  if (!where || where.kind === "global") return text;
+  return (
+    <PanelPlace
+      map={<WorldDots where={where} crop className={styles.panelMap} />}
+    >
+      {text}
+    </PanelPlace>
+  );
+}
+
+/** The years that the measures and figures below the key figure show,
+ * as a hint ("2023–2027"); null for one year or none. */
+function yearSpan(
+  record: BudgetResult,
+  edition: number,
+  skipFigures: ReadonlySet<string>,
+  skipTables: ReadonlySet<string>,
+) {
+  const years = [
+    ...record.measures
+      .filter((measure) => !skipTables.has(measure.table))
+      .map((measure) => measure.year),
+    ...record.figures
+      .filter((figure) => !skipFigures.has(figure.label))
+      .flatMap((figure) =>
+        (figureTimeSeries(figure, edition - 2) ?? []).flatMap((series) =>
+          series.points.map((point) => point.year),
+        ),
+      ),
+  ];
+  if (!years.length) return null;
+  const first = Math.min(...years);
+  const last = Math.max(...years);
+  return first === last ? null : `${first}–${last}`;
+}
+
+/** Side panel with the full result (r11), in reading order:
+ * header (area line, title; programme link, budget document, status;
+ * copy link and close); "What was achieved in 2025?" – the key figure or
+ * statement with the target bar; "How has it changed over the years?" –
+ * the other figures and measures, always open, 2025 marked; "What
+ * happened in 2025?" – the result text of the budget (long texts behind
+ * "Read more"); "Who benefits, and where?" – text left, map right; for
+ * Section 23, "What does it contribute to?"; then the other results of
+ * the same subprogramme. The programme's own texts (objective, strategy)
+ * are in the programme panel, not here (owner, 7 Dec 2026). No boxes
+ * inside the panel: sections are divided by space and thin rules.
  *
  * Controlled: pass `open` and `onOpenChange`. On close, focus returns to
  * the element that had it when the panel opened (pass `onCloseAutoFocus`
@@ -600,7 +679,6 @@ export function ResultDetailPanel({
       ? achievementOrder(relatedResults(result, related))
       : [];
   const baseId = `result-${useId().replace(/:/g, "")}`;
-  const cooperation = technicalCooperation(result);
   // The figure the panel already draws as its key figure (every series
   // of it, as a chart) is not drawn again below (its source shows with
   // the key figure).
@@ -647,6 +725,7 @@ export function ResultDetailPanel({
   useEffect(() => {
     if (shownId.current === result.id) return;
     shownId.current = result.id;
+    // The shell (the dialog) is the one scroller of the panel.
     body.current?.closest('[role="dialog"]')?.scrollTo({ top: 0 });
     body.current?.focus({ preventScroll: true });
   }, [result.id]);
@@ -666,23 +745,30 @@ export function ResultDetailPanel({
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />
       }
       closeLabel="Close result"
+      share={{
+        label: "Copy link to this result",
+        url: () => resultShareUrl(result.id, window.location),
+      }}
       meta={
         <span className={styles.panelHeaderMeta}>
-          {status.note && (
-            <Pill
-              tone="outline"
-              icon={CircleDashed}
-              className={styles.pillOnTint}
-            >
-              {status.note}
-            </Pill>
-          )}
           <ProgrammeLink
             result={result}
             name={programme.name}
             acronym={programme.acronym}
             onOpen={onOpenProgramme}
           />
+          {/* The page that holds the result's own text (C1), as
+              mandates.un.org "View PDF". */}
+          <PanelSourceLink
+            href={result.reference.source}
+            label="Budget document"
+            srName="Budget document of this result"
+          />
+          {status.note && (
+            <Pill tone="outline" icon={CircleDashed}>
+              {status.note}
+            </Pill>
+          )}
         </span>
       }
     >
@@ -690,29 +776,23 @@ export function ResultDetailPanel({
         {trail && <div className={styles.panelTrail}>{trail}</div>}
 
         <PanelSections>
-          {(highlight || titles.also.length > 0 || cooperation) && (
+          {highlight && (
             <PanelSection
               id={`${baseId}-key`}
               question={
-                highlight?.kind === "figure"
-                  ? highlight.valueType === "actual"
-                    ? `What was achieved in ${highlight.year}?`
-                    : `What is planned for ${highlight.year}?`
-                  : highlight?.kind === "statement"
-                    ? highlight.type === "actual"
-                      ? `What was achieved in ${highlight.year}?`
-                      : `What is planned for ${highlight.year}?`
-                    : "What does it contribute to?"
+                (
+                  highlight.kind === "figure"
+                    ? highlight.valueType === "actual"
+                    : highlight.type === "actual"
+                )
+                  ? `What was achieved in ${highlight.year}?`
+                  : `What is planned for ${highlight.year}?`
               }
               // The question names the year: the hint says only what the
               // value is (D1).
-              hint={
-                highlight && achievementLabel(result)
-                  ? "performance measure"
-                  : null
-              }
+              hint={achievementLabel(result) ? "performance measure" : null}
               source={
-                highlight && budget.record ? (
+                budget.record ? (
                   <HighlightSource
                     highlight={highlight}
                     record={budget.record}
@@ -721,7 +801,7 @@ export function ResultDetailPanel({
               }
             >
               <div className={styles.panelLead}>
-                {highlight?.kind === "figure" && (
+                {highlight.kind === "figure" && (
                   <FigureSummary
                     figure={highlight}
                     edition={edition}
@@ -730,47 +810,34 @@ export function ResultDetailPanel({
                     query={query}
                   />
                 )}
-                {highlight?.kind === "statement" && (
+                {highlight.kind === "statement" && (
                   <>
-                    <PanelSub>{statementLead(highlight)}</PanelSub>
-                    <ul className={styles.panelStatement}>
-                      {highlight.text.split("\n").map((line) => (
-                        <li key={line}>
-                          <Highlight text={line} query={query} />
-                        </li>
-                      ))}
-                    </ul>
+                    <Statement
+                      lead={statementLead(highlight)}
+                      text={highlight.text}
+                      query={query}
+                    />
                     {/* A table with two data rows: each row of the same
                         year as its own list, never joined (B3). */}
                     {highlight.otherRows?.map((other) => (
-                      <ul
+                      <Statement
                         key={other.row}
-                        className={styles.panelStatement}
-                        aria-label={`Row ${other.row} of ${highlight.source}`}
-                      >
-                        {other.text.split("\n").map((line) => (
-                          <li key={line}>
-                            <Highlight text={line} query={query} />
-                          </li>
-                        ))}
-                      </ul>
+                        lead={statementLead(highlight)}
+                        text={other.text}
+                        query={query}
+                        label={`Row ${other.row} of ${highlight.source}`}
+                      />
                     ))}
                     {highlight.target && (
-                      <>
-                        <PanelSub>
-                          {statementLead({
-                            ...highlight.target,
-                            type: "planned",
-                          })}
-                        </PanelSub>
-                        <ul className={styles.panelStatement} data-planned>
-                          {highlight.target.text.split("\n").map((line) => (
-                            <li key={line}>
-                              <Highlight text={line} query={query} />
-                            </li>
-                          ))}
-                        </ul>
-                      </>
+                      <Statement
+                        lead={statementLead({
+                          ...highlight.target,
+                          type: "planned",
+                        })}
+                        text={highlight.target.text}
+                        query={query}
+                        planned
+                      />
                     )}
                   </>
                 )}
@@ -782,31 +849,37 @@ export function ResultDetailPanel({
                   <TargetBar
                     progress={result.progress}
                     labelled
-                    valueShown={highlight?.kind === "figure"}
-                    shownYear={highlight?.year}
+                    valueShown={highlight.kind === "figure"}
+                    shownYear={highlight.year}
                   />
                 )}
-                {titles.also.length > 0 && (
-                  // One budget record for several results (Section 23): the
-                  // text below covers all of them.
-                  <PanelMeta>
-                    The budget reports this result in one text with:{" "}
-                    {titles.also.map(formatBudgetHeading).join("; ")}.
-                  </PanelMeta>
+                {budget.record && shownAbove.has(highlight.source) && (
+                  <HighlightNotes
+                    highlight={highlight}
+                    record={budget.record}
+                  />
                 )}
-                {highlight &&
-                  budget.record &&
-                  shownAbove.has(highlight.source) && (
-                    <HighlightNotes
-                      highlight={highlight}
-                      record={budget.record}
-                    />
-                  )}
                 <SourceNotes record={budget.record} />
-                <Contribution
-                  result={result}
-                  record={budget.record}
-                  onOpenResultId={onOpenResultId}
+              </div>
+            </PanelSection>
+          )}
+
+          {hasDetails && budget.record && (
+            // The timelines and figures: the core of the result, high in
+            // the panel and never behind a disclosure (owner, 10 Dec 2026).
+            <PanelSection
+              id={`${baseId}-measures`}
+              question="How has it changed over the years?"
+              hint={yearSpan(budget.record, edition, shownAbove, tablesAbove)}
+            >
+              <div className={styles.panelDetails}>
+                <BudgetResultDetails
+                  result={{ ...budget.record, narrative: "" }}
+                  edition={edition}
+                  citations
+                  panel
+                  skipFigures={shownAbove}
+                  skipTables={tablesAbove}
                 />
               </div>
             </PanelSection>
@@ -829,6 +902,14 @@ export function ResultDetailPanel({
               ) : null
             }
           >
+            {titles.also.length > 0 && (
+              // One budget record for several results (Section 23): the
+              // text covers all of them.
+              <PanelMeta className="mb-3">
+                The budget reports this result in one text with:{" "}
+                {titles.also.map(formatBudgetHeading).join("; ")}.
+              </PanelMeta>
+            )}
             {budget.record ? (
               budget.record.narrative ? (
                 <Narrative
@@ -858,78 +939,16 @@ export function ResultDetailPanel({
                     : "Who benefits?"
               }
             >
-              {result.beneficiaries.length > 0 && (
-                <ul className={styles.panelWho} aria-label="For whom">
-                  {result.beneficiaries.map((group) => {
-                    const Icon = beneficiaryIcon(group);
-                    return (
-                      <li key={group} title={group}>
-                        <Icon aria-hidden />
-                        {beneficiaryLabel(group)}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {where &&
-                (where.kind === "global" ? (
-                  // A world map with every dot lit says nothing.
-                  <span className={styles.globalBadge}>
-                    <span aria-hidden className={styles.globalIcon}>
-                      <Globe />
-                    </span>
-                    <span>
-                      <span className="block font-medium">Global</span>
-                      <span className="block text-[length:var(--panel-meta)] text-muted-foreground">
-                        Tagged as global coverage
-                      </span>
-                    </span>
-                  </span>
-                ) : (
-                  <PanelPlace
-                    className={styles.panelPlace}
-                    map={
-                      <WorldDots
-                        where={where}
-                        crop
-                        className={styles.panelMap}
-                      />
-                    }
-                  >
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <MapPin
-                        aria-hidden
-                        className="size-4 flex-none text-[var(--area-ink)]"
-                      />
-                      {where.label}
-                    </span>
-                    {where.codes.length > 2 && (
-                      <PanelMeta>{where.names.join("; ")}</PanelMeta>
-                    )}
-                  </PanelPlace>
-                ))}
-              {/* Not budget text (C4, D6): said as visible text. */}
-              <PanelMeta>{tagsNote}.</PanelMeta>
+              <WhoAndWhere result={result} where={where} />
             </PanelSection>
           )}
 
-          {hasDetails && budget.record && (
-            <PanelDisclosure
-              id={`${baseId}-measures`}
-              question="How is it measured?"
-            >
-              <div className={styles.panelDetails}>
-                <BudgetResultDetails
-                  result={{ ...budget.record, narrative: "" }}
-                  edition={edition}
-                  citations
-                  panel
-                  skipFigures={shownAbove}
-                  skipTables={tablesAbove}
-                />
-              </div>
-            </PanelDisclosure>
-          )}
+          <Contribution
+            id={`${baseId}-contributes`}
+            result={result}
+            record={budget.record}
+            onOpenResultId={onOpenResultId}
+          />
 
           {others.length > 0 && onOpenResult && (
             <RelatedResults
@@ -950,13 +969,6 @@ export function ResultDetailPanel({
               }
             />
           )}
-
-          {/* The page that holds the result's own text (C1). */}
-          <PanelLinks label="Budget document">
-            <PanelLink href={result.reference.source} external>
-              Open in the budget document
-            </PanelLink>
-          </PanelLinks>
         </PanelSections>
       </div>
     </SidePanel>

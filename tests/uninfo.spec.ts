@@ -251,7 +251,9 @@ test("indicators show a status summary, page in steps and open a panel", async (
   const panel = page.getByRole("dialog", { name, exact: true });
   await expect(panel).toBeVisible();
   await expect(
-    panel.getByRole("heading", { name: "Every reported value" }),
+    panel.getByRole("heading", {
+      name: "What has been reported, year by year?",
+    }),
   ).toBeVisible();
   await expect(panel.getByRole("table")).toBeVisible();
   await expect(
@@ -424,12 +426,30 @@ test("Framework chart: a shared plan names the team that covers the country; yea
     anguilla.getByRole("link", { name: /^Country team website/ }),
   ).toHaveAttribute("href", "https://easterncaribbean.un.org/");
 
-  // The UN80 benchmark bar is from another year: it says so.
-  const scope = page.getByRole("figure", {
-    name: "How much of UN expenditure these plans show",
-  });
-  await expect(scope).toContainText("(2024, latest year available)");
-  await expect(scope).not.toContainText("UN system expenditure:");
+  // No comparison with all UN system expenditure and no ranking of the
+  // largest country teams (owner, 10 Dec 2026).
+  await expect(
+    page.getByRole("figure", {
+      name: "How much of UN expenditure these plans show",
+    }),
+  ).toHaveCount(0);
+  await expect(page.getByText(/UN system expenditure/)).toHaveCount(0);
+  await expect(page.getByText(/^Largest country teams/)).toHaveCount(0);
+  // Without the ranking, the empty search is the keyboard list of all
+  // countries (review V-impl1 S7): focus opens it with every option.
+  const finder = page.getByRole("combobox", { name: "Find a country" });
+  await finder.focus();
+  await expect(
+    page
+      .getByRole("listbox", { name: "Countries and areas with a plan" })
+      .getByRole("option"),
+  ).toHaveCount(
+    Object.keys(
+      JSON.parse(readFileSync("public/data/uninfo/plans/manifest.json", "utf8"))
+        .countries,
+    ).length,
+  );
+  await page.keyboard.press("Escape");
 });
 
 test("an older plan period: the UN INFO link says it opens the current plan", async ({
@@ -506,17 +526,6 @@ test("Side panel view: a country opens in the side panel, not below the map; clo
   await page.keyboard.press("Escape");
   await expect(search).toBeFocused();
   await expect(search).toHaveAttribute("aria-expanded", "false");
-
-  // From the ranking list: focus returns to the list item.
-  const first = page
-    .locator("p", { hasText: /^Largest country teams/ })
-    .locator("xpath=following-sibling::ol[1]")
-    .getByRole("button")
-    .first();
-  await first.click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: /^Close / }).click();
-  await expect(first).toBeFocused();
 });
 
 test("Full detail at 390px: the indicator section fits the screen", async ({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import { ExternalLink as ExternalIcon, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { ActionPill, Chip, SectionTitle } from "@/components/look";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
@@ -26,7 +26,15 @@ import {
   type Point,
   type Status,
 } from "./indicators";
-import { Panel, PanelHeading } from "./Panel";
+import {
+  PanelLink,
+  PanelLinks,
+  PanelMeta,
+  PanelReadMore,
+  PanelSection,
+  PanelSections,
+} from "@/components/look/PanelKit";
+import { Panel, bodyText, metaText } from "./Panel";
 import { noSdgColor, sdgs, sdgText } from "./sdg";
 import styles from "./country-teams.module.css";
 
@@ -357,31 +365,35 @@ function IndicatorCard({
 /* ---------- Panel ---------- */
 
 function Breakdown({
-  title,
+  question,
+  hint,
   rows,
   percent,
   color,
+  note,
 }: {
-  title: string;
+  question: string;
+  hint?: string;
   rows: { label: string; hint?: string; value: number }[];
   percent: boolean;
   color: string;
+  /** Meta text under the bars. */
+  note?: string;
 }) {
   const [all, setAll] = useState(false);
   if (!rows.length) return null;
   const maximum = Math.max(...rows.map((row) => row.value), 1e-9);
   const shown = all ? rows : rows.slice(0, 8);
   return (
-    <section>
-      <PanelHeading>{title}</PanelHeading>
-      <ul className="space-y-2.5 rounded-2xl bg-white p-5 shadow-sm">
+    <PanelSection question={question} hint={hint}>
+      <ul className={cn(bodyText, "space-y-2.5")}>
         {shown.map((row) => (
           <li
             key={row.label}
-            className="grid grid-cols-[minmax(0,8rem)_1fr_4.5rem] items-center gap-3 text-sm"
+            className="grid grid-cols-[minmax(0,9rem)_1fr_5rem] items-center gap-3"
           >
             <span
-              className="truncate font-medium"
+              className="font-medium break-words"
               title={row.hint ?? row.label}
             >
               {row.label}
@@ -404,13 +416,15 @@ function Breakdown({
       {rows.length > 8 && (
         <button
           type="button"
+          aria-expanded={all}
           onClick={() => setAll(!all)}
-          className="mt-2 rounded-full text-sm font-semibold text-un-blue-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+          className="mt-2 min-h-11 rounded-sm text-[length:var(--panel-body)] font-medium text-[var(--link)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
         >
           {all ? "Show fewer" : `Show all ${rows.length}`}
         </button>
       )}
-    </section>
+      {note && <PanelMeta>{note}</PanelMeta>}
+    </PanelSection>
   );
 }
 
@@ -475,15 +489,17 @@ function IndicatorPanelBody({
   const precise = (indicator.sdgs ?? []).filter((link) => link.indicator);
 
   return (
-    <div className="space-y-10" style={{ "--tone": color } as CSSProperties}>
-      <section>
+    <PanelSections>
+      <PanelSection question="What is the latest result?">
         {latest ? (
           latest.value != null ? (
+            // The core figure of the panel: larger (2rem light), as the
+            // kit's key figure; everything else at body size.
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-[3.5rem] leading-none font-light tracking-tight tabular-nums">
+              <span className="text-[2rem] leading-none font-light tracking-tight tabular-nums">
                 {formatFull(latest.value, percent)}
               </span>
-              <span className="text-base text-muted-foreground">
+              <span className="text-muted-foreground">
                 {view.unit && (
                   <span className="text-foreground">{view.unit} </span>
                 )}
@@ -492,19 +508,21 @@ function IndicatorPanelBody({
               </span>
             </p>
           ) : (
-            <blockquote className="text-lg leading-relaxed whitespace-pre-line">
-              {latest.text}
-              <footer className="mt-2 text-sm text-muted-foreground">
+            <blockquote className={cn(bodyText, "whitespace-pre-line")}>
+              <PanelReadMore length={latest.text?.length ?? 0}>
+                {latest.text}
+              </PanelReadMore>
+              <footer className={cn(metaText, "mt-1")}>
                 Reported for {latest.long}
               </footer>
             </blockquote>
           )
         ) : (
-          <p className="text-lg text-muted-foreground">
+          <p className={cn(bodyText, "text-muted-foreground")}>
             No result has been reported yet.
           </p>
         )}
-        <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+        <p className={cn(metaText, "mt-3 flex flex-wrap items-center gap-3")}>
           <StatusPill status={view.status} />
           <span className="text-muted-foreground">
             {view.status === "met" || view.status === "short"
@@ -512,25 +530,27 @@ function IndicatorPanelBody({
               : statusLabels[view.status]}
           </span>
         </p>
-        <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm empty:hidden">
+        <div
+          className="mt-5 empty:hidden"
+          style={{ "--tone": color } as CSSProperties}
+        >
           <YearChart view={view} color={color} large />
           <ChartKey baseline={(view.baseline?.value ?? 0) > 0} />
         </div>
-      </section>
+      </PanelSection>
 
-      <section>
-        <PanelHeading>Every reported value</PanelHeading>
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-          <table className="w-full text-sm">
+      <PanelSection question="What has been reported, year by year?">
+        <div className="overflow-x-auto">
+          <table className={cn(bodyText, "w-full")}>
             <thead>
-              <tr className="border-b text-start text-xs text-muted-foreground">
-                <th scope="col" className="px-4 py-2.5 text-start font-medium">
+              <tr className={cn(metaText, "border-b text-start")}>
+                <th scope="col" className="py-2.5 pe-4 text-start font-medium">
                   Period
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-end font-medium">
+                <th scope="col" className="py-2.5 ps-4 text-end font-medium">
                   Target
                 </th>
-                <th scope="col" className="px-4 py-2.5 text-end font-medium">
+                <th scope="col" className="py-2.5 ps-4 text-end font-medium">
                   Result
                 </th>
               </tr>
@@ -540,7 +560,7 @@ function IndicatorPanelBody({
                 <tr className="border-b border-border/60">
                   <th
                     scope="row"
-                    className="px-4 py-2.5 text-start font-normal"
+                    className="py-2.5 pe-4 text-start font-normal"
                   >
                     Baseline{" "}
                     <span className="text-muted-foreground">
@@ -549,7 +569,7 @@ function IndicatorPanelBody({
                   </th>
                   <td
                     colSpan={2}
-                    className="px-4 py-2.5 text-end break-words tabular-nums"
+                    className="py-2.5 ps-4 text-end break-words tabular-nums"
                   >
                     {valueText(view.baseline, percent)}
                   </td>
@@ -562,14 +582,14 @@ function IndicatorPanelBody({
                 >
                   <th
                     scope="row"
-                    className="px-4 py-2.5 text-start font-normal whitespace-nowrap"
+                    className="py-2.5 pe-4 text-start font-normal whitespace-nowrap"
                   >
                     {period.long}
                   </th>
-                  <td className="max-w-[12rem] px-4 py-2.5 text-end break-words text-muted-foreground tabular-nums">
+                  <td className="max-w-[12rem] py-2.5 ps-4 text-end break-words text-muted-foreground tabular-nums">
                     {target ? valueText(target, percent) : "—"}
                   </td>
-                  <td className="max-w-[12rem] px-4 py-2.5 text-end font-semibold break-words tabular-nums">
+                  <td className="max-w-[12rem] py-2.5 ps-4 text-end font-semibold break-words tabular-nums">
                     {result ? valueText(result, percent) : "—"}
                   </td>
                 </tr>
@@ -577,54 +597,53 @@ function IndicatorPanelBody({
             </tbody>
           </table>
         </div>
-      </section>
+      </PanelSection>
 
       <Breakdown
-        title={`By organization, ${latest?.label ?? ""}`}
+        question="How does it break down by organization?"
+        hint={latest?.label}
         rows={agencyRows}
         percent={percent}
         color={color}
+        note={groupRows.length ? undefined : breakdownNote}
       />
       <Breakdown
-        title={`By group or place, ${latest?.label ?? ""}`}
+        question="How does it break down by group or place?"
+        hint={latest?.label}
         rows={groupRows}
         percent={percent}
         color={color}
+        note={breakdownNote}
       />
-      {(agencyRows.length > 0 || groupRows.length > 0) && (
-        <p className="-mt-6 text-xs text-muted-foreground">
-          Breakdowns are reported separately and can overlap; they need not add
-          up to the total.
-        </p>
-      )}
 
-      <section>
-        <PanelHeading>About this indicator</PanelHeading>
-        <dl className="space-y-4 rounded-2xl bg-white p-5 text-sm shadow-sm">
+      <PanelSection question="What does the indicator measure?">
+        <dl className={cn(bodyText, "space-y-4")}>
           {indicator.parentTitle && (
             <div>
-              <dt className="text-xs text-muted-foreground">Measures</dt>
-              <dd className="mt-1 leading-relaxed">
-                {stripLevel(indicator.parentTitle)}
-              </dd>
+              <dt className={metaText}>Measures</dt>
+              <dd className="mt-1">{stripLevel(indicator.parentTitle)}</dd>
             </div>
           )}
           {indicator.description &&
             indicator.description.trim() !== indicator.title.trim() && (
               <div>
-                <dt className="text-xs text-muted-foreground">Definition</dt>
-                <dd className="mt-1 leading-relaxed whitespace-pre-line">
-                  {indicator.description}
+                <dt className={metaText}>Definition</dt>
+                <dd className="mt-1">
+                  <PanelReadMore length={indicator.description.length}>
+                    <p className="whitespace-pre-line">
+                      {indicator.description}
+                    </p>
+                  </PanelReadMore>
                 </dd>
               </div>
             )}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <dt className="text-xs text-muted-foreground">Unit</dt>
+              <dt className={metaText}>Unit</dt>
               <dd className="mt-1">{indicator.unit || "Not specified"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Counting</dt>
+              <dt className={metaText}>Counting</dt>
               <dd className="mt-1">
                 {indicator.calculation === "incremental"
                   ? "New each period"
@@ -636,9 +655,7 @@ function IndicatorPanelBody({
           </div>
           {view.agencies.length > 0 && (
             <div>
-              <dt className="text-xs text-muted-foreground">
-                Reporting organizations
-              </dt>
+              <dt className={metaText}>Reporting organizations</dt>
               <dd className="mt-1 flex flex-wrap gap-1.5">
                 {view.agencies.map((agency) => (
                   <abbr
@@ -654,9 +671,7 @@ function IndicatorPanelBody({
           )}
           {goals.length > 0 && (
             <div>
-              <dt className="text-xs text-muted-foreground">
-                Sustainable Development Goals
-              </dt>
+              <dt className={metaText}>Sustainable Development Goals</dt>
               <dd className="mt-2 flex flex-wrap gap-2">
                 {goals.map((link) => (
                   <a
@@ -676,7 +691,7 @@ function IndicatorPanelBody({
                 ))}
               </dd>
               {precise.length > 0 && (
-                <dd className="mt-2 text-xs text-muted-foreground">
+                <dd className={cn(metaText, "mt-2")}>
                   Linked SDG indicators:{" "}
                   {[...new Set(precise.map((link) => link.indicator))].join(
                     ", ",
@@ -688,25 +703,26 @@ function IndicatorPanelBody({
             </div>
           )}
         </dl>
-      </section>
+      </PanelSection>
 
-      <a
-        href={
-          view.overall
-            ? `${data.apiBase}/planEntityCell/${view.overall.id}`
-            : data.source
-        }
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-un-blue-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
-      >
-        Source record in UN INFO
-        <ExternalIcon aria-hidden="true" className="size-4" />
-        <span className="sr-only">(opens in a new tab)</span>
-      </a>
-    </div>
+      <PanelLinks>
+        <PanelLink
+          external
+          href={
+            view.overall
+              ? `${data.apiBase}/planEntityCell/${view.overall.id}`
+              : data.source
+          }
+        >
+          Source record in UN INFO
+        </PanelLink>
+      </PanelLinks>
+    </PanelSections>
   );
 }
+
+const breakdownNote =
+  "Breakdowns are reported separately and can overlap; they need not add up to the total.";
 
 /* ---------- Section ---------- */
 

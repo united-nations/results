@@ -2,7 +2,14 @@
 
 import type { ReactNode } from "react";
 import { usePublicJson } from "@/hooks/usePublicJson";
-import { PanelDisclosure, PanelSub } from "@/components/look/PanelKit";
+import {
+  PanelDisclosure,
+  PanelLink,
+  PanelLinks,
+  PanelSection,
+  PanelSub,
+  PanelText,
+} from "@/components/look/PanelKit";
 import type {
   EvaluationBlock,
   EvaluationItem,
@@ -191,6 +198,43 @@ export function OfficeEvaluations({
   );
 }
 
+/** "Has it been evaluated?" on a subprogramme panel (r11): the budget
+ * prints "Evaluation activities" per office (or per fascicle), never per
+ * subprogramme, so the panel says so and links to the office panel. No
+ * office list here, and no guess of which evaluation is about this
+ * subprogramme. Nothing when the office has no evaluations. */
+export function OfficeEvaluationsPointer({
+  entityId,
+  office,
+  onOpenOffice,
+}: {
+  entityId: string;
+  /** The office label ("DPPA"). */
+  office: string;
+  onOpenOffice: () => void;
+}) {
+  const { own, shared, failed, retry } = useBlocks((file) => ({
+    own: file.offices[entityId] ?? [],
+    shared: file.shared[entityId] ?? [],
+  }));
+  if (failed) return <Failed retry={retry} />;
+  if (!own.length && !shared.length) return null;
+  return (
+    <PanelSection question="Has it been evaluated?">
+      <PanelText>
+        <p>
+          {own.length
+            ? `The budget reports evaluations for ${office} as a whole, not for each subprogramme.`
+            : `The budget reports evaluations for the budget document of ${office}, not for each subprogramme.`}
+        </p>
+      </PanelText>
+      <PanelLinks>
+        <PanelLink onClick={onOpenOffice}>Evaluations of {office}</PanelLink>
+      </PanelLinks>
+    </PanelSection>
+  );
+}
+
 /** Evaluations printed for a whole fascicle of a budget section with
  * several offices (A/81/6 (Sect. 24); the fascicles of special political
  * missions in Section 3): a closed panel section. */
@@ -203,7 +247,7 @@ export function SectionEvaluations({ section }: { section: string }) {
   if (!shared.length) return null;
   return (
     <PanelDisclosure
-      question="Has the whole section been evaluated?"
+      question="Which evaluations does the budget print for groups of offices?"
       hint={evaluationsHint(shared) || undefined}
     >
       <div className="space-y-6">
@@ -211,7 +255,7 @@ export function SectionEvaluations({ section }: { section: string }) {
           <Block
             key={block.id}
             block={block}
-            note={`Printed in ${block.symbol}.`}
+            note={`Printed in ${block.symbol} for the offices of that budget document, not for one office.`}
           />
         ))}
       </div>
