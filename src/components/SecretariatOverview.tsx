@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { SecretariatPage } from "@/components/SecretariatPage";
-import {
-  ResultsPrototypeBar,
-  VariantSwitcher,
-} from "@/components/variants/VariantSwitcher";
-import { loadVariantData } from "@/components/variants/server-data";
+import { ResultsPrototypeBar } from "@/components/variants/ResultsPrototypeBar";
+import PriorityAreasView from "@/components/variants/n6-stories/View";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { m49CountryRegions } from "@/lib/m49-regions";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
@@ -275,14 +272,13 @@ export function SecretariatOverview({
 
   return (
     <SecretariatPage topBar={<ResultsPrototypeBar />} downloads={downloads}>
-      <VariantSwitcher
+      <PriorityAreasView
         results={results}
         filterOptions={options}
         edition={budgetEdition}
         budget={secretariatBudget}
         mandates={secretariatMandates}
         context={buildSecretariatContext(m49CountryRegions())}
-        data={loadVariantData()}
       />
     </SecretariatPage>
   );

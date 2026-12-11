@@ -2,19 +2,18 @@
 
 ## Find the right file
 
-| What you want to change                  | File                                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| Website name, description and navigation | `src/lib/site-config.ts`                                                              |
-| Homepage directory and previews          | `src/app/page.tsx` and `src/components/HomeChartCards.tsx`                            |
-| Results overview charts and map          | `src/components/ResultsScopeOverview.tsx` and `src/components/LocationChoropleth.tsx` |
-| Section subtab destinations              | `src/lib/navigation.ts`                                                               |
-| UN Secretariat results data and layout   | `src/components/SecretariatOverview.tsx` and `src/components/ResultsOverview.tsx`     |
-| UN System page content                   | `src/app/system/organizations/page.tsx` and `src/app/system/country-teams/page.tsx`   |
-| Header options and account slot          | `src/components/SiteHeader.tsx`                                                       |
-| Footer options                           | `src/components/SiteFooter.tsx`                                                       |
-| Shared page width and spacing            | `src/lib/site-config.ts` and `src/components/SiteChrome.tsx`                          |
-| Theme imports and colour-token mappings  | `src/app/globals.css`                                                                 |
-| Browser metadata and font loading        | `src/app/layout.tsx`                                                                  |
+| What you want to change                  | File                                                                                |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Website name, description and navigation | `src/lib/site-config.ts`                                                            |
+| Homepage directory and previews          | `src/app/page.tsx` and `src/components/HomeChartCards.tsx`                          |
+| Section subtab destinations              | `src/lib/navigation.ts`                                                             |
+| UN Secretariat results data and layout   | `src/components/SecretariatOverview.tsx` and `src/components/variants/n6-stories/`  |
+| UN System page content                   | `src/app/system/organizations/page.tsx` and `src/app/system/country-teams/page.tsx` |
+| Header options and account slot          | `src/components/SiteHeader.tsx`                                                     |
+| Footer options                           | `src/components/SiteFooter.tsx`                                                     |
+| Shared page width and spacing            | `src/lib/site-config.ts` and `src/components/SiteChrome.tsx`                        |
+| Theme imports and colour-token mappings  | `src/app/globals.css`                                                               |
+| Browser metadata and font loading        | `src/app/layout.tsx`                                                                |
 
 The `name` setting controls the header descriptor and default browser title. `description` supplies default page metadata. Replace other example text directly in the page files. Keep secrets in `.env.local` or your hosting service's secret settings.
 

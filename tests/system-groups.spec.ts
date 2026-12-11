@@ -57,22 +57,30 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
         name: `Show the organizations of a Goal: ${name}`,
       }),
     ).toBeVisible();
-  // Grouped, the 17 small tiles stay in two rows at 640px and up
-  // (owner, 10 Dec 2026), and they are small filters, not big squares.
-  for (const width of [640, 800, 1024, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    const boxes = await page
-      .getByRole("button", { name: /^Goal \d+,/ })
-      .evaluateAll((tiles) =>
-        tiles.map((tile) => {
-          const box = tile.getBoundingClientRect();
-          return { top: Math.round(box.top), height: box.height };
-        }),
-      );
-    expect(boxes).toHaveLength(17);
-    expect(new Set(boxes.map((box) => box.top)).size, `${width}px`).toBe(2);
-    for (const box of boxes) expect(box.height).toBeLessThanOrEqual(64);
+  // Grouped and flat, the 17 small square tiles stay in two rows at
+  // 640px and up (owner, 10 Dec 2026), at most 84px wide.
+  for (const grouped of [true, false]) {
+    if (!grouped) await pillars.click();
+    for (const width of [640, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const boxes = await page
+        .getByRole("button", { name: /^Goal \d+,/ })
+        .evaluateAll((tiles) =>
+          tiles.map((tile) => {
+            const box = tile.getBoundingClientRect();
+            return { ...box.toJSON(), top: Math.round(box.top) };
+          }),
+        );
+      expect(boxes).toHaveLength(17);
+      expect(new Set(boxes.map((box) => box.top)).size, `${width}px`).toBe(2);
+      for (const box of boxes) {
+        expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+        expect(box.width).toBeLessThanOrEqual(84.5);
+      }
+    }
   }
+  await pillars.click();
+  await expect(pillars).toHaveAttribute("aria-pressed", "true");
   // Below 1024px the tiles show numbers; a caption names the Goal under
   // the pointer.
   await page.setViewportSize({ width: 800, height: 900 });
@@ -190,10 +198,8 @@ test("cards: version B browses the results with two small buttons and a counter,
   await expect(
     carousel.getByText("Result 1 of", { exact: false }),
   ).toBeAttached();
-  // "All N results" opens the panel at its results heading.
-  await carousel
-    .getByRole("button", { name: /^All \d+ results of WFP$/ })
-    .click();
+  // "See more" opens the panel at its results heading.
+  await carousel.getByRole("button", { name: "See more about WFP" }).click();
   const panel = page.getByRole("dialog");
   await expect(
     panel.getByRole("heading", {
@@ -215,10 +221,11 @@ test("cards: no rotating version; an old ?orgcard=live link shows the default", 
   await expect(
     page.getByRole("button", { name: /rotating results/ }),
   ).toHaveCount(0);
-  // Version A also says that a card holds more than one result.
+  // Version A also has "See more" (no count: owner, 10 Dec 2026).
   await expect(
-    page.getByRole("button", { name: /^All \d+ results of WFP$/ }),
+    page.getByRole("button", { name: "See more about WFP" }),
   ).toBeVisible();
+  await expect(page.getByText(/^All \d+ results$/)).toHaveCount(0);
 });
 
 test("the UN Secretariat card links to this site's Secretariat results; its panel says why the total differs", async ({

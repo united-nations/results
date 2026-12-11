@@ -9,7 +9,6 @@ import {
   PanelMeta,
   PanelSection,
   PanelSections,
-  PanelSiteLink,
   PanelText,
   PillToggle,
   SidePanel,
@@ -17,13 +16,16 @@ import {
 import { usePublicJson } from "@/hooks/usePublicJson";
 import type { UninfoManifest } from "@/lib/uninfo";
 import { periodLabels, planKind, planYears } from "./data";
-import { FrameworkOutline } from "./FrameworkPreview";
+import { FrameworkPreview } from "./FrameworkPreview";
 import { countPhrase } from "./preview";
 import { useCountryPlan } from "./useCountryPlan";
 
-/* The "Side panel" view: the country team in the site's side panel (the
- * panel kit of the Secretariat and Organizations panels), laid out for a
- * narrow column. No money: UN INFO owns that content. */
+/* The "Side panel" view (the default since 10 Dec 2026): the country team
+ * in the site's side panel (the panel kit of the Secretariat and
+ * Organizations panels). Order as the framework version: where the team
+ * reports its results (large link cards, the core), a small preview of the
+ * plan with a link to it on UN INFO, then the evaluations. No money: UN
+ * INFO owns that content. */
 
 const evaluationsOverview =
   "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api:Eval&page=0";
@@ -105,6 +107,57 @@ function Evaluations({ code, period }: { code: string; period: string }) {
   );
 }
 
+/** The kit's meta size (14/1.45) without its colour. */
+const metaSize =
+  "text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)]";
+
+/** One place where the team reports its results: a large link card (the
+ * core of the panel), opening a new tab. Hairline border, no coloured
+ * edge. The title is 16/600 (below the 18 px section question, review
+ * V-impl3 S4); the card is prominent by its padding, border and arrow. */
+function ReportCard({
+  href,
+  site,
+  title,
+  text,
+}: {
+  href: string;
+  site: string;
+  title: string;
+  text: string;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="group flex items-start gap-4 rounded-[var(--radius-card)] border border-[var(--panel-rule)] bg-white p-5 transition-[border-color,box-shadow] hover:border-[var(--link)] hover:shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] motion-reduce:transition-none"
+    >
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={`${metaSize} font-semibold text-[var(--data-navy)]`}>
+          {site}
+        </span>
+        <span className="mt-1 text-[length:var(--panel-sub)] leading-[var(--panel-sub-leading)] font-semibold text-foreground group-hover:underline">
+          {title}
+        </span>
+        <span className={`${metaSize} mt-1.5 text-muted-foreground`}>
+          {text}
+        </span>
+        <span
+          className={`${metaSize} mt-3 font-medium break-all text-[var(--link)]`}
+        >
+          {new URL(href).host}
+        </span>
+      </span>
+      <ArrowUpRight
+        aria-hidden="true"
+        className="mt-0.5 size-5 shrink-0 text-[var(--link)]"
+      />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 function Body({
   code,
   manifest,
@@ -117,7 +170,7 @@ function Body({
   const { country, summary, failed, retry, links, shape, older, reporter } =
     data;
   const years = planYears(summary);
-  const explore = (
+  const seePlan = (
     <div className="space-y-2">
       <ActionPill
         href={links.uninfoOverview}
@@ -126,9 +179,7 @@ function Body({
         variant="primary"
         icon={ArrowUpRight}
       >
-        {older
-          ? "Explore the current plan on UN INFO"
-          : "Explore the plan on UN INFO"}
+        {older ? "See the current plan on UN INFO" : "See the plan on UN INFO"}
         <span className="sr-only"> (opens in a new tab)</span>
       </ActionPill>
       <PanelMeta>
@@ -138,17 +189,60 @@ function Body({
       </PanelMeta>
     </div>
   );
+  const reports = [
+    {
+      key: "uninfo",
+      href: links.uninfo,
+      site: "UN INFO",
+      title: "Indicator results",
+      text: `Each indicator of the plan with its results, and who does what.${older ? " Opens on the current plan." : ""}`,
+    },
+    links.unsdg && {
+      key: "unsdg",
+      href: links.unsdg,
+      site: "UNSDG",
+      title: `The UN in ${country.name}`,
+      text: "The Resident Coordinator, the plan, annual results reports and evaluations.",
+    },
+    links.website && {
+      key: "website",
+      href: links.website,
+      site: "Country team website",
+      title: "News and reports",
+      text: "Stories, publications and annual results reports.",
+    },
+  ].filter((report) => !!report);
   return (
     <PanelSections>
+      {/* The core of the panel (owner, 10 Dec 2026): first, and as cards. */}
       <PanelSection
-        id="country-panel-plan"
-        question="What does the plan set out to do?"
+        id="country-panel-reports"
+        question="Where does the team report its results?"
       >
+        <PanelText>
+          {reporter} Go there for the indicators, the annual results reports and
+          the news.
+        </PanelText>
+        <ul
+          aria-label="Where the team reports its results"
+          className="grid gap-3"
+        >
+          {reports.map(({ key, ...report }) => (
+            <li key={key} className="flex">
+              <ReportCard {...report} />
+            </li>
+          ))}
+        </ul>
+      </PanelSection>
+
+      {/* A small preview of the plan, in the structure of the framework
+       * chart (priorities → outcomes → outputs), then the plan on UN INFO. */}
+      <PanelSection id="country-panel-plan" question="What is the plan?">
         {failed ? (
           <div role="alert" className="space-y-3">
             <PanelText>The plan could not be loaded.</PanelText>
             <ActionPill onClick={retry}>Try again</ActionPill>
-            {explore}
+            {seePlan}
           </div>
         ) : !shape ? (
           <div role="status">
@@ -161,57 +255,21 @@ function Body({
                 ? "UN INFO publishes no results framework for this plan."
                 : "UN INFO publishes this framework in a form that this page cannot draw."}
             </PanelText>
-            {explore}
+            {seePlan}
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <PanelText>
-              The {years} plan has {countPhrase(shape)}. A short preview of its
-              results framework:
+              The {years} plan has {countPhrase(shape)}. In short:
             </PanelText>
-            {explore}
-            <FrameworkOutline shape={shape} name={`${country.name} ${years}`} />
+            <FrameworkPreview
+              compact
+              shape={shape}
+              name={`${country.name} ${years}`}
+            />
+            {seePlan}
           </div>
         )}
-      </PanelSection>
-
-      <PanelSection
-        id="country-panel-reports"
-        question="Where does the team report its results?"
-      >
-        <PanelText>
-          {reporter} Go there for the indicators, the annual results reports and
-          the news.
-        </PanelText>
-        <PanelLinks label="Where the team reports its results">
-          {[
-            <PanelSiteLink
-              key="uninfo"
-              site="UN INFO"
-              title="Indicator results"
-              description={`Each indicator of the plan with its results, and who does what.${older ? " Opens on the current plan." : ""}`}
-              href={links.uninfo}
-            />,
-            links.unsdg && (
-              <PanelSiteLink
-                key="unsdg"
-                site="UNSDG"
-                title={`The UN in ${country.name}`}
-                description="The Resident Coordinator, the plan, annual results reports and evaluations."
-                href={links.unsdg}
-              />
-            ),
-            links.website && (
-              <PanelSiteLink
-                key="website"
-                site="Country team website"
-                title="News and reports"
-                description="Stories, publications and annual results reports."
-                href={links.website}
-              />
-            ),
-          ]}
-        </PanelLinks>
       </PanelSection>
 
       <Evaluations

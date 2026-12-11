@@ -100,7 +100,7 @@ export function EntityPanel({
       open={entity !== null}
       onOpenChange={onOpenChange}
       onOpenAutoFocus={(event) => {
-        // "All results" on the card: open at the results heading (one
+        // "See more" on the card: open at the results heading (one
         // focus move, in place of the dialog's first control).
         if (focus !== "results" || !resultsHeading.current) return;
         event.preventDefault();

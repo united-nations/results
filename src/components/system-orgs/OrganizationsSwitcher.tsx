@@ -25,14 +25,14 @@ const versions: {
     group: "cards",
     label: "One result",
     description:
-      "Each card shows one result and a link to all its results in the side panel.",
+      "Each card shows one result and a “See more” link to the side panel.",
   },
   {
     id: "browse",
     group: "cards",
     label: "Browse results",
     description:
-      "Each card shows its results one at a time, with small Previous and Next buttons and a counter, and a link to all its results in the side panel. No automatic change.",
+      "Each card shows its results one at a time, with small Previous and Next buttons and a counter, and a “See more” link to the side panel. No automatic change.",
   },
 ];
 
@@ -53,7 +53,7 @@ export function OrganizationsPrototypeBar() {
       defaultId={defaultCardVersion}
       carry={carry}
       param={cardParam}
-      switches={["header", "panel"]}
+      switches={["panel"]}
     />
   );
 }

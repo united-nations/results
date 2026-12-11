@@ -114,8 +114,8 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
  * 2. the result frame (a quiet warm grey box, the same for every
  *    organization): version "one" shows one result; version "browse"
  *    shows the results one at a time with small Previous and Next
- *    buttons and a "2 / 7" counter. Both end with "All 7 results" (or
- *    "Details" for one result), which opens the panel at its results.
+ *    buttons and a "2 / 7" counter. Both end with "See more", which
+ *    opens the panel at its results.
  *    Organizations without 2025 results show their 2024 highlight,
  *    marked as a placeholder;
  * 3. quiet grey link pills.
@@ -142,11 +142,7 @@ export function EntityCard({
   const own = results?.results2025 ?? [];
   const browse = version === "browse" && own.length > 1;
   const all = (
-    <AllResults
-      entity={entity}
-      count={own.length}
-      onAll={() => onOpen(entity, "results")}
-    />
+    <SeeMore entity={entity} onOpen={() => onOpen(entity, "results")} />
   );
   return (
     <article className={styles.card}>
@@ -219,32 +215,24 @@ function ResultText({ result }: { result: ExtractedResult }) {
   );
 }
 
-/** "All 7 results" ("Details" for one result): a quiet text link at the
- * foot of the frame that opens the panel at its results heading. It says
- * that the card opens and that it holds more (owner, 10 Dec 2026). It
- * sits above the card's click overlay; the card's hover underlines it.
- * A real button (its own tab stop): it goes to the results, while the
- * title opens the panel at its top. */
-function AllResults({
-  entity,
-  count,
-  onAll,
-}: {
-  entity: Entity;
-  count: number;
-  onAll: () => void;
-}) {
-  // 0 (2024 placeholder) or 1 result: "Details".
-  const text = count > 1 ? `All ${count} results` : "Details";
+/** "See more": a quiet text link at the foot of the frame that opens the
+ * panel at its results heading. It says that the card opens and that it
+ * holds more (owner, 10 Dec 2026). One text on every card: no count, as
+ * the results we show may not be all the results of the organization
+ * (owner, 10 Dec 2026). The accessible name says what opens ("See more
+ * about WFP"). It sits above the card's click overlay; the card's hover
+ * underlines it. A real button (its own tab stop): it goes to the
+ * results, while the title opens the panel at its top. */
+function SeeMore({ entity, onOpen }: { entity: Entity; onOpen: () => void }) {
   return (
     <button
       type="button"
       className={styles.frameMore}
       aria-haspopup="dialog"
-      aria-label={`${text} of ${entityTitle(entity)}`}
-      onClick={onAll}
+      aria-label={`See more about ${entityTitle(entity)}`}
+      onClick={onOpen}
     >
-      {text}
+      See more
       <ChevronRight aria-hidden />
     </button>
   );
@@ -259,7 +247,7 @@ function AllResults({
  * one slides out to the left, the new one slides in from the right
  * ("Previous": the reverse), in a clipped cell (transform and opacity
  * only). A polite live region names the new slide after a button press,
- * with the position and the text. "All 11 results" at the right end. */
+ * with the position and the text. "See more" at the right end. */
 function BrowseResults({
   entity,
   results,
@@ -267,7 +255,7 @@ function BrowseResults({
 }: {
   entity: Entity;
   results: ExtractedResult[];
-  /** The "All N results" link. */
+  /** The "See more" link. */
   all: ReactNode;
 }) {
   const [slide, setSlide] = useState<SlideState>(firstSlide);
@@ -346,7 +334,7 @@ function BrowseResults({
 }
 
 /** No 2025 results yet: the 2024 highlight, marked as a placeholder, else
- * a short note; then "Details" (review V-impl1 S1). */
+ * a short note; then "See more" (review V-impl1 S1). */
 function Placeholder({
   entity,
   results,
@@ -354,7 +342,7 @@ function Placeholder({
 }: {
   entity: Entity;
   results?: OrgResults;
-  /** "Details": the card opens the panel too. */
+  /** "See more": the card opens the panel too. */
   all: ReactNode;
 }) {
   const lead = results?.lead ?? null;

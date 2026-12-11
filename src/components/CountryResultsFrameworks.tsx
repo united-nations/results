@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Globe2 } from "lucide-react";
-import { Chip, DisplayTitle, textStyles } from "@/components/look";
+import { Chip, textStyles } from "@/components/look";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
 import { CountryGateway } from "@/components/country-teams/CountryGateway";
@@ -153,6 +153,22 @@ export function CountryResultsFrameworks({
     scrollTo(document.getElementById("country-dossier"));
   }, [selected]);
 
+  // Back/Forward and the site search (pushState + popstate on this page):
+  // show the country the address names, or none.
+  useEffect(() => {
+    const onPopState = () => {
+      const asked = new URLSearchParams(window.location.search)
+        .get("country")
+        ?.toUpperCase();
+      const code = asked && countries[asked] ? asked : null;
+      opener.current = null;
+      scrollNext.current = code !== null && !inPanel;
+      setChosen(code);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [countries, inPanel]);
+
   function select(code: string) {
     const active = document.activeElement;
     opener.current =
@@ -179,21 +195,12 @@ export function CountryResultsFrameworks({
     <div className="min-w-0">
       <section
         ref={explorer}
-        aria-labelledby="country-frameworks"
+        aria-label="A shared UN plan in each country, agreed with the government"
         className="scroll-mt-24"
       >
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-end">
           <div>
-            <DisplayTitle
-              id="country-frameworks"
-              size="page"
-              data-page-title="repeat"
-              lead="A shared UN plan in each country,"
-            >
-              {" "}
-              agreed with the government
-            </DisplayTitle>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
+            <p className="max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
               {entry ? (
                 <>
                   In each country, the UN organizations work to one shared plan:

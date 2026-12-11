@@ -16,5 +16,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Keep secrets and database access in server code. Never add runtime writes or
   automatic imports to systemchart. The explicit administrator bootstrap must
   remain a no-op whenever that schema already exists.
-- Document search is intentionally absent.
+- The template's database-backed document search is intentionally absent.
+  This site has its own static search (src/lib/search, the header search
+  dialog): names of results, offices, deliverables, organizations and
+  countries, and the programme texts of the budget, from JSON files that
+  static route handlers write at build time. No database, no document store.
 - Keep setup steps in README and docs consistent with actual file locations.

@@ -80,12 +80,11 @@ type BarProps = {
   carry?: readonly string[];
   /** Query key of the versions (default "view"; see useVariantSelection). */
   param?: string;
-  /** The pre-paint switches that act on this page (default: the section
-   * header only). */
+  /** The pre-paint switches that act on this page (default: none). */
   switches?: readonly SiteSwitchParam[];
 };
 
-const headerOnly: readonly SiteSwitchParam[] = ["header"];
+const noSwitches: readonly SiteSwitchParam[] = [];
 
 function LiveBar(props: BarProps) {
   const { active, select } = useVariantSelection(
@@ -100,7 +99,7 @@ function LiveBar(props: BarProps) {
 function BarView({
   options,
   groups,
-  switches = headerOnly,
+  switches = noSwitches,
   active,
   select,
 }: BarProps & {
@@ -127,7 +126,9 @@ function BarView({
 
   return (
     <section
-      aria-label="Prototype views"
+      // "views" only where the bar has a view choice (not on Home, Results
+      // or a bare section bar with only switches and the Sources toggle).
+      aria-label={options.length ? "Prototype views" : "Prototype"}
       className="bg-[#1b1a17] text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]"
     >
       <div className="mx-auto w-full max-w-screen-2xl py-2 sm:px-8">

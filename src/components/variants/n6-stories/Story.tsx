@@ -83,7 +83,6 @@ function Rail({
     >
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
-          {/* var(--area): UN blue in the area-colour version ?areas=blue. */}
           <span
             aria-hidden="true"
             className="h-0.5 w-6 rounded-full"

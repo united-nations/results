@@ -13,10 +13,3 @@ export const priorityAreaColors: Record<string, string> = {
   "Drug control, crime prevention and combating terrorism": "#9a6b2f",
   "Effective functioning of the organization": "var(--color-faded-jade)",
 };
-
-export function priorityAreaAnchor(name: string) {
-  return `priority-${name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")}`;
-}

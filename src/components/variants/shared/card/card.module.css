@@ -19,8 +19,8 @@
   border: 1px solid
     var(--card-edge, color-mix(in oklab, var(--foreground) 8%, transparent));
   /* A trace of the area hue, so a grid of cards carries the chapter.
-     `--card-surface` / `--card-edge` (r11): white with a 12% hairline on
-     the Results page under ?bg=white (stories.module.css). */
+     `--card-surface` / `--card-edge` (r11): white with a 16% hairline on
+     the Results page unless ?bg=tint (stories.module.css). */
   background: var(--card-surface, color-mix(in oklab, var(--area) 3%, white));
   padding: 1.25rem 1.25rem 1rem;
   text-align: start;
@@ -921,13 +921,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--foreground);
-}
-.sourceNumber {
-  margin-inline-end: 0.5em;
-  font-size: 0.8125em;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted-foreground);
 }
 .sourceList {
   display: flex;

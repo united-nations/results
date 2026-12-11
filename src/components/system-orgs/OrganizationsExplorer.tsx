@@ -12,12 +12,7 @@ import {
   Target,
   X,
 } from "lucide-react";
-import {
-  Chip,
-  DisplayTitle,
-  PillToggle,
-  SectionTitle,
-} from "@/components/look";
+import { Chip, PillToggle, SectionTitle } from "@/components/look";
 import { GoalTiles } from "@/components/goals/GoalTiles";
 import {
   updateUrlParams,
@@ -91,7 +86,7 @@ export function OrganizationsExplorer({
 }) {
   const { lens, goal, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
-  /* The panel opens at its results heading when "All N results" opened it. */
+  /* The panel opens at its results heading when "See more" opened it. */
   const [panelFocus, setPanelFocus] = useState<"results" | null>(null);
 
   const byCode = useMemo(
@@ -161,18 +156,11 @@ export function OrganizationsExplorer({
   );
 
   return (
-    <section aria-labelledby="orgs-title" className={styles.root}>
+    <section
+      aria-label={`What UN organizations report they achieved in ${year}`}
+      className={styles.root}
+    >
       <header className={styles.intro}>
-        <DisplayTitle
-          id="orgs-title"
-          size="page"
-          data-page-title="repeat"
-          lead="What UN organizations report"
-          className={styles.headline}
-        >
-          {" "}
-          they achieved in {year}
-        </DisplayTitle>
         <p className={styles.lede}>
           Results from the {year} annual reports of {withResults.length}{" "}
           organizations, each linked to the report page it comes from. For{" "}

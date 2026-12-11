@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
-import { areaSegments, sdgSegments, type StripSegment } from "./identity";
 
 export type SubSection = {
   href: string;
@@ -23,21 +22,16 @@ export type SiteSection = {
   label: string;
   /** Who belongs to the section, in plain words. */
   scope: string;
-  segments: readonly StripSegment[];
-  /** What the colour strip stands for. */
-  segmentsLabel: string;
   pages: readonly SubSection[];
 };
 
 /** The two sections of the site and their pages: one model for the header,
- * the mobile menu and the section tabs of the page intro. */
+ * the mobile menu and the tabs of the page intro. */
 export const siteSections: readonly SiteSection[] = [
   {
     id: "secretariat",
     label: "UN Secretariat",
     scope: "Departments, offices and missions",
-    segments: areaSegments,
-    segmentsLabel: "The nine priority areas",
     pages: [
       {
         href: "/secretariat/results/",
@@ -58,8 +52,6 @@ export const siteSections: readonly SiteSection[] = [
     id: "system",
     label: "UN System",
     scope: "Funds, programmes, agencies and country teams",
-    segments: sdgSegments,
-    segmentsLabel: "The 17 Sustainable Development Goals",
     pages: [
       {
         href: "/system/organizations/",

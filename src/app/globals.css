@@ -132,46 +132,16 @@ html:has([data-detail-drawer]) {
   scrollbar-gutter: auto;
 }
 
-/* Prototype: two header versions (src/components/site/header-version.ts).
-   An inline script sets data-header on <html>; without it (no JS, nothing
-   chosen) the default B shows. The hidden version is display: none, so it
-   is not in the accessibility tree. */
-html[data-header="a"] [data-header-only]:not([data-header-only~="a"]),
-html:not([data-header="a"]) [data-header-only]:not([data-header-only~="b"]) {
-  display: none;
-}
-/* B shows the page title in the frame: a view title that repeats it
-   is hidden, a view title of its own drops to the section size. */
-html:not([data-header="a"]) [data-page-title="repeat"] {
-  display: none;
-}
-/* The element after a hidden title then starts the column. */
-html:not([data-header="a"]) [data-page-title="repeat"] + * {
-  margin-top: 0;
-}
-html:not([data-header="a"]) [data-page-title="own"] {
+/* The section header (sister-site tabs, then the page title; the only
+   header since 10 Dec 2026) shows the page title in the frame, so a view
+   title of its own drops to the section size. `html:root` keeps the
+   weight (0,2,1), above `.display[data-size]`. */
+html:root [data-page-title="own"] {
   font-size: var(--type-section);
 }
-/* B: the page h1 is 36px, so in-page section titles step down to
-   24px (the section heading of mandates.un.org), only on pages with the
-   versioned header. */
-html:not([data-header="a"]):has([data-header-only]) {
+/* The page h1 is 36px, so in-page section titles step down to 24px (the
+   section heading of mandates.un.org), only on pages with the section
+   header. */
+html:has([data-section-intro]) {
   --type-section: 1.5rem;
-}
-
-/* Prototype: area colours "UN blue" (?areas=blue, header-version.ts).
-   The priority-area stories (n6) take UN blue for the photo overlay and
-   the accents of each story; the !important beats the inline area style.
-   The home tiles: home.module.css. */
-html[data-areas="blue"] [data-story] {
-  --area: var(--color-un-blue) !important;
-  --area-vivid: var(--color-un-blue) !important;
-  --area-tint: color-mix(in oklab, var(--color-un-blue) 12%, white) !important;
-  --area-tint-strong: color-mix(
-    in oklab,
-    var(--color-un-blue) 22%,
-    white
-  ) !important;
-  --area-ink: var(--color-un-blue-text-aaa) !important;
-  --area-strong: var(--color-un-blue-text-aaa) !important;
 }

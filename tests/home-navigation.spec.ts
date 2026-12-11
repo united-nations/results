@@ -160,51 +160,24 @@ test("homepage entries open the four section pages and reload at the same destin
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 });
 
-test("home header versions: the switch, one h1, the intro once", async ({
-  page,
-}) => {
-  const intro =
-    "What the UN Secretariat set out to do in its nine priority areas, and what it achieved, year by year.";
-  await page.goto("/");
-  const versions = page.getByRole("radiogroup", { name: "Home header" });
-  await expect(
-    versions.getByRole("radio", { name: "Large title" }),
-  ).toHaveAttribute("aria-checked", "true");
-  await versions.getByRole("radio", { name: "Sister-site title" }).click();
-  await expect(page).toHaveURL(/\?home=sister/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-  // 36px, 700: the page title of mandates.un.org and transcripts.un.org.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
-    "font-size",
-    "36px",
-  );
-  await expect(page.getByText(intro, { exact: true })).toHaveCount(2);
-  await expect(
-    page.getByText(intro, { exact: true }).locator("visible=true"),
-  ).toHaveCount(1);
-  // No all-caps label: "Further resources" is a section title.
-  await expect(
-    page.getByRole("heading", { name: "Further resources" }),
-  ).toHaveCSS("text-transform", "none");
-});
-
-test("home: a hard load of ?home=sister paints the 36px title at once; only home switches", async ({
-  page,
-}) => {
-  await page.goto("/?home=sister");
-  expect(await page.evaluate(() => document.documentElement.dataset.home)).toBe(
-    "sister",
-  );
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
-    "font-size",
-    "36px",
-  );
-  const bar = page.getByRole("region", { name: "Prototype views" });
-  await expect(
-    bar.getByRole("radiogroup", { name: "Home header" }),
-  ).toHaveCount(1);
-  await expect(
-    bar.getByRole("radiogroup", { name: "Area colours" }),
-  ).toHaveCount(1);
-  await expect(bar.getByRole("radiogroup", { name: "Header" })).toHaveCount(0);
-});
+// Owner, 10 Dec 2026: the sister-site title is the only home header; an
+// old ?home= link shows it too, and the bar has no switches.
+for (const query of ["", "?home=large", "?home=sister"])
+  test(`home header at /${query}: sister title, one h1, the intro once`, async ({
+    page,
+  }) => {
+    const intro =
+      "What the UN Secretariat set out to do in its nine priority areas, and what it achieved, year by year.";
+    await page.goto(`/${query}`);
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveText(title);
+    // 36px, 700: the page title of mandates.un.org and transcripts.un.org.
+    await expect(h1).toHaveCSS("font-size", "36px");
+    await expect(page.getByText(intro, { exact: true })).toHaveCount(1);
+    const bar = page.getByRole("region", { name: "Prototype", exact: true });
+    await expect(bar.getByRole("radiogroup")).toHaveCount(0);
+    // No all-caps label: "Further resources" is a section title.
+    await expect(
+      page.getByRole("heading", { name: "Further resources" }),
+    ).toHaveCSS("text-transform", "none");
+  });

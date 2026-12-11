@@ -132,7 +132,7 @@ test("codes come from the data, trimmed, and only where unique in the plan", () 
   );
 });
 
-test("the side panel's outline shows squares, or counts when one outcome has more than 12 outputs", () => {
+test("squares, or counts for the whole plan when one outcome has more than 12 outputs", () => {
   assert.equal(outputsMode(shapeOf(1488)), "squares");
   assert.equal(outputsMode(shapeOf(1193)), "counts");
   // The chart uses the same rule.
@@ -159,4 +159,67 @@ test("period labels: two plans with the same years say which one is shared (Seyc
     (id) => manifest.plans[String(id)],
   );
   assert.ok(periodLabels(kenya).every((label) => !label.includes("·")));
+});
+
+// r11 (owner, 10 Dec 2026): the side panel is the default country view. It
+// shows the framework chart in a small size (40rem panel: 592 px of body).
+test("compact chart (side panel): Kenya fits as a chart at 592 px; a phone stacks; never dense, never row labels", () => {
+  const kenya = shapeOf(1488);
+  // The box size stacks Kenya at this width (its 1-outcome priority is
+  // too narrow); the compact size draws it.
+  assert.equal(chartLayout(kenya, 592).mode, "stacked");
+  assert.deepEqual(chartLayout(kenya, 592, true), {
+    mode: "wide",
+    labels: false,
+    outputs: "squares",
+  });
+  assert.equal(chartLayout(kenya, 358, true).mode, "stacked");
+  // Never dense in the panel (names only in a tooltip): Caribbean 1193 is
+  // dense in the box but stacks in the panel (review V-impl3 S5).
+  assert.equal(chartLayout(shapeOf(1193), 944).mode, "dense");
+  assert.equal(chartLayout(shapeOf(1193), 592, true).mode, "stacked");
+  // Every outcome box at least 110 px: Kenya's 5 columns stack at 544.
+  assert.equal(chartLayout(kenya, 544, true).mode, "stacked");
+  assert.equal(chartLayout(shapeOf(1193), 2000, true).labels, false);
+  // Without codes, no dense cells (Chile 1522); Burkina Faso 2090 stacks.
+  assert.notEqual(chartLayout(shapeOf(1522), 592, true).mode, "dense");
+  assert.equal(chartLayout(shapeOf(2090), 592, true).mode, "stacked");
+});
+
+test("side panel: the default view; report cards first, then the plan preview and its UN INFO link, then evaluations", () => {
+  const views = readFileSync(
+    "src/components/country-teams/CountryTeamsSwitcher.tsx",
+    "utf8",
+  );
+  assert.match(views, /defaultCountryTeamsView: CountryTeamsDetail = "panel"/);
+  assert.match(views, /id: "entry"/);
+  const panel = readFileSync(
+    "src/components/country-teams/CountryPanel.tsx",
+    "utf8",
+  );
+  const at = (text) => {
+    const index = panel.indexOf(text);
+    assert.ok(index >= 0, text);
+    return index;
+  };
+  const reports = at('question="Where does the team report its results?"');
+  const plan = at('question="What is the plan?"');
+  const evaluations = at("<Evaluations\n");
+  assert.ok(reports < plan && plan < evaluations);
+  assert.match(panel, /<FrameworkPreview\s+compact/);
+  assert.match(panel, /"See the plan on UN INFO"/);
+  // Cards with a hairline, no thick coloured edge.
+  assert.doesNotMatch(panel, /border-[trblsexy]-\[?[2-9]/);
+});
+
+test("compact chart: no latest plan is dense in the side panel", () => {
+  const manifest = JSON.parse(
+    readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
+  );
+  const ids = new Set(
+    Object.values(manifest.countries).map((country) => country.latest_plan_id),
+  );
+  for (const id of ids)
+    for (const width of [358, 544, 592])
+      assert.notEqual(chartLayout(shapeOf(id), width, true).mode, "dense", id);
 });

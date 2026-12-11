@@ -1,8 +1,11 @@
 # Secretariat results: prototype views
 
-The Secretariat results page has a prototype switcher (`?view=<id>`). It shows
-the main historical stages of the page and new concepts side by side, on the
-same data. This file records why the new concepts look the way they do.
+The Secretariat results page had a prototype switcher (`?view=<id>`) with the
+main historical stages of the page and new concepts side by side, on the same
+data. On 10 Dec 2026 the owner kept only **Priority areas** (`n6-stories`);
+all other views and the switcher were removed (the last commit with them is
+`9e5df13`). An old `?view=` link shows the Priority areas. This file records
+why the concepts looked the way they did.
 
 ## The problem
 
@@ -34,7 +37,7 @@ goal, money, mandates and a median of 4 results. A two-level structure
 Secretariat in 234 readable rows. Deeper levels (part, section, entity) are
 labels on a unit, not levels the reader must open.
 
-## Current views (from 2 Dec)
+## Views of 2 Dec to 10 Dec
 
 Owner feedback on round 2: the sentence filter of the Results index, the
 photo chapters and the old zoomable tiles are the ideas to develop; everything
@@ -42,13 +45,14 @@ was too text-heavy and plain. Programme index, Two-pane explorer and Priority
 accordion were removed from the switcher; on 2 Dec, after round 3, Chapters
 and Results index were removed too (all stay in git history). "Priority
 areas" (`n6-stories`, first called Stories) is the default view; site links
-point only to it. The finder and the zoom map stay in the switcher only.
+point only to it. The finder and the zoom map stayed in the switcher until
+10 Dec 2026; then they were removed (in git history).
 
-| View                          | Idea                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Results finder (`n5-finder`)  | The sentence filter as the hero, a slim visual band (topic strip, achieved/planned, map), then result cards by programme; a Programmes table compares money and mandates.                                                                                                                                                                                                                                                                                                                                |
-| Priority areas (`n6-stories`) | A strip of compact area pills (photo thumbnail, name, result count), then one photo chapter per area: goal, groups served as chips (each sets the page's "for"), results, programme tiles. With any filter or search (`for`, `in`, `by`, `q`) the chapters give way to one compact list of the matches grouped by area (small headers, no photos). Side panels lead from a result to its subprogramme, programme and budget section (objective, strategy, money); "Browse by budget section" at the end. |
-| Zoom map (`n7-zoom`)          | A treemap of the Secretariat sized by results, all funds or regular budget; zoom from areas to offices and programmes to result cards. The zoom path is in the URL.                                                                                                                                                                                                                                                                                                                                      |
+| View                                         | Idea                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Results finder (`n5-finder`, removed 10 Dec) | The sentence filter as the hero, a slim visual band (topic strip, achieved/planned, map), then result cards by programme; a Programmes table compares money and mandates.                                                                                                                                                                                                                                                                                                                                |
+| Priority areas (`n6-stories`)                | A strip of compact area pills (photo thumbnail, name, result count), then one photo chapter per area: goal, groups served as chips (each sets the page's "for"), results, programme tiles. With any filter or search (`for`, `in`, `by`, `q`) the chapters give way to one compact list of the matches grouped by area (small headers, no photos). Side panels lead from a result to its subprogramme, programme and budget section (objective, strategy, money); "Browse by budget section" at the end. |
+| Zoom map (`n7-zoom`, removed 10 Dec)         | A treemap of the Secretariat sized by results, all funds or regular budget; zoom from areas to offices and programmes to result cards. The zoom path is in the URL.                                                                                                                                                                                                                                                                                                                                      |
 
 Shared parts in `src/components/variants/shared/`:
 
@@ -70,7 +74,7 @@ Shared parts in `src/components/variants/shared/`:
   distinct; Development in Africa, Disarmament and Justice and International
   Law moved hue. The identity colours are kept in `areaIdentityColor()`.
   Area names are the annual report website titles.
-- `money/`: one money rule for all three views. Money is 2025 expenditure from
+- `money/`: one money rule for all views. Money is 2025 expenditure from
   all funding sources (or the regular budget where offered). An office counts
   its whole budget line; programmes with results get their own share and the
   rest is "reported for the office as a whole". CHF (ITC) is converted to
@@ -88,7 +92,7 @@ header and the UN footer are unchanged; template files are untouched, the new
 frame is in `src/components/site/`. Home (`src/components/home/`),
 Organizations (`src/components/system-orgs/`), Country teams
 (`src/components/country-teams/`) and all deliverables views were rebuilt in
-place. `/beneficiaries/` and `/locations/` redirect to the Results finder.
+place. `/beneficiaries/` and `/locations/` point to the Results page.
 
 ## Rounds 5–7 (3–4 Dec)
 
@@ -111,9 +115,10 @@ place. `/beneficiaries/` and `/locations/` redirect to the Results finder.
 
 ## Earlier versions
 
-The past views are restorations of the main historical stages, found in the
-git history and the Codex sessions of this project. They use the current data
-and the current sidebars; their own components are copies of the old code.
+The past views were restorations of the main historical stages, found in the
+git history and the Codex sessions of this project. They used the current data
+and the current sidebars; their own components were copies of the old code.
+All four were removed on 10 Dec 2026 (last commit with them: `9e5df13`).
 
 | View                          | Date   | Source commit | What it was                                                                                                                              |
 | ----------------------------- | ------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { homeResultsFigure } from "@/lib/result-counts";
-import { DisplayTitle } from "@/components/look";
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
 import "@/components/look/tokens.css";
@@ -49,38 +48,22 @@ export function HomeHero({ data }: { data: HomeData }) {
   ];
   return (
     <section aria-labelledby="home-title">
-      <DisplayTitle
-        as="h1"
+      {/* The pageTitle tier of @un-eosg/ui (36/40, 700, tight; 30/36 on
+          phones), as on mandates.un.org and transcripts.un.org. */}
+      <h1
         id="home-title"
-        size="hero"
-        lead="What the UN does,"
-        className={`${styles.homeTitle} max-w-5xl`}
+        className="max-w-5xl text-3xl font-bold tracking-tight text-balance md:text-4xl"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        {" "}
-        for whom, and what it achieves
-      </DisplayTitle>
-      {/* Two header versions (?home=, HomeVersion.tsx): the large title
-          with the intro beside the figures, or the sister-site title with
-          the intro under it. CSS shows one of the two intros. */}
-      <p
-        className={`${styles.sisterOnly} ${styles.sisterLead}`}
-        {...srcAttrs("repo", HOME_COPY)}
-      >
+        What the UN does, for whom, and what it achieves
+      </h1>
+      {/* The sister-site title with the intro under it (owner, 10 Dec
+          2026: the only home header). */}
+      <p className={styles.sisterLead} {...srcAttrs("repo", HOME_COPY)}>
         {intro}
       </p>
-      <div
-        className={`${styles.heroGrid} mt-6 grid gap-8 sm:gap-10 lg:mt-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0`}
-      >
-        <p
-          className={`${styles.largeOnly} ${styles.lead} max-w-xl lg:col-span-4`}
-          {...srcAttrs("repo", HOME_COPY)}
-        >
-          {intro}
-        </p>
-        <div
-          className={`${styles.heroAside} max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:mt-6`}
-        >
+      <div className="mt-8 grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-0">
+        <div className="max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-1">
           <dl className="grid gap-4 border-t pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:content-start">
             {figures.map(([from, value, label]) => (
               <div key={label} className={styles.figureItem}>
@@ -113,7 +96,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             />
           </ul>
         </div>
-        <figure className="lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
+        <figure className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
           <ul
             className={styles.mosaic}
             aria-label="The nine priority areas of the UN Secretariat"

@@ -130,31 +130,61 @@ export function chartColumns(priority: PreviewPriority) {
 
 const labelColumn = 120;
 const columnGap = 8;
-/** Below this width a priority card cannot hold its name. */
-const minPriority = 120;
 
-export function chartLayout(shape: PreviewShape, width: number): ChartLayout {
+/** The thresholds of one size of the chart: the country box, or the
+ * compact chart of the side panel (smaller text; every outcome box at
+ * least 110 px wide, and never dense: a dense cell shows its name only in
+ * a tooltip, which touch and keyboard users cannot open. Review V-impl3 S5). */
+const sizes = {
+  /** The country box (text 14–16 px). */
+  box: {
+    labelsFrom: 760,
+    stackBelow: 560,
+    minColumn: 48,
+    minPriority: 120,
+    denseBelow: 120,
+    dense: true,
+  },
+  /** The side panel (40rem; text 12–13 px; never row labels). */
+  compact: {
+    labelsFrom: Infinity,
+    stackBelow: 360,
+    minColumn: 110,
+    minPriority: 110,
+    denseBelow: 110,
+    dense: false,
+  },
+} as const;
+
+/** `compact`: the small chart of the country side panel. */
+export function chartLayout(
+  shape: PreviewShape,
+  width: number,
+  compact = false,
+): ChartLayout {
+  const size = compact ? sizes.compact : sizes.box;
   const outputs = outputsMode(shape);
   const columns = Math.max(
     1,
     shape.priorities.reduce((sum, priority) => sum + chartColumns(priority), 0),
   );
-  const labels = width >= 760;
+  const labels = width >= size.labelsFrom;
   const available = width - (labels ? labelColumn + columnGap : 0);
   const column = (available - (columns - 1) * columnGap) / columns;
+  // Below minPriority a priority card cannot hold its name.
   const narrowest = Math.min(
     ...shape.priorities.map(
       (priority) => chartColumns(priority) * (column + columnGap) - columnGap,
     ),
   );
-  const dense = column < 120;
+  const dense = column < size.denseBelow;
   // Stacked: a phone, too many columns, a priority card too narrow for
-  // its name, or dense cells without a code to show.
+  // its name, or dense cells without a code to show (or not allowed).
   if (
-    width < 560 ||
-    column < 48 ||
-    narrowest < minPriority ||
-    (dense && !shape.outcomeCodes)
+    width < size.stackBelow ||
+    column < size.minColumn ||
+    narrowest < size.minPriority ||
+    (dense && (!size.dense || !shape.outcomeCodes))
   )
     return { mode: "stacked", labels: false, outputs };
   return { mode: dense ? "dense" : "wide", labels, outputs };

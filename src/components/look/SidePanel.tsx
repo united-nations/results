@@ -35,8 +35,8 @@ export type PanelPhoto = {
  *   Organizations page, Country teams): the link keeps the filters.
  * - `url` given: that link (a path inside the site, without the base
  *   path, e.g. `/secretariat/results/?result=<id>`; or a full URL).
- * Both leave out the prototype version parameters (`?header=`, `?bg=`,
- * `?panel=`, … and `?sources=`), so a shared link never changes the look
+ * Both leave out the prototype version parameters (`?bg=`, `?panel=`,
+ * … and `?sources=`), so a shared link never changes the look
  * the recipient chose. */
 export type PanelShare = {
   /** Accessible name and tooltip, e.g. "Copy link to this result". */

@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { stripLevel } from "./data";
 import {
-  outputsMode,
   chartColumns,
   chartLayout,
   countPhrase,
@@ -17,7 +16,9 @@ import styles from "./country-teams.module.css";
 /* "The plan in short": a preview of a plan's results framework (strategic
  * priorities → outcomes → number of outputs) as a chart, names in boxes.
  * No money, no zoom, nothing to click: the plan itself is on UN INFO.
- * (The owner chose this chart over the "strip" version, 8 Dec 2026.) */
+ * (The owner chose this chart over the "strip" version, 8 Dec 2026.)
+ * `compact`: the same chart in a small size (text 12–13 px, less padding)
+ * for the country side panel (owner, 10 Dec 2026). */
 
 /** The width of an element, measured before paint. */
 function useWidth() {
@@ -91,44 +92,63 @@ function ChartLook({
   shape,
   label,
   width,
+  compact,
 }: {
   shape: PreviewShape;
   label: string;
   width: number;
+  compact: boolean;
 }) {
-  const layout = chartLayout(shape, width);
+  const layout = chartLayout(shape, width, compact);
   const counts = layout.outputs === "counts";
 
   if (layout.mode === "stacked")
     return (
-      <ol aria-label={label} className="space-y-3">
+      <ol aria-label={label} className={compact ? "space-y-2" : "space-y-3"}>
         {shape.priorities.map((priority) => (
           <li
             key={priority.id}
-            className="rounded-b-[var(--radius-card)] border-t-[3px] border-[var(--data-navy)] bg-white p-4 shadow-[var(--shadow-card)]"
+            className={cn(
+              "rounded-b-[var(--radius-card)] border-t-[3px] border-[var(--data-navy)] bg-white shadow-[var(--shadow-card)]",
+              compact ? "p-3" : "p-4",
+            )}
           >
             <p className="flex items-baseline gap-3">
               {priority.code && (
                 <span
                   aria-hidden="true"
-                  className="text-xl leading-none font-light break-all text-[var(--data-navy)] tabular-nums"
+                  className={cn(
+                    "leading-none font-light break-all text-[var(--data-navy)] tabular-nums",
+                    compact ? "text-lg" : "text-xl",
+                  )}
                 >
                   {priority.code}
                 </span>
               )}
-              <span className="text-sm leading-snug font-semibold">
+              <span
+                className={cn(
+                  "leading-snug font-semibold",
+                  compact ? "text-[length:var(--panel-micro)]" : "text-sm",
+                )}
+              >
                 {stripLevel(priority.name)}
               </span>
             </p>
             {priority.outcomes.length === 0 ? (
               <p className="mt-3 text-xs text-muted-foreground">No outcomes</p>
             ) : (
-              <ol className="mt-3 divide-y divide-[var(--panel-rule)] border-t border-[var(--panel-rule)]">
+              <ol
+                className={cn(
+                  "divide-y divide-[var(--panel-rule)] border-t border-[var(--panel-rule)]",
+                  compact ? "mt-2" : "mt-3",
+                )}
+              >
                 {priority.outcomes.map((outcome) => (
                   <li
                     key={outcome.id}
                     className={cn(
-                      "grid items-start gap-x-2 py-2",
+                      "grid items-start gap-x-2",
+                      compact ? "py-1.5" : "py-2",
                       hasCodes(priority)
                         ? "grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,4.5rem)]"
                         : "grid-cols-[minmax(0,1fr)_minmax(0,4.5rem)]",
@@ -170,6 +190,7 @@ function ChartLook({
       className={styles.fwChart}
       style={{
         gridTemplateColumns: `${layout.labels ? "7.5rem " : ""}repeat(${columns}, minmax(0, 1fr))`,
+        rowGap: compact ? "0.5rem" : undefined,
       }}
     >
       {layout.labels &&
@@ -195,11 +216,19 @@ function ChartLook({
             style={{ gridColumn: `span ${chartColumns(priority)}` }}
           >
             <div className={styles.fwPriorityHead}>
-              <p className="flex-1 rounded-b-[var(--radius-card)] border-t-[3px] border-[var(--data-navy)] bg-white p-4 shadow-[var(--shadow-card)]">
+              <p
+                className={cn(
+                  "flex-1 rounded-b-[var(--radius-card)] border-t-[3px] border-[var(--data-navy)] bg-white shadow-[var(--shadow-card)]",
+                  compact ? "p-2.5" : "p-4",
+                )}
+              >
                 {priority.code && (
                   <span
                     aria-hidden="true"
-                    className="mb-2 block text-2xl leading-none font-light break-all text-[var(--data-navy)] tabular-nums"
+                    className={cn(
+                      "block leading-none font-light break-all text-[var(--data-navy)] tabular-nums",
+                      compact ? "mb-1.5 text-lg" : "mb-2 text-2xl",
+                    )}
                   >
                     {priority.code}
                   </span>
@@ -207,8 +236,9 @@ function ChartLook({
                 <span
                   className={cn(
                     dense ? styles.clamp4 : styles.clamp3,
-                    "text-sm leading-snug font-semibold",
-                    !dense && "sm:text-base",
+                    "leading-snug font-semibold",
+                    compact ? "text-[length:var(--panel-micro)]" : "text-sm",
+                    !dense && !compact && "sm:text-base",
                   )}
                 >
                   {stripLevel(priority.name)}
@@ -217,13 +247,21 @@ function ChartLook({
               {/* The bracket: these outcomes belong to this priority. */}
               <span
                 aria-hidden="true"
-                className="mx-3 mt-2 block h-1.5 border-x-2 border-b-2 border-[var(--data-navy-25)]"
+                className={cn(
+                  "block h-1.5 border-x-2 border-b-2 border-[var(--data-navy-25)]",
+                  compact ? "mx-2 mt-1.5" : "mx-3 mt-2",
+                )}
               />
             </div>
             <ol className={styles.fwOutcomes}>
               {priority.outcomes.length === 0 && (
                 <li className={styles.fwOutcome}>
-                  <span className="rounded-[var(--radius-tile)] border border-dashed border-[var(--panel-rule)] p-3 text-xs text-muted-foreground">
+                  <span
+                    className={cn(
+                      "rounded-[var(--radius-tile)] border border-dashed border-[var(--panel-rule)] text-xs text-muted-foreground",
+                      compact ? "p-2" : "p-3",
+                    )}
+                  >
                     No outcomes
                   </span>
                 </li>
@@ -233,7 +271,10 @@ function ChartLook({
                 return (
                   <li key={outcome.id} className={styles.fwOutcome}>
                     <span
-                      className="min-w-0 rounded-[var(--radius-tile)] border border-[var(--panel-rule)] bg-white/70 p-3"
+                      className={cn(
+                        "min-w-0 rounded-[var(--radius-tile)] border border-[var(--panel-rule)] bg-white/70",
+                        compact ? "p-2" : "p-3",
+                      )}
                       title={dense ? name : undefined}
                     >
                       {outcome.code && (
@@ -279,94 +320,28 @@ function ChartLook({
   );
 }
 
-/** The plan for a narrow column (the country side panel): one row per
- * priority, its outcomes listed under it, each with its outputs (squares
- * or a count). Panel type scale: priority 16/600, outcomes 14. */
-export function FrameworkOutline({
-  shape,
-  name,
-}: {
-  shape: PreviewShape;
-  /** Names the plan for screen readers ("Kenya 2022–2027"). */
-  name: string;
-}) {
-  const counts = outputsMode(shape) === "counts";
-  return (
-    <ol
-      aria-label={`Results framework of the ${name} plan: ${countPhrase(shape, ", ")}`}
-      className="space-y-6"
-    >
-      {shape.priorities.map((priority) => (
-        <li key={priority.id}>
-          <p className="flex items-baseline gap-3 text-[length:var(--panel-sub)] leading-[var(--panel-sub-leading)] font-semibold">
-            {priority.code && (
-              <span
-                aria-hidden="true"
-                className="shrink-0 font-light break-all text-[var(--data-navy)] tabular-nums"
-              >
-                {priority.code}
-              </span>
-            )}
-            <span>{stripLevel(priority.name)}</span>
-          </p>
-          {priority.outcomes.length === 0 ? (
-            <p className="mt-2 text-[length:var(--panel-meta)] text-muted-foreground">
-              No outcomes
-            </p>
-          ) : (
-            <ol className="mt-2 divide-y divide-[var(--panel-rule)] border-y border-[var(--panel-rule)]">
-              {priority.outcomes.map((outcome) => (
-                <li
-                  key={outcome.id}
-                  className={cn(
-                    "grid items-start gap-x-3 py-2.5 text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)]",
-                    hasCodes(priority)
-                      ? "grid-cols-[3rem_minmax(0,1fr)_minmax(0,5.5rem)]"
-                      : "grid-cols-[minmax(0,1fr)_minmax(0,5.5rem)]",
-                  )}
-                >
-                  {hasCodes(priority) && (
-                    <span
-                      aria-hidden="true"
-                      className="min-w-0 font-semibold break-words text-[var(--data-navy)] tabular-nums"
-                    >
-                      {outcome.code}
-                    </span>
-                  )}
-                  <span className={cn(styles.clamp3, "text-foreground/85")}>
-                    {shortName(outcome.name)}
-                  </span>
-                  <span className="flex justify-end pt-1">
-                    <Outputs outcome={outcome} counts={counts} />
-                  </span>
-                  <span className="sr-only">
-                    , {plural(outcome.outputs, "output", "outputs")}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /** The graphic for one plan. `name` names the plan for screen readers
- * ("Kenya 2022–2027"). */
+ * ("Kenya 2022–2027"). `compact`: the small chart of the side panel. */
 export function FrameworkPreview({
   shape,
   name,
+  compact = false,
 }: {
   shape: PreviewShape;
   name: string;
+  compact?: boolean;
 }) {
   const { ref, width } = useWidth();
   const label = `Results framework of the ${name} plan: ${countPhrase(shape, ", ")}`;
   return (
-    <div ref={ref} className="mt-6">
+    <div ref={ref} className={compact ? undefined : "mt-6"}>
       {width !== undefined && (
-        <ChartLook shape={shape} label={label} width={width} />
+        <ChartLook
+          shape={shape}
+          label={label}
+          width={width}
+          compact={compact}
+        />
       )}
     </div>
   );

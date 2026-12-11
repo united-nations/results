@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,7 +15,6 @@ import { ArrowRight, ChevronDown, Home, Menu, X } from "lucide-react";
 import { UnEmblem } from "@un-eosg/ui/components/un-logos";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
-import { ColorStrip } from "./ColorStrip";
 import {
   isCurrentPage,
   sectionOf,
@@ -22,6 +22,14 @@ import {
   type SiteSection,
 } from "./sections";
 import styles from "./site.module.css";
+import { HeaderSearchButton } from "@/components/search/SearchTriggers";
+
+/* The search dialog is its own chunk, loaded after the page; a click on
+ * the button before it loads waits for it (search/events.ts). */
+const OmniSearch = dynamic(
+  () => import("@/components/search/OmniSearch").then((m) => m.OmniSearch),
+  { ssr: false },
+);
 
 /* The UN lockup, exactly as the template header draws it: the emblem at the
  * h-10 lockup size, bold brand + light descriptor at the wordmark size, the
@@ -208,10 +216,6 @@ function NavGroup({
       </button>
       {active && <span aria-hidden className={styles.navUnderline} />}
       <div id={panelId} className={styles.dropdown} hidden={!open}>
-        <ColorStrip
-          segments={section.segments}
-          className={styles.dropdownStrip}
-        />
         <div className={styles.dropdownBody}>
           <p className={styles.dropdownEyebrow}>{section.label}</p>
           <p className={styles.dropdownScope}>{section.scope}</p>
@@ -334,7 +338,6 @@ function MobileMenu({
               aria-labelledby={`${panelId}-${section.id}`}
             >
               <div className={styles.menuGroupHead}>
-                <ColorStrip segments={section.segments} gap={false} />
                 <p
                   id={`${panelId}-${section.id}`}
                   className={styles.menuGroupTitle}
@@ -415,7 +418,11 @@ export function Masthead({ activeHref }: { activeHref?: string }) {
             />
           ))}
         </nav>
-        <div className="ms-auto lg:hidden">
+        <div className="ms-auto shrink-0 lg:ms-0">
+          <HeaderSearchButton />
+          <OmniSearch />
+        </div>
+        <div className="lg:hidden">
           <MobileMenu currentPath={currentPath} activeSection={activeSection} />
         </div>
       </div>

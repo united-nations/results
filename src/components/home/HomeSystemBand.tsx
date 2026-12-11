@@ -33,10 +33,10 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
     >
       <h2
         id="home-system-band"
-        className="text-[1.375rem] leading-tight font-light tracking-tight sm:text-[1.625rem]"
+        className="text-2xl leading-[1.2] font-bold tracking-[-0.015em]"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        <strong className="font-bold">The UN System</strong> and the 17 Goals
+        The UN System and the 17 Goals
       </h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
         <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2 lg:col-span-7">

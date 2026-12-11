@@ -585,15 +585,6 @@ export function figureHasUnit(highlight: ResultHighlight | undefined) {
   );
 }
 
-/** An achieved result with a figure that passes the shared rule. Moved
- * from n7-zoom/model.ts with the same meaning. */
-export function hasUnitFigure(result: {
-  kind?: string;
-  highlight?: ResultHighlight;
-}) {
-  return result.kind === "performance" && figureHasUnit(result.highlight);
-}
-
 /** Figures whose printed data labels have no decimals or two (A16, F5,
  * R4). From the printed labels of the figures of A/81/6 (PPB review,
  * round 2, r2/allpoints.json; 399 of 401 figures, without Fig. IV of

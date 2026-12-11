@@ -1081,13 +1081,18 @@ test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one 
     card,
     /data-dir=\{slide\.from === null \? undefined : slide\.dir\}/,
   );
-  // "All 7 results" / "Details": a real button that opens the panel at
-  // its results, in both versions.
-  assert.match(card, /count > 1 \? `All \$\{count\} results` : "Details"/);
+  // "See more" (no count; owner, 10 Dec 2026: the results we show may
+  // not be all): a real button that opens the panel at its results, in
+  // both versions; its name says what opens.
+  assert.match(
+    card,
+    /aria-label=\{`See more about \$\{entityTitle\(entity\)\}`\}/,
+  );
+  assert.doesNotMatch(card, /`All \$\{count\} results`|"Details"/);
   assert.match(card, /onOpen\(entity, "results"\)/);
   assert.doesNotMatch(card, /tabIndex=\{-1\}/);
   // Review V-impl1: the cue shows only over the card's open area (not
-  // over a pill or a chevron); 2024 placeholder cards have "Details" too.
+  // over a pill or a chevron); 2024 placeholder cards have "See more" too.
   assert.match(css, /\.card:has\(\.cardOpen:hover\) \.frameMore \{/);
   assert.doesNotMatch(css, /\.card:hover \.frameMore/);
   assert.equal(
@@ -1097,7 +1102,7 @@ test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one 
   assert.doesNotMatch(css, /\.frame\[data-placeholder\] \{/);
 });
 
-test("Goal tiles on the Organizations page are small filters; five Ps in two rows", () => {
+test("Goal tiles on the Organizations page are small square filters; five Ps in two rows", () => {
   const tiles = read("src/components/goals/GoalTiles.tsx");
   assert.match(
     tiles,
@@ -1111,13 +1116,16 @@ test("Goal tiles on the Organizations page are small filters; five Ps in two row
   // From 640px the five Ps are one grid of 10 columns (two rows).
   assert.match(
     css,
-    /@media \(min-width: 640px\) \{\s*\.pillars \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 1fr\)\);/,
+    /@media \(min-width: 640px\) \{\s*\.pillars \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 5\.25rem\)\);/,
   );
-  // Compact tiles are no squares and stay small.
+  // Compact tiles are squares (owner, 10 Dec 2026) and stay small: at
+  // most 84px wide, flat or by the five Ps.
   assert.match(
     css,
-    /\[data-compact\] \.tile \{[^}]*aspect-ratio: auto;[^}]*height: 2\.5rem;/,
+    /\.grid\[data-compact\] \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 5\.25rem\)\);/,
   );
+  assert.match(css, /\[data-compact\] \.tile \{[^}]*aspect-ratio: 1 \/ 1;/);
+  assert.doesNotMatch(css, /aspect-ratio: auto/);
   // Names only where 12px fits (from 1024px); no smaller type in the
   // compact tiles; below that, a caption names the Goal.
   const compactCss = css.slice(
@@ -1176,44 +1184,48 @@ test("Further resources is a sentence-case section title, as on mandates.un.org"
   assert.doesNotMatch(rule, /uppercase|letter-spacing: 0\.\d/);
 });
 
-test("home header versions: ?home=large (default) and ?home=sister, pre-paint", async () => {
-  const { homeSwitch, homeScript } =
+test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= switch", async () => {
+  const { siteSwitches, retiredSwitchParams } =
     await import("../src/components/site/header-version.ts");
-  assert.equal(homeSwitch.param, "home");
-  assert.equal(homeSwitch.defaultId, "large");
-  assert.equal(homeSwitch.persist, false);
-  assert.doesNotMatch(homeScript, /localStorage/);
-  assert.match(
+  assert.ok(!siteSwitches.some((choice) => choice.param === "home"));
+  assert.ok(retiredSwitchParams.includes("home"));
+  assert.doesNotMatch(
     read("src/components/site/HeaderVersion.tsx"),
-    /<InlineScript html=\{homeScript\} \/>/,
+    /homeScript|homeSwitch/,
   );
-  // The home bar shows only the switches that act on home.
+  // The home bar has no switches (Sources toggle only).
+  const page = read("src/app/page.tsx");
+  assert.doesNotMatch(page, /switches=/);
+  assert.match(page, /<div className=\{styles\.homePage\}>/);
   assert.match(
-    read("src/app/page.tsx"),
-    /switches=\{\["home", "areas"\]\}[\s\S]*<div className=\{styles\.homePage\}>/,
-  );
-  assert.match(
-    read("src/components/variants/VariantSwitcher.tsx"),
-    /const switches = \["header", "areas", "bg", "panel"\] as const;/,
+    read("src/components/variants/ResultsPrototypeBar.tsx"),
+    /const switches = \["bg", "panel"\] as const;/,
   );
   assert.match(
     read("src/components/prototype/PrototypeBar.tsx"),
-    /const headerOnly: readonly SiteSwitchParam\[\] = \["header"\];/,
+    /const noSwitches: readonly SiteSwitchParam\[\] = \[\];/,
   );
-  // One h1 in both versions; only the intro moves.
+  // One h1 (the pageTitle tier of @un-eosg/ui: 36/40, 700, tight; 30/36
+  // on phones) and the intro once, under the title.
   const hero = read("src/components/home/HomeHero.tsx");
-  assert.equal(hero.match(/as="h1"/g).length, 1);
-  assert.match(hero, /styles\.sisterOnly/);
-  assert.match(hero, /styles\.largeOnly/);
+  assert.equal(hero.match(/<h1\b/g).length, 1);
+  assert.match(
+    hero,
+    /className="max-w-5xl text-3xl font-bold tracking-tight text-balance md:text-4xl"/,
+  );
+  assert.equal(hero.match(/\{intro\}/g).length, 1);
+  assert.doesNotMatch(hero, /sisterOnly|largeOnly|DisplayTitle/);
   const css = read("src/components/home/home.module.css");
-  assert.match(
+  // No version or specificity overrides left; section titles are 24px.
+  assert.doesNotMatch(
     css,
-    /:global\(html:not\(\[data-home="sister"\]\)\) \.sisterOnly,\s+:global\(html\[data-home="sister"\]\) \.largeOnly \{\s+display: none;/,
+    /data-home|sisterOnly|largeOnly|html:root|homeTitle/,
   );
-  // The pageTitle tier of @un-eosg/ui: 36/40, 700; one weight per h2.
-  assert.match(
-    css,
-    /h1\.homeTitle \{\s+font-size: 2\.25rem;\s+line-height: 2\.5rem;/,
+  assert.match(css, /\.homePage \{\s+--type-section: 1\.5rem;/);
+  // One weight per h2: no light parts.
+  assert.doesNotMatch(
+    read("src/components/home/HomeSystemBand.tsx"),
+    /font-light/,
   );
-  assert.match(css, /\.homePage h2 \*\s+\{\s+font-weight: inherit;/);
+  assert.doesNotMatch(read("src/components/home/HomeShortcuts.tsx"), /light=/);
 });

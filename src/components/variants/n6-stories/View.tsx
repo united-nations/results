@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { DisplayTitle } from "@/components/look";
 import { cn } from "@/lib/utils";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
@@ -405,8 +404,20 @@ export default function View(props: VariantProps) {
     [stories, context],
   );
   const landed = useRef(false);
+  // Back/Forward or the site search to `?about=` on this page lands again,
+  // once the chapters show (the search clears the filter).
+  const [landing, setLanding] = useState(0);
   useEffect(() => {
-    if (landed.current || !filter.ready) return;
+    const onPopState = () => {
+      if (!new URLSearchParams(window.location.search).has("about")) return;
+      landed.current = false;
+      setLanding((count) => count + 1);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  useEffect(() => {
+    if (landed.current || !filter.ready || (landing > 0 && listMode)) return;
     landed.current = true;
     if (!new URLSearchParams(window.location.search).has("about")) return;
     const id = landingChapter(window.location.search, chapterSlugs);
@@ -418,7 +429,7 @@ export default function View(props: VariantProps) {
       landedUrl(window.location, element ? id : null),
     );
     window.dispatchEvent(new Event(urlChangeEvent));
-  }, [filter.ready, chapterSlugs]);
+  }, [filter.ready, chapterSlugs, landing, listMode]);
 
   // The Deliverables tab carries the area of the chapter in view (`about`
   // is not in this view's URL).
@@ -602,7 +613,7 @@ export default function View(props: VariantProps) {
   }, [listMode]);
 
   // Further changes in the list (another blank, more words): the new first
-  // matches are in view, as in the Results finder.
+  // matches are in view.
   const matchesKey = useMemo(
     () => matchKey(filter.matches.map((result) => result.id)),
     [filter.matches],
@@ -638,21 +649,6 @@ export default function View(props: VariantProps) {
             onJump={jump}
             context={context}
           />
-
-          <header
-            className="pt-2 pb-6 sm:pt-4 sm:pb-8"
-            data-page-title="repeat"
-          >
-            {/* One fixed title about the results; filters do not change it
-              (owner, 7 Dec 2026): the sentence below says what fits. */}
-            <DisplayTitle
-              lead="What the Secretariat does,"
-              size="page"
-              className="max-w-5xl"
-            >
-              {" for whom, and what it achieves in its priority areas"}
-            </DisplayTitle>
-          </header>
 
           {/* The compact sentence (C4), sticky under the site header, on a
             full-width band of the page colour with a hairline below, like

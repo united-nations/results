@@ -180,37 +180,38 @@
   background: var(--area);
 }
 
-/* ---------- ?bg=white (r11): no background colours ---------- */
+/* ---------- White background (default; owner, 10 Dec 2026) ---------- */
 
-/* The page reads white, as mandates.un.org: no chapter bands; the
+/* Default (no data-bg, also without JS): white. `?bg=tint` keeps the
+   area bands and tinted cards of the earlier look. The page reads white, as mandates.un.org: no chapter bands; the
    chapters are set apart by the hero photo and space. Cards and tiles
    are white with a hairline (16% ink, V2 C3) and the soft card shadow; on hover
    the edge takes the area colour and the card lifts (card.module.css
    reads these variables). The area colour stays in the card bar, the
    hero, the dots and the charts. */
-:global(html[data-bg="white"]) .root {
+:global(html:not([data-bg="tint"])) .root {
   --card-surface: white;
   --card-edge: color-mix(in oklab, var(--foreground) 16%, transparent);
   /* A share, not a colour: --area is the card's own (set lower down). */
   --card-hover-mix: 45%;
 }
-:global(html[data-bg="white"]) .band {
+:global(html:not([data-bg="tint"])) .band {
   background: transparent;
 }
-:global(html[data-bg="white"]) .programmeTile {
+:global(html:not([data-bg="tint"])) .programmeTile {
   background: white;
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
     var(--shadow-card);
 }
 /* White pills on white: a hairline with the lift shadow. */
-:global(html[data-bg="white"]) .lift {
+:global(html:not([data-bg="tint"])) .lift {
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
     0 1px 2px rgb(0 0 0 / 0.06),
     0 4px 16px -8px rgb(0 0 0 / 0.18);
 }
-:global(html[data-bg="white"]) .lift:hover {
+:global(html:not([data-bg="tint"])) .lift:hover {
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent),
     0 2px 4px rgb(0 0 0 / 0.06),
@@ -309,18 +310,4 @@
   .dotLabel {
     transition: none;
   }
-}
-
-/* ---------- Lead feature ---------- */
-
-.feature {
-  background: var(
-    --area-tint-strong,
-    color-mix(in oklab, var(--area) 22%, white)
-  );
-}
-
-/* Keep a line chart low in the feature. */
-.featureFigure svg {
-  max-height: 3.5rem;
 }

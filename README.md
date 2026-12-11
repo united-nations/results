@@ -2,7 +2,7 @@
 
 # UN Results
 
-- **UN Secretariat:** Explore programme-budget results in one hierarchy with all budget sections visible upfront. Priority-area, beneficiary and location filters narrow the results; sticky section headings group subprogramme and entity cards with progressive disclosure. Open official objectives, strategies and full result content in sidebars. The locations map remains available at `/locations/`.
+- **UN Secretariat:** Explore programme-budget results by priority area: one photo chapter per area with its 2025 achievements, the groups it serves and the programmes behind it. A sentence filter ("Show … results about … for … in … by …") narrows the results; side panels open a result, its programme and its budget section (objective, strategy, money).
 - **UN System:** Explore UN country results frameworks and browse 46 reporting entities by their largest SDG expenditure allocation or by Open UN's System Chart grouping at `/system/` (also `/un-system/`). The directory prototype includes sample impact statements, strategic plan and results framework links, and inactive annual report placeholders.
 
 The homepage at `/` follows Open UN’s two-column directory, with Secretariat
@@ -12,24 +12,12 @@ record counts by category (not sums of unlike quantities), organization counts
 by System Chart group, and UN INFO country-framework coverage. The previews do
 not load a chart library or fetch source datasets in the browser.
 
-The Secretariat Results page starts with three compact columns: priority-area
-and beneficiary filter lists, and a minimap. List items are compact, unboxed links without counts; Other and Unclassified are omitted. Items stay on one line;
-hover or focus reveals complete labels. Member State beneficiary groups sit in an expandable group.
-The overview layout toggle switches between those lists and a second version
-with two wide stacked bars on the left and the minimap aligned on the right.
-Both versions share the same achievement filters. Segments reveal full labels
-on hover/focus and filter on selection. The Member States segment expands into
-its constituent beneficiary groups, with a back control. Bar widths use result
-tag frequencies; beneficiary tags can overlap, so they are not shares of a
-distinct-results total.
-The minimap opens a modal for country selection and zooming. Only the expanded
-map shows the boundary disclaimer. Country selection sets the same location
-filter as the achievements controls; the modal's Show results button returns
-to the page. The overview has no country dropdown or global-coverage control.
-**What we achieve** retains search, filters, grouping controls and result cards.
-
-A prototype switcher above the results (`?view=<id>`) shows the main earlier
-versions of this page and four new concepts on the same data. See
+The Secretariat Results page has one view, **Priority areas**
+(`src/components/variants/n6-stories/`). The earlier versions and the other
+concept views were removed on 10 Dec 2026 (they are in the git history); an
+old `?view=` link shows the Priority areas. The prototype bar above the page
+has two switches: the page background (`?bg=white`, default, or `?bg=tint`)
+and the side-panel style (`?panel=`). See
 [Secretariat results concepts](docs/secretariat-results-concepts.md).
 
 Each subtab has its own URL:
@@ -51,11 +39,9 @@ pnpm dev
 Open [localhost:3000](http://localhost:3000). For local site or analytics
 settings, copy `.env.example` to `.env.local`.
 
-For pink category labels after Secretariat hierarchy titles, run
-`NEXT_PUBLIC_DEBUG_HIERARCHY=true pnpm dev` or enable that flag in `.env.local`
-and restart. It defaults to off and is fixed at build time for static deployments.
-See [Secretariat hierarchy](docs/secretariat-hierarchy.md) for the display rules
-and the reproducible audit of results outside subprogrammes.
+See [Secretariat hierarchy](docs/secretariat-hierarchy.md) for the
+reproducible audit of results outside subprogrammes and the
+`NEXT_PUBLIC_DEBUG_HIERARCHY` development flag.
 
 ## Refresh the data
 

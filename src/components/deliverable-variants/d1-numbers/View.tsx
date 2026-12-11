@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
-import { areaShortName, DisplayTitle, SectionTitle } from "@/components/look";
+import { areaShortName, SectionTitle } from "@/components/look";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
 import { useDeliverables } from "../shared/data";
@@ -266,17 +266,7 @@ export default function View({ context }: DeliverableViewProps) {
       aria-label="Secretariat deliverables in numbers"
       className="pt-8 pb-16"
     >
-      {/* A fixed title without numbers; filters do not change it (owner,
-          7 Dec 2026). */}
-      <DisplayTitle
-        as="h2"
-        lead="The work behind the results"
-        size="page"
-        data-page-title="repeat"
-      >
-        : meetings, documents, training and publications
-      </DisplayTitle>
-      <p className="mt-3 text-[15px] text-muted-foreground">
+      <p className="text-[15px] text-muted-foreground">
         {countsLine(filter.matches)}.
       </p>
       <DeliverableSentence

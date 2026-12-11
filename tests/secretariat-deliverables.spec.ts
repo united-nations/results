@@ -82,8 +82,8 @@ test("the default In numbers view shows its headline and filters by office throu
     name: "Secretariat deliverables in numbers",
     exact: true,
   });
-  // A fixed title, without numbers; filters do not change it. Header
-  // version A shows it as the view h2, B as the page h1 (same name).
+  // A fixed title, without numbers; filters do not change it: the page
+  // h1 of the section header.
   const title =
     "The work behind the results: meetings, documents, training and publications";
   const headline = page.getByRole("heading", { name: title, exact: true });

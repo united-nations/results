@@ -34,10 +34,10 @@ export function SiteShell({
       >
         Skip to main content
       </a>
-      {/* Sets the header version on <html> before the first paint. */}
+      {/* Sets the pre-paint versions on <html> before the first paint. */}
       <HeaderVersionScript />
-      {/* A page with the versioned intro always gets a bar, so the Header
-          switch is there (a bare bar when the page has no versions). */}
+      {/* A section page always gets a bar, so the Sources toggle is there
+          (a bare bar when the page has no versions). */}
       {topBar ??
         (intro && <PrototypeBar options={[]} groups={[]} defaultId="" />)}
       <Masthead activeHref={activeHref} />

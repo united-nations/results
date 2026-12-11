@@ -221,18 +221,12 @@ function ProgrammeLink({
           event.altKey
         )
           return;
-        // On the Results page in the Stories view (the view that reads
-        // ?programme=, n6-stories/panel-url.ts): keep its other parameters
-        // (filters); the result key goes (it would win over the
-        // programme). Any other page or view: the plain link (Stories is
-        // the default view).
+        // On the Results page (its one view reads ?programme=,
+        // n6-stories/panel-url.ts): keep its other parameters (filters);
+        // the result key goes (it would win over the programme). Any
+        // other page: the plain link.
         const here = new URL(window.location.href);
-        const view = here.searchParams.get("view");
-        if (
-          here.pathname !== new URL(href, here).pathname ||
-          (view !== null && view !== "n6-stories")
-        )
-          return;
+        if (here.pathname !== new URL(href, here).pathname) return;
         event.preventDefault();
         here.searchParams.delete("result");
         here.searchParams.set("programme", key);
@@ -280,7 +274,7 @@ function Contribution({
       }
     : null;
   const keepParams = (id: string) => (event: MouseEvent) => {
-    // Keep the other parameters of the page (view=, filters): the href
+    // Keep the other parameters of the page (filters): the href
     // alone would drop them.
     if (
       event.button !== 0 ||

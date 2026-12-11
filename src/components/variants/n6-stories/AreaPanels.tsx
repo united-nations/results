@@ -31,7 +31,7 @@ export type AreaPanel =
       fromResults: boolean;
     };
 
-/** Money of an area by the shared rule (as in the Zoom map): programmes
+/** Money of an area by the shared rule (shared/money): programmes
  * carry their own share, offices their whole budget line; never a single
  * result. The chapter tiles and the programme drawer use it. */
 export function useAreaMoney(budget: VariantProps["budget"], story: Story) {

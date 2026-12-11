@@ -2,7 +2,7 @@
  * carries to another page or view: only `keys`, repeated values kept, in
  * the order of `search`. Returns "" or "?…".
  *
- *   carryParams("?about=peace&result=x&view=n5-finder", ["about"])
+ *   carryParams("?about=peace&result=x&view=a", ["about"])
  *   // "?about=peace"
  */
 export function carryParams(search: string, keys: readonly string[]) {

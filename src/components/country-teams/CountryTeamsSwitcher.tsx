@@ -13,42 +13,45 @@ import type { UninfoManifest } from "@/lib/uninfo";
 
 const views: {
   id: CountryTeamsDetail;
-  group: "current" | "new";
+  group: "default" | "other";
   label: string;
   description: string;
 }[] = [
   {
+    id: "panel",
+    group: "default",
+    label: "Side panel",
+    description:
+      "Map and expenditure; a country opens in the side panel: first where the team reports its results (large link cards), then a small preview of its plan as a chart and a link to the plan on UN INFO, then its evaluations.",
+  },
+  {
+    id: "entry",
+    group: "other",
+    label: "Framework chart",
+    description:
+      "Map and expenditure above; a country opens in a box below the map: where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
+  },
+  {
     id: "full",
-    group: "current",
+    group: "other",
     label: "Full detail",
     description:
       "Map and expenditure, then each plan with its priorities, outcomes, outputs, expenditure and indicator results.",
   },
-  {
-    id: "entry",
-    group: "new",
-    label: "Framework chart",
-    description:
-      "Map and expenditure above; in the country box, where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
-  },
-  {
-    id: "panel",
-    group: "new",
-    label: "Side panel",
-    description:
-      "Map and expenditure; a country opens in the side panel, not below: where the team reports its results, its plan as a list of priorities and outcomes, and its evaluations.",
-  },
 ];
 
+/* Review V-impl3 S3: the group names say what is the default. */
 const groups = [
-  { id: "current", label: "Current version" },
-  { id: "new", label: "New concepts" },
+  { id: "default", label: "Default" },
+  { id: "other", label: "Other versions" },
 ] as const;
 
 /** A switch keeps the chosen country. */
 const carry = ["country"] as const;
 
-export const defaultCountryTeamsView: CountryTeamsDetail = "entry";
+/** The side panel is the default (owner, 10 Dec 2026); the in-page
+ * framework chart stays as `?view=entry`. */
+export const defaultCountryTeamsView: CountryTeamsDetail = "panel";
 
 export function CountryTeamsPrototypeBar() {
   return (
@@ -57,7 +60,7 @@ export function CountryTeamsPrototypeBar() {
       groups={groups}
       defaultId={defaultCountryTeamsView}
       carry={carry}
-      switches={["header", "panel"]}
+      switches={["panel"]}
     />
   );
 }

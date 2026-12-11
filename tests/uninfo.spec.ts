@@ -352,10 +352,10 @@ test("on mobile, search works when the basemap fails, without sideways scroll", 
   ).toBeLessThanOrEqual(390);
 });
 
-test("Framework chart view (default): map, the plan in short and links out", async ({
+test("Framework chart view (?view=entry): map, the plan in short and links out", async ({
   page,
 }) => {
-  await page.goto(`${base}?country=KEN`);
+  await page.goto(`${base}?view=entry&country=KEN`);
   await expect(
     page.getByRole("radio", { name: /^Framework chart/ }),
   ).toHaveAttribute("aria-checked", "true");
@@ -414,7 +414,7 @@ test("Framework chart view (default): map, the plan in short and links out", asy
 test("Framework chart: a shared plan names the team that covers the country; years and the CEB note are clear", async ({
   page,
 }) => {
-  await page.goto(`${base}?country=AIA`);
+  await page.goto(`${base}?view=entry&country=AIA`);
   const anguilla = countrySection(page, "Anguilla");
   await expect(anguilla).toContainText(
     "The UN team in Barbados and the Eastern Caribbean covers Anguilla and reports its results itself.",
@@ -455,7 +455,7 @@ test("Framework chart: a shared plan names the team that covers the country; yea
 test("an older plan period: the UN INFO link says it opens the current plan", async ({
   page,
 }) => {
-  await page.goto(`${base}?country=KEN`);
+  await page.goto(`${base}?view=entry&country=KEN`);
   const kenya = countrySection(page, "Kenya");
   await kenya
     .getByRole("radio", { name: years(manifest.plans["838"]) })
@@ -466,10 +466,10 @@ test("an older plan period: the UN INFO link says it opens the current plan", as
   await expect(kenya).toContainText("UN INFO opens on the current plan.");
 });
 
-test("Side panel view: a country opens in the side panel, not below the map; close returns focus", async ({
+test("Side panel view (default): a country opens in the side panel, not below the map; report cards first, then the plan; close returns focus", async ({
   page,
 }) => {
-  await page.goto(`${base}?view=panel&country=KEN`);
+  await page.goto(`${base}?country=KEN`);
   await expect(
     page.getByRole("radio", { name: /^Side panel/ }),
   ).toHaveAttribute("aria-checked", "true");
@@ -478,25 +478,40 @@ test("Side panel view: a country opens in the side panel, not below the map; clo
   // Nothing opens below the map.
   await expect(page.locator("#country-dossier")).toHaveCount(0);
 
+  // First: where the team reports its results, as link cards (new tab).
+  const headings = panel.getByRole("heading", { level: 3 });
+  await expect(headings.first()).toHaveText(
+    "Where does the team report its results?",
+  );
   const reports = panel.getByRole("list", {
     name: "Where the team reports its results",
   });
-  await expect(
-    reports.getByRole("link", { name: /^Indicator results/ }),
-  ).toHaveAttribute(
+  const uninfo = reports.getByRole("link", {
+    name: /^UN INFO Indicator results/,
+  });
+  await expect(uninfo).toHaveAttribute(
     "href",
     "https://uninfo.org/v2/location/135/programming/results",
   );
+  await expect(uninfo).toHaveAttribute("target", "_blank");
+  await expect(reports.getByRole("link", { name: /^UNSDG/ })).toHaveAttribute(
+    "href",
+    "https://unsdg.un.org/un-in-action/kenya",
+  );
   await expect(
-    panel.getByRole("heading", { name: "What does the plan set out to do?" }),
-  ).toBeVisible();
+    reports.getByRole("link", { name: /^Country team website/ }),
+  ).toHaveAttribute("href", /^https:\/\/kenya\.un\.org\//);
+
+  // Then: a small preview of the plan (the framework chart) and the plan
+  // on UN INFO.
+  await expect(headings.nth(1)).toHaveText("What is the plan?");
   await expect(
     panel
       .getByRole("list", { name: /^Results framework of the Kenya 2022–2027/ })
       .locator(":scope > li"),
   ).toHaveCount(3);
   await expect(
-    panel.getByRole("link", { name: /^Explore the plan on UN INFO/ }),
+    panel.getByRole("link", { name: /^See the plan on UN INFO/ }),
   ).toHaveAttribute(
     "href",
     "https://uninfo.org/v2/location/135/programming/overview",

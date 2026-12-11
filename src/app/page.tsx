@@ -22,14 +22,8 @@ export default function Home() {
     <SiteShell
       activeHref="/"
       topBar={
-        // Home has no section header: only the home header (?home=,
-        // pre-paint) and the area colours of the tiles.
-        <PrototypeBar
-          options={[]}
-          groups={[]}
-          defaultId=""
-          switches={["home", "areas"]}
-        />
+        // Home has no versions: the bar holds the Sources toggle only.
+        <PrototypeBar options={[]} groups={[]} defaultId="" />
       }
     >
       <div className={styles.homePage}>

@@ -4,14 +4,8 @@ import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { InlineScript } from "./InlineScript";
 import {
-  areaColourScript,
-  areaColourSwitch,
   backgroundScript,
   backgroundSwitch,
-  headerScript,
-  headerSwitch,
-  homeScript,
-  homeSwitch,
   panelStyleScript,
   panelStyleSwitch,
   siteSwitches,
@@ -23,7 +17,6 @@ const isVersion = (choice: SiteSwitch, value: string | null) =>
   choice.versions.some((version) => version.id === value);
 
 function store(choice: SiteSwitch, id: string) {
-  if (choice.persist === false) return;
   try {
     localStorage.setItem(choice.storageKey, id);
   } catch (error) {
@@ -43,8 +36,9 @@ function stored(choice: SiteSwitch) {
   }
 }
 
-/** The inline scripts that set the pre-paint versions (home header,
- * header, area colours, Results background, panel style) before the first paint. In development, React's Strict Mode
+/** The inline scripts that set the pre-paint versions (Results
+ * background, panel style) before the first paint. In
+ * development, React's Strict Mode
  * remount resets the attributes of <html>; the layout effect sets them
  * again (no-op in production, where the scripts already set them). */
 export function HeaderVersionScript() {
@@ -60,16 +54,12 @@ export function HeaderVersionScript() {
         store(choice, requested!);
         continue;
       }
-      if (choice.persist === false) continue;
       const kept = stored(choice);
       if (isVersion(choice, kept)) root.setAttribute(choice.attribute, kept!);
     }
   }, []);
   return (
     <>
-      <InlineScript html={homeScript} />
-      <InlineScript html={headerScript} />
-      <InlineScript html={areaColourScript} />
       <InlineScript html={backgroundScript} />
       <InlineScript html={panelStyleScript} />
     </>
@@ -169,15 +159,12 @@ function SiteSwitchGroup({ choice }: { choice: SiteSwitch }) {
 }
 
 const byParam: Record<SiteSwitchParam, SiteSwitch> = {
-  home: homeSwitch,
-  header: headerSwitch,
-  areas: areaColourSwitch,
   bg: backgroundSwitch,
   panel: panelStyleSwitch,
 };
 
 /** The radio groups of the pre-paint switches named in `params`, in that
- * order (?home=, ?header=, ?areas=, ?bg=, ?panel=). */
+ * order (?bg=, ?panel=). */
 export function SiteSwitches({
   params,
 }: {
