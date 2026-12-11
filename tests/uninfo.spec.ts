@@ -373,7 +373,7 @@ test("Framework chart view (?view=entry): map, the plan in short and links out",
   const uninfo = reports.getByRole("link", { name: /^UN INFO/ });
   await expect(uninfo).toHaveAttribute(
     "href",
-    "https://uninfo.org/v2/location/135/programming/results",
+    "https://uninfo.org/v2/location/135",
   );
   await expect(uninfo).toHaveAttribute("target", "_blank");
   await expect(reports.getByRole("link", { name: /^UNSDG/ })).toHaveAttribute(
@@ -490,11 +490,11 @@ test("Side panel view (default): a country opens in the side panel, not below th
     name: "Where the team reports its results",
   });
   const uninfo = reports.getByRole("link", {
-    name: /^UN INFO Indicator results/,
+    name: /^UN INFO Country team overview/,
   });
   await expect(uninfo).toHaveAttribute(
     "href",
-    "https://uninfo.org/v2/location/135/programming/results",
+    "https://uninfo.org/v2/location/135",
   );
   await expect(uninfo).toHaveAttribute("target", "_blank");
   await expect(reports.getByRole("link", { name: /^UNSDG/ })).toHaveAttribute(

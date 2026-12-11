@@ -2,9 +2,11 @@ import verified from "./reporting-links.json";
 
 /** Where a country team reports its results, outside this site.
  *
- * - UN INFO: `https://uninfo.org/v2/location/{workspace id}/programming/results`.
- *   The route is in the UN INFO portal's router (/v2/location/:id →
- *   programming → results); the id is the UN INFO workspace, the same id
+ * - UN INFO: `https://uninfo.org/v2/location/{workspace id}`, the country
+ *   team's home page on UN INFO (the portal's router sends it to
+ *   "unct-overview"; checked in https://uninfo.org/main.js, 11 Dec 2026).
+ *   Not the "programming/results" page: for many teams it has no results
+ *   (user feedback, 11 Dec 2026). The id is the UN INFO workspace, the same id
  *   as `workspace_id` in our plan data (checked: api.uninfo.org workspace 73
  *   is Sudan, plan 3625 has workspaceId 73; the UNSDG Kenya page links
  *   UN INFO location 135, Kenya's workspace).
@@ -56,7 +58,7 @@ export function reportingLinks(
   workspaceId: number,
 ): ReportingLinks {
   return {
-    uninfo: `https://uninfo.org/v2/location/${workspaceId}/programming/results`,
+    uninfo: `https://uninfo.org/v2/location/${workspaceId}`,
     uninfoOverview: `https://uninfo.org/v2/location/${workspaceId}/programming/overview`,
     unsdg: links[code]?.unsdg ?? null,
     website: links[code]?.website ?? null,

@@ -1081,18 +1081,17 @@ test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one 
     card,
     /data-dir=\{slide\.from === null \? undefined : slide\.dir\}/,
   );
-  // "See more" (no count; owner, 10 Dec 2026: the results we show may
+  // "More results" (not "See more": user feedback, 11 Dec 2026; no count;
+  // owner, 10 Dec 2026: the results we show may
   // not be all): a real button that opens the panel at its results, in
   // both versions; its name says what opens.
-  assert.match(
-    card,
-    /aria-label=\{`See more about \$\{entityTitle\(entity\)\}`\}/,
-  );
+  assert.match(card, /`More results from \$\{title\}`/);
   assert.doesNotMatch(card, /`All \$\{count\} results`|"Details"/);
-  assert.match(card, /onOpen\(entity, "results"\)/);
+  assert.match(card, /onOpen\(entity, empty \? undefined : "results"\)/);
+  assert.match(card, /`About \$\{title\}`/);
   assert.doesNotMatch(card, /tabIndex=\{-1\}/);
   // Review V-impl1: the cue shows only over the card's open area (not
-  // over a pill or a chevron); 2024 placeholder cards have "See more" too.
+  // over a pill or a chevron); 2024 placeholder cards have "More results" too.
   assert.match(css, /\.card:has\(\.cardOpen:hover\) \.frameMore \{/);
   assert.doesNotMatch(css, /\.card:hover \.frameMore/);
   assert.equal(

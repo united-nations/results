@@ -43,8 +43,14 @@ const { panelFromSearch } = await moduleAt(
 const { landingChapter } = await moduleAt(
   "src/components/variants/n6-stories/landing.ts",
 );
-const { slugify } = await moduleAt(
+const { slugify, placeKeys } = await moduleAt(
   "src/components/variants/shared/sentence/sentence-filter.ts",
+);
+const { m49CountryRegions } = await moduleAt("src/lib/m49-regions.ts");
+const { formatBudgetHeading } = await moduleAt("src/lib/budget-text.ts");
+const { taggedEntities } = await moduleAt("src/lib/tagged-budget-results.ts");
+const { displayLocationCodes } = await moduleAt(
+  "src/lib/result-location-coverage.ts",
 );
 const { indexedBudgetResults } = await moduleAt(
   "src/lib/budget-result-index.ts",
@@ -135,10 +141,14 @@ test("the counts are those of the data", () => {
   );
   assert.equal(ofType("organization").length, entities.length);
   const manifest = read("public/data/uninfo/plans/manifest.json");
+  // Places: every country team, plus the other places with results.
   assert.equal(
-    ofType("country").length,
+    ofType("country").filter((record) => record.id.startsWith("country:"))
+      .length,
     Object.keys(manifest.countries).length,
   );
+  for (const record of ofType("country"))
+    assert.ok(record.targets.length > 0, record.id);
   const results = read("data/system-results-2025.json").results;
   assert.equal(
     ofType("orgResult").length,
@@ -232,10 +242,38 @@ function resolver() {
   );
   const orgs = new Set(entities.map((entity) => entity.code));
   const countries = read("public/data/uninfo/plans/manifest.json").countries;
+  // The place keys of the Results page's place filter (placeKeys).
+  const regions = m49CountryRegions();
+  const places = new Set(
+    taggedEntities.flatMap((entity) =>
+      entity.results.flatMap((result) =>
+        Array.isArray(result.locations) &&
+        rows.some((row) => row.reference.id === result.id)
+          ? [
+              ...placeKeys(
+                { locations: displayLocationCodes(result.locations) },
+                regions,
+              ),
+            ]
+          : [],
+      ),
+    ),
+  );
   const panel = (key, value) =>
     panelFromSearch(`?${new URLSearchParams({ [key]: value })}`);
   return {
     "/secretariat/results/": {
+      in: (value) => places.has(value),
+      for: (value) =>
+        taggedEntities.some((entity) =>
+          entity.results.some(
+            (result) =>
+              rows.some((row) => row.reference.id === result.id) &&
+              result.beneficiaries.some(
+                (group) => formatBudgetHeading(group) === value,
+              ),
+          ),
+        ),
       result: (value) =>
         resultIds.has(value) && panel("result", value).kind === "result",
       programme: (value) =>
@@ -374,6 +412,28 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
   assert.equal(top("ghan")?.id, "country:GHA");
   assert.equal(top("cote")?.label, "Côte d'Ivoire");
   assert.equal(top("Syria")?.id, "country:SYR");
+  // Places (user feedback, 11 Dec 2026): a country offers its country
+  // team and the Secretariat results there; a region its results.
+  const sudan = core.records.find((record) => record.id === "country:SDN");
+  assert.deepEqual(
+    sudan.targets.map((target) => [target[1], target[2]]),
+    [
+      ["country", "SDN"],
+      ["in", "SD"],
+    ],
+  );
+  assert.match(sudan.context, /^UN country team · \d+ Secretariat results$/);
+  assert.equal(top("Western Asia")?.id, "place:subregion:Western Asia");
+  assert.equal(top("Africa")?.id, "place:region:Africa");
+  assert.equal(
+    top("UK")?.label,
+    "United Kingdom of Great Britain and Northern Ireland",
+  );
+  assert.equal(
+    search(prepared, "women").find((group) => group.type === "who")?.records[0]
+      .id,
+    "who:women-and-girls",
+  );
   assert.equal(top("deliverables")?.id, "page:/secretariat/deliverables/");
   // "Human rights" is a section and a priority area: both groups show.
   const humanRights = search(prepared, "human rights");

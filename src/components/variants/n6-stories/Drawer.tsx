@@ -84,6 +84,7 @@ export function Drawer({
               width: photo.width,
               height: photo.height,
               credit: photo.credit,
+              focus: photo.focus,
             }
           : null
       }

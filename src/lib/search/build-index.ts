@@ -32,6 +32,17 @@ import {
   programmeUnitKey,
 } from "@/lib/secretariat-context";
 import { systemResults } from "@/lib/system-results-data";
+import { m49CountryRegions } from "@/lib/m49-regions";
+import { displayLocationCodes } from "@/lib/result-location-coverage";
+import { taggedEntities } from "@/lib/tagged-budget-results";
+import { beneficiaryColors } from "@/lib/beneficiary-colors";
+import {
+  beneficiaryLabel,
+  beneficiaryShortLabel,
+} from "@/components/look/beneficiary";
+import resultLocations from "../../../data/result-locations.json";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import secretariatBudget from "../../../data/secretariat-expenditure-2025.json";
 import deliverablesFile from "../../../public/data/secretariat-deliverables-2027.json";
 import countryManifest from "../../../public/data/uninfo/plans/manifest.json";
@@ -58,6 +69,23 @@ const resultsTarget = (key: string, value: string): IndexTarget => [
 /** Common names of countries with a UN country team, by the name in the
  * country-team manifest (after Open UN's COMMON_NAMES; the manifest uses
  * the ISO 3166 names, e.g. "Moldova, Republic of"). */
+/** Common names of places with Secretariat results but no UN country
+ * team, by their name in data/result-locations.json. */
+export const PLACE_COMMON_NAMES: Record<string, string[]> = {
+  "United Kingdom of Great Britain and Northern Ireland (the)": [
+    "United Kingdom",
+    "UK",
+    "Britain",
+  ],
+  "United States of America": ["United States", "USA", "US"],
+  "Russian Federation": ["Russia"],
+  "Republic of Korea": ["South Korea", "Korea"],
+  "Democratic People's Republic of Korea": ["North Korea", "DPRK"],
+  "Holy See": ["Vatican"],
+  "China, Hong Kong Special Administrative Region": ["Hong Kong"],
+  "China, Macao Special Administrative Region": ["Macao", "Macau"],
+};
+
 export const COMMON_NAMES: Record<string, string[]> = {
   "Bolivia, Plurinational State of": ["Bolivia"],
   "Côte d'Ivoire": ["Ivory Coast", "Cote d'Ivoire"],
@@ -258,6 +286,171 @@ const deliverableOffices = new Set(
   ),
 );
 
+/** ISO2 → ISO3 through the tracked world map (the result tags use ISO2,
+ * the country teams ISO3). */
+function iso3ByIso2() {
+  const worldMap = JSON.parse(
+    readFileSync(join(process.cwd(), "public/data/world-map.geojson"), "utf8"),
+  ) as { features: { properties: { ISO2?: string; ISO3?: string } }[] };
+  const map = new Map<string, string>();
+  for (const { properties } of worldMap.features)
+    if (properties.ISO2 && properties.ISO3)
+      map.set(properties.ISO2, properties.ISO3);
+  return map;
+}
+
+const plural = (count: number, word: string) =>
+  `${count.toLocaleString("en")} ${word}${count === 1 ? "" : "s"}`;
+
+/**
+ * One record per place (user feedback, 11 Dec 2026: a search for "Sudan"
+ * must also offer the Secretariat results in Sudan, as a filter):
+ * - each country or territory with a UN country team or with Secretariat
+ *   results tagged to it: the country team (`?country=`) and the
+ *   Secretariat results there (`?in=`, the place filter of the Results
+ *   page), each only where it exists;
+ * - each M49 region and subregion with Secretariat results (`?in=region:…`,
+ *   `?in=subregion:…`).
+ * The counts are the counts of the Results page's place filter: a result
+ * counts in each country it is tagged with and in their regions. A
+ * country team keeps the id `country:<ISO3>`; other places `place:<key>`.
+ */
+function placeRecords(rows: readonly Row[]): SearchRecord[] {
+  const tags = new Map(
+    taggedEntities.flatMap((entity) =>
+      entity.results.map((result) => [result.id, result] as const),
+    ),
+  );
+  const regions = m49CountryRegions();
+  const counts = new Map<string, number>();
+  const add = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  for (const row of rows) {
+    const locations = tags.get(row.reference.id)?.locations;
+    if (!Array.isArray(locations)) continue;
+    const keys = new Set<string>();
+    for (const code of displayLocationCodes(locations)) {
+      keys.add(code);
+      const region = regions[code];
+      if (region) {
+        keys.add(`region:${region.region}`);
+        keys.add(`subregion:${region.subregion}`);
+      }
+    }
+    keys.forEach(add);
+  }
+  const resultsIn = (key: string, name: string): IndexTarget[] =>
+    counts.has(key)
+      ? [[RESULTS, "in", key, `Secretariat results in ${name}`]]
+      : [];
+  const resultsLine = (key: string) =>
+    counts.has(key) ? plural(counts.get(key)!, "Secretariat result") : null;
+
+  const records: SearchRecord[] = [];
+  const names = resultLocations as Record<string, { name: string }>;
+  const toIso3 = iso3ByIso2();
+  const teams = countryManifest.countries as Record<string, { name: string }>;
+  const teamNames = new Set(Object.values(teams).map((team) => team.name));
+  for (const name of Object.keys(COMMON_NAMES))
+    if (!teamNames.has(name))
+      throw new Error(`Search index: COMMON_NAMES ${name} has no country team`);
+  // Countries with results: ISO2 keys of the place filter.
+  const iso2ByIso3 = new Map<string, string>();
+  for (const code of counts.keys()) {
+    if (code.includes(":")) continue;
+    const iso3 = toIso3.get(code);
+    if (iso3) iso2ByIso3.set(iso3, code);
+  }
+  for (const [iso3, team] of Object.entries(teams)) {
+    const iso2 = iso2ByIso3.get(iso3);
+    records.push({
+      id: `country:${iso3}`,
+      type: "country",
+      label: team.name,
+      code: iso3,
+      aliases: COMMON_NAMES[team.name],
+      context: ["UN country team", iso2 && resultsLine(iso2)]
+        .filter(Boolean)
+        .join(" · "),
+      targets: [
+        [COUNTRIES, "country", iso3, "Country team"],
+        ...(iso2 ? resultsIn(iso2, team.name) : []),
+      ],
+    });
+  }
+  const withTeam = new Set(
+    Object.keys(teams).flatMap((iso3) => iso2ByIso3.get(iso3) ?? []),
+  );
+  for (const code of counts.keys()) {
+    if (code.includes(":") || withTeam.has(code)) continue;
+    const name = names[code]?.name;
+    if (!name) throw new Error(`Search index: no name for place ${code}`);
+    const label = name.replace(/ \(the\)$/, "");
+    records.push({
+      id: `place:${code}`,
+      type: "country",
+      label,
+      aliases: PLACE_COMMON_NAMES[name],
+      code: toIso3.get(code) ?? code,
+      context: resultsLine(code)!,
+      targets: resultsIn(code, name),
+    });
+  }
+  // A typo guard: each name is a place name of the result tags (it is
+  // used only where the place has results and no country team).
+  const placeNames = new Set(Object.values(names).map((place) => place.name));
+  for (const name of Object.keys(PLACE_COMMON_NAMES))
+    if (!placeNames.has(name))
+      throw new Error(
+        `Search index: PLACE_COMMON_NAMES ${name} is not a place`,
+      );
+  for (const key of counts.keys()) {
+    const [level, name] = key.split(":");
+    if (!name) continue;
+    records.push({
+      id: `place:${key}`,
+      type: "country",
+      label: name,
+      context: `${level === "region" ? "Region" : "Subregion"} · ${resultsLine(key)}`,
+      targets: resultsIn(key, name),
+    });
+  }
+  return records.sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+
+/** One record per beneficiary group with Secretariat results: the "for"
+ * filter of the Results page (`?for=Women and girls`), as places are the
+ * "in" filter. The counts are the filter's: a result counts in each group
+ * it is tagged with. */
+function beneficiaryRecords(rows: readonly Row[]): SearchRecord[] {
+  const tags = new Map(
+    taggedEntities.flatMap((entity) =>
+      entity.results.map((result) => [result.id, result] as const),
+    ),
+  );
+  const counts = new Map<string, number>();
+  for (const row of rows)
+    for (const group of new Set(
+      (tags.get(row.reference.id)?.beneficiaries ?? []).map(
+        formatBudgetHeading,
+      ),
+    ))
+      counts.set(group, (counts.get(group) ?? 0) + 1);
+  return Object.keys(beneficiaryColors)
+    .filter((group) => group !== "Unclassified" && counts.has(group))
+    .map((group) => ({
+      id: `who:${slugify(group)}`,
+      type: "who" as const,
+      // The page's label ("Refugees and vulnerable groups"); the full
+      // tag and the short chip label find it too.
+      label: beneficiaryLabel(group),
+      aliases: [...new Set([group, beneficiaryShortLabel(group)])].filter(
+        (name) => name !== beneficiaryLabel(group),
+      ),
+      context: plural(counts.get(group)!, "Secretariat result"),
+      targets: [[RESULTS, "for", group, "Secretariat results"]],
+    }));
+}
+
 export function buildSearchIndex(): SearchIndex {
   const records: SearchRecord[] = [];
   const rows = resultRows();
@@ -364,24 +557,11 @@ export function buildSearchIndex(): SearchIndex {
         targets: [[ORGANIZATIONS, "org", org.code, "Organizations"]],
       });
 
-  // ---- Country teams --------------------------------------------------
-  const countries = Object.entries(countryManifest.countries).sort(
-    ([, a], [, b]) => a.name.localeCompare(b.name, "en"),
-  );
-  const countryNames = new Set(countries.map(([, country]) => country.name));
-  for (const name of Object.keys(COMMON_NAMES))
-    if (!countryNames.has(name))
-      throw new Error(`Search index: COMMON_NAMES ${name} has no country team`);
-  for (const [code, country] of countries)
-    records.push({
-      id: `country:${code}`,
-      type: "country",
-      label: country.name,
-      code,
-      aliases: COMMON_NAMES[country.name],
-      context: "UN country team",
-      targets: [[COUNTRIES, "country", code, "Country teams"]],
-    });
+  // ---- Places: countries, regions, subregions ----------------------------
+  records.push(...placeRecords(rows));
+
+  // ---- Who benefits: the beneficiary groups of the Results filter -------
+  records.push(...beneficiaryRecords(rows));
 
   // ---- Priority areas (chapters of the Results page) ---------------------
   const context = buildSecretariatContext();

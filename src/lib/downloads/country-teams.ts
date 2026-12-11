@@ -191,7 +191,7 @@ export function countryTeamsSet(): DownloadSet {
               `Not in the file: ${notInPlans.map((code) => `${code} (${unName((annual.workspaces as Record<string, { countries: string[]; codes: string[] }>)[String(records[code].workspace_id)]?.countries[0] ?? code)})`).join(", ")}. UN INFO lists them, but the framework list of UN INFO has no plan for them.`,
             ]
           : []),
-        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the framework's results in UN INFO.",
+        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the country team's page in UN INFO.",
       ],
     },
     tables: [
@@ -237,7 +237,7 @@ export function countryTeamsSet(): DownloadSet {
             "uninfoLink",
             "UN INFO link",
             "url",
-            "The framework's results in UN INFO.",
+            "The country team's page in UN INFO.",
           ),
           column(
             "unsdgPage",

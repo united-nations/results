@@ -2,7 +2,7 @@
   "report": "Report of the Secretary-General on the Work of the Organization 2026",
   "source": "https://www.un.org/en/annualreport",
   "pdf": "https://www.un.org/sites/un2.un.org/files/sg_annual_report_2026_en.pdf",
-  "note": "Chapter photos from the Annual Report 2026 website (full-resolution web images); captions and credits from the report PDF. webTitle and headline are the website's text for the 2025 work year.",
+  "note": "Chapter photos from the Annual Report 2026 website (full-resolution web images); captions and credits from the report PDF. webTitle and headline are the website's text for the 2025 work year. focus is the CSS object-position for crops, set by hand so that faces stay in the frame (wide bands show only the top part).",
   "photos": [
     {
       "priority": "Promotion of sustained economic growth and sustainable development",
@@ -15,7 +15,8 @@
       "pdfPage": 7,
       "webSource": "https://www.un.org/sites/un2.un.org/files/01_sustainable_development.jpg",
       "webTitle": "Sustainable Development",
-      "headline": "We supported Member States by securing new political commitments, providing policy guidance, and mobilizing partnerships."
+      "headline": "We supported Member States by securing new political commitments, providing policy guidance, and mobilizing partnerships.",
+      "focus": "25% 47%"
     },
     {
       "priority": "Maintenance of international peace and security",
@@ -28,7 +29,8 @@
       "pdfPage": 11,
       "webSource": "https://www.un.org/sites/un2.un.org/files/02_peace_and_security.jpg",
       "webTitle": "Peace and Security",
-      "headline": "We supported Member States through 40 special political missions and 11 peacekeeping operations."
+      "headline": "We supported Member States through 40 special political missions and 11 peacekeeping operations.",
+      "focus": "50% 3%"
     },
     {
       "priority": "Development of Africa",
@@ -41,7 +43,8 @@
       "pdfPage": 16,
       "webSource": "https://www.un.org/sites/un2.un.org/files/03_development_in_africa.jpg",
       "webTitle": "Development in Africa",
-      "headline": "We intensified our support for African Member States, delivering 46 per cent of UN Secretariat spending ($7.6 billion) in Africa."
+      "headline": "We intensified our support for African Member States, delivering 46 per cent of UN Secretariat spending ($7.6 billion) in Africa.",
+      "focus": "45% 20%"
     },
     {
       "priority": "Promotion and protection of human rights",
@@ -54,7 +57,8 @@
       "pdfPage": 18,
       "webSource": "https://www.un.org/sites/un2.un.org/files/04_human_rights.jpg",
       "webTitle": "Human Rights",
-      "headline": "We assisted Member States with 5,200 human rights monitoring missions, 35 national review processes, and support to 66,500 survivors of torture or slavery."
+      "headline": "We assisted Member States with 5,200 human rights monitoring missions, 35 national review processes, and support to 66,500 survivors of torture or slavery.",
+      "focus": "50% 12%"
     },
     {
       "priority": "Effective coordination of humanitarian assistance efforts",
@@ -67,7 +71,8 @@
       "pdfPage": 20,
       "webSource": "https://www.un.org/sites/un2.un.org/files/05_humanitarian_assistance.jpg",
       "webTitle": "Humanitarian Assistance",
-      "headline": "We supported Member States by mobilizing $16 billion in humanitarian assistance, reaching 98 million people."
+      "headline": "We supported Member States by mobilizing $16 billion in humanitarian assistance, reaching 98 million people.",
+      "focus": "45% 8%"
     },
     {
       "priority": "Promotion of international justice and law",
@@ -80,7 +85,8 @@
       "pdfPage": 24,
       "webSource": "https://www.un.org/sites/un2.un.org/files/06_justice_and_international_law.jpg",
       "webTitle": "Justice and International Law",
-      "headline": "We supported Member States by promoting international law. The number of multilateral treaties deposited with the Secretary-General reached 654."
+      "headline": "We supported Member States by promoting international law. The number of multilateral treaties deposited with the Secretary-General reached 654.",
+      "focus": "50% 18%"
     },
     {
       "priority": "Disarmament",
@@ -93,7 +99,8 @@
       "pdfPage": 26,
       "webSource": "https://www.un.org/sites/un2.un.org/files/07-disarmament-2.png",
       "webTitle": "Disarmament",
-      "headline": "We supported Member States in efforts to uphold the prohibitions against biological weapons, anti-personnel landmines, and cluster munitions."
+      "headline": "We supported Member States in efforts to uphold the prohibitions against biological weapons, anti-personnel landmines, and cluster munitions.",
+      "focus": "50% 45%"
     },
     {
       "priority": "Drug control, crime prevention and combating terrorism",
@@ -106,7 +113,8 @@
       "pdfPage": 28,
       "webSource": "https://www.un.org/sites/un2.un.org/files/08_drugs_crime_and_terrorism.jpg",
       "webTitle": "Drugs, Crime and Terrorism",
-      "headline": "We supported Member States in seizing 232 tons of illicit drugs and 65,000 weapons and explosives. 150 Member States received training on counter-terrorism."
+      "headline": "We supported Member States in seizing 232 tons of illicit drugs and 65,000 weapons and explosives. 150 Member States received training on counter-terrorism.",
+      "focus": "50% 40%"
     },
     {
       "priority": "Effective functioning of the organization",
@@ -119,7 +127,8 @@
       "pdfPage": 31,
       "webSource": "https://www.un.org/sites/un2.un.org/files/09_effective_functioning.jpg",
       "webTitle": "Effective Functioning",
-      "headline": "We implemented wide-ranging reforms under the UN80 initiative, saving money, increasing efficiency, and strengthening delivery for Member States."
+      "headline": "We implemented wide-ranging reforms under the UN80 initiative, saving money, increasing efficiency, and strengthening delivery for Member States.",
+      "focus": "48% 45%"
     }
   ]
 }

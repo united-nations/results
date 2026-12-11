@@ -137,6 +137,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
           height={photo.height}
           sizes="(min-width: 1200px) 80rem, 100vw"
           className={cn(styles.heroImage, styles.heroPhoto)}
+          style={{ objectPosition: photo.focus }}
         />
       )}
       <span aria-hidden="true" className={styles.heroShade} />

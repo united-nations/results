@@ -11,6 +11,7 @@ import {
   ListChecks,
   ScrollText,
   Trophy,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
@@ -67,6 +68,7 @@ const ICONS: Record<SearchType, LucideIcon> = {
   orgResult: Trophy,
   country: Globe2,
   area: Layers,
+  who: Users,
   page: FileText,
 };
 
@@ -78,7 +80,8 @@ const ICONS: Record<SearchType, LucideIcon> = {
 function keysToClear(path: string, key: string): readonly string[] {
   switch (path) {
     case "/secretariat/results/":
-      return key === "about"
+      // A chapter, a place or a group starts a fresh filter.
+      return ["about", "in", "for"].includes(key)
         ? [...panelParamKeys, ...sentenceParamKeys]
         : panelParamKeys;
     case "/secretariat/deliverables/":
@@ -352,8 +355,11 @@ export function OmniSearch() {
     const params = new URLSearchParams(window.location.search);
     for (const name of keysToClear(path, key)) params.delete(name);
     for (const [name, value] of targetParams(target)) params.set(name, value);
-    // A chapter (about) lands as its own hash; panels keep the hash.
-    const hash = key === "about" ? "" : window.location.hash;
+    // A chapter (about) lands as its own hash; a new filter (in, for)
+    // starts the list at its top; panels keep the hash.
+    const hash = ["about", "in", "for"].includes(key)
+      ? ""
+      : window.location.hash;
     window.history.pushState(
       null,
       "",
@@ -464,9 +470,9 @@ export function OmniSearch() {
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">
           Search Secretariat results, the budget structure, programme texts,
-          deliverables, UN System organizations and their results, country teams
-          and pages. Use the arrow keys to move, Enter to open, and the right
-          arrow to see more views of a result.
+          deliverables, UN System organizations and their results, countries and
+          regions, beneficiary groups and pages. Use the arrow keys to move,
+          Enter to open, and the right arrow to see more views of a result.
         </DialogDescription>
         <Command
           shouldFilter={false}
@@ -515,8 +521,9 @@ export function OmniSearch() {
               <div className="px-4 py-5 text-sm text-muted-foreground">
                 <p>
                   Find a Secretariat result, an office or subprogramme, a
-                  deliverable, an organization or a country team. From three
-                  characters, the search also looks in the programme texts.
+                  deliverable, an organization, a country or region, or a
+                  beneficiary group. From three characters, the search also
+                  looks in the programme texts.
                 </p>
                 <p className="mt-3 flex flex-wrap items-center gap-2">
                   <span>Try:</span>

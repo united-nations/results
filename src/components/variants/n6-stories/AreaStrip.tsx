@@ -41,6 +41,7 @@ export function AreaStrip({
                 width={story.photo.width}
                 height={story.photo.height}
                 sizes="3rem"
+                style={{ objectPosition: story.photo.focus }}
                 className={cn(
                   "size-10 rounded-full object-cover",
                   dim && "grayscale",

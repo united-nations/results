@@ -147,7 +147,7 @@
       "notes": [
         "3 frameworks cover more than one country (Framework ID 26: 3 countries; Framework ID 241: 14 countries; Framework ID 252: 22 countries); their 39 countries share one Framework ID.",
         "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). UN INFO lists them, but the framework list of UN INFO has no plan for them.",
-        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the framework's results in UN INFO."
+        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the country team's page in UN INFO."
       ]
     }
   },
@@ -161,8 +161,8 @@
     "un-system-organizations-2025.xlsx": 139396,
     "un-system-organizations-2025.csv": 297545,
     "un-system-organizations-2025.json": 523419,
-    "un-country-teams-2025.xlsx": 47346,
-    "un-country-teams-2025.csv": 37339,
-    "un-country-teams-2025.json": 105360
+    "un-country-teams-2025.xlsx": 47213,
+    "un-country-teams-2025.csv": 34199,
+    "un-country-teams-2025.json": 102220
   }
 }

@@ -477,7 +477,7 @@
   font-weight: 500;
   text-wrap: pretty;
 }
-/* "See more": a quiet text link at the right end of the
+/* "More results": a quiet text link at the right end of the
    frame foot (inside .frameFoot, above the card's click overlay). A
    hover on the card's open area (the title button and its ::after
    overlay; not the pills or the chevrons) underlines it and moves its
@@ -584,7 +584,7 @@
     transform: translateX(calc(var(--slide-shift) * var(--slide-sign) * -1));
   }
 }
-/* The foot of the frame: the stepper at the left, "See more" at the
+/* The foot of the frame: the stepper at the left, "More results" at the
    right; above the card's click overlay (.cardOpen::after). */
 .frameFoot {
   position: relative;

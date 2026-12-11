@@ -198,8 +198,8 @@ test("cards: version B browses the results with two small buttons and a counter,
   await expect(
     carousel.getByText("Result 1 of", { exact: false }),
   ).toBeAttached();
-  // "See more" opens the panel at its results heading.
-  await carousel.getByRole("button", { name: "See more about WFP" }).click();
+  // "More results" opens the panel at its results heading.
+  await carousel.getByRole("button", { name: "More results from WFP" }).click();
   const panel = page.getByRole("dialog");
   await expect(
     panel.getByRole("heading", {
@@ -221,9 +221,9 @@ test("cards: no rotating version; an old ?orgcard=live link shows the default", 
   await expect(
     page.getByRole("button", { name: /rotating results/ }),
   ).toHaveCount(0);
-  // Version A also has "See more" (no count: owner, 10 Dec 2026).
+  // Version A also has "More results" (no count: owner, 10 Dec 2026).
   await expect(
-    page.getByRole("button", { name: "See more about WFP" }),
+    page.getByRole("button", { name: "More results from WFP" }),
   ).toBeVisible();
   await expect(page.getByText(/^All \d+ results$/)).toHaveCount(0);
 });

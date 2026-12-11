@@ -23,6 +23,7 @@ export function PriorityAreaPhoto({
           height={photo.height}
           sizes={sizes}
           className="size-full object-cover"
+          style={{ objectPosition: photo.focus }}
         />
       </div>
       <figcaption className={`${typography.caption} mt-2`}>

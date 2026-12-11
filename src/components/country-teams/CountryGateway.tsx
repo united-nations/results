@@ -118,8 +118,8 @@ export function CountryGateway({
           <OutLink
             href={links.uninfo}
             source="UN INFO"
-            title="Indicator results"
-            text={`The results framework with its indicators, and who does what. UN INFO is the data portal of the UN country teams.${older ? " UN INFO opens on the current plan." : ""}`}
+            title="Country team overview"
+            text="The country team's page on UN INFO, the data portal of the UN country teams. From there: the plan, its indicators and who does what."
           />
           {links.unsdg && (
             <OutLink

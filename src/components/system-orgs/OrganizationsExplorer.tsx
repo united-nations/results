@@ -86,7 +86,7 @@ export function OrganizationsExplorer({
 }) {
   const { lens, goal, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
-  /* The panel opens at its results heading when "See more" opened it. */
+  /* The panel opens at its results heading when "More results" opened it. */
   const [panelFocus, setPanelFocus] = useState<"results" | null>(null);
 
   const byCode = useMemo(

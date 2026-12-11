@@ -86,10 +86,7 @@ test("the UN INFO links: results for the card, overview for the plan", async () 
     "src/components/country-teams/links.ts",
   );
   const links = reportingLinks("KEN", 135);
-  assert.equal(
-    links.uninfo,
-    "https://uninfo.org/v2/location/135/programming/results",
-  );
+  assert.equal(links.uninfo, "https://uninfo.org/v2/location/135");
   assert.equal(
     links.uninfoOverview,
     "https://uninfo.org/v2/location/135/programming/overview",

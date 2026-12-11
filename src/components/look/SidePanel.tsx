@@ -24,6 +24,8 @@ export type PanelPhoto = {
   height: number;
   /** Shown small in the header; always pass the credit of the photo. */
   credit: string;
+  /** CSS object-position (data/priority-area-photos.json `focus`). */
+  focus?: string;
 };
 
 /** The "Copy link" button of a panel (r11, as mandates.un.org). Give it
@@ -184,6 +186,7 @@ export function PanelHeader({
               height={photo.height}
               sizes="40rem"
               className={styles.photo}
+              style={{ objectPosition: photo.focus }}
             />
             <span aria-hidden className={styles.photoShade} />
             <span className={styles.credit}>{photo.credit}</span>

@@ -342,6 +342,17 @@ export default function View(props: VariantProps) {
       listMode ? new Set(filter.matches.map((result) => result.id)) : null,
     [listMode, filter.matches],
   );
+  // One country as the place (ISO2 code): the list starts with the
+  // results for it (MatchList.tsx).
+  const listPlace = useMemo(() => {
+    const code = settled.where;
+    if (!code || !/^[A-Z]{2}$/.test(code)) return null;
+    const name = filterOptions.location.find(
+      (option) => option.value === code,
+    )?.label;
+    if (!name) throw new Error(`No name for the place ${code}`);
+    return { code, name };
+  }, [settled.where, filterOptions.location]);
   const listTotal = groups.reduce(
     (sum, group) => sum + group.results.length,
     0,
@@ -587,7 +598,10 @@ export default function View(props: VariantProps) {
         )
       )
         start.scrollIntoView({ block: "start", behavior: "instant" });
-      heading = document.querySelector<HTMLElement>("[data-story] h2");
+      // The "For <country>" heading leads when the list has it.
+      heading =
+        document.getElementById("place-heading") ??
+        document.querySelector<HTMLElement>("[data-story] h2");
       if (hash && !group)
         history.replaceState(
           null,
@@ -705,6 +719,7 @@ export default function View(props: VariantProps) {
           ) : listMode ? (
             <MatchList
               groups={groups}
+              place={listPlace}
               query={settled.query.trim()}
               // The settled group (the list's); the bar's label only when
               // the bar shows the same group.

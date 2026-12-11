@@ -15,6 +15,11 @@ import {
   type Story,
 } from "./model";
 import { useOpenResult } from "./ResultNav";
+import {
+  byFewerCountries,
+  countryCount,
+  placeSpecificMax,
+} from "./place-order";
 import { AreaPanels, type AreaPanel } from "./AreaPanels";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +60,7 @@ export function MatchList({
   groups,
   query,
   forWhom,
+  place,
   onBudget,
   ...shared
 }: {
@@ -64,16 +70,29 @@ export function MatchList({
   query: string;
   /** The chosen "for" group, as the sentence says it; null: none. */
   forWhom: string | null;
+  /** The place filter when it is one country; null: no place, a region,
+   * global or untagged. */
+  place: { code: string; name: string } | null;
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
   return (
     <div className="space-y-12 sm:space-y-14">
+      {place && (
+        <PlaceSection
+          place={place}
+          groups={groups}
+          query={query}
+          edition={shared.edition}
+          context={shared.context}
+        />
+      )}
       {groups.map((group) => (
         <MatchGroup
           key={group.story.id}
           group={group}
           query={query}
           forWhom={forWhom}
+          place={place}
           onBudget={onBudget}
           {...shared}
         />
@@ -82,10 +101,132 @@ export function MatchList({
   );
 }
 
+/** The results of a list that are "for" the place: tagged with at most
+ * placeSpecificMax countries, in the order of the cards. */
+function placeSpecific(
+  results: ExplorerResult[],
+  edition: number,
+  query: string,
+) {
+  return byFewerCountries(
+    leadResults(results, results.length, edition - 2, query),
+  ).filter((result) => (countryCount(result) ?? Infinity) <= placeSpecificMax);
+}
+
+/** With one country as the place: first the results for that country
+ * (tagged with at most placeSpecificMax countries), across the areas; the
+ * area groups below hold every match, the others first (fewer countries
+ * first), so the first cards of a group are not the ones above. Six cards
+ * (three on phones), then "Show all". No section when every match is for
+ * the place: the area groups then say it all. Without such results, one
+ * line says so, so that the reader knows why the list starts with results
+ * for large groups of countries. */
+function PlaceSection({
+  place,
+  groups,
+  query,
+  edition,
+  context,
+}: {
+  place: { code: string; name: string };
+  groups: AreaMatch[];
+  query: string;
+} & Pick<Shared, "edition" | "context">) {
+  const openResult = useOpenResult();
+  const [open, setOpen] = useState(false);
+  const specific = useMemo(
+    () =>
+      placeSpecific(
+        groups.flatMap((group) => group.results),
+        edition,
+        query,
+      ),
+    [groups, edition, query],
+  );
+  const total = groups.reduce((sum, group) => sum + group.results.length, 0);
+  if (specific.length === total) return null;
+  const few = `alone or with up to ${placeSpecificMax - 1} other countries`;
+  const shown = open ? specific : specific.slice(0, groupPreview);
+  const hidden = specific.length > (open ? Infinity : groupPreviewPhone);
+  return (
+    <section aria-labelledby="place-heading">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-foreground/15 pt-5">
+        <div className="min-w-0">
+          <h2
+            id="place-heading"
+            tabIndex={-1}
+            className="rounded-sm text-xl font-bold tracking-tight text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-2xl"
+          >
+            For {place.name}
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm text-foreground/70">
+            {specific.length > 0
+              ? `${resultCountText(specific.length)} for ${place.name} ${few}. Below: all ${resultCountText(total)} by priority area.`
+              : `No result is for ${place.name} ${few}. ${total === 1 ? "The result below covers" : `The ${resultCountText(total)} below cover`} ${place.name} as part of a larger group of countries.`}
+          </p>
+        </div>
+        {hidden && (
+          <div className={cn(specific.length <= groupPreview && "md:hidden")}>
+            <ActionPill
+              icon={ArrowRight}
+              aria-expanded={false}
+              onClick={() => setOpen(true)}
+            >
+              Show all {specific.length.toLocaleString("en")} results
+            </ActionPill>
+          </div>
+        )}
+      </div>
+      {specific.length > 0 && (
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((result, index) => (
+            <li
+              key={result.id}
+              className={cn(
+                resultRowCell,
+                !open && index >= groupPreviewPhone && "max-md:hidden",
+              )}
+            >
+              <ResultCard
+                result={result}
+                context={context}
+                edition={edition}
+                onOpen={openResult}
+                note={query ? searchMatch(result, query).note : null}
+                query={query}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** An area group under a place section: the results that are not in the
+ * section first (fewer countries first), then those that are. */
+function placeGroupOrder(
+  results: ExplorerResult[],
+  edition: number,
+  query: string,
+) {
+  const order = byFewerCountries(
+    leadResults(results, results.length, edition - 2, query),
+  );
+  const specific = new Set(placeSpecific(results, edition, query));
+  // Every match for the place: no section above, keep the order.
+  if (specific.size === results.length) return order;
+  return [
+    ...order.filter((result) => !specific.has(result)),
+    ...order.filter((result) => specific.has(result)),
+  ];
+}
+
 function MatchGroup({
   group: { story, results, units },
   query,
   forWhom,
+  place,
   onBudget,
   edition,
   budget,
@@ -95,13 +236,17 @@ function MatchGroup({
   group: AreaMatch;
   query: string;
   forWhom: string | null;
+  place: { code: string; name: string } | null;
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
   const [panel, setPanel] = useState<AreaPanel | null>(null);
   const openResult = useOpenResult();
   const shown = useMemo(
-    () => leadResults(results, groupPreview, edition - 2, query),
-    [results, edition, query],
+    () =>
+      place
+        ? placeGroupOrder(results, edition, query).slice(0, groupPreview)
+        : leadResults(results, groupPreview, edition - 2, query),
+    [results, edition, query, place],
   );
   if (results.length === 0)
     throw new Error(`The list has an empty group: ${story.id}`);

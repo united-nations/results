@@ -181,6 +181,7 @@ export function homeData() {
         credit: photo.credit,
         caption: photo.caption,
         placeAndDate: photo.placeAndDate,
+        focus: photo.focus,
       },
     };
   });

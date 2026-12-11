@@ -194,8 +194,8 @@ function Body({
       key: "uninfo",
       href: links.uninfo,
       site: "UN INFO",
-      title: "Indicator results",
-      text: `Each indicator of the plan with its results, and who does what.${older ? " Opens on the current plan." : ""}`,
+      title: "Country team overview",
+      text: "The country team's page on the data portal of the UN country teams. From there: the plan, its indicators and who does what.",
     },
     links.unsdg && {
       key: "unsdg",

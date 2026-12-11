@@ -112,6 +112,7 @@ export function HomeHero({ data }: { data: HomeData }) {
                   src={withBasePath(area.photo.src)}
                   alt=""
                   className={styles.tileImage}
+                  style={{ objectPosition: area.photo.focus }}
                   loading="eager"
                   decoding="async"
                 />

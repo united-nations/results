@@ -21,8 +21,9 @@ export const SEARCH_TYPES = {
   deliverable: "Deliverables",
   organization: "UN System organizations",
   orgResult: "Organization results",
-  country: "Country teams",
+  country: "Countries and regions",
   area: "Priority areas",
+  who: "Who benefits",
   page: "Pages",
 } as const;
 
