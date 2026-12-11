@@ -20,11 +20,36 @@ export type RelatedResource = {
   icon: LucideIcon;
 };
 
-const openUN: RelatedResource = {
+/** The UNSDG Chair's report on the results of the UN development
+ * system, by SDG. */
+export const chairReportResults: RelatedResource = {
+  title: "UNSDG Chair Report: SDG results",
+  description:
+    "Results of the UN development system by SDG, from the 2026 report of the UNSDG Chair.",
+  href: "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
+  icon: Target,
+};
+
+export const openUN: RelatedResource = {
   title: "UN Transparency Portal",
   description: "Financial data on the UN Secretariat and the wider UN system.",
   href: "https://open.un.org/",
   icon: BarChart3,
+};
+
+export const systemChart: RelatedResource = {
+  title: "UN System Chart",
+  description: "Organizational structure of the United Nations system.",
+  href: "https://systemchart.un.org/",
+  icon: Network,
+};
+
+export const uninfo: RelatedResource = {
+  title: "UN INFO",
+  description:
+    "Country-level Cooperation Frameworks, results and financial reporting.",
+  href: "https://uninfo.org/",
+  icon: FileText,
 };
 
 export const secretariatResources: readonly RelatedResource[] = [
@@ -39,23 +64,14 @@ export const secretariatResources: readonly RelatedResource[] = [
 ];
 
 export const organizationResources: readonly RelatedResource[] = [
-  {
-    title: "UN System Chart",
-    description: "Organizational structure of the United Nations system.",
-    href: "https://systemchart.un.org/",
-    icon: Network,
-  },
+  chairReportResults,
+  systemChart,
   openUN,
 ];
 
 export const countryTeamResources: readonly RelatedResource[] = [
-  {
-    title: "UN INFO",
-    description:
-      "Country-level Cooperation Frameworks, results and financial reporting.",
-    href: "https://uninfo.org/",
-    icon: FileText,
-  },
+  chairReportResults,
+  uninfo,
   openUN,
   {
     title: "UN Sustainable Development Group",

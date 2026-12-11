@@ -4,7 +4,8 @@ import { ResourceCard } from "@/components/site/ResourceCard";
 import styles from "@/components/site/site.module.css";
 
 /** "Further resources": one row of compact link cards to related UN
- * websites (one column per link, at most 4 per row). */
+ * websites (one column per link, at most 5 per row; 5 links wrap to
+ * 3 + 2 below 80rem). */
 export function RelatedResources({
   id,
   resources,
@@ -17,7 +18,7 @@ export function RelatedResources({
   headingLevel?: 2 | 3;
   title?: string;
   /** Kept for existing callers; the row now always has one column per
-   * link (at most 4). */
+   * link (at most 5). */
   columns?: 2 | 3;
   children?: ReactNode;
 }) {
@@ -31,9 +32,10 @@ export function RelatedResources({
       </div>
       <ul
         className={styles.resourceGrid}
+        data-many={resources.length > 4 ? "" : undefined}
         style={
           {
-            "--count": Math.min(resources.length, 4),
+            "--count": Math.min(resources.length, 5),
           } as CSSProperties
         }
       >

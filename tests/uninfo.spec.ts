@@ -96,6 +96,7 @@ test("system page tabs link to reloadable pages with their own resources and no 
     }
   }
   await expectResources([
+    "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
     "https://systemchart.un.org/",
     "https://open.un.org/",
   ]);
@@ -105,6 +106,7 @@ test("system page tabs link to reloadable pages with their own resources and no 
   await page.reload();
   await expect(countryTeams).toHaveAttribute("aria-current", "page");
   await expectResources([
+    "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
     "https://uninfo.org/",
     "https://open.un.org/",
     "https://unsdg.un.org/",
@@ -113,6 +115,7 @@ test("system page tabs link to reloadable pages with their own resources and no 
   await expect(page).toHaveURL(/\/system\/organizations\/?$/);
   await expect(organizations).toHaveAttribute("aria-current", "page");
   await expectResources([
+    "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
     "https://systemchart.un.org/",
     "https://open.un.org/",
   ]);

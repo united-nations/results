@@ -9,9 +9,11 @@ import { homeData } from "@/components/home/home-data";
 import { PrototypeBar } from "@/components/prototype/PrototypeBar";
 import styles from "@/components/home/home.module.css";
 import {
+  chairReportResults,
+  openUN,
   secretariatResources,
-  countryTeamResources,
-  organizationResources,
+  systemChart,
+  uninfo,
 } from "@/lib/related-resources";
 
 export const metadata: Metadata = { title: "Home" };
@@ -41,10 +43,11 @@ export default function Home() {
           title="Further resources"
           columns={2}
           resources={[
+            chairReportResults,
             secretariatResources[0],
-            organizationResources[1],
-            organizationResources[0],
-            countryTeamResources[0],
+            openUN,
+            systemChart,
+            uninfo,
           ]}
         />
       </div>
