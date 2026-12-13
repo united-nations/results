@@ -4,6 +4,27 @@ Status (11 Dec 2026): proposals, reviewed by an independent subagent. Built so f
 
 Changes from the review are marked **[R]**.
 
+## 0. Update 12 Dec 2026: the tags are corrected (P4 done, wider than planned)
+
+The second tag review (round r12, rules and process in `docs/result-location-tags.md`) read all 951 results. It changes 350 tags (114 results without a tag get one) as reviewed per-result overrides in `data/result-tag-overrides.json` (P4 option (a), now 385 overrides in all); the raw file stays unchanged. An override can now also add a tag to a result without a tag row (`raw: null`). Two independent reviewers checked the 324 changes of the first pass: 318 OK, 0 wrong, 6 unsure. The unsure ones are settled, two rules are clearer, and the regional-set fix from the review adds 26 ECLAC changes.
+
+| tag          | before | after |
+| ------------ | ------ | ----- |
+| global       | 393    | 318   |
+| no location  | 141    | 148   |
+| 1 country    | 108    | 146   |
+| 2–5          | 105    | 135   |
+| 6–50         | 86     | 121   |
+| more than 50 | 118    | 83    |
+
+Main changes: the missions, envoys, panels and the mixed commission get their mandate countries (rule 2; panels of experts are tagged with the country under sanctions, which answers open question 7); regional offices get their coverage set; results that name the countries of the work get those countries; internal management goes from "global" to "no location" (89 results), and back-office results of Geneva, Nairobi and Vienna lose their host-country tag; the regional commissions' sets are the region they serve (no Japan or Germany in ECLAC sets, no France or the US in ESCAP sets), and set errors are fixed (Taiwan out of the ESCAP sets, Djibouti in ESCWA, Bangladesh in the LDCs, four SIDS added, ECA subregional offices complete).
+
+Effect on one country (results matching / of these, at most 5 countries): Sudan 67/4 → 74/8, Afghanistan 42/0 → 42/4, Haiti 53/5 → 58/11, Libya 58/2 → 60/8, Yemen 32/1 → 37/8, Lebanon 59/36 → 61/42, Lesotho 48/0 → 50/0. Japan 55 → 27 and Germany 60 → 28 (the ECLAC and ESCAP membership no longer counts).
+
+Date questions, not changed: Lao PDR stays in the LDC set (it graduated on 24 Nov 2026; the results are for 2025–2027). The United States left ECLAC and ESCAP in 2026, but this does not matter here: it is outside both regions, so the region rule removes it. Open data points for a person, from the agents' notes: the ECA Southern Africa set (11 SRO countries or SADC 16), the ODA sets R496 and R497, the ITC 109-country set, Sudan in "sub-Saharan Africa" (UNODC), and the 2026 Water Conference hosts.
+
+What this means for the proposals below: section 2 numbers are from before this update. The "For <country>" section (built) now fills for missions countries; P6 and P3 still wait. P3 is easier now: the recurring sets match official groups.
+
 ## 1. How the code builds the list (as of commit 1c309e0 + dirty tree)
 
 - `src/app/secretariat/results/page.tsx` → `SecretariatOverview.tsx` builds 951 results from `indexedBudgetResults` (PPB 2027). `locations` comes from `taggedEntities` (`src/lib/tagged-budget-results.ts`) = `data/oict-result-tags-2027.json` (838 rows, from the external tag dashboard) + `data/result-tag-overrides.json`. No tag row → `locations: null`.

@@ -44,8 +44,9 @@ const results = snapshot.entities.flatMap((entity) =>
   ),
 );
 
-/** The raw tag rows with the key of their budget result. */
-const rows = tags.map((tag) => {
+/** Every budget result with its raw tag row, or null when it has none. */
+const tagByResult = new Map();
+for (const tag of tags) {
   const [match, ...more] = results.filter(
     ({ entity, key }) =>
       entity === tag.entity &&
@@ -54,12 +55,17 @@ const rows = tags.map((tag) => {
       key.title === tag.title,
   );
   assert.ok(match && more.length === 0, `tag ${tag.id} resolves once`);
-  return {
-    key: match.key,
-    result: match.result,
-    tag: { beneficiaries: tag.beneficiaries, locations: tag.locations },
-  };
-});
+  assert.ok(!tagByResult.has(match), `tag ${tag.id} is the only row`);
+  tagByResult.set(match, {
+    beneficiaries: tag.beneficiaries,
+    locations: tag.locations,
+  });
+}
+const rows = results.map((match) => ({
+  key: match.key,
+  result: match.result,
+  tag: tagByResult.get(match) ?? null,
+}));
 
 const key = (title, subprogramme = 1) => ({
   symbol: "A/81/6 (Sect. 99)",
@@ -100,21 +106,41 @@ test("an override replaces one tag value and leaves the input unchanged", () => 
   assert.deepEqual(removed[0].beneficiaries, []);
 });
 
+test("an override with raw null adds a tag to a result without a tag row", () => {
+  const untagged = [...sample.slice(0, 2), { key: key("three"), tag: null }];
+  const add = override({ key: key("three"), raw: null, corrected: ["SD"] });
+  const out = applyTagOverrides(untagged, [add]);
+  assert.deepEqual(out[2], { beneficiaries: [], locations: ["SD"] });
+  assert.equal(applyTagOverrides(untagged, [])[2], null);
+  assert.throws(
+    () => applyTagOverrides(untagged, [override({ key: key("three") })]),
+    /has no tag row/,
+  );
+  assert.throws(
+    () => applyTagOverrides(untagged, [override({ raw: null })]),
+    /raw tag changed/,
+  );
+  assert.throws(
+    () => applyTagOverrides(untagged, [{ ...add, corrected: null }]),
+    /equals the raw value|needs a value/,
+  );
+});
+
 test("an override fails loudly unless it matches exactly one unchanged tag", () => {
   assert.throws(
     () => applyTagOverrides(sample, [override({ key: key("none") })]),
-    /matches 0 tagged results/,
+    /matches 0 results/,
   );
   assert.throws(
     () =>
       applyTagOverrides(sample, [
         override({ key: key("two"), raw: "global", corrected: ["PY"] }),
       ]),
-    /matches 2 tagged results/,
+    /matches 2 results/,
   );
   assert.throws(
     () => applyTagOverrides(sample, [override({ key: key("one", 2) })]),
-    /matches 0 tagged results/,
+    /matches 0 results/,
   );
   assert.throws(
     () => applyTagOverrides(sample, [override({ raw: ["PY"] })]),
@@ -144,7 +170,7 @@ test("every stored override applies to the current tags and quotes its result", 
     assert.match(item.date, /^\d{4}-\d{2}-\d{2}$/);
     const i = byKey.get(label);
     assert.notEqual(i, undefined, label);
-    assert.deepEqual(out[i][item.field], item.corrected ?? []);
+    assert.deepEqual(out[i]?.[item.field], item.corrected ?? []);
     // The quote is the result's own text (title, narrative or a measure).
     const { result } = rows[i];
     const text = [

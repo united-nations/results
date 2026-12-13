@@ -26,11 +26,21 @@ export type TaggedEntity = {
 
 const budgetEntityIds = new Set(budgetEntities.map(({ id }) => id));
 
+const allEntries = [...indexedBudgetResults.values()].flat();
+const keyOf = (entry: (typeof allEntries)[number]): TagKey => ({
+  symbol: entry.symbol,
+  section: entry.location.section,
+  subprogramme: entry.reference.context.subprogramme?.number ?? null,
+  partKind: entry.kind,
+  title: entry.result.title,
+});
+
 // Each raw tag row with its budget result and the stable key that the
 // reviewed overrides use. A row of an office the budget does not have
 // (e.g. an office id renamed by a re-import) stops the build: its tags
 // would vanish from "For whom" and "Where".
-const rows = tags.map((tag) => {
+const tagged = new Map<(typeof allEntries)[number], TagValues>();
+for (const tag of tags) {
   if (!budgetEntityIds.has(tag.entity))
     throw new Error(
       `Tagged result ${tag.id} names the office "${tag.entity}", which the budget does not have. Run scripts/match-oict-results.mjs after updating the budget.`,
@@ -39,26 +49,26 @@ const rows = tags.map((tag) => {
     ({ kind, symbol, result }) =>
       kind === tag.kind && symbol === tag.symbol && result.title === tag.title,
   );
-  if (matches.length !== 1) {
+  if (matches.length !== 1 || tagged.has(matches[0])) {
     throw new Error(
       `Cannot resolve tagged result ${tag.id}. Run scripts/match-oict-results.mjs after updating the budget.`,
     );
   }
-  const [entry] = matches;
-  const key: TagKey = {
-    symbol: entry.symbol,
-    section: entry.location.section,
-    subprogramme: entry.reference.context.subprogramme?.number ?? null,
-    partKind: entry.kind,
-    title: entry.result.title,
-  };
-  const values: TagValues = {
+  tagged.set(matches[0], {
     beneficiaries: tag.beneficiaries,
     locations:
       tag.locations === "global" ? "global" : (tag.locations as string[]),
-  };
-  return { entity: tag.entity, entry, key, tag: values };
-});
+  });
+}
+
+// Every budget result, with its raw tag or null when it has no tag row; the
+// overrides can add a tag to such a result (see result-tag-overrides.ts).
+const rows = allEntries.map((entry) => ({
+  entity: entry.reference.entity,
+  entry,
+  key: keyOf(entry),
+  tag: tagged.get(entry) ?? null,
+}));
 
 // The JSON shape is checked field by field in applyTagOverrides.
 const corrected = applyTagOverrides(
@@ -67,7 +77,10 @@ const corrected = applyTagOverrides(
 );
 
 const rowsByEntity = Map.groupBy(
-  rows.map((row, i) => ({ ...row, tag: corrected[i] })),
+  rows.flatMap((row, i) => {
+    const tag = corrected[i];
+    return tag ? [{ ...row, tag }] : [];
+  }),
   ({ entity }) => entity,
 );
 export const taggedEntities: TaggedEntity[] = [];
