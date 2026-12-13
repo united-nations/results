@@ -1,14 +1,3 @@
-import {
-  PanelDisclosure,
-  PanelItem,
-  PanelLink,
-  PanelLinks,
-  PanelList,
-  PanelMeta,
-  PanelSection,
-  PanelSections,
-  PanelText,
-} from "@/components/look/PanelKit";
 import { DownloadsButton } from "@/components/site/DownloadsButton";
 import {
   downloadFileName,
@@ -19,7 +8,7 @@ import {
 import manifest from "@/lib/downloads/manifest.json";
 import { withBasePath } from "@/lib/paths";
 
-/* Sizes, row counts, tables, source, licence and notes come from
+/* Sizes, row counts and the data version come from
  * src/lib/downloads/manifest.json (scripts/write-downloads-manifest.mjs;
  * tests/downloads.test.mjs checks it against the files). The page never
  * builds a file. */
@@ -107,131 +96,55 @@ function fileOf(set: DownloadSetId, format: DownloadFormat) {
 
 /** "Download data": one pill at the bottom of a page (above "Further
  * resources"), the same ActionPill as "Browse by budget section". It opens
- * the site's side panel with the files, their sizes and contents, the
- * source, the licence and the notes. Without script the pill does
- * nothing, so a <noscript> line gives the three plain file links. */
+ * a small menu with the three files and their sizes. Without script the
+ * pill does nothing, so a <noscript> line gives the three plain file
+ * links. */
 export function DataDownloads({ set }: { set: DownloadSetId }) {
   const entry = setEntry(set);
   const { title } = downloadSets[set];
+  const options = formats.map(({ format, label, use, what }) => {
+    const { file, href, bytes } = fileOf(set, format);
+    return {
+      label,
+      file,
+      href,
+      detail: `${what(set)} · ${formatFileSize(bytes)} · ${use}`,
+    };
+  });
   return (
     <div
       id="download"
       className="mt-12 flex flex-wrap items-center gap-x-4 gap-y-2"
     >
       <DownloadsButton
-        eyebrow={title}
-        title="Download the data"
-        meta={<>Data version: {entry.dataVersion}</>}
-      >
-        <DownloadsPanelBody set={set} />
-      </DownloadsButton>
+        label={`Files: ${title}`}
+        options={options}
+        note={
+          <>
+            {contents[set](entry.rows)} Filters on this page do not change
+            the files. Data version: {entry.dataVersion}.
+          </>
+        }
+      />
       <p className="text-sm text-muted-foreground">Excel, CSV or JSON</p>
       <noscript>
         <p className="w-full text-sm text-foreground/80">
           Files:{" "}
-          {formats.map(({ format, label }, index) => {
-            const { file, href, bytes } = fileOf(set, format);
-            return (
-              <span key={format}>
-                {index > 0 && " · "}
-                <a
-                  href={href}
-                  download={file}
-                  className="font-medium text-un-blue-text underline underline-offset-4"
-                >
-                  {label}
-                </a>{" "}
-                ({formatFileSize(bytes)})
-              </span>
-            );
-          })}
+          {options.map(({ label, file, href, detail }, index) => (
+            <span key={file}>
+              {index > 0 && " · "}
+              <a
+                href={href}
+                download={file}
+                className="font-medium text-un-blue-text underline underline-offset-4"
+              >
+                {label}
+              </a>{" "}
+              ({detail})
+            </span>
+          ))}
         </p>
       </noscript>
     </div>
-  );
-}
-
-/** The body of the download panel (PanelKit parts only). */
-export function DownloadsPanelBody({ set }: { set: DownloadSetId }) {
-  const entry = setEntry(set);
-  const { title } = downloadSets[set];
-  const main = entry.tables.find(({ key }) => key === entry.main);
-  if (!main) throw new Error(`Downloads "${set}": no main table ${entry.main}`);
-  return (
-    <PanelSections>
-      <PanelSection question="What do the files hold?">
-        <PanelText lead>{contents[set](entry.rows)}</PanelText>
-        <PanelMeta>Filters on this page do not change the files.</PanelMeta>
-      </PanelSection>
-      <PanelSection question="Which file do you need?">
-        <PanelLinks label={`Files: ${title}`}>
-          {formats.map(({ format, label, use, what }) => {
-            const { file, href, bytes } = fileOf(set, format);
-            return (
-              <PanelLink
-                key={format}
-                href={href}
-                download={file}
-                description={
-                  <>
-                    {what(set)}
-                    <span aria-hidden> · </span>
-                    <span className="sr-only">, </span>
-                    {formatFileSize(bytes)}
-                    <span aria-hidden> · </span>
-                    <span className="sr-only">, </span>
-                    {use}
-                  </>
-                }
-              >
-                {label}
-              </PanelLink>
-            );
-          })}
-        </PanelLinks>
-      </PanelSection>
-      <PanelSection
-        question="What is in each table?"
-        hint={`${entry.tables.length} tables`}
-      >
-        <PanelList>
-          {entry.tables.map(({ key, sheet, description, jsonOnly }) => (
-            <PanelItem
-              key={key}
-              meta={
-                <>
-                  {n(entry.rows[key])} rows
-                  {jsonOnly && " · in the JSON file only"}
-                  {key === entry.main && " · the CSV file holds this table"}
-                </>
-              }
-            >
-              <strong>{sheet}</strong>: {description}
-            </PanelItem>
-          ))}
-        </PanelList>
-        <PanelMeta>
-          The Excel file also has an “About” sheet and a “Columns” sheet that
-          explains each column. The JSON file has the same in “about”. The CSV
-          file has the main table only ({main.sheet}).
-        </PanelMeta>
-      </PanelSection>
-      <PanelSection question="Where does the data come from?">
-        <PanelText>
-          <p>{entry.source}</p>
-          <p className="mt-3">{entry.licence}</p>
-        </PanelText>
-      </PanelSection>
-      <PanelDisclosure
-        question="What must you know before you use the data?"
-        hint={`${entry.notes.length} notes`}
-      >
-        <PanelList>
-          {entry.notes.map((note) => (
-            <PanelItem key={note}>{note}</PanelItem>
-          ))}
-        </PanelList>
-      </PanelDisclosure>
-    </PanelSections>
   );
 }

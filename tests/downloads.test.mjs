@@ -471,10 +471,10 @@ test("file names parse back; unknown names fail", () => {
   );
 });
 
-test("the download pill, its panel and the no-script links", async () => {
+test("the download pill, its menu and the no-script links", async () => {
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { createElement } = await import("react");
-  const { DataDownloads, DownloadsPanelBody, formatFileSize } = await moduleAt(
+  const { DataDownloads, formatFileSize } = await moduleAt(
     "src/components/site/DataDownloads.tsx",
   );
   assert.equal(formatFileSize(49_189), "49 KB");
@@ -486,38 +486,23 @@ test("the download pill, its panel and the no-script links", async () => {
       html.includes(`href="/downloads/un-secretariat-results-2027.${format}"`),
     );
 
-  // The page: one closed pill (as "Browse by budget section"), no big
-  // section; the plain links only inside <noscript>.
+  // The page: one closed menu pill (as "Browse by budget section"), no
+  // side panel, no big section; the plain links only inside <noscript>.
   const page = renderToStaticMarkup(
     createElement(DataDownloads, { set: "secretariat-results" }),
   );
-  assert.match(page, /<button type="button"[^>]*aria-haspopup="dialog"/);
+  assert.match(page, /<button type="button"[^>]*aria-haspopup="menu"/);
   assert.match(page, /aria-expanded="false"/);
   assert.match(page, /data-variant="primary"/);
   assert.match(page, />Download data</);
-  assert.doesNotMatch(page, /<section|<h2/);
+  assert.doesNotMatch(page, /<section|<h2|role="dialog"/);
   const noscript = page.match(/<noscript>([\s\S]*)<\/noscript>/)?.[1];
   assert.ok(noscript, "no <noscript> links");
   assert.ok(files(noscript));
+  assert.equal((noscript.match(/ download="/g) ?? []).length, 3);
+  assert.match(noscript, /1\.5 MB/);
   assert.ok(!files(page.replace(noscript, "")));
-
-  // The panel body: download links with sizes, tables, source, licence,
-  // notes.
-  const panel = renderToStaticMarkup(
-    createElement(DownloadsPanelBody, { set: "secretariat-results" }),
-  );
-  assert.ok(files(panel));
-  assert.equal((panel.match(/ download="/g) ?? []).length, 3);
-  assert.match(panel, /All 951 results/);
-  assert.match(panel, /Filters on this page do not change the files/);
-  assert.match(panel, /1\.5 MB/);
-  assert.match(panel, /Figure data/);
-  assert.match(panel, /in the JSON file only|the CSV file holds this table/);
-  assert.match(panel, /MIT licence/);
-  assert.match(panel, /aria-expanded="false"/); // the notes start closed
-  assert.doesNotMatch(panel, /target="_blank"/);
-  for (const html of [page, panel])
-    assert.doesNotMatch(html, /spending|spent/i);
+  assert.doesNotMatch(page, /target="_blank"|spending|spent/i);
 });
 
 test("no text claims a person checked the AI extraction", () => {

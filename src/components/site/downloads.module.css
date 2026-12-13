@@ -1,0 +1,59 @@
+/* DownloadsButton: the file menu of the "Download data" pill. */
+.trigger svg {
+  transition: transform var(--duration-fast, 150ms) var(--ease-out, ease-out);
+}
+.trigger[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+
+.menu {
+  z-index: 60;
+  min-width: 16rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.375rem;
+  border-radius: var(--radius-tile, 12px);
+  border: 1px solid var(--border);
+  background: white;
+  box-shadow: var(--shadow-lift);
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+}
+.item[data-highlighted] {
+  background: var(--surface-warm-strong, #f3efe8);
+}
+.label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.detail {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.note {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.75rem 0.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu[data-state="open"] {
+    animation: downloads-menu-in var(--duration-fast, 150ms)
+      var(--ease-out, ease-out);
+  }
+}
+@keyframes downloads-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
