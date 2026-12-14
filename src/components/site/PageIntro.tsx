@@ -3,18 +3,9 @@ import { SecondaryHeader } from "@un-eosg/ui/components/secondary-header";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { CarryLink } from "./CarryLink";
-import { pageTitles, type PageTitle } from "./page-titles";
+import { pageTitles } from "./page-titles";
 import { isCurrentPage, siteSections, type SiteSection } from "./sections";
 import styles from "./site.module.css";
-
-function Title({ title }: { title: PageTitle }) {
-  return (
-    <>
-      {title.strong}
-      <span className="font-light">{title.rest}</span>
-    </>
-  );
-}
 
 /** The intro of the Secretariat and UN System pages: the sister-site
  * pattern, underline tabs (shared SecondaryHeader) and then the page
@@ -64,9 +55,8 @@ export function SectionIntro({
         }}
       />
       <div className={cn(pageContainer, styles.pageHead)}>
-        <h1 className={styles.pageTitle}>
-          <Title title={title} />
-        </h1>
+        <h1 className={styles.pageTitle}>{title.title}</h1>
+        <p className={styles.pageLead}>{title.lead}</p>
       </div>
     </div>
   );

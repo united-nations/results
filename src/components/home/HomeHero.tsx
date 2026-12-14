@@ -12,7 +12,7 @@ import { HOME_COPY, HOME_DATA } from "./sources";
 const priorityAreas = "/secretariat/results/";
 
 const intro =
-  "What the UN Secretariat set out to do in its nine priority areas, and what it achieved, year by year.";
+  "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
 
 /** Opening: what the site is, and the nine priority areas of the UN
  * Secretariat as a photo mosaic (annual report photos, credits shown). Each
@@ -55,7 +55,7 @@ export function HomeHero({ data }: { data: HomeData }) {
         className="max-w-5xl text-3xl font-bold tracking-tight text-balance md:text-4xl"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        What the UN does, for whom, and what it achieves
+        See what the UN achieves, and for whom.
       </h1>
       {/* The sister-site title with the intro under it (owner, 10 Dec
           2026: the only home header). */}

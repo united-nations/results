@@ -345,6 +345,16 @@
     line-height: 2.5rem;
   }
 }
+/* The lead under the title: the sister-site lead (as .sisterLead of the
+   home page), at most two lines. */
+.pageLead {
+  max-width: 48rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--foreground);
+  text-wrap: pretty;
+}
 /* The title block below the tab row (white, no band). */
 .pageHead {
   padding-top: 2rem;
