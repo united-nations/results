@@ -267,11 +267,7 @@ export default function View({ context, sections }: DeliverableViewProps) {
       aria-label="UN Secretariat deliverables in numbers"
       className="pt-8 pb-16"
     >
-      <p className="text-[15px] text-muted-foreground">
-        {countsLine(filter.matches)}.
-      </p>
       <DeliverableSentence
-        className="mt-6"
         variant="compact"
         sticky
         filter={filter}
@@ -281,8 +277,13 @@ export default function View({ context, sections }: DeliverableViewProps) {
         noun={["output", "outputs"]}
       />
 
+      {/* Under the filter, as the count line of the results page. */}
+      <p className="mt-8 text-[15px] text-muted-foreground">
+        {countsLine(filter.matches)}.
+      </p>
+
       {parts.length > 0 && (
-        <div className="mt-12">
+        <div className="mt-6">
           <HeroFigures
             parts={parts}
             onOpen={(type) =>

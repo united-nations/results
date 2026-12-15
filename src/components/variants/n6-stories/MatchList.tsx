@@ -517,22 +517,26 @@ function ReachList({
   const common = { query, edition, context };
   return (
     <div className="space-y-12 sm:space-y-14">
-      <ReachSection
-        id="place-heading"
-        heading={`${place.name} only`}
-        note={
-          only.length > 0
-            ? `${resultCountText(only.length)} for ${place.name} alone.`
-            : `No result is for ${place.name} alone.`
-        }
-        results={only}
-        {...common}
-      />
+      {/* No empty section: with no result for the country alone, the
+          shared section comes first and says so (owner review, 15 Dec). */}
+      {only.length > 0 && (
+        <ReachSection
+          id="place-heading"
+          heading={`${place.name} only`}
+          note={`${resultCountText(only.length)} for ${place.name} alone.`}
+          results={only}
+          {...common}
+        />
+      )}
       {shared.length > 0 && (
         <ReachSection
-          id="place-shared-heading"
+          id={only.length > 0 ? "place-shared-heading" : "place-heading"}
           heading={`${place.name} and other countries`}
-          note={`${resultCountText(shared.length)}, fewer countries first.`}
+          note={
+            only.length > 0
+              ? `${resultCountText(shared.length)}, fewer countries first.`
+              : `No result is for ${place.name} alone. ${resultCountText(shared.length)} that include it, fewer countries first.`
+          }
           results={shared}
           {...common}
         />
