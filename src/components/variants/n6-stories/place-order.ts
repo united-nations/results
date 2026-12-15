@@ -26,3 +26,30 @@ export function byFewerCountries<T extends Pick<ExplorerResult, "locations">>(
     )
     .map(({ result }) => result);
 }
+
+/** The list by reach for one country (country filter V1, owner, 15 Dec
+ * 2026): the matches for the country only, then those for it and other
+ * countries (fewer countries first). Every match of a country filter is
+ * tagged with that country, so the two parts hold every match. */
+export function reachSections<T extends Pick<ExplorerResult, "locations">>(
+  order: readonly T[],
+) {
+  const only: T[] = [];
+  const shared: T[] = [];
+  for (const result of byFewerCountries(order)) {
+    const count = countryCount(result);
+    if (count === null)
+      throw new Error(
+        "A result without countries matches a country as the place",
+      );
+    (count === 1 ? only : shared).push(result);
+  }
+  return { only, shared };
+}
+
+/** "318 global results are not tied to one country." */
+export function globalLineText(count: number) {
+  return count === 1
+    ? "1 global result is not tied to one country."
+    : `${count.toLocaleString("en")} global results are not tied to one country.`;
+}

@@ -504,13 +504,18 @@ function ProgrammePanelBody({
         />
         <PanelSection
           id="programme-results"
-          question="What did it achieve?"
+          question="Selected results"
           hint={
             results.length === unit.results.length
               ? `${resultCountText(results.length)} · ${achievedCount(results).toLocaleString("en")} achieved in ${edition - 2}`
               : `${results.length.toLocaleString("en")} of ${resultCountText(unit.results.length)} match`
           }
         >
+          {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
+              about 4 results per programme, not all its work. */}
+          <p className="mb-4 text-[length:var(--panel-meta)] text-muted-foreground">
+            The programme budget reports a few results for each programme.
+          </p>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {results.map((result) => (
               <li

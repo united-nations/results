@@ -16,7 +16,7 @@ export type SentenceState = {
   kind: ResultKind | null;
   /** Priority area name; null: any topic. */
   topic: string | null;
-  /** Beneficiary tag, `memberStatesGroup` or `unclassified`; null: anyone. */
+  /** Beneficiary tag or `unclassified`; null: anyone. */
   who: string | null;
   /** Country code, `region:<name>`, `subregion:<name>`, `globalLocation` or
    * `unclassified`; null: anywhere. */
@@ -40,8 +40,18 @@ export const emptySentence: SentenceState = {
   query: "",
 };
 
-/** The "Member States" choice that covers all "Member States in …" tags. */
-export const memberStatesGroup = "__member-states";
+/** The one Member States group. The four regional tags ("Member States in
+ * Africa", …) are this group in the data (tagged-budget-results.ts); old
+ * links with a region or "member-states" open it. */
+export const memberStatesTag = "Member States";
+
+/** A `for=` value of an older link → today's group: "member-states" and
+ * "Member States in <region>" are "Member States". */
+export function currentWho(value: string) {
+  return value === "member-states" || /^member states in\b/i.test(value)
+    ? memberStatesTag
+    : value;
+}
 export const regionOrder = ["Africa", "Americas", "Asia", "Europe", "Oceania"];
 
 export function isSentenceSet(state: SentenceState) {
@@ -144,22 +154,16 @@ export function searchResults<
 export type SentenceIndex = {
   /** Place keys by result id. */
   places: Map<string, Set<string>>;
-  /** The "Member States in …" beneficiary tags. */
-  memberStateValues: string[];
 };
 
 export function buildSentenceIndex(
   results: Pick<ExplorerResult, "id" | "locations">[],
-  beneficiaryOptions: Pick<ExplorerOption, "value">[],
   regions: Record<string, CountryRegion>,
 ): SentenceIndex {
   return {
     places: new Map(
       results.map((result) => [result.id, placeKeys(result, regions)]),
     ),
-    memberStateValues: beneficiaryOptions
-      .map((option) => option.value)
-      .filter((value) => value.startsWith("Member States")),
   };
 }
 
@@ -182,12 +186,7 @@ export function matchesChoices(
   if (omit !== "topic" && topic && result.priority !== topic) return false;
   if (omit !== "who" && who) {
     const tags = result.beneficiaries;
-    const ok =
-      who === memberStatesGroup
-        ? tags.some((tag) => index.memberStateValues.includes(tag))
-        : who === unclassified
-          ? !tags.length
-          : tags.includes(who);
+    const ok = who === unclassified ? !tags.length : tags.includes(who);
     if (!ok) return false;
   }
   if (omit !== "where" && where && !index.places.get(result.id)?.has(where))
@@ -233,19 +232,13 @@ export function evaluateSentence<T extends Matchable>(
     rows: T[],
     values: (row: T) => Iterable<string>,
   ): ChoiceCounts => ({ total: rows.length, map: tally(rows.map(values)) });
-  const memberStates = (tags: string[]) =>
-    tags.some((tag) => index.memberStateValues.includes(tag))
-      ? [memberStatesGroup]
-      : [];
   return {
     matches: searched.filter((result) => matchesChoices(result, state, index)),
     counts: {
       kind: count(without("kind"), (row) => [statusKind(row)]),
       topic: count(without("topic"), (row) => [row.priority]),
       who: count(without("who"), (row) =>
-        row.beneficiaries.length
-          ? [...row.beneficiaries, ...memberStates(row.beneficiaries)]
-          : [unclassified],
+        row.beneficiaries.length ? row.beneficiaries : [unclassified],
       ),
       where: count(without("where"), (row) => index.places.get(row.id) ?? []),
       offices: count(without("offices"), (row) => row.budgetKeys),
@@ -506,14 +499,7 @@ export function sentenceToParams(
   if (state.kind) params.set("show", kindParam[state.kind]);
   if (state.topic) params.set("about", topicSlug(state.topic));
   if (state.who)
-    params.set(
-      "for",
-      state.who === memberStatesGroup
-        ? "member-states"
-        : state.who === unclassified
-          ? "none"
-          : state.who,
-    );
+    params.set("for", state.who === unclassified ? "none" : state.who);
   if (state.where)
     params.set(
       "in",
@@ -556,13 +542,7 @@ export function paramsToSentence(
           ? "planned"
           : null,
     topic: (topic && about && topicFromSlug(about)) || null,
-    who: !who
-      ? null
-      : who === "member-states"
-        ? memberStatesGroup
-        : who === "none"
-          ? unclassified
-          : who,
+    who: !who ? null : who === "none" ? unclassified : currentWho(who),
     where: !where
       ? null
       : where === "global"

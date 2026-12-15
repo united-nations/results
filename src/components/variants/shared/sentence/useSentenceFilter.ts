@@ -34,11 +34,11 @@ import {
   emptySentence,
   evaluateSentence,
   isSentenceSet,
-  memberStatesGroup,
   officeDisplay,
   paramsToSentence,
   sanitizeSentence,
   isBudgetLine,
+  matchesChoices,
   type SentenceValues,
   sentenceKeys,
   sentencePatch,
@@ -105,6 +105,9 @@ export type SentenceFilter = {
   commit: (source?: CommitSource) => void;
   /** Results that fit the current choices (deferred while typing). */
   matches: ExplorerResult[];
+  /** Results with global coverage that fit every other choice: with a
+   * country as the place they do not match, and the list offers them. */
+  globalMatches: ExplorerResult[];
   /** Per choice: results of each option with the other choices applied. */
   counts: SentenceCounts;
   /** Plain sentence of the current filter, e.g. "Results achieved in 2025
@@ -236,10 +239,7 @@ export function useSentenceFilter({
       }
     }
     const who = new Set<string>([unclassified]);
-    for (const option of filterOptions.beneficiary) {
-      who.add(option.value);
-      if (option.value.startsWith("Member States")) who.add(memberStatesGroup);
-    }
+    for (const option of filterOptions.beneficiary) who.add(option.value);
     return { who, where, offices: new Set(budgetTree.nodes.keys()) };
   }, [filterOptions, context.countryRegions, budgetTree]);
 
@@ -379,13 +379,8 @@ export function useSentenceFilter({
   const achievedYear = edition - 2;
 
   const index = useMemo(
-    () =>
-      buildSentenceIndex(
-        results,
-        filterOptions.beneficiary,
-        context.countryRegions,
-      ),
-    [results, filterOptions, context.countryRegions],
+    () => buildSentenceIndex(results, context.countryRegions),
+    [results, context.countryRegions],
   );
 
   const lookup = useMemo((): QueryLookup => {
@@ -420,6 +415,13 @@ export function useSentenceFilter({
   );
   const { matches, counts } = useMemo(
     () => evaluateSentence(searched, deferred, index),
+    [searched, deferred, index],
+  );
+  const globalMatches = useMemo(
+    () =>
+      searched.filter((result) =>
+        matchesChoices(result, { ...deferred, where: globalLocation }, index),
+      ),
     [searched, deferred, index],
   );
 
@@ -491,44 +493,20 @@ export function useSentenceFilter({
         count: counts.who.total,
       },
     ];
-    for (const option of filterOptions.beneficiary) {
-      const count = counts.who.map.get(option.value) ?? 0;
-      if (index.memberStateValues.includes(option.value)) {
-        if (option.value === index.memberStateValues[0])
-          list.push({
-            value: memberStatesGroup,
-            label: "Member States",
-            icon: beneficiaryIcon(index.memberStateValues[0]),
-            count: counts.who.map.get(memberStatesGroup) ?? 0,
-          });
-        list.push({
-          value: option.value,
-          label: beneficiaryLabel(option.value).replace(/^Member States /, ""),
-          secondary:
-            beneficiaryLabel(option.value) !== option.value
-              ? option.value
-              : undefined,
-          indent: true,
-          count,
-        });
-      } else
-        list.push({
-          value: option.value,
-          label: beneficiaryLabel(option.value),
-          secondary:
-            beneficiaryLabel(option.value) !== option.value &&
-            option.value !== unclassified
-              ? option.value
-              : undefined,
-          icon:
-            option.value === unclassified
-              ? undefined
-              : beneficiaryIcon(option.value),
-          count,
-        });
-    }
+    // One line per group, no second line (owner, 15 Dec 2026: the full
+    // tag name told the reader nothing new).
+    for (const option of filterOptions.beneficiary)
+      list.push({
+        value: option.value,
+        label: beneficiaryLabel(option.value),
+        icon:
+          option.value === unclassified
+            ? undefined
+            : beneficiaryIcon(option.value),
+        count: counts.who.map.get(option.value) ?? 0,
+      });
     return list;
-  }, [counts, filterOptions, index]);
+  }, [counts, filterOptions]);
 
   const regionTree = useMemo(() => {
     const tree = new Map<string, Set<string>>();
@@ -619,9 +597,7 @@ export function useSentenceFilter({
     ? "anyone"
     : state.who === unclassified
       ? "results without a beneficiary tag"
-      : state.who === memberStatesGroup
-        ? "Member States"
-        : beneficiaryLabel(state.who);
+      : beneficiaryLabel(state.who);
   const whereDisplay = !state.where
     ? "anywhere"
     : state.where === globalLocation
@@ -676,6 +652,7 @@ export function useSentenceFilter({
     reset,
     commit,
     matches,
+    globalMatches,
     counts,
     description,
     phrase,

@@ -2,15 +2,16 @@ import type { BudgetLevel } from "./model";
 
 /** Query keys of the page-level panel: `?result=<id>` for a result,
  * `?programme=<unitKey>` for a programme, `?office=<section>:<office>`
- * for an office ("3:dppa") and `?section=<number>` for a budget section
- * ("3", "29A") in the budget panel. Written with replace (no history
- * entry), like `?org=` and `?country=` elsewhere on the site. The budget
- * browser ("Browse by budget section") has no key. */
+ * for an office ("3:dppa"), `?section=<number>` for a budget section
+ * ("3", "29A") and `?budget=1` for the budget browser ("By budget
+ * section"; the page lead links to it). Written with replace (no history
+ * entry), like `?org=` and `?country=` elsewhere on the site. */
 export const panelParamKeys = [
   "result",
   "programme",
   "office",
   "section",
+  "budget",
 ] as const;
 
 type PanelLevel = Extract<
@@ -19,12 +20,14 @@ type PanelLevel = Extract<
   | { kind: "unit" }
   | { kind: "office" }
   | { kind: "section" }
+  | { kind: "budget" }
 >;
 
 const sectionPrefix = "section:";
 
 /** The panel the URL names, or null. With several keys, the deepest level
- * wins (result, then programme, office, section: the panel on top). Ids
+ * wins (result, then programme, office, section, budget: the panel on
+ * top). `?budget=` with any value but empty opens the browser. Ids
  * are not checked here: the view fails loudly on an unknown one; a
  * malformed office value (no "<section>:<office>") throws. */
 export function panelFromSearch(search: string): PanelLevel | null {
@@ -47,7 +50,8 @@ export function panelFromSearch(search: string): PanelLevel | null {
     };
   }
   const section = params.get("section");
-  return section ? { kind: "section", id: `${sectionPrefix}${section}` } : null;
+  if (section) return { kind: "section", id: `${sectionPrefix}${section}` };
+  return params.get("budget") ? { kind: "budget" } : null;
 }
 
 /** "section:3" → "3". */
@@ -70,14 +74,14 @@ export function panelPatch(
         ? `${sectionNumber(level.section)}:${level.entity}`
         : null,
     section: level?.kind === "section" ? sectionNumber(level.id) : null,
+    // A part of the browser (`part`) is not kept: the link opens the top.
+    budget: level?.kind === "budget" ? "1" : null,
   };
 }
 
 /** The link to the panel of `level` on the Results page (for "Copy link"
- * where the page does not write the panel key into its own URL), or
- * undefined for a level without a key (the budget browser). */
-export function panelHref(level: BudgetLevel): string | undefined {
-  if (level.kind === "budget") return undefined;
+ * where the page does not write the panel key into its own URL). */
+export function panelHref(level: BudgetLevel): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(panelPatch(level)))
     if (value !== null) params.set(key, value);
@@ -95,20 +99,20 @@ export type PanelSync =
 
 /** What Back/Forward (popstate) does to the panels, so the screen matches
  * the URL: open the panel the URL names (as a new stack) unless it is
- * already on top; close a panel with a key that the URL no longer names;
- * keep anything else (the budget browser has no key). */
+ * already on top; close the panel when the URL names none. A part of the
+ * budget browser counts as the browser (the key does not keep the part). */
 export function panelOnPopstate(
   search: string,
   top: BudgetLevel | undefined,
 ): PanelSync {
   const level = panelFromSearch(search);
   if (level)
-    return top && sameLevel(top, level)
+    return top &&
+      (sameLevel(top, level) ||
+        (top.kind === "budget" && level.kind === "budget"))
       ? { action: "keep" }
       : { action: "open", level };
-  return top && top.kind !== "budget"
-    ? { action: "close" }
-    : { action: "keep" };
+  return top ? { action: "close" } : { action: "keep" };
 }
 
 /** Id of the element that gets focus when a panel opened from the URL

@@ -30,7 +30,23 @@ test("?programme=<unitKey> names the programme panel", () => {
   });
 });
 
-const none = { result: null, programme: null, office: null, section: null };
+const none = {
+  result: null,
+  programme: null,
+  office: null,
+  section: null,
+  budget: null,
+};
+
+test("?budget=1 names the budget browser (plan of 15 Dec 2026, §3.4)", () => {
+  assert.deepEqual(panelFromSearch("?budget=1"), { kind: "budget" });
+  assert.equal(panelFromSearch("?budget="), null);
+  // A deeper level is the panel on top.
+  assert.deepEqual(panelFromSearch("?budget=1&section=3"), {
+    kind: "section",
+    id: "section:3",
+  });
+});
 
 test("?office=<section>:<office> and ?section=<number> name the budget panels (r11)", () => {
   assert.deepEqual(panelFromSearch("?office=3%3Adppa"), {
@@ -75,7 +91,12 @@ test("the patch writes the panel on top and removes the other keys", () => {
     panelPatch({ kind: "office", section: "section:3", entity: "dppa" }),
     { ...none, office: "3:dppa" },
   );
-  assert.deepEqual(panelPatch({ kind: "budget" }), none);
+  assert.deepEqual(panelPatch({ kind: "budget" }), { ...none, budget: "1" });
+  // A part of the browser opens the top of it.
+  assert.deepEqual(panelPatch({ kind: "budget", part: "VI" }), {
+    ...none,
+    budget: "1",
+  });
   assert.throws(() => panelPatch({ kind: "section", id: "3" }), /section id/);
 });
 
@@ -88,8 +109,7 @@ test("the copy link of a panel opened outside the Results page", () => {
     panelHref({ kind: "office", section: "section:3", entity: "dppa" }),
     "/secretariat/results/?office=3%3Adppa",
   );
-  // The budget browser has no key: no link (no share button).
-  assert.equal(panelHref({ kind: "budget" }), undefined);
+  assert.equal(panelHref({ kind: "budget" }), "/secretariat/results/?budget=1");
 });
 
 test("Back/Forward opens or closes the panel to match the URL", () => {
@@ -122,7 +142,19 @@ test("Back/Forward opens or closes the panel to match the URL", () => {
     action: "open",
     level: { kind: "section", id: "section:3" },
   });
-  // No key: close a panel that has one; keep the budget browser (no key).
+  // The budget browser, also at a part, is the one the URL names.
+  assert.deepEqual(panelOnPopstate("?budget=1", { kind: "budget" }), {
+    action: "keep",
+  });
+  assert.deepEqual(
+    panelOnPopstate("?budget=1", { kind: "budget", part: "VI" }),
+    { action: "keep" },
+  );
+  assert.deepEqual(panelOnPopstate("?budget=1", undefined), {
+    action: "open",
+    level: { kind: "budget" },
+  });
+  // No key: close the panel.
   assert.deepEqual(panelOnPopstate("?for=none", result), { action: "close" });
   assert.deepEqual(panelOnPopstate("", unit), { action: "close" });
   assert.deepEqual(panelOnPopstate("", office), { action: "close" });
@@ -130,7 +162,7 @@ test("Back/Forward opens or closes the panel to match the URL", () => {
     action: "close",
   });
   assert.deepEqual(panelOnPopstate("", { kind: "budget" }), {
-    action: "keep",
+    action: "close",
   });
   assert.deepEqual(panelOnPopstate("", undefined), { action: "keep" });
 });

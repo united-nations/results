@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { CircleDashed, Globe, MapPin } from "lucide-react";
+import { CircleDashed, Globe, MapPin, MapPinOff } from "lucide-react";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -21,7 +21,8 @@ import { FigureSummary } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { ResultDetailPanel } from "./ResultDetailPanel";
 import { VerdictLine } from "./TargetBar";
-import { resultWhere } from "./world";
+import { resultReach } from "./world";
+import { useReachPlace } from "./reach-place";
 import styles from "./card.module.css";
 
 export type ResultCardProps = {
@@ -86,9 +87,16 @@ export function ResultCard({
   const title = formatBudgetHeading(resultTitles(result).title);
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
-  const where = resultWhere(result.locations, context);
+  // The reach badge (every card): "Global", "No specific place", the
+  // countries, or "Argentina + 4 others" under a country filter.
+  const where = resultReach(result.locations, context, useReachPlace());
   const highlight = result.highlight;
-  const PlaceIcon = where?.kind === "global" ? Globe : MapPin;
+  const PlaceIcon =
+    where.kind === "global"
+      ? Globe
+      : where.kind === "none"
+        ? MapPinOff
+        : MapPin;
   // A plan-format result's value is a performance measure (D1). Figure
   // cards say so, with the year last; statement cards show no label, so
   // no card leads with a year after its title (owner, V8 M1). The panel
@@ -202,19 +210,18 @@ export function ResultCard({
             {programme.acronym && (
               <span className={styles.acronym}>{programme.acronym}</span>
             )}
-            {where && (
-              <span
-                className={styles.where}
-                title={oictWhereText(where) ?? undefined}
-              >
-                <PlaceIcon aria-hidden className={styles.placeIcon} />
-                <span className={styles.whereText}>{where.label}</span>
-                {/* The tooltip in words for screen readers (R8). */}
-                {oictWhereText(where) && (
-                  <span className="sr-only"> ({oictWhereText(where)})</span>
-                )}
-              </span>
-            )}
+            <span
+              className={styles.where}
+              data-reach={where.kind}
+              title={oictWhereText(where) ?? undefined}
+            >
+              <PlaceIcon aria-hidden className={styles.placeIcon} />
+              <span className={styles.whereText}>{where.label}</span>
+              {/* The tooltip in words for screen readers (R8). */}
+              {oictWhereText(where) && (
+                <span className="sr-only"> ({oictWhereText(where)})</span>
+              )}
+            </span>
           </span>
         </span>
       </button>

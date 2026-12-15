@@ -61,7 +61,7 @@ const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** "Copy link" of a budget panel: the Results page writes the panel key
- * (?section=, ?office=, ?programme=) into its URL, so the current address
+ * (?budget=1, ?section=, ?office=, ?programme=) into its URL, so the current address
  * is the link (it keeps the filters). */
 const copyLink = (label: string) => ({ label });
 
@@ -857,6 +857,7 @@ export function BudgetPanel({
       backLabel="Back"
       returnFocus={returnFocus}
       level="Programme budget"
+      share={copyLink("Copy link to the budget sections")}
       title="Browse by budget section"
       color={budgetInk}
       subtitle={

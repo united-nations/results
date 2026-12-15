@@ -68,3 +68,31 @@ export function resultWhere(
         : `${codes.length} countries`,
   };
 }
+
+/** The place filter's country, for the reach badge; null: none. */
+export type ReachPlace = { code: string; name: string } | null;
+
+export type Reach = Where | { kind: "none"; label: string; codes: [] };
+
+/** The reach badge of a card (owner, 15 Dec 2026, country filter V1):
+ * "Global", "No specific place", or the countries. With one country as
+ * the place filter, a result for it and others says "Argentina + 4
+ * others", so the reader sees how specific it is. */
+export function resultReach(
+  locations: ExplorerResult["locations"],
+  context: SecretariatContext,
+  place: ReachPlace = null,
+): Reach {
+  const where = resultWhere(locations, context);
+  if (!where) return { kind: "none", label: "No specific place", codes: [] };
+  if (where.kind !== "places" || !place || !where.codes.includes(place.code))
+    return where;
+  const others = where.codes.length - 1;
+  return {
+    ...where,
+    label:
+      others === 0
+        ? place.name
+        : `${place.name} + ${others} ${others === 1 ? "other" : "others"}`,
+  };
+}

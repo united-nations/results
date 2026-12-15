@@ -818,8 +818,9 @@ function MobileSummary({ filter }: { filter: Filter }) {
 }
 
 /** Chips with the sentence words; one summary button below 1100px, where
- * the chips would not fit. */
-function CompactRow({ filter }: { filter: Filter }) {
+ * the chips would not fit. `aside`: a control after the count (e.g. "By
+ * budget section"). */
+function CompactRow({ filter, aside }: { filter: Filter; aside?: ReactNode }) {
   const count = filter.matches.length;
   return (
     <>
@@ -846,6 +847,7 @@ function CompactRow({ filter }: { filter: Filter }) {
           />{" "}
           {resultsWord(count)}
         </span>
+        {aside}
         <ResetButton filter={filter} source="compact" iconOnly />
       </div>
     </>
@@ -855,9 +857,11 @@ function CompactRow({ filter }: { filter: Filter }) {
 function Compact({
   filter,
   className,
+  aside,
 }: {
   filter: Filter;
   className?: string;
+  aside?: ReactNode;
 }) {
   return (
     <div
@@ -868,7 +872,7 @@ function Compact({
         className,
       )}
     >
-      <CompactRow filter={filter} />
+      <CompactRow filter={filter} aside={aside} />
       <LiveSummary filter={filter} />
     </div>
   );
@@ -896,14 +900,17 @@ export function SentenceFilter({
   variant = "hero",
   stickyCompact = false,
   className,
+  aside,
 }: {
   filter: Filter;
   variant?: "hero" | "compact";
   stickyCompact?: boolean;
   className?: string;
+  /** Compact only: a control after the count, before Reset. */
+  aside?: ReactNode;
 }) {
   if (variant === "compact")
-    return <Compact filter={filter} className={className} />;
+    return <Compact filter={filter} className={className} aside={aside} />;
   if (!stickyCompact) return <Hero filter={filter} className={className} />;
   return <HeroWithStickyBar filter={filter} className={className} />;
 }

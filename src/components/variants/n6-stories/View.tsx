@@ -10,7 +10,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
 import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
@@ -31,6 +33,8 @@ import {
   type OpenResult,
 } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
+import { ReachPlaceProvider } from "../shared/card/reach-place";
+import { placeVersionFrom } from "../ResultsPrototypeBar";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { officeLevelFor } from "./office-level";
@@ -44,7 +48,6 @@ import {
 } from "./panel-url";
 import { AreaStrip } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
-import { budgetDocumentSymbol } from "@/lib/budget-citation";
 import { Story } from "./Story";
 import { MatchList, listCountText, type AreaMatch } from "./MatchList";
 import {
@@ -357,6 +360,12 @@ export default function View(props: VariantProps) {
     (sum, group) => sum + group.results.length,
     0,
   );
+  // One country in the list by reach (country filter V1; the extended
+  // profile also has the layout before, ?view=areas): two sections
+  // instead of the area groups, so the strip, the dots and the "other
+  // areas" line have nothing to point to.
+  const reachList =
+    listMode && listPlace !== null && placeVersionFrom(search) === "reach";
 
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
@@ -655,224 +664,260 @@ export default function View(props: VariantProps) {
   return (
     <ResultNavProvider open={openResult}>
       <AllUnitsProvider units={allUnits}>
-        <div ref={root} className={styles.root}>
-          <StoryNav
-            stories={shown}
-            current={current}
-            visible={barVisible}
-            onJump={jump}
-            context={context}
-          />
+        {/* The reach badge of every card names the place filter's country
+            ("Argentina + 4 others"), also in the side panels. */}
+        <ReachPlaceProvider place={listMode ? listPlace : null}>
+          <div ref={root} className={styles.root}>
+            <StoryNav
+              stories={reachList ? [] : shown}
+              current={current}
+              visible={barVisible}
+              onJump={jump}
+              context={context}
+            />
 
-          {/* The compact sentence (C4), sticky under the site header, on a
+            {/* The compact sentence (C4), sticky under the site header, on a
             full-width band of the page colour with a hairline below, like
             the header (no shadow; see .stickyBar). */}
-          <div
-            ref={bar}
-            className={cn(styles.stickyBar, "sticky z-30 py-2")}
-            style={{ top: belowHeader }}
-          >
-            <SentenceFilter filter={filter} variant="compact" />
-          </div>
+            <div
+              ref={bar}
+              className={cn(styles.stickyBar, "sticky z-30 py-2")}
+              style={{ top: belowHeader }}
+            >
+              <SentenceFilter
+                filter={filter}
+                variant="compact"
+                aside={
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-label="By budget section"
+                    title="The same results by budget section"
+                    onClick={(event) =>
+                      openBudget({ kind: "budget" }, event.currentTarget)
+                    }
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:bg-un-blue-tint-50 focus-visible:outline-2 focus-visible:outline-un-blue"
+                  >
+                    <Landmark aria-hidden className="size-4" />
+                    <span className="max-sm:hidden">By budget section</span>
+                  </button>
+                }
+              />
+            </div>
 
-          {/* One compact pill per area, the same in both modes; the large
+            {/* One compact pill per area, the same in both modes; the large
             photo tiles are on the home page. In the list, the strip is
             its index and the count line its total. The list start: the
             page scrolls here after a change. */}
-          <div
-            ref={strip}
-            className="pt-6 pb-10 sm:pt-8"
-            style={{ scrollMarginTop: "4.5rem" }}
-          >
-            {listMode && listTotal > 0 && (
-              <p className="mb-4 text-sm text-foreground/75 tabular-nums">
-                {listCountText(listTotal, groups.length)}
-              </p>
-            )}
-            <AreaStrip
-              stories={stories}
-              counts={filter.ready ? counts : null}
-              muted={muted}
-              onJump={jump}
-            />
-          </div>
-
-          {listMode && groups.length === 0 ? (
-            // Nothing matches: say so plainly, with the way out.
-            <div className="border-t border-foreground/15 pt-8">
-              <p className="text-2xl font-light text-foreground">
-                {settled.query.trim()
-                  ? `No results for “${settled.query.trim()}”.`
-                  : "No results match this sentence."}
-              </p>
-              <p className="mt-2 text-base text-foreground/75">
-                Try other words, or change a blank in the sentence above.
-              </p>
-              <ActionPill
-                variant="primary"
-                className="mt-5"
-                onClick={() => filter.reset()}
-              >
-                Show all results
-              </ActionPill>
+            <div
+              ref={strip}
+              className="pt-6 pb-10 sm:pt-8"
+              style={{ scrollMarginTop: "4.5rem" }}
+            >
+              {listMode && listTotal > 0 && (
+                <p
+                  className={cn(
+                    "text-sm text-foreground/75 tabular-nums",
+                    !reachList && "mb-4",
+                  )}
+                >
+                  {listCountText(
+                    listTotal,
+                    groups.length,
+                    reachList ? listPlace.name : null,
+                  )}
+                </p>
+              )}
+              {!reachList && (
+                <AreaStrip
+                  stories={stories}
+                  counts={filter.ready ? counts : null}
+                  muted={muted}
+                  onJump={jump}
+                />
+              )}
             </div>
-          ) : listMode ? (
-            <MatchList
-              groups={groups}
-              place={listPlace}
-              query={settled.query.trim()}
-              // The settled group (the list's); the bar's label only when
-              // the bar shows the same group.
-              forWhom={
-                settled.who === null
-                  ? null
-                  : settled.who === filter.state.who
-                    ? filter.display.who
-                    : beneficiaryLabel(settled.who)
-              }
-              onBudget={openBudget}
-              edition={edition}
-              budget={budget}
-              mandates={mandates}
-              context={context}
-            />
-          ) : (
-            stories.map((story) => (
-              <Story
-                key={story.id}
-                story={story}
-                ready={filter.ready}
-                onChooseWho={chooseWho}
+
+            {listMode && groups.length === 0 ? (
+              // Nothing matches: say so plainly, with the way out.
+              <div className="border-t border-foreground/15 pt-8">
+                <p className="text-2xl font-light text-foreground">
+                  {settled.query.trim()
+                    ? `No results for “${settled.query.trim()}”.`
+                    : "No results match this sentence."}
+                </p>
+                <p className="mt-2 text-base text-foreground/75">
+                  Try other words, or change a blank in the sentence above.
+                </p>
+                <ActionPill
+                  variant="primary"
+                  className="mt-5"
+                  onClick={() => filter.reset()}
+                >
+                  Show all results
+                </ActionPill>
+                {settled.query.trim() && (
+                  <p className="mt-5 text-base">
+                    <SearchEverywhereButton query={settled.query} />
+                  </p>
+                )}
+              </div>
+            ) : listMode ? (
+              <MatchList
+                groups={groups}
+                place={listPlace}
+                layout={placeVersionFrom(search)}
+                globals={filter.globalMatches}
+                query={settled.query.trim()}
+                // The settled group (the list's); the bar's label only when
+                // the bar shows the same group.
+                forWhom={
+                  settled.who === null
+                    ? null
+                    : settled.who === filter.state.who
+                      ? filter.display.who
+                      : beneficiaryLabel(settled.who)
+                }
                 onBudget={openBudget}
                 edition={edition}
                 budget={budget}
                 mandates={mandates}
                 context={context}
               />
-            ))
-          )}
-
-          {listMode && shown.length > 0 && empty.length > 0 && (
-            <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
-              <span>
-                {`${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
-              </span>
-              <span className="text-foreground/80">
-                {empty.map((story) => story.title).join(" · ")}
-              </span>
-              <button
-                type="button"
-                onClick={() => filter.reset()}
-                className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                Show all results
-              </button>
-            </p>
-          )}
-          <section
-            aria-labelledby="budget-entry"
-            className="mt-16 border-t border-foreground/20 pt-8"
-          >
-            <h2
-              id="budget-entry"
-              className="text-2xl font-bold tracking-tight text-foreground"
-            >
-              The same results by budget section
-            </h2>
-            <ActionPill
-              variant="primary"
-              className="mt-5"
-              onClick={(event) =>
-                openBudget({ kind: "budget" }, event.currentTarget)
-              }
-            >
-              Browse by budget section
-            </ActionPill>
-            {/* The one source of the result texts, figures and tables (e). */}
-            <p className="mt-6 max-w-[65ch] text-sm text-muted-foreground">
-              Source of the results: the proposed programme budget for {edition}{" "}
-              ({budgetDocumentSymbol(edition)}), with the programme performance
-              in {edition - 2}. Each text cites its section, paragraphs and
-              page.
-            </p>
-          </section>
-
-          {oldLink && (
-            <OldResultLink
-              id={oldLink}
-              known={resultById}
-              onFound={(id) => {
-                setOldLink(null);
-                setNav({
-                  stack: [{ level: { kind: "result", id } }],
-                  opener: null,
-                });
-              }}
-              onDismiss={() => setOldLink(null)}
-            />
-          )}
-          {nav &&
-            top &&
-            (top.level.kind === "result" ? (
-              (() => {
-                const result = resultById.get(top.level.id);
-                if (!result) throw new Error(`Unknown result ${top.level.id}`);
-                const unit = unitByKey.get(programmeUnitKey(result));
-                if (!unit)
-                  throw new Error(`No programme unit for result ${result.id}`);
-                return (
-                  <ResultDetailPanel
-                    result={result}
-                    context={context}
-                    edition={edition}
-                    query={filter.state.query}
-                    related={unit.results}
-                    onOpenResult={(next) => openResult(next, null)}
-                    onOpenResultId={openResultId}
-                    onOpenProgramme={go}
-                    open
-                    onOpenChange={(next) => !next && setNav(null)}
-                    onCloseAutoFocus={(event) => {
-                      event.preventDefault();
-                      if (nav.opener?.isConnected) nav.opener.focus();
-                      else fallbackFocus(top.level)?.focus();
-                    }}
-                    trail={
-                      <PanelNav
-                        onBack={nav.stack.length > 1 ? back : undefined}
-                        trail={
-                          <Trail
-                            steps={resultTrail(
-                              unit,
-                              officeLevelFor(unit, allUnits),
-                            )}
-                            onStep={go}
-                          />
-                        }
-                      />
-                    }
-                  />
-                );
-              })()
             ) : (
-              <BudgetPanel
-                stack={nav.stack.map((entry) => entry.level)}
-                tree={tree}
-                units={allUnits}
-                stories={stories}
-                matches={matchIds}
-                query={filter.state.query}
-                returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
-                onOpen={go}
-                onBack={back}
-                onClose={() => setNav(null)}
-                edition={edition}
-                budget={budget}
-                mandates={mandates}
-                context={context}
+              stories.map((story) => (
+                <Story
+                  key={story.id}
+                  story={story}
+                  ready={filter.ready}
+                  onChooseWho={chooseWho}
+                  onBudget={openBudget}
+                  edition={edition}
+                  budget={budget}
+                  mandates={mandates}
+                  context={context}
+                />
+              ))
+            )}
+
+            {listMode && !reachList && shown.length > 0 && empty.length > 0 && (
+              <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
+                <span>
+                  {`${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
+                </span>
+                <span className="text-foreground/80">
+                  {empty.map((story) => story.title).join(" · ")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => filter.reset()}
+                  className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  Show all results
+                </button>
+              </p>
+            )}
+            <section
+              aria-labelledby="budget-entry"
+              className="mt-16 border-t border-foreground/20 pt-8"
+            >
+              <h2
+                id="budget-entry"
+                className="text-2xl font-bold tracking-tight text-foreground"
+              >
+                The same results by budget section
+              </h2>
+              <ActionPill
+                variant="primary"
+                className="mt-5"
+                onClick={(event) =>
+                  openBudget({ kind: "budget" }, event.currentTarget)
+                }
+              >
+                Browse by budget section
+              </ActionPill>
+            </section>
+
+            {oldLink && (
+              <OldResultLink
+                id={oldLink}
+                known={resultById}
+                onFound={(id) => {
+                  setOldLink(null);
+                  setNav({
+                    stack: [{ level: { kind: "result", id } }],
+                    opener: null,
+                  });
+                }}
+                onDismiss={() => setOldLink(null)}
               />
-            ))}
-        </div>
+            )}
+            {nav &&
+              top &&
+              (top.level.kind === "result" ? (
+                (() => {
+                  const result = resultById.get(top.level.id);
+                  if (!result)
+                    throw new Error(`Unknown result ${top.level.id}`);
+                  const unit = unitByKey.get(programmeUnitKey(result));
+                  if (!unit)
+                    throw new Error(
+                      `No programme unit for result ${result.id}`,
+                    );
+                  return (
+                    <ResultDetailPanel
+                      result={result}
+                      context={context}
+                      edition={edition}
+                      query={filter.state.query}
+                      related={unit.results}
+                      onOpenResult={(next) => openResult(next, null)}
+                      onOpenResultId={openResultId}
+                      onOpenProgramme={go}
+                      open
+                      onOpenChange={(next) => !next && setNav(null)}
+                      onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        if (nav.opener?.isConnected) nav.opener.focus();
+                        else fallbackFocus(top.level)?.focus();
+                      }}
+                      trail={
+                        <PanelNav
+                          onBack={nav.stack.length > 1 ? back : undefined}
+                          trail={
+                            <Trail
+                              steps={resultTrail(
+                                unit,
+                                officeLevelFor(unit, allUnits),
+                              )}
+                              onStep={go}
+                            />
+                          }
+                        />
+                      }
+                    />
+                  );
+                })()
+              ) : (
+                <BudgetPanel
+                  stack={nav.stack.map((entry) => entry.level)}
+                  tree={tree}
+                  units={allUnits}
+                  stories={stories}
+                  matches={matchIds}
+                  query={filter.state.query}
+                  returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
+                  onOpen={go}
+                  onBack={back}
+                  onClose={() => setNav(null)}
+                  edition={edition}
+                  budget={budget}
+                  mandates={mandates}
+                  context={context}
+                />
+              ))}
+          </div>
+        </ReachPlaceProvider>
       </AllUnitsProvider>
     </ResultNavProvider>
   );

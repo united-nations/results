@@ -350,12 +350,12 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
     for (const pattern of patterns)
       assert.doesNotMatch(text, pattern, `${file}: ${pattern}`);
   }
-  // What stays: the source line of the results page (now at the bottom,
-  // after "Browse by budget section") and the plain report link per area.
-  const view = read("src/components/variants/n6-stories/View.tsx");
-  assert.ok(
-    view.indexOf("Source of the results") >
-      view.indexOf("Browse by budget section"),
+  // The source line at the bottom of the results page went on 15 Dec
+  // 2026: the page lead names the source. The plain report link per area
+  // stays.
+  assert.doesNotMatch(
+    read("src/components/variants/n6-stories/View.tsx"),
+    /Source of the results/,
   );
   assert.match(
     read("src/components/variants/n6-stories/Story.tsx"),

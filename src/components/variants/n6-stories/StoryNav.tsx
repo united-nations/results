@@ -23,6 +23,8 @@ export function StoryNav({
   onJump: (id: string) => void;
   context: SecretariatContext;
 }) {
+  // No chapters on the page (the list by reach for one country).
+  if (stories.length === 0) return null;
   return (
     <nav
       aria-label="Priority areas"

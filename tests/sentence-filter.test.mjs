@@ -22,7 +22,7 @@ const {
   emptySentence,
   evaluateSentence,
   isSentenceSet,
-  memberStatesGroup,
+  memberStatesTag,
   officeDisplay,
   parseQuery,
   searchBudgetTree,
@@ -59,7 +59,9 @@ const rows = [
     id: "b",
     kind: "planned",
     priority: "Peace",
-    beneficiaries: ["Member States in Africa"],
+    // The four regional tags are one group in the data (owner, 15 Dec
+    // 2026; tagged-budget-results.ts).
+    beneficiaries: ["Member States"],
     locations: "global",
     budgetKeys: ["part:II", "section:3", "entity:dppa"],
     searchText: "mediation",
@@ -78,15 +80,7 @@ const rows = [
   },
 ];
 const regions = { KE: { region: "Africa", subregion: "Eastern Africa" } };
-const index = buildSentenceIndex(
-  rows,
-  [
-    { value: "Women and girls" },
-    { value: "Member States in Africa" },
-    { value: "Member States in Asia" },
-  ],
-  regions,
-);
+const index = buildSentenceIndex(rows, regions);
 const run = (state, query = "") =>
   evaluateSentence(
     searchResults(
@@ -127,8 +121,8 @@ test("the status choice reads the shared 2025 rule, not the record kind", () => 
   assert.equal(counts.kind.map.get("planned"), 1);
 });
 
-test("beneficiaries: Member States group and untagged results", () => {
-  assert.deepEqual(ids({ who: memberStatesGroup }), ["b"]);
+test("beneficiaries: one Member States group and untagged results", () => {
+  assert.deepEqual(ids({ who: memberStatesTag }), ["b"]);
   assert.deepEqual(ids({ who: unclassified }), ["c"]);
 });
 
@@ -141,7 +135,7 @@ test("counts of a choice apply every other choice but not itself", () => {
   // Topic counts ignore the topic but keep the kind.
   assert.equal(counts.topic.total, 1);
   assert.equal(counts.topic.map.get("Development"), undefined);
-  assert.equal(counts.who.map.get(memberStatesGroup), 1);
+  assert.equal(counts.who.map.get(memberStatesTag), 1);
   assert.equal(counts.offices.map.get("section:3"), 1);
   assert.equal(counts.where.map.get(globalLocation), 1);
 });
@@ -331,7 +325,7 @@ test("URL: the sentence round-trips through query parameters", () => {
   const state = {
     kind: "performance",
     topic: "Maintenance of international peace and security",
-    who: memberStatesGroup,
+    who: memberStatesTag,
     where: globalLocation,
     offices: ["section:3", "programme:dppa:2"],
     query: "electoral",
@@ -342,7 +336,7 @@ test("URL: the sentence round-trips through query parameters", () => {
   const params = sentenceToParams(state, (topic) => slugs[topic]);
   assert.equal(
     params.toString(),
-    "show=achieved&about=peace-and-security&for=member-states&in=global&by=section%3A3&by=programme%3Adppa%3A2&q=electoral",
+    "show=achieved&about=peace-and-security&for=Member+States&in=global&by=section%3A3&by=programme%3Adppa%3A2&q=electoral",
   );
   const back = paramsToSentence(params, (slug) =>
     Object.keys(slugs).find((name) => slugs[name] === slug),
@@ -356,6 +350,16 @@ test("URL: the sentence round-trips through query parameters", () => {
     { ...emptySentence, where: unclassified },
   );
   assert.equal(slugify("Peace and Security!"), "peace-and-security");
+  // Older links: "member-states" and a regional group open the one group.
+  for (const old of [
+    "for=member-states",
+    "for=Member+States+in+Africa",
+    "for=Member+States+in+Latin+America+and+the+Caribbean",
+  ])
+    assert.equal(
+      paramsToSentence(new URLSearchParams(old), () => undefined).who,
+      memberStatesTag,
+    );
 });
 
 test("URL: without the topic choice, `about` is not part of the sentence", () => {

@@ -15,7 +15,8 @@ import {
 
 type Beneficiary = { icon: LucideIcon; short: string; tiny: string };
 
-/** The 13 beneficiary groups of the result tags (results[].beneficiaries). */
+/** The 10 beneficiary groups of the result tags (results[].beneficiaries);
+ * the four regional Member States tags are one group (tagged-budget-results). */
 const groups: Record<string, Beneficiary> = {
   "Refugees, minorities and other groups in vulnerable situations": {
     icon: HandHeart,
@@ -53,25 +54,10 @@ const groups: Record<string, Beneficiary> = {
     short: "International community",
     tiny: "International community",
   },
-  "Member States in Africa": {
+  "Member States": {
     icon: Flag,
-    short: "Member States in Africa",
-    tiny: "States in Africa",
-  },
-  "Member States in Asia and the Pacific": {
-    icon: Flag,
-    short: "Member States in Asia-Pacific",
-    tiny: "States in Asia-Pacific",
-  },
-  "Member States in Europe, Central Asia and Western Asia": {
-    icon: Flag,
-    short: "Member States in Europe and Asia",
-    tiny: "States in Europe and Asia",
-  },
-  "Member States in Latin America and the Caribbean": {
-    icon: Flag,
-    short: "Member States in Latin America",
-    tiny: "States in Latin America",
+    short: "Member States",
+    tiny: "Member States",
   },
   "LDCs, LLDCs, SIDS and other developing countries": {
     icon: Sprout,
@@ -93,7 +79,7 @@ export function beneficiaryLabel(group: string) {
 }
 
 /** Shortest label of a beneficiary group, for chips and card tags:
- * "Refugees", "Climate", "States in Africa". */
+ * "Refugees", "Climate", "Member States". */
 export function beneficiaryShortLabel(group: string) {
   return groups[group]?.tiny ?? group;
 }

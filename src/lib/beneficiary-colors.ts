@@ -10,12 +10,7 @@ export const beneficiaryColors: Record<string, string> = {
   "Private sector, including micro, small and medium-sized enterprises":
     "var(--color-un-yellow-shade)",
   "International community": "var(--color-un-purple-shade)",
-  "Member States in Africa": "var(--color-syschart-blue-dark)",
-  "Member States in Asia and the Pacific": "var(--color-un-blue)",
-  "Member States in Europe, Central Asia and Western Asia":
-    "var(--color-faded-jade)",
-  "Member States in Latin America and the Caribbean":
-    "var(--color-un-blue-text)",
+  "Member States": "var(--color-syschart-blue-dark)",
   "LDCs, LLDCs, SIDS and other developing countries":
     "var(--color-syschart-purple-dark)",
   Unclassified: "var(--color-dusty-gray)",

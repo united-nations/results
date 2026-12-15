@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { resultCountText } from "@/lib/result-counts";
@@ -18,9 +19,12 @@ import { useOpenResult } from "./ResultNav";
 import {
   byFewerCountries,
   countryCount,
+  globalLineText,
   placeSpecificMax,
+  reachSections,
 } from "./place-order";
 import { AreaPanels, type AreaPanel } from "./AreaPanels";
+import type { PlaceVersion } from "../ResultsPrototypeBar";
 import { cn } from "@/lib/utils";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
@@ -44,10 +48,15 @@ function programmeCountText(programmes: number) {
 }
 
 /** The count line at the start of the list: "214 results in 7 priority
- * areas". Null without matches (the page then says that no area has
- * matching results). */
-export function listCountText(results: number, areas: number) {
+ * areas", or "42 results for Argentina" in the list by reach. Null without
+ * matches (the page then says that no area has matching results). */
+export function listCountText(
+  results: number,
+  areas: number,
+  placeName: string | null = null,
+) {
   if (results === 0) return null;
+  if (placeName) return `${resultCountText(results)} for ${placeName}`;
   return `${resultCountText(results)} in ${areas.toLocaleString("en")} ${areas === 1 ? "priority area" : "priority areas"}`;
 }
 
@@ -61,6 +70,8 @@ export function MatchList({
   query,
   forWhom,
   place,
+  layout,
+  globals,
   onBudget,
   ...shared
 }: {
@@ -73,8 +84,25 @@ export function MatchList({
   /** The place filter when it is one country; null: no place, a region,
    * global or untagged. */
   place: { code: string; name: string } | null;
+  /** With one country: "reach" (default) or "areas" (the layout before,
+   * extended profile only; ResultsPrototypeBar). */
+  layout: PlaceVersion;
+  /** The global results that fit the other choices (offered under the
+   * list by reach). */
+  globals: ExplorerResult[];
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
+  if (place && layout === "reach")
+    return (
+      <ReachList
+        place={place}
+        results={groups.flatMap((group) => group.results)}
+        globals={globals}
+        query={query}
+        edition={shared.edition}
+        context={shared.context}
+      />
+    );
   return (
     <div className="space-y-12 sm:space-y-14">
       {place && (
@@ -361,5 +389,164 @@ function MatchGroup({
         context={context}
       />
     </section>
+  );
+}
+
+/** One part of the list by reach: a heading, one line, then the cards (six,
+ * three on phones) and "Show all". */
+function ReachSection({
+  id,
+  heading,
+  note,
+  results,
+  query,
+  edition,
+  context,
+}: {
+  id: string;
+  heading: string;
+  note: string;
+  results: ExplorerResult[];
+  query: string;
+} & Pick<Shared, "edition" | "context">) {
+  const openResult = useOpenResult();
+  const [open, setOpen] = useState(false);
+  const shown = open ? results : results.slice(0, groupPreview);
+  const hidden = !open && results.length > groupPreviewPhone;
+  return (
+    <section aria-labelledby={id}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-foreground/15 pt-5">
+        <div className="min-w-0">
+          <h2
+            id={id}
+            tabIndex={-1}
+            className="rounded-sm text-xl font-bold tracking-tight text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-2xl"
+          >
+            {heading}
+          </h2>
+          <p className="mt-1 max-w-3xl text-sm text-foreground/70 tabular-nums">
+            {note}
+          </p>
+        </div>
+        {hidden && (
+          <div className={cn(results.length <= groupPreview && "md:hidden")}>
+            <ActionPill
+              icon={ArrowRight}
+              aria-expanded={false}
+              onClick={() => setOpen(true)}
+            >
+              Show all {results.length.toLocaleString("en")} results
+            </ActionPill>
+          </div>
+        )}
+      </div>
+      {results.length > 0 && (
+        <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((result, index) => (
+            <li
+              key={result.id}
+              className={cn(
+                resultRowCell,
+                !open && index >= groupPreviewPhone && "max-md:hidden",
+              )}
+            >
+              <ResultCard
+                result={result}
+                context={context}
+                edition={edition}
+                onOpen={openResult}
+                note={query ? searchMatch(result, query).note : null}
+                query={query}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** The list by reach for one country (country filter V1): "<Country>
+ * only", "<Country> and other countries" (fewer countries first), then one
+ * line with the global results that fit the other choices, shown on
+ * request. Results without a place never match a country. The priority
+ * area stays on each card (its colour and the programme). */
+function ReachList({
+  place,
+  results,
+  globals,
+  query,
+  edition,
+  context,
+}: {
+  place: { code: string; name: string };
+  results: ExplorerResult[];
+  globals: ExplorerResult[];
+  query: string;
+} & Pick<Shared, "edition" | "context">) {
+  const [showGlobal, setShowGlobal] = useState(false);
+  // The button goes when the global results show: focus moves to their
+  // heading, not to the page body.
+  const showGlobals = () => {
+    flushSync(() => setShowGlobal(true));
+    document.getElementById("place-global-heading")?.focus();
+  };
+  const { only, shared } = useMemo(
+    () =>
+      reachSections(leadResults(results, results.length, edition - 2, query)),
+    [results, edition, query],
+  );
+  const globalOrder = useMemo(
+    () =>
+      showGlobal
+        ? leadResults(globals, globals.length, edition - 2, query)
+        : [],
+    [showGlobal, globals, edition, query],
+  );
+  const common = { query, edition, context };
+  return (
+    <div className="space-y-12 sm:space-y-14">
+      <ReachSection
+        id="place-heading"
+        heading={`${place.name} only`}
+        note={
+          only.length > 0
+            ? `${resultCountText(only.length)} for ${place.name} alone.`
+            : `No result is for ${place.name} alone.`
+        }
+        results={only}
+        {...common}
+      />
+      {shared.length > 0 && (
+        <ReachSection
+          id="place-shared-heading"
+          heading={`${place.name} and other countries`}
+          note={`${resultCountText(shared.length)}, fewer countries first.`}
+          results={shared}
+          {...common}
+        />
+      )}
+      {globals.length > 0 &&
+        (showGlobal ? (
+          <ReachSection
+            id="place-global-heading"
+            heading="Global results"
+            note={globalLineText(globals.length)}
+            results={globalOrder}
+            {...common}
+          />
+        ) : (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/15 pt-5 text-sm text-foreground/75 tabular-nums">
+            <span>{globalLineText(globals.length)}</span>
+            <button
+              type="button"
+              onClick={showGlobals}
+              className="rounded-sm font-medium text-un-blue-text underline decoration-un-blue-text/30 underline-offset-4 hover:decoration-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {globals.length === 1 ? "Show it" : "Show them"}
+            </button>
+          </p>
+        ))}
+    </div>
   );
 }

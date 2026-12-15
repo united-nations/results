@@ -26,6 +26,24 @@ export type TaggedEntity = {
 
 const budgetEntityIds = new Set(budgetEntities.map(({ id }) => id));
 
+/** The one beneficiary group for Member States. The tags name four
+ * regions ("Member States in Africa", …); the site shows one group (owner,
+ * 15 Dec 2026). The region stays findable through the place filter: each
+ * of these results has a country of that region in its places (checked on
+ * 15 Dec 2026; 3 are tagged "global" by review), so the region is not lost. */
+export const memberStatesTag = "Member States";
+
+/** "Member States in Africa" → "Member States"; other tags unchanged. */
+export function beneficiaryGroup(tag: string) {
+  return /^member states in\b/i.test(tag.trim()) ? memberStatesTag : tag;
+}
+
+/** The beneficiary tags of a result with the regional Member States tags
+ * as one group, each group once, in the order of the tags. */
+export function groupBeneficiaries(tags: readonly string[]) {
+  return [...new Set(tags.map(beneficiaryGroup))];
+}
+
 const allEntries = [...indexedBudgetResults.values()].flat();
 const keyOf = (entry: (typeof allEntries)[number]): TagKey => ({
   symbol: entry.symbol,
@@ -88,15 +106,18 @@ export const taggedEntities: TaggedEntity[] = [];
 for (const { id, code, name } of budgetEntities) {
   const entityRows = rowsByEntity.get(id);
   if (!entityRows) continue;
-  const results = entityRows.map(({ entry, tag }): TaggedResultSummary => ({
-    ...entry.reference,
-    beneficiaries: tag.beneficiaries,
-    locations: tag.locations,
-    cardMetadata: {
-      entity: { name, code },
-      beneficiaries: tag.beneficiaries,
+  const results = entityRows.map(({ entry, tag }): TaggedResultSummary => {
+    const beneficiaries = groupBeneficiaries(tag.beneficiaries);
+    return {
+      ...entry.reference,
+      beneficiaries,
       locations: tag.locations,
-    },
-  }));
+      cardMetadata: {
+        entity: { name, code },
+        beneficiaries,
+        locations: tag.locations,
+      },
+    };
+  });
   taggedEntities.push({ id, code, name, results });
 }
