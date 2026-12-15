@@ -393,11 +393,11 @@ function Explorer({
             from the same CEB data: under a Goal, the expenditure on that Goal;
             in a type of organization, the total {year} expenditure. A search
             across all organizations lists A–Z; a search under a Goal keeps the
-            Goal order. The page shows no amounts. Under a Goal, a card shows a
-            result tagged with that Goal when there is one; an AI model assigned
-            most of these Goal tags. The colour of the dot in the side panel
-            header is the Goal with the largest amount in the same data. The
-            amounts are on{" "}
+            Goal order. The page shows no amounts.{" "}
+            {showResults &&
+              "Under a Goal, a card shows a result tagged with that Goal when there is one; an AI model assigned most of these Goal tags. "}
+            The colour of the dot in the side panel header is the Goal with the
+            largest amount in the same data. The amounts are on{" "}
             <a href={openGoalsUrl(year)} target="_blank" rel="noreferrer">
               Open UN
             </a>
