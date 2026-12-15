@@ -15,8 +15,8 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the Secretariat produce?",
     lead: "The meetings, documents, training and publications that each office plans and delivers.",
   },
-  // Without organization results (public profile): proposed wording,
-  // for the owner to confirm (15 Dec 2026).
+  // Without organization results (public profile): wording approved by
+  // the owner (15 Dec 2026).
   "/system/organizations/": SHOW_ORG_RESULTS
     ? {
         title: "What do UN organizations achieve?",
