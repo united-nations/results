@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { Search } from "lucide-react";
+import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import { normalizeSearchText } from "@/lib/search-text";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function CountrySearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const id = useId();
   const terms = normalizeSearchText(query.trim());
   const matches = options
@@ -44,7 +46,7 @@ export function CountrySearch({
   }
 
   return (
-    <div className={cn("relative", className)}>
+    <div ref={root} className={cn("relative", className)}>
       <label htmlFor={`${id}-input`} className="sr-only">
         Find a country
       </label>
@@ -57,7 +59,7 @@ export function CountrySearch({
         id={`${id}-input`}
         type="text"
         role="combobox"
-        aria-expanded={open}
+        aria-expanded={open && matches.length > 0}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={
@@ -80,7 +82,10 @@ export function CountrySearch({
           }
           setOpen(true);
         }}
-        onBlur={() => setOpen(false)}
+        // Focus that moves to the empty-state button keeps the list open.
+        onBlur={(event) => {
+          if (!root.current?.contains(event.relatedTarget)) setOpen(false);
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
@@ -98,11 +103,11 @@ export function CountrySearch({
         }}
         className="h-11 w-full rounded-full border border-border bg-white ps-10 pe-4 text-sm shadow-[var(--shadow-card)] outline-none placeholder:text-foreground/70 focus-visible:border-[var(--focus)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]/30"
       />
-      {open && (
+      {open && matches.length > 0 && (
         <ul
           id={`${id}-list`}
           role="listbox"
-          aria-label="Countries and areas with a plan"
+          aria-label="Countries and territories with a Cooperation Framework"
           className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-[var(--radius-card)] bg-white p-1.5 shadow-[var(--shadow-lift)]"
         >
           {matches.map((option, index) => (
@@ -130,18 +135,31 @@ export function CountrySearch({
                       : "text-muted-foreground",
                   )}
                 >
-                  {option.indicators ? "Indicators" : "Plan and money"}
+                  {option.indicators ? "Indicators" : "Framework only"}
                 </span>
               )}
             </li>
           ))}
-          {matches.length === 0 && (
-            <li className="p-3 text-sm text-muted-foreground">
-              No country or area with a plan matches “{query}”. UN country teams
-              work in programme countries; most high-income countries have none.
-            </li>
-          )}
         </ul>
+      )}
+      {open && matches.length === 0 && (
+        <div
+          id={`${id}-list`}
+          role="status"
+          // Keep focus in the input while the pointer clicks the button.
+          onMouseDown={(event) => event.preventDefault()}
+          onBlur={(event) => {
+            if (!root.current?.contains(event.relatedTarget)) setOpen(false);
+          }}
+          className="absolute inset-x-0 top-full z-30 mt-2 space-y-3 rounded-[var(--radius-card)] bg-white p-4 text-sm shadow-[var(--shadow-lift)]"
+        >
+          <p className="text-muted-foreground">
+            No country or territory with a Cooperation Framework on UN INFO
+            matches “{query}”. UN country teams work in programme countries;
+            most high-income countries have none.
+          </p>
+          <SearchEverywhereButton query={query} />
+        </div>
       )}
     </div>
   );

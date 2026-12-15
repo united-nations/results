@@ -16,7 +16,6 @@ import { CountryPanel } from "@/components/country-teams/CountryPanel";
 import { CountrySearch } from "@/components/country-teams/CountrySearch";
 import {
   countryRegion,
-  money,
   regions,
   withUnNames,
   type Region,
@@ -55,9 +54,10 @@ function scrollTo(element: HTMLElement | null) {
 }
 
 /** The views of the page: "full" shows each plan with its money and
- * indicators; "entry" shows the overview, a preview of the plan (the
- * framework chart) and links out to where the teams report; "panel"
- * shows the same country information in the side panel, not below. */
+ * indicators (extended only, a prototype); "entry" shows the overview, a
+ * preview of the plan (the framework chart) and links out to where the
+ * teams report; "panel" shows the same country information in the side
+ * panel, not below. The map and its key show no money in any view. */
 export type CountryTeamsDetail = "full" | "entry" | "panel";
 
 export function CountryResultsFrameworks({
@@ -195,58 +195,29 @@ export function CountryResultsFrameworks({
     <div className="min-w-0">
       <section
         ref={explorer}
-        aria-label="A shared UN plan in each country, agreed with the government"
+        aria-label="Cooperation Frameworks of the UN country teams"
         className="scroll-mt-24"
       >
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:items-end">
-          <div>
-            <p className="max-w-2xl text-lg leading-relaxed font-light text-foreground/80">
-              {entry ? (
-                <>
-                  In each country, the UN organizations work to one shared plan:
-                  a few priorities, the change they want to see, and what each
-                  organization delivers. This page shows where the plans are and
-                  their expenditure. Each country team reports its own results:
-                  find a country, then follow its links to UN INFO, the UNSDG
-                  and the team’s website.
-                </>
-              ) : (
-                <>
-                  In each country, the UN organizations work to one shared plan:
-                  a few priorities, the change they want to see, and what each
-                  organization delivers. Find a country to open its plan and its
-                  expenditure; for some, also its indicators.
-                </>
-              )}
-            </p>
+        {/* The page lead introduces the map; no second intro text and
+            no money on this page (owner, 15 Dec 2026). */}
+        <dl className="flex flex-wrap gap-x-12 gap-y-5">
+          {/* The label (dt) comes first for screen readers and shows
+              under the figure. */}
+          <div className="flex flex-col-reverse">
+            <dt className="mt-1 text-sm text-muted-foreground">
+              countries and territories with a Cooperation Framework on UN INFO
+            </dt>
+            <dd className={textStyles.figure}>{entries.length}</dd>
           </div>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-1">
-            {/* The label (dt) comes first for screen readers and shows
-                under the figure. */}
+          {entry && (
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
-                countries and territories with a plan
+                latest Cooperation Frameworks; some cover several countries
               </dt>
-              <dd className={textStyles.figure}>{entries.length}</dd>
+              <dd className={textStyles.figure}>{currentPlans}</dd>
             </div>
-            {entry && (
-              <div className="flex flex-col-reverse">
-                <dt className="mt-1 text-sm text-muted-foreground">
-                  latest plans; some cover several countries
-                </dt>
-                <dd className={textStyles.figure}>{currentPlans}</dd>
-              </div>
-            )}
-            <div className="flex flex-col-reverse">
-              <dt className="mt-1 text-sm text-muted-foreground">
-                expenditure through these plans in {annual.year}
-              </dt>
-              <dd className={textStyles.figure}>
-                {money(annual.uninfoExpenditure)}
-              </dd>
-            </div>
-          </dl>
-        </div>
+          )}
+        </dl>
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
           <CountrySearch
@@ -293,7 +264,6 @@ export function CountryResultsFrameworks({
         >
           <CountryMap
             manifest={manifest}
-            annual={annual}
             withResults={entry ? undefined : withResults}
             selected={selected}
             region={region}
@@ -301,27 +271,19 @@ export function CountryResultsFrameworks({
             onSelect={select}
           />
           <div className="mt-4 px-2 sm:px-0">
-            <MapLegend year={annual.year} indicators={!entry} />
+            <MapLegend indicators={!entry} />
           </div>
         </div>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          Source: UN INFO, {annual.year} expenditure retrieved{" "}
-          {new Date(annual.retrieved_at).toLocaleDateString("en-GB", {
-            month: "long",
-            year: "numeric",
-          })}
-          . A shared plan has one total for all its countries.
-        </p>
       </section>
 
-      {!selected && !inPanel && (
+      {/* In every view, also the side panel: the map is the way in. */}
+      {!selected && (
         <p
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
         >
-          Select a country above — in the search or on the map — to see its plan
-          here.
+          Select a country above — in the search or on the map — to see its
+          Cooperation Framework{inPanel ? "" : " here"}.
         </p>
       )}
       {selected && inPanel && (

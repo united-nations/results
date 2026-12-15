@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { withBasePath } from "@/lib/paths";
-import type { UninfoAnnualExpenditure, UninfoManifest } from "@/lib/uninfo";
+import type { UninfoManifest } from "@/lib/uninfo";
 import {
   fitBox,
   projectWorld,
@@ -17,23 +17,22 @@ import {
   type WorldMap,
 } from "./geo";
 import {
-  money,
+  frameworkColor,
   noFrameworkColor,
-  noSpendColor,
+  planKind,
+  planYears,
   regionFrames,
-  spendBins,
-  spendColor,
-  spendingOf,
+  sharedPlanOf,
   type Region,
 } from "./data";
 import styles from "./country-teams.module.css";
 
-/** Choropleth of the country teams: shade is 2025 spending, stripes mark a
- * shared framework, a ring marks indicator results on this page. Pointer
- * only; the country search and lists give the same choices by keyboard. */
+/** Map of the countries and territories with a Cooperation Framework on UN
+ * INFO: one colour, stripes mark a framework shared by several countries, a
+ * ring marks indicator results on this page. No money (owner, 15 Dec 2026).
+ * Pointer only; the country search gives the same choices by keyboard. */
 export function CountryMap({
   manifest,
-  annual,
   withResults,
   selected,
   region,
@@ -41,7 +40,6 @@ export function CountryMap({
   onSelect,
 }: {
   manifest: UninfoManifest;
-  annual: UninfoAnnualExpenditure;
   /** Countries with indicators on this page (rings). Undefined in the Entry
    * point view, which has no indicators. */
   withResults?: Set<string>;
@@ -89,15 +87,15 @@ export function CountryMap({
     : frame;
   const scale = frame.width / view.width;
 
-  const spending = useMemo(() => {
-    const result = new Map<string, ReturnType<typeof spendingOf>>();
+  const shared = useMemo(() => {
+    const result = new Map<string, ReturnType<typeof sharedPlanOf>>();
     for (const code of Object.keys(manifest.countries))
-      result.set(code, spendingOf(code, annual));
+      result.set(code, sharedPlanOf(code, manifest));
     return result;
-  }, [manifest, annual]);
+  }, [manifest]);
 
   const selectedCodes = new Set(
-    selected ? (spending.get(selected)?.shared?.codes ?? [selected]) : [],
+    selected ? (shared.get(selected)?.codes ?? [selected]) : [],
   );
 
   if (!map)
@@ -116,7 +114,13 @@ export function CountryMap({
     );
 
   const hovered = hover && manifest.countries[hover.code];
-  const hoverSpend = hover && spending.get(hover.code);
+  const hoverShared = hover && shared.get(hover.code);
+  const hoverPlan = hovered && manifest.plans[String(hovered.latest_plan_id)];
+  // The tooltip shows on hover only, so the date is the reader's.
+  const hoverEnded =
+    hoverPlan?.end && hoverPlan.end < new Date().toISOString().slice(0, 10)
+      ? hoverPlan.end.slice(0, 4)
+      : null;
   const small = shapes.filter(
     (shape) => manifest.countries[shape.iso3] && shape.size * scale < 9,
   );
@@ -132,7 +136,7 @@ export function CountryMap({
         viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a UN country-team framework, shaded by expenditure reported for ${annual.year}${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
+        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a Cooperation Framework on UN INFO${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
         onPointerMove={(event) => {
           const target = (event.target as Element).closest("[data-iso]");
           const code = target?.getAttribute("data-iso");
@@ -156,19 +160,16 @@ export function CountryMap({
         }}
       >
         <defs>
-          {spendBins.map((bin, index) => (
-            <pattern
-              key={bin.color}
-              id={`ct-shared-${index}`}
-              patternUnits="userSpaceOnUse"
-              width="2.4"
-              height="2.4"
-              patternTransform="rotate(45)"
-            >
-              <rect width="2.4" height="2.4" fill={bin.color} />
-              <rect width="0.9" height="2.4" fill="white" fillOpacity="0.75" />
-            </pattern>
-          ))}
+          <pattern
+            id="ct-shared"
+            patternUnits="userSpaceOnUse"
+            width="2.4"
+            height="2.4"
+            patternTransform="rotate(45)"
+          >
+            <rect width="2.4" height="2.4" fill={frameworkColor} />
+            <rect width="0.9" height="2.4" fill="white" fillOpacity="0.75" />
+          </pattern>
         </defs>
         <g
           className={styles.zoom}
@@ -180,16 +181,11 @@ export function CountryMap({
         >
           {shapes.map((shape, index) => {
             const framework = manifest.countries[shape.iso3];
-            const spend = spending.get(shape.iso3);
-            const binIndex =
-              spend?.amount != null
-                ? spendBins.findIndex((bin) => spend.amount! < bin.below)
-                : -1;
             const fill = !framework
               ? noFrameworkColor
-              : spend?.shared && binIndex >= 0
-                ? `url(#ct-shared-${binIndex})`
-                : spendColor(spend?.amount ?? null);
+              : shared.get(shape.iso3)
+                ? "url(#ct-shared)"
+                : frameworkColor;
             return (
               <path
                 key={index}
@@ -209,7 +205,7 @@ export function CountryMap({
               cy={shape.centre[1]}
               r={3.4 / scale}
               data-iso={shape.iso3}
-              fill={spendColor(spending.get(shape.iso3)?.amount ?? null)}
+              fill={frameworkColor}
               className={styles.dot}
               data-selected={selectedCodes.has(shape.iso3) || undefined}
             />
@@ -255,82 +251,68 @@ export function CountryMap({
           }}
         >
           <p className="font-semibold">{hovered.name}</p>
-          <p className="mt-0.5 text-muted-foreground">
-            {hoverSpend?.amount != null ? (
-              <>
-                <span className="font-semibold text-foreground tabular-nums">
-                  {money(hoverSpend.amount)}
-                </span>{" "}
-                expenditure in {annual.year}
-                {hoverSpend.shared && (
-                  <>
-                    <br />
-                    shared by {hoverSpend.shared.label}
-                  </>
-                )}
-              </>
-            ) : (
-              `No ${annual.year} expenditure reported`
-            )}
-          </p>
-          {withResults && (
-            <p className="mt-1 font-medium">
-              {withResults.has(hover.code)
-                ? "Indicators on this page"
-                : "Plan and expenditure only; no indicators here yet"}
+          {hoverPlan && (
+            <p className="mt-0.5 text-muted-foreground">
+              {planKind(hoverPlan)} {planYears(hoverPlan)}
+              {hoverEnded && (
+                <>
+                  <br />
+                  The latest on UN INFO; it ended in {hoverEnded}
+                </>
+              )}
+              {hoverShared && (
+                <>
+                  <br />
+                  One framework for {hoverShared.codes.length} countries and
+                  territories
+                </>
+              )}
             </p>
           )}
+          {withResults && (
+            <p className="mt-1 text-muted-foreground">
+              {withResults.has(hover.code)
+                ? "Indicators on this page"
+                : "No indicators on this page yet"}
+            </p>
+          )}
+          <p className="mt-1.5 font-medium text-[var(--link)]">
+            Click to see its{" "}
+            {hoverPlan ? planKind(hoverPlan) : "Cooperation Framework"}
+          </p>
         </div>
       )}
     </div>
   );
 }
 
-/** Key of the map colours. */
+/** Key of the map colours. The colour says only what the data says: the
+ * country or territory has a plan on UN INFO (not whether it has a team). */
 export function MapLegend({
-  year,
   indicators = true,
 }: {
-  year: number;
   /** Show the key for the indicator rings (Full detail only). */
   indicators?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted-foreground">
-      <div className="flex items-center gap-2">
-        <span className="font-medium text-foreground">
-          Expenditure in {year}
-        </span>
-        <span className="flex overflow-hidden rounded-full">
-          {spendBins.map((bin) => (
-            <span
-              key={bin.color}
-              className="h-2.5 w-7 sm:w-9"
-              style={{ background: bin.color }}
-              title={bin.label}
-            />
-          ))}
-        </span>
-        <span className="tabular-nums">$10M → $500M+</span>
-      </div>
       <span className="flex items-center gap-1.5">
         <span
           aria-hidden="true"
           className="size-3 rounded-sm"
-          style={{ background: noSpendColor }}
+          style={{ background: frameworkColor }}
         />
-        No {year} amount
+        Cooperation Framework on UN INFO
       </span>
       <span className="flex items-center gap-1.5">
         <span
           aria-hidden="true"
           className="size-3 rounded-sm"
           style={{
-            background:
-              "repeating-linear-gradient(45deg, #6a889e 0 3px, #e3e9ed 3px 5px)",
+            background: `repeating-linear-gradient(45deg, ${frameworkColor} 0 3px, #e3e9ed 3px 5px)`,
           }}
         />
-        Shared plan
+        One Cooperation Framework for several countries
       </span>
       {indicators && (
         <span className="flex items-center gap-1.5">
@@ -347,7 +329,7 @@ export function MapLegend({
           className="size-3 rounded-sm"
           style={{ background: noFrameworkColor }}
         />
-        No plan
+        No Cooperation Framework on UN INFO
       </span>
     </div>
   );

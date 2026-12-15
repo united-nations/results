@@ -200,9 +200,11 @@ test("side panel: the default view; report cards first, then the plan preview an
     return index;
   };
   const reports = at('question="Where does the team report its results?"');
-  const plan = at('question="What is the plan?"');
+  const plan = at('id="country-panel-plan"');
   const evaluations = at("<Evaluations\n");
   assert.ok(reports < plan && plan < evaluations);
+  // Evaluations: extended only (owner, 15 Dec 2026).
+  assert.match(panel, /\{SHOW_PREVIEW && \(\s*<Evaluations\n/);
   assert.match(panel, /<FrameworkPreview\s+compact/);
   assert.match(panel, /"See the plan on UN INFO"/);
   // Cards with a hairline, no thick coloured edge.
@@ -219,4 +221,45 @@ test("compact chart: no latest plan is dense in the side panel", () => {
   for (const id of ids)
     for (const width of [358, 544, 592])
       assert.notEqual(chartLayout(shapeOf(id), width, true).mode, "dense", id);
+});
+
+// Owner, 15 Dec 2026: the map shows no money. One colour for a country or
+// territory with a plan on UN INFO, stripes for a plan of several.
+test("map: shared plans come from the plan list; 157 places, 2 latest plans ended before 2025", async () => {
+  const { sharedPlanOf, planKind } = await moduleAt(
+    "src/components/country-teams/data.ts",
+  );
+  const manifest = JSON.parse(
+    readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
+  );
+  const codes = Object.keys(manifest.countries);
+  assert.equal(codes.length, 157);
+  const shared = codes.filter((code) => sharedPlanOf(code, manifest));
+  // The Caribbean (22), the Pacific (14), Brunei, Malaysia and Singapore.
+  assert.equal(shared.length, 39);
+  assert.deepEqual(sharedPlanOf("FJI", manifest).codes.length, 14);
+  // Mauritius: its plan names Seychelles, but Seychelles has a newer own
+  // plan; so Mauritius is not striped.
+  assert.equal(sharedPlanOf("MUS", manifest), null);
+  assert.equal(sharedPlanOf("XXX", manifest), null);
+  const latest = [
+    ...new Set(codes.map((code) => manifest.countries[code].latest_plan_id)),
+  ].map((id) => manifest.plans[String(id)]);
+  assert.deepEqual(
+    latest
+      .filter((plan) => plan.end && plan.end < "2025-01-01")
+      .map((plan) => plan.end.slice(0, 4))
+      .sort(),
+    ["2022", "2024"],
+  );
+  // Most latest plans are Cooperation Frameworks, also in French/Spanish.
+  const kinds = latest.map(planKind);
+  assert.ok(
+    kinds.filter((kind) => kind === "Cooperation Framework").length >= 114,
+  );
+  assert.equal(planKind(manifest.plans["780"]), "Cooperation Framework");
+  assert.equal(
+    planKind(manifest.plans["835"]),
+    "Sustainable Development Framework",
+  );
 });

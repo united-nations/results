@@ -220,3 +220,9 @@
   grid-template-rows: subgrid;
   min-width: 0;
 }
+
+/* Country side panel: text and link cards at one width (the panel's),
+   not the 62ch measure of the shared panel kit. */
+.panelBody {
+  --panel-measure: none;
+}

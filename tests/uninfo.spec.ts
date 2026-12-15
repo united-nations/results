@@ -45,7 +45,9 @@ async function findCountry(page: Page, name: string) {
   const search = page.getByRole("combobox", { name: "Find a country" });
   await search.fill(name);
   await page
-    .getByRole("listbox", { name: "Countries and areas with a plan" })
+    .getByRole("listbox", {
+      name: "Countries and territories with a Cooperation Framework",
+    })
     .getByRole("option", { name: new RegExp(`^${name}`) })
     .first()
     .click();
@@ -106,10 +108,11 @@ test("system page tabs link to reloadable pages with their own resources and no 
   await page.reload();
   await expect(countryTeams).toHaveAttribute("aria-current", "page");
   await expectResources([
-    "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
     "https://uninfo.org/",
-    "https://open.un.org/",
     "https://unsdg.un.org/",
+    "https://unsdg.un.org/2026-unsdg-chair-report/sdg-results",
+    "https://open.un.org/",
+    "https://systemchart.un.org/",
   ]);
   await organizations.click();
   await expect(page).toHaveURL(/\/system\/organizations\/?$/);
@@ -444,7 +447,9 @@ test("Framework chart: a shared plan names the team that covers the country; yea
   await finder.focus();
   await expect(
     page
-      .getByRole("listbox", { name: "Countries and areas with a plan" })
+      .getByRole("listbox", {
+        name: "Countries and territories with a Cooperation Framework",
+      })
       .getByRole("option"),
   ).toHaveCount(
     Object.keys(
@@ -507,7 +512,9 @@ test("Side panel view (default): a country opens in the side panel, not below th
 
   // Then: a small preview of the plan (the framework chart) and the plan
   // on UN INFO.
-  await expect(headings.nth(1)).toHaveText("What is the plan?");
+  await expect(headings.nth(1)).toHaveText(
+    "What is in the Cooperation Framework?",
+  );
   await expect(
     panel
       .getByRole("list", { name: /^Results framework of the Kenya 2022–2027/ })
@@ -519,7 +526,7 @@ test("Side panel view (default): a country opens in the side panel, not below th
     "href",
     "https://uninfo.org/v2/location/135/programming/overview",
   );
-  // Evaluations start closed.
+  // Evaluations (extended only, as this spec) start closed.
   await expect(
     panel.getByRole("button", { name: /^Has the plan been evaluated\?/ }),
   ).toHaveAttribute("aria-expanded", "false");

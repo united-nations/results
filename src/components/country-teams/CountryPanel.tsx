@@ -14,8 +14,10 @@ import {
   SidePanel,
 } from "@/components/look";
 import { usePublicJson } from "@/hooks/usePublicJson";
+import { SHOW_PREVIEW } from "@/lib/site-variant";
 import type { UninfoManifest } from "@/lib/uninfo";
 import { periodLabels, planKind, planYears } from "./data";
+import styles from "./country-teams.module.css";
 import { FrameworkPreview } from "./FrameworkPreview";
 import { countPhrase } from "./preview";
 import { useCountryPlan } from "./useCountryPlan";
@@ -24,8 +26,9 @@ import { useCountryPlan } from "./useCountryPlan";
  * in the site's side panel (the panel kit of the Secretariat and
  * Organizations panels). Order as the framework version: where the team
  * reports its results (large link cards, the core), a small preview of the
- * plan with a link to it on UN INFO, then the evaluations. No money: UN
- * INFO owns that content. */
+ * plan with a link to it on UN INFO, then the evaluations (extended only,
+ * owner 15 Dec 2026). No money: UN INFO owns that content. One width for
+ * text and cards, one gap (1rem) between the parts of a section. */
 
 const evaluationsOverview =
   "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api:Eval&page=0";
@@ -131,7 +134,7 @@ function ReportCard({
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="group flex items-start gap-4 rounded-[var(--radius-card)] border border-[var(--panel-rule)] bg-white p-5 transition-[border-color,box-shadow] hover:border-[var(--link)] hover:shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] motion-reduce:transition-none"
+      className="group flex w-full items-start gap-4 rounded-[var(--radius-card)] border border-[var(--panel-rule)] bg-white p-5 transition-[border-color,box-shadow] hover:border-[var(--link)] hover:shadow-[var(--shadow-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] motion-reduce:transition-none"
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={`${metaSize} font-semibold text-[var(--data-navy)]`}>
@@ -171,7 +174,7 @@ function Body({
     data;
   const years = planYears(summary);
   const seePlan = (
-    <div className="space-y-2">
+    <div>
       <ActionPill
         href={links.uninfoOverview}
         target="_blank"
@@ -182,11 +185,7 @@ function Body({
         {older ? "See the current plan on UN INFO" : "See the plan on UN INFO"}
         <span className="sr-only"> (opens in a new tab)</span>
       </ActionPill>
-      <PanelMeta>
-        {older && "UN INFO opens on the current plan. "}UN INFO shows the full
-        plan: each outcome with its outputs, indicators and the UN organizations
-        that work on them.
-      </PanelMeta>
+      {older && <PanelMeta>UN INFO opens on the current plan.</PanelMeta>}
     </div>
   );
   const reports = [
@@ -213,33 +212,38 @@ function Body({
     },
   ].filter((report) => !!report);
   return (
-    <PanelSections>
+    <PanelSections className={styles.panelBody}>
       {/* The core of the panel (owner, 10 Dec 2026): first, and as cards. */}
       <PanelSection
         id="country-panel-reports"
         question="Where does the team report its results?"
       >
-        <PanelText>
-          {reporter} Go there for the indicators, the annual results reports and
-          the news.
-        </PanelText>
-        <ul
-          aria-label="Where the team reports its results"
-          className="grid gap-3"
-        >
-          {reports.map(({ key, ...report }) => (
-            <li key={key} className="flex">
-              <ReportCard {...report} />
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-4">
+          <PanelText>
+            {reporter} Go there for the indicators, the annual results reports
+            and the news.
+          </PanelText>
+          <ul
+            aria-label="Where the team reports its results"
+            className="grid gap-3"
+          >
+            {reports.map(({ key, ...report }) => (
+              <li key={key} className="flex">
+                <ReportCard {...report} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </PanelSection>
 
       {/* A small preview of the plan, in the structure of the framework
        * chart (priorities → outcomes → outputs), then the plan on UN INFO. */}
-      <PanelSection id="country-panel-plan" question="What is the plan?">
+      <PanelSection
+        id="country-panel-plan"
+        question={`What is in the ${planKind(summary)}?`}
+      >
         {failed ? (
-          <div role="alert" className="space-y-3">
+          <div role="alert" className="space-y-4">
             <PanelText>The plan could not be loaded.</PanelText>
             <ActionPill onClick={retry}>Try again</ActionPill>
             {seePlan}
@@ -258,7 +262,7 @@ function Body({
             {seePlan}
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             <PanelText>
               The {years} plan has {countPhrase(shape)}. In short:
             </PanelText>
@@ -272,10 +276,12 @@ function Body({
         )}
       </PanelSection>
 
-      <Evaluations
-        code={code}
-        period={planYears(manifest.plans[String(country.latest_plan_id)])}
-      />
+      {SHOW_PREVIEW && (
+        <Evaluations
+          code={code}
+          period={planYears(manifest.plans[String(country.latest_plan_id)])}
+        />
+      )}
     </PanelSections>
   );
 }

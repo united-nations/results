@@ -22,21 +22,21 @@ const views: {
     group: "default",
     label: "Side panel",
     description:
-      "Map and expenditure; a country opens in the side panel: first where the team reports its results (large link cards), then a small preview of its plan as a chart and a link to the plan on UN INFO, then its evaluations.",
+      "Map of the Cooperation Frameworks; a country opens in the side panel: first where the team reports its results (large link cards), then a small preview of its plan as a chart and a link to the plan on UN INFO, then its evaluations.",
   },
   {
     id: "entry",
     group: "other",
     label: "Framework chart",
     description:
-      "Map and expenditure above; a country opens in a box below the map: where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
+      "Map above; a country opens in a box below the map: where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
   },
   {
     id: "full",
     group: "other",
     label: "Full detail",
     description:
-      "Map and expenditure, then each plan with its priorities, outcomes, outputs, expenditure and indicator results.",
+      "Map, then each plan with its priorities, outcomes, outputs, expenditure and indicator results.",
   },
 ];
 

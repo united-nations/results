@@ -131,22 +131,27 @@ export function spendingOf(
   };
 }
 
-/** Bins of the map colour, in USD. */
-export const spendBins = [
-  { below: 10e6, label: "Under $10M", color: "#ccd7de" },
-  { below: 50e6, label: "$10–50M", color: "#9eb2c0" },
-  { below: 200e6, label: "$50–200M", color: "#6a889e" },
-  { below: 500e6, label: "$200–500M", color: "#19486a" },
-  { below: Infinity, label: "$500M or more", color: "#0c2a40" },
-];
-/** Shades of SDG 17 navy (--data-navy), not UN blue: UN blue is for links,
- * selection and focus only. Hex values because SVG patterns need them. */
-export const noSpendColor = "#e9eef1";
+/* ---------- Map colours ---------- */
+
+/** One shade of SDG 17 navy (--data-navy), not UN blue: UN blue is for
+ * links, selection and focus only. Hex values because SVG patterns need
+ * them. No money on the map (owner, 15 Dec 2026). */
+export const frameworkColor = "#6a889e";
 export const noFrameworkColor = "#e6e2da";
 
-export function spendColor(amount: number | null) {
-  if (amount == null) return noSpendColor;
-  return spendBins.find((bin) => amount < bin.below)!.color;
+/** The other countries and territories of a country's latest plan, when
+ * that plan covers several (the Pacific, the Caribbean, Malaysia with
+ * Brunei and Singapore). From the UN INFO plan list, not the money file. */
+export function sharedPlanOf(
+  code: string,
+  manifest: UninfoManifest,
+): { codes: string[] } | null {
+  const planId = manifest.countries[code]?.latest_plan_id;
+  if (planId === undefined) return null;
+  const codes = Object.entries(manifest.countries)
+    .filter(([, country]) => country.latest_plan_id === planId)
+    .map(([other]) => other);
+  return codes.length > 1 ? { codes } : null;
 }
 
 /* ---------- Plans ---------- */
@@ -196,10 +201,14 @@ export function planKind(plan: UninfoPlanSummary) {
   if (/interim/i.test(name)) return "Interim Cooperation Framework";
   if (/strategic framework/i.test(name)) return "UN Strategic Framework";
   if (/transitional|transition/i.test(name)) return "Transitional Framework";
-  if (/cooperation|UNSDCF|UNSCDF|\bCF\b/i.test(name))
+  if (
+    /cooperation|cooperaci[oó]n|coop[ée]ration|UNSDCF|UNSCDF|\bCF\b/i.test(name)
+  )
     return "Cooperation Framework";
-  if (/UNDAF|development assistance/i.test(name))
+  if (/UNDAF|development assistance|aide au d[ée]veloppement/i.test(name))
     return "Development Assistance Framework";
+  if (/sustainable development framework|UNSDF/i.test(name))
+    return "Sustainable Development Framework";
   return "Results framework";
 }
 
