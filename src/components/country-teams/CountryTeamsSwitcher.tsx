@@ -36,7 +36,7 @@ const views: {
     group: "other",
     label: "Full detail",
     description:
-      "Map, then each plan with its priorities, outcomes, outputs, expenditure and indicator results.",
+      "Map, then each plan with its priorities, outcomes, outputs and indicator results.",
   },
 ];
 

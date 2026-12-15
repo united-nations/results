@@ -1,14 +1,9 @@
-import { formatBudget } from "@un-eosg/ui/format-budget";
 import m49 from "../../../data/m49-subregions.json";
 import type {
-  UninfoAnnualExpenditure,
   UninfoFrameworkNode,
   UninfoManifest,
   UninfoPlanSummary,
-  UninfoResources,
 } from "@/lib/uninfo";
-
-export const money = (value: number) => formatBudget(value);
 
 /* ---------- UN place names ---------- */
 
@@ -81,55 +76,6 @@ export const regionFrames: Record<
   Europe: { box: [10, 38, 44, 58], centre: 0 },
   Oceania: { box: [128, -26, 200, 12], centre: 170 },
 };
-
-/* ---------- 2025 spending ---------- */
-
-export type Spending = {
-  /** 2025 expenditure of the country's workspace; null when not reported. */
-  amount: number | null;
-  /** Other countries in the same shared framework (empty for one country). */
-  shared: { codes: string[]; names: string[]; label: string } | null;
-};
-
-function sharedLabel(codes: string[]) {
-  const counts = new Map<string, number>();
-  for (const code of codes) {
-    const region = regionOf.get(code);
-    const name =
-      region === "Oceania"
-        ? "Pacific"
-        : (Object.entries(m49.subregions).find(([, entry]) =>
-            entry.countries.includes(code),
-          )?.[0] ?? "Shared");
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  const [name] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-  return `${name} · ${codes.length} countries`;
-}
-
-export function spendingOf(
-  code: string,
-  annual: UninfoAnnualExpenditure,
-): Spending {
-  const record = annual.countries[code];
-  const workspace = record && annual.workspaces[String(record.workspace_id)];
-  if (!workspace) return { amount: null, shared: null };
-  const shared =
-    workspace.codes.length > 1
-      ? {
-          codes: workspace.codes,
-          names: workspace.countries.map(unName),
-          label: sharedLabel(workspace.codes),
-        }
-      : null;
-  return {
-    amount:
-      workspace.expenditure != null && workspace.expenditure > 0
-        ? workspace.expenditure
-        : null,
-    shared,
-  };
-}
 
 /* ---------- Map colours ---------- */
 
@@ -262,24 +208,6 @@ export function firstSentence(text: string, minimum = 60, maximum = 180) {
   let lead = clean.slice(0, end).replace(/[\s;:,(–—-]+$/, "");
   if (!lead.endsWith(".")) lead += "…";
   return { lead, more: true };
-}
-
-/** Required / available / spent of a framework node; null when the source
- * reports no amount for that metric. */
-export function resourcesOf(node: UninfoFrameworkNode): UninfoResources {
-  const value = (metric: keyof UninfoResources) =>
-    node.reported_metrics
-      ? node.reported_metrics.includes(metric)
-        ? node[metric]
-        : null
-      : node.has_financial_data === false
-        ? null
-        : node[metric];
-  return {
-    required: value("required"),
-    available: value("available"),
-    spent: value("spent"),
-  };
 }
 
 export function countNodes(

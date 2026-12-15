@@ -15,7 +15,6 @@ import { UninfoEvaluationLinks } from "@/components/UninfoEvaluationLinks";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { cn } from "@/lib/utils";
 import type {
-  UninfoAnnualExpenditure,
   UninfoFrameworkNode,
   UninfoManifest,
   UninfoPlan,
@@ -25,27 +24,24 @@ import {
   countNodes,
   countryRegion,
   firstSentence,
-  money,
   planForYear,
   planKind,
   planYears,
-  resourcesOf,
   stripLevel,
   unName,
 } from "./data";
-import {
-  CountryIntro,
-  CountryMoney,
-  FundingBar,
-  FundingKey,
-  linkClass,
-} from "./CountryIntro";
+import { CountryIntro, linkClass } from "./CountryIntro";
 import { CountryIndicators } from "./Indicators";
 import { Panel, bodyText } from "./Panel";
 import styles from "./country-teams.module.css";
 
-/** Plans and money of the UN System: SDG 17 navy (not UN blue). */
+/** Plans of the UN System: SDG 17 navy (not UN blue). */
 const NAVY = "#19486a";
+
+/** The first plan shown: the one that covers the year of the results on
+ * this page, else the latest. No money in this view either (owner, 15 Dec
+ * 2026). */
+const RESULTS_YEAR = 2025;
 
 function PriorityCard({
   node,
@@ -56,7 +52,6 @@ function PriorityCard({
   index: number;
   onOpen: (node: UninfoFrameworkNode) => void;
 }) {
-  const resources = resourcesOf(node);
   const outcomes = node.children?.length ?? 0;
   const outputs = countNodes(node.children ?? [], 1);
   const title = stripLevel(node.name);
@@ -100,27 +95,7 @@ function PriorityCard({
         </p>
       )}
       <div className="mt-auto pt-5">
-        {resources.spent != null || resources.required != null ? (
-          <>
-            <p className="flex items-baseline justify-between gap-2 text-sm">
-              <span>
-                <span className="text-xl font-light tabular-nums">
-                  {resources.spent != null ? money(resources.spent) : "—"}
-                </span>{" "}
-                <span className="text-muted-foreground">expenditure</span>
-              </span>
-              {resources.required != null && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  of {money(resources.required)} required
-                </span>
-              )}
-            </p>
-            <FundingBar {...resources} className="mt-2" />
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">No amounts reported</p>
-        )}
-        <p className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+        <p className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
             {outcomes} {outcomes === 1 ? "outcome" : "outcomes"}
             {outputs > 0 &&
@@ -140,12 +115,7 @@ function PriorityCard({
  * is the place for the full text. A row of the panel list (kit rhythm:
  * hairlines, body size, no cards). */
 function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
-  const resources = resourcesOf(outcome);
   const outputs = outcome.children ?? [];
-  const maximum = Math.max(
-    1,
-    ...outputs.map((output) => resourcesOf(output).spent ?? 0),
-  );
   const title = stripLevel(outcome.name);
   return (
     <li className="border-t border-[var(--panel-rule)] pt-4 first:border-t-0 first:pt-0">
@@ -153,41 +123,16 @@ function OutcomeItem({ outcome }: { outcome: UninfoFrameworkNode }) {
         Outcome {outcome.code}
       </p>
       <p className="font-semibold text-foreground">{title}</p>
-      {resources.spent != null && (
-        <p className="mt-1 text-[length:var(--panel-meta)] leading-[var(--panel-meta-leading)] text-muted-foreground tabular-nums">
-          <span className="font-semibold text-foreground">
-            {money(resources.spent)}
-          </span>{" "}
-          expenditure
-          {resources.required != null &&
-            ` of ${money(resources.required)} required`}
-        </p>
-      )}
       {outputs.length > 0 && (
         <ul className="mt-3 space-y-3">
           {outputs.map((output) => {
-            const spent = resourcesOf(output).spent;
             const name = stripLevel(output.name);
             return (
               <li key={output.id}>
-                <div className="flex items-start justify-between gap-4">
-                  <span className="min-w-0">
-                    <span className="me-1.5 text-muted-foreground tabular-nums">
-                      {output.code}
-                    </span>
-                    {name}
-                  </span>
-                  <span className="shrink-0 tabular-nums">
-                    {spent != null ? money(spent) : "—"}
-                  </span>
-                </div>
-                {spent != null && spent > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="mt-1.5 block h-1 rounded-full bg-[var(--data-navy-70)]"
-                    style={{ width: `${(spent / maximum) * 100}%` }}
-                  />
-                )}
+                <span className="me-1.5 text-muted-foreground tabular-nums">
+                  {output.code}
+                </span>
+                {name}
               </li>
             );
           })}
@@ -207,11 +152,6 @@ function PriorityPanelBody({
   node: UninfoFrameworkNode;
   onIndicators?: () => void;
 }) {
-  const resources = resourcesOf(node);
-  const agencies = [...(node.agencies ?? [])]
-    .filter((agency) => (agency.spent ?? 0) > 0)
-    .sort((a, b) => (b.spent ?? 0) - (a.spent ?? 0));
-  const topAgency = agencies[0]?.spent ?? 1;
   const description =
     node.description && node.description.trim() !== node.name.trim()
       ? node.description.trim()
@@ -238,50 +178,6 @@ function PriorityPanelBody({
           )}
         </PanelSection>
       )}
-      {(resources.spent != null || resources.required != null) && (
-        <PanelSection question="How much money does the plan need and get?">
-          <FundingBar {...resources} className="h-2.5" />
-          <div className="mt-3">
-            <FundingKey {...resources} />
-          </div>
-        </PanelSection>
-      )}
-      {agencies.length > 0 && (
-        <PanelSection
-          question="Which organizations have the most expenditure?"
-          hint={agencies.length > 10 ? "the 10 largest" : undefined}
-        >
-          <ul className={cn(bodyText, "space-y-2.5")}>
-            {agencies.slice(0, 10).map((agency) => (
-              <li
-                key={agency.id}
-                className="grid grid-cols-[5.5rem_1fr_5.5rem] items-center gap-3"
-              >
-                <abbr
-                  title={agency.name}
-                  className="font-medium break-words no-underline"
-                >
-                  {agency.code || agency.name}
-                </abbr>
-                <span
-                  aria-hidden="true"
-                  className="h-2 rounded-full bg-[var(--data-track)]"
-                >
-                  <span
-                    className="block h-full rounded-full bg-[var(--data-navy)]"
-                    style={{
-                      width: `${((agency.spent ?? 0) / topAgency) * 100}%`,
-                    }}
-                  />
-                </span>
-                <span className="text-end tabular-nums">
-                  {money(agency.spent!)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </PanelSection>
-      )}
       {description && (
         <PanelSection question="What does the plan say?">
           <PanelReadMore length={description.length}>
@@ -296,7 +192,6 @@ function PriorityPanelBody({
 export function CountryDossier({
   code,
   manifest,
-  annual,
   results,
   withResults,
   onSelect,
@@ -304,7 +199,6 @@ export function CountryDossier({
 }: {
   code: string;
   manifest: UninfoManifest;
-  annual: UninfoAnnualExpenditure;
   results: ResultFramework[];
   withResults: Set<string>;
   onSelect: (code: string) => void;
@@ -312,7 +206,7 @@ export function CountryDossier({
 }) {
   const country = manifest.countries[code];
   const [planId, setPlanId] = useState(() =>
-    planForYear(manifest, code, annual.year),
+    planForYear(manifest, code, RESULTS_YEAR),
   );
   const summary = manifest.plans[String(planId)];
   const {
@@ -380,7 +274,7 @@ export function CountryDossier({
             <span className="font-semibold">
               No indicators for {country.name} on this page yet.
             </span>{" "}
-            You see its plan and its expenditure.{" "}
+            You see its plan.{" "}
             {suggestions.length > 0 && (
               <>
                 Plans with indicators:{" "}
@@ -402,18 +296,12 @@ export function CountryDossier({
           </p>
         )}
       </CountryIntro>
-      <CountryMoney
-        code={code}
-        manifest={manifest}
-        annual={annual}
-        plan={plan}
-      />
 
       <div className="mt-14">
         <SectionTitle as="h3">What the team set out to do</SectionTitle>
         <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-          The plan’s strategic priorities. Open one for its outcomes, outputs
-          and the expenditure by organization.
+          The plan’s strategic priorities. Open one for its outcomes and
+          outputs.
         </p>
         {failed ? (
           <div role="alert" className="mt-6 flex items-center gap-4">

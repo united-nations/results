@@ -263,3 +263,29 @@ test("map: shared plans come from the plan list; 157 places, 2 latest plans ende
     "Sustainable Development Framework",
   );
 });
+
+// Owner, 15 Dec 2026: "drop any notion of expenditure on this page", in
+// every version (Side panel, Framework chart, Full detail).
+test("country teams: no money in any version of the page", () => {
+  for (const file of [
+    "src/app/system/country-teams/page.tsx",
+    "src/components/CountryResultsFrameworks.tsx",
+    "src/components/country-teams/CountryDossier.tsx",
+    "src/components/country-teams/CountryGateway.tsx",
+    "src/components/country-teams/CountryIntro.tsx",
+    "src/components/country-teams/CountryMap.tsx",
+    "src/components/country-teams/CountryPanel.tsx",
+    "src/components/country-teams/CountrySearch.tsx",
+    "src/components/country-teams/data.ts",
+  ]) {
+    const source = readFileSync(file, "utf8");
+    for (const pattern of [
+      /annual-expenditure/,
+      /\bmoney\(/,
+      /formatBudget/,
+      /resourcesOf|FundingBar|SdgMix|CountryMoney|spendingOf/,
+      /expenditure\b(?![^\n]*owner)/i,
+    ])
+      assert.doesNotMatch(source, pattern, `${file}: ${pattern}`);
+  }
+});

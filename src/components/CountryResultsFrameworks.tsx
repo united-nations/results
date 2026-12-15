@@ -21,12 +21,9 @@ import {
   type Region,
 } from "@/components/country-teams/data";
 import styles from "@/components/country-teams/country-teams.module.css";
-import annualExpenditure from "../../public/data/uninfo/annual-expenditure-2025.json";
 import { usePublicJson } from "@/hooks/usePublicJson";
-import type { UninfoAnnualExpenditure, UninfoManifest } from "@/lib/uninfo";
+import type { UninfoManifest } from "@/lib/uninfo";
 import type { CountryResultsManifest } from "@/lib/uninfo-results";
-
-const annual = annualExpenditure as UninfoAnnualExpenditure;
 
 const subscribeNothing = () => () => {};
 
@@ -53,11 +50,11 @@ function scrollTo(element: HTMLElement | null) {
   });
 }
 
-/** The views of the page: "full" shows each plan with its money and
+/** The views of the page: "full" shows each plan with its priorities and
  * indicators (extended only, a prototype); "entry" shows the overview, a
  * preview of the plan (the framework chart) and links out to where the
  * teams report; "panel" shows the same country information in the side
- * panel, not below. The map and its key show no money in any view. */
+ * panel, not below. No money in any view (owner, 15 Dec 2026). */
 export type CountryTeamsDetail = "full" | "entry" | "panel";
 
 export function CountryResultsFrameworks({
@@ -324,7 +321,6 @@ export function CountryResultsFrameworks({
           key={selected}
           code={selected}
           manifest={manifest}
-          annual={annual}
           results={results.frameworks}
           withResults={withResults}
           onSelect={select}

@@ -205,11 +205,11 @@ export function CountryGateway({
                 : "Explore the plan on UN INFO"}
               <span className="sr-only"> (opens in a new tab)</span>
             </ActionPill>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              {older && "UN INFO opens on the current plan. "}UN INFO shows the
-              full plan: each outcome with its outputs, indicators and the UN
-              organizations that work on them.
-            </p>
+            {older && (
+              <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+                UN INFO opens on the current plan.
+              </p>
+            )}
           </div>
         )}
       </div>
