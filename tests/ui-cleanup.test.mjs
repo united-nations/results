@@ -300,10 +300,6 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
       /Achieved in \{year\}/,
       /<Eyebrow/,
     ],
-    "src/components/home/HomeShortcuts.tsx": [
-      /least developed, landlocked/,
-      /with work in African countries/,
-    ],
     "src/components/site/PageIntro.tsx": [
       /What its offices achieve/,
       /How UN organizations and country teams/,
@@ -1189,9 +1185,14 @@ test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= sw
     read("src/components/site/HeaderVersion.tsx"),
     /homeScript|homeSwitch/,
   );
-  // The home bar has no switches (Sources toggle only).
+  // The home bar has the hero versions (?view=) and no switches.
   const page = read("src/app/page.tsx");
   assert.doesNotMatch(page, /switches=/);
+  assert.match(page, /<HomePrototypeBar \/>/);
+  assert.doesNotMatch(
+    read("src/components/home/HomeHeroVersions.tsx"),
+    /switches=|param=/,
+  );
   assert.match(page, /<div className=\{styles\.homePage\}>/);
   assert.match(
     read("src/components/variants/ResultsPrototypeBar.tsx"),
@@ -1223,5 +1224,9 @@ test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= sw
     read("src/components/home/HomeSystemBand.tsx"),
     /font-light/,
   );
-  assert.doesNotMatch(read("src/components/home/HomeShortcuts.tsx"), /light=/);
+  // "Start with a question" is gone (owner, 15 Dec 2026).
+  assert.ok(
+    !require("node:fs").existsSync("src/components/home/HomeShortcuts.tsx"),
+  );
+  assert.doesNotMatch(page, /HomeShortcuts|Start with a question/);
 });

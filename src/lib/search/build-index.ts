@@ -110,12 +110,12 @@ export const COMMON_NAMES: Record<string, string[]> = {
 const PAGE_ALIASES: Record<string, string[]> = {
   "/": ["Home", "Start"],
   "/secretariat/results/": [
-    "Secretariat results",
+    "UN Secretariat results",
     "Programme budget results",
     "Priority areas",
   ],
   "/secretariat/deliverables/": [
-    "Secretariat deliverables",
+    "UN Secretariat deliverables",
     "Outputs",
     "Mandated outputs",
   ],
@@ -341,10 +341,10 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
   }
   const resultsIn = (key: string, name: string): IndexTarget[] =>
     counts.has(key)
-      ? [[RESULTS, "in", key, `Secretariat results in ${name}`]]
+      ? [[RESULTS, "in", key, `UN Secretariat results in ${name}`]]
       : [];
   const resultsLine = (key: string) =>
-    counts.has(key) ? plural(counts.get(key)!, "Secretariat result") : null;
+    counts.has(key) ? plural(counts.get(key)!, "UN Secretariat result") : null;
 
   const records: SearchRecord[] = [];
   const names = resultLocations as Record<string, { name: string }>;
@@ -447,8 +447,8 @@ function beneficiaryRecords(rows: readonly Row[]): SearchRecord[] {
       aliases: [...new Set([group, beneficiaryShortLabel(group)])].filter(
         (name) => name !== beneficiaryLabel(group),
       ),
-      context: plural(counts.get(group)!, "Secretariat result"),
-      targets: [[RESULTS, "for", group, "Secretariat results"]],
+      context: plural(counts.get(group)!, "UN Secretariat result"),
+      targets: [[RESULTS, "for", group, "UN Secretariat results"]],
     }));
 }
 
@@ -584,7 +584,7 @@ export function buildSearchIndex(): SearchIndex {
       type: "area",
       label,
       aliases: aliases.length ? aliases : undefined,
-      context: "Priority area · Secretariat results",
+      context: "Priority area · UN Secretariat results",
       targets: [[RESULTS, "about", slugify(priority.name), "Results"]],
     });
   }

@@ -469,7 +469,7 @@ export function OmniSearch() {
       >
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">
-          Search Secretariat results, the budget structure, programme texts,
+          Search UN Secretariat results, the budget structure, programme texts,
           deliverables, UN System organizations and their results, countries and
           regions, beneficiary groups and pages. Use the arrow keys to move,
           Enter to open, and the right arrow to see more views of a result.
@@ -520,7 +520,7 @@ export function OmniSearch() {
             {core.status === "ready" && !query.trim() && (
               <div className="px-4 py-5 text-sm text-muted-foreground">
                 <p>
-                  Find a Secretariat result, an office or subprogramme, a
+                  Find a UN Secretariat result, an office or subprogramme, a
                   deliverable, an organization, a country or region, or a
                   beneficiary group. From three characters, the search also
                   looks in the programme texts.

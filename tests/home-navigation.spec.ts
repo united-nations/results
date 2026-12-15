@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const title = "What the UN does, for whom, and what it achieves";
+const title = "See what the UN achieves.";
 
 /** The two parts of the home page with ways in: the hero (UN Secretariat)
  * and the UN System band. */
@@ -8,7 +8,7 @@ function worlds(page: Page) {
   return {
     secretariat: page.getByRole("region", { name: title }),
     system: page.getByRole("region", {
-      name: "The UN System and the 17 Goals",
+      name: "Results across the UN system",
     }),
   };
 }
@@ -80,7 +80,7 @@ for (const width of [1440, 390, 320]) {
       secretariat.getByRole("link", { name: /^Explore the deliverables/ }),
     ).toHaveAttribute("href", /^\/secretariat\/deliverables\/?$/);
     await expect(
-      system.getByRole("link", { name: /^Organizations by Goal/ }),
+      system.getByRole("link", { name: /^Organizations and their/ }),
     ).toHaveAttribute("href", /^\/system\/(organizations\/?)?$/);
     await expect(
       system.getByRole("link", { name: /^Country-team plans/ }),
@@ -117,7 +117,7 @@ test("homepage entries open the four section pages and reload at the same destin
     ],
     [
       "system",
-      /^Organizations by Goal/,
+      /^Organizations and their/,
       /\/system\/(organizations\/)?$/,
       /^Organizations/,
       "UN System pages",
@@ -161,21 +161,26 @@ test("homepage entries open the four section pages and reload at the same destin
 });
 
 // Owner, 10 Dec 2026: the sister-site title is the only home header; an
-// old ?home= link shows it too, and the bar has no switches.
+// old ?home= link shows it too. The bar (extended profile only) has one
+// choice, the hero version (?view=), and no switches.
 for (const query of ["", "?home=large", "?home=sister"])
   test(`home header at /${query}: sister title, one h1, the intro once`, async ({
     page,
   }) => {
     const intro =
-      "What the UN Secretariat set out to do in its nine priority areas, and what it achieved, year by year.";
+      "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
     await page.goto(`/${query}`);
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toHaveText(title);
     // 36px, 700: the page title of mandates.un.org and transcripts.un.org.
     await expect(h1).toHaveCSS("font-size", "36px");
     await expect(page.getByText(intro, { exact: true })).toHaveCount(1);
-    const bar = page.getByRole("region", { name: "Prototype", exact: true });
-    await expect(bar.getByRole("radiogroup")).toHaveCount(0);
+    const bar = page.getByRole("region", {
+      name: "Prototype views",
+      exact: true,
+    });
+    if (await bar.count())
+      await expect(bar.getByRole("radiogroup")).toHaveCount(1);
     // No all-caps label: "Further resources" is a section title.
     await expect(
       page.getByRole("heading", { name: "Further resources" }),

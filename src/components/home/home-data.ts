@@ -29,10 +29,7 @@ import {
 import { taggedEntities } from "@/lib/tagged-budget-results";
 import { areaColor, areaShortName } from "@/components/look/area";
 import { allSecretariatMoney } from "@/components/variants/shared/money";
-import {
-  placeKeys,
-  slugify,
-} from "@/components/variants/shared/sentence/sentence-filter";
+import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import secretariatBudget from "../../../data/secretariat-expenditure-2025.json";
 import systemEntities from "../../../data/system-entities.json";
 import uninfoExpenditure from "../../../public/data/uninfo/annual-expenditure-2025.json";
@@ -208,21 +205,10 @@ export function homeData() {
       throw new Error(
         `Home lead result has no achievement in ${reportedYear}: ${result.title}`,
       );
-  // Secretariat money: all budget sections (S-all), 2025 expenditure, one
+  // UN Secretariat money: all budget sections (S-all), 2025 expenditure, one
   // US dollar figure (shared/money converts ITC's Swiss francs).
   const money = allSecretariatMoney(secretariatBudget);
   if (!money) throw new Error("No Secretariat expenditure for the home page");
-
-  /** Number of results that match, as the results view counts them. */
-  const count = (match: (result: ExplorerResult) => boolean) =>
-    results.filter(match).length;
-  const who = "Women and girls";
-  /** Results for one group of people, as the results view filters it. */
-  const forGroup = (group: string) => {
-    const results = count((result) => result.beneficiaries.includes(group));
-    if (!results) throw new Error(`No results for ${group}`);
-    return { group, results };
-  };
 
   // Goal 0 is the "Non-SDG" row, shown apart as nonSdgSpending.
   const goals = systemEntities.goals
@@ -266,18 +252,6 @@ export function homeData() {
     featured: {
       results: featured,
       context: contextFor(featured, context),
-    },
-    shortcuts: {
-      who,
-      whoResults: count((result) => result.beneficiaries.includes(who)),
-      africaResults: count((result) =>
-        placeKeys(result, regions).has("region:Africa"),
-      ),
-      youth: forGroup("Youth"),
-      vulnerable: forGroup(
-        "Refugees, minorities and other groups in vulnerable situations",
-      ),
-      developing: forGroup("LDCs, LLDCs, SIDS and other developing countries"),
     },
     system: {
       year: systemEntities.year,

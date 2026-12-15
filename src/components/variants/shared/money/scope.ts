@@ -19,7 +19,7 @@ import {
 /** The scope of a money figure, in words. */
 export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
-  all: "All Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
+  all: "All UN Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
   /** S-results: selectionMoney over all results (results views). */
   results: "Expenditure of the offices with results in 2025",
   /** A filtered selection in the results views. */
@@ -30,7 +30,7 @@ export const moneyScope = {
 
 /** Under an S-results total: what it leaves out. `all` is allSecretariatMoney. */
 export function resultsScopeNote(all: Money) {
-  return `Offices with no results in this budget are not included (all Secretariat expenditure: ${formatMoneyOn(all)}).`;
+  return `Offices with no results in this budget are not included (all UN Secretariat expenditure: ${formatMoneyOn(all)}).`;
 }
 
 /** On the UN Secretariat card of the UN System pages. */
@@ -39,7 +39,7 @@ export const cebSecretariatNote =
 
 /** Where UNHCR or UNRWA money appears next to UN System data. */
 export const separateOrganizationsNote =
-  "UNHCR and UNRWA are sections of the Secretariat budget and also separate organizations in CEB data.";
+  "UNHCR and UNRWA are sections of the UN Secretariat budget and also separate organizations in CEB data.";
 
 /** A region figure from the annual report: quote it as the report's own
  * figure, never next to programme totals as if comparable. */
@@ -93,11 +93,11 @@ export const separatelyGovernedEntities = [
 
 /** Labels of the two parts of the Secretariat total. */
 export const splitLabels = {
-  core: "Secretariat",
+  core: "UN Secretariat",
   separatelyGoverned:
     "Voluntary funding of UNHCR, UNEP, UNRWA, UN-Women, UNODC, UN-Habitat and ITC",
   /** One line under the split. */
-  note: "These seven entities have their own governing bodies; their voluntary funding is in the programme budget but is not core Secretariat money.",
+  note: "These seven entities have their own governing bodies; their voluntary funding is in the programme budget but is not core UN Secretariat money.",
 } as const;
 
 export type SecretariatSplit = {

@@ -4,9 +4,8 @@ import { RelatedResources } from "@/components/RelatedResources";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeSystemBand } from "@/components/home/HomeSystemBand";
 import { HomeFeatured } from "@/components/home/HomeFeatured";
-import { HomeShortcuts } from "@/components/home/HomeShortcuts";
 import { homeData } from "@/components/home/home-data";
-import { PrototypeBar } from "@/components/prototype/PrototypeBar";
+import { HomePrototypeBar } from "@/components/home/HomeHeroVersions";
 import { ComingSoon } from "@/components/home/ComingSoon";
 import styles from "@/components/home/home.module.css";
 import { SHOW_PORTAL } from "@/lib/site-variant";
@@ -27,8 +26,9 @@ export default function Home() {
     <SiteShell
       activeHref="/"
       topBar={
-        // Home has no versions: the bar holds the Sources toggle only.
-        <PrototypeBar options={[]} groups={[]} defaultId="" />
+        // The hero versions (?view=) and the Sources toggle; extended
+        // profile only.
+        <HomePrototypeBar />
       }
     >
       <div className={styles.homePage}>
@@ -40,7 +40,6 @@ export default function Home() {
           edition={data.edition}
           total={data.secretariat.results}
         />
-        <HomeShortcuts data={data} />
         <RelatedResources
           id="home-resources"
           title="Further resources"

@@ -4,6 +4,7 @@ import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { homeResultsFigure } from "@/lib/result-counts";
 import type { HomeData } from "./home-data";
 import { HomeEntry } from "./HomeEntry";
+import { HomeHeroGrid } from "./HomeHeroVersions";
 import "@/components/look/tokens.css";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
@@ -19,19 +20,18 @@ const intro =
  * tile opens the default results view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
   const { secretariat } = data;
-  // All results and those achieved in 2025: the shared counts of
-  // src/lib/result-counts.ts (the results filter gives the same).
+  // One results figure (owner, 15 Dec 2026): the results achieved in
+  // 2025, the shared count of src/lib/result-counts.ts (the "Achieved in
+  // 2025" filter gives the same).
   const resultsFigure = homeResultsFigure({
-    results: secretariat.results,
     achieved: secretariat.achieved,
-    edition: data.edition,
     reportedYear: data.reportedYear,
   });
   // One story: what the budget promises (results), what it produces
   // (deliverables), and who reports them (offices).
   const figures = [
     [
-      "data/ppb-2027.json (all results; achieved in 2025: src/lib/result-counts.ts)",
+      "data/ppb-2027.json (results achieved in 2025: src/lib/result-counts.ts)",
       resultsFigure.value,
       resultsFigure.label,
     ],
@@ -55,16 +55,20 @@ export function HomeHero({ data }: { data: HomeData }) {
         className="max-w-5xl text-3xl font-bold tracking-tight text-balance md:text-4xl"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        See what the UN achieves, and for whom.
+        See what the UN achieves.
       </h1>
       {/* The sister-site title with the intro under it (owner, 10 Dec
           2026: the only home header). */}
       <p className={styles.sisterLead} {...srcAttrs("repo", HOME_COPY)}>
         {intro}
       </p>
-      <div className="mt-8 grid gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-0">
-        <div className="max-w-md lg:col-span-4 lg:col-start-1 lg:row-start-1">
-          <dl className="grid gap-4 border-t pt-5 sm:grid-cols-3 lg:grid-cols-1 lg:content-start">
+      {/* The layout of the figures and the mosaic depends on the hero
+          version (HomeHeroVersions.tsx, home.module.css .hero). */}
+      <HomeHeroGrid>
+        <div className={styles.heroSide}>
+          <dl
+            className={`${styles.heroFigures} grid gap-4 border-t pt-5 sm:grid-cols-3`}
+          >
             {figures.map(([from, value, label]) => (
               <div key={label} className={styles.figureItem}>
                 <dt
@@ -96,7 +100,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             />
           </ul>
         </div>
-        <figure className="lg:col-span-8 lg:col-start-5 lg:row-start-1">
+        <figure className={styles.heroMosaic}>
           <ul
             className={styles.mosaic}
             aria-label="The nine priority areas of the UN Secretariat"
@@ -158,7 +162,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             className="mt-3 text-xs leading-relaxed text-muted-foreground"
             {...srcAttrs("repo", HOME_COPY)}
           >
-            The nine priority areas of the Secretariat. Photos:{" "}
+            The nine priority areas of the UN Secretariat. Photos:{" "}
             <a
               href={priorityAreaPhotoReport.url}
               className="underline underline-offset-2 hover:text-foreground"
@@ -176,7 +180,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             </details>
           </figcaption>
         </figure>
-      </div>
+      </HomeHeroGrid>
     </section>
   );
 }

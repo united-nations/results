@@ -413,7 +413,7 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
   assert.equal(top("cote")?.label, "Côte d'Ivoire");
   assert.equal(top("Syria")?.id, "country:SYR");
   // Places (user feedback, 11 Dec 2026): a country offers its country
-  // team and the Secretariat results there; a region its results.
+  // team and the UN Secretariat results there; a region its results.
   const sudan = core.records.find((record) => record.id === "country:SDN");
   assert.deepEqual(
     sudan.targets.map((target) => [target[1], target[2]]),
@@ -422,7 +422,7 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
       ["in", "SD"],
     ],
   );
-  assert.match(sudan.context, /^UN country team · \d+ Secretariat results$/);
+  assert.match(sudan.context, /^UN country team · \d+ UN Secretariat results$/);
   assert.equal(top("Western Asia")?.id, "place:subregion:Western Asia");
   assert.equal(top("Africa")?.id, "place:region:Africa");
   assert.equal(

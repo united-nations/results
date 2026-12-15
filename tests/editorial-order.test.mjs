@@ -151,7 +151,7 @@ test("home: ranks 1 to 3 only, one per area first, fixed order", () => {
       new URL("../src/components/home/HomeFeatured.tsx", import.meta.url),
       "utf8",
     ),
-    />\s*Results in \{year\}\s*</,
+    />\s*UN Secretariat results in \{year\}\s*</,
   );
 });
 

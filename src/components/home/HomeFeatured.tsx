@@ -31,7 +31,7 @@ export function HomeFeatured({
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
           <SectionTitle id="home-featured" {...srcAttrs("repo", HOME_COPY)}>
-            Results in {year}
+            UN Secretariat results in {year}
           </SectionTitle>
         </div>
         <Link

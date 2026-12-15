@@ -19,7 +19,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
     [
       "data/system-entities.json → entities.length",
       system.organizations.toLocaleString("en"),
-      "UN System organizations: funds, programmes, specialized agencies and the Secretariat",
+      "UN System organizations: funds, programmes, specialized agencies and the UN Secretariat",
     ],
     [
       "public/data/uninfo/plans/manifest.json (latest plan per country)",
@@ -37,7 +37,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         className="text-2xl leading-[1.2] font-bold tracking-[-0.015em]"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        The UN System and the 17 Goals
+        Results across the UN system
       </h2>
       <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
         <dl className="grid gap-4 border-t pt-5 sm:grid-cols-2 lg:col-span-7">

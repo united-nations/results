@@ -267,16 +267,12 @@ test("no 'repeat' concept is left in the site or its data", () => {
 
 test("the home sentence says the shared numbers", () => {
   const figure = homeResultsFigure({
-    results: counts.results,
     achieved: counts.achieved,
-    edition,
     reportedYear,
   });
-  assert.equal(figure.value, "951");
-  assert.equal(
-    figure.label,
-    "results in the 2027 programme budget; 925 of them report what was achieved in 2025",
-  );
+  // One results figure (owner, 15 Dec 2026): the results achieved (D1).
+  assert.equal(figure.value, "925");
+  assert.equal(figure.label, "results achieved in 2025");
 });
 
 test("the home page and the results page use the shared functions", () => {

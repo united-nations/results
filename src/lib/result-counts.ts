@@ -49,7 +49,7 @@ export function resultCountText(
   );
 }
 
-/** The Secretariat totals for one list of results: results, the results
+/** The UN Secretariat totals for one list of results: results, the results
  * achieved in the reported year, results per priority area, and the
  * offices that report results. */
 export function secretariatResultCounts<
@@ -69,20 +69,18 @@ export function secretariatResultCounts<
   };
 }
 
-/** The first figure of the home page: the number and its sentence. */
+/** The first figure of the home page: the results achieved in the
+ * reported year (D1) and their label, "925 · results achieved in 2025"
+ * (owner, 15 Dec 2026: one results figure). */
 export function homeResultsFigure({
-  results,
   achieved,
-  edition,
   reportedYear,
 }: {
-  results: number;
   achieved: number;
-  edition: number;
   reportedYear: number;
 }): { value: string; label: string } {
   return {
-    value: results.toLocaleString("en"),
-    label: `results in the ${edition} programme budget; ${achieved.toLocaleString("en")} of them report what was achieved in ${reportedYear}`,
+    value: achieved.toLocaleString("en"),
+    label: `results achieved in ${reportedYear}`,
   };
 }

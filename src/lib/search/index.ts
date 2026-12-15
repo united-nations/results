@@ -16,7 +16,7 @@
  * structure first, as Open UN puts its structure (entities, budget) first. */
 export const SEARCH_TYPES = {
   budget: "Budget structure",
-  result: "Secretariat results",
+  result: "UN Secretariat results",
   text: "Programme texts",
   deliverable: "Deliverables",
   organization: "UN System organizations",
