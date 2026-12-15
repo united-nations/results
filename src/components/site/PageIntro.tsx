@@ -57,6 +57,7 @@ export function SectionIntro({
       <div className={cn(pageContainer, styles.pageHead)}>
         <h1 className={styles.pageTitle}>{title.title}</h1>
         <p className={styles.pageLead}>{title.lead}</p>
+        {title.note && <p className={styles.pageNote}>{title.note}</p>}
       </div>
     </div>
   );

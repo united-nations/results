@@ -34,18 +34,23 @@ export const PROFILES = {
     /** The 2025 results of the UN System organizations (cards, side
      * panel, search, downloads). */
     orgResults: false,
+    /** Features in review, not for the public site yet: grouping the
+     * goals by the five Ps, country-team evaluations (owner, 15 Dec 2026). */
+    preview: false,
   },
   public: {
     portal: true,
     versions: false,
     sources: false,
     orgResults: false,
+    preview: false,
   },
   extended: {
     portal: true,
     versions: true,
     sources: true,
     orgResults: true,
+    preview: true,
   },
 };
 

@@ -30,3 +30,6 @@ export const SHOW_VERSIONS = FEATURES.versions;
 export const SHOW_SOURCES = FEATURES.sources;
 /** The 2025 results of the UN System organizations (extended only). */
 export const SHOW_ORG_RESULTS = FEATURES.orgResults;
+/** Features in review: the five Ps, country-team evaluations (extended
+ * only). */
+export const SHOW_PREVIEW = FEATURES.preview;

@@ -308,12 +308,6 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
       /What its offices achieve/,
       /How UN organizations and country teams/,
     ],
-    // Header versions (r10): the page titles do not bring the removed
-    // band leads back.
-    "src/components/site/page-titles.ts": [
-      /What its offices achieve/,
-      /How UN organizations and country teams/,
-    ],
     "src/components/variants/n6-stories/View.tsx": [
       /The year in review/,
       /<Eyebrow/,

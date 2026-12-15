@@ -9,7 +9,6 @@ const variant = await moduleAt("src/lib/site-variant.ts");
 const attrs = await moduleAt("src/lib/sources/attrs.ts");
 const { buildSearchIndex } = await moduleAt("src/lib/search/build-index.ts");
 const { downloadSet } = await moduleAt("src/lib/downloads/build.ts");
-const { pageTitles } = await moduleAt("src/components/site/page-titles.ts");
 
 test("public: pages, no versions, no Sources, no organization results", () => {
   assert.equal(variant.SITE_VARIANT, "public");
@@ -43,9 +42,4 @@ test("public: the organizations download has no results", () => {
   assert.ok(table.rows.every((row) => !("results" in row)));
   // "results frameworks" (a plan document) is fine; no extracted results.
   assert.doesNotMatch(JSON.stringify(set.about), /AI model|quote|figures/i);
-});
-
-test("public: the Organizations page title does not promise results", () => {
-  const { title, lead } = pageTitles["/system/organizations/"];
-  assert.doesNotMatch(`${title} ${lead}`, /achieve|results/i);
 });

@@ -21,7 +21,6 @@ export function SystemEvaluations() {
         title="Evaluation evidence maps"
         resources={evaluationEvidenceMaps}
         headingLevel={3}
-        columns={2}
       >
         <ExternalLink
           href="https://www.un.org/system-wide-evaluation-office/en/evidence-maps"

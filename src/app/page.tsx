@@ -10,13 +10,7 @@ import { PrototypeBar } from "@/components/prototype/PrototypeBar";
 import { ComingSoon } from "@/components/home/ComingSoon";
 import styles from "@/components/home/home.module.css";
 import { SHOW_PORTAL } from "@/lib/site-variant";
-import {
-  chairReportResults,
-  openUN,
-  secretariatResources,
-  systemChart,
-  uninfo,
-} from "@/lib/related-resources";
+import { homeResources } from "@/lib/related-resources";
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -50,14 +44,7 @@ export default function Home() {
         <RelatedResources
           id="home-resources"
           title="Further resources"
-          columns={2}
-          resources={[
-            chairReportResults,
-            secretariatResources[0],
-            openUN,
-            systemChart,
-            uninfo,
-          ]}
+          resources={homeResources}
         />
       </div>
     </SiteShell>

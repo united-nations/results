@@ -31,7 +31,7 @@ export const chairReportResults: RelatedResource = {
 };
 
 export const openUN: RelatedResource = {
-  title: "UN Transparency Portal",
+  title: "Open UN",
   description: "Financial data on the UN Secretariat and the wider UN system.",
   href: "https://open.un.org/",
   icon: BarChart3,
@@ -52,34 +52,43 @@ export const uninfo: RelatedResource = {
   icon: FileText,
 };
 
+export const mandates: RelatedResource = {
+  title: "UN Mandate Registry",
+  description: "Explore UN mandates and their links to programmes and results.",
+  href: "https://mandates.un.org/",
+  icon: Landmark,
+};
+
+export const unsdg: RelatedResource = {
+  title: "UN Sustainable Development Group",
+  description: "How the UN works together to advance sustainable development.",
+  href: "https://unsdg.un.org/",
+  icon: Users,
+};
+
 export const secretariatResources: readonly RelatedResource[] = [
-  {
-    title: "UN Mandate Registry",
-    description:
-      "Explore UN mandates and their links to programmes and results.",
-    href: "https://mandates.un.org/",
-    icon: Landmark,
-  },
+  mandates,
   openUN,
+];
+
+/** The home page: UN INFO and the Chair Report, then the sister sites
+ * (owner, 15 Dec 2026). */
+export const homeResources: readonly (readonly RelatedResource[])[] = [
+  [uninfo, chairReportResults],
+  [mandates, openUN, systemChart],
 ];
 
 export const organizationResources: readonly RelatedResource[] = [
-  chairReportResults,
-  systemChart,
   openUN,
+  systemChart,
 ];
 
 export const countryTeamResources: readonly RelatedResource[] = [
-  chairReportResults,
   uninfo,
+  unsdg,
+  chairReportResults,
   openUN,
-  {
-    title: "UN Sustainable Development Group",
-    description:
-      "How the UN works together to advance sustainable development.",
-    href: "https://unsdg.un.org/",
-    icon: Users,
-  },
+  systemChart,
 ];
 
 export const evaluationResources: readonly RelatedResource[] = [
