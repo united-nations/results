@@ -1,5 +1,5 @@
 // Units on result cards (plan §3.5): the measure word after the number,
-// "cumulative"/"per year" as a small note, and labels without unit notes
+// "cumulative" as a small note (no note for annual figures), and labels without unit notes
 // in brackets. Real figures of data/ppb-2027.json.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -58,12 +58,12 @@ test("a percentage: '91%' and no '– (Percentage)' in the label", () => {
   assert.equal(reviews.qualifier, undefined);
 });
 
-test("money: '$754,200', annual → per year", () => {
+test("money: '$754,200'; an annual figure gets no note", () => {
   const savings = fact("Figure 2.VIII");
   assert.equal(savings.currency, "USD");
   assert.equal(savings.measure, undefined);
   assert.equal(text(savings), "$754,200");
-  assert.equal(savings.qualifier, "per year");
+  assert.equal(savings.qualifier, undefined);
 });
 
 test("a scale: '2.1 million' people, '(annual)' not in the label", () => {
@@ -74,7 +74,7 @@ test("a scale: '2.1 million' people, '(annual)' not in the label", () => {
     whatsapp.label,
     "People engaged on United Nations priority issues through WhatsApp channels in several languages",
   );
-  assert.equal(whatsapp.qualifier, "per year");
+  assert.equal(whatsapp.qualifier, undefined);
 });
 
 test("'number of X' and 'metric tons of X' labels start with X", () => {
@@ -125,5 +125,28 @@ test("no card label keeps a unit or period note in brackets", () => {
       /\((?:cumulative|annual|hectares|percentage)\b|– \(/i,
       shown.source,
     );
+  }
+});
+
+test("big values move to the next scale: '$22.2 billion'", () => {
+  const investment = fact("Figure 10.II");
+  assert.equal(investment.scale, "billion");
+  assert.equal(text(investment), "$22.2 billion");
+});
+
+test("'Percentage who …' as % and 'Capacity (number of participants)'", () => {
+  const health = fact("Figure 29B.VI");
+  assert.equal(health.label, "Who accessed preventive health services");
+  assert.equal(text(health), "82%");
+  const capacity = fact("Figure 29D.XI");
+  assert.equal(capacity.label, "Capacity");
+  assert.equal(text(capacity), "2,000 participants");
+});
+
+test("only 'cumulative' is a note", () => {
+  for (const { kind, result } of records) {
+    const shown = H.resultHighlight(result, kind, ppb.edition);
+    if (shown?.kind === "figure" && shown.qualifier)
+      assert.equal(shown.qualifier, "cumulative", shown.source);
   }
 });

@@ -21,3 +21,9 @@ export {
   type ResultKind,
 } from "./sentence-filter";
 export { readUrlParams, updateUrlParams, useUrlSearch } from "./url-state";
+export { QuerySearch, type QuerySearchSize } from "./QuerySearch";
+export {
+  OfficeChooser,
+  type OfficeChoice,
+  type OfficeMode,
+} from "./OfficeChooser";

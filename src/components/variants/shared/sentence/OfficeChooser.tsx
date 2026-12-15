@@ -7,26 +7,57 @@ import { normalizeSearchText } from "@/lib/search-text";
 import { BudgetTreeView } from "./BudgetTreeView";
 import { NoMatches, OptionRow, PopoverSearch } from "./ChoiceList";
 import { PopoverHeading, moveFocus } from "./SentencePopover";
-import { searchBudgetTree } from "./sentence-filter";
-import type { SentenceFilter } from "./useSentenceFilter";
+import { searchBudgetTree, type BudgetTree } from "./sentence-filter";
 
 export type OfficeMode = "offices" | "budget";
 
-/** Body of the "by any office" popover: a pill toggle between the list of
- * offices and the budget structure, one search for both, several choices. */
+/** One office in the list: the acronym in bold, the short name after it. */
+export type OfficeChoice = {
+  /** `entity:<id>`, the same key the budget tree uses. */
+  value: string;
+  code: string;
+  short: string;
+  /** Full name: searched, and shown on hover. */
+  name: string;
+  count: number;
+  /** A budget line listed like an office ("Sectoral advisory services"):
+   * listed last, under "Other budget lines". */
+  budgetLine?: boolean;
+  /** A heading before this entry (e.g. its topic), when not searching. */
+  group?: string;
+};
+
+/** Body of the "by any office" popover of a filter (results,
+ * deliverables): a pill toggle between the list of offices and the budget
+ * structure, one search for both, several choices. */
 export function OfficeChooser({
-  filter,
+  selected,
+  offices,
+  total,
+  budgetTree,
+  budgetCounts,
+  onToggle,
+  matches,
+  noun,
   onDone,
 }: {
-  filter: SentenceFilter;
+  /** Chosen budget keys ("entity:<id>", "section:3", …). */
+  selected: string[];
+  offices: OfficeChoice[];
+  /** Count of "Any office". */
+  total: number;
+  budgetTree: BudgetTree;
+  budgetCounts: Map<string, number>;
+  /** Adds or removes one key; null clears the choice. */
+  onToggle: (key: string | null) => void;
+  /** Count of the filter's matches, with its noun (singular, plural). */
+  matches: number;
+  noun: [string, string];
   onDone: () => void;
 }) {
-  const { state, counts, offices, budgetTree, toggleOffice } = filter;
   // Open on the budget tree when a budget node other than an office is set.
   const [mode, setMode] = useState<OfficeMode>(() =>
-    state.offices.some((key) => !key.startsWith("entity:"))
-      ? "budget"
-      : "offices",
+    selected.some((key) => !key.startsWith("entity:")) ? "budget" : "offices",
   );
   const [term, setTerm] = useState("");
   const terms = normalizeSearchText(term).trim();
@@ -43,7 +74,7 @@ export function OfficeChooser({
     ...matching.filter((office) => !office.budgetLine),
     ...matching.filter((office) => office.budgetLine),
   ];
-  const chosen = state.offices.length;
+  const chosen = selected.length;
 
   return (
     <>
@@ -107,8 +138,7 @@ export function OfficeChooser({
             mode === "offices"
               ? visible[0]?.value
               : searchBudgetTree(budgetTree, term)?.ranked[0];
-          if (first && !state.offices.includes(first))
-            toggleOffice(first, { commit: false });
+          if (first && !selected.includes(first)) onToggle(first);
         }}
         placeholder={
           mode === "offices"
@@ -127,23 +157,30 @@ export function OfficeChooser({
           {!terms && (
             <OptionRow
               selected={chosen === 0}
-              count={counts.offices.total}
-              onSelect={() => toggleOffice(null, { commit: false })}
+              count={total}
+              onSelect={() => onToggle(null)}
               label="Any office"
             />
           )}
           {visible.map((office, index) => (
             <div key={office.value}>
-              {office.budgetLine && !visible[index - 1]?.budgetLine && (
+              {office.budgetLine && !visible[index - 1]?.budgetLine ? (
                 <div className="mx-3 mt-2 border-t border-un-black/5 pt-3 pb-1 text-sm font-semibold text-muted-foreground">
                   Other budget lines
                 </div>
+              ) : (
+                !terms &&
+                office.group && (
+                  <div className="mx-3 mt-2 border-t border-un-black/5 pt-3 pb-1 text-sm font-semibold text-muted-foreground">
+                    {office.group}
+                  </div>
+                )
               )}
               <OptionRow
                 multiple
-                selected={state.offices.includes(office.value)}
+                selected={selected.includes(office.value)}
                 count={office.count}
-                onSelect={() => toggleOffice(office.value, { commit: false })}
+                onSelect={() => onToggle(office.value)}
                 label={
                   <span className="line-clamp-2" title={office.name}>
                     <span className="font-semibold">{office.code}</span>
@@ -165,9 +202,9 @@ export function OfficeChooser({
           // A new search starts from its own expansion.
           key={terms}
           tree={budgetTree}
-          counts={counts.offices.map}
-          selected={state.offices}
-          onToggle={(key) => toggleOffice(key, { commit: false })}
+          counts={budgetCounts}
+          selected={selected}
+          onToggle={(key) => onToggle(key)}
           term={term}
         />
       )}
@@ -175,13 +212,13 @@ export function OfficeChooser({
         <span className="text-sm text-muted-foreground" aria-live="polite">
           {chosen === 0
             ? "Choose one or more"
-            : `${chosen} chosen · ${filter.matches.length.toLocaleString("en")} ${filter.matches.length === 1 ? "result" : "results"}`}
+            : `${chosen} chosen · ${matches.toLocaleString("en")} ${matches === 1 ? noun[0] : noun[1]}`}
         </span>
         <div className="flex items-center gap-1">
           {chosen > 0 && (
             <button
               type="button"
-              onClick={() => toggleOffice(null, { commit: false })}
+              onClick={() => onToggle(null)}
               className="h-8 rounded-full px-3 text-sm text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
             >
               Clear

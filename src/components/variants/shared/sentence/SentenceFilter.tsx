@@ -17,11 +17,11 @@ import {
   ChevronLeft,
   Search,
   SlidersHorizontal,
-  X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ChoiceList } from "./ChoiceList";
 import { OfficeChooser } from "./OfficeChooser";
+import { QuerySearch, type QuerySearchSize } from "./QuerySearch";
 import { PopoverHeading, SentencePopover } from "./SentencePopover";
 import type { ResultKind } from "./sentence-filter";
 import type {
@@ -428,7 +428,19 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
       set: state.offices.length > 0,
       width: "30rem",
       focusSelector: "[data-popover-search]",
-      content: (close) => <OfficeChooser filter={filter} onDone={close} />,
+      content: (close) => (
+        <OfficeChooser
+          selected={state.offices}
+          offices={filter.offices}
+          total={filter.counts.offices.total}
+          budgetTree={filter.budgetTree}
+          budgetCounts={filter.counts.offices.map}
+          onToggle={(key) => filter.toggleOffice(key, { commit: false })}
+          matches={filter.matches.length}
+          noun={["result", "results"]}
+          onDone={close}
+        />
+      ),
     },
   ];
   // The achieved/planned split is no longer the main structure; only views
@@ -483,17 +495,9 @@ function resultsWord(count: number) {
   return count === 1 ? "result" : "results";
 }
 
-const searchSizes = {
-  hero: "h-11 w-full sm:w-80 text-[15px] ps-11",
-  bar: "h-9 w-44 focus:w-64 xl:w-52 xl:focus:w-72 text-sm ps-9",
-  sheet: "h-11 w-full text-base ps-11",
-};
-
-/** Free-text search: in the hero, directly in the compact bar, and as
- * the first row of the sheet. Typing filters after a short pause (the `q`
- * parameter, one history entry for the whole edit); Enter or leaving the
- * field completes the change at once. */
-function QuerySearch({
+/** The results filter's search: the shared QuerySearch on the filter's
+ * query, as one change per edit (`commit` with its source). */
+function FilterSearch({
   filter,
   source,
   size = "hero",
@@ -501,78 +505,18 @@ function QuerySearch({
 }: {
   filter: Filter;
   source: CommitSource;
-  size?: keyof typeof searchSizes;
+  size?: QuerySearchSize;
   className?: string;
 }) {
-  // While typing, the field shows the draft; otherwise the filter's query
-  // (which also changes on Reset and Back).
-  const [draft, setDraft] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const value = draft ?? filter.state.query;
-  const apply = (text: string, commit: boolean) => {
-    clearTimeout(timer.current);
-    if (text !== filter.state.query)
-      filter.set({ query: text }, { commit: false, source });
-    if (commit) {
-      filter.commit(source);
-      setDraft(null);
-    }
-  };
-  const icon = size === "bar" ? "start-3 size-3.5" : "start-4 size-4";
   return (
-    <div
-      className={cn("relative", size === "bar" ? "shrink-0" : "", className)}
-    >
-      <Search
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground",
-          icon,
-        )}
-      />
-      <input
-        type="search"
-        data-query-search
-        aria-label="Search results"
-        placeholder="Search results"
-        value={value}
-        onChange={(event) => {
-          const text = event.target.value;
-          setDraft(text);
-          clearTimeout(timer.current);
-          timer.current = setTimeout(() => apply(text, false), 250);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") apply(event.currentTarget.value, true);
-          if (event.key === "Escape" && value) {
-            event.preventDefault();
-            setDraft("");
-            apply("", true);
-          }
-        }}
-        onBlur={(event) => {
-          if (draft !== null) apply(event.currentTarget.value, true);
-        }}
-        className={cn(
-          "rounded-full border border-un-black/10 bg-white pe-9 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-[width,border-color] duration-200 ease-out placeholder:text-muted-foreground hover:border-un-black/20 focus-visible:border-un-blue focus-visible:outline-3 focus-visible:outline-un-blue/20 motion-reduce:transition-none [&::-webkit-search-cancel-button]:hidden",
-          searchSizes[size],
-        )}
-      />
-      {value && (
-        <button
-          type="button"
-          aria-label="Clear search"
-          onClick={() => {
-            setDraft(null);
-            clearTimeout(timer.current);
-            filter.set({ query: "" }, { source });
-          }}
-          className="absolute end-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
-        >
-          <X aria-hidden className="size-4" />
-        </button>
-      )}
-    </div>
+    <QuerySearch
+      query={filter.state.query}
+      onQuery={(text) => filter.set({ query: text }, { commit: false, source })}
+      onCommit={() => filter.commit(source)}
+      onClear={() => filter.set({ query: "" }, { source })}
+      size={size}
+      className={className}
+    />
   );
 }
 
@@ -635,7 +579,7 @@ const Hero = forwardRef<HTMLDivElement, { filter: Filter; className?: string }>(
               {resultsWord(count)}
             </span>
           </p>
-          <QuerySearch filter={filter} source="hero" />
+          <FilterSearch filter={filter} source="hero" />
           <ResetButton filter={filter} source="hero" />
         </div>
         {filter.queryLabels.length > 0 && (
@@ -766,7 +710,7 @@ function MobileSummary({ filter }: { filter: Filter }) {
             </PopoverHeading>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
               <div className="px-1 pt-1 pb-2">
-                <QuerySearch filter={filter} source="compact" size="sheet" />
+                <FilterSearch filter={filter} source="compact" size="sheet" />
               </div>
               {blanks.map((blank) => (
                 <BlankTrigger
@@ -830,7 +774,7 @@ function CompactRow({ filter, aside }: { filter: Filter; aside?: ReactNode }) {
       <div className="hidden min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] px-6 py-2 min-[1100px]:-mx-5 min-[1100px]:flex [&::-webkit-scrollbar]:hidden">
         <Sentence filter={filter} look="compact" />
       </div>
-      <QuerySearch
+      <FilterSearch
         filter={filter}
         source="compact"
         size="bar"

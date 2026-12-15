@@ -14,7 +14,7 @@ export type HighlightPoint = {
 };
 
 export type FigureScale = "thousand" | "million" | "billion";
-export type FigureQualifier = "cumulative" | "per year";
+export type FigureQualifier = "cumulative";
 
 /** The one fact a result card shows next to its title. Computed on the
  * server from the budget figures and measures; only real values are kept. */
@@ -44,7 +44,7 @@ export type ResultHighlight =
        * for percentages and money (see `percent`, `currency`). */
       measure?: string;
       /** A small note to the number (§3.5): "cumulative" for a running
-       * total, "per year" for an annual count. Not in the label. */
+       * total. Not in the label. */
       qualifier?: FigureQualifier;
       /** Latest actual value, or the latest target when no actual exists. */
       value: number;
@@ -354,6 +354,13 @@ export function figureMeasure(
       measure: measureWords[lead[1].toLowerCase()],
     };
   }
+  // "Capacity (number of participants)" → "Capacity", "participants".
+  const counted = label.match(/\s*\(number of ([a-z]+)\)$/i);
+  if (counted)
+    return {
+      label: label.slice(0, counted.index),
+      measure: counted[1].toLowerCase(),
+    };
   const tail = label.match(measureTail);
   if (tail)
     return {
@@ -370,36 +377,19 @@ export function figureMeasure(
 /** "Cumulative" at the start of a count label, not of a rate. */
 const leadingCumulative = /^cumulative\s+(?!.*\brate\b)(\w)/i;
 
-/** "cumulative" or "per year" (§3.5): from "(cumulative)"/"(annual)" in
- * the title or the subtitle. No "per year" for a percentage, a rate or an
- * average (the value is not a count of the year), and no note when the
- * label says it already ("Cumulative dropout rate …"). "Annual" in the
- * budget means "measured each year": some annual figures count a stock
- * ("Fixed phone lines in use"), where "per year" reads less well. */
+/** "cumulative" (§3.5): from "(cumulative)" in the title or the
+ * subtitle; no note when the label says it already ("Cumulative dropout
+ * rate …"). Annual figures get no note: the value is for the year shown
+ * (coordinator, 15 Dec 2026). */
 export function figureQualifier(
   title: string,
   subtitle: string,
   label: string,
-  percent: boolean,
-  /** A measure of time ("7 days" to create a case) is no count of the
-   * year: no "per year". */
-  measure?: string,
 ): FigureQualifier | undefined {
   if (/^cumulative\b/i.test(label)) return undefined;
-  const text = `${title} ${subtitle}`;
-  if (/\bcumulative\b/i.test(text)) return "cumulative";
-  const annual =
-    /\(annual\b/i.test(title) || /^annual\b/i.test(subtitle.trim());
-  if (
-    annual &&
-    !percent &&
-    !(measure && /^(?:days|hours|weeks|months)$/.test(measure)) &&
-    !/\b(?:average|rate|ratio|satisfaction|score|index|per (?:day|week|month|year)|annual)\b/i.test(
-      label,
-    )
-  )
-    return "per year";
-  return undefined;
+  return /\bcumulative\b/i.test(`${title} ${subtitle}`)
+    ? "cumulative"
+    : undefined;
 }
 
 /** "number of pillars constructed (cumulative)" → "Pillars constructed". */
@@ -608,12 +598,15 @@ function figureHighlight(
         /^percentage$/i.test(figure.subtitle.trim()) ||
         /^\(percentage\b/i.test(unitLine.trim()) ||
         statesPercent(fullLabel, shown.value, percents);
+      // "Percentage who accessed …" with "82%": the % says it already.
+      if (percent && /^percentage\s+(?!of\b)\w/i.test(measured.label)) {
+        const rest = measured.label.replace(/^percentage\s+/i, "");
+        measured.label = rest[0].toUpperCase() + rest.slice(1);
+      }
       const qualifier = figureQualifier(
         fullLabel,
         figure.subtitle,
         measured.label,
-        percent,
-        measured.measure,
       );
       const highlight: FigureHighlight = {
         kind: "figure",
@@ -679,12 +672,42 @@ function figureHighlight(
       },
       undefined,
     );
-    if (best) return best.highlight;
+    if (best) return largerScale(best.highlight);
   }
   return undefined;
 }
 
 type FigureHighlight = Extract<ResultHighlight, { kind: "figure" }>;
+
+const nextScale: Partial<Record<FigureScale, FigureScale>> = {
+  thousand: "million",
+  million: "billion",
+};
+
+/** Values of 1,000 and more in a scale move to the next scale (§3.5):
+ * "22,239 million" dollars (Fig. 10.II) reads "$22.2 billion". All values
+ * of the figure move together, so the chart and the caption agree; one
+ * decimal at least, as the budget prints its billions. */
+function largerScale(highlight: FigureHighlight): FigureHighlight {
+  const next = highlight.scale && nextScale[highlight.scale];
+  const values = [...highlight.actual, ...highlight.planned];
+  if (!next || !values.every((point) => Math.abs(point.value) >= 1000))
+    return highlight;
+  const point = (entry: HighlightPoint): HighlightPoint => ({
+    ...entry,
+    value: entry.value / 1000,
+    decimals: Math.max(1, (entry.decimals ?? 0) - 3),
+  });
+  return {
+    ...highlight,
+    scale: next,
+    digits: Math.max(1, highlight.digits - 3),
+    value: highlight.value / 1000,
+    actual: highlight.actual.map(point),
+    planned: highlight.planned.map(point),
+    ...(highlight.target ? { target: point(highlight.target) } : {}),
+  };
+}
 
 /** The narrative gives the shown value as a percentage ("global timely
  * issuance being 93 per cent in 2025") for a figure whose printed unit
