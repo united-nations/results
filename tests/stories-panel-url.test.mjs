@@ -173,3 +173,19 @@ test("without an opener, focus goes to the chapter heading or the main content",
   assert.equal(fallbackFocusId("Unknown", chapters), "main-content");
   assert.equal(fallbackFocusId(null, chapters), "main-content");
 });
+
+test("the lead link opens the budget browser in place, with the query", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(path, "utf8");
+  const titles = read("src/components/site/page-titles.tsx");
+  assert.match(
+    titles,
+    /<BudgetBrowserLink>by budget section<\/BudgetBrowserLink>/,
+  );
+  assert.doesNotMatch(titles, /href="\?budget=1"/);
+  const link = read("src/components/site/BudgetBrowserLink.tsx");
+  assert.match(link, /mergeSearch\(search, \{ budget: "1" \}\)/);
+  assert.match(link, /event\.preventDefault\(\)/);
+  const view = read("src/components/variants/n6-stories/View.tsx");
+  assert.match(view, /addEventListener\(openBudgetEvent/);
+});

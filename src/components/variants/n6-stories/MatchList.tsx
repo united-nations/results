@@ -72,6 +72,8 @@ export function MatchList({
   place,
   layout,
   globals,
+  showGlobal,
+  onShowGlobal,
   onBudget,
   ...shared
 }: {
@@ -90,6 +92,10 @@ export function MatchList({
   /** The global results that fit the other choices (offered under the
    * list by reach). */
   globals: ExplorerResult[];
+  /** The global results show under the list by reach (the page keeps
+   * this per country, so another country starts without them). */
+  showGlobal: boolean;
+  onShowGlobal: () => void;
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
   if (place && layout === "reach")
@@ -98,6 +104,8 @@ export function MatchList({
         place={place}
         results={groups.flatMap((group) => group.results)}
         globals={globals}
+        showGlobal={showGlobal}
+        onShowGlobal={onShowGlobal}
         query={query}
         edition={shared.edition}
         context={shared.context}
@@ -475,6 +483,8 @@ function ReachList({
   place,
   results,
   globals,
+  showGlobal,
+  onShowGlobal,
   query,
   edition,
   context,
@@ -482,13 +492,14 @@ function ReachList({
   place: { code: string; name: string };
   results: ExplorerResult[];
   globals: ExplorerResult[];
+  showGlobal: boolean;
+  onShowGlobal: () => void;
   query: string;
 } & Pick<Shared, "edition" | "context">) {
-  const [showGlobal, setShowGlobal] = useState(false);
   // The button goes when the global results show: focus moves to their
   // heading, not to the page body.
   const showGlobals = () => {
-    flushSync(() => setShowGlobal(true));
+    flushSync(onShowGlobal);
     document.getElementById("place-global-heading")?.focus();
   };
   const { only, shared } = useMemo(

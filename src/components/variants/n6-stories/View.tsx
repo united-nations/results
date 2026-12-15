@@ -35,6 +35,7 @@ import {
 import { ResultDetailPanel } from "../shared/card";
 import { ReachPlaceProvider } from "../shared/card/reach-place";
 import { placeVersionFrom } from "../ResultsPrototypeBar";
+import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { officeLevelFor } from "./office-level";
@@ -220,6 +221,20 @@ export default function View(props: VariantProps) {
       setNav({ stack: [{ level }], opener }),
     [],
   );
+  // The lead link "by budget section" (BudgetBrowserLink) opens the
+  // browser in place; the panel effect below writes ?budget=1 and keeps
+  // the rest of the query.
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      event.preventDefault();
+      openBudget(
+        { kind: "budget" },
+        (event as CustomEvent<HTMLElement>).detail ?? null,
+      );
+    };
+    window.addEventListener(openBudgetEvent, onOpen);
+    return () => window.removeEventListener(openBudgetEvent, onOpen);
+  }, [openBudget]);
   // The panel on top is in the URL (?result=<id>, or ?programme=<unitKey>
   // for a programme in the budget panel), written with replace like ?org
   // and ?country elsewhere. A shared link opens it on load; an unknown id
@@ -366,6 +381,14 @@ export default function View(props: VariantProps) {
   // areas" line have nothing to point to.
   const reachList =
     listMode && listPlace !== null && placeVersionFrom(search) === "reach";
+  // The global results under the list by reach show on request, for one
+  // country: another country starts without them.
+  const [globalFor, setGlobalFor] = useState<string | null>(null);
+  const showGlobal = reachList && globalFor === listPlace.code;
+  const globalExtra =
+    showGlobal && filter.globalMatches.length > 0
+      ? `+ ${filter.globalMatches.length.toLocaleString("en")} global`
+      : undefined;
 
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
@@ -687,6 +710,7 @@ export default function View(props: VariantProps) {
               <SentenceFilter
                 filter={filter}
                 variant="compact"
+                countExtra={globalExtra}
                 aside={
                   <button
                     type="button"
@@ -726,6 +750,7 @@ export default function View(props: VariantProps) {
                     groups.length,
                     reachList ? listPlace.name : null,
                   )}
+                  {globalExtra && ` ${globalExtra}`}
                 </p>
               )}
               {!reachList && (
@@ -768,6 +793,8 @@ export default function View(props: VariantProps) {
                 place={listPlace}
                 layout={placeVersionFrom(search)}
                 globals={filter.globalMatches}
+                showGlobal={showGlobal}
+                onShowGlobal={() => setGlobalFor(listPlace?.code ?? null)}
                 query={settled.query.trim()}
                 // The settled group (the list's); the bar's label only when
                 // the bar shows the same group.

@@ -599,7 +599,13 @@ const Hero = forwardRef<HTMLDivElement, { filter: Filter; className?: string }>(
 
 /** Below 1100px: one button with the count that opens the whole sentence,
  * as labelled rows, in a sheet. */
-function MobileSummary({ filter }: { filter: Filter }) {
+function MobileSummary({
+  filter,
+  countExtra,
+}: {
+  filter: Filter;
+  countExtra?: string;
+}) {
   const [open, setOpen] = useState(false);
   // Opened from the search icon: the search field gets the focus.
   const [searchFirst, setSearchFirst] = useState(false);
@@ -655,7 +661,7 @@ function MobileSummary({ filter }: { filter: Filter }) {
         trigger={
           <button
             type="button"
-            aria-label={`${filter.ready ? `${count} ${resultsWord(count)}: ` : ""}${filter.description}. Edit the filter`}
+            aria-label={`${filter.ready ? `${count} ${resultsWord(count)}${countExtra ? ` ${countExtra}` : ""}: ` : ""}${filter.description}. Edit the filter`}
             className="group/blank flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-un-black/10 bg-white ps-3 pe-2 text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] focus-visible:outline-2 focus-visible:outline-un-blue data-[state=open]:border-un-blue/50"
           >
             <SlidersHorizontal
@@ -668,6 +674,7 @@ function MobileSummary({ filter }: { filter: Filter }) {
                 className="font-semibold"
               />{" "}
               {resultsWord(count)}
+              {countExtra && ` ${countExtra}`}
             </span>
             <span className="min-w-0 flex-1 truncate text-start text-muted-foreground">
               {chosen > 0
@@ -763,13 +770,22 @@ function MobileSummary({ filter }: { filter: Filter }) {
 
 /** Chips with the sentence words; one summary button below 1100px, where
  * the chips would not fit. `aside`: a control after the count (e.g. "By
- * budget section"). */
-function CompactRow({ filter, aside }: { filter: Filter; aside?: ReactNode }) {
+ * budget section"); `countExtra`: words after the count for results the
+ * page shows beyond the matches (e.g. "+ 318 global"). */
+function CompactRow({
+  filter,
+  aside,
+  countExtra,
+}: {
+  filter: Filter;
+  aside?: ReactNode;
+  countExtra?: string;
+}) {
   const count = filter.matches.length;
   return (
     <>
       <div className="flex min-w-0 flex-1 items-center min-[1100px]:hidden">
-        <MobileSummary filter={filter} />
+        <MobileSummary filter={filter} countExtra={countExtra} />
       </div>
       <div className="hidden min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] px-6 py-2 min-[1100px]:-mx-5 min-[1100px]:flex [&::-webkit-scrollbar]:hidden">
         <Sentence filter={filter} look="compact" />
@@ -790,6 +806,7 @@ function CompactRow({ filter, aside }: { filter: Filter; aside?: ReactNode }) {
             className="font-semibold text-foreground"
           />{" "}
           {resultsWord(count)}
+          {countExtra && ` ${countExtra}`}
         </span>
         {aside}
         <ResetButton filter={filter} source="compact" iconOnly />
@@ -802,10 +819,12 @@ function Compact({
   filter,
   className,
   aside,
+  countExtra,
 }: {
   filter: Filter;
   className?: string;
   aside?: ReactNode;
+  countExtra?: string;
 }) {
   return (
     <div
@@ -816,7 +835,7 @@ function Compact({
         className,
       )}
     >
-      <CompactRow filter={filter} aside={aside} />
+      <CompactRow filter={filter} aside={aside} countExtra={countExtra} />
       <LiveSummary filter={filter} />
     </div>
   );
@@ -845,6 +864,7 @@ export function SentenceFilter({
   stickyCompact = false,
   className,
   aside,
+  countExtra,
 }: {
   filter: Filter;
   variant?: "hero" | "compact";
@@ -852,9 +872,18 @@ export function SentenceFilter({
   className?: string;
   /** Compact only: a control after the count, before Reset. */
   aside?: ReactNode;
+  /** Compact only: words after the count, e.g. "+ 318 global". */
+  countExtra?: string;
 }) {
   if (variant === "compact")
-    return <Compact filter={filter} className={className} aside={aside} />;
+    return (
+      <Compact
+        filter={filter}
+        className={className}
+        aside={aside}
+        countExtra={countExtra}
+      />
+    );
   if (!stickyCompact) return <Hero filter={filter} className={className} />;
   return <HeroWithStickyBar filter={filter} className={className} />;
 }

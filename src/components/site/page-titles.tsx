@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SourceLink } from "./SourceLink";
+import { BudgetBrowserLink } from "./BudgetBrowserLink";
 
 /** The page header of the sister sites (owner, 14–15 Dec 2026): a
  * question, all bold; under it one lead of at most two lines (about 170
@@ -28,11 +29,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget for 2027
         </SourceLink>
-        ; browse them{" "}
-        <SourceLink href="?budget=1" internal>
-          by budget section
-        </SourceLink>
-        .
+        ; browse them <BudgetBrowserLink>by budget section</BudgetBrowserLink>.
       </>
     ),
   },
