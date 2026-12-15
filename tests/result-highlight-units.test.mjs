@@ -7,6 +7,7 @@ import test from "node:test";
 import { moduleAt } from "./moduleAt.mjs";
 
 const H = await moduleAt("src/lib/result-highlight.ts");
+const P = await moduleAt("src/lib/target-progress.ts");
 const ppb = JSON.parse(readFileSync("data/ppb-2027.json", "utf8"));
 
 const records = ppb.entities.flatMap((entity) =>
@@ -41,8 +42,11 @@ test("coral reefs: hectares after the number, cumulative as a note", () => {
   assert.equal(reefs.measure, "hectares");
   assert.equal(reefs.qualifier, "cumulative");
   assert.equal(text(reefs), "1.6 million hectares");
-  // Short chart labels: the number only.
-  assert.equal(H.figureValueText(reefs, reefs.value, true, false), "1.6M");
+  // Short chart labels: the number only, in the form of the big number.
+  assert.equal(
+    H.figureValueText(reefs, reefs.value, true, false),
+    "1.6 million",
+  );
 });
 
 test("a percentage: '91%' and no '– (Percentage)' in the label", () => {
@@ -134,13 +138,54 @@ test("big values move to the next scale: '$22.2 billion'", () => {
   assert.equal(text(investment), "$22.2 billion");
 });
 
-test("'Percentage who …' as % and 'Capacity (number of participants)'", () => {
+test("'Percentage who …' keeps its subject; 'Capacity (number of participants)'", () => {
   const health = fact("Figure 29B.VI");
-  assert.equal(health.label, "Who accessed preventive health services");
+  assert.equal(
+    health.label,
+    "Percentage who accessed preventive health services",
+  );
   assert.equal(text(health), "82%");
   const capacity = fact("Figure 29D.XI");
   assert.equal(capacity.label, "Capacity");
   assert.equal(text(capacity), "2,000 participants");
+});
+
+test("no 'cumulative' note on a percentage", () => {
+  for (const label of [
+    "Figure A.I",
+    "Figure 29D.XIV",
+    "Figure 26.XVII",
+    "Figure 5.II.I",
+  ]) {
+    const shown = records
+      .map(({ kind, result }) => H.resultHighlight(result, kind, ppb.edition))
+      .filter(
+        (entry) =>
+          entry?.kind === "figure" && entry.source === label && entry.percent,
+      );
+    assert.ok(shown.length > 0, label);
+    for (const entry of shown) assert.equal(entry.qualifier, undefined, label);
+  }
+});
+
+test("the target bar uses the scale and format of the big number", () => {
+  const bar = (label) => {
+    const found = records.flatMap(({ kind, result }) => {
+      const shown = H.resultHighlight(result, kind, ppb.edition);
+      return shown?.kind === "figure" && shown.source === label
+        ? [P.targetProgress(result, shown, ppb.edition)?.bar]
+        : [];
+    });
+    assert.equal(found.length, 1, label);
+    assert.ok(found[0], `a bar for ${label}`);
+    return found[0];
+  };
+  const investment = bar("Figure 10.II");
+  assert.equal(investment.actualText, "$22.2 billion");
+  assert.equal(investment.planText, "$19.7 billion");
+  const reefs = bar("Figure 14.VII");
+  assert.equal(reefs.actualText, "1.6 million hectares");
+  assert.equal(reefs.planText, "1.5 million hectares");
 });
 
 test("only 'cumulative' is a note", () => {

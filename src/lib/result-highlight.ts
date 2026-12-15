@@ -378,15 +378,17 @@ export function figureMeasure(
 const leadingCumulative = /^cumulative\s+(?!.*\brate\b)(\w)/i;
 
 /** "cumulative" (§3.5): from "(cumulative)" in the title or the
- * subtitle; no note when the label says it already ("Cumulative dropout
+ * subtitle; no note for a percentage, and none when the label says it already ("Cumulative dropout
  * rate …"). Annual figures get no note: the value is for the year shown
  * (coordinator, 15 Dec 2026). */
 export function figureQualifier(
   title: string,
   subtitle: string,
   label: string,
+  /** A percentage is a share, not a running total: no note. */
+  percent = false,
 ): FigureQualifier | undefined {
-  if (/^cumulative\b/i.test(label)) return undefined;
+  if (percent || /^cumulative\b/i.test(label)) return undefined;
   return /\bcumulative\b/i.test(`${title} ${subtitle}`)
     ? "cumulative"
     : undefined;
@@ -599,7 +601,12 @@ function figureHighlight(
         /^\(percentage\b/i.test(unitLine.trim()) ||
         statesPercent(fullLabel, shown.value, percents);
       // "Percentage who accessed …" with "82%": the % says it already.
-      if (percent && /^percentage\s+(?!of\b)\w/i.test(measured.label)) {
+      // Not before "who", "that", "of": the label would lose its subject
+      // ("Who accessed preventive health services").
+      if (
+        percent &&
+        /^percentage\s+(?!(?:who|that|which|of)\b)\w/i.test(measured.label)
+      ) {
         const rest = measured.label.replace(/^percentage\s+/i, "");
         measured.label = rest[0].toUpperCase() + rest.slice(1);
       }
@@ -607,6 +614,7 @@ function figureHighlight(
         fullLabel,
         figure.subtitle,
         measured.label,
+        percent,
       );
       const highlight: FigureHighlight = {
         kind: "figure",
@@ -830,7 +838,9 @@ export function figureValueText(
   const measure = withMeasure ? figure.measure : undefined;
   const number =
     !figure.percent && !figure.scale && compact
-      ? (measure ? figureCompactLong : figureCompact).format(value)
+      ? // With a measure word the long form, also where the word is left
+        // out: "1.6 million", as the big number.
+        (figure.measure ? figureCompactLong : figureCompact).format(value)
       : figureNumber(figure.digits ?? 1).format(value);
   if (figure.percent) return `${number}%`;
   const scaled = figure.scale ? `${number} ${figure.scale}` : number;

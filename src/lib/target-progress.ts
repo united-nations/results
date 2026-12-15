@@ -308,34 +308,22 @@ export function targetProgress(
       // so they never disagree with the bar.
       return result;
     if (!agrees(kind, actual, plan)) return result;
-    // The actual in the scale of the printed plan: the card may show
-    // "$22.2 billion" (result-highlight largerScale), the bar pairs it with
-    // "$19,721 million" from the text, so it says "$22,239 million".
-    const planScale = text?.plan.text
-      .match(/\b(thousand|million|billion)\b/i)?.[1]
-      .toLowerCase() as "thousand" | "million" | "billion" | undefined;
-    const inPlanScale =
-      planScale && figure.scale && planScale !== figure.scale
-        ? {
-            figure: { ...figure, scale: planScale, digits: 0 },
-            actual: (actual * scales[figure.scale]) / scales[planScale],
-          }
-        : { figure, actual };
+    // Both values in the scale and format of the card's big number (the
+    // text pair only checked them): "$22.2 billion" and "$19.7 billion",
+    // "1.6 million hectares" and "1.5 million hectares"; one compact form
+    // for both once either reaches a million and the figure has a measure
+    // word or a scale.
+    // A plain count keeps its full digits (V1 #4: "1,029,333", the quoted
+    // words), as before.
+    const compact =
+      !!(figure.measure || figure.scale) &&
+      [actual, plan].some((value) => Math.abs(value) >= 1e6);
     return withBar({
       actual,
       plan,
       year,
-      // No measure word: the plan text from the narrative has none
-      // ("1,582,942 vs 1,483,043", not "1,582,942 hectares vs 1,483,043").
-      actualText: figureValueText(
-        inPlanScale.figure,
-        inPlanScale.actual,
-        false,
-        false,
-      ),
-      planText: text
-        ? percentText(text.plan.text)
-        : figureValueText(figure, plan, false, false),
+      actualText: figureValueText(figure, actual, compact),
+      planText: figureValueText(figure, plan, compact),
       percent: figure.percent,
       from: "chart",
     });
