@@ -205,7 +205,9 @@ test("headline: organizations sum to the CEB function export total", () => {
   check(
     "system-entities:total",
     // With the CEB rows that left the page (not on the Mandates list).
-    [...entities.entities, ...entities.removed].map((entity) => entity.spending),
+    [...entities.entities, ...entities.removed].map(
+      (entity) => entity.spending,
+    ),
     functions.totalSpending,
     "functions.totalSpending",
   );

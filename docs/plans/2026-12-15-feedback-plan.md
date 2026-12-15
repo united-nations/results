@@ -79,13 +79,14 @@ row 2: Mandates, Open UN / Transparency Portal (§0.5), System Chart.
 2.6 **Hero version "numbers in a row"** (new `?view=`, extended; the default
 also sets what public shows). The mosaic must not get wider. Two layouts to
 try:
+
 - **A.** Left 5 of 12 columns: the three numbers in one row above the two
   calls to action. Right 7 of 12: the mosaic (today 8 of 12, so slightly
   smaller).
 - **B.** One row with the three numbers and the calls to action at the right
   (as the UN system band), and under it the mosaic at its current width
   (8 of 12), with the photo caption in the free 4 columns.
-I make both, compare them in screenshots, and recommend one as the default.
+  I make both, compare them in screenshots, and recommend one as the default.
 
 ## 3. UN Secretariat pages
 
@@ -124,13 +125,14 @@ section stays. **DECIDE** if you want a third tab "Budget sections" instead.
 3.5 **Units on result cards.** The structured data has few real units: 2
 "(Hectares)", 17 "(Percentage)", 1 USD; "(Millions)" is a scale; some
 "units" are text ("Number of operational tasks"). Plan:
+
 - Read the measure word from `figure.unit` / `subtitle` (hectares, per cent,
   USD) and print it after the number: "1.6 million hectares", "45%".
 - "cumulative" / "annual" become a small qualifier, not part of the label in
   brackets.
 - Clean the label: remove "– (Hectares)" and "(cumulative)" also in the
   middle; "number of X …" → "X …".
-I check 30 sample cards and list the cards where no unit can be found.
+  I check 30 sample cards and list the cards where no unit can be found.
 
 3.6 **One "Member States" group everywhere.** The four "Member States in
 <region>" tags (244 results) become "Member States" at load time
@@ -156,6 +158,7 @@ results by priority area. Global results (318) never match a country; 146
 results have no place.
 
 Recommended (version V1, built first, then a review agent and screenshots):
+
 - **A reach badge on every card**, with or without a country selected:
   "Argentina", "Argentina + 4 others", "33 countries", "Global". So global
   results are clearly global, and the priority-area structure stays.
@@ -164,9 +167,9 @@ Recommended (version V1, built first, then a review agent and screenshots):
   "318 global results are not tied to one country. Show them."
 - Results with no place show only without a place filter (as now), with the
   badge "No specific place".
-A second version for comparison: today's layout with the badges only (V3).
-I do not build a "reach first" page; it changes the whole page for a problem
-that exists only with a country selected.
+  A second version for comparison: today's layout with the badges only (V3).
+  I do not build a "reach first" page; it changes the whole page for a problem
+  that exists only with a country selected.
 
 ## 4. UN System › Organizations
 
@@ -177,8 +180,8 @@ that exists only with a country selected.
 > their plans, results frameworks and annual reports.
 
 Sources after the lead (short, as Open UN): "Spending by Sustainable
-Development Goal: [CEB]." Note under it: *"This page is a work in progress.
-More detailed information on results will follow soon."*
+Development Goal: [CEB]." Note under it: _"This page is a work in progress.
+More detailed information on results will follow soon."_
 The public test changes so it checks for the note instead.
 
 4.2 **Group by the 5 Ps** → extended only (`preview`, §0.4).
@@ -195,16 +198,16 @@ box, then a heading "46 organizations" (count after filters) above the list.
 
 4.6 **Scope of organizations. DECIDE.**
 
-| Site | Source | Scope |
-|---|---|---|
-| Results | CEB spending rows (Open UN) | 46 |
-| Mandates | Airtable export `un-system-airtable.json` (1 Dec) | 50 |
-| System Chart | `un-entities.json` | 169, of which Mandates' scope is the categories Specialized Agencies, Related Organizations, Funds and Programmes, Other Entities, Research and Training, Regional Commissions, UNAIDS, and the Secretariat as one entry |
+| Site         | Source                                            | Scope                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Results      | CEB spending rows (Open UN)                       | 46                                                                                                                                                                                                                       |
+| Mandates     | Airtable export `un-system-airtable.json` (1 Dec) | 50                                                                                                                                                                                                                       |
+| System Chart | `un-entities.json`                                | 169, of which Mandates' scope is the categories Specialized Agencies, Related Organizations, Funds and Programmes, Other Entities, Research and Training, Regional Commissions, UNAIDS, and the Secretariat as one entry |
 
 39 are on both Results and Mandates.
 
-| Only on Results (7) | Only on Mandates (11) |
-|---|---|
+| Only on Results (7)                                                | Only on Mandates (11)                                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | UNFCCC, UNCCD, IARC, PAHO, UNITAID, IRMCT, Peacekeeping (own card) | ECA, ECE, ECLAC, ESCAP, ESCWA, UNCTAD, ITC, UNIDIR, UNRISD, IMF, World Bank |
 
 On Mandates, the strategic plans and results frameworks are mostly newer
@@ -217,6 +220,7 @@ Secretariat" row of CEB. Their spending is in the UN Secretariat figure; a
 card must say that, not "no spending reported".
 
 Options:
+
 - **(a) Mandates scope (recommended).** Read-only copy of Mandates'
   `un-system-airtable.json` with a sync script (documented in README). List =
   Mandates' 50. Links: Mandates first, Results as fallback; the hand-checked
