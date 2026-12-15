@@ -204,7 +204,8 @@ const check = (label, parts, value, from) =>
 test("headline: organizations sum to the CEB function export total", () => {
   check(
     "system-entities:total",
-    entities.entities.map((entity) => entity.spending),
+    // With the CEB rows that left the page (not on the Mandates list).
+    [...entities.entities, ...entities.removed].map((entity) => entity.spending),
     functions.totalSpending,
     "functions.totalSpending",
   );
@@ -214,7 +215,7 @@ test("headline: organizations sum to the CEB function export total", () => {
 // ones (sdg-5 has one of -86,000), the aggregate card does not.
 test("each Goal's amounts sum to the Goal total of the SDG export", () => {
   for (const goal of entities.goals) {
-    const amounts = entities.entities
+    const amounts = [...entities.entities, ...entities.removed]
       .map((entity) => entity.sdgSpending[String(goal.number)] ?? 0)
       .filter((amount) => amount !== 0);
     check(`sdg-${goal.number}`, amounts, goal.spending, "goals[].spending");
@@ -222,17 +223,18 @@ test("each Goal's amounts sum to the Goal total of the SDG export", () => {
 });
 
 test("each CEB function's amounts sum to the function total", () => {
-  // The same merge as model.ts (UNODC is shown as part of UN Secretariat).
-  assert.match(model, /const mergedInto[^=]*= \{ UNODC: "UN Secretariat" \}/);
+  // The same merge as model.ts (UNODC and Peacekeeping Operations are
+  // shown as part of the UN Secretariat: entities.mergedInto).
+  assert.match(model, /const mergedInto[^=]*= snapshot\.mergedInto;/);
   const merged = {};
   for (const [code, record] of Object.entries(functions.entities)) {
-    const target = code === "UNODC" ? "UN Secretariat" : code;
+    const target = entities.mergedInto[code] ?? code;
     merged[target] ??= {};
     for (const [key, value] of Object.entries(record.spending))
       merged[target][key] = (merged[target][key] ?? 0) + value;
   }
   for (const item of functions.functions) {
-    const amounts = entities.entities
+    const amounts = [...entities.entities, ...entities.removed]
       .map((entity) => merged[entity.code]?.[item.key] ?? 0)
       .filter((amount) => amount !== 0);
     check(`function-${item.key}`, amounts, item.spending, "functions[]");

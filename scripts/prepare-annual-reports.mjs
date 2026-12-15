@@ -9,9 +9,14 @@ import { buildAnnualReports } from "./lib/annual-reports.mjs";
 
 const [file = "data/sources/annual-report-links-2025.csv"] =
   process.argv.slice(2);
-const cards = JSON.parse(
-  readFileSync("data/system-entities.json", "utf8"),
-).entities.map((entity) => entity.code);
+// The cards, the CEB rows that are part of a card and the organizations
+// that left the page (data/system-entities.json): their rows keep a code.
+const snapshot = JSON.parse(readFileSync("data/system-entities.json", "utf8"));
+const cards = [
+  ...snapshot.entities.map((entity) => entity.code),
+  ...Object.keys(snapshot.mergedInto),
+  ...snapshot.removed.map((row) => row.code),
+];
 const output = buildAnnualReports({
   text: readFileSync(file, "utf8"),
   file,

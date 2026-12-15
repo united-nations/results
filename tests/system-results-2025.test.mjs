@@ -12,7 +12,15 @@ const root = new URL("../", import.meta.url);
 const directory = "data/sources/system-results-2025";
 const read = (file) => JSON.parse(readFileSync(new URL(file, root), "utf8"));
 const output = read("data/system-results-2025.json");
-const cards = read("data/system-entities.json").entities.map((e) => e.code);
+/* The source files keep their organizations, also those that left the
+ * page (snapshot.removed); the page leaves their results out (cardOf in
+ * src/lib/system-results.ts). */
+const snapshot = read("data/system-entities.json");
+const cards = [
+  ...snapshot.entities.map((e) => e.code),
+  ...Object.keys(snapshot.mergedInto),
+  ...snapshot.removed.map((row) => row.code),
+];
 const files = readdirSync(new URL(directory, root))
   .filter((name) => name.endsWith(".json"))
   .sort()

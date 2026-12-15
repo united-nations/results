@@ -18,6 +18,76 @@
       "note": "Copied by scripts/prepare-system-entities.mjs."
     },
     {
+      "entity": "ECA",
+      "name": "Economic Commission for Africa",
+      "status": "systemchart",
+      "file": "/images/system-entities/ECA.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/ECA.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "b89eb24ac4886eaa6b357f09b6ad98e1ac9eca53517a28167a07e789546add27",
+      "note": "Copied by scripts/prepare-system-entities.mjs."
+    },
+    {
+      "entity": "ECE",
+      "name": "Economic Commission for Europe",
+      "status": "systemchart",
+      "file": "/images/system-entities/ECE.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/ECE.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "b19e05fb03426f58465c2986e2ca7816e36f43f77f0a7d6d1ba6c828904b4aa1",
+      "note": "Copied by scripts/prepare-system-entities.mjs."
+    },
+    {
+      "entity": "ECLAC",
+      "name": "Economic Commission for Latin America and the Caribbean",
+      "status": "systemchart",
+      "file": "/images/system-entities/ECLAC.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/ECLAC.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "9adc605934a0f8cc2d8357487ad30f581a76211bd429b2ea5af0d319fc0a8f76",
+      "note": "Copied by scripts/prepare-system-entities.mjs."
+    },
+    {
+      "entity": "ESCAP",
+      "name": "Economic and Social Commission for Asia and the Pacific",
+      "status": "systemchart",
+      "file": "/images/system-entities/ESCAP.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/ESCAP.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "a09c16504f3ed6b34bfe7a656c4f559eff8c6cb8f9bdbbbbcab5f3a4f82268ec",
+      "note": "Copied by scripts/prepare-system-entities.mjs."
+    },
+    {
+      "entity": "ESCWA",
+      "name": "Economic and Social Commission for Western Asia",
+      "status": "systemchart",
+      "file": "/images/system-entities/ESCWA.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/ESCWA.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "615e22aded9f1cd552660e5823c648fc2bc4107b4e9c418dfc93589829170053",
+      "note": "Copied by scripts/prepare-system-entities.mjs."
+    },
+    {
       "entity": "FAO",
       "name": "Food and Agriculture Organization",
       "status": "systemchart",
@@ -44,20 +114,6 @@
       "retrieved": null,
       "sha256": "2e0cd247ac8be4e73958f4c98ed0df7fe4ae6248f08480bdc80c01538b7bd1a9",
       "note": "Copied by scripts/prepare-system-entities.mjs."
-    },
-    {
-      "entity": "IARC",
-      "name": "International Agency for Research on Cancer",
-      "status": "researched",
-      "file": "/images/org-logos/IARC.svg",
-      "source": "https://www.iarc.who.int/wp-content/themes/iarc-theme-new/images/layout/logo.svg",
-      "sourcePage": "https://www.iarc.who.int/",
-      "publisher": "Organization website",
-      "licence": null,
-      "terms": "Taken from the organization's own website. No licence is stated; the logo is the organization's emblem or trademark and is used here only to identify the organization.",
-      "retrieved": "2026-12-06",
-      "sha256": "ae64022eae05481cea9c7fc26f9b3822f4ac09569e5244c781512ce1f0fc26a4",
-      "note": "Header logo of iarc.who.int. Not on Wikimedia Commons or Wikidata."
     },
     {
       "entity": "ICAO",
@@ -116,6 +172,20 @@
       "note": "A public-domain Commons file named 'ILO-Logo.svg' shows a different company (JLO); not used. Only change to the downloaded file: a viewBox equal to its width and height was added on 2026-12-06, so the logo scales inside the card slot (without it, browsers crop it)."
     },
     {
+      "entity": "IMF",
+      "name": "International Monetary Fund",
+      "status": "missing",
+      "file": null,
+      "source": null,
+      "sourcePage": null,
+      "publisher": null,
+      "licence": null,
+      "terms": null,
+      "retrieved": "2026-12-15",
+      "sha256": null,
+      "note": "New on the page with the Mandates scope (15 Dec 2026); the UN System Chart has no logo file for it. Not researched yet."
+    },
+    {
       "entity": "IMO",
       "name": "International Maritime Organization",
       "status": "researched",
@@ -144,20 +214,6 @@
       "note": "Low resolution (180 x 110 px). iom.int refuses automated requests (HTTP 403); a better file should come from IOM's brand page. Only change to the downloaded file: on 2026-12-06 the white margin was cropped to the drawing plus an even 5 px border (now 172 x 70 px), saved as PNG so the pixels stay unchanged."
     },
     {
-      "entity": "IRMCT",
-      "name": "International Residual Mechanism for Criminal Tribunals",
-      "status": "researched",
-      "file": "/images/org-logos/IRMCT.svg",
-      "source": "https://www.irmct.org/sites/default/files/color/irmct-c7dd1255/logo.svg",
-      "sourcePage": "https://www.irmct.org/en",
-      "publisher": "Organization website",
-      "licence": null,
-      "terms": "Taken from the organization's own website. No licence is stated; the logo is the organization's emblem or trademark and is used here only to identify the organization.",
-      "retrieved": "2026-12-06",
-      "sha256": "2e5454d504c01c87fdf0372753881bffee553ffcb595d0d791e468ca2cc6e65e",
-      "note": "Header logo of irmct.org: the UN emblem (Wikidata also gives the UN emblem as its logo)."
-    },
-    {
       "entity": "ISA",
       "name": "International Seabed Authority",
       "status": "researched",
@@ -170,6 +226,20 @@
       "retrieved": "2026-12-06",
       "sha256": "c64aaefb545397ab73a64be44ce4c16dda28fc4b4c752b81812d1440dab37f06",
       "note": null
+    },
+    {
+      "entity": "ITC",
+      "name": "International Trade Centre",
+      "status": "missing",
+      "file": null,
+      "source": null,
+      "sourcePage": null,
+      "publisher": null,
+      "licence": null,
+      "terms": null,
+      "retrieved": "2026-12-15",
+      "sha256": null,
+      "note": "New on the page with the Mandates scope (15 Dec 2026); the UN System Chart has no logo file for it. Not researched yet."
     },
     {
       "entity": "ITLOS",
@@ -212,34 +282,6 @@
       "retrieved": "2026-12-06",
       "sha256": "417b2e02ba5c3009ad5a83d5ccd6a309080b087971b32ae22a52545e0916c83a",
       "note": "Official full-colour emblem from the OPCW logo page. The Wikidata/Commons file is a photo crop; not used."
-    },
-    {
-      "entity": "PAHO",
-      "name": "Pan American Health Organization",
-      "status": "researched",
-      "file": "/images/org-logos/PAHO.png",
-      "source": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Pan_American_Health_Organization_Logo.png",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Pan_American_Health_Organization_Logo.png",
-      "publisher": "Wikimedia Commons",
-      "licence": "Public domain",
-      "terms": "Wikimedia Commons marks this file as Public domain and trademarked. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
-      "retrieved": "2026-12-06",
-      "sha256": "29dec12e06d7f6f41d028cb6f87c677fc87227c2cc0354602ddedfdcab1f4993",
-      "note": null
-    },
-    {
-      "entity": "Peacekeeping Operations",
-      "name": "Peacekeeping Operations",
-      "status": "systemchart",
-      "file": "/images/system-entities/DPO.svg",
-      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/DPO.svg",
-      "sourcePage": null,
-      "publisher": "UN System Chart (systemchart.un.org)",
-      "licence": null,
-      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
-      "retrieved": null,
-      "sha256": "bd46a13eb45bdeb0ae4f6d34ec5bc2fc299a0bf3f88d7958d919b6426a9fcc76",
-      "note": "Copied by scripts/prepare-system-entities.mjs."
     },
     {
       "entity": "UN Secretariat",
@@ -312,20 +354,6 @@
       "note": "Commons gives UNAIDS as the author and source. Downloaded on 2026-12-10 and saved unchanged."
     },
     {
-      "entity": "UNCCD",
-      "name": "United Nations Convention to Combat Desertification",
-      "status": "researched",
-      "file": "/images/org-logos/UNCCD.svg",
-      "source": "https://www.unccd.int/",
-      "sourcePage": "https://www.unccd.int/",
-      "publisher": "Organization website",
-      "licence": null,
-      "terms": "Taken from the organization's own website. No licence is stated; the logo is the organization's emblem or trademark and is used here only to identify the organization.",
-      "retrieved": "2026-12-06",
-      "sha256": "3128fd5e50fa52d55b071882fcba32fef97696fa01f344afa15b1ffd05ba860d",
-      "note": "Inline SVG of the unccd.int page header, saved unchanged as a file. Not on Wikimedia Commons."
-    },
-    {
       "entity": "UNCDF",
       "name": "United Nations Capital Development Fund",
       "status": "researched",
@@ -338,6 +366,20 @@
       "retrieved": "2026-12-10",
       "sha256": "3bc925d25c86c4cf9807172e2825bc631a990558e6745b4059edbe66dd0603d2",
       "note": "Commons gives uncdf.org as the source. Downloaded on 2026-12-10 and saved unchanged."
+    },
+    {
+      "entity": "UNCTAD",
+      "name": "United Nations Conference on Trade and Development",
+      "status": "missing",
+      "file": null,
+      "source": null,
+      "sourcePage": null,
+      "publisher": null,
+      "licence": null,
+      "terms": null,
+      "retrieved": "2026-12-15",
+      "sha256": null,
+      "note": "New on the page with the Mandates scope (15 Dec 2026); the UN System Chart has no logo file for it. Not researched yet."
     },
     {
       "entity": "UNDP",
@@ -380,20 +422,6 @@
       "retrieved": "2026-12-10",
       "sha256": "f39b68f421b159834385bd0ce282691b4cec1442566d6fe8864651c860365a81",
       "note": "UNESCO logo (2021); Commons gives unesco.org as the source. Only change to the downloaded file: a viewBox equal to its width and height was added on 2026-12-10, so the logo scales inside the card slot (without it, browsers crop it)."
-    },
-    {
-      "entity": "UNFCCC",
-      "name": "United Nations Framework Convention on Climate Change Secretariat",
-      "status": "researched",
-      "file": "/images/org-logos/UNFCCC.svg",
-      "source": "https://upload.wikimedia.org/wikipedia/commons/c/cc/UNFCCC_logo.svg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:UNFCCC_logo.svg",
-      "publisher": "Wikimedia Commons",
-      "licence": "Public domain",
-      "terms": "Wikimedia Commons marks the letters as {{PD-textlogo}} and trademarked, and the olive branch design as {{PD-US-no notice-UN}}. The logo stays the organization's emblem or trademark; use it only to identify the organization.",
-      "retrieved": "2026-12-10",
-      "sha256": "2b04f845ad1975fd166d4afeee7e06a684f2da897be0c47173b416b89b07f3be",
-      "note": "The emblem without the text line (the wordmark version was about 3px of text in the card slot; review V-impl1 S5). Commons says the file was extracted from the UN Climate Change Annual Report 2018 (unfccc.int). Downloaded on 2026-12-10 and saved unchanged."
     },
     {
       "entity": "UNFPA",
@@ -452,6 +480,20 @@
       "note": "Copied by scripts/prepare-system-entities.mjs."
     },
     {
+      "entity": "UNIDIR",
+      "name": "United Nations Institute for Disarmament Research",
+      "status": "missing",
+      "file": null,
+      "source": null,
+      "sourcePage": null,
+      "publisher": null,
+      "licence": null,
+      "terms": null,
+      "retrieved": "2026-12-15",
+      "sha256": null,
+      "note": "New on the page with the Mandates scope (15 Dec 2026); the UN System Chart has no logo file for it. Not researched yet."
+    },
+    {
       "entity": "UNIDO",
       "name": "United Nations Industrial Development Organization",
       "status": "systemchart",
@@ -464,20 +506,6 @@
       "retrieved": null,
       "sha256": "4a5c40c4e66b65186f6a96712e6df745e4a3629e42541ac1b3ff2e4568e39427",
       "note": "Copied by scripts/prepare-system-entities.mjs."
-    },
-    {
-      "entity": "UNITAID",
-      "name": "Unitaid",
-      "status": "researched",
-      "file": "/images/org-logos/UNITAID.png",
-      "source": "https://unitaid.org/uploads/logo-240x240.jpg",
-      "sourcePage": "https://unitaid.org/",
-      "publisher": "Organization website",
-      "licence": null,
-      "terms": "Taken from the organization's own website. No licence is stated; the logo is the organization's emblem or trademark and is used here only to identify the organization.",
-      "retrieved": "2026-12-06",
-      "sha256": "bc4bf464d9d2166a0e801051b620012a1088f19fde06702cd63bdaef3fc5251e",
-      "note": "Square logo (240 x 240 px) that unitaid.org links as its site icon. Not on Wikimedia Commons. Only change to the downloaded file: on 2026-12-06 the white margin was cropped to the drawing plus an even 6 px border (now 222 x 151 px), saved as PNG so the pixels stay unchanged."
     },
     {
       "entity": "UNITAR",
@@ -506,6 +534,20 @@
       "retrieved": "2026-12-06",
       "sha256": "f2616cf4840c06b8707fc8d61685b0d60a6c600832c6d04be707d254ef1e12d8",
       "note": "Low resolution (231 x 79 px)."
+    },
+    {
+      "entity": "UNRISD",
+      "name": "United Nations Research Institute for Social Development",
+      "status": "missing",
+      "file": null,
+      "source": null,
+      "sourcePage": null,
+      "publisher": null,
+      "licence": null,
+      "terms": null,
+      "retrieved": "2026-12-15",
+      "sha256": null,
+      "note": "New on the page with the Mandates scope (15 Dec 2026); the UN System Chart has no logo file for it. Not researched yet."
     },
     {
       "entity": "UNRWA",
@@ -646,6 +688,20 @@
       "retrieved": null,
       "sha256": "5bea1c80b371026719371ab593b41446b03cd6d177cdbe845134dbb3979643ec",
       "note": "Copied by scripts/prepare-system-entities.mjs. The script added viewBox=\"0 0 300 90\" (equal to its width and height), so the logo scales inside the card slot (without it, browsers crop it)."
+    },
+    {
+      "entity": "World Bank",
+      "name": "World Bank Group",
+      "status": "systemchart",
+      "file": "/images/system-entities/WB.svg",
+      "source": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de7/public/images/logos/WB.svg",
+      "sourcePage": null,
+      "publisher": "UN System Chart (systemchart.un.org)",
+      "licence": null,
+      "terms": "Not recorded in the UN System Chart; its Airtable has the fields entity_logo_available, entity_logo_url and entity_logo_page.",
+      "retrieved": null,
+      "sha256": "36f8b47b66a7c452004ee0061a08f8ce8d46ea3e08276379bd5be960d1230614",
+      "note": "Copied by scripts/prepare-system-entities.mjs (viewBox added from its width and height)."
     }
   ]
 }

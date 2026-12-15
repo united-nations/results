@@ -9,6 +9,7 @@ import {
   Landmark,
   Leaf,
   Link2,
+  Map as MapIcon,
   Shapes,
   TrendingUp,
   Users,
@@ -114,7 +115,15 @@ const categoryLooks: Record<
     short: "UN Secretariat",
     one: "UN Secretariat",
     definition:
-      "The departments and offices of the UN Secretariat, and UN peacekeeping operations.",
+      "The departments and offices of the UN Secretariat, including UN peacekeeping operations.",
+  },
+  "Regional Commissions": {
+    color: "#2b6f77",
+    icon: MapIcon,
+    short: "Regional commissions",
+    one: "Regional commission",
+    definition:
+      "Five commissions, each working with the countries of one region on economic and social development. They are part of the UN Secretariat.",
   },
   "Funds and Programmes": {
     color: "#1f7a4c",
@@ -168,17 +177,14 @@ const plainNames: Record<string, string> = {
   UNRWA: "UN agency for Palestine refugees",
   UNESCO: "UN agency for education, science and culture",
   "UN Women": "UN agency for gender equality",
-  UNFCCC: "UN Climate Change secretariat",
   CTBTO: "Nuclear-Test-Ban Treaty Organization",
   UNAIDS: "Joint UN Programme on HIV/AIDS",
   UNICRI: "UN crime and justice research institute",
-  IRMCT: "Mechanism for the criminal tribunals",
   OPCW: "Organisation for the Prohibition of Chemical Weapons",
   UNOPS: "UN Office for Project Services",
-  UNCCD: "UN Convention to Combat Desertification",
   "UN-Habitat": "UN Human Settlements Programme",
-  "UN Secretariat": "Departments and offices",
-  "Peacekeeping Operations": "UN peacekeeping operations",
+  "UN Secretariat": "Departments, offices and peacekeeping operations",
+  UNCTAD: "UN Trade and Development",
 };
 
 export const plainName = (entity: Entity) =>
@@ -199,19 +205,14 @@ const researchedLogos = new Map(
 export const logoOf = (entity: Entity): string | null =>
   entity.logo ?? researchedLogos.get(entity.code) ?? null;
 
-/** Title of a card and of the side panel: the acronym, or a short name
- * where CEB uses a long one. The URL (?org=) keeps the CEB code. */
-const titles: Record<string, string> = {
-  "Peacekeeping Operations": "Peacekeeping",
-};
-export const entityTitle = (entity: Entity) =>
-  titles[entity.code] ?? entity.code;
+/** Title of a card and of the side panel: the code (an acronym or a
+ * short name, as on Mandates). The URL (?org=) uses it too. */
+export const entityTitle = (entity: Entity) => entity.code;
 
 /** Acronym monogram of the cards. "UN" for the Secretariat ("US" would
  * read as United States). */
 const monograms: Record<string, string> = {
   "UN Secretariat": "UN",
-  "Peacekeeping Operations": "PKO",
 };
 export const monogram = (entity: Entity) =>
   monograms[entity.code] ??
@@ -230,10 +231,11 @@ type FunctionRecord = {
   primaryFunction: string | null;
   spending: Record<string, number>;
 };
-/* UNODC is part of the UN Secretariat: the directory shows them as one
- * "UN Secretariat" (see scripts/prepare-system-entities.mjs), so their CEB
- * function amounts are added up here as well. */
-const mergedInto: Record<string, string> = { UNODC: "UN Secretariat" };
+/* UNODC and Peacekeeping Operations are part of the UN Secretariat: the
+ * page shows them as one "UN Secretariat" (snapshot.mergedInto, see
+ * scripts/lib/organization-scope.mjs), so their CEB function amounts are
+ * added up here as well. */
+const mergedInto: Record<string, string> = snapshot.mergedInto;
 const functionsByEntity = (() => {
   const raw = functionSnapshot.entities as Record<string, FunctionRecord>;
   const out: Record<string, FunctionRecord> = {};
@@ -303,7 +305,7 @@ export type Group = {
   members: Entity[];
 };
 
-/** A–Z by the title on the card ("Peacekeeping", "UNDP"). */
+/** A–Z by the title on the card ("UN Secretariat", "UNDP"). */
 export const byTitle = (a: Entity, b: Entity) =>
   entityTitle(a).localeCompare(entityTitle(b), "en");
 
@@ -327,7 +329,7 @@ function goalGroups(): Group[] {
       lens: "goal",
       name: goal.name,
       short: goalShortNames[goal.number],
-      kicker: `Goal ${goal.number}`,
+      kicker: `Sustainable Development Goal ${goal.number}`,
       description: goal.description,
       color: goalColors[goal.number],
       goal,
@@ -343,14 +345,11 @@ function systemGroups(): Group[] {
     .map((category) => {
       const look = categoryLooks[category.key];
       if (!look) throw new Error(`No look for type ${category.key}`);
-      const secretariat = category.key === "UN Secretariat";
       return {
         id: `system-${category.key.toLowerCase().replace(/\W+/g, "-")}`,
         lens: "system",
-        name: secretariat
-          ? "UN Secretariat and peacekeeping"
-          : category.label.replace("&", "and"),
-        short: secretariat ? "UN Secretariat and peacekeeping" : look.short,
+        name: category.label.replace("&", "and"),
+        short: look.short,
         kicker: "Type of organization (UN System Chart)",
         description: look.definition,
         color: look.color,
@@ -396,47 +395,56 @@ export function entitySearchText(entity: Entity) {
 /** All organizations, A–Z by the title on the card. */
 export const entities = [...snapshot.entities].sort(byTitle);
 
-/** "21 organizations report expenditure on this Goal" (the membership
- * rule, in words) or "8 organizations" for a type. */
+/** "21 organizations report expenditure on this Sustainable Development
+ * Goal" (the membership rule, in words) or "8 organizations" for a type. */
 export function countPhrase(group: Group) {
   const count = group.members.length;
   const noun = count === 1 ? "organization" : "organizations";
   if (group.lens === "system") return `${count} ${noun}`;
-  return `${count} ${noun} report expenditure on this Goal`;
+  return `${count} ${noun} ${count === 1 ? "reports" : "report"} expenditure on this Sustainable Development Goal`;
 }
 
-/** Links to this site's Secretariat pages for organizations that are
+/** Organizations without their own CEB expenditure row (entities[].ceb,
+ * scripts/lib/organization-scope.mjs cebNotes): one sentence instead of
+ * an amount. Null for organizations with their own row. */
+export const cebNote = (entity: Entity): string | null =>
+  entity.ceb === "secretariat"
+    ? "Spending is part of the UN Secretariat figure"
+    : entity.ceb === "not-reported"
+      ? "Not reported to CEB"
+      : null;
+
+/** Links to this site's UN Secretariat pages for organizations that are
  * (also) part of the UN Secretariat programme budget. */
-const resultsFor = (id: string) => `/secretariat/results/?by=entity:${id}`;
+const resultsFor = (id: string) => [
+  {
+    href: `/secretariat/results/?by=entity:${id}`,
+    label: "Results in the UN Secretariat budget",
+  },
+];
 export const secretariatLinks: Record<
   string,
   { href: string; label: string }[]
 > = {
   "UN Secretariat": [
-    { href: "/secretariat/results/", label: "Secretariat results" },
-    { href: "/secretariat/deliverables/", label: "Secretariat deliverables" },
-  ],
-  UNHCR: [
-    { href: resultsFor("unhcr"), label: "Results in the Secretariat budget" },
-  ],
-  UNRWA: [
-    { href: resultsFor("unrwa"), label: "Results in the Secretariat budget" },
-  ],
-  UNEP: [
-    { href: resultsFor("unep"), label: "Results in the Secretariat budget" },
-  ],
-  "UN-Habitat": [
+    { href: "/secretariat/results/", label: "UN Secretariat results" },
     {
-      href: resultsFor("un-habitat"),
-      label: "Results in the Secretariat budget",
+      href: "/secretariat/deliverables/",
+      label: "UN Secretariat deliverables",
     },
   ],
-  "UN Women": [
-    {
-      href: resultsFor("un-women"),
-      label: "Results in the Secretariat budget",
-    },
-  ],
+  UNHCR: resultsFor("unhcr"),
+  UNRWA: resultsFor("unrwa"),
+  UNEP: resultsFor("unep"),
+  "UN-Habitat": resultsFor("un-habitat"),
+  "UN Women": resultsFor("un-women"),
+  UNCTAD: resultsFor("unctad"),
+  ITC: resultsFor("itc"),
+  ECA: resultsFor("eca"),
+  ECE: resultsFor("ece"),
+  ECLAC: resultsFor("eclac"),
+  ESCAP: resultsFor("escap"),
+  ESCWA: resultsFor("escwa"),
 };
 
 /** Why the Secretariat pages show another total than the UN Secretariat
@@ -445,7 +453,7 @@ export const secretariatLinks: Record<
  * (budget sections 14, 15, 17, 25, 26) and which leaves out the separate
  * peacekeeping budget. `programmeBudget` is allSecretariatMoney, formatted. */
 export const secretariatScopeNote = (programmeBudget: string) =>
-  `The Secretariat pages show ${programmeBudget} for ${year}: the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own cards here) and leaves out the separate peacekeeping budget.`;
+  `The UN Secretariat pages show ${programmeBudget} for ${year}: the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own cards here) and leaves out the separate peacekeeping budget. The CEB figure here includes peacekeeping operations and UNODC.`;
 
 /** Organizations that are also sections of the Secretariat budget. */
 export const alsoSecretariatSection = new Set(["UNHCR", "UNRWA"]);

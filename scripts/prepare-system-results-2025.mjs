@@ -14,9 +14,14 @@ const files = readdirSync(directory)
     name,
     text: readFileSync(`${directory}/${name}`, "utf8"),
   }));
-const cards = JSON.parse(
-  readFileSync("data/system-entities.json", "utf8"),
-).entities.map((entity) => entity.code);
+// The cards, the CEB rows that are part of a card and the organizations
+// that left the page (data/system-entities.json).
+const snapshot = JSON.parse(readFileSync("data/system-entities.json", "utf8"));
+const cards = [
+  ...snapshot.entities.map((entity) => entity.code),
+  ...Object.keys(snapshot.mergedInto),
+  ...snapshot.removed.map((row) => row.code),
+];
 const output = buildSystemResults2025({ files, cards, directory });
 writeFileSync(
   "data/system-results-2025.json",

@@ -27,7 +27,11 @@ const extracted: ExtractedResults = {
 /** Results of each organization of the Organizations page (server only;
  * SystemEntityDocuments passes them to the client explorer as props). */
 export const systemResults = joinSystemResults({
-  cards: snapshot.entities.map((entity) => entity.code),
+  scope: {
+    cards: snapshot.entities.map((entity) => entity.code),
+    mergedInto: snapshot.mergedInto,
+    removed: snapshot.removed,
+  },
   impacts: unImpacts,
   reports: annualReports,
   extracted,

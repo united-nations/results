@@ -2,25 +2,22 @@
 
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useMemo, useState, type ReactNode } from "react";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Info,
-  Landmark,
-  Layers,
-  Search,
-  Target,
-  X,
-} from "lucide-react";
+import { ChevronDown, Landmark, Layers, Search, Target, X } from "lucide-react";
 import { Chip, PillToggle, SectionTitle } from "@/components/look";
 import { GoalTiles } from "@/components/goals/GoalTiles";
+import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import {
   updateUrlParams,
   useUrlSearch,
 } from "@/components/variants/shared/sentence";
 import { withBasePath } from "@/lib/paths";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
-import { openGoalsUrl, systemChartUrl } from "@/lib/sister-sites";
+import { SHOW_PREVIEW } from "@/lib/site-variant";
+import {
+  mandatesSystemDirectoryUrl,
+  openGoalsUrl,
+  systemChartUrl,
+} from "@/lib/sister-sites";
 import {
   withoutResults,
   type HighlightsSource,
@@ -52,8 +49,8 @@ const lensParam: Record<Lens, string | null> = {
 };
 
 /** The page state that can be shared lives in the URL:
- * ?by=system, ?pillars=1, ?group=sdg-3, ?org=UNDP (and ?orgcard=, the
- * card version; OrganizationsSwitcher). */
+ * ?by=system, ?pillars=1 (extended profile only), ?group=sdg-3, ?org=UNDP
+ * (and ?orgcard=, the card version; OrganizationsSwitcher). */
 function useUrlState() {
   const params = new URLSearchParams(useUrlSearch());
   const lens: Lens = params.get("by") === "system" ? "system" : "goal";
@@ -66,11 +63,22 @@ function useUrlState() {
     // A Goal is chosen only in the Goal view.
     goal: lens === "goal" ? goal : null,
     org,
-    byPillar: lens === "goal" && params.get("pillars") === "1",
+    // The five Ps: in review, extended profile only (SHOW_PREVIEW).
+    byPillar: SHOW_PREVIEW && lens === "goal" && params.get("pillars") === "1",
   };
 }
 
 const sectionId = (group: Group) => `orgs-${group.id}`;
+
+/** Organizations without their own CEB row (About this page). */
+const withoutCebRow = {
+  secretariat: entities
+    .filter((entity) => entity.ceb === "secretariat")
+    .map((entity) => entity.code),
+  notReported: entities
+    .filter((entity) => entity.ceb === "not-reported")
+    .map((entity) => entity.code),
+};
 
 type ExplorerProps = {
   secretariatTotal: string;
@@ -204,117 +212,114 @@ function Explorer({
         </header>
       )}
 
-      <div className={styles.toolbar}>
-        <label className={styles.search}>
-          <Search aria-hidden className={styles.searchIcon} />
-          <span className="sr-only">Search organizations</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={
-              showResults
-                ? "Search a name, acronym or result"
-                : "Search a name or acronym"
-            }
-          />
-          {query && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => setQuery("")}
-              className={styles.searchClear}
-            >
-              <X aria-hidden />
-            </button>
-          )}
-        </label>
-        <p role="status" className={styles.count}>
-          <strong>{shown.length}</strong>{" "}
-          {shown.length === 1 ? "organization" : "organizations"}
+      <div
+        role="group"
+        aria-labelledby="orgs-filter-label"
+        className={styles.filterBox}
+      >
+        <p id="orgs-filter-label" className={styles.filterLabel}>
+          Filter organizations
         </p>
-      </div>
+        <div className={styles.filterRow}>
+          <label className={styles.search}>
+            <Search aria-hidden className={styles.searchIcon} />
+            <span className="sr-only">Search organizations</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={
+                showResults
+                  ? "Search a name, acronym or result"
+                  : "Search a name or acronym"
+              }
+            />
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+                className={styles.searchClear}
+              >
+                <X aria-hidden />
+              </button>
+            )}
+          </label>
+          <PillToggle<Lens>
+            label="Show organizations by"
+            value={lens}
+            onChange={(value) =>
+              updateUrlParams({
+                by: lensParam[value],
+                group: null,
+                pillars: null,
+              })
+            }
+            options={[
+              { value: "goal", label: "Goal", icon: Target },
+              {
+                value: "system",
+                label: "Type of organization",
+                icon: Landmark,
+              },
+            ]}
+            className={styles.lensToggle}
+          />
+          {SHOW_PREVIEW && lens === "goal" && (
+            <Chip
+              icon={Layers}
+              selected={byPillar}
+              onClick={() =>
+                updateUrlParams({ pillars: byPillar ? null : "1" })
+              }
+            >
+              Group by the five Ps
+            </Chip>
+          )}
+        </div>
 
-      <div className={styles.controls}>
-        <PillToggle<Lens>
-          label="Show organizations by"
-          value={lens}
-          onChange={(value) =>
-            updateUrlParams({
-              by: lensParam[value],
-              group: null,
-              pillars: null,
-            })
-          }
-          options={[
-            { value: "goal", label: "Goal", icon: Target },
-            { value: "system", label: "Type of organization", icon: Landmark },
-          ]}
-          className={styles.lensToggle}
-        />
-        {lens === "goal" && (
-          <Chip
-            icon={Layers}
-            selected={byPillar}
-            onClick={() => updateUrlParams({ pillars: byPillar ? null : "1" })}
-          >
-            Group by the five Ps
-          </Chip>
-        )}
-      </div>
-
-      {lens === "goal" ? (
-        <>
-          <GoalsExplainer />
+        {lens === "goal" ? (
           <GoalCaption selected={goalNumber}>
             <GoalTiles
-              label="Show the organizations of a Goal"
+              label="Show the organizations of a Sustainable Development Goal"
               byPillar={byPillar}
               compact
               selected={goalNumber}
               onSelect={selectGoal}
               goals={groupsByLens.goal.map((group) => ({
                 number: group.goal!.number,
-                label: `Goal ${group.goal!.number}, ${goalShortNames[group.goal!.number]}`,
-                title: group.name,
+                label: `Sustainable Development Goal ${group.goal!.number}: ${goalShortNames[group.goal!.number]}`,
+                title: `Goal ${group.goal!.number}: ${group.name}`,
               }))}
             />
           </GoalCaption>
-          <p className={styles.rule}>
-            Organizations are listed under a Goal when they report work on it in
-            their expenditure data to CEB, largest expenditure first.{" "}
-            <a
-              href={openGoalsUrl(year, goalNumber ?? undefined)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {goalNumber === null
-                ? "For expenditure by Goal, see Open UN"
-                : `Goal ${goalNumber} expenditure on Open UN`}
-              <ArrowUpRight aria-hidden className={styles.ruleArrow} />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          </p>
-        </>
-      ) : (
-        <nav aria-label="Types of organization" className={styles.jumpList}>
-          <ul>
-            {groupsByLens.system.map((group) => (
-              <li key={group.id}>
-                <a href={`#${sectionId(group)}`}>{group.short}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        ) : (
+          <nav aria-label="Types of organization" className={styles.jumpList}>
+            <ul>
+              {groupsByLens.system.map((group) => (
+                <li key={group.id}>
+                  <a href={`#${sectionId(group)}`}>{group.short}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+
+      {goal && (
+        <div className={styles.listTop}>
+          <GroupHeader group={goal} onClear={() => selectGoal(null)} />
+        </div>
       )}
 
-      <div className={styles.listTop}>
-        {goal ? (
-          <GroupHeader group={goal} onClear={() => selectGoal(null)} />
-        ) : terms.length ? (
-          <SectionTitle as="h2">Matching organizations</SectionTitle>
-        ) : null}
-      </div>
+      <SectionTitle as="h2" className={styles.listCount}>
+        <span role="status">
+          {shown.length} {shown.length === 1 ? "organization" : "organizations"}
+          {terms.length
+            ? ` ${shown.length === 1 ? "matches" : "match"} “${query.trim()}”`
+            : ""}
+        </span>
+      </SectionTitle>
 
       {!shown.length ? (
         <div className={styles.empty}>
@@ -322,15 +327,18 @@ function Explorer({
             No organization {goal ? `in ${goal.short.toLowerCase()} ` : ""}
             matches “{query}”.
           </p>
-          {goal && (
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={() => selectGoal(null)}
-            >
-              Search all organizations
-            </button>
-          )}
+          <div className={styles.emptyActions}>
+            {goal && (
+              <button
+                type="button"
+                className={styles.textButton}
+                onClick={() => selectGoal(null)}
+              >
+                Search all organizations
+              </button>
+            )}
+            <SearchEverywhereButton query={query} />
+          </div>
         </div>
       ) : goal || terms.length ? (
         list(goal ? shown : [...shown].sort(byTitle), "Organizations")
@@ -344,7 +352,7 @@ function Explorer({
             style={toneStyle(group.color)}
           >
             <SectionTitle
-              as="h2"
+              as="h3"
               id={`${sectionId(group)}-title`}
               className={styles.typeTitle}
             >
@@ -382,18 +390,33 @@ function Explorer({
                 <a href={highlightsSource.url} target="_blank" rel="noreferrer">
                   {highlightsSource.attribution}
                 </a>
-                ). The highlights of DPO and UNMAS show under Peacekeeping.
+                ). The highlights of DPO and UNMAS show under the UN
+                Secretariat.
               </li>
             </>
           )}
           <li>
-            An organization is listed under a Goal when it reports work on that
-            Goal in its {year} expenditure data to the UN System Chief
-            Executives Board (CEB). The order is by expenditure, largest first,
-            from the same CEB data: under a Goal, the expenditure on that Goal;
-            in a type of organization, the total {year} expenditure. A search
-            across all organizations lists A–Z; a search under a Goal keeps the
-            Goal order. The page shows no amounts.{" "}
+            The list has the {entities.length} organizations of the{" "}
+            <a
+              href={mandatesSystemDirectoryUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mandate Registry
+            </a>
+            . The UN Secretariat includes UN peacekeeping operations and UNODC.
+            The links to plans and reports come from the Mandate Registry or
+            were checked for this site; the newer or more specific link is
+            shown.
+          </li>
+          <li>
+            An organization is listed under a Sustainable Development Goal when
+            it reports work on that Goal in its {year} expenditure data to the
+            UN System Chief Executives Board (CEB). The order is by expenditure,
+            largest first, from the same CEB data: under a Goal, the expenditure
+            on that Goal; in a type of organization, the total {year}{" "}
+            expenditure. A search across all organizations lists A–Z; a search
+            under a Goal keeps the Goal order. The page shows no amounts.{" "}
             {showResults &&
               "Under a Goal, a card shows a result tagged with that Goal when there is one; an AI model assigned most of these Goal tags. "}
             The colour of the dot in the side panel header is the Goal with the
@@ -401,17 +424,30 @@ function Explorer({
             <a href={openGoalsUrl(year)} target="_blank" rel="noreferrer">
               Open UN
             </a>
-            . “Group by the five Ps” follows the People, Planet, Prosperity,
-            Peace and Partnership of the{" "}
-            <a
-              href="https://sdgs.un.org/2030agenda"
-              target="_blank"
-              rel="noreferrer"
-            >
-              2030 Agenda (A/RES/70/1)
-            </a>
-            ; the resolution does not place Goals under them, so the grouping is
-            a common reading.
+            .
+            {SHOW_PREVIEW && (
+              <>
+                {" "}
+                “Group by the five Ps” follows the People, Planet, Prosperity,
+                Peace and Partnership of the{" "}
+                <a
+                  href="https://sdgs.un.org/2030agenda"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  2030 Agenda (A/RES/70/1)
+                </a>
+                ; the resolution does not place Goals under them, so the
+                grouping is a common reading.
+              </>
+            )}
+          </li>
+          <li>
+            {withoutCebRow.secretariat.join(", ")} have no CEB row of their own:
+            their spending is part of the UN Secretariat figure.{" "}
+            {withoutCebRow.notReported.join(", ")} are not in the CEB data.
+            These organizations are under no Goal, and last in their type of
+            organization.
           </li>
           <li>
             Types of organization, descriptions and most logos come from the{" "}
@@ -477,44 +513,10 @@ function GoalCaption({
       {children}
       <p aria-hidden className={styles.goalCaption}>
         {shown === null
-          ? "Choose a Goal to see its organizations"
+          ? "Choose a Sustainable Development Goal to see its organizations"
           : `Goal ${shown} · ${goalShortNames[shown]}`}
       </p>
     </div>
-  );
-}
-
-/** A quiet disclosure above the Goal tiles: what the Sustainable
- * Development Goals are, in plain words, with the official site. */
-function GoalsExplainer() {
-  return (
-    <details className={styles.explainer}>
-      <summary>
-        <Info aria-hidden className={styles.explainerIcon} />
-        What are the Sustainable Development Goals?
-        <ChevronDown aria-hidden className={styles.aboutChevron} />
-      </summary>
-      <div className={styles.explainerBody}>
-        <p>
-          In 2015, all UN Member States agreed on 17 Sustainable Development
-          Goals (SDGs), also called the Global Goals, as the core of the 2030
-          Agenda for Sustainable Development. They are a shared plan to end
-          poverty and hunger, protect the planet, and make sure that all people
-          can live in peace and prosperity by 2030.
-        </p>
-        <p>
-          Each Goal has targets that countries measure their progress against.
-          UN organizations help countries reach them. Choose a Goal to see the
-          organizations that report work on it to the UN System Chief Executives
-          Board (CEB) in their expenditure data.
-        </p>
-        <p>
-          <a href="https://sdgs.un.org/goals" target="_blank" rel="noreferrer">
-            The 17 Goals on the UN website
-          </a>
-        </p>
-      </div>
-    </details>
   );
 }
 

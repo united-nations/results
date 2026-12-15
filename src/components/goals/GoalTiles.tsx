@@ -27,13 +27,11 @@ type Common = {
    * (People + Planet; Prosperity + Peace + Partnership); else one grid
    * of 17. Always small tiles (`compact`). */
   byPillar?: boolean;
-  /** Small square filter tiles (Organizations page; owner, 10 Dec 2026:
-   * "they are filters, they should not be so huge", and square, as the
-   * Goals are usually shown): the number, and the short name from 1024px
-   * (12px). Two rows from 640px, at most 84px wide; a wrapping row of
-   * 44px number squares on phones. The name is always in the tooltip and
-   * the accessible name; the button tiles carry `data-goal` for a caption
-   * of the page. */
+  /** Small square filter tiles (Organizations page; owner, 10 and 15 Dec
+   * 2026: filters, not huge; organizations should show sooner): the
+   * number only, one row of 17 from 1024px, two rows from 640px, a
+   * wrapping row on phones. The name is in the tooltip and the accessible
+   * name; the button tiles carry `data-goal` for a caption of the page. */
   compact?: boolean;
   className?: string;
 };
@@ -42,8 +40,8 @@ type Common = {
  * number and the short name (the official icon wording). Home: links
  * (`hrefFor`). Organizations page: toggle buttons (`onSelect`, with
  * aria-pressed on the selected Goal). The grid of squares is 3 → 4 → 5 →
- * 6 → 9 columns; the compact grid (small squares) has 10 columns from
- * 640px, flat or grouped by the five Ps (two rows). */
+ * 6 → 9 columns; the compact grid (small number squares) has 9 columns
+ * from 640px and 17 from 1024px; grouped by the five Ps, two rows. */
 export function GoalTiles(
   props: Common &
     (

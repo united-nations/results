@@ -24,9 +24,14 @@ const text = execFileSync(
   ["-C", root, "show", `${revision}:${impactsFile}`],
   { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
 );
-const cards = JSON.parse(
-  readFileSync("data/system-entities.json", "utf8"),
-).entities.map((entity) => entity.code);
+// The cards, the CEB rows that are part of a card and the organizations
+// that left the page (data/system-entities.json).
+const snapshot = JSON.parse(readFileSync("data/system-entities.json", "utf8"));
+const cards = [
+  ...snapshot.entities.map((entity) => entity.code),
+  ...Object.keys(snapshot.mergedInto),
+  ...snapshot.removed.map((row) => row.code),
+];
 
 const output = buildUnImpacts({ text, revision, cards });
 writeFileSync(

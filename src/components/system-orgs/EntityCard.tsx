@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  Globe,
   Target,
 } from "lucide-react";
 import type { ExtractedResult, OrgResults } from "@/lib/system-results";
@@ -75,17 +76,20 @@ export function EntityLogo({
   );
 }
 
-/** Link buttons of an organization: its annual report (only a verified
- * URL), strategic plan and results framework. */
-export const documentLinks = (entity: Entity, results?: OrgResults) => [
-  ...(results?.annualReportUrl
+/** Link buttons of an organization: its annual report, strategic plan
+ * and results framework, from Mandates or the links this page had before
+ * (docs/organization-scope.md); `website`: also its website (side panel). */
+export const documentLinks = (entity: Entity, { website = false } = {}) => [
+  ...(entity.annualReport
     ? [
         {
-          href: results.annualReportUrl,
+          href: entity.annualReport.url,
           label: "Annual report",
+          /** The year it covers, when known (the side panel shows it). */
+          year: entity.annualReport.year,
           icon: BookOpen,
           /** Citation for the Sources overlay. */
-          from: "data/annual-reports-2025.json → reports[].url (checked by hand)",
+          from: `data/system-entities.json → entities[].annualReport (${entity.linkSources.annualReport}; docs/organization-scope.md)`,
         },
       ]
     : []),
@@ -101,11 +105,21 @@ export const documentLinks = (entity: Entity, results?: OrgResults) => [
             href: entity[field] as string,
             label,
             icon,
-            from: `data/system-entities.json → entities[].${field}`,
+            from: `data/system-entities.json → entities[].${field} (${entity.linkSources[field]}; docs/organization-scope.md)`,
           },
         ]
       : [],
   ),
+  ...(website && entity.website
+    ? [
+        {
+          href: entity.website,
+          label: "Website",
+          icon: Globe,
+          from: `data/system-entities.json → entities[].website (${entity.linkSources.website})`,
+        },
+      ]
+    : []),
 ];
 
 /** One organization, in the same three rows on every card (the rows line
@@ -141,7 +155,7 @@ export function EntityCard({
   onOpen: (entity: Entity, focus?: "results") => void;
 }) {
   const name = plainName(entity);
-  const docs = documentLinks(entity, results);
+  const docs = documentLinks(entity);
   const internal = secretariatLinks[entity.code] ?? [];
   const own = results?.results2025 ?? [];
   const browse = version === "browse" && own.length > 1;

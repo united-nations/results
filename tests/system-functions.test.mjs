@@ -39,9 +39,15 @@ test("CEB functions reconcile to the system and entity expenditure snapshots", (
       Math.abs(item.share - item.spending / functions.totalSpending) < 1e-10,
     );
   }
-  // UNODC is part of the UN Secretariat; the directory shows them as one.
-  const mergedInto = { UNODC: "UN Secretariat" };
+  // UNODC and Peacekeeping Operations are part of the UN Secretariat; the
+  // directory shows them as one. Organizations without their own CEB row
+  // have no function data.
+  const { mergedInto } = directory;
   for (const entity of directory.entities) {
+    if (entity.ceb !== "own") {
+      assert.equal(functions.entities[entity.code], undefined, entity.code);
+      continue;
+    }
     const record = functions.entities[entity.code];
     assert.ok(record, `Missing function reporting for ${entity.code}`);
     const members = [
@@ -63,14 +69,20 @@ test("CEB functions reconcile to the system and entity expenditure snapshots", (
       Math.max(...Object.values(record.spending)),
     );
   }
+  // The CEB rows that left the page (not on the Mandates list) keep their
+  // share of the system total.
   close(
-    directory.entities.reduce((sum, entity) => sum + entity.spending, 0),
+    directory.entities.reduce((sum, entity) => sum + entity.spending, 0) +
+      directory.removed.reduce((sum, row) => sum + row.spending, 0),
     directory.totalSpending,
     "Directory total",
   );
-  assert.ok(functions.entities.UNODC);
-  assert.equal(
-    directory.entities.some((entity) => entity.code === "UNODC"),
-    false,
-  );
+  for (const code of Object.keys(mergedInto)) {
+    assert.ok(functions.entities[code], code);
+    assert.equal(
+      directory.entities.some((entity) => entity.code === code),
+      false,
+      code,
+    );
+  }
 });

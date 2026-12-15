@@ -9,8 +9,9 @@ export type Highlight = {
   entity: string;
   /** Organization card of this site; null: no card ("Other UN bodies"). */
   code: string | null;
-  /** Secretariat department or office (under "UN Secretariat" or
-   * "Peacekeeping Operations"). */
+  /** Secretariat department or office (under "UN Secretariat"; the data
+   * file may still name "Peacekeeping Operations", which is part of the
+   * UN Secretariat card: see cardOf). */
   department?: string;
   /** Acronym of the annual-report row that belongs to the sentence. */
   report: string;
@@ -245,11 +246,10 @@ export type OrgResults = {
   /** The sentence the card shows (hand-picked or by rule); null when the
    * organization has no highlights. */
   lead: Highlight | null;
-  /** Verified URL of its annual report, or null (no button). */
-  annualReportUrl: string | null;
   /** Verified report links of the Secretariat departments that have
-   * highlights (UN Secretariat, Peacekeeping Operations), with the
-   * report's own title and its row in annual-reports-2025.json. */
+   * highlights (UN Secretariat), with the report's own title and its row
+   * in annual-reports-2025.json. (The "Annual report" button is on the
+   * organization: data/system-entities.json → entities[].annualReport.) */
   departmentReports: {
     department: string;
     url: string;
@@ -267,47 +267,84 @@ export function withoutResults(org: OrgResults): OrgResults {
   return { ...org, highlights2024: [], lead: null, results2025: [] };
 }
 
-/** Joins the data files by card code. Throws when a card has no report row
- * or a highlight or result points to an unknown card or row. */
+/** The scope of the Organizations page (data/system-entities.json):
+ * the card codes, the CEB rows that are part of a card (UNODC and
+ * Peacekeeping Operations: UN Secretariat) and the organizations that
+ * left the page (not on the Mandates list). */
+export type CardScope = {
+  cards: readonly string[];
+  mergedInto: Readonly<Record<string, string>>;
+  removed: readonly { code: string }[];
+};
+
+/** The card of an organization code of the data files: the card itself,
+ * the card it is part of, or null for an organization that left the
+ * page (its results are not shown). Throws on any other code. */
+export function cardOf(
+  scope: CardScope,
+  code: string,
+  where: string,
+): string | null {
+  if (scope.cards.includes(code)) return code;
+  const target = scope.mergedInto[code];
+  if (target) {
+    if (!scope.cards.includes(target))
+      throw new Error(`${where}: ${code} is part of unknown card ${target}`);
+    return target;
+  }
+  if (scope.removed.some((row) => row.code === code)) return null;
+  throw new Error(`${where}: unknown card ${code}`);
+}
+
+/** Joins the data files by card code. Highlights and results of an
+ * organization that is part of a card move to that card; those of an
+ * organization that left the page are left out. Throws when a highlight
+ * or result points to an unknown card or report row. */
 export function joinSystemResults({
-  cards,
+  scope,
   impacts,
   reports,
   extracted,
 }: {
-  cards: readonly string[];
+  scope: CardScope;
   impacts: Pick<UnImpacts, "records" | "leads">;
   reports: Pick<AnnualReports, "reports">;
   extracted: ExtractedResults;
 }): OrgResults[] {
-  const known = new Set(cards);
   const byAcronym = new Map(reports.reports.map((row) => [row.acronym, row]));
   const ids = new Set(impacts.records.map((record) => record.id));
+  const records: Highlight[] = [];
   for (const record of impacts.records) {
-    if (record.code !== null && !known.has(record.code))
-      throw new Error(`Highlight ${record.id}: unknown card ${record.code}`);
     if (!byAcronym.has(record.report))
       throw new Error(`Highlight ${record.id}: no report row ${record.report}`);
+    if (record.code === null) continue;
+    const card = cardOf(scope, record.code, `Highlight ${record.id}`);
+    if (card) records.push({ ...record, code: card });
   }
   for (const id of impacts.leads)
     if (!ids.has(id)) throw new Error(`Lead id ${id} is not a highlight`);
   const leads = new Set(impacts.leads);
-  for (const result of extracted.results)
-    if (!known.has(result.code))
-      throw new Error(`Result ${result.id}: unknown card ${result.code}`);
+  const results: ExtractedResult[] = [];
+  for (const result of extracted.results) {
+    const card = cardOf(scope, result.code, `Result ${result.id}`);
+    if (card !== null && card !== result.code)
+      throw new Error(
+        `Result ${result.id}: ${result.code} is part of ${card}; give the result that code`,
+      );
+    if (card) results.push(result);
+  }
 
-  return cards.map((code) => {
-    const report = reports.reports.find((row) => row.code === code);
-    if (!report) throw new Error(`No annual-report row for ${code}`);
-    const highlights2024 = impacts.records.filter(
-      (record) => record.code === code,
-    );
+  return scope.cards.map((code) => {
+    // The card's own report: its department reports are listed apart.
+    const ownReport =
+      reports.reports.find((row) => row.code === code)?.acronym ?? code;
+    const highlights2024 = records.filter((record) => record.code === code);
     const departmentReports = new Map<
       string,
       { url: string; title: string; acronym: string }
     >();
     for (const record of highlights2024) {
-      if (!record.department || record.report === report.acronym) continue;
+      if (!record.department || record.report === ownReport) continue;
       const row = byAcronym.get(record.report);
       if (!row?.url) continue;
       if (!row.title)
@@ -322,12 +359,11 @@ export function joinSystemResults({
       code,
       highlights2024,
       lead: highlights2024.find((record) => leads.has(record.id)) ?? null,
-      annualReportUrl: report.url,
       departmentReports: [...departmentReports].map(([department, row]) => ({
         department,
         ...row,
       })),
-      results2025: extracted.results
+      results2025: results
         .filter((result) => result.code === code && result.reviewed)
         .sort((a, b) => a.rank - b.rank),
     };

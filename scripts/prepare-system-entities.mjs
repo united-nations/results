@@ -1,7 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
+import { format } from "prettier";
+import {
+  cebNotes,
+  chooseAnnualReport,
+  choosePlanLink,
+  linkTypes,
+  mergedInto,
+  noCebRow,
+  sameUrl,
+  scopeDocuments,
+} from "./lib/organization-scope.mjs";
 
 // Explicit, local snapshot preparation; never reads or writes a database.
+// The organizations: the Mandates list (data/sources/mandates-un-system.json,
+// scripts/sync-mandates-orgs.mjs). Expenditure: CEB via Open UN. Types,
+// descriptions and logos: the UN System Chart. Writes
+// data/system-entities.json and docs/organization-scope.{md,csv}.
+// The Open UN and System Chart checkouts must be at the given commits.
 const [openRoot, chartRoot, openRevision, chartRevision] =
   process.argv.slice(2);
 if (!openRoot || !chartRoot || !openRevision || !chartRevision) {
@@ -37,8 +53,9 @@ fs.mkdirSync(logoDir, { recursive: true });
  *   (WHO.svg says utf-16, but the file is plain UTF-8) gets
  *   encoding="utf-8"; with the wrong declaration an XML parser can reject
  *   the file. Any other mismatch stops the script.
- * - a root <svg> without a viewBox but with plain numeric width and height
- *   (UNFPA.svg, WTO.svg) gets viewBox="0 0 W H", so the logo scales inside
+ * - a root <svg> without a viewBox but with numeric width and height, in
+ *   px or without a unit (UNFPA.svg, WTO.svg, WB.svg), gets
+ *   viewBox="0 0 W H", so the logo scales inside
  *   the card slot (without it, browsers crop it).
  * Every other byte is copied unchanged. */
 const copyLogo = (from, to) => {
@@ -80,7 +97,7 @@ const copyLogo = (from, to) => {
   if (!/\sviewBox=/.test(root[0])) {
     const size = (attribute) =>
       root[0].match(
-        new RegExp(`\\s${attribute}=["']([0-9]+(?:\\.[0-9]+)?)["']`),
+        new RegExp(`\\s${attribute}=["']([0-9]+(?:\\.[0-9]+)?)(?:px)?["']`),
       )?.[1];
     const width = size("width");
     const height = size("height");
@@ -98,36 +115,99 @@ const copyLogo = (from, to) => {
   if (changed) fs.writeFileSync(to, text, "utf8");
   else fs.copyFileSync(from, to);
 };
-/* UNODC is part of the UN Secretariat but reports to CEB as its own entity.
- * The directory shows one "UN Secretariat" entry with both amounts (money,
- * Goal split, Non-SDG), without a note: UNODC is part of the Secretariat. */
-const mergedInto = { UNODC: "UN Secretariat" };
+const mandates = read(process.cwd(), "data/sources/mandates-un-system.json");
+const annualReports = read(process.cwd(), "data/annual-reports-2025.json");
+
+/* Codes of other sources where they differ from the Mandates code. */
+const chartCodes = {
+  "UN Secretariat": "UN",
+  "UN Tourism": "UNWTO",
+  "World Bank": "WORLD BANK GROUP",
+};
+const metadataCodes = { "World Bank": "WORLD BANK GROUP" };
+const logoNames = { "World Bank": "WB" };
+const reportAcronyms = {
+  "UN Secretariat": "UN",
+  "UN Women": "UN-Women",
+  "World Bank": "WORLD BANK GROUP",
+};
+/* Type when neither Open UN nor the System Chart has one. */
+const mandatesTypes = {
+  secretariat: "UN Secretariat",
+  "fund-programme": "Funds and Programmes",
+  "specialized-agency": "Specialized Agencies",
+  "related-organization": "Related Organizations",
+  "other-entity": "Other Entities",
+  "research-training": "Research and Training",
+  "regional-commission": "Regional Commissions",
+};
+const descriptions = {
+  "UN Secretariat":
+    "The departments and offices of the UN Secretariat, including UN peacekeeping operations.",
+};
+
+const cebCodes = new Set(financial.map((row) => row.entity));
+for (const [member, target] of Object.entries(mergedInto)) {
+  if (!cebCodes.has(member)) throw new Error(`No CEB row ${member}`);
+  if (!cebCodes.has(target)) throw new Error(`No CEB row ${target}`);
+}
+const inScope = new Set(mandates.organizations.map((org) => org.code));
+for (const code of Object.keys(noCebRow)) {
+  if (!inScope.has(code))
+    throw new Error(`noCebRow: ${code} is not on Mandates`);
+  if (cebCodes.has(code)) throw new Error(`noCebRow: ${code} has a CEB row`);
+}
 const membersOf = (code) => [
   code,
   ...Object.keys(mergedInto).filter((member) => mergedInto[member] === code),
 ];
-const mergedDescriptions = {
-  "UN Secretariat":
-    "The departments and offices of the UN Secretariat. Peacekeeping operations have their own card.",
-};
 const sumOver = (code, amountOf) =>
   membersOf(code).reduce((sum, member) => sum + (amountOf(member) ?? 0), 0);
-const entities = financial
-  .filter((row) => !mergedInto[row.entity])
-  .map((row) => {
-    const meta = metadata.find((item) => item.entity === row.entity);
-    const chartCode =
-      {
-        "UN Secretariat": "UN",
-        "Peacekeeping Operations": "DPO",
-        "UN Tourism": "UNWTO",
-      }[row.entity] ?? row.entity;
+const amountOf = (code) =>
+  financial.find((item) => item.entity === code)?.amount;
+
+/** The hand-checked annual report row of an organization, by acronym. */
+const reportRow = (code) => {
+  const acronym = reportAcronyms[code] ?? code;
+  const rows = annualReports.reports.filter((row) => row.acronym === acronym);
+  if (rows.length > 1) throw new Error(`Two annual report rows ${acronym}`);
+  return rows[0] ?? null;
+};
+/** Reviewed Mandates link of one type (the first, as Mandates lists it). */
+const mandatesLink = (org, type) => {
+  const resource = org.resources.find(
+    (item) => item.types.includes(type) && item.review[type] === "approved",
+  );
+  return resource
+    ? {
+        url: resource.url,
+        name: resource.name,
+        text: `${resource.name} ${resource.url}`,
+      }
+    : null;
+};
+
+const scopeRows = [];
+const entities = mandates.organizations
+  .map((org) => {
+    const code = org.code;
+    const chartCode = chartCodes[code] ?? code;
+    const meta = metadata.find(
+      (item) => item.entity === (metadataCodes[code] ?? code),
+    );
     const source = chart.find((item) => item.entity === chartCode);
     const old = prior.find((item) => item.code === chartCode);
+    const own = cebCodes.has(code);
+    if (!own && !noCebRow[code])
+      throw new Error(
+        `${code}: no CEB row; add it to noCebRow (scripts/lib/organization-scope.mjs)`,
+      );
     const amounts = Object.fromEntries(
       Array.from({ length: 17 }, (_, i) => [
         String(i + 1),
-        sumOver(row.entity, (code) => spending[String(i + 1)]?.entities[code]),
+        own
+          ? sumOver(code, (member) => spending[String(i + 1)]?.entities[member])
+          : 0,
       ]),
     );
     const ranked = Object.entries(amounts)
@@ -135,7 +215,11 @@ const entities = financial
       .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
     const logo = ["svg", "png"]
       .map((ext) =>
-        path.join(chartRoot, "public/images/logos", `${chartCode}.${ext}`),
+        path.join(
+          chartRoot,
+          "public/images/logos",
+          `${logoNames[code] ?? chartCode}.${ext}`,
+        ),
       )
       .find((file) => fs.existsSync(file));
     let logoPath = null;
@@ -144,34 +228,188 @@ const entities = financial
       copyLogo(logo, path.join(logoDir, filename));
       logoPath = `/images/system-entities/${filename}`;
     }
-    return {
-      code: row.entity,
-      name: meta?.entity_long ?? source?.entity_long ?? row.entity,
-      description:
-        mergedDescriptions[row.entity] ??
-        (source?.entity_description || meta?.entity_description || null),
-      category: meta?.system_grouping || "Uncategorized",
-      logo: logoPath,
-      strategicPlan:
-        old?.strategicPlan ||
-        validUrl(source?.strategic_plan_link) ||
-        validUrl(meta?.strategic_plan_link),
-      resultsFramework:
-        old?.resultsFramework ||
-        validUrl(source?.results_framework_link) ||
-        validUrl(meta?.results_framework_link),
-      primarySdg: ranked.length ? Number(ranked[0][0]) : 0,
-      spending: sumOver(
-        row.entity,
-        (code) => financial.find((item) => item.entity === code)?.amount,
+
+    /* Links: what Results had (hand-checked, else System Chart, else Open
+     * UN), Mandates, and the choice (scripts/lib/organization-scope.mjs). */
+    const onResultsBefore = own && !mergedInto[code];
+    /* Organizations new on the page: no System Chart or Open UN plan
+     * links (nobody checked them for this site; some are wrong), only
+     * Mandates and the hand-checked annual reports. */
+    const oursPlan = (field, chartField) => {
+      if (!onResultsBefore) return null;
+      const candidates = [
+        [old?.[field], "results"],
+        [validUrl(source?.[chartField]), "results"],
+        [validUrl(meta?.[chartField]), "results"],
+      ].find(([url]) => url);
+      return candidates
+        ? { url: candidates[0], source: candidates[1], text: candidates[0] }
+        : null;
+    };
+    const ours = {
+      strategicPlan: oursPlan("strategicPlan", "strategic_plan_link"),
+      resultsFramework: oursPlan("resultsFramework", "results_framework_link"),
+    };
+    const report = reportRow(code);
+    const links = {
+      strategicPlan: choosePlanLink(
+        code,
+        "strategicPlan",
+        ours.strategicPlan,
+        mandatesLink(org, linkTypes.strategicPlan.mandates),
       ),
+      resultsFramework: choosePlanLink(
+        code,
+        "resultsFramework",
+        ours.resultsFramework,
+        mandatesLink(org, linkTypes.resultsFramework.mandates),
+      ),
+      annualReport: chooseAnnualReport(
+        report,
+        mandatesLink(org, linkTypes.annualReport.mandates),
+      ),
+    };
+    const website = org.homepage
+      ? { url: org.homepage, source: "mandates" }
+      : validUrl(source?.entity_link)
+        ? { url: validUrl(source.entity_link), source: "systemchart" }
+        : null;
+    const before = {
+      strategicPlan: ours.strategicPlan?.url ?? null,
+      resultsFramework: ours.resultsFramework?.url ?? null,
+      annualReport: report?.url ?? null,
+    };
+    const changed = Object.keys(linkTypes).filter((type) => {
+      const now = links[type].url;
+      const was = before[type];
+      return (now || was) && !(now && was && sameUrl(now, was));
+    });
+    const category =
+      meta?.system_grouping ||
+      source?.category ||
+      mandatesTypes[org.grouping] ||
+      null;
+    if (!category) throw new Error(`${code}: no type of organization`);
+    scopeRows.push({
+      code,
+      name: meta?.entity_long ?? source?.entity_long ?? org.name,
+      on_page: "yes",
+      on_results_before: onResultsBefore ? "yes" : "no",
+      on_mandates: "yes",
+      system_chart_category: category,
+      mandates_type: org.grouping,
+      ceb_expenditure: own ? "own row" : cebNotes[noCebRow[code]],
+      ...Object.fromEntries(
+        Object.keys(linkTypes).flatMap((type) => [
+          [`${type}_url`, links[type].url],
+          [`${type}_source`, links[type].source],
+          [`${type}_rule`, links[type].rule],
+          [`${type}_before`, before[type]],
+        ]),
+      ),
+      website_url: website?.url ?? null,
+      website_source: website?.source ?? null,
+      changed_links: onResultsBefore ? changed.join(" ") : "",
+    });
+    return {
+      code,
+      name: meta?.entity_long ?? source?.entity_long ?? org.name,
+      description:
+        descriptions[code] ??
+        (source?.entity_description || meta?.entity_description || null),
+      category,
+      logo: logoPath,
+      website: website?.url ?? null,
+      strategicPlan: links.strategicPlan.url,
+      resultsFramework: links.resultsFramework.url,
+      annualReport: links.annualReport.url
+        ? {
+            url: links.annualReport.url,
+            title: links.annualReport.title,
+            year: links.annualReport.year,
+          }
+        : null,
+      /** Where each link comes from: "mandates" or "results" (the link
+       * this page had before); the website: "mandates" or "systemchart". */
+      linkSources: {
+        strategicPlan: links.strategicPlan.source,
+        resultsFramework: links.resultsFramework.source,
+        annualReport: links.annualReport.source,
+        website: website?.source ?? null,
+      },
+      /** "own": its own CEB row (with merged rows); "secretariat": inside
+       * the UN Secretariat row; "not-reported": not in the CEB data. */
+      ceb: own ? "own" : noCebRow[code],
+      primarySdg: ranked.length ? Number(ranked[0][0]) : 0,
+      spending: own ? sumOver(code, amountOf) : 0,
       sdgSpending: {
         ...amounts,
-        0: sumOver(row.entity, (code) => spending.non_sdg.entities[code]),
+        0: own
+          ? sumOver(code, (member) => spending.non_sdg.entities[member])
+          : 0,
       },
     };
   })
   .sort((a, b) => a.code.localeCompare(b.code, "en"));
+
+/* CEB rows without a card: merged into one, or not on Mandates. */
+const removed = financial
+  .filter((row) => !inScope.has(row.entity) && !mergedInto[row.entity])
+  .map((row) => ({
+    code: row.entity,
+    reason: "Not on the Mandates list",
+    // Kept, so the Goal and function totals still reconcile.
+    spending: row.amount,
+    sdgSpending: {
+      ...Object.fromEntries(
+        Array.from({ length: 17 }, (_, i) => [
+          String(i + 1),
+          spending[String(i + 1)]?.entities[row.entity] ?? 0,
+        ]),
+      ),
+      0: spending.non_sdg.entities[row.entity] ?? 0,
+    },
+  }))
+  .sort((a, b) => a.code.localeCompare(b.code, "en"));
+for (const row of removed)
+  scopeRows.push({
+    code: row.code,
+    name:
+      metadata.find((item) => item.entity === row.code)?.entity_long ??
+      row.code,
+    on_page: "no",
+    on_results_before: "yes",
+    on_mandates: "no",
+    system_chart_category:
+      metadata.find((item) => item.entity === row.code)?.system_grouping ?? "",
+    mandates_type: "",
+    ceb_expenditure: "own row (not on the page)",
+  });
+for (const [member, target] of Object.entries(mergedInto))
+  scopeRows.push({
+    code: member,
+    name:
+      metadata.find((item) => item.entity === member)?.entity_long ?? member,
+    on_page: "no",
+    on_results_before: member === "UNODC" ? "no" : "yes",
+    on_mandates: "no",
+    system_chart_category:
+      metadata.find((item) => item.entity === member)?.system_grouping ?? "",
+    mandates_type: "",
+    ceb_expenditure: `added to ${target}`,
+  });
+scopeRows.sort(
+  (a, b) =>
+    (a.on_page === "yes" ? 0 : 1) - (b.on_page === "yes" ? 0 : 1) ||
+    a.code.localeCompare(b.code, "en"),
+);
+const cardTotal = entities.reduce((sum, entity) => sum + entity.spending, 0);
+const removedTotal = removed.reduce((sum, row) => sum + row.spending, 0);
+if (Math.abs(cardTotal + removedTotal - total) > 1)
+  throw new Error(
+    `CEB total ${total} is not the cards (${cardTotal}) and the removed rows (${removedTotal})`,
+  );
+
 const goals = read(openRoot, "data/sdgs.json").goals.map((goal) => ({
   number: goal.number,
   name: goal.short_title,
@@ -194,21 +432,25 @@ const snapshot = {
   source: `https://github.com/united-nations/transparency/blob/${openRevision}/public/data/sdg-expenses-${year}.json`,
   metadataSource: `https://github.com/united-nations/transparency/blob/${openRevision}/public/data/entities.json`,
   chartSource: `https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/${chartRevision}/public/un-entities.json`,
+  mandatesSource: mandates.source.url,
+  mandatesDate: mandates.source.fileDate,
   iconsSource: "https://sdgs.un.org/goals",
+  /** All CEB expenditure (also of the rows in `removed`): the Goal
+   * totals and shares are for the whole UN system. */
   totalSpending: total,
   nonSdgSpending: spending.non_sdg.total,
   unspecifiedSpending: spending.sdg_not_specified.total,
+  /** CEB rows that are part of another card. */
+  mergedInto,
+  /** CEB rows without a card (not on the Mandates list). */
+  removed,
   categories: taxonomy.system_groupings
     .filter((group) => entities.some((entity) => entity.category === group.key))
     .map((group) => ({
       ...group,
-      spending: financial
-        .filter(
-          (row) =>
-            (metadata.find((entity) => entity.entity === row.entity)
-              ?.system_grouping || "Uncategorized") === group.key,
-        )
-        .reduce((sum, row) => sum + row.amount, 0),
+      spending: entities
+        .filter((entity) => entity.category === group.key)
+        .reduce((sum, entity) => sum + entity.spending, 0),
     })),
   goals,
   entities,
@@ -217,4 +459,15 @@ fs.writeFileSync(
   "data/system-entities.json",
   `${JSON.stringify(snapshot, null, 2)}\n`,
 );
-console.log(`Prepared ${entities.length} reporting entities for ${year}.`);
+const docs = scopeDocuments(scopeRows, {
+  mandates: mandates.source,
+  ceb: snapshot.source,
+});
+fs.writeFileSync("docs/organization-scope.csv", docs.csv);
+fs.writeFileSync(
+  "docs/organization-scope.md",
+  await format(docs.md, { parser: "markdown" }),
+);
+console.log(
+  `Prepared ${entities.length} organizations for ${year} (${entities.filter((e) => e.ceb === "own").length} with CEB expenditure); ${removed.length} CEB rows left the page.`,
+);

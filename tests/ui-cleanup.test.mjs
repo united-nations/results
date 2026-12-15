@@ -1110,11 +1110,11 @@ test("Goal tiles on the Organizations page are small square filters; five Ps in 
     css,
     /@media \(min-width: 640px\) \{\s*\.pillars \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 5\.25rem\)\);/,
   );
-  // Compact tiles are squares (owner, 10 Dec 2026) and stay small: at
-  // most 84px wide, flat or by the five Ps.
+  // Compact tiles are small number squares (owner, 10 and 15 Dec 2026):
+  // at most 56px, one row of 17 from 1024px.
   assert.match(
     css,
-    /\.grid\[data-compact\] \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 5\.25rem\)\);/,
+    /\.grid\[data-compact\] \{\s*grid-template-columns: repeat\(17, minmax\(0, 3\.5rem\)\);/,
   );
   assert.match(css, /\[data-compact\] \.tile \{[^}]*aspect-ratio: 1 \/ 1;/);
   assert.doesNotMatch(css, /aspect-ratio: auto/);

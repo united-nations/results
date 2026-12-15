@@ -20,7 +20,16 @@ const path = (file) => new URL(`../${file}`, import.meta.url);
 const read = (file) => JSON.parse(readFileSync(path(file), "utf8"));
 const impacts = read("data/un-impacts-2024.json");
 const reports = read("data/annual-reports-2025.json");
-const cards = read("data/system-entities.json").entities.map((e) => e.code);
+/* The data files keep the codes of their own sources: the cards, the CEB
+ * rows that are part of a card (Peacekeeping Operations, UNODC) and the
+ * organizations that left the page. The page maps them (cardOf in
+ * src/lib/system-results.ts). */
+const snapshot = read("data/system-entities.json");
+const cards = [
+  ...snapshot.entities.map((e) => e.code),
+  ...Object.keys(snapshot.mergedInto),
+  ...snapshot.removed.map((row) => row.code),
+];
 const csvFile = reports.source.file;
 const csvText = readFileSync(path(csvFile), "utf8");
 const csvRows = parseCsv(csvText);

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   attributionLabels,
+  cardOf,
   cardResults,
   highlightLabel,
   joinSystemResults,
@@ -13,9 +14,24 @@ const read = (path) =>
 const impacts = read("data/un-impacts-2024.json");
 const reports = read("data/annual-reports-2025.json");
 const extracted = read("data/system-results-2025.json");
-const cards = read("data/system-entities.json").entities.map((e) => e.code);
-const joined = joinSystemResults({ cards, impacts, reports, extracted });
+const snapshot = read("data/system-entities.json");
+const cards = snapshot.entities.map((e) => e.code);
+const scope = {
+  cards,
+  mergedInto: snapshot.mergedInto,
+  removed: snapshot.removed,
+};
+const joined = joinSystemResults({ scope, impacts, reports, extracted });
 const card = (code) => joined.find((item) => item.code === code);
+const removed = new Set(snapshot.removed.map((row) => row.code));
+
+test("scope: merged rows go to their card, removed ones to none, others throw", () => {
+  assert.equal(cardOf(scope, "UNDP", "x"), "UNDP");
+  assert.equal(cardOf(scope, "Peacekeeping Operations", "x"), "UN Secretariat");
+  assert.equal(cardOf(scope, "UNODC", "x"), "UN Secretariat");
+  assert.equal(cardOf(scope, "UNFCCC", "x"), null);
+  assert.throws(() => cardOf(scope, "NOPE", "x"), /unknown card NOPE/);
+});
 
 test("join: one entry per Organizations card, no other bodies", () => {
   assert.deepEqual(
@@ -26,8 +42,17 @@ test("join: one entry per Organizations card, no other bodies", () => {
     (sum, item) => sum + item.highlights2024.length,
     0,
   );
-  // ITC (1) and Spotlight Initiative (2) have no card.
-  assert.equal(shown, impacts.records.length - 3);
+  // Highlights without a card (code null in the data: ITC, Spotlight
+  // Initiative) and of organizations that left the page are not shown.
+  assert.equal(
+    shown,
+    impacts.records.filter(
+      (record) => record.code !== null && !removed.has(record.code),
+    ).length,
+  );
+  for (const item of joined)
+    for (const result of item.results2025)
+      assert.ok(!removed.has(result.code), result.id);
 });
 
 test("join: the lead is hand-picked or by rule, always one of its own", () => {
@@ -41,7 +66,13 @@ test("join: the lead is hand-picked or by rule, always one of its own", () => {
 
 test("join: Secretariat departments with their verified report links", () => {
   const secretariat = card("UN Secretariat");
-  assert.equal(secretariat.highlights2024.length, 27);
+  // 27 of the UN Secretariat and 5 of Peacekeeping (part of it).
+  assert.equal(secretariat.highlights2024.length, 32);
+  assert.ok(
+    secretariat.highlights2024.every(
+      (record) => record.code === "UN Secretariat",
+    ),
+  );
   assert.ok(secretariat.highlights2024.every((record) => record.department));
   const departments = secretariat.departmentReports.map(
     (item) => item.department,
@@ -54,18 +85,7 @@ test("join: Secretariat departments with their verified report links", () => {
     // The report's own title (not every link is a department annual report).
     assert.ok(item.title.length > 0, item.department);
   }
-  assert.equal(card("Peacekeeping Operations").highlights2024.length, 5);
-});
-
-test("annual report button: only a verified URL, none for withheld rows", () => {
-  for (const item of joined) {
-    const row = reports.reports.find((report) => report.code === item.code);
-    assert.equal(item.annualReportUrl, row.url);
-  }
-  assert.match(card("UNICEF").annualReportUrl, /^https:\/\//);
-  // Verified by the 2025 results extraction, which downloaded the PDF.
-  assert.match(card("IOM").annualReportUrl, /governingbodies\.iom\.int/);
-  assert.equal(card("Peacekeeping Operations").annualReportUrl, null); // DPO
+  assert.equal(card("Peacekeeping Operations"), undefined);
 });
 
 test("labels: 2024 highlights are never labelled 2025", () => {
@@ -83,7 +103,7 @@ test("2025 results: only reviewed ones attach, best first on cards", () => {
   );
   const [result] = extracted.results;
   const withUnreviewed = joinSystemResults({
-    cards,
+    scope,
     impacts,
     reports,
     extracted: { results: [{ ...result, id: "x", reviewed: false }] },
@@ -136,7 +156,7 @@ test("2025 results: only reviewed ones attach, best first on cards", () => {
   assert.equal(attributionLabels.collective, "Collective");
   assert.throws(() =>
     joinSystemResults({
-      cards,
+      scope,
       impacts,
       reports,
       extracted: { results: [{ ...result, code: "NOPE" }] },

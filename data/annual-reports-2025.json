@@ -235,7 +235,7 @@
     },
     {
       "acronym": "UNODC",
-      "code": null,
+      "code": "UNODC",
       "name": "United Nations Office on Drugs and Crime",
       "status": "pdf_2025",
       "title": "UNODC Annual Report 2025",
@@ -473,7 +473,7 @@
     },
     {
       "acronym": "ITC",
-      "code": null,
+      "code": "ITC",
       "name": "International Trade Centre",
       "status": "pdf_2025",
       "title": "ITC Annual Report 2025",
@@ -529,7 +529,7 @@
     },
     {
       "acronym": "UNCTAD",
-      "code": null,
+      "code": "UNCTAD",
       "name": "United Nations Conference on Trade and Development",
       "status": "pdf_2025",
       "title": "UNCTAD Annual Report 2025: Shaping the Future (UNCTAD/OSG/2026/1)",
@@ -893,7 +893,7 @@
     },
     {
       "acronym": "ECA",
-      "code": null,
+      "code": "ECA",
       "name": "Economic Commission for Africa",
       "status": "pdf_2025",
       "title": "Report of the Executive Secretary on the activities of the Economic Commission for Africa, March 2025-February 2026 (E/ECA/COE/44/7)",
@@ -907,7 +907,7 @@
     },
     {
       "acronym": "ECE",
-      "code": null,
+      "code": "ECE",
       "name": "Economic Commission for Europe",
       "status": "pdf_2025",
       "title": "Summary of the work of the Economic Commission for Europe, 2025-2026 (E/2026/16)",
@@ -921,7 +921,7 @@
     },
     {
       "acronym": "ECLAC",
-      "code": null,
+      "code": "ECLAC",
       "name": "Economic Commission for Latin America and the Caribbean",
       "status": "pdf_2025",
       "title": "Report on the activities of the Commission, 2025 (LC/SES.41/6)",
@@ -949,7 +949,7 @@
     },
     {
       "acronym": "ESCAP",
-      "code": null,
+      "code": "ESCAP",
       "name": "Economic and Social Commission for Asia and the Pacific",
       "status": "pdf_2025",
       "title": "Economic and Social Commission for Asia and the Pacific: annual report, 26 April 2025-24 April 2026 (E/2026/39-ESCAP/82/33)",
@@ -963,7 +963,7 @@
     },
     {
       "acronym": "ESCWA",
-      "code": null,
+      "code": "ESCWA",
       "name": "Economic and Social Commission for Western Asia",
       "status": "pdf_2025",
       "title": "Summary of the work of the Economic and Social Commission for Western Asia, 2025-2026 (E/2026/20)",
@@ -1201,7 +1201,7 @@
     },
     {
       "acronym": "IMF",
-      "code": null,
+      "code": "IMF",
       "name": "International Monetary Fund",
       "status": "landing_2025",
       "title": "IMF Annual Report 2025: Getting to Growth in an Age of Uncertainty",
@@ -2055,7 +2055,7 @@
     },
     {
       "acronym": "UNIDIR",
-      "code": null,
+      "code": "UNIDIR",
       "name": "United Nations Institute for Disarmament Research",
       "status": "pdf_2025",
       "title": "Report of the Director of UNIDIR 2026 (A/81/256)",
@@ -2307,7 +2307,7 @@
     },
     {
       "acronym": "UNRISD",
-      "code": null,
+      "code": "UNRISD",
       "name": "United Nations Research Institute for Social Development",
       "status": "pdf_2025",
       "title": "Ideas that shape. UNRISD Annual Report 2025",
@@ -2475,7 +2475,7 @@
     },
     {
       "acronym": "WORLD BANK GROUP",
-      "code": null,
+      "code": "World Bank",
       "name": "World Bank Group",
       "status": "pdf_2025",
       "title": "World Bank Group Annual Report 2025",

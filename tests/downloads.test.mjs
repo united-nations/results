@@ -111,7 +111,14 @@ test("row counts come from the source data", () => {
     deliverables.records.reduce((n, r) => n + r.observations.length, 0),
   );
   const system = read("data/system-results-2025.json");
-  const reviewed = system.results.filter(({ reviewed }) => reviewed);
+  // Results of organizations that left the page (not on the Mandates list)
+  // are not in the download, as on the page.
+  const left = new Set(
+    read("data/system-entities.json").removed.map(({ code }) => code),
+  );
+  const reviewed = system.results.filter(
+    ({ reviewed, code }) => reviewed && !left.has(code),
+  );
   assert.equal(
     table("system-organization-results", "organizations").rows.length,
     read("data/system-entities.json").entities.length,

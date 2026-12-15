@@ -3,16 +3,180 @@
   "source": "https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/sdg-expenses-2025.json",
   "metadataSource": "https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/entities.json",
   "chartSource": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de748ebf46631cab2adfe0f3efee66ac0511/public/un-entities.json",
+  "mandatesSource": "https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json",
+  "mandatesDate": "2026-12-01",
   "iconsSource": "https://sdgs.un.org/goals",
   "totalSpending": 64396743592.987045,
   "nonSdgSpending": 10127178509.517584,
   "unspecifiedSpending": -63811392.82246396,
+  "mergedInto": {
+    "UNODC": "UN Secretariat",
+    "Peacekeeping Operations": "UN Secretariat"
+  },
+  "removed": [
+    {
+      "code": "IARC",
+      "reason": "Not on the Mandates list",
+      "spending": 54177704.705881,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 54177704.705882,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "IRMCT",
+      "reason": "Not on the Mandates list",
+      "spending": 67593000,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 67593000,
+        "17": 0
+      }
+    },
+    {
+      "code": "PAHO",
+      "reason": "Not on the Mandates list",
+      "spending": 1258109522,
+      "sdgSpending": {
+        "0": 869678603,
+        "1": 434510,
+        "2": 2735142,
+        "3": 352879045,
+        "4": 0,
+        "5": 3745410,
+        "6": 1609283,
+        "7": 804642,
+        "8": 0,
+        "9": 626625,
+        "10": 4820434,
+        "11": 4014246,
+        "12": 0,
+        "13": 1609283,
+        "14": 0,
+        "15": 0,
+        "16": 2174119,
+        "17": 12978180
+      }
+    },
+    {
+      "code": "UNCCD",
+      "reason": "Not on the Mandates list",
+      "spending": 34052056.730000004,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 34052056.73,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "UNFCCC",
+      "reason": "Not on the Mandates list",
+      "spending": 145275238,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 145275238,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "UNITAID",
+      "reason": "Not on the Mandates list",
+      "spending": 197191000,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 197191000,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    }
+  ],
   "categories": [
     {
       "key": "UN Secretariat",
       "label": "UN Secretariat",
       "order": 1,
       "spending": 14059618212.599998
+    },
+    {
+      "key": "Regional Commissions",
+      "label": "Regional Commissions",
+      "order": 3,
+      "spending": 0
     },
     {
       "key": "Funds and Programmes",
@@ -30,19 +194,19 @@
       "key": "Specialized Agencies",
       "label": "Specialized Agencies",
       "order": 9,
-      "spending": 10749612150.10604
+      "spending": 9437324923.400156
     },
     {
       "key": "Related Organizations",
       "label": "Related Organizations",
       "order": 10,
-      "spending": 4789387390.229006
+      "spending": 4644112152.229006
     },
     {
       "key": "Other Entities",
       "label": "Other Entities",
       "order": 11,
-      "spending": 9261537206.449999
+      "spending": 8962701149.72
     }
   ],
   "goals": [
@@ -198,8 +362,21 @@
       "description": "The CTBTO Preparatory Commission is mandated to carry out the necessary preparations for the entry into force and effective implementation of the Comprehensive Nuclear-Test-Ban Treaty (CTBT).",
       "category": "Related Organizations",
       "logo": "/images/system-entities/CTBTO.svg",
+      "website": "https://www.ctbto.org/",
       "strategicPlan": null,
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.ctbto.org/sites/default/files/2026-07/e-AR2025-OV.pdf",
+        "title": "CTBTO Preparatory Commission Annual Report 2025 (based on CTBT/ES/2025/5)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 143356822,
       "sdgSpending": {
@@ -224,13 +401,246 @@
       }
     },
     {
+      "code": "ECA",
+      "name": "Economic Commission for Africa",
+      "description": "The ECA's mandate is to promote the economic and social development of its member States, foster intra-regional integration, and promote international cooperation for Africa's development.",
+      "category": "Regional Commissions",
+      "logo": "/images/system-entities/ECA.svg",
+      "website": "https://www.uneca.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://papersmart.uneca.org/download/5595",
+        "title": "Report of the Executive Secretary on the activities of the Economic Commission for Africa, March 2025-February 2026 (E/ECA/COE/44/7)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "ECE",
+      "name": "Economic Commission for Europe",
+      "description": "As a multilateral platform, UNECE facilitates greater economic integration and cooperation among its member countries and promotes sustainable development and economic prosperity.",
+      "category": "Regional Commissions",
+      "logo": "/images/system-entities/ECE.svg",
+      "website": "https://unece.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=E%2F2026%2F16&l=en&t=pdf",
+        "title": "Summary of the work of the Economic Commission for Europe, 2025-2026 (E/2026/16)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "ECLAC",
+      "name": "Economic Commission for Latin America and the Caribbean",
+      "description": "The ECLAC coordinates policies for the promotion of sustainable Latin American and Carriibean economic development and to foster regional and international trade.",
+      "category": "Regional Commissions",
+      "logo": "/images/system-entities/ECLAC.svg",
+      "website": "https://www.cepal.org/en/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://repositorio.cepal.org/server/api/core/bitstreams/21d758d3-68d5-46cc-97e2-3dac61bf7cc1/content",
+        "title": "Report on the activities of the Commission, 2025 (LC/SES.41/6)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "ESCAP",
+      "name": "Economic and Social Commission for Asia and the Pacific",
+      "description": "The Economic and Social Commission for Asia and the Pacific serves as the United Nations’ regional hub promoting cooperation among countries to achieve inclusive and sustainable development. It is the largest regional intergovernmental platform with 53 Member States and 9 associate members.",
+      "category": "Regional Commissions",
+      "logo": "/images/system-entities/ESCAP.svg",
+      "website": "https://www.unescap.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.unescap.org/sites/default/d8files/event-documents/ESCAP_82_33_2600141E.pdf",
+        "title": "Economic and Social Commission for Asia and the Pacific: annual report, 26 April 2025-24 April 2026 (E/2026/39-ESCAP/82/33)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "ESCWA",
+      "name": "Economic and Social Commission for Western Asia",
+      "description": "The purpose of ESCWA is to stimulate economic activity in member countries, strengthen cooperation between them and promote development.",
+      "category": "Regional Commissions",
+      "logo": "/images/system-entities/ESCWA.svg",
+      "website": "https://www.unescwa.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=E%2F2026%2F20&l=en&t=pdf",
+        "title": "Summary of the work of the Economic and Social Commission for Western Asia, 2025-2026 (E/2026/20)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "FAO",
       "name": "Food and Agriculture Organization",
       "description": "The FAO aims to: raise levels of nutrition and standards of living secure improvements in food production and distribution better the conditions of rural people and contribute toward an expanding world economy and ensure freedom from hunger.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/FAO.svg",
+      "website": "https://www.fao.org/",
       "strategicPlan": "https://www.fao.org/about/strategy-programme-budget/overview/FAO-Strategic-Framework/en",
       "resultsFramework": "https://www.fao.org/about/strategy-programme-budget/overview/planning-monitoring-reporting/en",
+      "annualReport": {
+        "url": "https://openknowledge.fao.org/server/api/core/bitstreams/e8afd14e-7f51-4d76-8045-4d323399bfe8/content",
+        "title": "Programme Implementation Report 2024-25 (C 2027/8)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 2,
       "spending": 2167084708.3,
       "sdgSpending": {
@@ -260,8 +670,21 @@
       "description": "The IAEA is the world's centre for cooperation in the nuclear field, promoting the safe, secure and peaceful use of nuclear technology. It works in a wide range of areas including energy generation, health, food and agriculture and environmental protection.",
       "category": "Related Organizations",
       "logo": "/images/system-entities/IAEA.svg",
+      "website": "https://www.iaea.org/",
       "strategicPlan": "https://www.iaea.org/about/overview/medium-term-strategy",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.iaea.org/sites/default/files/gc/gc70-3_0.pdf",
+        "title": "IAEA Annual Report 2025 (GC(70)/3)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 0,
       "spending": 866758823.529412,
       "sdgSpending": {
@@ -286,44 +709,26 @@
       }
     },
     {
-      "code": "IARC",
-      "name": "International Agency for Research on Cancer",
-      "description": null,
-      "category": "Specialized Agencies",
-      "logo": null,
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 3,
-      "spending": 54177704.705881,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 54177704.705882,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 0,
-        "14": 0,
-        "15": 0,
-        "16": 0,
-        "17": 0
-      }
-    },
-    {
       "code": "ICAO",
       "name": "International Civil Aviation Organization",
       "description": "The International Civil Aviation Organization (ICAO) is a United Nations agency which helps 193 countries to cooperate together and share their skies to their mutual benefit.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/ICAO.svg",
-      "strategicPlan": "https://www2023.icao.int/about-icao/Council/Pages/strategic-plan-2026-2050.aspx",
+      "website": "https://www.icao.int/",
+      "strategicPlan": "https://www.icao.int/sites/default/files/2025-08/ICAO-Strategic-Plan-2026-2050-V2.pdf",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.icao.int/sites/default/files/annual-report-2025/Annual_Report_2025_EN.pdf",
+        "title": "Annual Report of the Council 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 4,
       "spending": 250366832.40673,
       "sdgSpending": {
@@ -353,8 +758,21 @@
       "description": "The International Criminal Court (ICC) investigates and, where warranted, tries individuals charged with the gravest crimes of concern to the international community: genocide, war crimes, crimes against humanity and the crime of aggression.",
       "category": "Related Organizations",
       "logo": null,
-      "strategicPlan": "https://www.icc-cpi.int/sites/default/files/2023-08/2023-strategic-plan-icc-v.2.pdf",
+      "website": "https://www.icc-cpi.int/",
+      "strategicPlan": "https://www.icc-cpi.int/resource-library/reports",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=A%2F81%2F329&l=en&t=pdf",
+        "title": "Report of the International Criminal Court: note by the Secretary-General (A/81/329)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 229970497.094117,
       "sdgSpending": {
@@ -384,8 +802,21 @@
       "description": "The IFAD is an international financial institution and UN specialised agency dedicated to eradicating poverty in rural areas of developing countries.",
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.ifad.org/",
       "strategicPlan": "https://www.ifad.org/en/w/corporate-documents/policies/ifad-strategic-framework-2016-20251",
       "resultsFramework": "https://www.ifad.org/en/results-management-framework",
+      "annualReport": {
+        "url": "https://www.ifad.org/en/annual-report-2025",
+        "title": "IFAD Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "mandates",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 2,
       "spending": 263456000,
       "sdgSpending": {
@@ -415,8 +846,21 @@
       "description": "The ILO was founded in 1919, its Constitution forming part of the Treaty of Versailles. The ILO became the first specialised agency of the UN in 1946.",
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.ilo.org/",
       "strategicPlan": "https://www.ilo.org/resource/conference-paper/gb/352/ilo%E2%80%99s-strategic-plan-2026%E2%80%9329",
       "resultsFramework": "https://www.ilo.org/about-ilo/how-ilo-works/results-based-management/evaluation-ilos-results-based-management-framework",
+      "annualReport": {
+        "url": "https://www.ilo.org/sites/default/files/2026-02/GB356-PFA-1-%5BPROGRAM-260206-003%5D-Web-EN.pdf",
+        "title": "ILO programme implementation 2024-25 (GB.356/PFA/1)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 8,
       "spending": 863040805,
       "sdgSpending": {
@@ -441,13 +885,70 @@
       }
     },
     {
+      "code": "IMF",
+      "name": "International Monetary Fund",
+      "description": null,
+      "category": "Specialized Agencies",
+      "logo": null,
+      "website": "https://www.imf.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.imf.org/annual-report/2026/",
+        "title": "The 2026 IMF Annual Report: Navigating a Precarious World",
+        "year": 2026
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "mandates",
+        "website": "mandates"
+      },
+      "ceb": "not-reported",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "IMO",
       "name": "International Maritime Organization",
       "description": "The IMO is responsible for the safety of life at sea, maritime security and the protection of the marine environment through prevention of sea pollution caused by ships.",
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.imo.org/",
       "strategicPlan": "https://www.imo.org/en/about/strategy/pages/default.aspx",
-      "resultsFramework": null,
+      "resultsFramework": "https://www.imo.org/en/about/strategy/pages/default.aspx",
+      "annualReport": {
+        "url": "https://www.imo.org/en/about/pages/annual-report.aspx",
+        "title": "IMO Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 9,
       "spending": 99940527.665316,
       "sdgSpending": {
@@ -477,8 +978,21 @@
       "description": "The IOM is the leading intergovernmental organization in the field of migration and is committed to the principle that humane and orderly migration benefits migrants and society.",
       "category": "Related Organizations",
       "logo": null,
+      "website": "https://www.iom.int/",
       "strategicPlan": "https://www.iom.int/iom-strategic-plan-2024-2028",
       "resultsFramework": "https://www.iom.int/iom-strategic-results-framework-srf",
+      "annualReport": {
+        "url": "https://governingbodies.iom.int/system/files/en/scpf/38th/c-117-4-annual-report-for-2025.pdf",
+        "title": "IOM Annual Report 2025 (Council doc C/117/4 Annual Report for 2025)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 10,
       "spending": 2951278308.75,
       "sdgSpending": {
@@ -503,44 +1017,26 @@
       }
     },
     {
-      "code": "IRMCT",
-      "name": "International Residual Mechanism for Criminal Tribunals",
-      "description": null,
-      "category": "Other Entities",
-      "logo": null,
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 16,
-      "spending": 67593000,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 0,
-        "14": 0,
-        "15": 0,
-        "16": 67593000,
-        "17": 0
-      }
-    },
-    {
       "code": "ISA",
       "name": "International Seabed Authority",
       "description": "The ISA is mandated under the UN Convention on the Law of the Sea to organize, regulate and control all mineral-related activities in the international seabed area for the benefit of mankind as a whole.",
       "category": "Related Organizations",
       "logo": null,
+      "website": "https://isa.org.jm/",
       "strategicPlan": "https://www.isa.org.jm/strategic-plan/",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=ISBA%2F31%2FA%2F2&l=en&t=pdf",
+        "title": "Report of the Secretary-General of the International Seabed Authority under article 166(4) of UNCLOS (ISBA/31/A/2)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 14,
       "spending": 14344400,
       "sdgSpending": {
@@ -565,13 +1061,66 @@
       }
     },
     {
+      "code": "ITC",
+      "name": "International Trade Centre",
+      "description": "The International Trade Centre (ITC) works towards global prosperity by connecting small businesses in developing countries to international markets.",
+      "category": "Other Entities",
+      "logo": null,
+      "website": "https://www.intracen.org/",
+      "strategicPlan": "https://www.intracen.org/about-us/governance/corporate-documents/itc-strategic-plan",
+      "resultsFramework": "https://www.intracen.org/about-us/governance-and-accountability/results-based-management",
+      "annualReport": null,
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "mandates",
+        "annualReport": null,
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "ITLOS",
       "name": "International Tribunal for the Law of the Sea",
       "description": "The ITLOS is an independent judicial body established by the United Nations Convention on the Law of the Sea to adjudicate disputes regarding all ocean space, its uses and resources.",
       "category": "Related Organizations",
       "logo": null,
+      "website": "https://www.itlos.org/",
       "strategicPlan": null,
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.itlos.org/fileadmin/user_upload/Annual_Report_2025_en.pdf",
+        "title": "Annual report of the International Tribunal for the Law of the Sea for 2025 (SPLOS/36/2)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 19217471.764703,
       "sdgSpending": {
@@ -601,8 +1150,21 @@
       "description": "The ITU is an inter-governmental organization that brings together governments and industry to coordinate the establishment and operation of global telecommunication networks and services.",
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.itu.int/",
       "strategicPlan": "https://www.itu.int/en/council/planning/Pages/default.aspx",
-      "resultsFramework": null,
+      "resultsFramework": "https://www.itu.int/en/council/planning/Pages/default.aspx",
+      "annualReport": {
+        "url": "https://www.itu.int/dms_pub/itu-s/md/26/cl/c/S26-CL-C-0035!!PDF-E.pdf",
+        "title": "Four-year report on the implementation of the Strategic Plan and the activities of the Union (C26/35)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 9,
       "spending": 254833967.046894,
       "sdgSpending": {
@@ -632,8 +1194,21 @@
       "description": "As the implementing body for the Chemical Weapons Convention, the OPCW, with its 193 Member States, oversees the global endeavour to permanently and verifiably eliminate chemical weapons.",
       "category": "Related Organizations",
       "logo": null,
-      "strategicPlan": "https://www.opcw.org/sites/default/files/documents/2023/08/EC-104_S-1_C-28_S-1_EN.pdf",
+      "website": "https://www.opcw.org/",
+      "strategicPlan": "https://www.opcw.org/sites/default/files/documents/2023/08/c28s01%20ec104s01%2B%28e%29_0.pdf",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.opcw.org/sites/default/files/documents/2026/11/Report%20of%20the%20OPCW%20on%20the%20Implementation%20of%20the%20Convention%20on%20the%20Prohibition%20of%20the%20Development%2C%20Production%2C%20Stockpiling%20and%20Use%20of%20Chemical%20Weapons%20and%20on%20Their%20Destruction%20in%202025.pdf",
+        "title": "Report of the OPCW on the Implementation of the CWC in 2025 (C-31/4)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 106037558.317646,
       "sdgSpending": {
@@ -658,77 +1233,28 @@
       }
     },
     {
-      "code": "PAHO",
-      "name": "Pan American Health Organization",
-      "description": null,
-      "category": "Specialized Agencies",
-      "logo": null,
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 3,
-      "spending": 1258109522,
-      "sdgSpending": {
-        "0": 869678603,
-        "1": 434510,
-        "2": 2735142,
-        "3": 352879045,
-        "4": 0,
-        "5": 3745410,
-        "6": 1609283,
-        "7": 804642,
-        "8": 0,
-        "9": 626625,
-        "10": 4820434,
-        "11": 4014246,
-        "12": 0,
-        "13": 1609283,
-        "14": 0,
-        "15": 0,
-        "16": 2174119,
-        "17": 12978180
-      }
-    },
-    {
-      "code": "Peacekeeping Operations",
-      "name": "Peacekeeping Operations",
-      "description": "DPO provides political and executive direction to UN peacekeeping operations around the world and maintains contact with the Security Council, troop and financial contributors, and parties to the conflict in the implementation of Security Council mandates.",
-      "category": "UN Secretariat",
-      "logo": "/images/system-entities/DPO.svg",
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 16,
-      "spending": 6146167051,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 0,
-        "14": 0,
-        "15": 0,
-        "16": 6146168051,
-        "17": 0
-      }
-    },
-    {
       "code": "UN Secretariat",
       "name": "UN Secretariat",
-      "description": "The departments and offices of the UN Secretariat. Peacekeeping operations have their own card.",
+      "description": "The departments and offices of the UN Secretariat, including UN peacekeeping operations.",
       "category": "UN Secretariat",
       "logo": null,
+      "website": "https://www.un.org/",
       "strategicPlan": null,
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/doc/undoc/gen/n26/103/67/pdf/n2610367.pdf",
+        "title": "Report of the Secretary-General on the work of the Organization 2026 (A/81/1)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
-      "spending": 7913451161.599999,
+      "spending": 14059618212.599998,
       "sdgSpending": {
         "0": 2697141637.8900003,
         "1": 186218554.05999997,
@@ -746,7 +1272,7 @@
         "13": 208206676.34,
         "14": 70286498.99000001,
         "15": 54170313.08,
-        "16": 1764208249.98,
+        "16": 7910376300.98,
         "17": 978381544.8100001
       }
     },
@@ -756,8 +1282,21 @@
       "description": null,
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.untourism.int/",
       "strategicPlan": null,
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://ga.untourism.int/assets/docs/A26_4_b_Implementation_PoW_24-25_En_1.pdf",
+        "title": "Implementation of the General Programme of Work for 2024-2025 (A/26/4(b))",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 0,
       "spending": 41963092.164705,
       "sdgSpending": {
@@ -787,8 +1326,21 @@
       "description": "UN Women is the global champion for gender equality, working to develop and uphold standards and create an environment in which every woman and girl can exercise her human rights and live up to her full potential. We are trusted partners for advocates and decision-makers from all walks of life, and a leader in the effort to achieve gender equality.",
       "category": "Other Entities",
       "logo": null,
-      "strategicPlan": "https://www.unwomen.org/sites/default/files/2022-05/UN%20Women%20SP%20IRRF%202022-2025.pdf",
+      "website": "https://www.unwomen.org/",
+      "strategicPlan": "https://documents.un.org/api/symbol/access?l=en&s=UNW%2F2025%2F7&t=pdf",
       "resultsFramework": "https://www.unwomen.org/sites/default/files/2025-10/un-women-strategic-plan-2026-2029-integrated-results-and-resources-framework-en.pdf",
+      "annualReport": {
+        "url": "https://open.unwomen.org/sites/default/files/2026-07/EDAR%202025.pdf",
+        "title": "Report of the Executive Director on the implementation of the Strategic Plan 2022-2025 (UNW/2026/2)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 5,
       "spending": 638438479.997,
       "sdgSpending": {
@@ -818,8 +1370,21 @@
       "description": "UN-Habitat works for a better urban future. Based in over 90 countries, we promote the development of socially and environmentally sustainable cities, towns & communities. UN-Habitat strives for adequate shelter with better living standards for all.",
       "category": "Funds and Programmes",
       "logo": null,
-      "strategicPlan": "https://unhabitat.org/about-us/our-strategy",
+      "website": "https://unhabitat.org/",
+      "strategicPlan": "https://unhabitat.org/reports/strategy-2029",
       "resultsFramework": "https://unhabitat.org/sites/default/files/2025/02/briefing_on_monitoring_of_strategic_plan_2026-2029.pdf",
+      "annualReport": {
+        "url": "https://unhabitat.org/sites/default/files/2026/05/annual_report_2025.pdf",
+        "title": "UN-Habitat Annual Report 2025: Housing at the centre of urban futures",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 11,
       "spending": 234714891.83,
       "sdgSpending": {
@@ -849,8 +1414,21 @@
       "description": null,
       "category": "Other Entities",
       "logo": null,
+      "website": "https://www.unaids.org/",
       "strategicPlan": null,
-      "resultsFramework": null,
+      "resultsFramework": "https://open.unaids.org/unaids-results",
+      "annualReport": {
+        "url": "https://open.unaids.org/sites/default/files/2026/PCB58_Performance_monitoring_report.pdf",
+        "title": "2025 Performance Monitoring Report (UNAIDS/PCB (58)/26.9)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 3,
       "spending": 181043327,
       "sdgSpending": {
@@ -875,44 +1453,26 @@
       }
     },
     {
-      "code": "UNCCD",
-      "name": "United Nations Convention to Combat Desertification",
-      "description": null,
-      "category": "Other Entities",
-      "logo": null,
-      "strategicPlan": "https://www.unccd.int/convention/governance/strategic-framework-2018-2030",
-      "resultsFramework": null,
-      "primarySdg": 15,
-      "spending": 34052056.730000004,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 0,
-        "14": 0,
-        "15": 34052056.73,
-        "16": 0,
-        "17": 0
-      }
-    },
-    {
       "code": "UNCDF",
       "name": "United Nations Capital Development Fund",
       "description": "The United Nations Capital Development Fund's mission is to contribute to job creation, sustained economic growth and equitable prosperity in almost 80 developing countries and nearly all LDCs.\n\nWe do so by crowding in capital through the deployment of risk-absorbing financial instruments, mechanisms and structuring advisory. In partnership with UN entities and development partners, UNCDF operates with speed and agility to deliver scalable, blended finance solutions to drive systemic change and pave the way for commercial finance and scale up by development finance institutions and multilateral development banks.",
       "category": "Funds and Programmes",
       "logo": null,
+      "website": "https://www.uncdf.org/",
       "strategicPlan": "https://www.uncdf.org/article/3208/making-finance-work-for-inclusion-uncdf-presents-new-four-year-strategic-framework-to-its-board",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=DP/2026/22&l=en&t=pdf",
+        "title": "UNCDF annual report on results for 2025 (DP/2026/22)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 17,
       "spending": 91108000,
       "sdgSpending": {
@@ -937,13 +1497,70 @@
       }
     },
     {
+      "code": "UNCTAD",
+      "name": "United Nations Conference on Trade and Development",
+      "description": "UNCTAD supports developing countries to access the benefits of a globalized economy more fairly and effectively and helps equip them to deal with the potential drawbacks of greater economic integration.",
+      "category": "Other Entities",
+      "logo": null,
+      "website": "https://unctad.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://unctad.org/system/files/official-document/osg2026d1_en.pdf",
+        "title": "UNCTAD Annual Report 2025: Shaping the Future (UNCTAD/OSG/2026/1)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "UNDP",
       "name": "United Nations Development Programme",
       "description": "The UNDP helps build inclusive, sustainable and resilient societies and provides expert advice, training and financial support. Special attention is paid to the needs of the Least Developed Countries and countries emerging from conflict.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/UNDP.svg",
+      "website": "https://www.undp.org/",
       "strategicPlan": "https://strategicplan.undp.org/",
       "resultsFramework": "https://rolhr.undp.org/annualreport/2023/results-framework.html",
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=DP/2026/15&l=en&t=pdf",
+        "title": "UNDP Annual Report of the Administrator for 2025 (DP/2026/15)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 5547424621.309999,
       "sdgSpending": {
@@ -973,8 +1590,21 @@
       "description": "The global authority for the environment with programmes focusing on climate, nature, pollution, sustainable development and more.",
       "category": "Funds and Programmes",
       "logo": null,
-      "strategicPlan": "https://wedocs.unep.org/bitstream/handle/20.500.11822/42683/medium_term_strategy_2022.pdf?sequence=1&isAllowed=y",
-      "resultsFramework": null,
+      "website": "https://www.unep.org/",
+      "strategicPlan": "https://www.unep.org/en/publication-series/unep-medium-term-strategy",
+      "resultsFramework": "https://wedocs.unep.org/items/7cfc892c-fa5a-4850-9709-13d0a457add4",
+      "annualReport": {
+        "url": "https://wedocs.unep.org/bitstreams/81523db4-c8a7-48b5-adef-7b12960de26e/download",
+        "title": "Our Planet. Our Purpose: UNEP Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 13,
       "spending": 802622623.5600001,
       "sdgSpending": {
@@ -1004,8 +1634,17 @@
       "description": "UNESCO contributes to peace and security by promoting collaboration among nations through education, science and culture.",
       "category": "Specialized Agencies",
       "logo": null,
+      "website": "https://www.unesco.org/",
       "strategicPlan": "https://unesdoc.unesco.org/ark:/48223/pf0000378083_eng",
       "resultsFramework": null,
+      "annualReport": null,
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": null,
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 4,
       "spending": 904505673,
       "sdgSpending": {
@@ -1030,44 +1669,26 @@
       }
     },
     {
-      "code": "UNFCCC",
-      "name": "United Nations Framework Convention on Climate Change Secretariat",
-      "description": "The UNFCCC is a treaty whereby countries jointly consider what they could do to limit average global temperature increases and the resulting climate change, and to cope with whatever impacts were, by then, inevitable.",
-      "category": "Related Organizations",
-      "logo": null,
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 13,
-      "spending": 145275238,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 0,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 145275238,
-        "14": 0,
-        "15": 0,
-        "16": 0,
-        "17": 0
-      }
-    },
-    {
       "code": "UNFPA",
       "name": "United Nations Population Fund",
       "description": "UNFPA is the United Nations sexual and reproductive health agency. Our mission is to deliver a world where every pregnancy is wanted, every childbirth is safe and every young person's potential is fulfilled.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/UNFPA.svg",
-      "strategicPlan": "https://www.unfpa.org/sites/default/files/board-documents/DP.FPA_.2025.9%20-%20Strategic%20Plan%202026-2029%20-%20Annex%201%20-%20IRRF%20-%20FINAL%20-%2018Jul25.pdf",
+      "website": "https://www.unfpa.org/",
+      "strategicPlan": "https://www.unfpa.org/sites/default/files/board-documents/main-document/UNFPA%20Strategic%20Plan%202026-2029%20-%20FINAL%20-%2014Jul25.pdf",
       "resultsFramework": "https://www.unfpa.org/results-based-management-unfpa",
+      "annualReport": {
+        "url": "https://www.unfpa.org/sites/default/files/pub-pdf/unfpa-ar2025-EN-v260608.pdf",
+        "title": "UNFPA Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 3,
       "spending": 1498163160,
       "sdgSpending": {
@@ -1097,8 +1718,21 @@
       "description": "The work of the Office of the UNHCR is humanitarian and non-political. Its principal functions are to provide international protection to refugees and other persons of concern, and to seek durable solutions for them.",
       "category": "Other Entities",
       "logo": null,
+      "website": "https://www.unhcr.org/",
       "strategicPlan": "https://www.unhcr.org/sites/default/files/2025-06/UNHCR%20Strategic%20Directions%202022--2026.pdf",
       "resultsFramework": "https://www.unhcr.org/media/unhcrs-results-areas",
+      "annualReport": {
+        "url": "https://www.unhcr.org/publications/global-report-2025",
+        "title": "Global Report 2025 | UNHCR",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "mandates",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 1,
       "spending": 3977186528.633,
       "sdgSpending": {
@@ -1128,8 +1762,21 @@
       "description": "UNICEF works in the world’s toughest places to reach the most disadvantaged children and to protect the rights of every child, everywhere.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/UNICEF.svg",
-      "strategicPlan": "https://www.unicef.org/executiveboard/documents/unicef-strategic-plan-2026-2029-draft-review-as-2025",
+      "website": "https://www.unicef.org/",
+      "strategicPlan": "https://www.unicef.org/reports/strategic-plan-2026-2029",
       "resultsFramework": "https://www.unicef.org/executiveboard/media/32061/file/2025-29-Add1-SP-2026-2029-IRRF-EN-2025-07-21.pdf",
+      "annualReport": {
+        "url": "https://www.unicef.org/media/181711/file/UNICEF%20Annual%20Report%202025.pdf",
+        "title": "UNICEF Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 3,
       "spending": 8576242650,
       "sdgSpending": {
@@ -1159,8 +1806,21 @@
       "description": null,
       "category": "Research and Training",
       "logo": "/images/system-entities/UNICRI.svg",
-      "strategicPlan": "https://unicri.org/sites/default/files/2020-07/UNICRI_AI_CentreStrategicPlan.pdf",
+      "website": "https://unicri.org/",
+      "strategicPlan": "https://unicri.org/node/3583",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://unicri.org/sites/default/files/2026-09/EN-Ecosoc-2025.pdf",
+        "title": "Report of the Board of Trustees of UNICRI to ECOSOC - 2025 (work in 2025)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 14365561.28,
       "sdgSpending": {
@@ -1185,13 +1845,70 @@
       }
     },
     {
+      "code": "UNIDIR",
+      "name": "United Nations Institute for Disarmament Research",
+      "description": "The UNIDIR is an autonomous body of the UN, established by the General Assembly to carry out independent research on disarmament and related international security issues.",
+      "category": "Research and Training",
+      "logo": null,
+      "website": "https://unidir.org/",
+      "strategicPlan": "https://unidir.org/strategy/",
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://unidir.org/wp-content/uploads/2026/08/2026_UNIDIR_Directors_Report.pdf",
+        "title": "Report of the Director of UNIDIR 2026 (A/81/256)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "secretariat",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "UNIDO",
       "name": "United Nations Industrial Development Organization",
       "description": "UNIDO's objective is the promotion and acceleration of industrial development in developing countries and countries with economies in transition and the promotion of international industrial cooperation.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/UNIDO.svg",
-      "strategicPlan": "https://www.unido.org/publications/key-policy-documents",
+      "website": "https://www.unido.org/",
+      "strategicPlan": "https://downloads.unido.org/ot/39/95/39959643/2517908E.pdf",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.unido.org/sites/default/files/unido-publications/2026-05/2601980E-UNIDO-AR2025-accessible.pdf",
+        "title": "UNIDO Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 9,
       "spending": 414514812.729412,
       "sdgSpending": {
@@ -1216,44 +1933,26 @@
       }
     },
     {
-      "code": "UNITAID",
-      "name": "Unitaid",
-      "description": null,
-      "category": "Other Entities",
-      "logo": null,
-      "strategicPlan": null,
-      "resultsFramework": null,
-      "primarySdg": 3,
-      "spending": 197191000,
-      "sdgSpending": {
-        "0": 0,
-        "1": 0,
-        "2": 0,
-        "3": 197191000,
-        "4": 0,
-        "5": 0,
-        "6": 0,
-        "7": 0,
-        "8": 0,
-        "9": 0,
-        "10": 0,
-        "11": 0,
-        "12": 0,
-        "13": 0,
-        "14": 0,
-        "15": 0,
-        "16": 0,
-        "17": 0
-      }
-    },
-    {
       "code": "UNITAR",
       "name": "United Nations Institute for Training and Research",
       "description": "The United Nations Institute for Training and Research (UNITAR) provides innovative learning solutions to individuals, organizations and institutions to enhance global decision-making and support country-level action for shaping a better future.",
       "category": "Research and Training",
       "logo": "/images/system-entities/UNITAR.svg",
-      "strategicPlan": "https://unitar.org/sites/default/files/media/publication/doc/UNITAR_Strategic%20Framework_2022-2025.pdf",
+      "website": "https://unitar.org/",
+      "strategicPlan": "https://unitar.org/sites/default/files/media/file/UNITAR%20Strategic%20framework%202026-29.pdf",
       "resultsFramework": "https://unitar.org/results-evidence-learning/results-reports-and-other-reports",
+      "annualReport": {
+        "url": "https://unitar.org/sites/default/files/media/publication/doc/UNITAR_Annual%20Report%202025_final.pdf",
+        "title": "UNITAR 2025 Results Report",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 60992831.91,
       "sdgSpending": {
@@ -1283,8 +1982,21 @@
       "description": "UNOPS' mission is to expand the capacity of the UN system and its partners to implement peace building, humanitarian and development operations that matter for people in need.",
       "category": "Other Entities",
       "logo": null,
-      "strategicPlan": "https://docs.un.org/en/DP/OPS/2025/9",
-      "resultsFramework": null,
+      "website": "https://www.unops.org/",
+      "strategicPlan": "https://www.unops.org/about/governance/strategic-plan",
+      "resultsFramework": "https://www.unops.org/about/governance/strategic-plan",
+      "annualReport": {
+        "url": "https://content.unops.org/publications/Annual-brochures/AR_2025-EN_web_lo.pdf",
+        "title": "UNOPS Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 3,
       "spending": 2914028398.99,
       "sdgSpending": {
@@ -1309,13 +2021,70 @@
       }
     },
     {
+      "code": "UNRISD",
+      "name": "United Nations Research Institute for Social Development",
+      "description": "UNRISD co-creates knowledge and insight on the social dimensions of contemporary development issues through interdisciplinary research and policy analysis with our global networks.",
+      "category": "Research and Training",
+      "logo": null,
+      "website": "https://www.unrisd.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://cdn.unrisd.org/assets/library/reports/2026/annual-report-2025.pdf",
+        "title": "Ideas that shape. UNRISD Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "not-reported",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
       "code": "UNRWA",
       "name": "United Nations Relief and Works Agency for Palestine Refugees in the Near East",
       "description": "The UNRWA carries out direct relief and works programmes for Palestine refugees.",
       "category": "Other Entities",
       "logo": "/images/system-entities/UNRWA.svg",
-      "strategicPlan": "https://www.unrwa.org/resources/strategy-policy",
+      "website": "https://www.unrwa.org/",
+      "strategicPlan": "https://www.unrwa.org/resources/about-unrwa/unrwa-strategic-plan-2026-29",
       "resultsFramework": "https://www.unrwa.org/resources/strategy-policy",
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=A/81/13&l=en&t=pdf",
+        "title": "Report of the Commissioner-General of UNRWA, 1 January-31 December 2025 (A/81/13)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 4,
       "spending": 1252004415.1,
       "sdgSpending": {
@@ -1345,8 +2114,21 @@
       "description": "The UNSSC delivers high-quality learning programmes and tailored solutions for UN staff and partners, equipping them with the knowledge and skills to support important UN activities and objectives.",
       "category": "Research and Training",
       "logo": "/images/system-entities/UNSSC.png",
+      "website": "https://www.unssc.org/",
       "strategicPlan": null,
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.unssc.org/sites/default/files/media/files/UNSSC%202025%20Annual%20Report.pdf",
+        "title": "UNSSC 2025 Annual Report: Learning for a transforming United Nations",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 16,
       "spending": 20438200,
       "sdgSpending": {
@@ -1376,8 +2158,21 @@
       "description": "The mission of the UN University is to contribute, through collaborative research and education, to efforts to resolve the pressing global problems of human survival, development and welfare.",
       "category": "Research and Training",
       "logo": "/images/system-entities/UNU.svg",
+      "website": "https://unu.edu/",
       "strategicPlan": "https://unu.edu/sites/default/files/2024-06/UNU-Strategy_2025-2029.pdf",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://unu.edu/sites/default/files/2026-05/UNU_AR2025_EN.pdf",
+        "title": "UNU Annual Report 2025",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 13,
       "spending": 84117490,
       "sdgSpending": {
@@ -1407,8 +2202,21 @@
       "description": "The United Nations Volunteers programme is a United Nations organization that open volunteer opportunities and mobilize volunteers in 150 countries.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/UNV.svg",
-      "strategicPlan": "https://www.unv.org/publications/unv-strategic-framework-2022-2025",
+      "website": "https://www.unv.org/",
+      "strategicPlan": "https://www.unv.org/unv-strategic-framework-2026-2029",
       "resultsFramework": "https://www.unv.org/sites/default/files/UNV%20Strategic%20Framework%202022-2025.pdf",
+      "annualReport": {
+        "url": "https://documents.un.org/api/symbol/access?s=DP/2026/23&l=en&t=pdf",
+        "title": "United Nations Volunteers: annual report of the Administrator (DP/2026/23)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 0,
       "spending": 29695108.56,
       "sdgSpending": {
@@ -1438,8 +2246,17 @@
       "description": "The UPU aims to secure the organisation and improvements of postal services, promote international collaboration and undertake technical assistance in postal matters requested by members countries.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/UPU.svg",
+      "website": "https://www.upu.int/",
       "strategicPlan": "https://www.upu.int/en/universal-postal-union/about-upu/strategy",
       "resultsFramework": "https://www.upu.int/en/universal-postal-union/about-upu/strategy#implementation-and-monitoring",
+      "annualReport": null,
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": null,
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 0,
       "spending": 103906894.803548,
       "sdgSpending": {
@@ -1469,8 +2286,21 @@
       "description": "We are the world’s largest humanitarian organization, saving lives in emergencies and using food assistance to build a pathway to peace, stability and prosperity for people recovering from conflict, disasters and the impact of climate change.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/WFP.svg",
-      "strategicPlan": "https://executiveboard.wfp.org/document_download/WFP-0000132205",
-      "resultsFramework": "https://www.wfp.org/publications/corporate-results-framework-2022-2025",
+      "website": "https://www.wfp.org/",
+      "strategicPlan": "https://www.wfp.org/publications/wfp-strategic-plan",
+      "resultsFramework": "https://groups.wfp.org/publications/wfp-corporate-results-framework-2026-2029",
+      "annualReport": {
+        "url": "https://docs.wfp.org/api/documents/WFP-0000173595/download/",
+        "title": "Annual Performance Report for 2025 (WFP/EB.A/2026/4-A)",
+        "year": 2025
+      },
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "mandates",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 2,
       "spending": 8576703495.1519985,
       "sdgSpending": {
@@ -1500,8 +2330,21 @@
       "description": "The United Nations agency working to promote health, keep the world safe and serve the vulnerable.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/WHO.svg",
+      "website": "https://www.who.int/",
       "strategicPlan": "https://www.who.int/publications/i/item/9789240061545",
       "resultsFramework": "https://www.who.int/publications/m/item/who-results-framework-delivering-a-measurable-impact-in-countries",
+      "annualReport": {
+        "url": "https://apps.who.int/gb/ebwha/pdf_files/WHA79/A79_13-en.pdf",
+        "title": "Results Report 2025 - Programme budget 2024-2025: performance assessment (A79/13)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 3,
       "spending": 3429273527.0643005,
       "sdgSpending": {
@@ -1531,8 +2374,21 @@
       "description": "The world’s number one source for global intellectual property (patents, industrial designs, copyright, trademarks etc.) information, resources, and services.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/WIPO.svg",
+      "website": "https://www.wipo.int/",
       "strategicPlan": "https://www.wipo.int/en/web/about-wipo/budget/index",
       "resultsFramework": "https://www.wipo.int/en/web/about-wipo/budget/index",
+      "annualReport": {
+        "url": "https://www.wipo.int/edocs/mdocs/govbody/en/wo_pbc_40/wo_pbc_40_6_rev.pdf",
+        "title": "WIPO Performance Report 2024/25 (WO/PBC/40/6 Rev.)",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": "results",
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 9,
       "spending": 513289794.2458791,
       "sdgSpending": {
@@ -1562,12 +2418,65 @@
       "description": "A specialized agency of the United Nations whose mandate covers weather, climate and water resources. The UN’s scientific voice on the state and behaviour of our atmosphere and climate.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/WMO.svg",
-      "strategicPlan": "https://wmo.int/about-wmo/our-mandate",
+      "website": "https://wmo.int/",
+      "strategicPlan": "https://wmo.int/site/knowledge-hub/planning-and-budgeting",
       "resultsFramework": "https://community.wmo.int/en/planning-and-monitoring/operational-planning",
+      "annualReport": null,
+      "linkSources": {
+        "strategicPlan": "mandates",
+        "resultsFramework": "results",
+        "annualReport": null,
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 0,
       "spending": 131148288.973374,
       "sdgSpending": {
         "0": 88661343.47275,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0,
+        "16": 0,
+        "17": 0
+      }
+    },
+    {
+      "code": "World Bank",
+      "name": "World Bank Group",
+      "description": null,
+      "category": "Specialized Agencies",
+      "logo": "/images/system-entities/WB.svg",
+      "website": "https://www.worldbank.org/",
+      "strategicPlan": null,
+      "resultsFramework": null,
+      "annualReport": {
+        "url": "https://openknowledge.worldbank.org/server/api/core/bitstreams/371444b7-36f9-464d-a30f-5b5c34d984fd/content",
+        "title": "World Bank Group Annual Report 2025",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": null,
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "not-reported",
+      "primarySdg": 0,
+      "spending": 0,
+      "sdgSpending": {
+        "0": 0,
         "1": 0,
         "2": 0,
         "3": 0,
@@ -1593,8 +2502,21 @@
       "description": "The World Trade Organization (WTO) deals with the global rules of trade between nations. Its main function is to ensure that global trade flows smoothly, predictably and freely as possible.",
       "category": "Related Organizations",
       "logo": "/images/system-entities/WTO.svg",
+      "website": "https://www.wto.org/",
       "strategicPlan": "https://www.wto.org/english/thewto_e/secretariat_strategy2030_e.htm",
       "resultsFramework": null,
+      "annualReport": {
+        "url": "https://www.wto.org/english/res_e/booksp_e/ar26_e.pdf",
+        "title": "WTO Annual Report 2026",
+        "year": null
+      },
+      "linkSources": {
+        "strategicPlan": "results",
+        "resultsFramework": null,
+        "annualReport": "results",
+        "website": "mandates"
+      },
+      "ceb": "own",
       "primarySdg": 1,
       "spending": 313148270.773129,
       "sdgSpending": {

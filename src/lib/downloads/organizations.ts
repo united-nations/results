@@ -1,5 +1,5 @@
 /* The UN System organizations download sets. "system-organizations": the
- * organizations (the CEB 2025 statistics) with their reports and plans;
+ * organizations (the Mandate Registry list) with their reports and plans;
  * the only set of the Organizations page on the public profile.
  * "system-organization-results": the same, and their results from the 2025
  * annual reports with the figures of those results (extended profile
@@ -7,14 +7,13 @@
 import { categoryLabel, plainName } from "@/components/system-orgs/model";
 import { openOrganizationUrl } from "@/lib/sister-sites";
 import {
+  cardOf,
   resultCitation,
   withPdfSha256,
-  type AnnualReport,
   type ExtractedResult,
   type ExtractedSource,
 } from "@/lib/system-results";
 import snapshot from "../../../data/system-entities.json";
-import reportsFile from "../../../data/annual-reports-2025.json";
 import extractedFile from "../../../data/system-results-2025.json";
 import type { Column, DownloadSet, Row } from "./types";
 
@@ -73,13 +72,30 @@ const valueTypes: Record<string, string> = {
   baseline: "Baseline",
 };
 
-const reportStatus: Record<AnnualReport["status"], string> = {
-  pdf_2025: "2025 report (PDF)",
-  landing_2025: "2025 report (web page)",
-  not_yet_2025: "2025 report not yet published",
-  no_own_report: "No own annual report",
-  not_found: "No 2025 report found",
+/** Where a link comes from (entities[].linkSources). */
+const linkSourceNames: Record<string, string> = {
+  mandates: "Mandate Registry",
+  results: "this website",
+  systemchart: "UN System Chart",
 };
+const linkSources = (entity: (typeof snapshot.entities)[number]) =>
+  (
+    [
+      ["strategicPlan", "Strategic plan"],
+      ["resultsFramework", "Results framework"],
+      ["annualReport", "Annual report"],
+      ["website", "Website"],
+    ] as const
+  )
+    .flatMap(([field, label]) => {
+      const source = entity.linkSources[field];
+      if (!source) return [];
+      const name = linkSourceNames[source];
+      if (!name)
+        throw new Error(`${entity.code}: unknown link source ${source}`);
+      return [`${label}: ${name}`];
+    })
+    .join("; ");
 
 export const aiExtractionNote =
   "Extracted from the annual reports with an AI model and checked against the report text in a second AI pass; not checked by a person.";
@@ -102,47 +118,56 @@ export function fullValue(value: number | null, printed: string) {
   return Math.round(value * scales[words[0]] * 1000) / 1000;
 }
 
+/** Source and version of the organization list (data/system-entities.json). */
+const organizationsSource = `Organizations: the UN System organizations of the Mandate Registry (${snapshot.mandatesSource}), with their type from the UN System Chart (${snapshot.chartSource}) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md).`;
+const organizationsVersion = `Mandate Registry list of ${snapshot.mandatesDate}`;
+const secretariatNote =
+  "“UN Secretariat” includes peacekeeping operations and UNODC. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.";
+
 export function systemOrganizationResultsSet(): DownloadSet {
   const sources = extractedFile.sources as unknown as (ExtractedSource & {
     report: { title: string };
     extraction: { verifiedOn: string };
   })[];
-  // Only reviewed results, as the Organizations page (joinSystemResults).
+  // Only reviewed results of organizations on the page, as the
+  // Organizations page (joinSystemResults; cardOf throws on unknown codes).
+  const scope = {
+    cards: snapshot.entities.map(({ code }) => code),
+    mergedInto: snapshot.mergedInto,
+    removed: snapshot.removed,
+  };
   const results = withPdfSha256(
     (extractedFile.results as unknown as ExtractedResult[]).filter(
-      ({ reviewed }) => reviewed,
+      (result) =>
+        result.reviewed &&
+        cardOf(scope, result.code, `System result ${result.id}`) !== null,
     ),
     sources,
   );
   const sourceByCode = new Map(sources.map((source) => [source.code, source]));
-  const reports = new Map<string, AnnualReport>();
-  for (const report of reportsFile.reports as unknown as AnnualReport[]) {
-    if (!report.code) continue;
-    if (reports.has(report.code))
-      throw new Error(`Annual reports: two rows for ${report.code}`);
-    reports.set(report.code, report);
-  }
-  const codes = new Set(snapshot.entities.map(({ code }) => code));
+  const codes = new Set(scope.cards);
   const names = new Map(
     snapshot.entities.map(({ code, name }) => [code, name]),
   );
 
-  const organizations: Row[] = snapshot.entities.map((entity) => {
-    const report = reports.get(entity.code);
-    return {
-      organizationCode: entity.code,
-      name: entity.name,
-      shortName: plainName(entity),
-      category: categoryLabel(entity.category),
-      strategicPlan: entity.strategicPlan,
-      resultsFramework: entity.resultsFramework,
-      annualReport: report?.title ?? null,
-      annualReportStatus: report ? reportStatus[report.status] : null,
-      annualReportLink: report && !report.withheld ? report.url : null,
-      results: results.filter(({ code }) => code === entity.code).length,
-      openUn: openOrganizationUrl(entity.code, snapshot.year),
-    };
-  });
+  const organizations: Row[] = snapshot.entities.map((entity) => ({
+    organizationCode: entity.code,
+    name: entity.name,
+    shortName: plainName(entity),
+    category: categoryLabel(entity.category),
+    website: entity.website,
+    strategicPlan: entity.strategicPlan,
+    resultsFramework: entity.resultsFramework,
+    annualReport: entity.annualReport?.title ?? null,
+    annualReportLink: entity.annualReport?.url ?? null,
+    linkSources: linkSources(entity),
+    results: results.filter(({ code }) => code === entity.code).length,
+    // Open UN has a page only for organizations with their own CEB row.
+    openUn:
+      entity.ceb === "own"
+        ? openOrganizationUrl(entity.code, snapshot.year)
+        : null,
+  }));
 
   const resultRows: Row[] = results.map((result) => {
     if (!codes.has(result.code))
@@ -191,15 +216,11 @@ export function systemOrganizationResultsSet(): DownloadSet {
   const verifiedOn = [
     ...new Set(sources.map(({ extraction }) => extraction.verifiedOn)),
   ].sort();
-  const secretariat = snapshot.entities.find(
-    ({ code }) => code === "UN Secretariat",
-  );
-  const peacekeeping = snapshot.entities.find(
-    ({ code }) => code === "Peacekeeping Operations",
-  );
-  if (!secretariat || !peacekeeping)
+  if (!codes.has("UN Secretariat"))
+    throw new Error("system-entities.json: no UN Secretariat row");
+  if (snapshot.mergedInto["Peacekeeping Operations"] !== "UN Secretariat")
     throw new Error(
-      "system-entities.json: no UN Secretariat or Peacekeeping Operations row",
+      "system-entities.json: Peacekeeping Operations is not part of the UN Secretariat",
     );
 
   return {
@@ -207,13 +228,13 @@ export function systemOrganizationResultsSet(): DownloadSet {
     about: {
       title: `UN System organizations – ${snapshot.year}`,
       summary: `${organizations.length} UN System organizations with their annual reports, and ${resultRows.length} results from the ${snapshot.year} annual reports of ${new Set(results.map(({ code }) => code)).size} organizations, with their figures. Filters on the website do not change this file.`,
-      source: `Organizations: UN System Chief Executives Board for Coordination (CEB) statistics for ${snapshot.year}, as published by the UN Transparency Portal data (${snapshot.source}). Results: the ${snapshot.year} annual report of each organization (title and link in each row).`,
+      source: `${organizationsSource} Results: the ${snapshot.year} annual report of each organization (title and link in each row).`,
       licence:
-        "Licence: see the source (CEB data and each organization's annual report).",
-      dataVersion: `CEB ${snapshot.year} · results checked ${verifiedOn.join(", ")}`,
+        "Licence: see the source (Mandate Registry, UN System Chart and each organization's annual report).",
+      dataVersion: `${organizationsVersion} · results checked ${verifiedOn.join(", ")}`,
       generated: verifiedOn.at(-1)!,
       notes: [
-        `“${secretariat.code}” and “${peacekeeping.code}” are separate rows. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.`,
+        secretariatNote,
         `Results: ${aiExtractionNote} Each result has the verbatim quote and the page (or web page) of the report. The statement is a short summary of this website; the quote is the report's text.`,
         "Rank 1 is the result that this website shows first for the organization (an editorial choice).",
         "Flags are notes of the AI extraction on how to read a result. Goals are Sustainable Development Goal numbers.",
@@ -225,13 +246,13 @@ export function systemOrganizationResultsSet(): DownloadSet {
         key: "organizations",
         sheet: "Organizations",
         description:
-          "One row per organization of the UN System in the CEB statistics.",
+          "One row per UN System organization of the Mandate Registry.",
         columns: [
           column(
             "organizationCode",
             "Organization code",
             "id",
-            "Key of the organization (the CEB code); the ?org= value on this website.",
+            "Key of the organization (its code on the Mandate Registry); the ?org= value on this website.",
           ),
           column("name", "Name", "text", "Official name."),
           column(
@@ -244,8 +265,9 @@ export function systemOrganizationResultsSet(): DownloadSet {
             "category",
             "Category",
             "text",
-            "Kind of organization in the UN System.",
+            "Type of organization in the UN System (UN System Chart).",
           ),
+          column("website", "Website", "url", "The organization's website."),
           column(
             "strategicPlan",
             "Strategic plan",
@@ -260,21 +282,21 @@ export function systemOrganizationResultsSet(): DownloadSet {
           ),
           column(
             "annualReport",
-            "Annual report 2025",
+            "Annual report",
             "text",
-            "Title of the organization's annual report that covers 2025.",
-          ),
-          column(
-            "annualReportStatus",
-            "Annual report status",
-            "text",
-            "Whether a 2025 report was found and in which form.",
+            "Title of the organization's latest annual report (most cover 2025).",
           ),
           column(
             "annualReportLink",
             "Annual report link",
             "url",
-            "Link to the report. Empty: no link was verified.",
+            "Link to the report. Empty: no link is known.",
+          ),
+          column(
+            "linkSources",
+            "Link sources",
+            "text",
+            "Where each link comes from: the Mandate Registry, or this website (links it had before, the annual reports checked by hand). The rule: docs/organization-scope.md in the website's repository.",
           ),
           column(
             "results",
@@ -286,7 +308,7 @@ export function systemOrganizationResultsSet(): DownloadSet {
             "openUn",
             "Open UN link",
             "url",
-            "The organization on Open UN.",
+            "The organization on Open UN. Empty: Open UN has no page for it.",
           ),
         ],
         rows: organizations,
@@ -467,9 +489,9 @@ export function systemOrganizationsSet(): DownloadSet {
     about: {
       title: full.about.title,
       summary: `${rows.length} UN System organizations with their annual reports, strategic plans and results frameworks. Filters on the website do not change this file.`,
-      source: `UN System Chief Executives Board for Coordination (CEB) statistics for ${snapshot.year}, as published by the UN Transparency Portal data (${snapshot.source}).`,
+      source: organizationsSource,
       licence: full.about.licence,
-      dataVersion: `CEB ${snapshot.year}`,
+      dataVersion: organizationsVersion,
       generated: full.about.generated,
       notes: [full.about.notes[0]],
     },

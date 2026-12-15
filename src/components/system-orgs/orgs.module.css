@@ -21,15 +21,33 @@
   font-weight: 300;
   color: color-mix(in oklab, var(--foreground) 85%, transparent);
 }
-/* Controls ---------------------------------------------------------- */
-.controls {
+/* Filter box: search, the Goal / Type toggle and the Goal tiles (or the
+   type jump list) in one warm box, so filter and list are apart. */
+.filterBox {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: var(--surface-warm);
+}
+@media (min-width: 40rem) {
+  .filterBox {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+}
+.filterLabel {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+}
+.filterRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
 }
 @media (max-width: 30rem) {
   .lensToggle svg {
@@ -48,9 +66,8 @@
   }
 }
 
-/* The caption under the compact Goal tiles (number-only below 1024px):
-   the name of the Goal under the pointer or focus, else the chosen one.
-   One line; hidden where the tiles show their names. */
+/* The caption under the compact Goal tiles (number only): the name of
+   the Goal under the pointer or focus, else the chosen one. One line. */
 .goalCaption {
   margin-top: 0.5rem;
   min-height: 1.25rem;
@@ -62,80 +79,7 @@
   text-overflow: ellipsis;
   color: color-mix(in oklab, var(--foreground) 78%, transparent);
 }
-@media (min-width: 1024px) {
-  .goalCaption {
-    display: none;
-  }
-}
 
-/* "What are the Sustainable Development Goals?" under the controls. */
-.explainer {
-  margin-top: -0.5rem;
-  margin-bottom: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.4rem;
-}
-.explainer summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.25rem;
-  width: fit-content;
-  font-weight: 600;
-  color: var(--color-un-blue-text);
-  cursor: pointer;
-  list-style: none;
-}
-.explainer summary::-webkit-details-marker {
-  display: none;
-}
-.explainer summary::marker {
-  content: none;
-}
-.explainer summary:focus-visible {
-  outline: 2px solid var(--color-un-blue);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-.explainer[open] .aboutChevron {
-  transform: rotate(180deg);
-}
-.explainerIcon {
-  width: 1rem;
-  height: 1rem;
-}
-.explainerBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: 44rem;
-  margin-top: 0.25rem;
-  border-radius: 0.75rem;
-  padding: 0.875rem 1rem;
-  background: var(--surface-warm);
-  color: color-mix(in oklab, var(--foreground) 85%, transparent);
-}
-.explainerBody a {
-  font-weight: 600;
-  color: var(--color-un-blue-text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.rule {
-  margin-top: 0.75rem;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: var(--muted-foreground);
-}
-.ruleArrow {
-  display: inline;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-inline-start: 0.125rem;
-  vertical-align: -0.125em;
-}
-.rule a,
 .about a {
   color: var(--color-un-blue-text);
   text-decoration: underline;
@@ -144,8 +88,15 @@
 
 /* List header ------------------------------------------------------- */
 .listTop {
-  margin-top: 3.5rem;
+  margin-top: 1.5rem;
   scroll-margin-top: 6rem;
+}
+/* "50 organizations": the heading of the list, apart from the filter box
+   and the chosen Goal. */
+.listCount {
+  margin-top: 2rem;
+  margin-bottom: 1.25rem;
+  font-variant-numeric: tabular-nums;
 }
 .groupHeader {
   position: relative;
@@ -297,14 +248,6 @@
 }
 
 /* Toolbar ----------------------------------------------------------- */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 1.5rem;
-  margin-bottom: 1.5rem;
-}
 .search {
   position: relative;
   display: flex;
@@ -359,16 +302,6 @@
 .searchClear svg {
   width: 1rem;
   height: 1rem;
-}
-.count {
-  font-size: 0.9375rem;
-  color: var(--muted-foreground);
-}
-.count strong {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 40rem) {
   .search {
@@ -799,6 +732,17 @@
   font-size: 1.125rem;
 }
 
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.75rem;
+}
+.emptyActions .textButton {
+  margin-top: 0;
+}
 .empty {
   border-radius: 1rem;
   padding: 2.5rem 1.5rem;

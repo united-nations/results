@@ -168,18 +168,13 @@
   display: none;
 }
 
-/* Compact tiles (Organizations page): small squares, as the Goals are
-   usually shown (owner, 10 Dec 2026), used as filters (no lift, no
-   shadow at rest). At most two rows from 640px, flat or by the five Ps:
-   10 columns, each at most 5.25rem (84px) wide. Measured squares (page
-   content minus a 15px scroll bar, 6px gaps):
-     640px ≈ 50px, 768px ≈ 63px, 1024px ≈ 83px, 1280px = 84px.
-   Below 1024px: the number only; a caption under the tiles names the
-   Goal under the pointer or focus (OrganizationsExplorer). From 1024px:
-   the number and the short name at 12px. The longest word,
-   "consumption", is about 71px in 12px Roboto Bold; an 83px square with
-   5px padding has 73px inside. Smaller type is not used (review V-impl1
-   S2: 12px at least). Phones: a wrapping row of 2.75rem (44px) squares. */
+/* Compact tiles (Organizations page): small number-only squares, used as
+   filters (no lift, no shadow at rest); the name is in the tooltip, the
+   accessible name and the caption under the tiles (OrganizationsExplorer).
+   Owner, 15 Dec 2026: the Goal area takes less room, so organizations
+   show sooner. Phones: a wrapping row of 2.75rem (44px) squares; from
+   640px two rows of 9 + 8, each at most 3.5rem (56px); from 1024px one
+   row of 17 at most 3.5rem (17 × 56px + 16 × 6px = 1048px). */
 .grid[data-compact] {
   display: flex;
   flex-wrap: wrap;
@@ -188,7 +183,12 @@
 @media (min-width: 640px) {
   .grid[data-compact] {
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 5.25rem));
+    grid-template-columns: repeat(9, minmax(0, 3.5rem));
+  }
+}
+@media (min-width: 1024px) {
+  .grid[data-compact] {
+    grid-template-columns: repeat(17, minmax(0, 3.5rem));
   }
 }
 [data-compact] .tile {
@@ -217,24 +217,6 @@
   }
   [data-compact] .number {
     font-size: 1.125rem;
-  }
-}
-@media (min-width: 1024px) {
-  [data-compact] .tile {
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: 0.25rem;
-    padding: 0.375rem 0.3125rem 0.4375rem;
-  }
-  [data-compact] .number {
-    font-size: 1rem;
-  }
-  [data-compact] .name {
-    display: block;
-    margin-top: 0;
-    padding-top: 0;
-    font-size: 0.75rem;
-    line-height: 1.15;
   }
 }
 

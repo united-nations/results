@@ -3,7 +3,7 @@
 # UN Results
 
 - **UN Secretariat:** Explore programme-budget results by priority area: one photo chapter per area with its 2025 achievements, the groups it serves and the programmes behind it. A sentence filter ("Show … results about … for … in … by …") narrows the results; side panels open a result, its programme and its budget section (objective, strategy, money).
-- **UN System:** Explore UN country results frameworks and browse 46 reporting entities by their largest SDG expenditure allocation or by Open UN's System Chart grouping at `/system/` (also `/un-system/`). The directory prototype includes sample impact statements, strategic plan and results framework links, and inactive annual report placeholders.
+- **UN System:** Explore UN country results frameworks and browse the 50 UN system organizations of the Mandate Registry by Sustainable Development Goal (CEB expenditure) or by System Chart type at `/system/` (also `/un-system/`), with their annual reports, strategic plans and results frameworks.
 
 The homepage at `/` follows Open UN’s two-column directory, with Secretariat
 first and System second. Four linked cards use static SVG previews computed at
@@ -138,32 +138,32 @@ The complete programme/section/entity comparison is in
 and structured data in `data/programme-section-comparison-2027.json`). Recreate
 it with `node scripts/compare-programmes-sections.mjs ../open ../programme-budget-data`.
 
-The entity directory uses `data/system-entities.json`, a local 2025 snapshot of
-Open UN's CEB SDG expenditure, entity expenditure totals and organization
-grouping. Source URLs pinned to repository commits are recorded in the snapshot.
+The entity directory uses `data/system-entities.json`: the organizations of
+the Mandate Registry (`data/sources/mandates-un-system.json`), joined with a
+local 2025 snapshot of Open UN's CEB SDG expenditure, entity expenditure
+totals and organization grouping. Source URLs pinned to repository commits
+are recorded in the snapshot. The scope, the CEB join and the choice of each
+link (Mandates or this site) are in
+[docs/organization-scope.md](docs/organization-scope.md) and
+`docs/organization-scope.csv`, which the preparation script writes.
 Descriptions and available logos come from the UN System Chart. Logos the
 System Chart does not have were researched and saved under
 `public/images/org-logos/`, each with its source, licence or terms and date in
 `data/sources/org-logos.json` (ready to go into the System Chart Airtable);
 organizations without any logo show their acronym. The earlier `data/systemchart-entity-documents.json` snapshot
 is retained as an input for its cleaned strategic plan and results framework
-links. Annual reports are intentionally inactive placeholders, and the five
-impact statements per entity are explicitly labelled illustrative copy.
+links.
 
-Each entity is assigned to its largest positive allocation across SDGs 1–17.
-Equal allocations use the lower goal number. Entities with no allocation to
-those goals appear in an eighteenth **Non-SDG** entry. This represents explicitly
-reported CEB code X00, not missing reporting. Other positive contributors to each
-category appear in a compact, progressively revealed list. The 2025 snapshot
-displays 46 reporting entities, of which five have no allocation to goals 1–17.
-UNODC is excluded as a separate directory entry; its expenditure remains in
-the source system and SDG totals and is not merged into the Secretariat's figures.
-The directory covers these financial reporting entities, rather than every body
-in the System Chart.
-
-The SDG view can group goals into the five pillars plus **Other** for Non-SDG
-expenditure. Pillars are ordered by expenditure and open one at a time, with
-individual SDGs inside. Search uses the shared underline input across all views.
+An organization is listed under each Goal on which it reports CEB
+expenditure. The UN Secretariat card adds the CEB rows of UNODC and
+Peacekeeping Operations (Peacekeeping has no card of its own, as on
+Mandates). The regional commissions, UNCTAD, ITC and UNIDIR have no CEB row of
+their own (their spending is in the UN Secretariat row); IMF, the World Bank
+and UNRISD are not in the CEB data. CEB rows of organizations that are not on
+the Mandates list (UNFCCC, UNCCD, IARC, PAHO, UNITAID, IRMCT) have no card
+(`removed` in the snapshot); their expenditure stays in the system and Goal
+totals. Grouping the Goals by the five Ps (`?pillars=1`) is in the extended
+profile only.
 The **By function** view uses `data/system-entity-functions-2025.json`, sourced
 from Open UN's CEB Standard II export, and assigns each entity to its largest
 function allocation. Refresh that snapshot from the local Open UN checkout with
@@ -245,15 +245,30 @@ therefore differ from 100% in total. Open UN combines accrual and budgetary
 expenditure in this export. These allocations describe reported expenditure,
 not mandates or measured impact.
 
-To regenerate the snapshot and copy available organization logos, provide local
-Open UN and System Chart checkouts and their source commit identifiers:
+To refresh the Mandates copy, fetch a local checkout of
+`united-nations/mandates` and run (it reads the file with `git show` and
+records the commit; it changes nothing in that checkout):
+
+```bash
+node scripts/sync-mandates-orgs.mjs ../mandates [origin/main]
+```
+
+To regenerate the snapshot, the scope document and copy available
+organization logos, provide local Open UN and System Chart checkouts at the
+given source commits:
 
 ```bash
 node scripts/prepare-system-entities.mjs ../open ../un-system-chart-navigator <open-commit> <system-chart-commit>
 ```
 
-This is an explicit preparation step with no database access or runtime writes.
-The script currently selects 2025.
+It also reads `data/sources/mandates-un-system.json` and
+`data/annual-reports-2025.json` (the hand-checked annual reports), and writes
+`data/system-entities.json`, `docs/organization-scope.md` and
+`docs/organization-scope.csv`. An organization of the Mandates list without
+its own CEB row must be listed in `noCebRow` in
+`scripts/lib/organization-scope.mjs`, or the script stops. These are explicit
+preparation steps with no database access or runtime writes. The script
+currently selects 2025.
 
 ### Organization results
 

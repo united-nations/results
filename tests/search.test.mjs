@@ -150,9 +150,14 @@ test("the counts are those of the data", () => {
   for (const record of ofType("country"))
     assert.ok(record.targets.length > 0, record.id);
   const results = read("data/system-results-2025.json").results;
+  // Not the results of organizations that left the page.
+  const left = new Set(
+    read("data/system-entities.json").removed.map(({ code }) => code),
+  );
   assert.equal(
     ofType("orgResult").length,
-    results.filter((result) => result.reviewed).length,
+    results.filter((result) => result.reviewed && !left.has(result.code))
+      .length,
   );
   const lines = read("public/data/secretariat-deliverables-2027.json").records;
   // One record per text the page shows (a heading-only line by its heading).

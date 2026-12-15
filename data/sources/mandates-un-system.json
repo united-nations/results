@@ -1,0 +1,997 @@
+{
+  "title": "UN system organizations of the Mandates site (read-only copy)",
+  "method": "Copied by scripts/sync-mandates-orgs.mjs from the Mandates Airtable export. Only code, name, type, homepage and the strategic plan, results framework, annual report and results links, with their review status per link type.",
+  "source": {
+    "repository": "united-nations/mandates",
+    "ref": "origin/main",
+    "commit": "2d9bf234fa95c7e314db86175e4e5df01c413b64",
+    "file": "website/src/data/un-system-airtable.json",
+    "fileCommit": "51631f585651ad7a674eeba1539be97e70524844",
+    "fileDate": "2026-12-01",
+    "url": "https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json"
+  },
+  "organizations": [
+    {
+      "code": "CTBTO",
+      "name": "Preparatory Commission for the Comprehensive Nuclear-Test-Ban Treaty Organization",
+      "grouping": "related-organization",
+      "homepage": "https://www.ctbto.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Reports | CTBTO",
+          "url": "https://www.ctbto.org/resources/information-materials/annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ECA",
+      "name": "Economic Commission for Africa",
+      "grouping": "regional-commission",
+      "homepage": "https://www.uneca.org/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "ECA Executive Secretary annual activity report",
+          "url": "https://papersmart.uneca.org/meeting/343/document/2659",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ECE",
+      "name": "Economic Commission for Europe",
+      "grouping": "regional-commission",
+      "homepage": "https://unece.org/",
+      "secretariatAdministered": true,
+      "resources": []
+    },
+    {
+      "code": "ECLAC",
+      "name": "Economic Commission for Latin America and the Caribbean",
+      "grouping": "regional-commission",
+      "homepage": "https://www.cepal.org/en/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "Report on the activities of the Commission, 2025 | Economic Commission for Latin America and the Caribbean",
+          "url": "https://www.cepal.org/en/publications/90335-report-activities-commission-2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ESCAP",
+      "name": "Economic and Social Commission for Asia and the Pacific",
+      "grouping": "regional-commission",
+      "homepage": "https://www.unescap.org/",
+      "secretariatAdministered": true,
+      "resources": []
+    },
+    {
+      "code": "ESCWA",
+      "name": "Economic and Social Commission for Western Asia",
+      "grouping": "regional-commission",
+      "homepage": "https://www.unescwa.org/",
+      "secretariatAdministered": true,
+      "resources": []
+    },
+    {
+      "code": "FAO",
+      "name": "Food and Agriculture Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.fao.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "FAO Transparency Portal",
+          "url": "https://www.fao.org/transparency/en",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Strategic Framework | FAO | Food and Agriculture Organization of the United Nations",
+          "url": "https://www.fao.org/strategic-framework/en",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "IAEA",
+      "name": "International Atomic Energy Agency",
+      "grouping": "related-organization",
+      "homepage": "https://www.iaea.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Medium Term Strategy | IAEA",
+          "url": "https://www.iaea.org/about/overview/medium-term-strategy",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "IAEA Annual Report 2024",
+          "url": "https://www.iaea.org/sites/default/files/gc/gc69-3.pdf",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ICAO",
+      "name": "International Civil Aviation Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.icao.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "ICAO Strategic Plan 2026–2050",
+          "url": "https://www.icao.int/sites/default/files/2025-08/ICAO-Strategic-Plan-2026-2050-V2.pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "Annual Reports of the Council",
+          "url": "https://www.icao.int/annual-reports-council",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ICC",
+      "name": "International Criminal Court",
+      "grouping": "related-organization",
+      "homepage": "https://www.icc-cpi.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "ICC strategies and reports on activities",
+          "url": "https://www.icc-cpi.int/resource-library/reports",
+          "types": ["strategic-plan", "annual-report"],
+          "review": {
+            "strategic-plan": "approved",
+            "annual-report": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "code": "IFAD",
+      "name": "International Fund for Agricultural Development",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.ifad.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Operations Dashboard",
+          "url": "https://www.ifad.org/en/operations-dashboard",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "IFAD13 Results Management Framework",
+          "url": "https://www.ifad.org/en/results-management-framework",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        },
+        {
+          "name": "IFAD Annual Report 2025",
+          "url": "https://www.ifad.org/en/annual-report-2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ILO",
+      "name": "International Labour Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.ilo.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "The ILO’s Strategic Plan for 2026–29 | International Labour Organization",
+          "url": "https://www.ilo.org/resource/conference-paper/gb/gb352/ilo%E2%80%99s-strategic-plan-2026%E2%80%9329",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "IMF",
+      "name": "International Monetary Fund",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.imf.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "The 2026 IMF Annual Report: Navigating a Precarious World",
+          "url": "https://www.imf.org/annual-report/2026/",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "IMO",
+      "name": "International Maritime Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.imo.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Report",
+          "url": "https://www.imo.org/en/about/pages/annual-report.aspx",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "Strategic Plan for the Organization",
+          "url": "https://www.imo.org/en/about/strategy/pages/default.aspx",
+          "types": ["strategic-plan", "results-framework"],
+          "review": {
+            "strategic-plan": "approved",
+            "results-framework": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "code": "IOM",
+      "name": "International Organization for Migration",
+      "grouping": "related-organization",
+      "homepage": "https://www.iom.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Report 2025",
+          "url": "https://publications.iom.int/es/node/9051",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "IOM Strategic Plan 2024–2028",
+          "url": "https://publications.iom.int/books/iom-strategic-plan-2024-2028",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ISA",
+      "name": "International Seabed Authority",
+      "grouping": "related-organization",
+      "homepage": "https://isa.org.jm/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Secretary-General Annual Report 2024 - International Seabed Authority",
+          "url": "https://isa.org.jm/secretary-general-annual-report-2024/",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "ISA Strategic Plan 2024–2028 consultation",
+          "url": "https://isa.org.jm/strategic-plan-2024-2028/",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ITC",
+      "name": "International Trade Centre",
+      "grouping": "other-entity",
+      "homepage": "https://www.intracen.org/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "ITC Strategic Plan",
+          "url": "https://www.intracen.org/about-us/governance/corporate-documents/itc-strategic-plan",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "ITC Results-Based Management",
+          "url": "https://www.intracen.org/about-us/governance-and-accountability/results-based-management",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ITLOS",
+      "name": "International Tribunal for the Law of the Sea",
+      "grouping": "related-organization",
+      "homepage": "https://www.itlos.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Reports | International Tribunal for the Law of the Sea",
+          "url": "https://www.itlos.org/en/main/the-tribunal/annual-reports/",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "ITU",
+      "name": "International Telecommunication Union",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.itu.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "ITU Strategic Plan 2024-2027",
+          "url": "https://www.itu.int/en/council/planning/Pages/default.aspx",
+          "types": ["strategic-plan", "results-framework"],
+          "review": {
+            "strategic-plan": "approved",
+            "results-framework": "approved"
+          }
+        },
+        {
+          "name": "ITU annual activities report and strategic targets dashboard",
+          "url": "https://council.itu.int/2025/en/resources/annual-activities-report/",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "OPCW",
+      "name": "Organisation for the Prohibition of Chemical Weapons",
+      "grouping": "related-organization",
+      "homepage": "https://www.opcw.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Note by the Technical Secretariat: Medium-Term Plan of the Organisation for the Prohibition of Chemical Weapons 2024-2028",
+          "url": "https://www.opcw.org/sites/default/files/documents/2023/08/c28s01%20ec104s01%2B%28e%29_0.pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "OPCW Annual Reports",
+          "url": "https://www.opcw.org/resources/documents/annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UN Secretariat",
+      "name": "United Nations Secretariat, Special Political Missions, and Peacekeeping Operations",
+      "grouping": "secretariat",
+      "homepage": "https://www.un.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Programme Budget Results Dashboard",
+          "url": "https://results.un.org/",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Report of the Secretary-General on the work of the Organization",
+          "url": "https://www.un.org/en/annualreport",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UN Tourism",
+      "name": "World Tourism Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.untourism.int/",
+      "secretariatAdministered": false,
+      "resources": []
+    },
+    {
+      "code": "UN Women",
+      "name": "United Nations Entity for Gender Equality and the Empowerment of Women",
+      "grouping": "other-entity",
+      "homepage": "https://www.unwomen.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UN Women Strategic Plan 2026–2029",
+          "url": "https://documents.un.org/api/symbol/access?l=en&s=UNW%2F2025%2F7&t=pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "Indicator Dashboard | UN Women Transparency Portal",
+          "url": "https://open.unwomen.org/en/indicator-dashboard",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UN-Habitat",
+      "name": "United Nations Human Settlements Programme",
+      "grouping": "fund-programme",
+      "homepage": "https://unhabitat.org/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "Strategic plan 2026-2029 | UN-Habitat",
+          "url": "https://unhabitat.org/reports/strategy-2029",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "UN-Habitat Annual Report 2025",
+          "url": "https://unhabitat.org/knowledge/publications/annual-report-2025?page=1",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNAIDS",
+      "name": "Joint United Nations Programme on HIV/AIDS",
+      "grouping": "other-ecosoc-body",
+      "homepage": "https://www.unaids.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNAIDS Results and Transparency Portal",
+          "url": "https://open.unaids.org/unaids-results",
+          "types": [
+            "strategic-plan",
+            "results",
+            "annual-report",
+            "results-framework"
+          ],
+          "review": {
+            "strategic-plan": "approved",
+            "results": "approved",
+            "annual-report": "approved",
+            "results-framework": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "code": "UNCDF",
+      "name": "United Nations Capital Development Fund",
+      "grouping": "fund-programme",
+      "homepage": "https://www.uncdf.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "2024 Annual Report - UN Capital Development Fund (UNCDF)",
+          "url": "https://www.uncdf.org/article/9112/2024-annual-report",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "Strategic framework - UN Capital Development Fund (UNCDF)",
+          "url": "https://www.uncdf.org/strategic-framework",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNCTAD",
+      "name": "United Nations Conference on Trade and Development",
+      "grouping": "other-entity",
+      "homepage": "https://unctad.org/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "UNCTAD Annual Report 2025 | UN Trade and Development (UNCTAD)",
+          "url": "https://unctad.org/publication/unctad-annual-report-2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNDP",
+      "name": "United Nations Development Programme",
+      "grouping": "fund-programme",
+      "homepage": "https://www.undp.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Report 2025 | UNDP",
+          "url": "https://annualreport.undp.org/",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "Strategic Plan | UNDP",
+          "url": "https://strategicplan.undp.org/",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNEP",
+      "name": "United Nations Environment Programme",
+      "grouping": "fund-programme",
+      "homepage": "https://www.unep.org/",
+      "secretariatAdministered": true,
+      "resources": [
+        {
+          "name": "UNEP's Annual Reports | UNEP - UN Environment Programme",
+          "url": "https://www.unep.org/en/publication-series/uneps-annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNEP Medium-Term Strategy | UNEP - UN Environment Programme",
+          "url": "https://www.unep.org/en/publication-series/unep-medium-term-strategy",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "Programme of work results framework 2026–2027",
+          "url": "https://wedocs.unep.org/items/7cfc892c-fa5a-4850-9709-13d0a457add4",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNESCO",
+      "name": "United Nations Educational, Scientific and Cultural Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.unesco.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNESCO Core Data Portal",
+          "url": "https://core.unesco.org/",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Strategic Objectives | UNESCO",
+          "url": "https://www.unesco.org/en/strategic-objectives?hub=171411",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNFPA",
+      "name": "United Nations Population Fund",
+      "grouping": "fund-programme",
+      "homepage": "https://www.unfpa.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNFPA Global Results | United Nations Population Fund",
+          "url": "https://www.unfpa.org/data/results",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Annual Report 2025 | United Nations Population Fund",
+          "url": "https://www.unfpa.org/annual-report",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNFPA Strategic Plan 2026–2029",
+          "url": "https://www.unfpa.org/sites/default/files/board-documents/main-document/UNFPA%20Strategic%20Plan%202026-2029%20-%20FINAL%20-%2014Jul25.pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNHCR",
+      "name": "Office of the United Nations High Commissioner for Refugees",
+      "grouping": "other-entity",
+      "homepage": "https://www.unhcr.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNHCR Strategic Directions",
+          "url": "https://www.unhcr.org/publications/unhcr-strategic-directions",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "Global Report 2025 | UNHCR",
+          "url": "https://www.unhcr.org/publications/global-report-2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNICEF",
+      "name": "United Nations Children's Fund",
+      "grouping": "fund-programme",
+      "homepage": "https://www.unicef.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNICEF Annual Report 2025: Continuing to deliver for children, in crises and beyond",
+          "url": "https://www.unicef.org/reports/unicef-annual-report/2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNICEF Strategic Plan 2026-2029 | UNICEF",
+          "url": "https://www.unicef.org/reports/strategic-plan-2026-2029",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        },
+        {
+          "name": "Integrated Results and Resources Framework update",
+          "url": "https://www.unicef.org/executiveboard/documents/update-integrated-results-and-resources-framework-unicef-strategic-plan-2026-2029-as-2026",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNICRI",
+      "name": "United Nations Interregional Crime and Justice Research Institute",
+      "grouping": "research-training",
+      "homepage": "https://unicri.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Board of Trustees reports to ECOSOC",
+          "url": "https://unicri.org/institute/about_unicri/ecosoc_report",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNICRI Strategic Programme Framework launch 2023–2026",
+          "url": "https://unicri.org/node/3583",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNIDIR",
+      "name": "United Nations Institute for Disarmament Research",
+      "grouping": "research-training",
+      "homepage": "https://unidir.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNIDIR Director’s Reports",
+          "url": "https://unidir.org/who-we-are/about-unidir/",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        },
+        {
+          "name": "UNIDIR Strategic Framework 2026–2030",
+          "url": "https://unidir.org/strategy/",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNIDO",
+      "name": "United Nations Industrial Development Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.unido.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNIDO COMPASS",
+          "url": "https://compass.unido.org/",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Annual Reports | UNIDO",
+          "url": "https://www.unido.org/publications/annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNIDO Medium-term programme framework 2026–2029",
+          "url": "https://downloads.unido.org/ot/39/95/39959643/2517908E.pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNITAR",
+      "name": "United Nations Institute for Training and Research",
+      "grouping": "research-training",
+      "homepage": "https://unitar.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNITAR Results Reports",
+          "url": "https://unitar.org/results-evidence-learning/results-reports-and-other-reports",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        },
+        {
+          "name": "UNITAR Strategic Framework 2026–2029",
+          "url": "https://unitar.org/sites/default/files/media/file/UNITAR%20Strategic%20framework%202026-29.pdf",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNOPS",
+      "name": "United Nations Office for Project Services",
+      "grouping": "other-entity",
+      "homepage": "https://www.unops.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNOPS Executive Director report for 2025",
+          "url": "https://content.unops.org/documents/libraries/executive-board/documents-for-sessions/2026/annual-session/item-16-annual-report-of-the-executive-director/en/DP-OPS-2026-6_EN.pdf",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        },
+        {
+          "name": "Strategic Plan 2026-2029 | UNOPS",
+          "url": "https://www.unops.org/about/governance/strategic-plan",
+          "types": ["strategic-plan", "results-framework"],
+          "review": {
+            "strategic-plan": "approved",
+            "results-framework": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "code": "UNRISD",
+      "name": "United Nations Research Institute for Social Development",
+      "grouping": "research-training",
+      "homepage": "https://www.unrisd.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual reports and evaluations",
+          "url": "https://www.unrisd.org/en/about/annual-reports-and-evaluations",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNRWA",
+      "name": "United Nations Relief and Works Agency for Palestine Refugees in the Near East",
+      "grouping": "other-entity",
+      "homepage": "https://www.unrwa.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Operational Report 2025 | UNRWA",
+          "url": "https://www.unrwa.org/resources/reports/annual-operational-report-2025",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNRWA Strategic Plan 2026-29 | UNRWA",
+          "url": "https://www.unrwa.org/resources/about-unrwa/unrwa-strategic-plan-2026-29",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNSSC",
+      "name": "United Nations System Staff College",
+      "grouping": "research-training",
+      "homepage": "https://www.unssc.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual reports",
+          "url": "https://www.unssc.org/annual-reports",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNU",
+      "name": "United Nations University",
+      "grouping": "research-training",
+      "homepage": "https://unu.edu/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNU Annual Reports",
+          "url": "https://unu.edu/about/annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNU Strategy | United Nations University",
+          "url": "https://unu.edu/about/unu-strategy",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UNV",
+      "name": "United Nations Volunteers programme",
+      "grouping": "fund-programme",
+      "homepage": "https://www.unv.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UNV annual reports",
+          "url": "https://www.unv.org/annual-reports",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        },
+        {
+          "name": "UNV Strategic Framework",
+          "url": "https://www.unv.org/unv-strategic-framework-2026-2029",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "UPU",
+      "name": "Universal Postal Union",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.upu.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "UPU Strategy 2026–2029",
+          "url": "https://www.upu.int/en/universal-postal-union/about-upu/strategy",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "WFP",
+      "name": "World Food Programme",
+      "grouping": "fund-programme",
+      "homepage": "https://www.wfp.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Annual Performance Report dashboards",
+          "url": "https://www.wfp.org/publications/annual-performance-report",
+          "types": ["results", "annual-report"],
+          "review": { "results": "approved", "annual-report": "approved" }
+        },
+        {
+          "name": "WFP Corporate Results Framework",
+          "url": "https://groups.wfp.org/publications/wfp-corporate-results-framework-2026-2029",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        },
+        {
+          "name": "WFP Strategic Plan 2026-2029 | World Food Programme",
+          "url": "https://www.wfp.org/publications/wfp-strategic-plan",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "WHO",
+      "name": "World Health Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.who.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "WHO Results reports",
+          "url": "https://www.who.int/about/accountability/results",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "WHO Results Framework",
+          "url": "https://www.who.int/publications/m/item/who-results-framework-delivering-a-measurable-impact-in-countries",
+          "types": ["results-framework"],
+          "review": { "results-framework": "approved" }
+        },
+        {
+          "name": "WHO General Programme of Work",
+          "url": "https://www.who.int/about/general-programme-of-work",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "WIPO",
+      "name": "World Intellectual Property Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.wipo.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "Results, Budget and Performance",
+          "url": "https://www.wipo.int/en/web/about-wipo/budget/index",
+          "types": [
+            "strategic-plan",
+            "results",
+            "annual-report",
+            "results-framework"
+          ],
+          "review": {
+            "strategic-plan": "approved",
+            "results": "approved",
+            "annual-report": "approved",
+            "results-framework": "approved"
+          }
+        }
+      ]
+    },
+    {
+      "code": "WMO",
+      "name": "World Meteorological Organization",
+      "grouping": "specialized-agency",
+      "homepage": "https://wmo.int/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "WMO Planning and Budgeting",
+          "url": "https://wmo.int/site/knowledge-hub/planning-and-budgeting",
+          "types": ["strategic-plan"],
+          "review": { "strategic-plan": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "World Bank",
+      "name": "World Bank",
+      "grouping": "specialized-agency",
+      "homepage": "https://www.worldbank.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "WBG Scorecard",
+          "url": "https://scorecard.worldbank.org/",
+          "types": ["results"],
+          "review": { "results": "approved" }
+        },
+        {
+          "name": "Annual Report 2026",
+          "url": "https://www.worldbank.org/en/about/annual-report",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    },
+    {
+      "code": "WTO",
+      "name": "World Trade Organization",
+      "grouping": "related-organization",
+      "homepage": "https://www.wto.org/",
+      "secretariatAdministered": false,
+      "resources": [
+        {
+          "name": "WTO Annual Report 2026",
+          "url": "https://www.wto.org/english/res_e/publications_e/anrepiframe/index.html",
+          "types": ["annual-report"],
+          "review": { "annual-report": "approved" }
+        }
+      ]
+    }
+  ]
+}

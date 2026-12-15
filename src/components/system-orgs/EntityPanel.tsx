@@ -27,6 +27,7 @@ import {
 import {
   alsoSecretariatSection,
   categoryLabel,
+  cebNote,
   entityColor,
   entityTitle,
   money,
@@ -133,7 +134,7 @@ export function EntityPanel({
       style={toneStyle(entityColor(shown))}
     >
       <PanelSections>
-        <About entity={shown} results={own} />
+        <About entity={shown} />
         {showResults && (
           <ResultsSection
             entity={shown}
@@ -185,14 +186,8 @@ function HeaderMeta({ entity }: { entity: Entity }) {
 
 /** The first section of the body (r11): the UN System Chart description
  * behind the panel "Read more", then the reports and plans. */
-function About({
-  entity,
-  results,
-}: {
-  entity: Entity;
-  results: OrgResults | undefined;
-}) {
-  const links = <HeaderLinks entity={entity} results={results} />;
+function About({ entity }: { entity: Entity }) {
+  const links = <HeaderLinks entity={entity} />;
   if (!entity.description) return links;
   return (
     <PanelSection question="What does it do?">
@@ -214,17 +209,11 @@ function About({
   );
 }
 
-/** The reports and plans at the top: this site's Secretariat pages
- * (chevron), then the annual report, strategic plan and results framework
- * (verified URLs only; ArrowUpRight, new tab). */
-function HeaderLinks({
-  entity,
-  results,
-}: {
-  entity: Entity;
-  results: OrgResults | undefined;
-}) {
-  const docs = documentLinks(entity, results);
+/** The reports and plans at the top: this site's UN Secretariat pages
+ * (chevron), then the annual report, strategic plan, results framework
+ * and website (docs/organization-scope.md; ArrowUpRight, new tab). */
+function HeaderLinks({ entity }: { entity: Entity }) {
+  const docs = documentLinks(entity, { website: true });
   const internal = secretariatLinks[entity.code] ?? [];
   if (!docs.length && !internal.length) return null;
   return (
@@ -250,9 +239,7 @@ function HeaderLinks({
             className={styles.docPill}
             {...srcAttrs("data", doc.from)}
           >
-            {doc.label === "Annual report"
-              ? `Annual report ${year}`
-              : doc.label}
+            {"year" in doc && doc.year ? `${doc.label} ${doc.year}` : doc.label}
             <ArrowUpRight aria-hidden className={styles.docArrow} />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
@@ -466,8 +453,9 @@ function ResultsSection({
   );
 }
 
-/** UN Secretariat and Peacekeeping: the reports of its departments and
- * offices, under their own titles. Other organizations have none. */
+/** UN Secretariat: the reports of its departments and offices
+ * (peacekeeping included), under their own titles. Other organizations
+ * have none. */
 function DepartmentReports({ results }: { results: OrgResults | undefined }) {
   const departments = results?.departmentReports ?? [];
   if (!departments.length) return null;
@@ -500,9 +488,11 @@ function DepartmentReports({ results }: { results: OrgResults | undefined }) {
 }
 
 /** Where else: one expenditure line (what CEB reports; the scope is
- * behind the mark), then Open UN (revenue, expenditure and staff). No UN
- * System Chart link (owner, 10 Dec 2026: "leadership, website and the
- * whole UN system" was not accurate; it links the whole chart, not the
+ * behind the mark), then Open UN (revenue, expenditure and staff). An
+ * organization without its own CEB row has a sentence instead of an
+ * amount, and no Open UN link (Open UN shows CEB data). No UN System
+ * Chart link (owner, 10 Dec 2026: "leadership, website and the whole UN
+ * system" was not accurate; it links the whole chart, not the
  * organization) and no Mandate Registry link: it has no page per
  * organization yet (owner decision D8). */
 function Elsewhere({
@@ -513,6 +503,33 @@ function Elsewhere({
   secretariatTotal: string;
 }) {
   const title = entityTitle(entity);
+  const note = cebNote(entity);
+  if (note)
+    return (
+      <PanelSection
+        id="panel-elsewhere"
+        question={`How much does ${title} spend?`}
+        source={
+          <SourceMark label="About the expenditure figure">
+            {entity.ceb === "secretariat"
+              ? `${title} has no row of its own in the CEB financial statistics: its expenditure is in the UN Secretariat row.`
+              : `${title} is not in the CEB financial statistics.`}
+          </SourceMark>
+        }
+      >
+        <PanelMeta>
+          <span
+            {...srcAttrs(
+              "data",
+              `${ENTITIES} → entities[].ceb`,
+              "scripts/lib/organization-scope.mjs noCebRow",
+            )}
+          >
+            {note}.
+          </span>
+        </PanelMeta>
+      </PanelSection>
+    );
   return (
     <PanelSection
       id="panel-elsewhere"

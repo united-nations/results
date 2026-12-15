@@ -30,6 +30,7 @@ export const cardCodes = {
   UN: "UN Secretariat",
   DPO: "Peacekeeping Operations",
   "UN-Women": "UN Women",
+  "WORLD BANK GROUP": "World Bank",
 };
 
 /** Number of rows in the reviewed CSV: 169 UN System Chart entities and

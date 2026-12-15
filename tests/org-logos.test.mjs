@@ -61,7 +61,7 @@ test("every SVG logo has a viewBox, so it scales inside the card slot", () => {
 });
 
 test("trimmed logos say so in their note", () => {
-  for (const code of ["IOM", "IMO", "UNHCR", "UNITAID"]) {
+  for (const code of ["IOM", "IMO", "UNHCR"]) {
     const entry = manifest.logos.find((logo) => logo.entity === code);
     assert.match(
       entry.note,
