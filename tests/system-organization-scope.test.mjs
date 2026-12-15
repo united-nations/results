@@ -11,6 +11,7 @@ import {
   latestYear,
   mergedInto,
   noCebRow,
+  overrides,
 } from "../scripts/lib/organization-scope.mjs";
 import { moduleAt } from "./moduleAt.mjs";
 
@@ -205,6 +206,10 @@ test("links: every link has its source; checked annual reports keep their URL", 
       assert.equal(entity.annualReport.url, row.url, entity.code);
     }
   }
+  // A choice "none" by hand: no link, also when Results had one.
+  for (const [code, types] of Object.entries(overrides))
+    for (const [type, [side]] of Object.entries(types))
+      if (side === "none") assert.equal(byCode.get(code)[type], null, code);
   // Mislabelled before: UNFPA's strategic plan was the results annex.
   assert.doesNotMatch(byCode.get("UNFPA").strategicPlan, /IRRF/);
   assert.equal(

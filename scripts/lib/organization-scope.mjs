@@ -81,6 +81,38 @@ export const overrides = {
       "The Mandates link is the consultation page of the plan.",
     ],
   },
+  /* Old or wrong links that Results had, and no current document in the
+   * Mandates or System Chart data (review, 15 Dec 2026). */
+  IFAD: {
+    strategicPlan: [
+      "none",
+      "Results linked the Strategic Framework 2016–2025 (cycle ended; the URL also had a stray character). Neither Mandates nor the System Chart has a current one.",
+    ],
+  },
+  ICC: {
+    strategicPlan: [
+      "none",
+      "Results linked the Strategic Plan 2023–2025 (cycle ended); the Mandates link is a general reports page.",
+    ],
+  },
+  UNDP: {
+    resultsFramework: [
+      "none",
+      "Results linked a page of a 2023 annual report, not the results framework.",
+    ],
+  },
+  UNV: {
+    resultsFramework: [
+      "none",
+      "Results linked the Strategic Framework 2022–2025 (cycle ended).",
+    ],
+  },
+  ILO: {
+    resultsFramework: [
+      "none",
+      "Results linked an evaluation of the framework, not the framework.",
+    ],
+  },
   UNAIDS: {
     strategicPlan: [
       "none",
@@ -321,6 +353,11 @@ report: their System Chart plan links were never checked for this site
 (some point to other documents), so they are not used.
 
 ### Choices by hand
+
+Every link that Results had and that names a cycle that ended before
+${currentCycle}, or that is not the document of its type, was checked by
+hand (15 Dec 2026). Where neither Mandates nor the System Chart has a
+current document, the page shows no link.
 
 ${Object.entries(overrides)
   .flatMap(([code, types]) =>

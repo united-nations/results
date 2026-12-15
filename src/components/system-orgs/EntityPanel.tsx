@@ -564,6 +564,13 @@ function Elsewhere({
           href={openOrganizationUrl(entity.code, year)}
         />
       </PanelLinks>
+      {entity.code === "UN Secretariat" && (
+        // The figure above adds the CEB rows of Peacekeeping Operations and
+        // UNODC (snapshot.mergedInto); Open UN shows them as rows of their own.
+        <PanelMeta>
+          Open UN shows peacekeeping operations and UNODC separately.
+        </PanelMeta>
+      )}
     </PanelSection>
   );
 }

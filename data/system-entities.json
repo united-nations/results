@@ -759,7 +759,7 @@
       "category": "Related Organizations",
       "logo": null,
       "website": "https://www.icc-cpi.int/",
-      "strategicPlan": "https://www.icc-cpi.int/resource-library/reports",
+      "strategicPlan": null,
       "resultsFramework": null,
       "annualReport": {
         "url": "https://documents.un.org/api/symbol/access?s=A%2F81%2F329&l=en&t=pdf",
@@ -767,7 +767,7 @@
         "year": null
       },
       "linkSources": {
-        "strategicPlan": "mandates",
+        "strategicPlan": null,
         "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
@@ -803,7 +803,7 @@
       "category": "Specialized Agencies",
       "logo": null,
       "website": "https://www.ifad.org/",
-      "strategicPlan": "https://www.ifad.org/en/w/corporate-documents/policies/ifad-strategic-framework-2016-20251",
+      "strategicPlan": null,
       "resultsFramework": "https://www.ifad.org/en/results-management-framework",
       "annualReport": {
         "url": "https://www.ifad.org/en/annual-report-2025",
@@ -811,7 +811,7 @@
         "year": 2025
       },
       "linkSources": {
-        "strategicPlan": "results",
+        "strategicPlan": null,
         "resultsFramework": "results",
         "annualReport": "mandates",
         "website": "mandates"
@@ -848,7 +848,7 @@
       "logo": null,
       "website": "https://www.ilo.org/",
       "strategicPlan": "https://www.ilo.org/resource/conference-paper/gb/352/ilo%E2%80%99s-strategic-plan-2026%E2%80%9329",
-      "resultsFramework": "https://www.ilo.org/about-ilo/how-ilo-works/results-based-management/evaluation-ilos-results-based-management-framework",
+      "resultsFramework": null,
       "annualReport": {
         "url": "https://www.ilo.org/sites/default/files/2026-02/GB356-PFA-1-%5BPROGRAM-260206-003%5D-Web-EN.pdf",
         "title": "ILO programme implementation 2024-25 (GB.356/PFA/1)",
@@ -856,7 +856,7 @@
       },
       "linkSources": {
         "strategicPlan": "results",
-        "resultsFramework": "results",
+        "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
       },
@@ -1548,7 +1548,7 @@
       "logo": "/images/system-entities/UNDP.svg",
       "website": "https://www.undp.org/",
       "strategicPlan": "https://strategicplan.undp.org/",
-      "resultsFramework": "https://rolhr.undp.org/annualreport/2023/results-framework.html",
+      "resultsFramework": null,
       "annualReport": {
         "url": "https://documents.un.org/api/symbol/access?s=DP/2026/15&l=en&t=pdf",
         "title": "UNDP Annual Report of the Administrator for 2025 (DP/2026/15)",
@@ -1556,7 +1556,7 @@
       },
       "linkSources": {
         "strategicPlan": "results",
-        "resultsFramework": "results",
+        "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
       },
@@ -2204,7 +2204,7 @@
       "logo": "/images/system-entities/UNV.svg",
       "website": "https://www.unv.org/",
       "strategicPlan": "https://www.unv.org/unv-strategic-framework-2026-2029",
-      "resultsFramework": "https://www.unv.org/sites/default/files/UNV%20Strategic%20Framework%202022-2025.pdf",
+      "resultsFramework": null,
       "annualReport": {
         "url": "https://documents.un.org/api/symbol/access?s=DP/2026/23&l=en&t=pdf",
         "title": "United Nations Volunteers: annual report of the Administrator (DP/2026/23)",
@@ -2212,7 +2212,7 @@
       },
       "linkSources": {
         "strategicPlan": "mandates",
-        "resultsFramework": "results",
+        "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
       },
