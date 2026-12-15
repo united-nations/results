@@ -54,9 +54,8 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     lead: (
       <>
         The UN Secretariat, funds, programmes, specialized agencies and other UN
-        organizations: their plans, their reports and the Sustainable
-        Development Goals they report on to{" "}
-        <SourceLink href={ceb}>CEB</SourceLink>.
+        organizations: their plans, reports and the Sustainable Development
+        Goals they report on to <SourceLink href={ceb}>CEB</SourceLink>.
       </>
     ),
     note: "This page is a work in progress. More detailed information on results will follow soon.",
