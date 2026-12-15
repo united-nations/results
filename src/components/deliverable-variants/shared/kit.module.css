@@ -284,3 +284,14 @@ button.row:focus-visible {
   outline: 2px solid var(--color-un-blue);
   outline-offset: -2px;
 }
+
+/* The sticky filter bar (DeliverableSentence `sticky`): while it is on the
+   page, the stuck site header has a hairline and no shadow, as on the
+   results page (n6-stories .stickyBar). */
+.stickyBar {
+  scroll-margin-top: var(--site-header-height, 0px);
+}
+:global(body):has(.stickyBar) :global(header[data-stuck]) {
+  border-bottom-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  box-shadow: none;
+}

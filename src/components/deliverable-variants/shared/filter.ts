@@ -7,13 +7,21 @@ import {
   useUrlSearch,
   type ChoiceOption,
 } from "@/components/variants/shared/sentence";
-import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
+import {
+  buildBudgetTree,
+  officeDisplay,
+  slugify,
+  toggleValue,
+  type EntityNames,
+} from "@/components/variants/shared/sentence/sentence-filter";
+import type { ExplorerOption } from "@/lib/result-explorer";
 import {
   entityLabel,
   shortEntityName,
 } from "@/components/variants/shared/units";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
+import { budgetKeys, readOffices, subprogrammeNumber } from "./budget-keys";
 import {
   isOffice,
   narrativeBody,
@@ -42,12 +50,22 @@ export const categoryBlurbs: Record<string, string> = {
 
 export type Kind = "all" | "numeric" | "narrative";
 
+/** A budget section with its part (data/ppb-2027.json `budgetSections`),
+ * for the Part level of the budget structure in the office chooser. */
+export type BudgetSectionInfo = {
+  section: string;
+  title: string;
+  part: { number: string; title: string };
+};
+
 export type FilterState = {
   kind: Kind;
   /** "A" (a category) or "A|<standardized subcategory>". */
   type: string | null;
-  /** Entity id. */
-  office: string | null;
+  /** Budget keys, as in the results filter: "entity:<id>", "part:II",
+   * "section:3", "programme:<entity>:<subprogramme id>". Several: a line
+   * matches when it falls under any of them. */
+  offices: string[];
   /** Priority (area) name. */
   area: string | null;
   query: string;
@@ -56,7 +74,7 @@ export type FilterState = {
 export const emptyFilter: FilterState = {
   kind: "all",
   type: null,
-  office: null,
+  offices: [],
   area: null,
   query: "",
 };
@@ -104,7 +122,61 @@ function searchText(item: Deliverable) {
 
 type Facet = "kind" | "type" | "office" | "area";
 
-function matcher(state: FilterState, skip: Facet | null) {
+/** Part → Section → Office → Subprogramme of the lines, in budget order
+ * (the order of `sections`, else the order of the lines). */
+function budgetOptions(
+  records: Deliverable[],
+  sections: readonly BudgetSectionInfo[],
+) {
+  const options = new Map<string, ExplorerOption>();
+  const add = (option: ExplorerOption) => {
+    if (!options.has(option.value)) options.set(option.value, option);
+  };
+  const order = new Map(sections.map((entry, index) => [entry.section, index]));
+  const sorted = records.toSorted(
+    (a, b) =>
+      (order.get(a.budgetSection.number) ?? Infinity) -
+      (order.get(b.budgetSection.number) ?? Infinity),
+  );
+  const info = new Map(sections.map((entry) => [entry.section, entry]));
+  for (const item of sorted) {
+    const section = item.budgetSection;
+    const entry = info.get(section.number);
+    if (entry)
+      add({
+        value: `part:${entry.part.number}`,
+        label: `Part ${entry.part.number} · ${entry.part.title}`,
+      });
+    add({
+      value: `section:${section.number}`,
+      label: `Section ${section.number} · ${section.name}`,
+      ...(entry ? { parent: `part:${entry.part.number}` } : {}),
+    });
+    add({
+      value: `entity:${item.entity.id}`,
+      label: officeLabel(item),
+      parent: `section:${section.number}`,
+    });
+    if (item.subprogramme) {
+      const number = subprogrammeNumber(item.subprogramme.id);
+      add({
+        value: `programme:${item.entity.id}:${item.subprogramme.id}`,
+        label: item.subprogramme.name,
+        treeLabel: number
+          ? `Subprogramme ${number} · ${item.subprogramme.name}`
+          : `Subprogramme · ${item.subprogramme.name}`,
+        parent: `entity:${item.entity.id}`,
+      });
+    }
+  }
+  return [...options.values()];
+}
+
+function matcher(
+  state: FilterState,
+  skip: Facet | null,
+  keysOf: (item: Deliverable) => string[],
+) {
   return (item: Deliverable) =>
     (skip === "kind" || state.kind === "all" || item.kind === state.kind) &&
     (skip === "type" ||
@@ -113,14 +185,16 @@ function matcher(state: FilterState, skip: Facet | null) {
         ? typeKey(item) === state.type
         : item.categoryCode === state.type)) &&
     (skip === "office" ||
-      state.office === null ||
-      item.entity.id === state.office) &&
+      state.offices.length === 0 ||
+      keysOf(item).some((key) => state.offices.includes(key))) &&
     (skip === "area" || state.area === null || item.priority === state.area);
 }
 
 // ---- URL ---------------------------------------------------------------------
 // The filter lives in the query string, with the keys of the results finder
-// where they mean the same: `about` (topic slug), `by` (`entity:<id>`), `q`.
+// where they mean the same: `about` (topic slug), `by` (repeated, a budget
+// key: `entity:<id>`, `section:3`, …), `q`. An old link with one bare office
+// id (`by=dppa`) still works: it reads as `entity:dppa`.
 // Deliverables add `show` (counted | words) and `type` (category letter, or
 // letter and subcategory slug: `a.meetings-with-conference-services`).
 
@@ -148,7 +222,7 @@ function stateToPatch(state: FilterState, context: SecretariatContext) {
   return {
     show: kindToParam[state.kind],
     type: state.type ? typeSlug(state.type) : null,
-    by: state.office ? `entity:${state.office}` : null,
+    by: state.offices.length ? state.offices : null,
     about: state.area ? topicSlug(state.area, context) : null,
     q: state.query.trim() ? state.query : null,
   };
@@ -160,15 +234,12 @@ function paramsToState(
   params: URLSearchParams,
   records: Deliverable[] | undefined,
   context: SecretariatContext,
+  budgetKeySet: ReadonlySet<string>,
 ): FilterState {
   const show = params.get("show");
   const kind: Kind =
     show === "counted" ? "numeric" : show === "words" ? "narrative" : "all";
-  const by =
-    params
-      .get("by")
-      ?.toLowerCase()
-      .replace(/^entity:/, "") || null;
+  const by = readOffices(params);
   const type = params.get("type")?.toLowerCase() || null;
   const about = params.get("about") || null;
   const areas = new Map<string, string>();
@@ -182,9 +253,6 @@ function paramsToState(
     types.set(typeSlug(typeKey(item)), typeKey(item));
     areas.set(topicSlug(item.priority, context), item.priority);
   }
-  const offices = new Set(records?.map((item) => item.entity.id));
-  const known = (value: string | null, valid: boolean) =>
-    value !== null && (records === undefined || valid) ? value : null;
   return {
     kind,
     type:
@@ -193,7 +261,8 @@ function paramsToState(
         : records === undefined
           ? null
           : (types.get(type) ?? null),
-    office: known(by, by !== null && offices.has(by)),
+    offices:
+      records === undefined ? by : by.filter((key) => budgetKeySet.has(key)),
     area: about === null ? null : (areas.get(about) ?? null),
     query: params.get("q") ?? "",
   };
@@ -206,8 +275,31 @@ const noSubscribe = () => () => {};
 export function useDeliverableFilter(
   records: Deliverable[] | undefined,
   context: SecretariatContext,
+  /** Budget sections with their parts: the Part level of the budget
+   * structure. Without them the structure starts at the sections. */
+  sections: readonly BudgetSectionInfo[] = [],
 ) {
   const search = useUrlSearch();
+  const parts = useMemo(
+    () => new Map(sections.map((entry) => [entry.section, entry.part.number])),
+    [sections],
+  );
+  const budgetTree = useMemo(() => {
+    const names: EntityNames = new Map();
+    for (const item of records ?? [])
+      names.set(item.entity.id, {
+        code: officeLabel(item),
+        short: officeLongName(item),
+        name: isOffice(item.entity) ? item.entity.name : officeLongName(item),
+      });
+    return buildBudgetTree(budgetOptions(records ?? [], sections), names);
+  }, [records, sections]);
+  const keysOf = useMemo(() => {
+    const keys = new Map(
+      (records ?? []).map((item) => [item.id, budgetKeys(item, parts)]),
+    );
+    return (item: Deliverable) => keys.get(item.id) ?? budgetKeys(item, parts);
+  }, [records, parts]);
   // False while prerendering and hydrating: the URL is not read yet.
   const hydrated = useSyncExternalStore(
     noSubscribe,
@@ -215,8 +307,14 @@ export function useDeliverableFilter(
     () => false,
   );
   const state = useMemo(
-    () => paramsToState(new URLSearchParams(search), records, context),
-    [search, records, context],
+    () =>
+      paramsToState(
+        new URLSearchParams(search),
+        records,
+        context,
+        new Set(budgetTree.nodes.keys()),
+      ),
+    [search, records, context, budgetTree],
   );
   const index = useMemo(
     () =>
@@ -237,12 +335,13 @@ export function useDeliverableFilter(
   }, [records, index, terms]);
 
   const matches = useMemo(
-    () => textMatches.filter(matcher(state, null)),
-    [textMatches, state],
+    () => textMatches.filter(matcher(state, null, keysOf)),
+    [textMatches, state, keysOf],
   );
 
   const options = useMemo(() => {
-    const count = (skip: Facet) => textMatches.filter(matcher(state, skip));
+    const count = (skip: Facet) =>
+      textMatches.filter(matcher(state, skip, keysOf));
     const byKind = count("kind");
     const kind: ChoiceOption[] = [
       { value: "all", label: "all outputs", count: byKind.length },
@@ -294,6 +393,11 @@ export function useDeliverableFilter(
     const order = areaOrder(context);
     const byOffice = count("office");
     const officeCounts = Map.groupBy(byOffice, (item) => item.entity.id);
+    // Lines under each budget key (part, section, office, subprogramme).
+    const budgetCounts = new Map<string, number>();
+    for (const item of byOffice)
+      for (const key of keysOf(item))
+        budgetCounts.set(key, (budgetCounts.get(key) ?? 0) + 1);
     const officeList = [
       ...new Map(all.map((item) => [item.entity.id, item])).values(),
     ].sort(
@@ -309,7 +413,7 @@ export function useDeliverableFilter(
       const label = officeLabel(item);
       const long = officeLongName(item);
       office.push({
-        value: item.entity.id,
+        value: `entity:${item.entity.id}`,
         label,
         secondary: long !== label ? long : undefined,
         section:
@@ -336,8 +440,14 @@ export function useDeliverableFilter(
         count: areaCounts.get(name)?.length ?? 0,
       })),
     ];
-    return { kind, type, office, area };
-  }, [textMatches, state, records, context]);
+    return {
+      kind,
+      type,
+      office,
+      area,
+      budgetCounts: { total: byOffice.length, map: budgetCounts },
+    };
+  }, [textMatches, state, records, context, keysOf]);
 
   const labels = {
     kind: options.kind.find((option) => option.value === state.kind)!.label,
@@ -345,8 +455,10 @@ export function useDeliverableFilter(
       options.type.find((option) => option.value === state.type)?.label ??
       "any type",
     office:
-      options.office.find((option) => option.value === state.office)?.label ??
-      "any office",
+      state.offices.length === 1 && state.offices[0].startsWith("entity:")
+        ? (options.office.find((option) => option.value === state.offices[0])
+            ?.label ?? officeDisplay(budgetTree, state.offices))
+        : officeDisplay(budgetTree, state.offices),
     area:
       options.area.find((option) => option.value === state.area)?.label ??
       "any topic",
@@ -360,12 +472,17 @@ export function useDeliverableFilter(
   const active =
     state.kind !== "all" ||
     state.type !== null ||
-    state.office !== null ||
+    state.offices.length > 0 ||
     state.area !== null ||
     state.query.trim() !== "";
 
   /** Lines that match the search and every blank except `skip`. */
-  const facetRows = (skip: Facet) => textMatches.filter(matcher(state, skip));
+  const facetRows = (skip: Facet) =>
+    textMatches.filter(matcher(state, skip, keysOf));
+
+  /** Adds or removes one budget key; null clears the choice. */
+  const toggleOffice = (key: string | null) =>
+    set({ offices: toggleValue(state.offices, key) });
 
   return {
     /** False until the lines are loaded and the URL is read: no count yet. */
@@ -373,6 +490,8 @@ export function useDeliverableFilter(
     state,
     set,
     facetRows,
+    toggleOffice,
+    budgetTree,
     reset: () =>
       updateUrlParams(stateToPatch(emptyFilter, context), { push: true }),
     active,

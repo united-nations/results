@@ -7,6 +7,7 @@ import {
 } from "@/components/deliverable-variants/DeliverablesSwitcher";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { m49CountryRegions } from "@/lib/m49-regions";
+import { budgetSections } from "@/lib/programme-budget";
 import budget from "../../../../data/secretariat-expenditure-2025.json";
 import mandates from "../../../../data/secretariat-mandates-2027.json";
 
@@ -23,6 +24,11 @@ export default function Deliverables() {
         budget={budget}
         mandates={mandates}
         context={buildSecretariatContext(m49CountryRegions())}
+        sections={budgetSections.map(({ section, title, part }) => ({
+          section,
+          title,
+          part: { number: part.number, title: part.title },
+        }))}
       />
     </SecretariatPage>
   );

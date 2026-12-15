@@ -497,7 +497,8 @@ function chartLabels(figure: Figure, edition: number, showPlanned: boolean) {
     year,
     period: point?.period ?? String(year),
     value: point
-      ? `${figureValueText(figure, point.value, compact)}${planned ? orLess : ""}`
+      ? // Short axis labels: the number without the measure word.
+        `${figureValueText(figure, point.value, compact, false)}${planned ? orLess : ""}`
       : null,
     latest: !!point && point === latest,
     planned,
@@ -600,6 +601,23 @@ export function FigureSummary({
     !fullChart &&
     mode === "trend" &&
     chartDrawn(figure, edition, false);
+  // "cumulative" / "per year" (§3.5): a small note after the number, not
+  // part of the label.
+  const qualifier = figure.qualifier ? (
+    <span className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
+      {figure.qualifier}
+    </span>
+  ) : null;
+  const number = (
+    <BigNumber
+      value={figureDisplayNumber(figure.value, figure.digits)}
+      percent={figure.percent}
+      scale={figure.scale}
+      currency={figure.currency}
+      unit={figure.measure}
+      size={numberSize ?? (compact ? "sm" : graphicSize)}
+    />
+  );
   const chartText = trendChart
     ? figureChartText(figure, edition, false)
     : fullChart && !detail
@@ -621,33 +639,29 @@ export function FigureSummary({
               percent={figure.percent}
               scale={figure.scale}
               currency={figure.currency}
+              unit={figure.measure}
               size={numberSize ?? (compact ? "sm" : graphicSize)}
               className={styles.targetNumber}
             />
+            {qualifier}
           </span>
         ) : earlier ? (
           // The year after the number, never in front of it (owner, 8 Dec
           // 2026): "453 in 2024" still says it is not the 2025 value.
           <span className={styles.targetLine}>
-            <BigNumber
-              value={figureDisplayNumber(figure.value, figure.digits)}
-              percent={figure.percent}
-              scale={figure.scale}
-              currency={figure.currency}
-              size={numberSize ?? (compact ? "sm" : graphicSize)}
-            />
+            {number}
             <span className={styles.targetPrefix} data-earlier>
               in {earlier}
             </span>
+            {qualifier}
+          </span>
+        ) : qualifier ? (
+          <span className={styles.targetLine}>
+            {number}
+            {qualifier}
           </span>
         ) : (
-          <BigNumber
-            value={figureDisplayNumber(figure.value, figure.digits)}
-            percent={figure.percent}
-            scale={figure.scale}
-            currency={figure.currency}
-            size={numberSize ?? (compact ? "sm" : graphicSize)}
-          />
+          number
         )}
         <span
           className={styles.figureLabel}

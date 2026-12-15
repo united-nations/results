@@ -23,12 +23,19 @@ export function Eyebrow({
   return <Tag className={cn(styles.eyebrow, className)} {...props} />;
 }
 
+const longCompact = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  compactDisplay: "long",
+  maximumFractionDigits: 1,
+});
+
 /** A big tabular number: light by default, bold for emphasis. */
 export function BigNumber({
   value,
   percent = false,
   scale,
   currency,
+  unit,
   size = "md",
   weight = "light",
   className,
@@ -39,11 +46,26 @@ export function BigNumber({
   scale?: string;
   /** "USD" puts a "$" before the number. */
   currency?: "USD";
+  /** Measure word after the number and scale: "hectares", "days". With
+   * it, a value from one million on reads "1.6 million hectares", not
+   * "1.6M hectares". */
+  unit?: string;
   size?: "sm" | "md" | "lg";
   weight?: "light" | "bold";
   className?: string;
 }) {
-  const text = formatValue(value, false);
+  const long =
+    !percent && !scale && unit && Math.abs(value) >= 1_000_000
+      ? longCompact.formatToParts(value)
+      : null;
+  const text = long
+    ? long
+        .filter((part) => part.type !== "compact" && part.type !== "literal")
+        .map((part) => part.value)
+        .join("")
+    : formatValue(value, false);
+  const longScale = long?.find((part) => part.type === "compact")?.value;
+  const words = [scale ?? longScale, unit].filter(Boolean).join(" ");
   return (
     <span
       className={cn(styles.bigNumber, className)}
@@ -53,7 +75,7 @@ export function BigNumber({
       {currency === "USD" && "$"}
       {text}
       {percent && <span className={styles.unit}>%</span>}
-      {!percent && scale && <span className={styles.unit}> {scale}</span>}
+      {!percent && words && <span className={styles.unit}> {words}</span>}
     </span>
   );
 }

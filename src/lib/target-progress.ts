@@ -312,10 +312,12 @@ export function targetProgress(
       actual,
       plan,
       year,
-      actualText: figureValueText(figure, actual, false),
+      // No measure word: the plan text from the narrative has none
+      // ("1,582,942 vs 1,483,043", not "1,582,942 hectares vs 1,483,043").
+      actualText: figureValueText(figure, actual, false, false),
       planText: text
         ? percentText(text.plan.text)
-        : figureValueText(figure, plan, false),
+        : figureValueText(figure, plan, false, false),
       percent: figure.percent,
       from: "chart",
     });

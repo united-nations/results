@@ -3,6 +3,7 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { areaShortName, SectionTitle } from "@/components/look";
+import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import type { DeliverableViewProps } from "../types";
 import { useDeliverables } from "../shared/data";
@@ -245,33 +246,34 @@ function meetingTypes(parts: LeadPart[]) {
   );
 }
 
-export default function View({ context }: DeliverableViewProps) {
+export default function View({ context, sections }: DeliverableViewProps) {
   const { data, failed, retry } = useDeliverables();
-  const filter = useDeliverableFilter(data?.records, context);
+  const filter = useDeliverableFilter(data?.records, context, sections);
   const [subject, setSubject] = useState<PanelSubject | null>(null);
-  const sections = useMemo(
+  const outputSections = useMemo(
     () => buildSections(filter.matches),
     [filter.matches],
   );
   const parts = useMemo(
-    () => leadParts(sections, filter.state.office !== null),
-    [sections, filter.state.office],
+    () => leadParts(outputSections, filter.state.offices.length > 0),
+    [outputSections, filter.state.offices.length],
   );
   if (!data) return <Loading failed={failed} retry={retry} />;
 
   const findSection = (type: NumericType) =>
-    sections.find((section) => section.types.includes(type))!;
+    outputSections.find((section) => section.types.includes(type))!;
   return (
     <section
-      aria-label="Secretariat deliverables in numbers"
+      aria-label="UN Secretariat deliverables in numbers"
       className="pt-8 pb-16"
     >
       <p className="text-[15px] text-muted-foreground">
         {countsLine(filter.matches)}.
       </p>
       <DeliverableSentence
-        className="mt-8"
+        className="mt-6"
         variant="compact"
+        sticky
         filter={filter}
         blanks={["area", "office"]}
         lead="Outputs about"
@@ -297,7 +299,7 @@ export default function View({ context }: DeliverableViewProps) {
       )}
 
       <div className="mt-16 flex flex-col gap-16">
-        {sections.map((section) => (
+        {outputSections.map((section) => (
           <SectionBlock
             key={section.code}
             section={section}
@@ -306,10 +308,13 @@ export default function View({ context }: DeliverableViewProps) {
           />
         ))}
       </div>
-      {!sections.length && (
-        <p className="py-16 text-2xl font-light text-muted-foreground">
-          Nothing matches. Try another office or topic.
-        </p>
+      {!outputSections.length && (
+        <div className="flex flex-col items-start gap-4 py-16">
+          <p className="text-2xl font-light text-muted-foreground">
+            Nothing matches. Try another office or topic.
+          </p>
+          <SearchEverywhereButton query={filter.state.query} />
+        </div>
       )}
 
       <OutputPanel

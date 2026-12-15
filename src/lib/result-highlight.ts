@@ -14,6 +14,7 @@ export type HighlightPoint = {
 };
 
 export type FigureScale = "thousand" | "million" | "billion";
+export type FigureQualifier = "cumulative" | "per year";
 
 /** The one fact a result card shows next to its title. Computed on the
  * server from the budget figures and measures; only real values are kept. */
@@ -38,6 +39,13 @@ export type ResultHighlight =
        * less than 36 months"): see lowerIsBetter(). */
       lowerIsBetter?: true;
       cumulative: boolean;
+      /** The measure word after the number, from the printed unit line,
+       * subtitle or title (§3.5): "hectares", "metric tons", "days". Not
+       * for percentages and money (see `percent`, `currency`). */
+      measure?: string;
+      /** A small note to the number (§3.5): "cumulative" for a running
+       * total, "per year" for an annual count. Not in the label. */
+      qualifier?: FigureQualifier;
       /** Latest actual value, or the latest target when no actual exists. */
       value: number;
       year: number;
@@ -270,7 +278,10 @@ const properSeriesNames = /^(?:Geneva|Nairobi|Vienna)$/;
  * names lose the capital of their first word; other names keep the case
  * of the budget, so proper nouns stay ("New York", "Geneva", "Member
  * States", "Board of Auditors"; A15). */
-function seriesWords(name: string) {
+function seriesWords(series: string) {
+  // "…: number of fellows" → "…: fellows" (§3.5).
+  const name =
+    series.replace(/^(?:the )?(?:total )?number of\s+/i, "") || series;
   const words = name.split(" ");
   const sentenceCase =
     /^[A-Z][a-z]/.test(words[0]) &&
@@ -282,10 +293,120 @@ function seriesWords(name: string) {
 /** A series that sums the others ("Global" next to four duty stations). */
 const aggregateSeries = /^global$/i;
 
+/** Notes in brackets that are not part of the name of the measure, in any
+ * place of a title (§3.5): "(cumulative)", "(annual)", "(annual, rounded
+ * to the nearest 1,000)", "(as a proportion of all partners)", and a unit
+ * after a dash, "– (Hectares)", "– (Percentage)". The card shows the
+ * cumulative/annual note as `qualifier` and the unit as `measure`. */
+const bracketNote =
+  /\s*\((?:cumulative|annual|biennial|as a proportion of)\b[^)]*\)|\s+[–—-]\s+\([^()]{1,40}\)/gi;
+
+/** Measure words that the card prints after the number (§3.5), in the
+ * form of the budget's unit lines and titles. Singular forms map to the
+ * plural that the card prints. */
+const measureWords: Record<string, string> = {
+  hectares: "hectares",
+  hectare: "hectares",
+  "metric tons": "metric tons",
+  tons: "tons",
+  tonnes: "tonnes",
+  days: "days",
+  hours: "hours",
+  weeks: "weeks",
+  months: "months",
+  kilometres: "kilometres",
+};
+const measureAlternatives = Object.keys(measureWords)
+  .sort((a, b) => b.length - a.length)
+  .join("|");
+/** A unit line or subtitle that is only a measure word: "(Hectares)",
+ * "Hectares". */
+const measureLine = new RegExp(
+  `^\\(?\\s*(${measureAlternatives})\\s*\\)?$`,
+  "i",
+);
+/** A unit line that counts a measure: "(Number of days for case to be
+ * created after report was made)". */
+const measureCountLine = new RegExp(
+  `^\\(?\\s*number of (${measureAlternatives})\\b`,
+  "i",
+);
+/** A label that starts with the measure: "Metric tons of mercury …". */
+const measureLead = new RegExp(`^(${measureAlternatives}) of\\s+`, "i");
+/** A label that ends with the measure: "Average time taken in days". */
+const measureTail = new RegExp(`\\s+in (${measureAlternatives})$`, "i");
+
+/** The measure word of a figure and its label without that word (§3.5):
+ * "Metric tons of mercury … avoided" → "metric tons", "Mercury … avoided";
+ * unit line "(Hectares)" → "hectares"; "Average time taken in days" →
+ * "days", "Average time taken". Text units that name no measure word
+ * ("(Number of operational tasks)", "(Total annual number)") give none. */
+export function figureMeasure(
+  label: string,
+  unitLine: string,
+  subtitle: string,
+): { label: string; measure?: string } {
+  const lead = label.match(measureLead);
+  if (lead) {
+    const rest = label.slice(lead[0].length);
+    return {
+      label: rest[0].toUpperCase() + rest.slice(1),
+      measure: measureWords[lead[1].toLowerCase()],
+    };
+  }
+  const tail = label.match(measureTail);
+  if (tail)
+    return {
+      label: label.slice(0, tail.index),
+      measure: measureWords[tail[1].toLowerCase()],
+    };
+  for (const line of [unitLine.trim(), subtitle.trim()]) {
+    const word = line.match(measureLine) ?? line.match(measureCountLine);
+    if (word) return { label, measure: measureWords[word[1].toLowerCase()] };
+  }
+  return { label };
+}
+
+/** "Cumulative" at the start of a count label, not of a rate. */
+const leadingCumulative = /^cumulative\s+(?!.*\brate\b)(\w)/i;
+
+/** "cumulative" or "per year" (§3.5): from "(cumulative)"/"(annual)" in
+ * the title or the subtitle. No "per year" for a percentage, a rate or an
+ * average (the value is not a count of the year), and no note when the
+ * label says it already ("Cumulative dropout rate …"). "Annual" in the
+ * budget means "measured each year": some annual figures count a stock
+ * ("Fixed phone lines in use"), where "per year" reads less well. */
+export function figureQualifier(
+  title: string,
+  subtitle: string,
+  label: string,
+  percent: boolean,
+  /** A measure of time ("7 days" to create a case) is no count of the
+   * year: no "per year". */
+  measure?: string,
+): FigureQualifier | undefined {
+  if (/^cumulative\b/i.test(label)) return undefined;
+  const text = `${title} ${subtitle}`;
+  if (/\bcumulative\b/i.test(text)) return "cumulative";
+  const annual =
+    /\(annual\b/i.test(title) || /^annual\b/i.test(subtitle.trim());
+  if (
+    annual &&
+    !percent &&
+    !(measure && /^(?:days|hours|weeks|months)$/.test(measure)) &&
+    !/\b(?:average|rate|ratio|satisfaction|score|index|per (?:day|week|month|year)|annual)\b/i.test(
+      label,
+    )
+  )
+    return "per year";
+  return undefined;
+}
+
 /** "number of pillars constructed (cumulative)" → "Pillars constructed". */
 export function figureLabel(title: string) {
   let label = stripFootnoteMarkers(title).replace(/\s+/g, " ").trim();
   while (trailingNote.test(label)) label = label.replace(trailingNote, "");
+  label = label.replace(bracketNote, "").trim();
   // A title that joins two measures keeps the first one.
   label = label.split(
     /\s+and (?=(?:the )?(?:total )?(?:number|percentage|proportion) of\b)/i,
@@ -438,13 +559,26 @@ function figureHighlight(
         .trim();
       const titleLabel = figureLabel(fullLabel || group.name);
       const named = groups.filter((entry) => entry.name).length > 1;
+      const seriesLabel = seriesWords(group.name);
       const label = !named
         ? titleLabel
         : group.name.split(" ").length <= 3 && fullLabel
-          ? `${titleLabel}: ${seriesWords(group.name)}`
+          ? // "Views: number of views" → "Views", not "Views: views".
+            seriesLabel.toLowerCase() === titleLabel.toLowerCase()
+            ? titleLabel
+            : `${titleLabel}: ${seriesLabel}`
           : figureLabel(group.name);
       if (!label) continue;
       const values = [...actual, ...planned].map((point) => point.value);
+      const measured = figureMeasure(
+        // "Cumulative impressions generated …" → "Impressions generated …"
+        // with the note "cumulative"; not "Cumulative dropout rate".
+        label.replace(leadingCumulative, (_, first: string) =>
+          first.toUpperCase(),
+        ),
+        figure.unit ?? "",
+        figure.subtitle,
+      );
       // The printed unit line first ("(Millions)", "(Percentage)",
       // "(United States dollars)"; A5): it is the budget's own unit.
       const unitLine = figure.unit ?? "";
@@ -460,24 +594,36 @@ function figureHighlight(
           result.narrative,
           values,
         );
+      const percent =
+        group.percent ||
+        percentWords.test(named ? group.name : fullLabel) ||
+        // "percentage of … entities adopting …" split into series
+        // "Adoption by Secretariat entities" and "… non-Secretariat …"
+        // (A5); not a title that also counts ("percentage of … and
+        // number of convictions").
+        (named &&
+          /^(?:the )?percentage of\b/i.test(fullLabel) &&
+          !/\bnumber\b/i.test(fullLabel) &&
+          !/\bnumber\b/i.test(group.name)) ||
+        /^percentage$/i.test(figure.subtitle.trim()) ||
+        /^\(percentage\b/i.test(unitLine.trim()) ||
+        statesPercent(fullLabel, shown.value, percents);
+      const qualifier = figureQualifier(
+        fullLabel,
+        figure.subtitle,
+        measured.label,
+        percent,
+        measured.measure,
+      );
       const highlight: FigureHighlight = {
         kind: "figure",
-        label,
+        label: measured.label,
         fullLabel: named ? `${fullLabel} – ${group.name}` : fullLabel,
-        percent:
-          group.percent ||
-          percentWords.test(named ? group.name : fullLabel) ||
-          // "percentage of … entities adopting …" split into series
-          // "Adoption by Secretariat entities" and "… non-Secretariat …"
-          // (A5); not a title that also counts ("percentage of … and
-          // number of convictions").
-          (named &&
-            /^(?:the )?percentage of\b/i.test(fullLabel) &&
-            !/\bnumber\b/i.test(fullLabel) &&
-            !/\bnumber\b/i.test(group.name)) ||
-          /^percentage$/i.test(figure.subtitle.trim()) ||
-          /^\(percentage\b/i.test(unitLine.trim()) ||
-          statesPercent(fullLabel, shown.value, percents),
+        percent,
+        ...(measured.measure && !percent && !unit.currency
+          ? { measure: measured.measure }
+          : {}),
+        ...(qualifier ? { qualifier } : {}),
         ...unit,
         ...(lowerIsBetterFigures.has(figure.label) ||
         lowerIsBetter(result.title, [
@@ -633,27 +779,40 @@ const figureCompact = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
 
+const figureCompactLong = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  compactDisplay: "long",
+  maximumFractionDigits: 1,
+});
+
 /** A figure value with its unit: "45%", "2.1 million", "$43.9 million",
- * "1,204", "1.6M" (same numbers as look/format.ts formatValue). */
+ * "1,204", "1.6M", "1.6 million hectares", "7 days" (same numbers as
+ * look/format.ts formatValue). With a measure word, the compact form is
+ * the long one ("1.6 million hectares", not "1.6M hectares"). */
 export function figureValueText(
   figure: {
     percent: boolean;
     scale?: FigureScale;
     currency?: "USD";
     digits?: number;
+    measure?: string;
   },
   value: number,
   /** Use the compact form ("1.1M") for this value too, so that numbers
    * shown together share one format. Default: from one million on. */
   compact = Math.abs(value) >= 1_000_000,
+  /** False for short chart labels: the number without the measure word. */
+  withMeasure = true,
 ) {
+  const measure = withMeasure ? figure.measure : undefined;
   const number =
     !figure.percent && !figure.scale && compact
-      ? figureCompact.format(value)
+      ? (measure ? figureCompactLong : figureCompact).format(value)
       : figureNumber(figure.digits ?? 1).format(value);
   if (figure.percent) return `${number}%`;
   const scaled = figure.scale ? `${number} ${figure.scale}` : number;
-  return figure.currency ? `$${scaled}` : scaled;
+  const text = figure.currency ? `$${scaled}` : scaled;
+  return measure ? `${text} ${measure}` : text;
 }
 
 const emptyValue = /^[\s–—-]*$/;
