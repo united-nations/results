@@ -19,8 +19,21 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint && pnpm typecheck && pnpm format:check && pnpm test
+      # Each site profile (config/site-variants.mjs); the build checks
+      # its own export (scripts/prune-site-variant.mjs).
       - run: pnpm build
         env:
+          SITE_VARIANT: extended
+          AUTH_SECRET: ci-build-secret-that-is-not-a-production-credential
+          BASE_URL: http://localhost:3000
+      - run: pnpm build
+        env:
+          SITE_VARIANT: public
+          AUTH_SECRET: ci-build-secret-that-is-not-a-production-credential
+          BASE_URL: http://localhost:3000
+      - run: pnpm build
+        env:
+          SITE_VARIANT: placeholder
           AUTH_SECRET: ci-build-secret-that-is-not-a-production-credential
           BASE_URL: http://localhost:3000
       # During coordinated PRs, point this at the companion PR branch.

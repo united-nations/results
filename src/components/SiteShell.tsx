@@ -6,6 +6,7 @@ import { PrototypeBar } from "./prototype/PrototypeBar";
 import { SourceOverlayLoader } from "./sources/SourceOverlayLoader";
 import { pageContainer } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { SHOW_SOURCES } from "@/lib/site-variant";
 
 /** Page frame of this site: skip link, prototype tooling, the project
  * header (UN lockup unchanged), an optional full-bleed intro, the main
@@ -53,9 +54,10 @@ export function SiteShell({
         </div>
       </main>
       <SiteFooter />
-      {/* Developer overlay: where each element comes from (?sources=1).
-          Mounted here, not in app/layout.tsx, which is a template file. */}
-      <SourceOverlayLoader />
+      {/* Developer overlay: where each element comes from (?sources=1),
+          extended profile only. Mounted here, not in app/layout.tsx,
+          which is a template file. */}
+      {SHOW_SOURCES && <SourceOverlayLoader />}
     </>
   );
 }

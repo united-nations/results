@@ -46,11 +46,6 @@
   background: var(--background, white);
   box-shadow: 0 0 48px rgb(0 0 0 / 0.25);
 }
-/* ?panel=a: the warm body of the earlier look (the header stays white). */
-:global(html[data-panel="a"]) .shell {
-  background: var(--surface-warm, #f7f5f1);
-}
-
 /* The controls: sticky with no height, so the buttons stay at the top
    right over the header and the body. */
 .controls {

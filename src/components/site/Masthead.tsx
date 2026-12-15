@@ -23,6 +23,7 @@ import {
 } from "./sections";
 import styles from "./site.module.css";
 import { HeaderSearchButton } from "@/components/search/SearchTriggers";
+import { SHOW_PORTAL } from "@/lib/site-variant";
 
 /* The search dialog is its own chunk, loaded after the page; a click on
  * the button before it loads waits for it (search/events.ts). */
@@ -408,23 +409,31 @@ export function Masthead({ activeHref }: { activeHref?: string }) {
     >
       <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-4 px-4 sm:px-8 lg:px-16">
         <Lockup />
-        <nav aria-label="Main" className={styles.nav}>
-          {siteSections.map((section) => (
-            <NavGroup
-              key={section.id}
-              section={section}
-              active={activeSection?.id === section.id}
-              currentPath={currentPath}
-            />
-          ))}
-        </nav>
-        <div className="ms-auto shrink-0 lg:ms-0">
-          <HeaderSearchButton />
-          <OmniSearch />
-        </div>
-        <div className="lg:hidden">
-          <MobileMenu currentPath={currentPath} activeSection={activeSection} />
-        </div>
+        {/* Placeholder profile: the lockup only (no pages to go to). */}
+        {SHOW_PORTAL && (
+          <>
+            <nav aria-label="Main" className={styles.nav}>
+              {siteSections.map((section) => (
+                <NavGroup
+                  key={section.id}
+                  section={section}
+                  active={activeSection?.id === section.id}
+                  currentPath={currentPath}
+                />
+              ))}
+            </nav>
+            <div className="ms-auto shrink-0 lg:ms-0">
+              <HeaderSearchButton />
+              <OmniSearch />
+            </div>
+            <div className="lg:hidden">
+              <MobileMenu
+                currentPath={currentPath}
+                activeSection={activeSection}
+              />
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

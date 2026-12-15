@@ -89,6 +89,25 @@
       ]
     },
     "system-organizations": {
+      "main": "organizations",
+      "dataVersion": "CEB 2025",
+      "rows": {
+        "organizations": 46
+      },
+      "tables": [
+        {
+          "key": "organizations",
+          "sheet": "Organizations",
+          "description": "One row per organization of the UN System in the CEB statistics."
+        }
+      ],
+      "source": "UN System Chief Executives Board for Coordination (CEB) statistics for 2025, as published by the UN Transparency Portal data (https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/sdg-expenses-2025.json).",
+      "licence": "Licence: see the source (CEB data and each organization's annual report).",
+      "notes": [
+        "“UN Secretariat” and “Peacekeeping Operations” are separate rows. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping."
+      ]
+    },
+    "system-organization-results": {
       "main": "results",
       "dataVersion": "CEB 2025 · results checked 2026-12-06",
       "rows": {
@@ -158,9 +177,12 @@
     "un-secretariat-deliverables-2027.xlsx": 559515,
     "un-secretariat-deliverables-2027.csv": 2306434,
     "un-secretariat-deliverables-2027.json": 5170618,
-    "un-system-organizations-2025.xlsx": 139396,
-    "un-system-organizations-2025.csv": 297545,
-    "un-system-organizations-2025.json": 523419,
+    "un-system-organizations-2025.xlsx": 20773,
+    "un-system-organizations-2025.csv": 18200,
+    "un-system-organizations-2025.json": 28038,
+    "un-system-organization-results-2025.xlsx": 139396,
+    "un-system-organization-results-2025.csv": 297545,
+    "un-system-organization-results-2025.json": 523419,
     "un-country-teams-2025.xlsx": 47213,
     "un-country-teams-2025.csv": 34199,
     "un-country-teams-2025.json": 102220

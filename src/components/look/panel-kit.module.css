@@ -1,7 +1,7 @@
 /* Panel kit (r10, r11): the body parts of every side panel. Tokens:
    tokens.css (--panel-*). No uppercase. UN blue only for links and focus
    (C2). Body style versions (?panel=, html[data-panel]): B (no attribute
-   or "b") is the default below; A and C are the :global(...) rules. */
+   or "b") is the default below; C is the :global(...) rules. */
 
 .sections {
   display: flex;
@@ -226,19 +226,7 @@
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--foreground);
 }
-/* A (earlier look): the value 32 px light over the label. */
-:global(html[data-panel="a"]) .factLabel {
-  order: 2;
-  margin-top: 0.375rem;
-}
-:global(html[data-panel="a"]) .factValue {
-  order: 1;
-  margin-top: 0;
-  font-size: 2rem;
-  line-height: 1;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-}
+
 .factLink {
   order: 3;
   margin-top: 0.25rem;

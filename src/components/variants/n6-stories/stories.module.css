@@ -135,41 +135,34 @@
 
 /* ---------- Cards and tiles ---------- */
 
-.lift {
-  transition:
-    transform 200ms ease-out,
-    box-shadow 200ms ease-out;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.06),
-    0 4px 16px -8px rgb(0 0 0 / 0.18);
-}
-
-.lift:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.06),
-    0 12px 28px -10px rgb(0 0 0 / 0.28);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lift,
-  .lift:hover {
-    transition: none;
-    transform: none;
-  }
+/* The page is white, as mandates.un.org (owner, 10 Dec 2026; the tinted
+   version, ?bg=tint, was removed on 15 Dec 2026): no chapter bands; the
+   chapters are set apart by the hero photo and space. Cards and tiles are
+   white with a hairline (16% ink, V2 C3) and the soft card shadow; on
+   hover the edge takes the area colour and the card lifts (card.module.css
+   reads these variables). The area colour stays in the card bar, the
+   hero, the dots and the charts. */
+.root {
+  --card-surface: white;
+  --card-edge: color-mix(in oklab, var(--foreground) 16%, transparent);
+  /* A share, not a colour: --area is the card's own (set lower down). */
+  --card-hover-mix: 45%;
 }
 
 /* ---------- Chapter band, chips, tiles ---------- */
 
-/* A soft area-tinted band behind each chapter. */
+/* A chapter: no background of its own (white page). */
 .band {
-  background: color-mix(in oklab, var(--area) 7%, #f7f5f1);
+  background: transparent;
 }
 
 .programmeTile {
   position: relative;
   overflow: hidden;
-  background: var(--area-tint);
+  background: white;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+    var(--shadow-card);
 }
 
 .programmeTile::before {
@@ -181,42 +174,33 @@
   background: var(--area);
 }
 
-/* ---------- White background (default; owner, 10 Dec 2026) ---------- */
-
-/* Default (no data-bg, also without JS): white. `?bg=tint` keeps the
-   area bands and tinted cards of the earlier look. The page reads white, as mandates.un.org: no chapter bands; the
-   chapters are set apart by the hero photo and space. Cards and tiles
-   are white with a hairline (16% ink, V2 C3) and the soft card shadow; on hover
-   the edge takes the area colour and the card lifts (card.module.css
-   reads these variables). The area colour stays in the card bar, the
-   hero, the dots and the charts. */
-:global(html:not([data-bg="tint"])) .root {
-  --card-surface: white;
-  --card-edge: color-mix(in oklab, var(--foreground) 16%, transparent);
-  /* A share, not a colour: --area is the card's own (set lower down). */
-  --card-hover-mix: 45%;
-}
-:global(html:not([data-bg="tint"])) .band {
-  background: transparent;
-}
-:global(html:not([data-bg="tint"])) .programmeTile {
-  background: white;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
-    var(--shadow-card);
-}
+/* After the tiles: a tile that lifts (.lift .programmeTile) takes the
+   lift shadow. */
 /* White pills on white: a hairline with the lift shadow. */
-:global(html:not([data-bg="tint"])) .lift {
+.lift {
+  transition:
+    transform 200ms ease-out,
+    box-shadow 200ms ease-out;
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
     0 1px 2px rgb(0 0 0 / 0.06),
     0 4px 16px -8px rgb(0 0 0 / 0.18);
 }
-:global(html:not([data-bg="tint"])) .lift:hover {
+
+.lift:hover {
+  transform: translateY(-2px);
   box-shadow:
     0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent),
     0 2px 4px rgb(0 0 0 / 0.06),
     0 12px 28px -10px rgb(0 0 0 / 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ---------- Chapter dots ---------- */

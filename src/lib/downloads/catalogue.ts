@@ -16,6 +16,13 @@ export const downloadSets = {
   "system-organizations": {
     stem: "un-system-organizations-2025",
     title: "UN System organizations",
+    rows: "organizations",
+  },
+  /** Extended profile only (config/site-variants.mjs): the build removes
+   * its files from the other profiles (scripts/prune-site-variant.mjs). */
+  "system-organization-results": {
+    stem: "un-system-organization-results-2025",
+    title: "UN System organizations and their results",
     rows: "results",
   },
   "country-teams": {

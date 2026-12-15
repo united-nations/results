@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   type LucideIcon,
 } from "lucide-react";
+import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
 
 export type SubSection = {
   href: string;
@@ -56,7 +57,9 @@ export const siteSections: readonly SiteSection[] = [
       {
         href: "/system/organizations/",
         label: "Organizations",
-        description: "Results, money by goal and reports",
+        description: SHOW_ORG_RESULTS
+          ? "Results, money by goal and reports"
+          : "Reports, plans and money by goal",
         icon: Building2,
       },
       {

@@ -15,19 +15,13 @@ const view = (
   load: () => Promise<{ default: React.ComponentType<DeliverableViewProps> }>,
 ) => dynamic(load, { loading });
 
+/** The versions of the Deliverables page. In Numbers is the public
+ * version; Output matrix and Delivery check stay for the extended
+ * profile. Removed (owner, 15 Dec 2026): Categories, Office profiles. */
 export const deliverableVariants: DeliverableVariant[] = [
   {
-    id: "current",
-    group: "current",
-    label: "Categories",
-    date: "24 Nov",
-    description:
-      "Five category tabs; each output type with its 2025 total, plan bar and its outputs as cards.",
-    Component: view(() => import("./current/View")),
-  },
-  {
     id: "d1-numbers",
-    group: "new",
+    group: "versions",
     label: "In numbers",
     description:
       "Output count as the headline, three large 2025 figures, then one tile per output type with its plan bar.",
@@ -35,23 +29,15 @@ export const deliverableVariants: DeliverableVariant[] = [
   },
   {
     id: "d2-matrix",
-    group: "new",
+    group: "versions",
     label: "Output matrix",
     description:
       "Offices against output types as a heat map: delivered, or share of plan. On phones, one type at a time.",
     Component: view(() => import("./d2-matrix/View")),
   },
   {
-    id: "d3-offices",
-    group: "new",
-    label: "Office profiles",
-    description:
-      "Office count as the headline; per area (or by money or outputs) the largest as cards, the rest as rows.",
-    Component: view(() => import("./d3-offices/View")),
-  },
-  {
     id: "d4-delivery",
-    group: "new",
+    group: "versions",
     label: "Delivery check",
     description:
       "How many outputs met their 2025 plan, then the largest shortfalls or excesses as cards.",

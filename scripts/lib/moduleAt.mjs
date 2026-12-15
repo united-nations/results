@@ -7,6 +7,11 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 const require = createRequire(import.meta.url);
+// src/lib/site-variant.ts reads the profile that next.config.ts embeds.
+// In node it is SITE_VARIANT, else extended (config/site-variants.mjs);
+// a test or script sets NEXT_PUBLIC_SITE_VARIANT itself before its first
+// moduleAt call to load a module as another profile.
+process.env.NEXT_PUBLIC_SITE_VARIANT ??= process.env.SITE_VARIANT || "extended";
 const cache = new Map();
 // Each transpiled module is a file in a temp directory, linked by file URL.
 // (Nested base64 data URLs held each module's whole dependency tree, again

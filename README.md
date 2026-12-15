@@ -24,7 +24,7 @@ Each subtab has its own URL:
 
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
 - `/secretariat/deliverables/` — numerical and narrative deliverables.
-- `/system/organizations/` — results by organization; `/system/` and the legacy `/un-system/` open this view.
+- `/system/organizations/` — organizations with their reports and plans (with their results on the `extended` profile); `/system/` and the legacy `/un-system/` open this view.
 - `/system/country-teams/` — country-team results frameworks and reported indicators.
 
 ## Run locally
@@ -38,6 +38,42 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). For local site or analytics
 settings, copy `.env.example` to `.env.local`.
+
+## Site profiles
+
+`SITE_VARIANT` selects one of three profiles at build time
+(`config/site-variants.mjs`):
+
+- `placeholder`: the home page says that a new results.un.org is coming soon.
+  There are no other pages, data files or downloads. results.un.org shows
+  this profile until the launch.
+- `public`: the site as it launches. Each page has one fixed version, with no
+  prototype bar, no Sources overlay (`?sources=1` does nothing) and no
+  results of the UN System organizations (cards, side panel, search and
+  downloads show only their reports and plans).
+- `extended`: everything, with the prototype bar to compare page versions
+  (Deliverables, Organizations, Country teams, panel style) and the Sources
+  toggle.
+
+An unset `SITE_VARIANT` means `extended` on a local machine. In CI an unset
+value stops the build, and so does an unknown value anywhere. Selection
+happens at build time, so a change of profile needs a restart of `pnpm dev`
+or a new build.
+
+```bash
+SITE_VARIANT=placeholder pnpm build
+SITE_VARIANT=public pnpm dev
+SITE_VARIANT=extended pnpm build
+```
+
+`pnpm build` ends with `scripts/prune-site-variant.mjs`. It removes from
+`out/` what the profile must not publish (on `placeholder`, everything except
+the home page, the 404 page and the Next.js assets; on `public`, the
+organization results download), and it stops the build if a page of the
+export has an organization result, a Sources note or the prototype bar that
+the profile does not allow. The
+[GitHub Pages workflow](.github/workflows/nextjs.yml) sets the profile of
+results.un.org; the checks workflow builds all three.
 
 See [Secretariat hierarchy](docs/secretariat-hierarchy.md) for the
 reproducible audit of results outside subprogrammes and the
@@ -509,7 +545,8 @@ pnpm test:browser
 ```
 
 The [GitHub Pages workflow](.github/workflows/nextjs.yml) builds the static site
-on pushes to `main`.
+on pushes to `main`, with `SITE_VARIANT=placeholder` until the launch (see
+[Site profiles](#site-profiles)).
 
 - [Customize the site](docs/customization.md)
 - [Configure GitHub Pages](docs/github-pages.md)

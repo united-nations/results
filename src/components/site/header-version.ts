@@ -1,11 +1,12 @@
 /* Prototype: site-wide versions that are set on <html> before the first
  * paint, so a hard load never flashes the other version.
  *
- * - Background (?bg=white|tint, r11): the Results page white (default;
- *   owner, 10 Dec 2026) or with its area bands.
- * - Panels (?panel=a|b|c, r11): the body style of every side panel;
- *   B (plain white with dividers) is the default.
+ * - Panels (?panel=b|c, r11): the body style of every side panel;
+ *   B (plain white with dividers) is the default and the only style of
+ *   the public profile.
  *
+ * Removed (owner, 15 Dec 2026): `?bg=` (the Results page is always
+ * white) and panel style A (warm grey body with white cards).
  * Removed (owner, 10 Dec 2026): `?header=` (header B, the sister-site
  * tabs and page title, is the only header), `?areas=` (each priority
  * area in its own colour everywhere) and `?home=` (the sister-site home
@@ -44,53 +45,19 @@ function attributeScript(choice: SiteSwitch) {
   return `(function(){var ids=${ids},k=${JSON.stringify(choice.storageKey)},v=null,p=new URLSearchParams(location.search).get(${JSON.stringify(choice.param)});if(p!==null){if(ids.indexOf(p)>=0){v=p;try{localStorage.setItem(k,p)}catch(e){console.error("${name}: the choice cannot be stored",e)}}else{console.error('${name}: unknown ?${choice.param}="'+p+'"; use one of '+ids.join(", "))}}if(v===null){try{var s=localStorage.getItem(k);if(s!==null){if(ids.indexOf(s)>=0)v=s;else console.error('${name}: unknown stored value "'+s+'"')}}catch(e){console.error("${name}: the stored choice cannot be read",e)}}if(v!==null)document.documentElement.setAttribute(${JSON.stringify(choice.attribute)},v)})()`;
 }
 
-/* ---- Results page background (Results page only) ------------------------ */
-
-export type BackgroundId = "white" | "tint";
-
-export const backgroundSwitch: SiteSwitch<BackgroundId> = {
-  name: "Background",
-  param: "bg",
-  storageKey: "results-bg",
-  attribute: "data-bg",
-  versions: [
-    {
-      id: "white",
-      label: "White",
-      description:
-        "No background colours, as on mandates.un.org: white page, white cards with a hairline and a soft shadow that lift on hover. The area colour stays in the card bar, the photos and the charts (current).",
-    },
-    {
-      id: "tint",
-      label: "Tinted",
-      description:
-        "Each chapter of the Results page on a soft band of its area colour (the earlier look).",
-    },
-  ],
-  defaultId: "white",
-};
-
-export const backgroundScript = attributeScript(backgroundSwitch);
-
 /* ---- Panel body style (side panels) -------------------------------------- */
 
-export type PanelStyleId = "a" | "b" | "c";
+export type PanelStyleId = "b" | "c";
 
-/** The body style of the side panels (r11 budget review, options A/B/C).
- * CSS reads `html[data-panel]` (look/panel.module.css,
- * look/panel-kit.module.css; Tailwind `in-data-[panel=a]:`). */
+/** The body style of the side panels (r11 budget review, options B/C;
+ * A was removed on 15 Dec 2026). CSS reads `html[data-panel]`
+ * (look/panel.module.css, look/panel-kit.module.css); no attribute is B. */
 export const panelStyleSwitch: SiteSwitch<PanelStyleId> = {
   name: "Panels",
   param: "panel",
   storageKey: "results-panel",
   attribute: "data-panel",
   versions: [
-    {
-      id: "a",
-      label: "A",
-      description:
-        "Warm grey body; rows and sections as white cards with a soft shadow (the earlier look).",
-    },
     {
       id: "b",
       label: "B",
@@ -111,12 +78,9 @@ export const panelStyleScript = attributeScript(panelStyleSwitch);
 
 /** Every pre-paint switch. A bar shows only those that act on its page
  * (PrototypeBar `switches`). */
-export const siteSwitches: readonly SiteSwitch[] = [
-  backgroundSwitch,
-  panelStyleSwitch,
-];
+export const siteSwitches: readonly SiteSwitch[] = [panelStyleSwitch];
 
-export type SiteSwitchParam = "bg" | "panel";
+export type SiteSwitchParam = "panel";
 
 /** Keys of the switches the owner removed on 10 Dec 2026 (see the top of
  * this file). Old links may still carry them; nothing reads them. */
@@ -124,6 +88,7 @@ export const retiredSwitchParams: readonly string[] = [
   "header",
   "areas",
   "home",
+  "bg",
 ];
 
 /** The query keys of the prototype versions (all switches above, the

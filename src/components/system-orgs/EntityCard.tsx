@@ -126,6 +126,7 @@ export function EntityCard({
   goal,
   results,
   version,
+  showResults,
   onOpen,
 }: {
   entity: Entity;
@@ -133,6 +134,9 @@ export function EntityCard({
   goal: number | null;
   results?: OrgResults;
   version: CardVersion;
+  /** False: the "No results" version, no result frame (the card is the
+   * logo, the name and the report pills). */
+  showResults: boolean;
   /** `focus: "results"`: the panel opens at its results heading. */
   onOpen: (entity: Entity, focus?: "results") => void;
 }) {
@@ -172,7 +176,7 @@ export function EntityCard({
         </div>
       </div>
 
-      {own.length === 0 ? (
+      {!showResults ? null : own.length === 0 ? (
         <Placeholder entity={entity} results={results} all={all} />
       ) : browse ? (
         <BrowseResults

@@ -6,13 +6,14 @@ import {
   useVariantSelection,
 } from "@/components/prototype/PrototypeBar";
 
-/** Card versions of the Organizations page (?orgcard=, owner taste
- * choice r10). A: one result per card (default). B: a small carousel of
- * all results, which the owner asked for; built in full so that the two
- * compare fairly. (C, "Rotating results", is gone: owner, 10 Dec 2026;
- * an old ?orgcard=live link shows the default.) The rest of the page is
- * the same in all. */
-export type CardVersion = "one" | "browse";
+/** Versions of the Organizations page (?orgcard=). "No results" (default,
+ * and the only version of the public profile; owner, 15 Dec 2026): no
+ * results or highlights anywhere on the page, only each organization's
+ * reports and plans. "One result": one result per card (owner taste
+ * choice r10). "Browse results": a small carousel of all results, which
+ * the owner asked for. (C, "Rotating results", is gone: owner, 10 Dec
+ * 2026; an old ?orgcard=live link shows the default.) */
+export type CardVersion = "none" | "one" | "browse";
 
 const versions: {
   id: CardVersion;
@@ -20,6 +21,13 @@ const versions: {
   label: string;
   description: string;
 }[] = [
+  {
+    id: "none",
+    group: "cards",
+    label: "No results",
+    description:
+      "No results or highlights: each card and side panel shows the organization with its reports and plans.",
+  },
   {
     id: "one",
     group: "cards",
@@ -41,7 +49,7 @@ const versions: {
 const groups = [{ id: "cards", label: "Card:" }] as const;
 
 export const cardParam = "orgcard";
-export const defaultCardVersion: CardVersion = "one";
+export const defaultCardVersion: CardVersion = "none";
 /** A switch keeps the grouping and the chosen Goal. */
 const carry = ["by", "group", "pillars"] as const;
 

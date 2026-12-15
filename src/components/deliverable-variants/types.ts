@@ -13,7 +13,7 @@ export type DeliverableViewProps = {
 
 export type DeliverableVariant = {
   id: string;
-  group: "current" | "new";
+  group: "versions";
   label: string;
   date?: string;
   description: string;

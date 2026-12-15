@@ -3,7 +3,6 @@
    style of ?panel= (html[data-panel], site/header-version.ts):
    - b (default, no attribute): a list with hairlines between rows, no
      boxes, as mandates.un.org;
-   - a: white cards with a soft shadow on the warm body (the earlier look);
    - c: the sections are bordered cards (kit); rows stay a hairline list.
    One reading size (16/1.5) for the row name; meta 14 muted. */
 
@@ -108,30 +107,6 @@ button.row:focus-visible {
 .groupLink:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-}
-
-/* ?panel=a: white cards with a soft shadow on the warm body. */
-:global(html[data-panel="a"]) .rows {
-  display: grid;
-  gap: 0.5rem;
-  border-block: 0;
-}
-:global(html[data-panel="a"]) .rows > li + li {
-  border-top: 0;
-}
-:global(html[data-panel="a"]) .row {
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  background: white;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-}
-:global(html[data-panel="a"]) .row[data-plain] {
-  background: rgb(255 255 255 / 0.6);
-  box-shadow: none;
-}
-:global(html[data-panel="a"]) button.row:hover {
-  background: white;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
 }
 
 /* ?panel=c: the question sections are the cards (panel-kit.module.css);

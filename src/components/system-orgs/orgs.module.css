@@ -397,6 +397,10 @@
   grid-template-rows: subgrid;
   min-width: 0;
 }
+/* "No results" version: two rows (head, links), no result frame. */
+.grid[data-no-results] > li {
+  grid-row: span 2;
+}
 .card {
   position: relative;
   display: grid;

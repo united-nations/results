@@ -9,10 +9,7 @@ import { defaultDeliverableVariant, deliverableVariants } from "./registry";
 import { filterParamKeys } from "./shared/filter";
 import type { DeliverableViewProps } from "./types";
 
-const groups = [
-  { id: "current", label: "Current version" },
-  { id: "new", label: "New concepts" },
-] as const;
+const groups = [{ id: "versions", label: "Version:" }] as const;
 
 const options = deliverableVariants.map(
   ({ id, group, label, date, description }) => ({

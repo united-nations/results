@@ -7,6 +7,8 @@
  * and the system chart copy it until it moves into @un-eosg/ui.
  */
 
+import { SHOW_SOURCES } from "@/lib/site-variant";
+
 export type SrcKind = "quote" | "data" | "ai" | "repo" | "agent";
 
 /** Same kinds, meanings and colours as Results and Mandates. */
@@ -43,8 +45,10 @@ export const SRC_KINDS: Record<
 
 export const SOURCES_PARAM = "sources";
 
-/** True only for an explicit ?sources=1. */
+/** True only for an explicit ?sources=1, and never outside the extended
+ * profile (config/site-variants.mjs). */
 export function sourcesOn(search: string): boolean {
+  if (!SHOW_SOURCES) return false;
   return new URLSearchParams(search).get(SOURCES_PARAM) === "1";
 }
 
@@ -65,6 +69,8 @@ export type SrcAttrs = Record<`data-src-${string}`, string>;
  */
 export function srcAttrs(kind: SrcKind, from: string, note?: string): SrcAttrs {
   if (!from.trim()) throw new Error(`srcAttrs(${kind}): empty "from"`);
+  // Outside the extended profile the pages carry no source notes.
+  if (!SHOW_SOURCES) return {};
   return {
     "data-src-kind": kind,
     "data-src-from": from,

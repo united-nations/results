@@ -21,7 +21,11 @@ import {
 import { withBasePath } from "@/lib/paths";
 import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import { openGoalsUrl, systemChartUrl } from "@/lib/sister-sites";
-import type { HighlightsSource, OrgResults } from "@/lib/system-results";
+import {
+  withoutResults,
+  type HighlightsSource,
+  type OrgResults,
+} from "@/lib/system-results";
 import {
   byTitle,
   countPhrase,
@@ -68,22 +72,42 @@ function useUrlState() {
 
 const sectionId = (group: Group) => `orgs-${group.id}`;
 
-/** `secretariatTotal`: all Secretariat expenditure on the Secretariat
- * pages (programme budget, formatted), for the note in the UN Secretariat
- * panel that explains why those pages show another total. */
-export function OrganizationsExplorer({
-  secretariatTotal,
-  results,
-  resultReports,
-  highlightsSource,
-}: {
+type ExplorerProps = {
   secretariatTotal: string;
   /** Results and annual report link of each organization. */
   results: OrgResults[];
   /** The report the 2025 results come from, by organization code. */
   resultReports: Record<string, ResultReport>;
   highlightsSource: HighlightsSource;
-}) {
+};
+
+/** `secretariatTotal`: all Secretariat expenditure on the Secretariat
+ * pages (programme budget, formatted), for the note in the UN Secretariat
+ * panel that explains why those pages show another total. The page
+ * version (?orgcard=, OrganizationsSwitcher) decides whether it shows
+ * results at all. */
+export function OrganizationsExplorer(props: ExplorerProps) {
+  return (
+    <WithCardVersion>
+      {(version) => <Explorer {...props} version={version} />}
+    </WithCardVersion>
+  );
+}
+
+function Explorer({
+  secretariatTotal,
+  results: allResults,
+  resultReports,
+  highlightsSource,
+  version,
+}: ExplorerProps & { version: CardVersion }) {
+  /* "No results": no result or highlight anywhere on the page (cards,
+   * panel, search), only the reports and plans. */
+  const showResults = version !== "none";
+  const results = useMemo(
+    () => (showResults ? allResults : allResults.map(withoutResults)),
+    [showResults, allResults],
+  );
   const { lens, goal, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
   /* The panel opens at its results heading when "More results" opened it. */
@@ -139,8 +163,12 @@ export function OrganizationsExplorer({
     updateUrlParams({ org: entity.code });
   };
 
-  const list = (version: CardVersion, members: Entity[], label: string) => (
-    <ul aria-label={label} className={styles.grid}>
+  const list = (members: Entity[], label: string) => (
+    <ul
+      aria-label={label}
+      className={styles.grid}
+      data-no-results={showResults ? undefined : ""}
+    >
       {members.map((entity) => (
         <li key={entity.code}>
           <EntityCard
@@ -148,6 +176,7 @@ export function OrganizationsExplorer({
             goal={goalNumber}
             results={byCode.get(entity.code)}
             version={version}
+            showResults={showResults}
             onOpen={open}
           />
         </li>
@@ -157,17 +186,23 @@ export function OrganizationsExplorer({
 
   return (
     <section
-      aria-label={`What UN organizations report they achieved in ${year}`}
+      aria-label={
+        showResults
+          ? `What UN organizations report they achieved in ${year}`
+          : "UN organizations"
+      }
       className={styles.root}
     >
-      <header className={styles.intro}>
-        <p className={styles.lede}>
-          Results from the {year} annual reports of {withResults.length}{" "}
-          organizations, each linked to the report page it comes from. For{" "}
-          {withHighlightOnly.length} more, a 2024 highlight stands in until we
-          add their {year} results.
-        </p>
-      </header>
+      {showResults && (
+        <header className={styles.intro}>
+          <p className={styles.lede}>
+            Results from the {year} annual reports of {withResults.length}{" "}
+            organizations, each linked to the report page it comes from. For{" "}
+            {withHighlightOnly.length} more, a 2024 highlight stands in until we
+            add their {year} results.
+          </p>
+        </header>
+      )}
 
       <div className={styles.toolbar}>
         <label className={styles.search}>
@@ -177,7 +212,11 @@ export function OrganizationsExplorer({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search a name, acronym or result"
+            placeholder={
+              showResults
+                ? "Search a name, acronym or result"
+                : "Search a name or acronym"
+            }
           />
           {query && (
             <button
@@ -277,53 +316,45 @@ export function OrganizationsExplorer({
         ) : null}
       </div>
 
-      <WithCardVersion>
-        {(version) =>
-          !shown.length ? (
-            <div className={styles.empty}>
-              <p>
-                No organization {goal ? `in ${goal.short.toLowerCase()} ` : ""}
-                matches “{query}”.
-              </p>
-              {goal && (
-                <button
-                  type="button"
-                  className={styles.textButton}
-                  onClick={() => selectGoal(null)}
-                >
-                  Search all organizations
-                </button>
-              )}
-            </div>
-          ) : goal || terms.length ? (
-            list(
-              version,
-              goal ? shown : [...shown].sort(byTitle),
-              "Organizations",
-            )
-          ) : (
-            groupsByLens.system.map((group) => (
-              <section
-                key={group.id}
-                id={sectionId(group)}
-                aria-labelledby={`${sectionId(group)}-title`}
-                className={styles.typeSection}
-                style={toneStyle(group.color)}
-              >
-                <SectionTitle
-                  as="h2"
-                  id={`${sectionId(group)}-title`}
-                  className={styles.typeTitle}
-                >
-                  {group.name}
-                </SectionTitle>
-                <p className={styles.typeDefinition}>{group.description}</p>
-                {list(version, group.members, group.name)}
-              </section>
-            ))
-          )
-        }
-      </WithCardVersion>
+      {!shown.length ? (
+        <div className={styles.empty}>
+          <p>
+            No organization {goal ? `in ${goal.short.toLowerCase()} ` : ""}
+            matches “{query}”.
+          </p>
+          {goal && (
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => selectGoal(null)}
+            >
+              Search all organizations
+            </button>
+          )}
+        </div>
+      ) : goal || terms.length ? (
+        list(goal ? shown : [...shown].sort(byTitle), "Organizations")
+      ) : (
+        groupsByLens.system.map((group) => (
+          <section
+            key={group.id}
+            id={sectionId(group)}
+            aria-labelledby={`${sectionId(group)}-title`}
+            className={styles.typeSection}
+            style={toneStyle(group.color)}
+          >
+            <SectionTitle
+              as="h2"
+              id={`${sectionId(group)}-title`}
+              className={styles.typeTitle}
+            >
+              {group.name}
+            </SectionTitle>
+            <p className={styles.typeDefinition}>{group.description}</p>
+            {list(group.members, group.name)}
+          </section>
+        ))
+      )}
 
       <details className={styles.about}>
         <summary>
@@ -331,25 +362,30 @@ export function OrganizationsExplorer({
           <ChevronDown aria-hidden className={styles.aboutChevron} />
         </summary>
         <ul>
-          <li>
-            The results come from each organization’s latest report (most cover{" "}
-            {year}; the panel names the report), each with the report page it
-            comes from. An AI model wrote each statement from the report text;
-            it was {statementCheck}. Where it is safe, the page shows a short
-            form: the statement without the organization’s name as subject and
-            without the plain “in {year}”. A script checks that only these words
-            went and that the numbers are unchanged; no person has read the
-            short forms yet. The Sources overlay shows the full statement.
-          </li>
-          <li>
-            “2024 highlights” are one sentence each from the organizations’ 2024
-            annual reports, shown as written, without a page reference, until we
-            add their {year} results (
-            <a href={highlightsSource.url} target="_blank" rel="noreferrer">
-              {highlightsSource.attribution}
-            </a>
-            ). The highlights of DPO and UNMAS show under Peacekeeping.
-          </li>
+          {showResults && (
+            <>
+              <li>
+                The results come from each organization’s latest report (most
+                cover {year}; the panel names the report), each with the report
+                page it comes from. An AI model wrote each statement from the
+                report text; it was {statementCheck}. Where it is safe, the page
+                shows a short form: the statement without the organization’s
+                name as subject and without the plain “in {year}”. A script
+                checks that only these words went and that the numbers are
+                unchanged; no person has read the short forms yet. The Sources
+                overlay shows the full statement.
+              </li>
+              <li>
+                “2024 highlights” are one sentence each from the organizations’
+                2024 annual reports, shown as written, without a page reference,
+                until we add their {year} results (
+                <a href={highlightsSource.url} target="_blank" rel="noreferrer">
+                  {highlightsSource.attribution}
+                </a>
+                ). The highlights of DPO and UNMAS show under Peacekeeping.
+              </li>
+            </>
+          )}
           <li>
             An organization is listed under a Goal when it reports work on that
             Goal in its {year} expenditure data to the UN System Chief
@@ -396,6 +432,7 @@ export function OrganizationsExplorer({
         entity={org}
         focus={panelFocus}
         results={byCode}
+        showResults={showResults}
         resultReports={resultReports}
         highlightsSource={highlightsSource}
         secretariatTotal={secretariatTotal}

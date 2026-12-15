@@ -1,15 +1,13 @@
 // Pre-paint versions (site/header-version.ts): ids, defaults, and the
-// inline scripts that set an attribute on <html> before the first paint.
+// inline script that sets an attribute on <html> before the first paint.
 // Owner, 10 Dec 2026: header B is the only header (no ?header=), each
-// area keeps its own colour (no ?areas=), and the Results page is white
-// by default (?bg=tint keeps the tinted bands).
+// area keeps its own colour (no ?areas=). Owner, 15 Dec 2026: the Results
+// page is always white (no ?bg=), and panel style A is gone (?panel=b|c).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 import {
-  backgroundScript,
-  backgroundSwitch,
   panelStyleScript,
   panelStyleSwitch,
   retiredSwitchParams,
@@ -46,78 +44,69 @@ function run(script, search, storage = {}, { storageThrows = false } = {}) {
   return { attributes, errors, storage };
 }
 
-test("the switches: background and panels; header, areas and home are gone", () => {
+test("the switches: panels only; header, areas, home and bg are gone", () => {
   assert.deepEqual(
     siteSwitches.map((choice) => choice.param),
-    ["bg", "panel"],
+    ["panel"],
   );
-  assert.deepEqual(retiredSwitchParams, ["header", "areas", "home"]);
+  assert.deepEqual(retiredSwitchParams, ["header", "areas", "home", "bg"]);
   const source = readFileSync("src/components/site/header-version.ts", "utf8");
   assert.doesNotMatch(
     source,
-    /headerSwitch|areaColourSwitch|homeSwitch|data-areas|data-home|persist/,
+    /headerSwitch|areaColourSwitch|homeSwitch|backgroundSwitch|data-areas|data-home|persist/,
   );
   const version = readFileSync("src/components/site/HeaderVersion.tsx", "utf8");
-  assert.doesNotMatch(version, /headerScript|areaColourScript|homeScript/);
-});
-
-test("background: white is the default, tint is the option", () => {
-  assert.deepEqual(
-    backgroundSwitch.versions.map((version) => version.id),
-    ["white", "tint"],
+  assert.doesNotMatch(
+    version,
+    /headerScript|areaColourScript|homeScript|backgroundScript/,
   );
-  assert.equal(backgroundSwitch.defaultId, "white");
-  assert.equal(backgroundSwitch.attribute, "data-bg");
 });
 
-test("?bg= sets the attribute and keeps the choice", () => {
-  const result = run(backgroundScript, "?bg=tint");
-  assert.equal(result.attributes["data-bg"], "tint");
+test("?panel= sets the attribute and keeps the choice", () => {
+  const result = run(panelStyleScript, "?panel=c");
+  assert.equal(result.attributes["data-panel"], "c");
   assert.deepEqual(result.errors, []);
-  assert.equal(result.storage["results-bg"], "tint");
+  assert.equal(result.storage["results-panel"], "c");
 });
 
 test("the stored choice applies when the URL has none", () => {
-  const result = run(backgroundScript, "", { "results-bg": "tint" });
-  assert.equal(result.attributes["data-bg"], "tint");
+  const result = run(panelStyleScript, "", { "results-panel": "c" });
+  assert.equal(result.attributes["data-panel"], "c");
   assert.deepEqual(result.errors, []);
 });
 
-test("nothing chosen: no attribute, so the CSS default (white) shows", () => {
-  const result = run(backgroundScript, "?view=n5-finder&header=a&areas=blue");
+test("nothing chosen: no attribute, so the CSS default (B) shows", () => {
+  const result = run(panelStyleScript, "?view=n5-finder&header=a&bg=tint");
   assert.deepEqual(result.attributes, {});
   assert.deepEqual(result.errors, []);
 });
 
-test("an unknown value is reported, not applied", () => {
-  const result = run(backgroundScript, "?bg=x", { "results-bg": "tint" });
-  assert.equal(result.attributes["data-bg"], "tint");
+test("an unknown value is reported, not applied (also the retired A)", () => {
+  const result = run(panelStyleScript, "?panel=a", { "results-panel": "c" });
+  assert.equal(result.attributes["data-panel"], "c");
   assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /Background version: unknown \?bg="x"/);
-  const stored = run(backgroundScript, "", { "results-bg": "x" });
-  assert.equal(stored.attributes["data-bg"], undefined);
-  assert.match(stored.errors[0], /unknown stored value "x"/);
+  assert.match(result.errors[0], /Panels version: unknown \?panel="a"/);
+  const stored = run(panelStyleScript, "", { "results-panel": "a" });
+  assert.equal(stored.attributes["data-panel"], undefined);
+  assert.match(stored.errors[0], /unknown stored value "a"/);
 });
 
 test("a storage that throws is reported; the URL value still applies", () => {
-  const result = run(backgroundScript, "?bg=tint", {}, { storageThrows: true });
-  assert.equal(result.attributes["data-bg"], "tint");
+  const result = run(panelStyleScript, "?panel=c", {}, { storageThrows: true });
+  assert.equal(result.attributes["data-panel"], "c");
   assert.equal(result.errors.length, 1);
   assert.match(result.errors[0], /cannot be stored/);
 });
 
-test("CSS: white unless ?bg=tint; the section header has no versions", () => {
+test("CSS: the Results page is white, with no background versions", () => {
   const stories = readFileSync(
     "src/components/variants/n6-stories/stories.module.css",
     "utf8",
   );
-  assert.match(
-    stories,
-    /:global\(html:not\(\[data-bg="tint"\]\)\) \.band \{\s+background: transparent;/,
-  );
-  assert.doesNotMatch(stories, /data-bg="white"/);
+  assert.match(stories, /\.band \{\s+background: transparent;/);
+  assert.doesNotMatch(stories, /data-bg/);
   const css = readFileSync("src/app/globals.css", "utf8");
-  assert.doesNotMatch(css, /data-header|data-areas/);
+  assert.doesNotMatch(css, /data-header|data-areas|data-bg/);
   // No hidden repeat titles any more: the view titles that repeated the
   // page h1 are gone with header A.
   assert.doesNotMatch(css, /data-page-title="repeat"/);
@@ -153,28 +142,33 @@ test("the template layout lets the script change <html>", () => {
   );
 });
 
-test("r11: ?panel=a|b|c is a pre-paint switch; copied links drop the versions", () => {
+test("?panel=b|c is a pre-paint switch; copied links drop the versions", () => {
   assert.deepEqual(
     panelStyleSwitch.versions.map((version) => version.id),
-    ["a", "b", "c"],
+    ["b", "c"],
   );
   assert.equal(panelStyleSwitch.defaultId, "b");
   assert.equal(panelStyleSwitch.attribute, "data-panel");
   const version = readFileSync("src/components/site/HeaderVersion.tsx", "utf8");
-  assert.match(version, /<InlineScript html=\{backgroundScript\} \/>/);
   assert.match(version, /<InlineScript html=\{panelStyleScript\} \/>/);
-  assert.match(backgroundScript, /"bg"/);
   assert.match(panelStyleScript, /"panel"/);
   // Old links may still carry the retired keys: a copied link drops them.
-  assert.ok(versionParams.includes("header"));
-  assert.ok(versionParams.includes("areas"));
+  for (const key of ["header", "areas", "bg"])
+    assert.ok(versionParams.includes(key), key);
   assert.equal(
     withoutVersionParams(
       "https://x.org/secretariat/results/?q=water&bg=white&result=r1&panel=c&header=a&areas=blue&home=sister&sources=1",
     ),
     "https://x.org/secretariat/results/?q=water&result=r1",
   );
+  for (const file of [
+    "src/components/look/panel-kit.module.css",
+    "src/components/look/panel.module.css",
+    "src/components/variants/n6-stories/budget.module.css",
+  ]) {
+    const css = readFileSync(file, "utf8");
+    assert.doesNotMatch(css, /data-panel="a"/, file);
+  }
   const kit = readFileSync("src/components/look/panel-kit.module.css", "utf8");
   assert.match(kit, /:global\(html\[data-panel="c"\]\) \.sections > \*/);
-  assert.match(kit, /:global\(html\[data-panel="a"\]\) \.factValue/);
 });

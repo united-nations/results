@@ -260,6 +260,13 @@ export type OrgResults = {
   results2025: ExtractedResult[];
 };
 
+/** The organization without its 2025 results and 2024 highlights: only
+ * the report links stay (the "No results" version of the Organizations
+ * page, and the only data the public profile sends to the browser). */
+export function withoutResults(org: OrgResults): OrgResults {
+  return { ...org, highlights2024: [], lead: null, results2025: [] };
+}
+
 /** Joins the data files by card code. Throws when a card has no report row
  * or a highlight or result points to an unknown card or row. */
 export function joinSystemResults({

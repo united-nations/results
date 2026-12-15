@@ -113,15 +113,15 @@ test("row counts come from the source data", () => {
   const system = read("data/system-results-2025.json");
   const reviewed = system.results.filter(({ reviewed }) => reviewed);
   assert.equal(
-    table("system-organizations", "organizations").rows.length,
+    table("system-organization-results", "organizations").rows.length,
     read("data/system-entities.json").entities.length,
   );
   assert.equal(
-    table("system-organizations", "results").rows.length,
+    table("system-organization-results", "results").rows.length,
     reviewed.length,
   );
   assert.equal(
-    table("system-organizations", "resultFigures").rows.length,
+    table("system-organization-results", "resultFigures").rows.length,
     reviewed.reduce((n, { metrics }) => n + metrics.length, 0),
   );
   const manifest = read("public/data/uninfo/plans/manifest.json");
@@ -192,13 +192,22 @@ test("keys are unique and every foreign key resolves", () => {
     deliverables,
   );
   const orgs = unique(
-    "system-organizations",
+    "system-organization-results",
     "organizations",
     "organizationCode",
   );
-  const orgResults = unique("system-organizations", "results", "resultId");
-  resolves("system-organizations", "results", "organizationCode", orgs);
-  resolves("system-organizations", "resultFigures", "resultId", orgResults);
+  const orgResults = unique(
+    "system-organization-results",
+    "results",
+    "resultId",
+  );
+  resolves("system-organization-results", "results", "organizationCode", orgs);
+  resolves(
+    "system-organization-results",
+    "resultFigures",
+    "resultId",
+    orgResults,
+  );
   const countries = unique("country-teams", "countryTeams", "countryCode");
   resolves("country-teams", "evaluations", "countryCode", countries);
 });
@@ -223,7 +232,7 @@ test("no money: no monetary column, unit or wording in any file", () => {
     for (const line of text) assert.doesNotMatch(line, money, id);
   }
   assert.ok(
-    !table("system-organizations", "organizations").columns.some(
+    !table("system-organization-results", "organizations").columns.some(
       ({ key }) => key === "mainGoal",
     ),
   );
@@ -274,11 +283,11 @@ test("texts: no forbidden words; the AI note; licences said, not made up", () =>
     "Extracted from the annual reports with an AI model and checked against the report text in a second AI pass; not checked by a person.",
   );
   assert.ok(
-    sets["system-organizations"].about.notes.some((note) =>
+    sets["system-organization-results"].about.notes.some((note) =>
       note.includes(aiExtractionNote),
     ),
   );
-  for (const id of ["system-organizations", "country-teams"])
+  for (const id of ["system-organization-results", "country-teams"])
     assert.match(sets[id].about.licence, /licence: see the source/i);
   assert.match(sets["secretariat-results"].about.licence, /MIT/);
 });
@@ -506,7 +515,7 @@ test("the download pill, its menu and the no-script links", async () => {
 });
 
 test("no text claims a person checked the AI extraction", () => {
-  const set = sets["system-organizations"];
+  const set = sets["system-organization-results"];
   const text = JSON.stringify(set);
   assert.doesNotMatch(text, /second reader|reader's|by the reader/i);
   const verifiers = new Set(
@@ -525,12 +534,12 @@ test("result figures: the full number; the printed text stays", () => {
   assert.equal(fullValue(293, "293"), 293);
   assert.equal(fullValue(null, "about a million"), null);
   assert.throws(() => fullValue(1, "1 million of 2 billion"));
-  const row = table("system-organizations", "resultFigures").rows.find(
+  const row = table("system-organization-results", "resultFigures").rows.find(
     ({ resultId, valueAsPrinted }) =>
       resultId === "FAO-2025-01" && valueAsPrinted === "26.6 million",
   );
   assert.equal(row.value, 26_600_000);
-  const result = table("system-organizations", "results").rows[0];
+  const result = table("system-organization-results", "results").rows[0];
   assert.equal(typeof result.organization, "string");
   assert.ok(result.organization.length > 0);
 });

@@ -2,10 +2,9 @@
 
 import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { SHOW_VERSIONS } from "@/lib/site-variant";
 import { InlineScript } from "./InlineScript";
 import {
-  backgroundScript,
-  backgroundSwitch,
   panelStyleScript,
   panelStyleSwitch,
   siteSwitches,
@@ -36,12 +35,18 @@ function stored(choice: SiteSwitch) {
   }
 }
 
-/** The inline scripts that set the pre-paint versions (Results
- * background, panel style) before the first paint. In
+/** The inline script that sets the pre-paint version (panel style)
+ * before the first paint (extended profile only). In
  * development, React's Strict Mode
  * remount resets the attributes of <html>; the layout effect sets them
  * again (no-op in production, where the scripts already set them). */
 export function HeaderVersionScript() {
+  // Outside the extended profile no attribute is set: CSS shows the
+  // default version of each switch.
+  return SHOW_VERSIONS ? <VersionScripts /> : null;
+}
+
+function VersionScripts() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     for (const choice of siteSwitches) {
@@ -60,7 +65,6 @@ export function HeaderVersionScript() {
   }, []);
   return (
     <>
-      <InlineScript html={backgroundScript} />
       <InlineScript html={panelStyleScript} />
     </>
   );
@@ -159,12 +163,11 @@ function SiteSwitchGroup({ choice }: { choice: SiteSwitch }) {
 }
 
 const byParam: Record<SiteSwitchParam, SiteSwitch> = {
-  bg: backgroundSwitch,
   panel: panelStyleSwitch,
 };
 
 /** The radio groups of the pre-paint switches named in `params`, in that
- * order (?bg=, ?panel=). */
+ * order (?panel=). */
 export function SiteSwitches({
   params,
 }: {

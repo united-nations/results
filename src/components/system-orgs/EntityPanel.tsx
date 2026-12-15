@@ -72,6 +72,7 @@ export function EntityPanel({
   entity,
   focus,
   results,
+  showResults,
   resultReports,
   highlightsSource,
   secretariatTotal,
@@ -81,6 +82,8 @@ export function EntityPanel({
   focus: "results" | null;
   /** Results of the organization shown (by code). */
   results: ReadonlyMap<string, OrgResults>;
+  /** False: the "No results" version, no results section. */
+  showResults: boolean;
   /** The report the 2025 results come from, by code. */
   resultReports: Readonly<Record<string, ResultReport>>;
   highlightsSource: HighlightsSource;
@@ -131,13 +134,15 @@ export function EntityPanel({
     >
       <PanelSections>
         <About entity={shown} results={own} />
-        <ResultsSection
-          entity={shown}
-          results={own}
-          report={resultReports[shown.code]}
-          highlightsSource={highlightsSource}
-          headingRef={resultsHeading}
-        />
+        {showResults && (
+          <ResultsSection
+            entity={shown}
+            results={own}
+            report={resultReports[shown.code]}
+            highlightsSource={highlightsSource}
+            headingRef={resultsHeading}
+          />
+        )}
         <DepartmentReports results={own} />
         <Elsewhere entity={shown} secretariatTotal={secretariatTotal} />
       </PanelSections>

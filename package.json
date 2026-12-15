@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/prune-site-variant.mjs",
     "start": "serve out -l 3000",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

@@ -19,9 +19,9 @@
  * Long text: `PanelReadMore` – one rule for every long text of every
  * panel (over about 400 characters: clipped to 4 lines + "Read more").
  *
- * Body style: `?panel=a|b|c` (html[data-panel], site/header-version.ts):
- * A warm body with white cards, B plain white with dividers (default),
- * C white with bordered boxes. CSS only (panel-kit.module.css).
+ * Body style: `?panel=b|c` (html[data-panel], site/header-version.ts):
+ * B plain white with dividers (default; the only style of the public
+ * profile), C white with bordered boxes. CSS only (panel-kit.module.css).
  *
  * Link glyph rule: a link inside the site has a chevron (ChevronRight);
  * a link that leaves the site (reports, PDFs, Open UN, Mandates, System
@@ -319,8 +319,7 @@ export function PanelMeta({
 }
 
 /** A row of one to three facts, no boxes: label at meta size, then the
- * value at body size 600 (r11, `?panel=b|c`; `?panel=a`: value 32 px
- * light over the label), an optional link under it. Thin rules between facts; one
+ * value at body size 600 (r11), an optional link under it. Thin rules between facts; one
  * column under 30rem. Children: `PanelFact`s. */
 export function PanelFacts({
   children,

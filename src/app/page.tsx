@@ -7,7 +7,9 @@ import { HomeFeatured } from "@/components/home/HomeFeatured";
 import { HomeShortcuts } from "@/components/home/HomeShortcuts";
 import { homeData } from "@/components/home/home-data";
 import { PrototypeBar } from "@/components/prototype/PrototypeBar";
+import { ComingSoon } from "@/components/home/ComingSoon";
 import styles from "@/components/home/home.module.css";
+import { SHOW_PORTAL } from "@/lib/site-variant";
 import {
   chairReportResults,
   openUN,
@@ -19,6 +21,13 @@ import {
 export const metadata: Metadata = { title: "Home" };
 
 export default function Home() {
+  // Placeholder profile: the announcement only (config/site-variants.mjs).
+  if (!SHOW_PORTAL)
+    return (
+      <SiteShell activeHref="/">
+        <ComingSoon />
+      </SiteShell>
+    );
   const data = homeData();
   return (
     <SiteShell

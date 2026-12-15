@@ -5,6 +5,7 @@ import { HomeEntry } from "./HomeEntry";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
 import { HOME_COPY } from "./sources";
+import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
 
 /** Under the hero: the UN System in one warm band. First the big numbers
  * and the ways in, then the 17 Goals as square tiles in their official
@@ -60,8 +61,15 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           <HomeEntry
             primary
             href="/system/organizations/"
-            title="Organizations and their results"
-            text={`What each organization reports it achieved in ${system.year}, with its annual report`}
+            {...(SHOW_ORG_RESULTS
+              ? {
+                  title: "Organizations and their results",
+                  text: `What each organization reports it achieved in ${system.year}, with its annual report`,
+                }
+              : {
+                  title: "Organizations and their reports",
+                  text: "What each organization does, with its annual report and plans",
+                })}
           />
           <HomeEntry
             href="/system/country-teams"

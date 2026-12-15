@@ -10,6 +10,7 @@ import {
   type SiteSwitchParam,
 } from "@/components/site/header-version";
 import { carryParams } from "@/lib/carry-params";
+import { SHOW_VERSIONS } from "@/lib/site-variant";
 import { cn } from "@/lib/utils";
 
 export type PrototypeOption = {
@@ -39,7 +40,9 @@ export function useVariantSelection<T extends { id: string }>(
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const requested = params.get(param);
+  // Outside the extended profile each page has one version, its default:
+  // the URL cannot select another (config/site-variants.mjs).
+  const requested = SHOW_VERSIONS ? params.get(param) : null;
   const active =
     options.find((option) => option.id === requested) ??
     // Undefined only for a bar without versions (options: []).
@@ -204,8 +207,10 @@ function BarView({
   );
 }
 
-/** A dark band above the site header: tooling, not part of the page. */
+/** A dark band above the site header: tooling, not part of the page.
+ * Extended profile only. */
 export function PrototypeBar(props: BarProps) {
+  if (!SHOW_VERSIONS) return null;
   const fallback = props.options.find(
     (option) => option.id === props.defaultId,
   );

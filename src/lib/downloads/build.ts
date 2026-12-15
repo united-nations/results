@@ -3,7 +3,10 @@
 import type { DownloadFormat, DownloadSetId } from "./catalogue";
 import { countryTeamsSet } from "./country-teams";
 import { mainTable, toCsv, toJson } from "./formats";
-import { systemOrganizationsSet } from "./organizations";
+import {
+  systemOrganizationResultsSet,
+  systemOrganizationsSet,
+} from "./organizations";
 import {
   secretariatDeliverablesSet,
   secretariatResultsSet,
@@ -15,6 +18,7 @@ const builders: Record<DownloadSetId, () => DownloadSet> = {
   "secretariat-results": secretariatResultsSet,
   "secretariat-deliverables": secretariatDeliverablesSet,
   "system-organizations": systemOrganizationsSet,
+  "system-organization-results": systemOrganizationResultsSet,
   "country-teams": countryTeamsSet,
 };
 

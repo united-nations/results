@@ -1019,7 +1019,10 @@ test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one 
   // No "Rotating results" version.
   assert.equal(existsSync("src/components/system-orgs/Rotation.tsx"), false);
   const switcher = read("src/components/system-orgs/OrganizationsSwitcher.tsx");
-  assert.match(switcher, /export type CardVersion = "one" \| "browse";/);
+  assert.match(
+    switcher,
+    /export type CardVersion = "none" \| "one" \| "browse";/,
+  );
   assert.doesNotMatch(switcher, /id: "live"|label: "Rotating results"/);
   const explorer = read("src/components/system-orgs/OrganizationsExplorer.tsx");
   assert.doesNotMatch(explorer, /Rotation|RotatingIf/);
@@ -1198,7 +1201,7 @@ test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= sw
   assert.match(page, /<div className=\{styles\.homePage\}>/);
   assert.match(
     read("src/components/variants/ResultsPrototypeBar.tsx"),
-    /const switches = \["bg", "panel"\] as const;/,
+    /const switches = \["panel"\] as const;/,
   );
   assert.match(
     read("src/components/prototype/PrototypeBar.tsx"),

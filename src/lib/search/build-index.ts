@@ -32,6 +32,7 @@ import {
   programmeUnitKey,
 } from "@/lib/secretariat-context";
 import { systemResults } from "@/lib/system-results-data";
+import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
 import { m49CountryRegions } from "@/lib/m49-regions";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
 import { taggedEntities } from "@/lib/tagged-budget-results";
@@ -547,15 +548,17 @@ export function buildSearchIndex(): SearchIndex {
       targets: [[ORGANIZATIONS, "org", entity.code, "Organizations"]],
     });
   }
-  for (const org of systemResults)
-    for (const result of org.results2025)
-      records.push({
-        id: `orgresult:${result.id}`,
-        type: "orgResult",
-        label: result.statement,
-        context: `${org.code} · 2025 annual report`,
-        targets: [[ORGANIZATIONS, "org", org.code, "Organizations"]],
-      });
+  // Organization results: extended profile only (config/site-variants.mjs).
+  if (SHOW_ORG_RESULTS)
+    for (const org of systemResults)
+      for (const result of org.results2025)
+        records.push({
+          id: `orgresult:${result.id}`,
+          type: "orgResult",
+          label: result.statement,
+          context: `${org.code} · 2025 annual report`,
+          targets: [[ORGANIZATIONS, "org", org.code, "Organizations"]],
+        });
 
   // ---- Places: countries, regions, subregions ----------------------------
   records.push(...placeRecords(rows));

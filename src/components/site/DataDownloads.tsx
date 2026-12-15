@@ -41,6 +41,8 @@ const contents: Record<
   "secretariat-deliverables": (rows) =>
     `All ${n(rows.deliverables)} deliverables of the proposed programme budget for 2027 (planned and actual 2025, planned 2026 and 2027), with the offices and subprogrammes.`,
   "system-organizations": (rows) =>
+    `${n(rows.organizations)} organizations with their annual reports, strategic plans and results frameworks.`,
+  "system-organization-results": (rows) =>
     `${n(rows.organizations)} organizations with their annual reports, and ${n(rows.results)} results from their 2025 annual reports, with the figures of each result.`,
   "country-teams": (rows) =>
     `${n(rows.countryTeams)} countries with their current framework, the UN INFO and UNSDG links, and ${n(rows.evaluations)} framework evaluations.`,
@@ -121,8 +123,8 @@ export function DataDownloads({ set }: { set: DownloadSetId }) {
         options={options}
         note={
           <>
-            {contents[set](entry.rows)} Filters on this page do not change
-            the files. Data version: {entry.dataVersion}.
+            {contents[set](entry.rows)} Filters on this page do not change the
+            files. Data version: {entry.dataVersion}.
           </>
         }
       />

@@ -1,6 +1,9 @@
-/* The UN System organizations download set: the organizations (the CEB
- * 2025 statistics), their results from the 2025 annual reports and the figures
- * of those results. The files hold no monetary amounts. */
+/* The UN System organizations download sets. "system-organizations": the
+ * organizations (the CEB 2025 statistics) with their reports and plans;
+ * the only set of the Organizations page on the public profile.
+ * "system-organization-results": the same, and their results from the 2025
+ * annual reports with the figures of those results (extended profile
+ * only). The files hold no monetary amounts. */
 import { categoryLabel, plainName } from "@/components/system-orgs/model";
 import { openOrganizationUrl } from "@/lib/sister-sites";
 import {
@@ -99,7 +102,7 @@ export function fullValue(value: number | null, printed: string) {
   return Math.round(value * scales[words[0]] * 1000) / 1000;
 }
 
-export function systemOrganizationsSet(): DownloadSet {
+export function systemOrganizationResultsSet(): DownloadSet {
   const sources = extractedFile.sources as unknown as (ExtractedSource & {
     report: { title: string };
     extraction: { verifiedOn: string };
@@ -442,5 +445,34 @@ export function systemOrganizationsSet(): DownloadSet {
         rows: figures,
       },
     ],
+  };
+}
+
+/** The organizations with their reports and plans, without results: the
+ * "Organizations" table of the results set without its "Results" count. */
+export function systemOrganizationsSet(): DownloadSet {
+  const full = systemOrganizationResultsSet();
+  const table = full.tables.find(({ key }) => key === "organizations");
+  if (!table) throw new Error("system-organization-results: no organizations");
+  const columns = table.columns.filter(({ key }) => key !== "results");
+  if (columns.length !== table.columns.length - 1)
+    throw new Error("system-organization-results: no results column");
+  const rows = table.rows.map((row) => {
+    const { results: _count, ...rest } = row;
+    void _count;
+    return rest;
+  });
+  return {
+    main: "organizations",
+    about: {
+      title: full.about.title,
+      summary: `${rows.length} UN System organizations with their annual reports, strategic plans and results frameworks. Filters on the website do not change this file.`,
+      source: `UN System Chief Executives Board for Coordination (CEB) statistics for ${snapshot.year}, as published by the UN Transparency Portal data (${snapshot.source}).`,
+      licence: full.about.licence,
+      dataVersion: `CEB ${snapshot.year}`,
+      generated: full.about.generated,
+      notes: [full.about.notes[0]],
+    },
+    tables: [{ ...table, columns, rows }],
   };
 }
