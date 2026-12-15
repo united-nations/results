@@ -19,12 +19,12 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
     [
       "data/system-entities.json → entities.length",
       system.organizations.toLocaleString("en"),
-      "UN System organizations: funds, programmes, specialized agencies and the UN Secretariat",
+      "UN organizations, including the UN Secretariat, funds, programmes and specialized agencies",
     ],
     [
       "public/data/uninfo/plans/manifest.json (latest plan per country)",
       teams.countries.toLocaleString("en"),
-      "countries and territories with a UN country-team plan",
+      "countries and territories with a UN country team plan on UN INFO",
     ],
   ];
   return (

@@ -7,6 +7,7 @@ import {
 } from "@/lib/downloads/catalogue";
 import manifest from "@/lib/downloads/manifest.json";
 import { withBasePath } from "@/lib/paths";
+import { SHOW_PREVIEW } from "@/lib/site-variant";
 
 /* Sizes, row counts and the data version come from
  * src/lib/downloads/manifest.json (scripts/write-downloads-manifest.mjs;
@@ -45,7 +46,9 @@ const contents: Record<
   "system-organization-results": (rows) =>
     `${n(rows.organizations)} organizations with their annual reports, and ${n(rows.results)} results from their 2025 annual reports, with the figures of each result.`,
   "country-teams": (rows) =>
-    `${n(rows.countryTeams)} countries with their current framework, the UN INFO and UNSDG links, and ${n(rows.evaluations)} framework evaluations.`,
+    // Evaluations: extended only (SHOW_PREVIEW), as on the page. The one
+    // manifest is written in the extended profile.
+    `${n(rows.countryTeams)} countries with their current framework${SHOW_PREVIEW ? `, the UN INFO and UNSDG links, and ${n(rows.evaluations)} framework evaluations` : " and the UN INFO and UNSDG links"}.`,
 };
 
 const formats: {

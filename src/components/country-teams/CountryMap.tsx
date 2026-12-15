@@ -27,7 +27,7 @@ import {
 } from "./data";
 import styles from "./country-teams.module.css";
 
-/** Map of the countries and territories with a Cooperation Framework on UN
+/** Map of the countries and territories with a UN country team plan on UN
  * INFO: one colour, stripes mark a framework shared by several countries, a
  * ring marks indicator results on this page. No money (owner, 15 Dec 2026).
  * Pointer only; the country search gives the same choices by keyboard. */
@@ -136,7 +136,7 @@ export function CountryMap({
         viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
         className="block h-auto w-full"
         role="img"
-        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a Cooperation Framework on UN INFO${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
+        aria-label={`Map of ${Object.keys(manifest.countries).length} countries and territories with a UN country team plan on UN INFO${region ? `, zoomed to ${region}` : ""}. Use the country search to choose a country.`}
         onPointerMove={(event) => {
           const target = (event.target as Element).closest("[data-iso]");
           const code = target?.getAttribute("data-iso");
@@ -302,7 +302,7 @@ export function MapLegend({
           className="size-3 rounded-sm"
           style={{ background: frameworkColor }}
         />
-        Cooperation Framework on UN INFO
+        UN country team plan on UN INFO
       </span>
       <span className="flex items-center gap-1.5">
         <span
@@ -312,7 +312,7 @@ export function MapLegend({
             background: `repeating-linear-gradient(45deg, ${frameworkColor} 0 3px, #e3e9ed 3px 5px)`,
           }}
         />
-        One Cooperation Framework for several countries
+        Plan for several countries
       </span>
       {indicators && (
         <span className="flex items-center gap-1.5">
@@ -329,7 +329,7 @@ export function MapLegend({
           className="size-3 rounded-sm"
           style={{ background: noFrameworkColor }}
         />
-        No Cooperation Framework on UN INFO
+        No plan on UN INFO
       </span>
     </div>
   );

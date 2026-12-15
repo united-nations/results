@@ -192,7 +192,7 @@ export function CountryResultsFrameworks({
     <div className="min-w-0">
       <section
         ref={explorer}
-        aria-label="Cooperation Frameworks of the UN country teams"
+        aria-label="Plans of the UN country teams on UN INFO"
         className="scroll-mt-24"
       >
         {/* The page lead introduces the map; no second intro text and
@@ -202,14 +202,14 @@ export function CountryResultsFrameworks({
               under the figure. */}
           <div className="flex flex-col-reverse">
             <dt className="mt-1 text-sm text-muted-foreground">
-              countries and territories with a Cooperation Framework on UN INFO
+              countries and territories with a UN country team plan on UN INFO
             </dt>
             <dd className={textStyles.figure}>{entries.length}</dd>
           </div>
           {entry && (
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
-                latest Cooperation Frameworks; some cover several countries
+                latest plans; some cover several countries
               </dt>
               <dd className={textStyles.figure}>{currentPlans}</dd>
             </div>
@@ -279,8 +279,8 @@ export function CountryResultsFrameworks({
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
         >
-          Select a country above — in the search or on the map — to see its
-          Cooperation Framework{inPanel ? "" : " here"}.
+          Select a country above — in the search or on the map — to see its plan
+          {inPanel ? "" : " here"}.
         </p>
       )}
       {selected && inPanel && (

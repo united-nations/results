@@ -37,6 +37,8 @@ export function CountrySearch({
         Number(!normalizeSearchText(b.name).startsWith(terms)),
     );
   const current = Math.min(active, Math.max(matches.length - 1, 0));
+  const empty = open && matches.length === 0;
+  const emptyText = `No country or territory with a UN country team plan on UN INFO matches “${query}”. UN country teams work in programme countries; most high-income countries have none.`;
 
   function choose(option: Option) {
     onSelect(option.code);
@@ -107,7 +109,7 @@ export function CountrySearch({
         <ul
           id={`${id}-list`}
           role="listbox"
-          aria-label="Countries and territories with a Cooperation Framework"
+          aria-label="Countries and territories with a UN country team plan on UN INFO"
           className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-[var(--radius-card)] bg-white p-1.5 shadow-[var(--shadow-lift)]"
         >
           {matches.map((option, index) => (
@@ -142,10 +144,14 @@ export function CountrySearch({
           ))}
         </ul>
       )}
-      {open && matches.length === 0 && (
+      {/* Always mounted, so screen readers announce the text when it
+          fills; the visible box repeats it with the site search button. */}
+      <p role="status" className="sr-only">
+        {empty ? emptyText : ""}
+      </p>
+      {empty && (
         <div
           id={`${id}-list`}
-          role="status"
           // Keep focus in the input while the pointer clicks the button.
           onMouseDown={(event) => event.preventDefault()}
           onBlur={(event) => {
@@ -153,10 +159,8 @@ export function CountrySearch({
           }}
           className="absolute inset-x-0 top-full z-30 mt-2 space-y-3 rounded-[var(--radius-card)] bg-white p-4 text-sm shadow-[var(--shadow-lift)]"
         >
-          <p className="text-muted-foreground">
-            No country or territory with a Cooperation Framework on UN INFO
-            matches “{query}”. UN country teams work in programme countries;
-            most high-income countries have none.
+          <p aria-hidden="true" className="text-muted-foreground">
+            {emptyText}
           </p>
           <SearchEverywhereButton query={query} />
         </div>

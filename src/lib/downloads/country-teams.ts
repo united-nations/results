@@ -1,10 +1,12 @@
 /* The UN country teams download set (minimal): one row per country with
- * its current framework and its reporting links, plus the framework
- * evaluations. No monetary amounts. The UN INFO annual file
+ * its current framework and its reporting links, plus (extended profile
+ * only, SHOW_PREVIEW, as on the page) the framework evaluations. No
+ * monetary amounts. The UN INFO annual file
  * (annual-expenditure-2025.json) gives only the framework workspaces, the
  * countries of each framework, the year and the retrieval date. */
 import { countryRegion, unName } from "@/components/country-teams/data";
 import { reportingLinks } from "@/components/country-teams/links";
+import { SHOW_PREVIEW } from "@/lib/site-variant";
 import type { UninfoManifest } from "@/lib/uninfo";
 import manifestFile from "../../../public/data/uninfo/plans/manifest.json";
 import annual from "../../../public/data/uninfo/annual-expenditure-2025.json";
@@ -123,9 +125,11 @@ export function countryTeamsSet(): DownloadSet {
         uninfoLink: reportingLinks(code, plan.workspace_id).uninfo,
         unsdgPage: reportingLinks(code, plan.workspace_id).unsdg,
         website: reportingLinks(code, plan.workspace_id).website,
-        evaluations: evaluation
-          ? evaluation.current.length + evaluation.previous.length
-          : 0,
+        ...(SHOW_PREVIEW && {
+          evaluations: evaluation
+            ? evaluation.current.length + evaluation.previous.length
+            : 0,
+        }),
       };
     })
     .sort((a, b) => String(a.country).localeCompare(String(b.country)));
@@ -171,7 +175,7 @@ export function countryTeamsSet(): DownloadSet {
   const retrieved = annual.retrieved_at.slice(0, 10);
   const dates = [
     retrieved,
-    evaluationsFile.retrievedAt.slice(0, 10),
+    ...(SHOW_PREVIEW ? [evaluationsFile.retrievedAt.slice(0, 10)] : []),
     linksFile.retrievedAt.slice(0, 10),
   ].sort();
 
@@ -179,8 +183,8 @@ export function countryTeamsSet(): DownloadSet {
     main: "countryTeams",
     about: {
       title: `UN country teams – ${annual.year}`,
-      summary: `${countries.length} countries with a UN country team framework in UN INFO: the current framework, the reporting links, and ${evaluationRows.length} framework evaluations. Filters on the website do not change this file.`,
-      source: `UN INFO (uninfo.org): frameworks, retrieved ${retrieved}. Evaluations: UNSDG key documents (unsdg.un.org), retrieved ${evaluationsFile.retrievedAt.slice(0, 10)}. Links checked ${linksFile.retrievedAt.slice(0, 10)}.`,
+      summary: `${countries.length} countries with a UN country team framework in UN INFO: the current framework, the reporting links${SHOW_PREVIEW ? `, and ${evaluationRows.length} framework evaluations` : ""}. Filters on the website do not change this file.`,
+      source: `UN INFO (uninfo.org): frameworks, retrieved ${retrieved}.${SHOW_PREVIEW ? ` Evaluations: UNSDG key documents (unsdg.un.org), retrieved ${evaluationsFile.retrievedAt.slice(0, 10)}.` : ""} Links checked ${linksFile.retrievedAt.slice(0, 10)}.`,
       licence: "Licence: see the source (UN INFO and UNSDG).",
       dataVersion: `UN INFO ${annual.year}, retrieved ${retrieved}`,
       generated: dates.at(-1)!,
@@ -251,62 +255,70 @@ export function countryTeamsSet(): DownloadSet {
             "url",
             "The country team's website (only links that answered when checked).",
           ),
-          column(
-            "evaluations",
-            "Evaluations",
-            "number",
-            "Number of evaluations in the sheet “Evaluations”.",
-          ),
+          ...(SHOW_PREVIEW
+            ? [
+                column(
+                  "evaluations",
+                  "Evaluations",
+                  "number",
+                  "Number of evaluations in the sheet “Evaluations”.",
+                ),
+              ]
+            : []),
         ],
         rows: countries,
       },
-      {
-        key: "evaluations",
-        sheet: "Evaluations",
-        description: "One row per framework evaluation of a country.",
-        columns: [
-          column(
-            "countryCode",
-            "Country code",
-            "id",
-            "Key of the country (sheet “Country teams”).",
-          ),
-          column("country", "Country", "text", "UN M49 name."),
-          column(
-            "plan",
-            "Plan",
-            "text",
-            "“Current”: of the current framework; “Earlier”: of an earlier one.",
-          ),
-          column("title", "Title", "text", "Title of the evaluation."),
-          column(
-            "period",
-            "Period",
-            "text",
-            "Period that the evaluated framework covers.",
-          ),
-          column(
-            "kind",
-            "Kind",
-            "text",
-            "Evaluation, mid-term evaluation, review or summary.",
-          ),
-          column(
-            "published",
-            "Published",
-            "text",
-            "Publication date (YYYY-MM-DD), when given.",
-          ),
-          column(
-            "language",
-            "Language",
-            "text",
-            "Language code of the document.",
-          ),
-          column("link", "Link", "url", "The document."),
-        ],
-        rows: evaluationRows,
-      },
+      ...(SHOW_PREVIEW
+        ? [
+            {
+              key: "evaluations",
+              sheet: "Evaluations",
+              description: "One row per framework evaluation of a country.",
+              columns: [
+                column(
+                  "countryCode",
+                  "Country code",
+                  "id",
+                  "Key of the country (sheet “Country teams”).",
+                ),
+                column("country", "Country", "text", "UN M49 name."),
+                column(
+                  "plan",
+                  "Plan",
+                  "text",
+                  "“Current”: of the current framework; “Earlier”: of an earlier one.",
+                ),
+                column("title", "Title", "text", "Title of the evaluation."),
+                column(
+                  "period",
+                  "Period",
+                  "text",
+                  "Period that the evaluated framework covers.",
+                ),
+                column(
+                  "kind",
+                  "Kind",
+                  "text",
+                  "Evaluation, mid-term evaluation, review or summary.",
+                ),
+                column(
+                  "published",
+                  "Published",
+                  "text",
+                  "Publication date (YYYY-MM-DD), when given.",
+                ),
+                column(
+                  "language",
+                  "Language",
+                  "text",
+                  "Language code of the document.",
+                ),
+                column("link", "Link", "url", "The document."),
+              ],
+              rows: evaluationRows,
+            },
+          ]
+        : []),
     ],
   };
 }

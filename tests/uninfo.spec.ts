@@ -46,7 +46,7 @@ async function findCountry(page: Page, name: string) {
   await search.fill(name);
   await page
     .getByRole("listbox", {
-      name: "Countries and territories with a Cooperation Framework",
+      name: "Countries and territories with a UN country team plan on UN INFO",
     })
     .getByRole("option", { name: new RegExp(`^${name}`) })
     .first()
@@ -448,7 +448,7 @@ test("Framework chart: a shared plan names the team that covers the country; yea
   await expect(
     page
       .getByRole("listbox", {
-        name: "Countries and territories with a Cooperation Framework",
+        name: "Countries and territories with a UN country team plan on UN INFO",
       })
       .getByRole("option"),
   ).toHaveCount(
