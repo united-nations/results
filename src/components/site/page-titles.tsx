@@ -28,7 +28,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget for 2027
         </SourceLink>
-        , also{" "}
+        ; browse them{" "}
         <SourceLink href="?budget=1" internal>
           by budget section
         </SourceLink>
@@ -53,9 +53,10 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What do UN organizations achieve?",
     lead: (
       <>
-        The funds, programmes and specialized agencies of the UN system, with
-        their plans, results frameworks and annual reports. Spending by
-        Sustainable Development Goal: <SourceLink href={ceb}>CEB</SourceLink>.
+        The UN Secretariat, funds, programmes, specialized agencies and other UN
+        organizations: their plans, their reports and the Sustainable
+        Development Goals they report on to{" "}
+        <SourceLink href={ceb}>CEB</SourceLink>.
       </>
     ),
     note: "This page is a work in progress. More detailed information on results will follow soon.",
@@ -64,8 +65,8 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the UN do in each country?",
     lead: (
       <>
-        In each country, the UN country team and the government agree a
-        Cooperation Framework. Select a country to see it and its results, from{" "}
+        Where the UN has a country team, it agrees a Cooperation Framework with
+        the government. Select a country to find its framework and results on{" "}
         <SourceLink href={uninfo}>UN INFO</SourceLink>.
       </>
     ),
