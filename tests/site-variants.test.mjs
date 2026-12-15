@@ -58,3 +58,12 @@ test("pnpm build prunes and checks the export", () => {
     /next build && node scripts\/prune-site-variant\.mjs/,
   );
 });
+
+test("placeholder: the announcement links to the archived dashboard", () => {
+  const page = readFileSync("src/components/home/ComingSoon.tsx", "utf8");
+  assert.match(page, /A new results\.un\.org is coming soon\./);
+  assert.match(
+    page,
+    /"https:\/\/united-nations\.github\.io\/results-legacy-website\/"/,
+  );
+});
