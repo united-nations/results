@@ -9,10 +9,10 @@ import {
   resolveSiteVariant,
 } from "../config/site-variants.mjs";
 
-test("SITE_VARIANT: unset is extended locally, an error in CI", () => {
-  assert.equal(resolveSiteVariant({}), "extended");
-  assert.equal(resolveSiteVariant({ SITE_VARIANT: "" }), "extended");
-  assert.throws(() => resolveSiteVariant({ CI: "true" }), /not set/);
+test("SITE_VARIANT: unset is placeholder; an unknown value fails", () => {
+  assert.equal(resolveSiteVariant({ SITE_VARIANT: "" }), "placeholder");
+  assert.equal(resolveSiteVariant({}), "placeholder");
+  assert.equal(resolveSiteVariant({ CI: "true" }), "placeholder");
   for (const variant of SITE_VARIANTS)
     assert.equal(
       resolveSiteVariant({ SITE_VARIANT: variant, CI: "true" }),

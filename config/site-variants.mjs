@@ -8,8 +8,9 @@
  * - extended: everything, with the prototype bar (page versions, panel
  *   style, Sources toggle) for development and review.
  *
- * An unset SITE_VARIANT means extended (local development), except in CI,
- * where it must be set: a deploy must never fall back to extended.
+ * An unset SITE_VARIANT means placeholder (owner, 15 Dec 2026): a build
+ * that names no profile never shows more than the announcement. Use
+ * SITE_VARIANT=extended (or public) to work on the site.
  * No imports: next.config.ts, the build scripts and node tests load this
  * file directly. */
 
@@ -49,20 +50,14 @@ export const PROFILES = {
 };
 
 /**
- * The profile that `env` selects. Throws for an unknown value, and for an
- * unset value in CI.
+ * The profile that `env` selects; placeholder when SITE_VARIANT is unset.
+ * Throws for an unknown value.
  * @param {Record<string, string | undefined>} env
  * @returns {SiteVariant}
  */
 export function resolveSiteVariant(env) {
   const value = env.SITE_VARIANT;
-  if (value === undefined || value === "") {
-    if (env.CI)
-      throw new Error(
-        `SITE_VARIANT is not set. In CI it must be one of ${SITE_VARIANTS.join(", ")}.`,
-      );
-    return "extended";
-  }
+  if (value === undefined || value === "") return "placeholder";
   if (!SITE_VARIANTS.includes(/** @type {SiteVariant} */ (value)))
     throw new Error(
       `Invalid SITE_VARIANT: "${value}". Expected ${SITE_VARIANTS.join(", ")}.`,

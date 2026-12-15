@@ -33,8 +33,11 @@ Use Node.js 24 (22.18 or later is supported) and pnpm 11.22.0.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm dev
+SITE_VARIANT=extended pnpm dev
 ```
+
+Without `SITE_VARIANT` the site is the placeholder home page only (see
+[Site profiles](#site-profiles)).
 
 Open [localhost:3000](http://localhost:3000). For local site or analytics
 settings, copy `.env.example` to `.env.local`.
@@ -55,8 +58,8 @@ settings, copy `.env.example` to `.env.local`.
   (Deliverables, Organizations, Country teams, panel style) and the Sources
   toggle.
 
-An unset `SITE_VARIANT` means `extended` on a local machine. In CI an unset
-value stops the build, and so does an unknown value anywhere. Selection
+An unset `SITE_VARIANT` means `placeholder`, so a build that names no profile
+shows only the announcement. An unknown value stops the build. Selection
 happens at build time, so a change of profile needs a restart of `pnpm dev`
 or a new build.
 
