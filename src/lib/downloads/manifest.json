@@ -112,8 +112,8 @@
       "dataVersion": "Mandate Registry list of 2026-12-01 · results checked 2026-12-06",
       "rows": {
         "organizations": 50,
-        "results": 346,
-        "resultFigures": 437
+        "results": 339,
+        "resultFigures": 429
       },
       "tables": [
         {
@@ -180,9 +180,9 @@
     "un-system-organizations-2025.xlsx": 22413,
     "un-system-organizations-2025.csv": 23467,
     "un-system-organizations-2025.json": 34786,
-    "un-system-organization-results-2025.xlsx": 126037,
-    "un-system-organization-results-2025.csv": 258030,
-    "un-system-organization-results-2025.json": 465929,
+    "un-system-organization-results-2025.xlsx": 124066,
+    "un-system-organization-results-2025.csv": 252975,
+    "un-system-organization-results-2025.json": 457480,
     "un-country-teams-2025.xlsx": 47213,
     "un-country-teams-2025.csv": 34199,
     "un-country-teams-2025.json": 102220
