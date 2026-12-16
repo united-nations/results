@@ -1,5 +1,5 @@
 {
-  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026). Headlines never change these.",
+  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026; IFAD added 14 Dec 2026). Headlines never change these.",
   "results": {
     "CTBTO-2025-01": "1a42b3cd7204c885b71ed38044ad628a9222ba16ec4679aeac7e6b104440e8c9",
     "CTBTO-2025-02": "d2d3fdc5a98396799a8a54331e7f5792cb55a26250944b9a801a5515e62c39bf",
@@ -398,6 +398,13 @@
     "WTO-2025-07": "b3620eebc770f4b34b45fcccda43da837c15d101c518a343d4112929e58532a3",
     "WTO-2025-08": "cc4719e645216d028f04679cca65daa57cb477015afca784f3e44ddd0073e573",
     "WTO-2025-09": "95f0ede5621cad781ed92d4013a85028ef965239da151ac383dfb192925bb7e9",
-    "WTO-2025-10": "33c4e8b7448733c5b020aa65244038fdc90a8dae4e54e3ae0b04a6316341a708"
+    "WTO-2025-10": "33c4e8b7448733c5b020aa65244038fdc90a8dae4e54e3ae0b04a6316341a708",
+    "IFAD-2025-01": "4acffe8cb86cbdc8bf60ddd2017c73dab2e2232a54727cdcf8d3c249247fd61b",
+    "IFAD-2025-06": "d3ecc87b7426012c0e814ea62a46c97690e068c132793e8a6fcd698e540018bf",
+    "IFAD-2025-13": "b4ac891245013e57f4b9df66af4585b555057750e4a3993a076f3c98b66299d3",
+    "IFAD-2025-12": "06b7052b571c436fc76fb97c045ac8daf6d197924113bb47b4ff95de59dc57de",
+    "IFAD-2025-11": "16bfdbb2a2b400b549d0c9717799f218899631826d78ee68efb8e55be81958bc",
+    "IFAD-2025-15": "ccecdb68de7537311813f26a5d003643407939086d8deda19d5c9ef9418c4187",
+    "IFAD-2025-14": "9c60361d92880a97871272f91a009a71d8187aae77daffe03d87b53db8bf4f9a"
   }
 }

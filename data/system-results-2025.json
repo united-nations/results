@@ -117,6 +117,25 @@
       }
     },
     {
+      "code": "IFAD",
+      "acronym": "IFAD",
+      "file": "data/sources/system-results-2025/IFAD.json",
+      "sha256": "507a8ca1a9dfeca3244799ca170e0a999d484d6e0548f3fa6d8a471c4a7c50a7",
+      "report": {
+        "title": "IFAD Annual Report 2025",
+        "symbol": null,
+        "url": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+        "periodCovered": "2025",
+        "pdfSha256": "9aa05c92e7d9ce77e165c7fdf92ee89d6e39521206de0083f71d8368f2088dae",
+        "pdfPages": 116
+      },
+      "extraction": {
+        "extractor": "claude-opus-5-5 (round 3, pass 1)",
+        "verifier": "claude-opus-5-5 (verify pass F)",
+        "verifiedOn": "2026-12-06"
+      }
+    },
+    {
       "code": "ILO",
       "acronym": "ILO",
       "file": "data/sources/system-results-2025/ILO.json",
@@ -2546,6 +2565,211 @@
       ],
       "confidence": "medium",
       "sdgs": [16],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-01",
+      "code": "IFAD",
+      "rank": 1,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 23,
+      "quote": "Overall, IFAD12 impact assessments on a sample of 16 IFAD-financed projects showed: —An average increase of 34 per cent in incomes among project participants",
+      "statement": "IFAD12 impact assessments of 16 IFAD-financed projects showed an average 34 per cent increase in incomes among project participants.",
+      "level": "impact",
+      "attribution": "supported",
+      "periodLabel": "2022–24",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 34,
+          "valueText": "34 per cent",
+          "unit": "average increase in incomes of project participants",
+          "percent": true,
+          "valueType": "actual",
+          "period": "projects closed 2022-2024 (results published 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 16,
+          "valueText": "16 IFAD-financed projects",
+          "unit": "projects assessed",
+          "valueType": "actual",
+          "period": "2022-2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "low",
+      "sdgs": [1, 2],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-06",
+      "code": "IFAD",
+      "rank": 2,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 33,
+      "quote": "the latest assessments show that 10 non-sovereign operations amounting to US$36.55 million are expected to mobilize an additional US$298.36 million. This means an expected leverage effect of 5.7. These operations are already reaching an estimated 851,100 direct beneficiaries",
+      "statement": "Ten non-sovereign operations are already reaching an estimated 851,100 direct beneficiaries.",
+      "level": "output",
+      "attribution": "supported",
+      "periodLabel": null,
+      "flags": ["vague_quantity", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 851100,
+          "valueText": "an estimated 851,100 direct beneficiaries",
+          "unit": "direct beneficiaries of non-sovereign operations",
+          "valueType": "actual",
+          "period": "latest assessment (2025)",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 10,
+          "valueText": "10 non-sovereign operations",
+          "unit": "non-sovereign operations",
+          "valueType": "actual",
+          "period": "latest assessment (2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [1, 8],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-13",
+      "code": "IFAD",
+      "rank": 3,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 20,
+      "quote": "Operational activitiesa, b 2021 2022 2023 2024 2025 1978–2025c LOAN AND DSF GRANT APPROVALS Number of programmes and projectsd 25 13 15 38 19 1 251 Amount US$ million 981.0 833.9 528.6 2 029.8 1 143.0 26 570.0",
+      "statement": "In 2025, IFAD approved loans and DSF grants for 19 programmes and projects, totalling US$1,143.0 million.",
+      "headline": "Approved loans and DSF grants for 19 programmes and projects, totalling US$1,143.0 million.",
+      "level": "activity",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "metrics": [
+        {
+          "value": 19,
+          "valueText": "19",
+          "unit": "programmes and projects approved (loans and DSF grants)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 1143,
+          "valueText": "1 143.0",
+          "unit": "USD approved in loans and DSF grants",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact",
+          "scale": "million",
+          "currency": "USD"
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [2, 1],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-12",
+      "code": "IFAD",
+      "rank": 4,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 30,
+      "quote": "In 2025, around 70 per cent of ongoing projects included activities promoting biodiversity protection, while 60 per cent incorporated agroecological practices such as the use of compost, mulching and biopesticides, crop and livestock diversification, community seed banks and agroforestry.",
+      "statement": "In 2025, around 70 per cent of ongoing projects included activities promoting biodiversity protection.",
+      "headline": "Around 70 per cent of ongoing projects included activities promoting biodiversity protection.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "around 70 per cent of ongoing projects",
+          "unit": "share of ongoing projects with biodiversity protection activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about",
+          "percent": true
+        }
+      ],
+      "confidence": "medium",
+      "sdgs": [15, 2],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-11",
+      "code": "IFAD",
+      "rank": 5,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 36,
+      "quote": "With 48 per cent of positions now located in field duty stations, IFAD is closer than ever to the communities it serves.",
+      "statement": "With 48 per cent of its positions now in field duty stations, IFAD is closer than ever to the communities it serves.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["sdg_inferred"],
+      "metrics": [
+        {
+          "value": 48,
+          "valueText": "48 per cent of positions",
+          "unit": "share of IFAD positions in field duty stations",
+          "percent": true,
+          "valueType": "actual",
+          "period": "end of 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "confidence": "high",
+      "sdgs": [17],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-15",
+      "code": "IFAD",
+      "rank": 6,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 30,
+      "quote": "In 2025, IFAD produced publications that document knowledge from our investment activities and contribute to the global understanding of good practices in climate resilience. The publication Adaptation Finance: Building the Investment Case, launched at COP30, reframed adaptation as an economic opportunity that generates measurable returns.",
+      "statement": "In 2025, IFAD produced climate-resilience publications, including Adaptation Finance: Building the Investment Case, launched at COP30.",
+      "headline": "Produced climate-resilience publications, including Adaptation Finance: Building the Investment Case, launched at COP30.",
+      "level": "output",
+      "attribution": "direct",
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "medium",
+      "sdgs": [13],
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-14",
+      "code": "IFAD",
+      "rank": 7,
+      "reportUrl": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+      "page": 30,
+      "quote": "A key 2025 initiative was a collaboration with the Gates Foundation to integrate climate information services into rural agribusinesses in Kenya and Nigeria.",
+      "statement": "A key 2025 initiative was a collaboration with the Gates Foundation to integrate climate information services into rural agribusinesses in Kenya and Nigeria.",
+      "level": "activity",
+      "attribution": "direct",
+      "partners": ["Gates Foundation"],
+      "periodLabel": null,
+      "flags": ["no_metric", "sdg_inferred"],
+      "metrics": [],
+      "confidence": "low",
+      "sdgs": [13, 2],
       "reviewed": true
     },
     {

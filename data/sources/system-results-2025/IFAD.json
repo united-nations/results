@@ -1,0 +1,307 @@
+{
+  "schemaVersion": "0.1",
+  "entity": {
+    "code": "IFAD",
+    "name": "International Fund for Agricultural Development"
+  },
+  "report": {
+    "title": "IFAD Annual Report 2025",
+    "symbol": null,
+    "url": "https://www.donorplatform.org/wp-content/uploads/2026/07/IFAD-Annual-Report-2025.pdf",
+    "periodCovered": "2025",
+    "reportType": "glossy_annual_report",
+    "pdfSha256": "9aa05c92e7d9ce77e165c7fdf92ee89d6e39521206de0083f71d8368f2088dae",
+    "pdfPages": 116
+  },
+  "extraction": {
+    "extractor": "claude-opus-5-5 (round 3, pass 1)",
+    "pass": "verify",
+    "date": "2026-12-06",
+    "method": "THIRD-PARTY COPY: the PDF is from donorplatform.org (Global Donor Platform for Rural Development), not from ifad.org; the official URL https://www.ifad.org/documents/d/new-ifad.org/ar2025_e_w_fs is behind a Cloudflare check and identity with it is not verified. Owner decides on the link. Text: pypdf plain mode (work-r3/plain/IFAD.txt) for reading and quotes, cross-checked against txt/IFAD.txt (pdftotext -layout). Read pp. 1-41 (narrative); financial statements pp. 42-116 not read. Verify pass F: quotes checked against txt/IFAD.txt (pypdf plain mode, now the default text) and the PDF page index. Verify pass G: added 4 of 4 results from extract pass 2 (work-r3/IFAD.pass2.json), with fixes; quotes checked with pypdf on the cited PDF page. Owner review (15 Dec 2026): IFAD-2025-09 (launch of the US$358 million DaIMA programme) dropped, because the figure is a planned programme size, not an achievement.",
+    "pagesRead": "1-41",
+    "inputTokensApprox": 60000,
+    "verifier": "claude-opus-5-5 (verify pass F)",
+    "verifiedOn": "2026-12-06"
+  },
+  "reportTypeNote": "Glossy annual report. Headline results are portfolio-wide and cumulative (ongoing investments as at 31 Dec 2024) or impact assessments of projects closed in 2022-2024; few figures are for calendar 2025. Regional pages give one highlighted project each as infographics without a period. Printed page = PDF page - 4 in the narrative part. Verify pass: only results with an explicit 2025 period (or the IFAD12 impact assessments published in 2025, flagged) are kept.",
+  "results": [
+    {
+      "id": "IFAD-2025-01",
+      "rank": 1,
+      "page": 23,
+      "pagePrinted": "19",
+      "section": "In Focus: Investment impact",
+      "quote": "Overall, IFAD12 impact assessments on a sample of 16 IFAD-financed projects showed: —An average increase of 34 per cent in incomes among project participants",
+      "statement": "IFAD12 impact assessments of 16 IFAD-financed projects showed an average 34 per cent increase in incomes among project participants.",
+      "level": "impact",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 34,
+          "valueText": "34 per cent",
+          "unit": "average increase in incomes of project participants",
+          "percent": true,
+          "valueType": "actual",
+          "period": "projects closed 2022-2024 (results published 2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 16,
+          "valueText": "16 IFAD-financed projects",
+          "unit": "projects assessed",
+          "valueType": "actual",
+          "period": "2022-2024",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 2],
+      "theme": "rural development",
+      "beneficiaries": ["project participants"],
+      "confidence": "low",
+      "flags": ["period_differs_from_2025", "sdg_inferred"],
+      "note": "Same list: production +35 per cent, market access +34 per cent; IFAD11 assessments found +23 per cent. Impact assessments compare participants with non-participants (p. 22). Attribution 'supported': projects are government-implemented with IFAD financing.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "Confidence medium -> low (supported; impact assessments of projects closed 2022-2024, flagged period_differs_from_2025)."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-06",
+      "rank": 2,
+      "page": 33,
+      "pagePrinted": "29",
+      "section": "In Focus: Partnerships",
+      "quote": "the latest assessments show that 10 non-sovereign operations amounting to US$36.55 million are expected to mobilize an additional US$298.36 million. This means an expected leverage effect of 5.7. These operations are already reaching an estimated 851,100 direct beneficiaries",
+      "statement": "Ten non-sovereign operations are already reaching an estimated 851,100 direct beneficiaries.",
+      "level": "output",
+      "attribution": "supported",
+      "metrics": [
+        {
+          "value": 851100,
+          "valueText": "an estimated 851,100 direct beneficiaries",
+          "unit": "direct beneficiaries of non-sovereign operations",
+          "valueType": "actual",
+          "period": "latest assessment (2025)",
+          "cumulative": false,
+          "qualifier": "about"
+        },
+        {
+          "value": 10,
+          "valueText": "10 non-sovereign operations",
+          "unit": "non-sovereign operations",
+          "valueType": "actual",
+          "period": "latest assessment (2025)",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [1, 8],
+      "theme": "private sector",
+      "beneficiaries": ["rural people"],
+      "confidence": "medium",
+      "flags": ["vague_quantity", "sdg_inferred"],
+      "note": "Foreword (p. 7) calls these 'Results from 2025'. Non-sovereign operations support and de-risk private investors (same paragraph). The mobilization figures are expectations (not used).",
+      "review": {
+        "score": 7,
+        "changes": [
+          "No change. Period 2025 from the foreword (p. 7): \"Results from 2025 show that 10 non-sovereign operations ...\"."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-13",
+      "rank": 3,
+      "page": 20,
+      "pagePrinted": "16",
+      "section": "IFAD at a glance 1978-2025, table",
+      "quote": "Operational activitiesa, b 2021 2022 2023 2024 2025 1978–2025c LOAN AND DSF GRANT APPROVALS Number of programmes and projectsd 25 13 15 38 19 1 251 Amount US$ million 981.0 833.9 528.6 2 029.8 1 143.0 26 570.0",
+      "statement": "In 2025, IFAD approved loans and DSF grants for 19 programmes and projects, totalling US$1,143.0 million.",
+      "headline": "Approved loans and DSF grants for 19 programmes and projects, totalling US$1,143.0 million.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
+      "level": "activity",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 19,
+          "valueText": "19",
+          "unit": "programmes and projects approved (loans and DSF grants)",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        },
+        {
+          "value": 1143.0,
+          "valueText": "1 143.0",
+          "unit": "USD approved in loans and DSF grants",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "exact",
+          "scale": "million",
+          "currency": "USD"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [2, 1],
+      "theme": "agriculture and rural development",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["table_or_infographic", "sdg_inferred"],
+      "note": "Money committed, not raised or spent: allowed under the rules as allocation by a fund whose job is allocation, labelled activity. valueType actual = the approval itself happened in 2025; the money is approved, not disbursed. 2025 column of the table; DSF = Debt Sustainability Framework (note on the same page).",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement: 'Debt Sustainability Framework grants' -> 'DSF grants' (the quote has only 'DSF'; the expansion is in the page note).",
+          "Kept as activity under the fund-allocation exception; checked the 2025 column (19; 1 143.0)."
+        ]
+      }
+    },
+    {
+      "id": "IFAD-2025-12",
+      "rank": 4,
+      "page": 30,
+      "pagePrinted": "26",
+      "section": "In Focus: Environment and climate",
+      "quote": "In 2025, around 70 per cent of ongoing projects included activities promoting biodiversity protection, while 60 per cent incorporated agroecological practices such as the use of compost, mulching and biopesticides, crop and livestock diversification, community seed banks and agroforestry.",
+      "statement": "In 2025, around 70 per cent of ongoing projects included activities promoting biodiversity protection.",
+      "headline": "Around 70 per cent of ongoing projects included activities promoting biodiversity protection.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 70,
+          "valueText": "around 70 per cent of ongoing projects",
+          "unit": "share of ongoing projects with biodiversity protection activities",
+          "valueType": "actual",
+          "period": "2025",
+          "cumulative": false,
+          "qualifier": "about",
+          "percent": true
+        }
+      ],
+      "locations": "global",
+      "sdgs": [15, 2],
+      "theme": "environment",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["sdg_inferred"],
+      "note": "Share of the ongoing portfolio in 2025 (not a cumulative count). The 60 per cent with agroecological practices in the same sentence is a second fact and is not used.",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "One fact: removed the 60 per cent agroecology share (a different practice) from statement and metrics.",
+          "Statement: removed 'IFAD' (the quote names no actor)."
+        ]
+      }
+    },
+    {
+      "id": "IFAD-2025-11",
+      "rank": 5,
+      "page": 36,
+      "pagePrinted": "32",
+      "section": "In Focus: IFAD's people",
+      "quote": "With 48 per cent of positions now located in field duty stations, IFAD is closer than ever to the communities it serves.",
+      "statement": "With 48 per cent of its positions now in field duty stations, IFAD is closer than ever to the communities it serves.",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [
+        {
+          "value": 48,
+          "valueText": "48 per cent of positions",
+          "unit": "share of IFAD positions in field duty stations",
+          "percent": true,
+          "valueType": "actual",
+          "period": "end of 2025",
+          "cumulative": false,
+          "qualifier": "exact"
+        }
+      ],
+      "locations": "global",
+      "sdgs": [17],
+      "theme": "organizational effectiveness",
+      "beneficiaries": [],
+      "confidence": "high",
+      "flags": ["sdg_inferred"],
+      "note": "Operational/internal result (max. one per entity). Foreword p. 7: 'By the end of 2025, more than 48 per cent'.",
+      "review": {
+        "score": 7,
+        "changes": [
+          "No change. Internal result (one allowed); foreword p. 7: \"By the end of 2025, more than 48 per cent\"."
+        ]
+      },
+      "reviewed": true
+    },
+    {
+      "id": "IFAD-2025-15",
+      "rank": 6,
+      "page": 30,
+      "pagePrinted": "26",
+      "section": "In Focus: Environment and climate, publications",
+      "quote": "In 2025, IFAD produced publications that document knowledge from our investment activities and contribute to the global understanding of good practices in climate resilience. The publication Adaptation Finance: Building the Investment Case, launched at COP30, reframed adaptation as an economic opportunity that generates measurable returns.",
+      "statement": "In 2025, IFAD produced climate-resilience publications, including Adaptation Finance: Building the Investment Case, launched at COP30.",
+      "headline": "Produced climate-resilience publications, including Adaptation Finance: Building the Investment Case, launched at COP30.",
+      "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
+      "headlineCheckedBy": "not yet checked by a person",
+      "level": "output",
+      "attribution": "direct",
+      "metrics": [],
+      "locations": "global",
+      "sdgs": [13],
+      "theme": "climate",
+      "beneficiaries": [],
+      "confidence": "medium",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Knowledge product; its use or effect is not reported. 'reframed' is the report's own claim.",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement: removed 'IFAD launched' (the launch has no actor in the quote) and the report's own claim 'reframing adaptation'; now 'IFAD produced publications', as in the quote."
+        ]
+      }
+    },
+    {
+      "id": "IFAD-2025-14",
+      "rank": 7,
+      "page": 30,
+      "pagePrinted": "26",
+      "section": "In Focus: Environment and climate, ASAP+",
+      "quote": "A key 2025 initiative was a collaboration with the Gates Foundation to integrate climate information services into rural agribusinesses in Kenya and Nigeria.",
+      "statement": "A key 2025 initiative was a collaboration with the Gates Foundation to integrate climate information services into rural agribusinesses in Kenya and Nigeria.",
+      "level": "activity",
+      "attribution": "direct",
+      "partners": ["Gates Foundation"],
+      "metrics": [],
+      "locations": ["KE", "NG"],
+      "geographyText": "Kenya and Nigeria",
+      "sdgs": [13, 2],
+      "theme": "climate",
+      "beneficiaries": ["rural agribusinesses"],
+      "confidence": "low",
+      "flags": ["no_metric", "sdg_inferred"],
+      "note": "Under IFAD's ASAP+ programme (previous sentence). Gates Foundation is not a UN entity, so attribution stays direct with the partner named. No delivery or effect reported; the paragraph gives expected effects only.",
+      "reviewed": true,
+      "review": {
+        "score": 7,
+        "changes": [
+          "Statement: removed 'IFAD' (the quote names no actor); now follows the quote.",
+          "Confidence medium -> low (no metric; partnership with a purpose, no delivery stated)."
+        ]
+      }
+    }
+  ]
+}
