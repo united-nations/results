@@ -348,7 +348,7 @@
 /* The lead under the title: the sister-site lead (as .sisterLead of the
    home page), at most two lines. */
 .pageLead {
-  max-width: 48rem;
+  max-width: 52rem;
   margin-top: 0.75rem;
   font-size: 1.125rem;
   line-height: 1.75rem;

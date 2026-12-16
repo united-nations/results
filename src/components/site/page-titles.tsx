@@ -24,14 +24,12 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the UN Secretariat achieve, and for whom?",
     lead: (
       <>
-        Results are changes that offices of the UN Secretariat help bring about,
-        as reported in the{" "}
+        Results are changes that UN Secretariat offices help bring about, as
+        reported in the{" "}
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget for 2027
         </SourceLink>
-        .
-        <br />
-        Explore them by priority area below, or browse them{" "}
+        . Explore them by priority area below, or{" "}
         <BudgetBrowserLink>by budget section</BudgetBrowserLink>.
       </>
     ),
