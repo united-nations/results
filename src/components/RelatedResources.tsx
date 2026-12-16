@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { RelatedResource } from "@/lib/related-resources";
 import { ResourceCard } from "@/components/site/ResourceCard";
 import styles from "@/components/site/site.module.css";
@@ -39,11 +39,7 @@ export function RelatedResources({
         </Heading>
       </div>
       {rowsOf(resources).map((row, index) => (
-        <ul
-          key={index}
-          className={styles.resourceGrid}
-          style={{ "--count": Math.min(row.length, 3) } as CSSProperties}
-        >
+        <ul key={index} className={styles.resourceGrid}>
           {row.map(({ title, description, href }) => (
             <li key={href}>
               <ResourceCard

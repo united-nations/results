@@ -202,14 +202,18 @@ export function CountryResultsFrameworks({
               under the figure. */}
           <div className="flex flex-col-reverse">
             <dt className="mt-1 text-sm text-muted-foreground">
-              countries and territories with a UN country team plan on UN INFO
+              countries and territories
+              <br />
+              with a UN country team plan on UN INFO
             </dt>
             <dd className={textStyles.figure}>{entries.length}</dd>
           </div>
           {entry && (
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
-                latest plans; some cover several countries
+                latest plans;
+                <br />
+                some cover several countries
               </dt>
               <dd className={textStyles.figure}>{currentPlans}</dd>
             </div>
@@ -273,8 +277,10 @@ export function CountryResultsFrameworks({
         </div>
       </section>
 
-      {/* In every view, also the side panel: the map is the way in. */}
-      {!selected && (
+      {/* In every view, also the side panel: the map is the way in. With
+          the side panel the note stays when a country is open, so the page
+          does not jump (owner, 16 Dec 2026). */}
+      {(!selected || inPanel) && (
         <p
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"

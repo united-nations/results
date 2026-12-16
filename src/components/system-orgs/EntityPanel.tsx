@@ -13,7 +13,6 @@ import {
   PanelSection,
   PanelSections,
   PanelText,
-  PanelSiteLink,
   SidePanel,
   SourceMark,
 } from "@/components/look";
@@ -21,20 +20,12 @@ import { Src } from "@/components/sources/Sourced";
 import { srcAttrs } from "@/lib/sources/attrs";
 import { openOrganizationUrl } from "@/lib/sister-sites";
 import {
-  moneyScope,
-  separateOrganizationsNote,
-} from "@/components/variants/shared/money";
-import {
-  alsoSecretariatSection,
   categoryLabel,
-  cebNote,
   entityColor,
   entityTitle,
-  money,
   placeholderText,
   plainName,
   secretariatLinks,
-  secretariatScopeNote,
   toneStyle,
   year,
   type Entity,
@@ -65,8 +56,7 @@ export type ResultReport = { title: string; url: string };
  * UN System Chart description, "Read more"; its reports and plans as
  * pills);
  * what it achieved in 2025 (each result with "Read more" at its report
- * page); for the Secretariat, which reports cover its departments; where
- * else to find it: one expenditure line and Open UN.
+ * page); where else to find it: Open UN.
  * `focus: "results"`: the results heading takes focus on open ("All
  * results" on the card). */
 export function EntityPanel({
@@ -76,7 +66,6 @@ export function EntityPanel({
   showResults,
   resultReports,
   highlightsSource,
-  secretariatTotal,
   onOpenChange,
 }: {
   entity: Entity | null;
@@ -88,8 +77,6 @@ export function EntityPanel({
   /** The report the 2025 results come from, by code. */
   resultReports: Readonly<Record<string, ResultReport>>;
   highlightsSource: HighlightsSource;
-  /** All Secretariat expenditure on the Secretariat pages, formatted. */
-  secretariatTotal: string;
   onOpenChange: (open: boolean) => void;
 }) {
   /* Keep the last organization rendered while the panel closes. */
@@ -144,8 +131,7 @@ export function EntityPanel({
             headingRef={resultsHeading}
           />
         )}
-        <DepartmentReports results={own} />
-        <Elsewhere entity={shown} secretariatTotal={secretariatTotal} />
+        <Elsewhere entity={shown} />
       </PanelSections>
     </SidePanel>
   );
@@ -453,120 +439,29 @@ function ResultsSection({
   );
 }
 
-/** UN Secretariat: the reports of its departments and offices
- * (peacekeeping included), under their own titles. Other organizations
- * have none. */
-function DepartmentReports({ results }: { results: OrgResults | undefined }) {
-  const departments = results?.departmentReports ?? [];
-  if (!departments.length) return null;
-  return (
-    <PanelSection
-      id="panel-departments"
-      question="Which reports cover its departments?"
-    >
-      <PanelLinks>
-        {departments.map((item) => (
-          <PanelLink
-            key={item.department}
-            href={item.url}
-            external
-            description={`${item.department} · ${new URL(item.url).hostname.replace(/^www\./, "")}`}
-          >
-            <span
-              {...srcAttrs(
-                "data",
-                `data/annual-reports-2025.json → reports[acronym="${item.acronym}"].title, url (checked by hand)`,
-              )}
-            >
-              {item.title}
-            </span>
-          </PanelLink>
-        ))}
-      </PanelLinks>
-    </PanelSection>
-  );
-}
-
-/** Where else: one expenditure line (what CEB reports; the scope is
- * behind the mark), then Open UN (revenue, expenditure and staff). An
- * organization without its own CEB row has a sentence instead of an
- * amount, and no Open UN link (Open UN shows CEB data). No UN System
- * Chart link (owner, 10 Dec 2026: "leadership, website and the whole UN
- * system" was not accurate; it links the whole chart, not the
+/** Where else: the organization on Open UN (owner, 16 Dec 2026: no
+ * expenditure on this page, only the link). An organization without its
+ * own CEB row is not on Open UN, so it has no such section. No UN System
+ * Chart link (owner, 10 Dec 2026: it links the whole chart, not the
  * organization) and no Mandate Registry link: it has no page per
  * organization yet (owner decision D8). */
-function Elsewhere({
-  entity,
-  secretariatTotal,
-}: {
-  entity: Entity;
-  secretariatTotal: string;
-}) {
+function Elsewhere({ entity }: { entity: Entity }) {
+  if (entity.ceb === "secretariat" || entity.ceb === "not-reported")
+    return null;
   const title = entityTitle(entity);
-  const note = cebNote(entity);
-  if (note)
-    return (
-      <PanelSection
-        id="panel-elsewhere"
-        question={`How much does ${title} spend?`}
-        source={
-          <SourceMark label="About the expenditure figure">
-            {entity.ceb === "secretariat"
-              ? `${title} has no row of its own in the CEB financial statistics: its expenditure is in the UN Secretariat row.`
-              : `${title} is not in the CEB financial statistics.`}
-          </SourceMark>
-        }
-      >
-        <PanelMeta>
-          <span
-            {...srcAttrs(
-              "data",
-              `${ENTITIES} → entities[].ceb`,
-              "scripts/lib/organization-scope.mjs noCebRow",
-            )}
-          >
-            {note}.
-          </span>
-        </PanelMeta>
-      </PanelSection>
-    );
   return (
     <PanelSection
       id="panel-elsewhere"
       question={`Where else can I find ${title}?`}
-      source={
-        <SourceMark label="About the expenditure figure">
-          {moneyScope.ceb}, {year}; published by Open UN.
-          {entity.code === "UN Secretariat" &&
-            ` ${secretariatScopeNote(secretariatTotal)}`}
-          {alsoSecretariatSection.has(entity.code) &&
-            ` ${separateOrganizationsNote}`}
-        </SourceMark>
-      }
     >
-      <PanelMeta>
-        Expenditure in {year}:{" "}
-        <strong
-          {...srcAttrs(
-            "data",
-            `${ENTITIES} → entities[].spending`,
-            `${entity.code}; CEB expenditure via Open UN (scripts/prepare-system-entities.mjs).`,
-          )}
-        >
-          {money(entity.spending)}
-        </strong>
-      </PanelMeta>
       <PanelLinks>
-        <PanelSiteLink
-          site="Open UN"
-          title="Revenue, expenditure and staff"
-          description={`${title} on Open UN`}
-          href={openOrganizationUrl(entity.code, year)}
-        />
+        <PanelLink href={openOrganizationUrl(entity.code, year)} external>
+          {title} on Open UN
+        </PanelLink>
       </PanelLinks>
       {entity.code === "UN Secretariat" && (
-        // The figure above adds the CEB rows of Peacekeeping Operations and
-        // UNODC (snapshot.mergedInto); Open UN shows them as rows of their own.
+        // Open UN shows the CEB rows of Peacekeeping Operations and UNODC
+        // (part of the UN Secretariat card; snapshot.mergedInto) apart.
         <PanelMeta>
           Open UN shows peacekeeping operations and UNODC separately.
         </PanelMeta>

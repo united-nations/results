@@ -2,8 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- Official goal artwork. */
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Landmark, Layers, Search, Target, X } from "lucide-react";
-import { Chip, PillToggle, SectionTitle } from "@/components/look";
+import { ChevronDown, Layers, Search, X } from "lucide-react";
+import { Chip, SectionTitle } from "@/components/look";
 import { GoalTiles } from "@/components/goals/GoalTiles";
 import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import {
@@ -35,7 +35,6 @@ import {
   year,
   type Entity,
   type Group,
-  type Lens,
 } from "./model";
 import { EntityCard } from "./EntityCard";
 import { EntityPanel, type ResultReport } from "./EntityPanel";
@@ -43,28 +42,26 @@ import { statementCheck } from "./ResultItem";
 import { WithCardVersion, type CardVersion } from "./OrganizationsSwitcher";
 import styles from "./orgs.module.css";
 
-const lensParam: Record<Lens, string | null> = {
-  goal: null,
-  system: "system",
-};
-
-/** The page state that can be shared lives in the URL:
- * ?by=system, ?pillars=1 (extended profile only), ?group=sdg-3, ?org=UNDP
- * (and ?orgcard=, the card version; OrganizationsSwitcher). */
+/** The page state that can be shared lives in the URL: ?group=sdg-3 (a
+ * Goal), ?type=system-funds-and-programmes (a type of organization; both
+ * filters at once, owner, 16 Dec 2026), ?pillars=1 (extended profile
+ * only), ?org=UNDP (and ?orgcard=, the card version;
+ * OrganizationsSwitcher). The old ?by=system has no effect: the list
+ * without filters is by type anyway. */
 function useUrlState() {
   const params = new URLSearchParams(useUrlSearch());
-  const lens: Lens = params.get("by") === "system" ? "system" : "goal";
   const goal =
     groupsByLens.goal.find((item) => item.id === params.get("group")) ?? null;
+  const type =
+    groupsByLens.system.find((item) => item.id === params.get("type")) ?? null;
   const org =
     entities.find((entity) => entity.code === params.get("org")) ?? null;
   return {
-    lens,
-    // A Goal is chosen only in the Goal view.
-    goal: lens === "goal" ? goal : null,
+    goal,
+    type,
     org,
     // The five Ps: in review, extended profile only (SHOW_PREVIEW).
-    byPillar: SHOW_PREVIEW && lens === "goal" && params.get("pillars") === "1",
+    byPillar: SHOW_PREVIEW && params.get("pillars") === "1",
   };
 }
 
@@ -81,7 +78,6 @@ const withoutCebRow = {
 };
 
 type ExplorerProps = {
-  secretariatTotal: string;
   /** Results and annual report link of each organization. */
   results: OrgResults[];
   /** The report the 2025 results come from, by organization code. */
@@ -89,11 +85,8 @@ type ExplorerProps = {
   highlightsSource: HighlightsSource;
 };
 
-/** `secretariatTotal`: all Secretariat expenditure on the Secretariat
- * pages (programme budget, formatted), for the note in the UN Secretariat
- * panel that explains why those pages show another total. The page
- * version (?orgcard=, OrganizationsSwitcher) decides whether it shows
- * results at all. */
+/** The page version (?orgcard=, OrganizationsSwitcher) decides whether
+ * it shows results at all. */
 export function OrganizationsExplorer(props: ExplorerProps) {
   return (
     <WithCardVersion>
@@ -103,7 +96,6 @@ export function OrganizationsExplorer(props: ExplorerProps) {
 }
 
 function Explorer({
-  secretariatTotal,
   results: allResults,
   resultReports,
   highlightsSource,
@@ -116,7 +108,7 @@ function Explorer({
     () => (showResults ? allResults : allResults.map(withoutResults)),
     [showResults, allResults],
   );
-  const { lens, goal, org, byPillar } = useUrlState();
+  const { goal, type, org, byPillar } = useUrlState();
   const [query, setQuery] = useState("");
   /* The panel opens at its results heading when "More results" opened it. */
   const [panelFocus, setPanelFocus] = useState<"results" | null>(null);
@@ -161,11 +153,20 @@ function Explorer({
   /* In a Goal: largest expenditure on that Goal first (Group.members);
    * in a type section: largest expenditure first; a search across all
    * organizations: A–Z; a search under a Goal keeps the Goal order. */
+  const inType = (entity: Entity) => !type || type.members.includes(entity);
   const pool = goal ? goal.members : entities;
-  const shown = pool.filter(matches);
+  const shown = pool.filter((entity) => inType(entity) && matches(entity));
+  /* The type chips count the organizations of each type in the chosen
+   * Goal and search (all types: the sum). */
+  const typeCount = (group: Group) =>
+    pool.filter((entity) => group.members.includes(entity) && matches(entity))
+      .length;
+  const sections = type ? [type] : groupsByLens.system;
 
   const selectGoal = (number: number | null) =>
     updateUrlParams({ group: number === null ? null : `sdg-${number}` });
+  const selectType = (group: Group | null) =>
+    updateUrlParams({ type: group?.id ?? null });
   const open = (entity: Entity, focus?: "results") => {
     setPanelFocus(focus ?? null);
     updateUrlParams({ org: entity.code });
@@ -212,26 +213,30 @@ function Explorer({
         </header>
       )}
 
+      {/* Filter box (owner, 16 Dec 2026): search, type of organization
+          and Goal at once, each on one labelled line; the Goals with their
+          names in two rows. */}
       <div
         role="group"
         aria-labelledby="orgs-filter-label"
         className={styles.filterBox}
       >
-        <p id="orgs-filter-label" className={styles.filterLabel}>
+        <h2 id="orgs-filter-label" className="sr-only">
           Filter organizations
-        </p>
-        <div className={styles.filterRow}>
-          <label className={styles.search}>
+        </h2>
+        <div className={styles.filterField}>
+          <label htmlFor="orgs-search" className={styles.fieldLabel}>
+            Search<span className="sr-only"> organizations</span>
+          </label>
+          <div className={styles.search}>
             <Search aria-hidden className={styles.searchIcon} />
-            <span className="sr-only">Search organizations</span>
             <input
+              id="orgs-search"
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={
-                showResults
-                  ? "Search a name, acronym or result"
-                  : "Search a name or acronym"
+                showResults ? "A name, acronym or result" : "A name or acronym"
               }
             />
             {query && (
@@ -244,46 +249,67 @@ function Explorer({
                 <X aria-hidden />
               </button>
             )}
-          </label>
-          <PillToggle<Lens>
-            label="Show organizations by"
-            value={lens}
-            onChange={(value) =>
-              updateUrlParams({
-                by: lensParam[value],
-                group: null,
-                pillars: null,
-              })
-            }
-            options={[
-              { value: "goal", label: "Goal", icon: Target },
-              {
-                value: "system",
-                label: "Type of organization",
-                icon: Landmark,
-              },
-            ]}
-            className={styles.lensToggle}
-          />
-          {SHOW_PREVIEW && lens === "goal" && (
-            <Chip
-              icon={Layers}
-              selected={byPillar}
-              onClick={() =>
-                updateUrlParams({ pillars: byPillar ? null : "1" })
-              }
-            >
-              Group by the five Ps
-            </Chip>
-          )}
+          </div>
         </div>
-
-        {lens === "goal" ? (
+        <div
+          role="group"
+          aria-labelledby="orgs-type-label"
+          className={styles.filterField}
+        >
+          <p id="orgs-type-label" className={styles.fieldLabel}>
+            Type of organization
+          </p>
+          <ul className={styles.typeChips}>
+            <li>
+              <Chip selected={!type} onClick={() => selectType(null)}>
+                All
+              </Chip>
+            </li>
+            {groupsByLens.system.map((group) => (
+              <li key={group.id}>
+                <Chip
+                  selected={type?.id === group.id}
+                  count={typeCount(group)}
+                  onClick={() =>
+                    selectType(type?.id === group.id ? null : group)
+                  }
+                >
+                  {group.short}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div
+          role="group"
+          aria-labelledby="orgs-goal-label"
+          className={styles.filterField}
+        >
+          <div>
+            <p id="orgs-goal-label" className={styles.fieldLabel}>
+              Sustainable Development Goal
+            </p>
+            <p className={styles.fieldHint}>
+              Choose one to see the organizations that contribute to it
+            </p>
+            {SHOW_PREVIEW && (
+              <Chip
+                icon={Layers}
+                selected={byPillar}
+                className="mt-2"
+                onClick={() =>
+                  updateUrlParams({ pillars: byPillar ? null : "1" })
+                }
+              >
+                Group by the five Ps
+              </Chip>
+            )}
+          </div>
           <GoalCaption selected={goalNumber}>
             <GoalTiles
               label="Show the organizations of a Sustainable Development Goal"
               byPillar={byPillar}
-              compact
+              labelled
               selected={goalNumber}
               onSelect={selectGoal}
               goals={groupsByLens.goal.map((group) => ({
@@ -293,17 +319,7 @@ function Explorer({
               }))}
             />
           </GoalCaption>
-        ) : (
-          <nav aria-label="Types of organization" className={styles.jumpList}>
-            <ul>
-              {groupsByLens.system.map((group) => (
-                <li key={group.id}>
-                  <a href={`#${sectionId(group)}`}>{group.short}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        </div>
       </div>
 
       {goal && (
@@ -324,26 +340,27 @@ function Explorer({
       {!shown.length ? (
         <div className={styles.empty}>
           <p>
-            No organization {goal ? `in ${goal.short.toLowerCase()} ` : ""}
-            matches “{query}”.
+            No organization matches
+            {terms.length ? ` “${query.trim()}”` : ""}
+            {goal || type ? " with these filters" : ""}.
           </p>
           <div className={styles.emptyActions}>
-            {goal && (
+            {(goal || type) && (
               <button
                 type="button"
                 className={styles.textButton}
-                onClick={() => selectGoal(null)}
+                onClick={() => updateUrlParams({ group: null, type: null })}
               >
                 Search all organizations
               </button>
             )}
-            <SearchEverywhereButton query={query} />
+            {terms.length > 0 && <SearchEverywhereButton query={query} />}
           </div>
         </div>
       ) : goal || terms.length ? (
         list(goal ? shown : [...shown].sort(byTitle), "Organizations")
       ) : (
-        groupsByLens.system.map((group) => (
+        sections.map((group) => (
           <section
             key={group.id}
             id={sectionId(group)}
@@ -471,7 +488,6 @@ function Explorer({
         showResults={showResults}
         resultReports={resultReports}
         highlightsSource={highlightsSource}
-        secretariatTotal={secretariatTotal}
         onOpenChange={(isOpen) => {
           if (!isOpen) {
             setPanelFocus(null);
@@ -483,12 +499,12 @@ function Explorer({
   );
 }
 
-/** Below 1024px the compact Goal tiles show only their number: one line
- * under them names the Goal under the pointer or the focus, else the
- * chosen Goal, else says what the tiles do (review V-impl1 S2). It is
- * aria-hidden: the tiles have their names ("Goal 3, Good health"). The
- * tiles mark themselves with data-goal; pointer and focus events bubble
- * up to this wrapper. CSS hides the caption where the tiles show names. */
+/** On phones the Goal tiles show only their number: one line under them
+ * names the Goal under the pointer or the focus, else the chosen Goal
+ * (review V-impl1 S2). It is aria-hidden: the tiles have their names
+ * ("Goal 3, Good health"). The tiles mark themselves with data-goal;
+ * pointer and focus events bubble up to this wrapper. CSS hides the
+ * caption where the tiles show names. */
 function GoalCaption({
   selected,
   children,
@@ -512,9 +528,7 @@ function GoalCaption({
     >
       {children}
       <p aria-hidden className={styles.goalCaption}>
-        {shown === null
-          ? "Choose a Sustainable Development Goal to see its organizations"
-          : `Goal ${shown} · ${goalShortNames[shown]}`}
+        {shown === null ? "" : `Goal ${shown} · ${goalShortNames[shown]}`}
       </p>
     </div>
   );

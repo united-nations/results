@@ -131,7 +131,6 @@ export function DataDownloads({ set }: { set: DownloadSetId }) {
           </>
         }
       />
-      <p className="text-sm text-muted-foreground">Excel, CSV or JSON</p>
       <noscript>
         <p className="w-full text-sm text-foreground/80">
           Files:{" "}

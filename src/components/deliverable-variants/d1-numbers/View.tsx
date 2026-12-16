@@ -12,14 +12,7 @@ import {
   categoryTitles,
   useDeliverableFilter,
 } from "../shared/filter";
-import {
-  countsLine,
-  kit,
-  Loading,
-  PlanMeter,
-  formatDisplay,
-  plural,
-} from "../shared/kit";
+import { kit, Loading, PlanMeter, formatDisplay, plural } from "../shared/kit";
 import { DeliverableSentence } from "../shared/Sentence";
 import {
   buildSections,
@@ -240,12 +233,6 @@ function SectionBlock({
 }
 
 /** True when the lead shows both kinds of serviced meetings. */
-function meetingTypes(parts: LeadPart[]) {
-  return parts.some((part) =>
-    /conference and secretariat services/i.test(part.type.official),
-  );
-}
-
 export default function View({ context, sections }: DeliverableViewProps) {
   const { data, failed, retry } = useDeliverables();
   const filter = useDeliverableFilter(data?.records, context, sections);
@@ -277,25 +264,24 @@ export default function View({ context, sections }: DeliverableViewProps) {
         noun={["output", "outputs"]}
       />
 
-      {/* Under the filter, as the count line of the results page. */}
-      <p className="mt-8 text-[15px] text-muted-foreground">
-        {countsLine(filter.matches)}.
-      </p>
-
       {parts.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-8">
           <HeroFigures
             parts={parts}
             onOpen={(type) =>
               setSubject({ kind: "type", type, section: findSection(type) })
             }
           />
-          {meetingTypes(parts) && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              One meeting can be counted twice: once for substantive support and
-              once for conference services.
-            </p>
-          )}
+          {/* Owner, 16 Dec 2026: each office reports only the
+              publications it leads; other outputs can be reported by every
+              office that works on them. */}
+          <p className="mt-4 max-w-3xl text-sm text-muted-foreground">
+            Each office reports its own outputs. A publication is counted once:
+            only the office that leads it reports it. Other outputs, such as a
+            meeting or a training event, can be counted several times when
+            several offices work on them, for example for substantive support
+            and for conference services.
+          </p>
         </div>
       )}
 

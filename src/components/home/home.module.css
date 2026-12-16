@@ -74,9 +74,10 @@
 
 /* One column on phones and tablets (the figures in a row of three from
    640px). From 1024px, 12 columns, by hero version (HomeHeroVersions.tsx):
-   "row" (default): figures and calls to action in 5, the mosaic in 7;
-   "classic": figures in a column in 4, the mosaic in 8. The mosaic is never
-   wider than 8 of 12 (plan of 15 Dec 2026, §2.6). */
+   "row" (owner, 16 Dec 2026): the figures (7 of 12) and the calls
+   to action (5 of 12) in one row, as in the UN system band, and the mosaic
+   in full width under them, with lower tiles; "classic" (default): the figures in a
+   column with the calls to action under them in 4, the mosaic in 8. */
 .hero {
   display: grid;
   gap: 2rem;
@@ -90,18 +91,23 @@
 .heroClassic .heroSide {
   max-width: 28rem;
 }
+.heroCtas {
+  margin-top: 1.5rem;
+}
 @media (min-width: 1024px) {
   .hero {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: 3rem;
-    row-gap: 0;
-  }
-  .heroSide,
-  .heroMosaic {
-    grid-row-start: 1;
   }
   .heroFigures {
     align-content: start;
+  }
+  .heroClassic {
+    row-gap: 0;
+  }
+  .heroClassic .heroSide,
+  .heroClassic .heroMosaic {
+    grid-row-start: 1;
   }
   .heroClassic .heroSide {
     grid-column: 1 / span 4;
@@ -113,10 +119,24 @@
     grid-column: 5 / span 8;
   }
   .heroRow .heroSide {
-    grid-column: 1 / span 5;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .heroRow .heroFigures {
+    grid-column: 1 / span 7;
+  }
+  .heroRow .heroCtas {
+    grid-column: 8 / span 5;
+    margin-top: 0;
   }
   .heroRow .heroMosaic {
-    grid-column: 6 / span 7;
+    grid-column: 1 / -1;
+  }
+  .heroRow .tile {
+    aspect-ratio: 2 / 1;
   }
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ export function AreaStrip({
   counts,
   muted,
   onJump,
+  after,
 }: {
   stories: Story[];
   /** Results per chapter; null while the filter is not ready (no flash). */
@@ -23,6 +25,8 @@ export function AreaStrip({
   /** Chapters without matches for the filter: not on the page. */
   muted: Set<string>;
   onJump: (id: string) => void;
+  /** One more pill at the end of the strip (the budget browser). */
+  after?: ReactNode;
 }) {
   return (
     <ul
@@ -92,6 +96,7 @@ export function AreaStrip({
           </li>
         );
       })}
+      {after && <li className="shrink-0">{after}</li>}
     </ul>
   );
 }

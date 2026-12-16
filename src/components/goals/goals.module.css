@@ -240,3 +240,62 @@
     font-size: 0.65625rem;
   }
 }
+
+/* Labelled filter tiles (Organizations page; owner, 16 Dec 2026): the
+   number above the name in a low tile, so the Goals can be read. Phones: number-only squares as the compact tiles (the caption of
+   the page names the Goal). From 640px six columns (three rows); from
+   1024px nine (two rows: 9 + 8). */
+.grid[data-labelled] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+[data-labelled] .tile {
+  aspect-ratio: 1 / 1;
+  width: 2.75rem;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+[data-labelled] .tile:hover {
+  transform: none;
+  box-shadow: var(--shadow-card);
+}
+[data-labelled] .number {
+  font-size: 1rem;
+  font-weight: 600;
+}
+[data-labelled] .name {
+  display: none;
+}
+@media (min-width: 640px) {
+  .grid[data-labelled] {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  [data-labelled] .tile {
+    aspect-ratio: auto;
+    width: auto;
+    min-height: 3.5rem;
+    justify-content: flex-start;
+    align-items: stretch;
+    padding: 0.3125rem 0.4375rem 0.375rem;
+  }
+  [data-labelled] .number {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  [data-labelled] .name {
+    display: block;
+    padding-top: 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+  }
+}
+@media (min-width: 1024px) {
+  .grid[data-labelled] {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+  }
+}

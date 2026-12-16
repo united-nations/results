@@ -246,16 +246,6 @@ export type OrgResults = {
   /** The sentence the card shows (hand-picked or by rule); null when the
    * organization has no highlights. */
   lead: Highlight | null;
-  /** Verified report links of the Secretariat departments that have
-   * highlights (UN Secretariat), with the report's own title and its row
-   * in annual-reports-2025.json. (The "Annual report" button is on the
-   * organization: data/system-entities.json → entities[].annualReport.) */
-  departmentReports: {
-    department: string;
-    url: string;
-    title: string;
-    acronym: string;
-  }[];
   /** Only reviewed results. */
   results2025: ExtractedResult[];
 };
@@ -335,34 +325,11 @@ export function joinSystemResults({
   }
 
   return scope.cards.map((code) => {
-    // The card's own report: its department reports are listed apart.
-    const ownReport =
-      reports.reports.find((row) => row.code === code)?.acronym ?? code;
     const highlights2024 = records.filter((record) => record.code === code);
-    const departmentReports = new Map<
-      string,
-      { url: string; title: string; acronym: string }
-    >();
-    for (const record of highlights2024) {
-      if (!record.department || record.report === ownReport) continue;
-      const row = byAcronym.get(record.report);
-      if (!row?.url) continue;
-      if (!row.title)
-        throw new Error(`Report row ${row.acronym} has a URL but no title`);
-      departmentReports.set(record.department, {
-        url: row.url,
-        title: row.title,
-        acronym: row.acronym,
-      });
-    }
     return {
       code,
       highlights2024,
       lead: highlights2024.find((record) => leads.has(record.id)) ?? null,
-      departmentReports: [...departmentReports].map(([department, row]) => ({
-        department,
-        ...row,
-      })),
       results2025: results
         .filter((result) => result.code === code && result.reviewed)
         .sort((a, b) => a.rank - b.rank),

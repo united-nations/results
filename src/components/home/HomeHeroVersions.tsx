@@ -7,11 +7,13 @@ import {
 } from "@/components/prototype/PrototypeBar";
 import styles from "./home.module.css";
 
-/** Versions of the home hero (?view=; plan of 15 Dec 2026, §2.6). "In a
- * row" (default, and the only version of the public profile): the three
- * figures in one row above the two calls to action (5 of 12 columns), the
- * mosaic beside them (7 of 12, never wider than in "Classic"). "Classic":
- * the figures in a column (4 of 12) and the mosaic in 8 of 12. */
+/** Versions of the home hero (?view=; owner, 16 Dec 2026). "Classic"
+ * is the default and the only version of the public profile (owner, 16 Dec
+ * 2026). "Figures on top": the three
+ * figures in a row with the two calls to action on their right, as in the
+ * UN system band, and the photo mosaic in full width under them. "Classic":
+ * the figures in a column with the calls to action under them (4 of 12
+ * columns) and the mosaic beside them (8 of 12). */
 export type HeroVersion = "row" | "classic";
 
 const versions: {
@@ -21,24 +23,24 @@ const versions: {
   description: string;
 }[] = [
   {
-    id: "row",
-    group: "hero",
-    label: "Figures in a row",
-    description:
-      "The three figures in one row above the two calls to action; the photo mosaic beside them, a little smaller.",
-  },
-  {
     id: "classic",
     group: "hero",
     label: "Classic",
     description:
-      "The three figures in a column above the two calls to action; the photo mosaic beside them.",
+      "The three figures in a column, the two calls to action under them, the photo mosaic on their right.",
+  },
+  {
+    id: "row",
+    group: "hero",
+    label: "Figures on top",
+    description:
+      "The three figures in a row with the two calls to action on their right; the photo mosaic under them, full width.",
   },
 ];
 
 const groups = [{ id: "hero", label: "Hero:" }] as const;
 
-export const defaultHeroVersion: HeroVersion = "row";
+export const defaultHeroVersion: HeroVersion = "classic";
 
 const layout: Record<HeroVersion, string> = {
   row: styles.heroRow,

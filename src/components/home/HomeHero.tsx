@@ -86,7 +86,10 @@ export function HomeHero({ data }: { data: HomeData }) {
               </div>
             ))}
           </dl>
-          <ul className="mt-6 grid gap-2" {...srcAttrs("repo", HOME_COPY)}>
+          <ul
+            className={`${styles.heroCtas} grid gap-2`}
+            {...srcAttrs("repo", HOME_COPY)}
+          >
             <HomeEntry
               primary
               href={priorityAreas}

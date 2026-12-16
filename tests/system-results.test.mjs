@@ -64,7 +64,7 @@ test("join: the lead is hand-picked or by rule, always one of its own", () => {
   assert.doesNotMatch(card("UNICEF").lead.text, /millions of/);
 });
 
-test("join: Secretariat departments with their verified report links", () => {
+test("join: Secretariat departments under the UN Secretariat card", () => {
   const secretariat = card("UN Secretariat");
   // 27 of the UN Secretariat and 5 of Peacekeeping (part of it).
   assert.equal(secretariat.highlights2024.length, 32);
@@ -74,17 +74,6 @@ test("join: Secretariat departments with their verified report links", () => {
     ),
   );
   assert.ok(secretariat.highlights2024.every((record) => record.department));
-  const departments = secretariat.departmentReports.map(
-    (item) => item.department,
-  );
-  // OCHA's report has no verified URL.
-  assert.ok(!departments.includes("OCHA"));
-  assert.ok(departments.includes("UNODC"));
-  for (const item of secretariat.departmentReports) {
-    assert.match(item.url, /^https:\/\//);
-    // The report's own title (not every link is a department annual report).
-    assert.ok(item.title.length > 0, item.department);
-  }
   assert.equal(card("Peacekeeping Operations"), undefined);
 });
 

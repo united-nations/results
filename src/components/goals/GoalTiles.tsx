@@ -33,6 +33,11 @@ type Common = {
    * wrapping row on phones. The name is in the tooltip and the accessible
    * name; the button tiles carry `data-goal` for a caption of the page. */
   compact?: boolean;
+  /** Small tiles with the number and the name, as filters (Organizations
+   * page; owner, 16 Dec 2026: the names can be read): two rows of 9 + 8
+   * from 1024px, three from 640px; on phones the number only, as
+   * `compact`. */
+  labelled?: boolean;
   className?: string;
 };
 
@@ -59,6 +64,7 @@ export function GoalTiles(
 ) {
   const { goals, label, byPillar = false, className } = props;
   const compact = byPillar || props.compact || undefined;
+  const labelled = (!compact && props.labelled) || undefined;
   const byNumber = new Map(goals.map((goal) => [goal.number, goal]));
   const tile = (goal: GoalTile) => {
     const color = goalColors[goal.number];
@@ -125,6 +131,7 @@ export function GoalTiles(
       <ul
         className={`${styles.grid} ${className ?? ""}`}
         data-compact={compact}
+        data-labelled={labelled}
         aria-label={label}
       >
         {goals.map(tile)}

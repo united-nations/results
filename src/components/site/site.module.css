@@ -405,8 +405,9 @@
   gap: 0.75rem;
   margin-top: 1rem;
 }
-/* At most 3 cards per row (owner, 15 Dec 2026): 1 and 2 links take one
-   column each; 4 and more wrap to rows of 3. */
+/* Always a grid of 3 columns (owner, 15 and 16 Dec 2026): a card is never
+   wider than one third of the page, also in a row of 1 or 2; 4 and more
+   wrap to rows of 3. */
 @media (min-width: 40rem) {
   .resourceGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -414,7 +415,7 @@
 }
 @media (min-width: 64rem) {
   .resourceGrid {
-    grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

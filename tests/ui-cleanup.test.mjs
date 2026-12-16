@@ -248,10 +248,9 @@ test("UN System panel: no quote, no Details; Read more at the report page", () =
   assert.match(panel, />\s*Read more\s*</);
   assert.doesNotMatch(panel, /`Read more, \$\{citation\.label\}`/);
   assert.doesNotMatch(panel, /PanelSourceLink/);
-  // Expenditure: one meta line and Open UN; no bars, no "spending".
-  assert.doesNotMatch(panel, /SpendingBar|spending in|Spending in|spent/);
-  assert.match(panel, /Expenditure in \{year\}/);
-  assert.match(panel, /site="Open UN"/);
+  // No expenditure (owner, 16 Dec 2026): only the Open UN link.
+  assert.doesNotMatch(panel, /SpendingBar|Expenditure in|money\(/);
+  assert.match(panel, /\{title\} on Open UN/);
   // Owner, 10 Dec 2026: no "Where it sits in the UN system" link.
   assert.doesNotMatch(panel, /UN System Chart"|Where it sits|systemChartUrl/);
   // No Mandates link until the Registry has a page per organization.
@@ -460,13 +459,8 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
     for (const pattern of patterns)
       assert.doesNotMatch(text, pattern, `${file}: ${pattern}`);
   }
-  // What stays: the meeting note (it changes how a figure reads), the
-  // shared-text note of Section 23, the link to the budget page, the
+  // What stays: the shared-text note of Section 23, the link to the budget page, the
   // contribution targets, the tag fact as visible text, the credit.
-  const deliverables = read(
-    "src/components/deliverable-variants/d1-numbers/View.tsx",
-  );
-  assert.match(deliverables, /One meeting can be counted twice/);
   const panel = read(
     "src/components/variants/shared/card/ResultDetailPanel.tsx",
   );
@@ -1092,48 +1086,6 @@ test("Organizations cards (owner, 10 Dec 2026): browse only, quiet stepper, one 
     3,
   );
   assert.doesNotMatch(css, /\.frame\[data-placeholder\] \{/);
-});
-
-test("Goal tiles on the Organizations page are small square filters; five Ps in two rows", () => {
-  const tiles = read("src/components/goals/GoalTiles.tsx");
-  assert.match(
-    tiles,
-    /const compact = byPillar \|\| props\.compact \|\| undefined;/,
-  );
-  assert.match(
-    read("src/components/system-orgs/OrganizationsExplorer.tsx"),
-    /byPillar=\{byPillar\}\s*compact/,
-  );
-  const css = read("src/components/goals/goals.module.css");
-  // From 640px the five Ps are one grid of 10 columns (two rows).
-  assert.match(
-    css,
-    /@media \(min-width: 640px\) \{\s*\.pillars \{\s*display: grid;\s*grid-template-columns: repeat\(10, minmax\(0, 5\.25rem\)\);/,
-  );
-  // Compact tiles are small number squares (owner, 10 and 15 Dec 2026):
-  // at most 56px, one row of 17 from 1024px.
-  assert.match(
-    css,
-    /\.grid\[data-compact\] \{\s*grid-template-columns: repeat\(17, minmax\(0, 3\.5rem\)\);/,
-  );
-  assert.match(css, /\[data-compact\] \.tile \{[^}]*aspect-ratio: 1 \/ 1;/);
-  assert.doesNotMatch(css, /aspect-ratio: auto/);
-  // Names only where 12px fits (from 1024px); no smaller type in the
-  // compact tiles; below that, a caption names the Goal.
-  const compactCss = css.slice(
-    css.indexOf("/* Compact tiles"),
-    css.indexOf("/* Small squares"),
-  );
-  for (const size of compactCss.matchAll(/font-size: ([\d.]+)rem/g))
-    assert.ok(Number(size[1]) >= 0.75, size[0]);
-  const explorer = read("src/components/system-orgs/OrganizationsExplorer.tsx");
-  assert.match(explorer, /<GoalCaption selected=\{goalNumber\}>/);
-  assert.match(tiles, /data-goal=\{goal\.number\}/);
-  // The home page keeps its squares (no compact there).
-  assert.doesNotMatch(
-    read("src/components/home/HomeSystemBand.tsx"),
-    /compact|byPillar/,
-  );
 });
 
 test("owner rule (10 Dec 2026): no all-caps headings or labels in src", () => {

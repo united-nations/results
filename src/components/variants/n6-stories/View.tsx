@@ -711,21 +711,6 @@ export default function View(props: VariantProps) {
                 filter={filter}
                 variant="compact"
                 countExtra={globalExtra}
-                aside={
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-label="By budget section"
-                    title="The same results by budget section"
-                    onClick={(event) =>
-                      openBudget({ kind: "budget" }, event.currentTarget)
-                    }
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:bg-un-blue-tint-50 focus-visible:outline-2 focus-visible:outline-un-blue"
-                  >
-                    <Landmark aria-hidden className="size-4" />
-                    <span className="max-sm:hidden">By budget section</span>
-                  </button>
-                }
               />
             </div>
 
@@ -759,6 +744,33 @@ export default function View(props: VariantProps) {
                   counts={filter.ready ? counts : null}
                   muted={muted}
                   onJump={jump}
+                  // The budget browser, after the nine areas (owner, 16 Dec
+                  // 2026: not in the filter bar, not at the page end).
+                  after={
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={(event) =>
+                        openBudget({ kind: "budget" }, event.currentTarget)
+                      }
+                      className={cn(
+                        styles.lift,
+                        "flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                      )}
+                    >
+                      <span className="grid size-10 place-items-center rounded-full bg-un-blue text-white">
+                        <Landmark aria-hidden className="size-5" />
+                      </span>
+                      <span className="text-sm leading-tight">
+                        <span className="block font-semibold text-un-blue-text">
+                          Or browse by budget section
+                        </span>
+                        <span className="block text-foreground/70">
+                          The same results
+                        </span>
+                      </span>
+                    </button>
+                  }
                 />
               )}
             </div>
@@ -844,26 +856,6 @@ export default function View(props: VariantProps) {
                 </button>
               </p>
             )}
-            <section
-              aria-labelledby="budget-entry"
-              className="mt-16 border-t border-foreground/20 pt-8"
-            >
-              <h2
-                id="budget-entry"
-                className="text-2xl font-bold tracking-tight text-foreground"
-              >
-                The same results by budget section
-              </h2>
-              <ActionPill
-                variant="primary"
-                className="mt-5"
-                onClick={(event) =>
-                  openBudget({ kind: "budget" }, event.currentTarget)
-                }
-              >
-                Browse by budget section
-              </ActionPill>
-            </section>
 
             {oldLink && (
               <OldResultLink

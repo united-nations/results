@@ -44,10 +44,12 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
 }) => {
   await open(page);
   const filter = page.getByRole("group", { name: "Filter organizations" });
-  const lens = filter.getByRole("radiogroup", {
-    name: "Show organizations by",
-  });
-  await expect(lens.getByRole("radio", { name: "Goal" })).toBeChecked();
+  // Owner, 16 Dec 2026: type of organization and Goal at once.
+  await expect(
+    filter
+      .getByRole("group", { name: "Type of organization" })
+      .getByRole("button"),
+  ).toHaveCount(snapshot.categories.length + 1);
   await expect(filter.getByRole("searchbox")).toBeVisible();
   await expect(goalTiles(page)).toHaveCount(17);
   // Owner, 15 Dec 2026: no SDG explainer and no Open UN line under the
@@ -73,34 +75,25 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
         name: `Show the organizations of a Sustainable Development Goal: ${name}`,
       }),
     ).toBeVisible();
-  // Small square number tiles (owner, 15 Dec 2026): flat, two rows at
-  // 640px and one row from 1024px, at most 56px wide; by the five Ps,
-  // two rows, at most 84px wide.
+  // Labelled tiles (owner, 16 Dec 2026): two rows from 1024px, with the
+  // names; by the five Ps, small number squares in two rows.
   for (const grouped of [true, false]) {
     if (!grouped) await pillars.click();
-    for (const width of [640, 768, 1024, 1280]) {
+    for (const width of [1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      const boxes = await page
+      const tops = await page
         .getByRole("button", { name: /^Sustainable Development Goal \d+:/ })
         .evaluateAll((tiles) =>
-          tiles.map((tile) => {
-            const box = tile.getBoundingClientRect();
-            return { ...box.toJSON(), top: Math.round(box.top) };
-          }),
+          tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
         );
-      expect(boxes).toHaveLength(17);
-      expect(new Set(boxes.map((box) => box.top)).size, `${width}px`).toBe(
-        grouped || width < 1024 ? 2 : 1,
-      );
-      for (const box of boxes) {
-        expect(Math.abs(box.width - box.height)).toBeLessThan(1);
-        expect(box.width).toBeLessThanOrEqual(grouped ? 84.5 : 56.5);
-      }
+      expect(tops).toHaveLength(17);
+      expect(new Set(tops).size, `${width}px`).toBe(2);
     }
   }
+  await expect(goalTile(page, 12)).toContainText("Responsible consumption");
   await pillars.click();
   await expect(pillars).toHaveAttribute("aria-pressed", "true");
-  // The tiles show numbers; a caption names the Goal under the pointer.
+  // Grouped, the tiles show numbers; a caption names the Goal under the pointer.
   await page.setViewportSize({ width: 800, height: 900 });
   await goalTile(page, 12).hover();
   await expect(
@@ -108,14 +101,8 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
   ).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  await lens.getByRole("radio", { name: "Type of organization" }).click();
-  await expect(page).toHaveURL(/by=system/);
-  await expect(goalTiles(page)).toHaveCount(0);
-  await expect(
-    page
-      .getByRole("navigation", { name: "Types of organization" })
-      .getByRole("link"),
-  ).toHaveCount(snapshot.categories.length);
+  // No filter: the list by type of organization. A type chip shows one
+  // type, also together with a Goal.
   await expect(
     page.getByRole("heading", { level: 3, name: "UN Secretariat" }),
   ).toBeVisible();
@@ -125,6 +112,14 @@ test("Goal and type of organization; the five Ps rearrange the same 17 Goals", a
   // No money anywhere on the cards.
   for (const text of await page.getByRole("article").allTextContents())
     expect(text).not.toMatch(/\$|spent|spending/);
+  await page.getByRole("button", { name: /^Funds & programmes/ }).click();
+  await expect(page).toHaveURL(/type=system-/);
+  await expect(
+    page.getByRole("heading", { level: 3, name: "UN Secretariat" }),
+  ).toHaveCount(0);
+  await goalTile(page, 14).click();
+  await expect(page).toHaveURL(/group=sdg-14/);
+  await expect(page).toHaveURL(/type=system-/);
 });
 
 test("a Goal lists its organizations (CEB), largest expenditure on the Goal first, and is in the URL", async ({
@@ -265,15 +260,11 @@ test("the UN Secretariat card links to this site's UN Secretariat results; its p
     .getByRole("button", { name: "UN Secretariat", exact: true })
     .click();
   const panel = page.getByRole("dialog");
-  await expect(panel).toContainText(/Expenditure in 2025: \$/);
-  await panel
-    .getByRole("button", { name: "About the expenditure figure" })
-    .click();
-  await expect(panel).toContainText(
-    /The UN Secretariat pages show \$[\d.]+B for 2025: the programme budget/,
-  );
+  // Owner, 16 Dec 2026: no expenditure and no department reports; only
+  // the link to Open UN.
+  await expect(panel).not.toContainText(/Expenditure in 2025/);
   await expect(
-    panel.getByRole("link", { name: /Revenue, expenditure and staff/ }),
+    panel.getByRole("link", { name: /UN Secretariat on Open UN/ }),
   ).toHaveAttribute(
     "href",
     /^https:\/\/open\.un\.org\/system\/organizations\//,
@@ -282,24 +273,15 @@ test("the UN Secretariat card links to this site's UN Secretariat results; its p
   await expect(
     panel.getByRole("link", { name: /Where it sits in the UN system/ }),
   ).toHaveCount(0);
-  // Department reports, by their own titles.
-  await expect(
-    panel
-      .getByRole("region", { name: "Which reports cover its departments?" })
-      .getByRole("link", { name: /UNODC Annual Report 2025/ }),
-  ).toBeVisible();
-  await expect(panel).not.toContainText("OCHA Annual Report");
+  await expect(panel).not.toContainText("Which reports cover");
 });
 
-test("an organization without its own CEB row says where its spending is", async ({
+test("an organization without its own CEB row has no Open UN link", async ({
   page,
 }) => {
   await open(page, "?org=ECA");
   const panel = page.getByRole("dialog");
-  await expect(panel).toContainText(
-    "Spending is part of the UN Secretariat figure.",
-  );
-  await expect(panel).not.toContainText(/Expenditure in 2025: \$/);
+  await expect(panel.getByRole("link", { name: /on Open UN/ })).toHaveCount(0);
 });
 
 test("search filters organizations across groupings, reports no match and fits a 320px screen", async ({
@@ -312,14 +294,9 @@ test("search filters organizations across groupings, reports no match and fits a
   await search.fill("wfp");
   await expect(status).toHaveText("1 organization matches “wfp”");
   expect(await cardNames(page)).toEqual(["WFP"]);
-  for (const label of ["Type of organization", "Goal"]) {
-    await page
-      .getByRole("radiogroup", { name: "Show organizations by" })
-      .getByRole("radio", { name: label })
-      .click();
-    await expect(search).toHaveValue("wfp");
-    expect(await cardNames(page)).toEqual(["WFP"]);
-  }
+  await page.getByRole("button", { name: /^Funds & programmes/ }).click();
+  await expect(search).toHaveValue("wfp");
+  expect(await cardNames(page)).toEqual(["WFP"]);
   await search.fill("no-such-organization-xyz");
   await expect(status).toHaveText(
     "0 organizations match “no-such-organization-xyz”",
