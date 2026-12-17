@@ -23,6 +23,7 @@ import {
   planYears,
   regionFrames,
   sharedPlanOf,
+  unName,
   type Region,
 } from "./data";
 import styles from "./country-teams.module.css";
@@ -114,6 +115,9 @@ export function CountryMap({
     );
 
   const hovered = hover && manifest.countries[hover.code];
+  // A country that the team of another country covers, without a plan of
+  // its own (Brunei Darussalam, Singapore): a note, nothing to open.
+  const hoverCovered = hover && !hovered && manifest.covered?.[hover.code];
   const hoverShared = hover && shared.get(hover.code);
   const hoverPlan = hovered && manifest.plans[String(hovered.latest_plan_id)];
   // The tooltip shows on hover only, so the date is the reader's.
@@ -141,7 +145,11 @@ export function CountryMap({
           const target = (event.target as Element).closest("[data-iso]");
           const code = target?.getAttribute("data-iso");
           const rect = box.current?.getBoundingClientRect();
-          if (!code || !rect || !manifest.countries[code]) {
+          if (
+            !code ||
+            !rect ||
+            !(manifest.countries[code] || manifest.covered?.[code])
+          ) {
             setHover(undefined);
             return;
           }
@@ -241,6 +249,25 @@ export function CountryMap({
             ))}
         </g>
       </svg>
+      {hover && hoverCovered && (
+        <div
+          role="presentation"
+          className={styles.tooltip}
+          style={{
+            left: Math.min(Math.max(hover.x, 110), hover.width - 110),
+            top: hover.y,
+          }}
+        >
+          <p className="font-semibold">{unName(hoverCovered.name)}</p>
+          <p className="mt-0.5 text-muted-foreground">
+            No plan of its own on UN INFO. The UN country team in{" "}
+            {hoverCovered.covered_by
+              .map((code) => manifest.countries[code]?.name ?? code)
+              .join(" and ")}{" "}
+            covers it.
+          </p>
+        </div>
+      )}
       {hover && hovered && (
         <div
           role="presentation"

@@ -250,17 +250,27 @@ test("country teams: shared frameworks named in the header", () => {
   const headers = country.columns.map(({ header }) => header);
   assert.ok(headers.includes("Framework ID"));
   assert.ok(headers.includes("Countries in this framework"));
-  // A shared framework gives the same Framework ID on each country, and says how many.
-  const annual = read("public/data/uninfo/annual-expenditure-2025.json");
-  for (const workspace of Object.values(annual.workspaces).filter(
-    (w) => w.codes.length > 1,
-  ))
-    for (const code of workspace.codes) {
-      const row = country.rows.find((entry) => entry.countryCode === code);
-      if (!row) continue;
-      assert.equal(row.frameworkId, workspace.id);
-      assert.equal(row.countriesInFramework, workspace.codes.length);
+  // A shared plan gives the same Framework ID on each of its countries,
+  // and says how many: the countries the plan is for (plan scope), not
+  // every country of the UN INFO workspace.
+  const byPlan = Map.groupBy(country.rows, (row) => row.planId);
+  for (const rows of byPlan.values())
+    for (const row of rows) {
+      assert.equal(row.countriesInFramework, rows.length, row.countryCode);
+      assert.equal(row.frameworkId, rows[0].frameworkId);
     }
+  const row = (code) =>
+    country.rows.find((entry) => entry.countryCode === code);
+  assert.equal(row("MUS").countriesInFramework, 1);
+  assert.equal(row("MYS").countriesInFramework, 1);
+  assert.equal(row("SGP"), undefined);
+  assert.match(
+    sets["country-teams"].about.notes.join(" "),
+    /Not in the file: BRN \(Brunei Darussalam\), SGP \(Singapore\)\. The UN country team in Malaysia covers them/,
+  );
+  // Status: an ended latest plan says so (CT-04).
+  assert.equal(row("JOR").frameworkStatus, "Ended 2022");
+  assert.equal(row("KEN").frameworkStatus, "Current");
   assert.match(
     sets["country-teams"].about.notes.join(" "),
     /frameworks cover more than one country/,

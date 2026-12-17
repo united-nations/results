@@ -144,10 +144,10 @@
     },
     "country-teams": {
       "main": "countryTeams",
-      "dataVersion": "UN INFO 2025, retrieved 2026-11-17",
+      "dataVersion": "UN INFO 2025, retrieved 2026-12-17",
       "rows": {
-        "countryTeams": 157,
-        "evaluations": 104
+        "countryTeams": 155,
+        "evaluations": 102
       },
       "tables": [
         {
@@ -161,12 +161,13 @@
           "description": "One row per framework evaluation of a country."
         }
       ],
-      "source": "UN INFO (uninfo.org): frameworks, retrieved 2026-11-17. Evaluations: UNSDG key documents (unsdg.un.org), retrieved 2026-11-20. Links checked 2026-12-04.",
+      "source": "UN INFO (uninfo.org): frameworks, retrieved 2026-12-17. Evaluations: UNSDG key documents (unsdg.un.org), retrieved 2026-11-20. Links checked 2026-12-04.",
       "licence": "Licence: see the source (UN INFO and UNSDG).",
       "notes": [
-        "3 frameworks cover more than one country (Framework ID 26: 3 countries; Framework ID 241: 14 countries; Framework ID 252: 22 countries); their 39 countries share one Framework ID.",
+        "2 frameworks cover more than one country (Framework ID 252: 22 countries; Framework ID 241: 14 countries); their 36 countries share one Framework ID.",
+        "Not in the file: BRN (Brunei Darussalam), SGP (Singapore). The UN country team in Malaysia covers them, but its plan is for Malaysia only; they have no plan of their own on UN INFO.",
         "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). UN INFO lists them, but the framework list of UN INFO has no plan for them.",
-        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the country team's page in UN INFO."
+        "Latest framework: the latest plan of the country in UN INFO. Status: whether it was current on 2026-12-17 (retrieval date). 9 latest plans had ended (ARG 2025, BLR 2025, JOR 2022, LBR 2025, PSE 2025, PRY 2024, SOM 2025, ZAF 2025, TUR 2025); UN INFO publishes no later plan for them. UN INFO link: the country team's page in UN INFO."
       ]
     }
   },
@@ -183,8 +184,8 @@
     "un-system-organization-results-2025.xlsx": 124016,
     "un-system-organization-results-2025.csv": 253144,
     "un-system-organization-results-2025.json": 457970,
-    "un-country-teams-2025.xlsx": 47213,
-    "un-country-teams-2025.csv": 34199,
-    "un-country-teams-2025.json": 102220
+    "un-country-teams-2025.xlsx": 47797,
+    "un-country-teams-2025.csv": 35178,
+    "un-country-teams-2025.json": 105832
   }
 }

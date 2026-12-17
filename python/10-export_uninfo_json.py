@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/uninfo/plans/raw"
 OUT = ROOT / "public/data/uninfo/plans"
+SCOPE = ROOT / "data/uninfo/plan-scope.json"
 
 def extract_metrics(item: dict) -> dict:
     metrics = {m["metricName"]: m["total"] for m in item.get("metrics", [])}
@@ -198,7 +199,30 @@ def framework_expenditure(framework):
     return framework_resources(framework)["spent"]
 
 
-def export_snapshot(raw=RAW, output=OUT):
+def plan_countries(plan, workspace, scope):
+    """The countries a plan is for. A workspace with several countries needs
+    a reviewed entry in data/uninfo/plan-scope.json: one Resident Coordinator
+    can cover several countries with a plan for one of them."""
+    members = workspace["countries"]
+    if len(members) <= 1:
+        return members
+    entry = scope.get(str(plan["id"]))
+    if entry is None:
+        raise ValueError(
+            f"Plan {plan['id']}: workspace {workspace['id']} lists {len(members)} countries; "
+            f"review its scope in {SCOPE.relative_to(ROOT)}")
+    if entry["workspace"] != workspace["id"]:
+        raise ValueError(f"Plan {plan['id']}: reviewed for workspace {entry['workspace']}, now {workspace['id']}")
+    if entry["countries"] == "workspace":
+        return members
+    codes = set(entry["countries"])
+    unknown = codes - {country["iso3"] for country in members}
+    if unknown or not codes:
+        raise ValueError(f"Plan {plan['id']}: reviewed countries {sorted(unknown)} are not in workspace {workspace['id']}")
+    return [country for country in members if country["iso3"] in codes]
+
+
+def export_snapshot(raw=RAW, output=OUT, scope_path=SCOPE):
     plans = json.loads((raw / "public_plans.json").read_text())
     entities = json.loads((raw / "public_framework_entities.json").read_text())
     finances = json.loads((raw / "plan_finances.json").read_text())
@@ -247,10 +271,15 @@ def export_snapshot(raw=RAW, output=OUT):
     workspaces = {
         workspace["id"]: workspace for workspace in json.loads((raw / "workspaces.json").read_text())
     }
+    scope = json.loads(scope_path.read_text())["plans"] if scope_path.exists() else {}
+    stale = set(scope) - {str(plan["id"]) for plan in plans}
+    if stale:
+        raise ValueError(f"Reviewed plan scope for plans not on UN INFO: {sorted(stale)}")
     entities_by_plan = defaultdict(list)
     for entity in entities:
         entities_by_plan[entity["planId"]].append(entity)
     countries = {}
+    outside = {}
     summaries = {}
     payloads = {}
     for plan in plans:
@@ -264,14 +293,17 @@ def export_snapshot(raw=RAW, output=OUT):
         attach_agencies(framework)
         summary = plan_summary(plan)
         workspace = workspaces[plan["workspaceId"]]
+        members = plan_countries(plan, workspace, scope)
         summaries[str(plan["id"])] = {
             **summary,
             "expenditure": framework_expenditure(framework),
             "workspace_countries": sorted(country["name"] for country in workspace["countries"]),
+            "plan_countries": sorted(country["name"] for country in members),
         }
         payloads[plan["id"]] = {
             **summary,
             "workspace_countries": sorted(country["name"] for country in workspace["countries"]),
+            "plan_countries": sorted(country["name"] for country in members),
             "framework": framework,
             "resources": framework_resources(framework),
             "agencies": [agency_finance(agency) for agency in observations.get("projects", [])],
@@ -283,10 +315,16 @@ def export_snapshot(raw=RAW, output=OUT):
             "agency_finances_basis": "Project allocations linked by source parent IDs, with direct agency/framework API allocations where separately retained.",
             "projects": build_projects(observations.get("projects", [])),
         }
-        for country in workspace["countries"]:
+        for country in members:
             iso3 = country["iso3"]
             entry = countries.setdefault(iso3, {"name": country["name"], "plan_ids": []})
             entry["plan_ids"].append(plan["id"])
+        for country in workspace["countries"]:
+            if country not in members:
+                entry = outside.setdefault(country["iso3"], {
+                    "name": country["name"], "workspace_id": workspace["id"], "covered_by": set(),
+                })
+                entry["covered_by"].update(member["iso3"] for member in members)
     for country in countries.values():
         country["plan_ids"] = sorted(set(country["plan_ids"]), key=lambda plan_id: (
             summaries[str(plan_id)]["start"] or "",
@@ -294,7 +332,16 @@ def export_snapshot(raw=RAW, output=OUT):
             plan_id,
         ), reverse=True)
         country["latest_plan_id"] = country["plan_ids"][0]
-    manifest = {"countries": countries, "plans": summaries}
+    # Countries of a team's workspace with no plan of their own (Brunei
+    # Darussalam and Singapore: the team in Malaysia covers them).
+    covered = {
+        iso3: {**entry, "covered_by": sorted(entry["covered_by"])}
+        for iso3, entry in sorted(outside.items()) if iso3 not in countries
+    }
+    manifest = {
+        "retrieved_at": base_provenance.get("retrieved_at"),
+        "countries": countries, "covered": covered, "plans": summaries,
+    }
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".export-", dir=output.parent) as temporary:
         staging = Path(temporary)
@@ -303,7 +350,8 @@ def export_snapshot(raw=RAW, output=OUT):
         (staging / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
         for source in staging.iterdir():
             source.replace(output / source.name)
-    print(f"Exported {len(payloads)} plans for {len(countries)} countries and areas.", flush=True)
+    print(f"Exported {len(payloads)} plans for {len(countries)} countries and areas"
+          f" ({len(covered)} more covered by a team without a plan of their own).", flush=True)
     return manifest
 
 

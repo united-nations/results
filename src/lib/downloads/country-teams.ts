@@ -1,10 +1,15 @@
 /* The UN country teams download set (minimal): one row per country with
- * its current framework and its reporting links, plus (extended profile
+ * its latest framework and its reporting links, plus (extended profile
  * only, SHOW_PREVIEW, as on the page) the framework evaluations. No
- * monetary amounts. The UN INFO annual file
- * (annual-expenditure-2025.json) gives only the framework workspaces, the
- * countries of each framework, the year and the retrieval date. */
-import { countryRegion, unName } from "@/components/country-teams/data";
+ * monetary amounts. The plan manifest gives the plans, the countries each
+ * plan is for (data/uninfo/plan-scope.json) and the retrieval date; the
+ * UN INFO annual file (annual-expenditure-2025.json) gives only the
+ * workspaces without a plan and the year. */
+import {
+  countryRegion,
+  planCountries,
+  unName,
+} from "@/components/country-teams/data";
 import { reportingLinks } from "@/components/country-teams/links";
 import { SHOW_PREVIEW } from "@/lib/site-variant";
 import type { UninfoManifest } from "@/lib/uninfo";
@@ -42,16 +47,16 @@ const years = (plan: { start: string | null; end: string | null }) =>
     ? `${plan.start.slice(0, 4)}–${plan.end.slice(0, 4)}`
     : null;
 
-/** How many countries the framework covers: from the UN INFO annual file,
- * else from the plan. */
-function countriesIn(
-  code: string,
-  codes: string[] | undefined,
-  plan: { workspace_countries?: string[] },
+/** "Ended 2025" when the plan ended before the date (the UN INFO
+ * retrieval), "Starts 2027" when it starts after it, else "Current". */
+export function planStatus(
+  plan: { start: string | null; end: string | null },
+  date: string,
 ) {
-  const count = codes?.length ?? plan.workspace_countries?.length;
-  if (!count) throw new Error(`Country teams: ${code}: no framework countries`);
-  return count;
+  if (plan.end && plan.end < date) return `Ended ${plan.end.slice(0, 4)}`;
+  if (plan.start && plan.start > date)
+    return `Starts ${plan.start.slice(0, 4)}`;
+  return "Current";
 }
 
 const months = [
@@ -83,14 +88,13 @@ export function isoDate(text: string | null | undefined) {
 
 export function countryTeamsSet(): DownloadSet {
   const manifest = manifestFile as unknown as UninfoManifest;
+  const retrieved = (manifest.retrieved_at ?? annual.retrieved_at).slice(0, 10);
   const workspaces = annual.workspaces as Record<
     string,
-    {
-      id: number;
-      countries: string[];
-      codes: string[];
-    }
+    { countries: string[] }
   >;
+  const nameOf = (code: string) =>
+    unName(manifest.countries[code]?.name ?? code);
   const records = annual.countries as Record<string, { workspace_id: number }>;
   const evaluations = evaluationsFile.countries as Record<
     string,
@@ -105,9 +109,6 @@ export function countryTeamsSet(): DownloadSet {
           `Country teams: ${code} has no plan ${country.latest_plan_id}`,
         );
       const record = records[code];
-      const workspace = record
-        ? workspaces[String(record.workspace_id)]
-        : undefined;
       if (record && record.workspace_id !== plan.workspace_id)
         throw new Error(
           `Country teams: ${code} reports under workspace ${record.workspace_id}, its plan under ${plan.workspace_id}`,
@@ -119,9 +120,10 @@ export function countryTeamsSet(): DownloadSet {
         region: countryRegion(code) ?? null,
         currentFramework: plan.name ?? null,
         frameworkPeriod: years(plan),
+        frameworkStatus: planStatus(plan, retrieved),
         planId: plan.id,
         frameworkId: plan.workspace_id,
-        countriesInFramework: countriesIn(code, workspace?.codes, plan),
+        countriesInFramework: planCountries(plan).length,
         uninfoLink: reportingLinks(code, plan.workspace_id).uninfo,
         unsdgPage: reportingLinks(code, plan.workspace_id).unsdg,
         website: reportingLinks(code, plan.workspace_id).website,
@@ -162,17 +164,25 @@ export function countryTeamsSet(): DownloadSet {
     },
   );
 
-  const shared = Object.values(workspaces).filter(
-    ({ codes }) => codes.length > 1,
-  );
+  // The latest plans that are for several countries (one row each).
+  const shared = [
+    ...new Map(
+      countries
+        .filter((row) => Number(row.countriesInFramework) > 1)
+        .map((row) => [row.planId, row]),
+    ).values(),
+  ];
   const sharedCountries = shared.reduce(
-    (total, { codes }) => total + codes.length,
+    (total, row) => total + Number(row.countriesInFramework),
     0,
   );
-  const notInPlans = Object.keys(records).filter(
-    (code) => !manifest.countries[code],
+  const ended = countries.filter((row) =>
+    String(row.frameworkStatus).startsWith("Ended"),
   );
-  const retrieved = annual.retrieved_at.slice(0, 10);
+  const covered = Object.entries(manifest.covered ?? {});
+  const notInPlans = Object.keys(records).filter(
+    (code) => !manifest.countries[code] && !manifest.covered?.[code],
+  );
   const dates = [
     retrieved,
     ...(SHOW_PREVIEW ? [evaluationsFile.retrievedAt.slice(0, 10)] : []),
@@ -189,13 +199,21 @@ export function countryTeamsSet(): DownloadSet {
       dataVersion: `UN INFO ${annual.year}, retrieved ${retrieved}`,
       generated: dates.at(-1)!,
       notes: [
-        `${shared.length} frameworks cover more than one country (${shared.map(({ id, codes }) => `Framework ID ${id}: ${codes.length} countries`).join("; ")}); their ${sharedCountries} countries share one Framework ID.`,
+        `${shared.length} frameworks cover more than one country (${shared.map((row) => `Framework ID ${row.frameworkId}: ${row.countriesInFramework} countries`).join("; ")}); their ${sharedCountries} countries share one Framework ID.`,
+        ...[
+          ...Map.groupBy(covered, ([, place]) =>
+            place.covered_by.map(nameOf).join(" and "),
+          ),
+        ].map(([team, places]) => {
+          const one = places.length === 1;
+          return `Not in the file: ${places.map(([code, place]) => `${code} (${unName(place.name)})`).join(", ")}. The UN country team in ${team} covers ${one ? "it" : "them"}, but its plan is for ${team} only; ${one ? "it has" : "they have"} no plan of ${one ? "its" : "their"} own on UN INFO.`;
+        }),
         ...(notInPlans.length
           ? [
-              `Not in the file: ${notInPlans.map((code) => `${code} (${unName((annual.workspaces as Record<string, { countries: string[]; codes: string[] }>)[String(records[code].workspace_id)]?.countries[0] ?? code)})`).join(", ")}. UN INFO lists them, but the framework list of UN INFO has no plan for them.`,
+              `Not in the file: ${notInPlans.map((code) => `${code} (${unName(workspaces[String(records[code].workspace_id)]?.countries[0] ?? code)})`).join(", ")}. UN INFO lists them, but the framework list of UN INFO has no plan for them.`,
             ]
           : []),
-        "Current framework: the latest plan of the country in UN INFO. UN INFO link: the country team's page in UN INFO.",
+        `Latest framework: the latest plan of the country in UN INFO. Status: whether it was current on ${retrieved} (retrieval date). ${ended.length} latest plans had ended (${ended.map((row) => `${row.countryCode} ${String(row.frameworkStatus).slice(6)}`).join(", ")}); UN INFO publishes no later plan for them. UN INFO link: the country team's page in UN INFO.`,
       ],
     },
     tables: [
@@ -214,7 +232,7 @@ export function countryTeamsSet(): DownloadSet {
           column("region", "Region", "text", "UN M49 region."),
           column(
             "currentFramework",
-            "Current framework",
+            "Latest framework",
             "text",
             "Name of the country's latest plan (Cooperation Framework or other) in UN INFO.",
           ),
@@ -223,6 +241,12 @@ export function countryTeamsSet(): DownloadSet {
             "Framework period",
             "text",
             "Start and end year of the plan.",
+          ),
+          column(
+            "frameworkStatus",
+            "Status",
+            "text",
+            `“Current” on the retrieval date (${retrieved}); “Ended YYYY”: the plan has ended and UN INFO publishes no later plan.`,
           ),
           column("planId", "Plan ID", "id", "ID of the plan in UN INFO."),
           column(
@@ -235,7 +259,7 @@ export function countryTeamsSet(): DownloadSet {
             "countriesInFramework",
             "Countries in this framework",
             "number",
-            "Number of countries that the framework covers (1: the country only).",
+            "Number of countries and territories that the plan is for (1: the country only). A team can cover more countries than its plan: see the notes.",
           ),
           column(
             "uninfoLink",

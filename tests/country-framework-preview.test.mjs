@@ -136,22 +136,32 @@ test("squares, or counts for the whole plan when one outcome has more than 12 ou
   assert.equal(chartLayout(shapeOf(1193), 944).outputs, "counts");
 });
 
-test("period labels: two plans with the same years say which one is shared (Seychelles)", async () => {
+test("period labels: two plans with the same years say which one is shared", async () => {
   const { periodLabels } = await moduleAt(
     "src/components/country-teams/data.ts",
   );
-  const manifest = JSON.parse(
-    readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
-  );
-  const plans = manifest.countries.SYC.plan_ids.map(
-    (id) => manifest.plans[String(id)],
-  );
-  const labels = periodLabels(plans);
-  assert.equal(new Set(labels).size, labels.length);
-  assert.deepEqual([...labels].sort(), [
+  // No country has two such plans since the plan scope review (17 Dec
+  // 2026: Mauritius's plan is not Seychelles's); the rule stays.
+  const own = {
+    id: 1,
+    start: "2024-01-01",
+    end: "2028-12-31",
+    plan_countries: ["Seychelles"],
+  };
+  const shared = {
+    id: 2,
+    start: "2024-01-01",
+    end: "2028-12-31",
+    plan_countries: ["Mauritius", "Seychelles"],
+  };
+  assert.deepEqual(periodLabels([own, shared]), [
     "2024–2028 · own plan",
     "2024–2028 · shared plan",
   ]);
+  const manifest = JSON.parse(
+    readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
+  );
+  assert.deepEqual(manifest.countries.SYC.plan_ids, [2245]);
   const kenya = manifest.countries.KEN.plan_ids.map(
     (id) => manifest.plans[String(id)],
   );
@@ -225,7 +235,7 @@ test("compact chart: no latest plan is dense in the side panel", () => {
 
 // Owner, 15 Dec 2026: the map shows no money. One colour for a country or
 // territory with a plan on UN INFO, stripes for a plan of several.
-test("map: shared plans come from the plan list; 157 places, 2 latest plans ended before 2025", async () => {
+test("map: shared plans come from the plan list and its reviewed scope; 155 places, 2 latest plans ended before 2025", async () => {
   const { sharedPlanOf, planKind } = await moduleAt(
     "src/components/country-teams/data.ts",
   );
@@ -233,14 +243,18 @@ test("map: shared plans come from the plan list; 157 places, 2 latest plans ende
     readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
   );
   const codes = Object.keys(manifest.countries);
-  assert.equal(codes.length, 157);
+  assert.equal(codes.length, 155);
   const shared = codes.filter((code) => sharedPlanOf(code, manifest));
-  // The Caribbean (22), the Pacific (14), Brunei, Malaysia and Singapore.
-  assert.equal(shared.length, 39);
+  // The Caribbean (22) and the Pacific (14). Malaysia's and Mauritius's
+  // plans are for one country, though their UN INFO workspaces list
+  // Brunei and Singapore, and Seychelles (data/uninfo/plan-scope.json).
+  assert.equal(shared.length, 36);
   assert.deepEqual(sharedPlanOf("FJI", manifest).codes.length, 14);
-  // Mauritius: its plan names Seychelles, but Seychelles has a newer own
-  // plan; so Mauritius is not striped.
   assert.equal(sharedPlanOf("MUS", manifest), null);
+  assert.equal(sharedPlanOf("MYS", manifest), null);
+  // Brunei and Singapore: covered by the team in Malaysia, no plan.
+  assert.deepEqual(Object.keys(manifest.covered).sort(), ["BRN", "SGP"]);
+  assert.deepEqual(manifest.covered.SGP.covered_by, ["MYS"]);
   assert.equal(sharedPlanOf("XXX", manifest), null);
   const latest = [
     ...new Set(codes.map((code) => manifest.countries[code].latest_plan_id)),

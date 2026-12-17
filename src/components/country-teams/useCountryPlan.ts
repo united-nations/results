@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { usePublicJson } from "@/hooks/usePublicJson";
 import type { UninfoManifest, UninfoPlan } from "@/lib/uninfo";
 import { coveringTeam, reportingLinks } from "./links";
+import { planCountries } from "./data";
 import { previewShape } from "./preview";
 
 /** The data of one country for the country box and the country panel:
@@ -26,7 +27,7 @@ export function useCountryPlan(code: string, manifest: UninfoManifest) {
   /* UN INFO opens on the workspace's current plan; its URLs take no plan. */
   const older = planId !== country.latest_plan_id;
   /* A shared (multi-country) plan: say which team covers this country. */
-  const sharedWith = (summary.workspace_countries?.length ?? 1) - 1;
+  const sharedWith = planCountries(summary).length - 1;
   const team = sharedWith > 0 ? coveringTeam(code) : null;
   const sharedOthers = `${sharedWith} other ${sharedWith === 1 ? "country or territory" : "countries and territories"}`;
   const reporter =

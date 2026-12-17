@@ -160,6 +160,20 @@ class UninfoIntegrityTests(unittest.TestCase):
         self.assertEqual(ethiopia['latest_plan_id'], 2693)
         self.assertIn(794, ethiopia['plan_ids'])
 
+    def test_plan_scope_not_workspace_membership(self):
+        """One Resident Coordinator can cover several countries with a plan for
+        one of them (data/uninfo/plan-scope.json)."""
+        manifest = json.loads((ROOT / 'public/data/uninfo/plans/manifest.json').read_text())
+        self.assertEqual(manifest['plans']['2244']['plan_countries'], ['Mauritius'])
+        self.assertEqual(manifest['countries']['SYC']['plan_ids'], [2245])
+        self.assertEqual(manifest['plans']['2674']['plan_countries'], ['Malaysia'])
+        self.assertEqual(set(manifest['covered']), {'BRN', 'SGP'})
+        self.assertTrue(set(manifest['covered']).isdisjoint(manifest['countries']))
+        self.assertEqual(len(manifest['plans']['1193']['plan_countries']), 22)
+        self.assertEqual(len(manifest['plans']['1517']['plan_countries']), 14)
+        for plan in manifest['plans'].values():
+            self.assertTrue(set(plan['plan_countries']) <= set(plan['workspace_countries']))
+
 
 if __name__ == '__main__':
     unittest.main()

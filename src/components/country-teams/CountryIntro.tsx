@@ -5,7 +5,13 @@ import { ArrowUp } from "lucide-react";
 import { DisplayTitle, PillToggle } from "@/components/look";
 import { cn } from "@/lib/utils";
 import type { UninfoManifest, UninfoPlan } from "@/lib/uninfo";
-import { periodLabels, planKind, planYears, unName } from "./data";
+import {
+  periodLabels,
+  planCountries,
+  planKind,
+  planYears,
+  unName,
+} from "./data";
 import styles from "./country-teams.module.css";
 
 /* The country header, shared by the views of the page. No money on this
@@ -38,9 +44,11 @@ export function CountryIntro({
   const plans = [...country.plan_ids]
     .map((id) => manifest.plans[String(id)])
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""));
-  const sharedWith = plan?.workspace_countries
-    .map(unName)
-    .filter((name) => name !== country.name);
+  const sharedWith =
+    plan &&
+    planCountries(plan)
+      .map(unName)
+      .filter((name) => name !== country.name);
 
   return (
     <div>

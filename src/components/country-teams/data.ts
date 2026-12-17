@@ -85,9 +85,15 @@ export const regionFrames: Record<
 export const frameworkColor = "#6a889e";
 export const noFrameworkColor = "#e6e2da";
 
-/** The other countries and territories of a country's latest plan, when
- * that plan covers several (the Pacific, the Caribbean, Malaysia with
- * Brunei and Singapore). From the UN INFO plan list, not the money file. */
+/** The countries a plan is for: the reviewed plan scope, else (older
+ * manifests) the UN INFO workspace. */
+export function planCountries(plan: UninfoPlanSummary): string[] {
+  return plan.plan_countries ?? plan.workspace_countries ?? [];
+}
+
+/** The countries and territories of a country's latest plan, when that
+ * plan is for several (the Pacific, the Caribbean). From the UN INFO plan
+ * list and the reviewed plan scope, not the money file. */
 export function sharedPlanOf(
   code: string,
   manifest: UninfoManifest,
@@ -130,14 +136,13 @@ export function planYears(plan: UninfoPlanSummary) {
 }
 
 /** Labels of a country's period choice: the years, and where two plans
- * have the same years (Seychelles: its own plan and the one shared with
- * Mauritius), also whether the plan is shared. */
+ * have the same years, also whether the plan is shared. */
 export function periodLabels(plans: readonly UninfoPlanSummary[]) {
   const years = plans.map(planYears);
   return plans.map((plan, index) =>
     years.indexOf(years[index]) === years.lastIndexOf(years[index])
       ? years[index]
-      : `${years[index]} · ${(plan.workspace_countries?.length ?? 1) > 1 ? "shared plan" : "own plan"}`,
+      : `${years[index]} · ${planCountries(plan).length > 1 ? "shared plan" : "own plan"}`,
   );
 }
 

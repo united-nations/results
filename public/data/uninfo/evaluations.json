@@ -1038,6 +1038,22 @@
         }
       ]
     },
+    "URY": {
+      "currentPlanId": 2687,
+      "current": [],
+      "previous": [
+        {
+          "title": "Uruguay 2021–2025 framework evaluation (Spanish)",
+          "url": "https://document.ess.uninfo.org/uninfo-production-main/ae0ac918-7327-4c87-8aa6-f9e923f30ab7_URUGUAY UNSDCF 2021 2025 independent evaluationfinal report2025 April.pdf",
+          "period": "2021–2025",
+          "sourceListingURL": "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api%3AEval&page=2",
+          "publicationDate": "01 April 2025",
+          "language": "es",
+          "reportKind": "evaluation",
+          "sourceRecordIndex": 35
+        }
+      ]
+    },
     "UGA": {
       "currentPlanId": 2686,
       "current": [],
@@ -1170,38 +1186,6 @@
       ]
     },
     "MYS": {
-      "currentPlanId": 2674,
-      "current": [],
-      "previous": [
-        {
-          "title": "Malaysia (MCO) 2021–2025 framework evaluation",
-          "url": "https://document.ess.uninfo.org/uninfo-production-main/473137a8-973c-4d70-94c6-fafb3fb87b10_UNMalaysiaCFEvaluationReportFINAL 11 Feb 2025.pdf",
-          "period": "2021–2025",
-          "sourceListingURL": "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api%3AEval&page=3",
-          "publicationDate": "11 February 2025",
-          "language": "en",
-          "reportKind": "evaluation",
-          "sourceRecordIndex": 39
-        }
-      ]
-    },
-    "BRN": {
-      "currentPlanId": 2674,
-      "current": [],
-      "previous": [
-        {
-          "title": "Malaysia (MCO) 2021–2025 framework evaluation",
-          "url": "https://document.ess.uninfo.org/uninfo-production-main/473137a8-973c-4d70-94c6-fafb3fb87b10_UNMalaysiaCFEvaluationReportFINAL 11 Feb 2025.pdf",
-          "period": "2021–2025",
-          "sourceListingURL": "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api%3AEval&page=3",
-          "publicationDate": "11 February 2025",
-          "language": "en",
-          "reportKind": "evaluation",
-          "sourceRecordIndex": 39
-        }
-      ]
-    },
-    "SGP": {
       "currentPlanId": 2674,
       "current": [],
       "previous": [
@@ -2639,22 +2623,6 @@
     "GNB": {
       "currentPlanId": 1037,
       "current": [],
-      "previous": []
-    },
-    "URY": {
-      "currentPlanId": 1035,
-      "current": [
-        {
-          "title": "Uruguay 2021–2025 framework evaluation (Spanish)",
-          "url": "https://document.ess.uninfo.org/uninfo-production-main/ae0ac918-7327-4c87-8aa6-f9e923f30ab7_URUGUAY UNSDCF 2021 2025 independent evaluationfinal report2025 April.pdf",
-          "period": "2021–2025",
-          "sourceListingURL": "https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api%3AEval&page=2",
-          "publicationDate": "01 April 2025",
-          "language": "es",
-          "reportKind": "evaluation",
-          "sourceRecordIndex": 35
-        }
-      ],
       "previous": []
     },
     "MLI": {

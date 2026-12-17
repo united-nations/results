@@ -14,10 +14,14 @@ type Option = { code: string; name: string; indicators?: boolean };
  * says if its indicators are on this page. */
 export function CountrySearch({
   options,
+  notes = [],
   onSelect,
   className,
 }: {
   options: Option[];
+  /** Places that are not options, with what to say when the query finds
+   * one of them (Singapore: covered by the team in Malaysia). */
+  notes?: { name: string; text: string }[];
   onSelect: (code: string) => void;
   className?: string;
 }) {
@@ -38,7 +42,12 @@ export function CountrySearch({
     );
   const current = Math.min(active, Math.max(matches.length - 1, 0));
   const empty = open && matches.length === 0;
-  const emptyText = `No country or territory with a UN country team plan on UN INFO matches “${query}”. UN country teams work in programme countries; most high-income countries have none.`;
+  const note = terms
+    ? notes.find((item) => normalizeSearchText(item.name).includes(terms))
+    : undefined;
+  const emptyText =
+    note?.text ??
+    `No country or territory with a UN country team plan on UN INFO matches “${query}”. UN country teams work in programme countries; most high-income countries have none.`;
 
   function choose(option: Option) {
     onSelect(option.code);

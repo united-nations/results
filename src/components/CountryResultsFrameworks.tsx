@@ -17,6 +17,7 @@ import { CountrySearch } from "@/components/country-teams/CountrySearch";
 import {
   countryRegion,
   regions,
+  unName,
   withUnNames,
   type Region,
 } from "@/components/country-teams/data";
@@ -187,6 +188,12 @@ export function CountryResultsFrameworks({
     name: country.name,
     indicators: entry ? undefined : withResults.has(code),
   }));
+  const notes = Object.values(manifest.covered ?? {}).map((place) => ({
+    name: unName(place.name),
+    text: `${unName(place.name)} has no plan of its own on UN INFO. The UN country team in ${place.covered_by
+      .map((code) => manifest.countries[code]?.name ?? code)
+      .join(" and ")} covers it.`,
+  }));
 
   return (
     <div className="min-w-0">
@@ -223,6 +230,7 @@ export function CountryResultsFrameworks({
         <div className="mt-10 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
           <CountrySearch
             options={options}
+            notes={notes}
             onSelect={select}
             className="w-full sm:w-80"
           />
