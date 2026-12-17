@@ -512,10 +512,10 @@
   position: absolute;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--accent, #777) 4%, white);
+  background: color-mix(in srgb, var(--area, #777) 4%, white);
   color: var(--foreground);
-  --area-ink: color-mix(in oklab, var(--accent) 76%, black);
-  --area-strong: color-mix(in oklab, var(--accent) 84%, black);
+  --area-ink: color-mix(in oklab, var(--area) 76%, black);
+  --area-strong: color-mix(in oklab, var(--area) 84%, black);
 }
 .previewCard {
   pointer-events: auto;
@@ -560,7 +560,7 @@
   font-size: clamp(1.2rem, 6cqw, 2rem);
   font-weight: 700;
   line-height: 1.08;
-  color: var(--accent);
+  color: var(--area);
 }
 .areaName,
 .hint {
@@ -610,7 +610,7 @@
 @keyframes growMark {
   from {
     scale: 0.07;
-    background: var(--accent);
+    background: var(--area);
     opacity: 0.5;
   }
 }

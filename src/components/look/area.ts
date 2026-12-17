@@ -129,10 +129,3 @@ export function areaStyle(
     "--area-strong": `color-mix(in oklab, ${color} 84%, black)`,
   };
 }
-
-/** Shared accent for priority chapters, the homepage mosaic and result dots. */
-export function chapterAccent(priority: string, context: SecretariatContext) {
-  return priority === "Development of Africa"
-    ? "#ce7329"
-    : areaColor(priority, context);
-}

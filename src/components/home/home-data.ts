@@ -32,7 +32,7 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { taggedEntities } from "@/lib/tagged-budget-results";
-import { chapterAccent, areaShortName } from "@/components/look/area";
+import { areaColor, areaShortName } from "@/components/look/area";
 import { allSecretariatMoney } from "@/components/variants/shared/money";
 import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import secretariatBudget from "../../../data/secretariat-expenditure-2025.json";
@@ -175,7 +175,7 @@ export function homeData() {
       priority,
       name,
       slug: slugify(name),
-      color: chapterAccent(priority, context),
+      color: areaColor(priority, context),
       results: areaResults,
       previews: results
         .filter((result) => result.priority === priority)

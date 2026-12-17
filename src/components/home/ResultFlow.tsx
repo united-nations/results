@@ -465,7 +465,7 @@ function Chart({ areas }: { areas: Area[] }) {
             className={styles.previewCard}
             style={
               {
-                "--accent": preview.color,
+                "--area": preview.color,
                 "--px": preview.x + "px",
                 "--py": preview.y + "px",
               } as React.CSSProperties

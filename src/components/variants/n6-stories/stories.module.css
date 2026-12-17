@@ -202,7 +202,7 @@
   margin-top: 5px;
   width: 37px;
   height: 2px;
-  background: var(--accent);
+  background: var(--area);
 }
 .band .groupChip {
   background: white;
@@ -221,11 +221,11 @@
   height: 18px;
 }
 .band .groupChip:hover {
-  box-shadow: 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 1px var(--area);
 }
 /* Outrank ActionPill's primary style regardless of route stylesheet order. */
 .band .allResults[data-variant="primary"] {
-  background: var(--accent);
+  background: var(--area);
   color: white;
   min-height: 31px;
   padding: 0.25rem 0.875rem;
@@ -259,7 +259,7 @@
   min-height: 150px;
   padding: 25px 30px;
   border-radius: 20px;
-  background: var(--accent);
+  background: var(--area);
   color: white;
   text-align: start;
   font-size: 1.375rem;

@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { SectionTitle } from "@/components/look";
-import { chapterAccent } from "@/components/look/area";
 import { ResultCard, resultRowCell } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
@@ -53,15 +52,7 @@ export function HomeFeatured({
         )}
       >
         {results.map((result) => (
-          <li
-            key={result.id}
-            className={resultRowCell}
-            style={
-              {
-                "--accent": chapterAccent(result.priority, context),
-              } as React.CSSProperties
-            }
-          >
+          <li key={result.id} className={resultRowCell}>
             <ResultCard
               featured
               result={result}

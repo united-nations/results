@@ -39,7 +39,7 @@ import {
 } from "@/lib/secretariat-context";
 import { withBasePath } from "@/lib/paths";
 import {
-  chapterAccent,
+  areaColor,
   areaShortName,
   areaStyle,
 } from "@/components/look/area";
@@ -705,7 +705,6 @@ export function ResultDetailPanel({
   const achieved = status.achieved;
   const year = result.achievement?.year ?? edition - 2;
   const offset = trail ? panelStyles.belowFilters : "";
-  const accent = chapterAccent(result.priority, context);
 
   return (
     <SidePanel
@@ -716,13 +715,8 @@ export function ResultDetailPanel({
       overlayClassName={` ${panelStyles.resultOverlay} ${offset}`}
       beforeTitle={trail && <div className={styles.panelTrail}>{trail}</div>}
       dot={false}
-      color={accent}
-      style={
-        {
-          ...areaStyle(result.priority, context),
-          "--area": accent,
-        } as React.CSSProperties
-      }
+      color={areaColor(result.priority, context)}
+      style={areaStyle(result.priority, context)}
       eyebrow={areaShortName(result.priority, context).toUpperCase()}
       title={
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />

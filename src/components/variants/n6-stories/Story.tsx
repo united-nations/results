@@ -1,6 +1,5 @@
 "use client";
 
-import { chapterAccent } from "@/components/look/area";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import {
   useId,
@@ -267,7 +266,6 @@ export function Story({
   const hasNotes = Boolean(reportClaim) || peacekeeping;
   const style = {
     ...areaStyle(story.name, context),
-    "--accent": chapterAccent(story.name, context),
     // The page already pads scrolling by the site header height; leave
     // room for the sentence band.
     scrollMarginTop: "4.5rem",
