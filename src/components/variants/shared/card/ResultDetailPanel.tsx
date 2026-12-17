@@ -627,6 +627,16 @@ function yearSpan(
  * list at the bottom. `onOpenProgramme` opens the programme of the result
  * in the side panel; without it, the programme link loads the Results
  * page with `?programme=`. */
+/** The year the key figure stands for, as the chart prints it: a school
+ * year stays "2024/25" (Figure 26.IX), never the 2024.5 the series use. */
+function highlightPeriod(highlight: ResultHighlight) {
+  if (highlight.kind !== "figure") return String(highlight.year);
+  const point = [...highlight.actual, ...highlight.planned].find(
+    (entry) => entry.year === highlight.year,
+  );
+  return point?.period ?? String(highlight.year);
+}
+
 export function ResultDetailPanel({
   result,
   context,
@@ -779,8 +789,8 @@ export function ResultDetailPanel({
                     ? highlight.valueType === "actual"
                     : highlight.type === "actual"
                 )
-                  ? `What was achieved in ${highlight.year}?`
-                  : `What is planned for ${highlight.year}?`
+                  ? `What was achieved in ${highlightPeriod(highlight)}?`
+                  : `What is planned for ${highlightPeriod(highlight)}?`
               }
               // The question names the year: the hint says only what the
               // value is (D1).
