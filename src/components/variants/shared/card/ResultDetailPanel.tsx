@@ -877,6 +877,11 @@ export function ResultDetailPanel({
               hint={yearSpan(budget.record, edition, shownAbove, tablesAbove)}
             >
               <div className={styles.panelDetails}>
+                {!highlight && result.progress && (
+                  // No key figure (Figure 17.II: chart and text disagree):
+                  // the budget's verdict and its bar from the text stay.
+                  <TargetBar progress={result.progress} labelled />
+                )}
                 <BudgetResultDetails
                   result={{ ...budget.record, narrative: "" }}
                   edition={edition}
@@ -885,6 +890,7 @@ export function ResultDetailPanel({
                   skipFigures={shownAbove}
                   skipTables={tablesAbove}
                 />
+                {!highlight && <SourceNotes record={budget.record} />}
               </div>
             </PanelSection>
           )}

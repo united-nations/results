@@ -39,6 +39,9 @@ function metricName(name: string) {
 }
 
 function scaleTicks(min: number, max: number) {
+  // Every value zero (Figure 26.XVI: no outbreaks in any year): one step
+  // from 0 to 1, never a scale below zero.
+  if (min === 0 && max === 0) return { bottom: 0, top: 1, ticks: [0, 1] };
   const spread = max - min || Math.abs(max) || 1;
   const rawStep = spread / 4;
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));
@@ -47,7 +50,8 @@ function scaleTicks(min: number, max: number) {
     magnitude;
   const lo = Math.floor(min / step) * step;
   const hi = Math.ceil(max / step) * step;
-  const bottom = lo === hi ? lo - step : lo;
+  const bottom =
+    lo === hi ? (min >= 0 ? Math.max(0, lo - step) : lo - step) : lo;
   const top = lo === hi ? hi + step : hi;
   const ticks = Array.from(
     { length: Math.round((top - bottom) / step) + 1 },
