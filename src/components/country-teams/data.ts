@@ -194,7 +194,11 @@ export function periodLabels(plans: readonly UninfoPlanSummary[]) {
 export function planKind(plan: UninfoPlanSummary) {
   const name = plan.name ?? "";
   if (/interim/i.test(name)) return "Interim Cooperation Framework";
-  if (/strategic framework/i.test(name)) return "UN Strategic Framework";
+  // Viet Nam's "One Strategic Framework for Sustainable Development
+  // Cooperation" is its Cooperation Framework; mission settings (AFG) have
+  // a UN Strategic Framework.
+  if (/strategic framework/i.test(name) && !/cooperation/i.test(name))
+    return "UN Strategic Framework";
   if (/transitional|transition/i.test(name)) return "Transitional Framework";
   if (
     /cooperation|cooperaci[oó]n|coop[ée]ration|UNSDCF|UNSCDF|\bCF\b/i.test(name)
@@ -207,6 +211,12 @@ export function planKind(plan: UninfoPlanSummary) {
   return "Results framework";
 }
 
+/* Kept in capitals when an all-capitals title is lowercased. */
+const acronyms = /\b(un|sdgs?|unsdcf|undaf|drr|hiv|aids)\b/gi;
+/* Proper names in the all-capitals titles of the plans; a test checks
+ * that no country name of the manifest is lowercased. */
+const properNames = ["Bhutan", "Aral Sea"];
+
 /** "OUTCOME 1.1: BY 2026, PEOPLE…" → "By 2026, people…". */
 export function displayTitle(text: string) {
   let title = text
@@ -215,11 +225,14 @@ export function displayTitle(text: string) {
     // Quote marks around a whole title are typing, not quotation.
     .replace(/^["“”'‘’](.*)["“”'‘’]$/u, "$1")
     .trim();
-  if (title === title.toLocaleUpperCase() && /\p{L}/u.test(title))
+  if (title === title.toLocaleUpperCase() && /\p{L}/u.test(title)) {
     title = title
       .toLocaleLowerCase()
       .replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase())
-      .replace(/\b(un|sdg|sdgs)\b/gi, (word) => word.toUpperCase());
+      .replace(acronyms, (word) => word.toUpperCase());
+    for (const name of properNames)
+      title = title.replace(new RegExp(`\\b${name}\\b`, "giu"), name);
+  }
   return title;
 }
 

@@ -324,3 +324,41 @@ test("ended plans: the year, only when the plan ended before the date", async ()
   assert.equal(endedYear(plan, "2022-12-31"), null);
   assert.equal(endedYear({ start: null, end: null }, "2026-12-17"), null);
 });
+
+// CT-07, CT-10 (17 Dec 2026).
+test("all-capitals titles keep acronyms and place names; Viet Nam's plan kind", async () => {
+  const { displayTitle, planKind, unName } = await moduleAt(
+    "src/components/country-teams/data.ts",
+  );
+  assert.equal(
+    displayTitle("BY 2028, BHUTAN’S ENVIRONMENT REMAINS SUSTAINABLY MANAGED"),
+    "By 2028, Bhutan’s environment remains sustainably managed",
+  );
+  assert.equal(
+    displayTitle("AXE 1 UNSDCF: GOUVERNANCE EFFICACE"),
+    "Axe 1 UNSDCF: gouvernance efficace",
+  );
+  assert.equal(displayTitle("OUTCOME 6. ARAL SEA"), "Outcome 6. Aral Sea");
+  const manifest = JSON.parse(
+    readFileSync("public/data/uninfo/plans/manifest.json", "utf8"),
+  );
+  // No country name of the manifest is lowercased in a displayed title.
+  const names = Object.values(manifest.countries).map((c) => unName(c.name));
+  const walk = (nodes) =>
+    nodes.flatMap((node) => [node.name, ...walk(node.children ?? [])]);
+  for (const id of new Set(
+    Object.values(manifest.countries).map((c) => c.latest_plan_id),
+  )) {
+    const plan = JSON.parse(
+      readFileSync(`public/data/uninfo/plans/${id}.json`, "utf8"),
+    );
+    for (const title of walk(plan.framework)) {
+      if (title !== title.toUpperCase()) continue;
+      for (const name of names)
+        if (title.toLowerCase().includes(name.toLowerCase()))
+          assert.ok(displayTitle(title).includes(name), `${id}: ${title}`);
+    }
+  }
+  assert.equal(planKind(manifest.plans["1490"]), "Cooperation Framework");
+  assert.equal(planKind(manifest.plans["1945"]), "UN Strategic Framework");
+});
