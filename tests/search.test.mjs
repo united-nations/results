@@ -445,20 +445,22 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
   assert.equal(humanRights[0].records[0].id, "section:24");
   assert.ok(humanRights.some((group) => group.type === "area"));
   assert.deepEqual(search(prepared, "   "), []);
-  // Country records use the UN name of the place; the country-team name
-  // stays findable (data review TG-06).
+  // Country teams: the page's UN names as labels (CT-05, 17 Dec 2026);
+  // the UN INFO (ISO) names and common names stay as aliases.
   for (const name of Object.keys(COMMON_NAMES))
     assert.ok(
       core.records.some(
         (record) =>
-          fold(record.label) === fold(name) ||
-          record.aliases?.includes(name) === true,
+          record.id.startsWith("country:") &&
+          (record.label === name || record.aliases?.includes(name)),
       ),
       `COMMON_NAMES: ${name}`,
     );
+  assert.equal(top("Kosovo")?.label, "Kosovo (under UNSC resolution 1244)");
   assert.equal(top("Turkey")?.label, "Türkiye");
-  assert.equal(top("Turkiye")?.label, "Türkiye");
+  assert.equal(top("Turkiye")?.id, "country:TUR");
   assert.equal(top("Moldova")?.label, "Republic of Moldova");
+  assert.equal(top("occupied Palestinian")?.label, "State of Palestine");
   assert.deepEqual(
     core.records
       .find((record) => record.id === "country:TUR")

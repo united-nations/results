@@ -271,6 +271,8 @@ test("country teams: shared frameworks named in the header", () => {
   // Status: an ended latest plan says so (CT-04).
   assert.equal(row("JOR").frameworkStatus, "Ended 2022");
   assert.equal(row("KEN").frameworkStatus, "Current");
+  // UN M49 name, as the column says (CT-12).
+  assert.equal(row("PSE").country, "State of Palestine");
   assert.match(
     sets["country-teams"].about.notes.join(" "),
     /frameworks cover more than one country/,

@@ -6,7 +6,7 @@ import { UninfoEvaluationLinks } from "@/components/UninfoEvaluationLinks";
 import { cn } from "@/lib/utils";
 import type { UninfoManifest } from "@/lib/uninfo";
 import { CountryIntro } from "./CountryIntro";
-import { planYears } from "./data";
+import { inSentence, planYears } from "./data";
 import { FrameworkPreview } from "./FrameworkPreview";
 import { countPhrase } from "./preview";
 import { useCountryPlan } from "./useCountryPlan";
@@ -125,7 +125,7 @@ export function CountryGateway({
             <OutLink
               href={links.unsdg}
               source="UNSDG"
-              title={`The UN in ${country.name}`}
+              title={`The UN in ${inSentence(country.name)}`}
               text="The country page of the UN Sustainable Development Group: the Resident Coordinator, the plan, annual results reports and evaluations."
             />
           )}
@@ -134,7 +134,7 @@ export function CountryGateway({
               href={links.website}
               source="Country team website"
               title="News and reports"
-              text={`The website of the UN team that covers ${country.name}: stories, publications and annual results reports.`}
+              text={`The website of the UN team that covers ${inSentence(country.name)}: stories, publications and annual results reports.`}
             />
           )}
         </ul>

@@ -13,6 +13,7 @@
  * checks each one). A join that fails throws: a broken index must stop
  * the build, not show fewer records.
  */
+import { unName } from "@/components/country-teams/data";
 import { siteSections } from "@/components/site/sections";
 import { entities, plainName } from "@/components/system-orgs/model";
 import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
@@ -363,21 +364,13 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
     const iso3 = toIso3.get(code);
     if (iso3) iso2ByIso3.set(iso3, code);
   }
-  const placeOf = new Map([...toIso3].map(([iso2, iso3]) => [iso3, iso2]));
-  const keepTeamName = new Set(["PSE", "XKX"]);
   for (const [iso3, team] of Object.entries(teams)) {
     const iso2 = iso2ByIso3.get(iso3);
-    // The UN name of the place, as on the Results page (data review TG-06:
-    // "Türkiye", not the manifest's "Turkiye"); the country-team name of
-    // the occupied Palestinian territory and Kosovo stays.
-    const placeCode = placeOf.get(iso3);
-    const unName =
-      placeCode && !keepTeamName.has(iso3) ? names[placeCode]?.name : null;
-    const label = unName ?? team.name;
-    const aliases = [
-      ...(label === team.name ? [] : [team.name]),
-      ...(COMMON_NAMES[team.name] ?? []),
-    ].filter((alias) => fold(alias) !== fold(label));
+    // The page's UN name; the UN INFO name and common names find it too.
+    const label = unName(team.name);
+    const aliases = [team.name, ...(COMMON_NAMES[team.name] ?? [])].filter(
+      (name, index, all) => name !== label && all.indexOf(name) === index,
+    );
     records.push({
       id: `country:${iso3}`,
       type: "country",

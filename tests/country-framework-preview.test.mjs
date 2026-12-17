@@ -303,3 +303,15 @@ test("country teams: no money in any version of the page", () => {
       assert.doesNotMatch(source, pattern, `${file}: ${pattern}`);
   }
 });
+
+// CT-12 (17 Dec 2026): "The UN team in the State of Palestine", the UN
+// M49 name with the article UN style gives it.
+test("place names: UN M49 names, with 'the' where UN style has it", async () => {
+  const { unName, inSentence } = await moduleAt(
+    "src/components/country-teams/data.ts",
+  );
+  assert.equal(unName("occupied Palestinian territory"), "State of Palestine");
+  assert.equal(inSentence("State of Palestine"), "the State of Palestine");
+  assert.equal(inSentence("Philippines", true), "The Philippines");
+  assert.equal(inSentence(unName("Turkiye")), "Türkiye");
+});

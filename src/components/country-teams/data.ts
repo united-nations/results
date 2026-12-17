@@ -7,7 +7,9 @@ import type {
 
 /* ---------- UN place names ---------- */
 
-// UN INFO uses ISO-style names. Show the UN M49 names instead.
+// UN INFO uses ISO-style names. Show the UN M49 names instead (as the
+// rest of the site and the map do; "occupied Palestinian territory" is the
+// name of the UN INFO workspace, the M49 name is "State of Palestine").
 const unNames: Record<string, string> = {
   "Anguilla (United Kingdom)": "Anguilla",
   "Bolivia, Plurinational State of": "Bolivia (Plurinational State of)",
@@ -19,6 +21,7 @@ const unNames: Record<string, string> = {
   "Micronesia, Federated States of": "Micronesia (Federated States of)",
   "Moldova, Republic of": "Republic of Moldova",
   "North Macedonia, Republic of": "North Macedonia",
+  "occupied Palestinian territory": "State of Palestine",
   "Tanzania, United Republic of": "United Republic of Tanzania",
   Turkiye: "Türkiye",
   "Venezuela, Bolivarian Republic of": "Venezuela (Bolivarian Republic of)",
@@ -27,6 +30,38 @@ const unNames: Record<string, string> = {
 
 export function unName(name: string) {
   return unNames[name] ?? name;
+}
+
+/* UN style puts "the" before these names ("the UN team in the
+ * Philippines"); the names as unName() gives them. */
+const withArticle = new Set([
+  "Bahamas",
+  "British Virgin Islands",
+  "Cayman Islands",
+  "Central African Republic",
+  "Comoros",
+  "Congo",
+  "Cook Islands",
+  "Democratic Republic of the Congo",
+  "Dominican Republic",
+  "Gambia",
+  "Lao People's Democratic Republic",
+  "Maldives",
+  "Marshall Islands",
+  "Niger",
+  "Philippines",
+  "Republic of Moldova",
+  "Solomon Islands",
+  "State of Palestine",
+  "Syrian Arab Republic",
+  "Turks and Caicos Islands",
+  "United Republic of Tanzania",
+]);
+
+/** A UN place name in a sentence: "the Philippines", "Kenya". `start`:
+ * at the start of a sentence ("The Philippines"). */
+export function inSentence(name: string, start = false) {
+  return withArticle.has(name) ? `${start ? "The" : "the"} ${name}` : name;
 }
 
 /** The manifest with UN place names. */
