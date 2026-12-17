@@ -362,3 +362,19 @@ test("all-capitals titles keep acronyms and place names; Viet Nam's plan kind", 
   assert.equal(planKind(manifest.plans["1490"]), "Cooperation Framework");
   assert.equal(planKind(manifest.plans["1945"]), "UN Strategic Framework");
 });
+
+test("nearly all-capitals titles are sentence case too", async () => {
+  const { displayTitle } = await moduleAt(
+    "src/components/country-teams/data.ts",
+  );
+  assert.equal(
+    displayTitle(
+      "By 2028, BHUTAN HAS SUSTAINABLE AND DIVERSIFIED ECONOMIC GROWTH",
+    ),
+    "By 2028, Bhutan has sustainable and diversified economic growth",
+  );
+  assert.equal(
+    displayTitle("By 2026, people in Kenya"),
+    "By 2026, people in Kenya",
+  );
+});

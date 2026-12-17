@@ -225,7 +225,12 @@ export function displayTitle(text: string) {
     // Quote marks around a whole title are typing, not quotation.
     .replace(/^["“”'‘’](.*)["“”'‘’]$/u, "$1")
     .trim();
-  if (title === title.toLocaleUpperCase() && /\p{L}/u.test(title)) {
+  // All capitals, or nearly ("By 2028, BHUTAN HAS…").
+  const letters = title.match(/\p{L}/gu) ?? [];
+  const lower = letters.filter(
+    (letter) => letter !== letter.toLocaleUpperCase(),
+  ).length;
+  if (letters.length > 0 && lower <= Math.max(0, letters.length * 0.1 - 1)) {
     title = title
       .toLocaleLowerCase()
       .replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase())
