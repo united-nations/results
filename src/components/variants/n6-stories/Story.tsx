@@ -125,7 +125,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
           alt={photo.caption}
           width={photo.width}
           height={photo.height}
-          sizes="(min-width: 1100px) 1064px, 100vw"
+          sizes="(min-width: 1200px) 80rem, 100vw"
           className={cn(
             styles.heroImage,
             styles.heroPhoto,
@@ -135,7 +135,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
         />
       )}
       <span aria-hidden="true" className={styles.heroShade} />
-      <div className={styles.heroCopy}>
+      <div className={cn(pageContainer, styles.heroCopy)}>
         <div
           className={cn(styles.reveal, "max-w-3xl")}
           {...revealData(shown, armed)}
@@ -153,23 +153,36 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
               {story.headline}
             </p>
           )}
+          {story.headline && story.photo && (
+            // One plain link per priority area to its chapter of the report
+            // (the link opens the PDF at that page); a report spending figure
+            // is explained under "About these figures" (S3).
+            <p className="mt-3 text-sm text-white/85">
+              Read more about this priority area in the{" "}
+              <a
+                href={story.reportHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-white/50 underline-offset-2 hover:text-white hover:decoration-white"
+              >
+                Secretary-General’s Annual Report {priorityAreaPhotoReport.year}
+                <span className="sr-only"> (PDF, opens in a new tab)</span>
+              </a>
+            </p>
+          )}
         </div>
       </div>
-      <a
-        className={styles.credit}
-        href={story.reportHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Read more about this priority area in the Secretary-General’s Annual Report ${priorityAreaPhotoReport.year} (PDF, opens in a new tab)`}
-        title={photo.caption}
-      >
-        <Info aria-hidden size={16} />
-        <span>
-          {photo.placeAndDate} {photo.credit} · Secretary-General’s Annual
-          Report {priorityAreaPhotoReport.year}
-          <span className="sr-only"> (PDF, opens in a new tab)</span>
-        </span>
-      </a>
+      {photo && (
+        // The photo credit behind an info mark; the text stays readable
+        // for screen readers (.credit).
+        <p className={styles.credit} title={photo.caption}>
+          <Info aria-hidden size={16} />
+          <span>
+            {photo.placeAndDate ? `${photo.placeAndDate} · ` : ""}
+            {photo.credit}
+          </span>
+        </p>
+      )}
     </div>
   );
 }
@@ -274,7 +287,7 @@ export function Story({
     >
       <Hero story={story} headingId={headingId} />
 
-      <div className={styles.content}>
+      <div className={cn(pageContainer, styles.content)}>
         {chips.length > 0 && (
           <Rail label="Who it serves">
             {/* Plain buttons, not toggles: nothing is chosen while the
@@ -285,12 +298,13 @@ export function Story({
               aria-label="Choose a group to list its results on the whole page"
               className="flex flex-wrap gap-2"
             >
-              {visibleChips.map(({ value }) => (
+              {visibleChips.map(({ value, count }) => (
                 <Chip
                   key={value}
                   // Chip is a toggle by default; this one only acts.
                   aria-pressed={undefined}
                   icon={beneficiaryIcon(value)}
+                  count={ready ? count : undefined}
                   onClick={() => onChooseWho(story.id, value)}
                   title={value}
                   className={styles.groupChip}
@@ -361,8 +375,8 @@ export function Story({
                 value={sort}
                 onChange={(value) => setSort(value as Sort)}
                 options={[
-                  { value: "size", label: "Most Results" },
-                  { value: "money", label: "Most Money" },
+                  { value: "size", label: "most results" },
+                  { value: "money", label: "most money" },
                 ]}
                 align="end"
               />

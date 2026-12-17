@@ -1204,7 +1204,9 @@
 .rowCell > .featured {
   min-height: 26rem;
   padding: 36px 28px 31px;
-  border: 0;
+  /* A hairline: the Results page and the home page are white. */
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 16%, transparent));
   border-radius: 20px;
   background: color-mix(in srgb, var(--accent) 3%, white);
   box-shadow: none;

@@ -35,24 +35,35 @@
 
 /* ---------- Chapter hero ---------- */
 
-.hero,
-.content {
-  width: min(calc(100% - 2rem), 66.5rem);
-  margin-inline: auto;
-}
+/* Inset photo frame: at most 80rem wide (the photos are soft beyond), and
+   with room for the chapter dots at the left from 1200px. The title in it
+   and the chapter content below follow the page container, so they line
+   up with the filter bar. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
+  width: 100%;
+  margin-inline: auto;
   min-height: clamp(20rem, 35.3vw, 23.5rem);
   background: var(--area);
-  border-radius: 20px 20px 10px 10px;
   color: white;
 }
+@media (min-width: 640px) {
+  .hero {
+    width: calc(100% - 2rem);
+    border-radius: 20px 20px 10px 10px;
+  }
+}
+@media (min-width: 1200px) {
+  .hero {
+    width: min(100% - 10rem, 80rem);
+  }
+}
 .heroCopy {
-  padding: 4rem clamp(1.25rem, 3vw, 1.875rem) 2.375rem;
+  padding-block: 4rem 2.375rem;
   text-shadow: 0 2px 6px #0008;
 }
 .credit {
@@ -65,13 +76,23 @@
   padding: 0.25rem;
   font-size: 0.6875rem;
 }
+/* The credit text shows on hover; hidden, it is still read out. */
 .credit span {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.credit:is(:hover, :focus-visible) span {
-  display: block;
+.credit:hover span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
 }
-.credit:is(:hover, :focus-visible) {
+.credit:hover {
   background: #000d;
 }
 .heroImage {
@@ -158,8 +179,11 @@
 
 /* ---------- Chapter band, chips, tiles ---------- */
 
+/* The page is white, as mandates.un.org (owner, 10 Dec 2026; kept for
+   the Dec 2026 redesign): no chapter bands; the chapters are set apart by
+   the hero photo and space. */
 .band {
-  background: color-mix(in srgb, var(--accent) 11%, #faf9f7);
+  background: transparent;
 }
 .content {
   margin-top: clamp(2rem, 5vw, 3.875rem);
@@ -182,7 +206,8 @@
 }
 .band .groupChip {
   background: white;
-  border: 0;
+  /* The hairline of the cards: the page is white, not tinted. */
+  border: 1px solid var(--card-edge);
   box-shadow: 0 3px 5px #0000000a;
   font-size: 0.75rem;
   min-height: 36px;
@@ -313,7 +338,7 @@
     display: block;
     position: fixed;
     z-index: 30;
-    left: max(1rem, calc((100% - 66.5rem) / 2 - 8.5rem));
+    left: max(1rem, calc((100% - 80rem) / 2 - 3.5rem));
     top: calc(50% + var(--site-header-height, 0px) / 2);
     transform: translateY(-50%);
     transition: opacity 300ms ease-out;
@@ -359,7 +384,7 @@
 
 /* Keep labels within the left margin on wide screens. */
 .dots[data-expanded] {
-  left: max(0.5rem, calc((100% - 66.5rem) / 2 - 15rem));
+  left: max(0.5rem, calc((100% - 80rem) / 2 - 15rem));
   max-height: calc(100dvh - var(--site-header-height, 4rem) - 6rem);
   overflow-y: auto;
   padding: 0.5rem;
@@ -392,6 +417,10 @@
 }
 .dots[data-expanded] .dotLink:hover {
   background: var(--area-tint);
+}
+
+.dotLink[data-muted] .dotMark {
+  opacity: 0.3;
 }
 
 .dotLabel {

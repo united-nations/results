@@ -10,6 +10,7 @@ import styles from "./stories.module.css";
 export function StoryNav({
   stories,
   current,
+  muted,
   expanded,
   visible,
   onJump,
@@ -17,6 +18,8 @@ export function StoryNav({
 }: {
   stories: Story[];
   current: string | null;
+  /** Areas with no results in the list: their dots are faint. */
+  muted?: Set<string>;
   expanded: boolean;
   visible: boolean;
   onJump: (id: string) => void;
@@ -41,6 +44,7 @@ export function StoryNav({
                 href={`#${story.id}`}
                 aria-current={story.id === current ? "location" : undefined}
                 aria-label={story.title}
+                data-muted={muted?.has(story.id) ? "" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   onJump(story.id);
