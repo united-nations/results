@@ -117,3 +117,18 @@ export function formatPlanPeriod(plan: UninfoPlanSummary): string {
     return `${plan.start.slice(0, 4)}–${plan.end.slice(0, 4)}`;
   return `${monthYear.format(new Date(plan.start))}–${monthYear.format(new Date(plan.end))}`;
 }
+
+/** The manifest without the plans' expenditure, for pages that show no
+ * money (the country-teams page passes it to the browser). */
+export function withoutMoney<M extends UninfoManifest>(manifest: M): M {
+  return {
+    ...manifest,
+    plans: Object.fromEntries(
+      Object.entries(manifest.plans).map(([id, plan]) => {
+        const copy = { ...plan };
+        delete copy.expenditure;
+        return [id, copy];
+      }),
+    ),
+  };
+}
