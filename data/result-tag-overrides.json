@@ -15939,6 +15939,2533 @@
       "quote": "increased accessibility of premises and facilities at United Nations Headquarters for persons with disabilities",
       "reviewedBy": "Claude Code agent (r12 tag review)",
       "date": "2026-12-11"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced analysis to follow an evolving threat"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Monitoring Team reports to the Security Council and its sanctions Committees.",
+      "quote": "Security Council and the Committees had comprehensive information on the terrorist threat and the Taliban",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Strengthened analysis to follow an evolving threat"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Monitoring Team reports to the Security Council and its sanctions Committees.",
+      "quote": "The mission provided comprehensive reports to the Security Council",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "National police authorities improved police performance and enhanced security in Haiti"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration"],
+      "reason": "The result supports national police and prison institutions.",
+      "quote": "BINUH provided daily strategic and operational advice to the Haitian National Police and the Directorate of Prison Administration",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "general elections held and elected officials installed following a transparent adjudication of electoral contentions"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Women and girls"],
+      "reason": "Advice to the national electoral council, with a focus on the inclusion of women.",
+      "quote": "BINUH provided advice and guidance to the Haitian Provisional Electoral Council, specifically on the electoral legal framework and inclusion of women in the electoral process",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "adoption by the Government of a Haitian-led disarmament, demobilization and reintegration programme, including disengagement, rehabilitation and reintegration pathways for individuals, particularly children, formerly associated with gangs; reduction in prolonged pretrial detention rates; and adequate handling of high-risk individuals associated with gangs falling outside of disarmament, demobilization and reintegration pathways"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Support to national authorities; pathways for children associated with gangs.",
+      "quote": "support Haitian authorities in the design of a Haitian-led disarmament, dismantlement and reintegration programme, including support for safe exit, voluntary disengagement, rehabilitation and reintegration pathways for individuals, particularly children, associated with gangs",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Political commitment to continued dialogue to resolve remaining disagreement areas"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "The result serves the two States in the boundary process, Cameroon and Nigeria.",
+      "quote": "Chair of the Cameroon-Nigeria Mixed Commission led consultations to resolve the three remaining boundary disagreements",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Land and boundaries demarcated and accepted by both States in a peaceful and orderly fashion"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "The result serves the two States in the boundary process, Cameroon and Nigeria.",
+      "quote": "Land and boundaries demarcated and accepted by both States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Road maps to improve the capacity of Member States to counter terrorism and violent extremism conducive to terrorism"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "Assessments and road maps for Member States worldwide.",
+      "quote": "Road maps to improve the capacity of Member States to counter terrorism",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Member States utilize Executive Directorate assessments and analysis to identify and respond to terrorism threats, trends and challenges to better implement Security Council resolution 1373 (2001) and subsequent Council resolutions"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "Assessments and analysis for Member States worldwide.",
+      "quote": "Member States utilize Executive Directorate assessments and analysis",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Member States have access to strengthened assessment reports with action-orientated recommendations"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "Assessment reports for Member States worldwide.",
+      "quote": "Member States have access to strengthened assessment reports",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthen due process by ensuring fairer procedures for petitioners"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The work serves the Security Council and its sanctions committees.",
+      "quote": "Informal Working Group of the Security Council on General United Nations Security Council Sanctions Issues received a list of candidates",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Strengthened due process through well-informed decision-making on delisting requests"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The work serves the Security Council sanctions committees.",
+      "quote": "Relevant sanctions committees consider delisting requests as informed by confidential comprehensive reports of the Focal Point",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced understanding by the Security Council and the Committee of the illegal exploitation of natural resources and the activities of armed groups in the Democratic Republic of the Congo"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Group of Experts reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced understanding by the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced understanding by the Security Council and the Committee of the illegal activities of armed groups in the Democratic Republic of the Congo"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Group of Experts reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced understanding by the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "The establishment of the technical committee on youth, together with other trust-building initiatives, strengthened dialogue, reduced tensions and raised hope among Cypriots, improving their situation vis-à-vis prospects for the peace process"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Youth",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "A technical committee on youth; trust-building for Cypriots.",
+      "quote": "The establishment of the technical committee on youth, together with other trust-building initiatives, strengthened dialogue, reduced tensions and raised hope among Cypriots",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Furthering dialogue as a conflict management tool and an inclusive and sustainable peace process towards a negotiated settlement"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "Dialogue and trust-building for the people of Cyprus.",
+      "quote": "additional trust-building measures to benefit Cypriots across the island",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Constructive, coherent and comprehensive multilateral approach and continuous progress towards an inclusive, sustainable political solution in line with Security Council resolution 2254 (2015)"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The result is about the political transition in the Syrian Arab Republic.",
+      "quote": "aligning international efforts behind a Syrian-led and Syrian-owned political transition",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Progress towards institutional consolidation and reform in line with the principles of Security Council resolution 2254 (2015), supported by the widest possible spectrum of Syrian stakeholders and underpinned by strong international consensus"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The result is about the political transition in the Syrian Arab Republic.",
+      "quote": "supported by the widest possible spectrum of Syrian stakeholders",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Fair and expeditious review of delisting requests"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Ombudsperson reports to the Security Council sanctions Committee.",
+      "quote": "the Committee receiving in a timely manner comprehensive reports from the Office",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Ensuring fair and expeditious review of delisting requests"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The Ombudsperson reports to the Security Council sanctions Committee.",
+      "quote": "comprehensive reports submitted to the ISIL (Da’esh) and Al-Qaida Sanctions Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened coherence between regional and international peace efforts"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "International community"],
+      "reason": "Coherence between regional (African-led) and international peace efforts.",
+      "quote": "Following the capture of Goma and Bukavu in eastern Democratic Republic of the Congo, the Special Envoy intensified engagements with regional and international stakeholders",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "A revitalized Peace, Security and Cooperation Framework better addresses the root causes of recurrent crises in the Great Lakes region"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "The result is for the States of the Great Lakes region.",
+      "quote": "A revitalized Peace, Security and Cooperation Framework better addresses the root causes of recurrent crises in the Great Lakes region",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened regional coherence and coordinated preventive action in the Horn of Africa"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "International community"],
+      "reason": "Preventive diplomacy with the States of the Horn of Africa and their partners.",
+      "quote": "the Special Envoy worked with regional leaders, neighbouring States and partners to promote dialogue",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced collective action in implementing the prevention agenda in the Horn of Africa"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "International community"],
+      "reason": "Prevention with the States of the Horn of Africa and their partners.",
+      "quote": "Enhanced collective action in implementing the prevention agenda in the Horn of Africa … Regional and international actors strengthen their collective ability to prevent crises and conflict",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Cessation of violence and progress towards a Myanmar-led political solution to the crisis, including creating conditions conducive to the return of refugees"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Asia and the Pacific",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "A political solution in Myanmar and the return of Rohingya refugees.",
+      "quote": "progress towards a Myanmar-led political solution to the crisis, including creating conditions conducive to the return of refugees",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Progress towards improved humanitarian conditions and a Myanmar-led inclusive, democratic and peaceful nation-building process"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Asia and the Pacific",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "A political process in Myanmar and solutions for the Rohingya.",
+      "quote": "a Myanmar-led inclusive, democratic and peaceful nation-building process … the work of the mission aimed to contribute to sustainable solutions for the Rohingya",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced understanding of Security Council members on developments of relevance to the implementation of resolution 1559 (2004)"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The mission informs the Security Council.",
+      "quote": "Enhanced understanding of Security Council members",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Informed Security Council deliberations through analytical reports of the Secretary-General"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The mission informs the Security Council.",
+      "quote": "Informed Security Council deliberations through analytical reports of the Secretary-General",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Multi-track United Nations-led mediation process advanced"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Mediation in Yemen; release of conflict-related detainees.",
+      "quote": "front lines within Yemen remained broadly stable … the potential release of thousands of conflict-related detainees",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "diverse Yemeni perspectives reflected and enhanced impetus towards a Yemeni-owned and sustainable peace"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The result is about the peace process in Yemen.",
+      "quote": "diverse Yemeni perspectives reflected and enhanced impetus towards a Yemeni-owned and sustainable peace",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "increased clarity and shared understanding among interlocutors on priority de-escalatory, confidence-building and economic proposals, contributing to improved living conditions for Yemenis"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The result is about the peace process in Yemen.",
+      "quote": "contributing to improved living conditions for Yemenis",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "De-escalation and an inclusive political process"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "Women and girls"],
+      "reason": "A Sudanese-led political process; the priorities of women are named first.",
+      "quote": "Women, young people and broader civilian actors see their priorities reflected in mediation efforts, strengthening their ownership, confidence and participation in a Sudanese-led political process",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Increased coherence of mediation initiatives in support of peace and of the launch of an inclusive political process"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "International community"],
+      "reason": "Coordination of international mediation for the Sudan.",
+      "quote": "reinforced multilateral coordination through the consolidation of the quintet (United Nations, European Union, African Union, LAS and IGAD) framework … reflecting a wide range of views and aspirations from the Sudanese people",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Readiness of all concerned to engage"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "International engagement in the political process on Western Sahara.",
+      "quote": "renewed international engagement in support of the political process",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Advanced political process on Western Sahara"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "International community"],
+      "reason": "The parties and neighbouring States, and Member States consulted on the process.",
+      "quote": "Continued engagement with the parties and the neighbours … continue to hold consultations with Member States in their capitals and in New York",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced understanding by the Security Council and the Committee of the illicit activities of armed groups"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced understanding by the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced understanding by the Security Council and the Committee of the illicit exploitation of and trafficking in natural resources and sexual violence in conflict"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced understanding by the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Committee continues to carry out its work on overseeing sanctions implementation"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The mission supports the Security Council, its sanctions Committee and Member States.",
+      "quote": "Security Council, the Committee and Member States received from the mission administrative, procedural and substantial support",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Continuous support received by the Security Council Committee established pursuant to resolution 1718 (2006)"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The mission supports the Security Council and its sanctions Committee.",
+      "quote": "Continuous support received by the Security Council Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Committee members receive information on gang dynamics, arms trafficking and the illicit exploitation of natural resources"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Security Council and the Committee received information on individuals and/or entities meeting the designation criteria",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Full implementation of the sanctions regime concerning Haiti"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "The Security Council, in its resolution 2794 (2025), and the Committee listed two individuals and two entities, respectively, based on information provided by the Panel",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced capacity of the Security Council and the Committee to address non-compliance with sanctions measures"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced capacity of the Security Council and the Committee to address non-compliance with sanctions measures"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced capacity of the Security Council and the Committee to address violations of the arms embargo and illicit exports of petroleum"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced capacity of the Security Council and the Committee to address non-compliance with the asset freeze and the arms embargo"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council and the Committee",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Committee members receive an update on the implementation of the Revitalized Agreement and on the progress made in the implementation of the key benchmarks of the arms embargo"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "The Panel of Experts provided the Security Council and the Committee with information",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Update on the implementation of the Revitalized Agreement and on the progress of implementation of the arms embargo key benchmarks"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "The Panel’s reports deepened the Committee’s understanding",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced capacity of the Security Council, the Committee and Member States to counter Al-Shabaab financing"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council, the Committee and Member States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced capacity of the Security Council, the Committee and Member States to degrade the threat posed by Al-Shabaab"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Enhanced capacity of the Security Council, the Committee and Member States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Committee received information on Darfuri armed groups in Darfur and Libya and on the impact of the wider conflict in the Sudan on Darfur"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Security Council and the Committee received updated information",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Updated information on the ongoing conflict in Darfur and its impact on the wider region"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "the Security Council and the Committee received delayed reporting from the Panel",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Further enhanced awareness of the armed groups’ dynamics and the Houthis’ revenue sources used to finance military activities"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Security Council and the Committee received comprehensive information from the Panel of Experts",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Further enhanced awareness of the trafficking in arms and commercial components for use in certain military applications"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "The panel reports to the Security Council and its sanctions Committee.",
+      "quote": "Security Council and the Committee receive comprehensive information from the Panel of Experts",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Sao Tome and Principe developed and validated its first tourism satellite accounts"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "Public administration"],
+      "reason": "Support to one African member State and its statisticians.",
+      "quote": "ECA provided a response to Sao Tome and Principe … strengthen the technical skills of 94 statisticians",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Improved economic and financial governance to enhance structural transformation and inclusive development"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "Public administration"],
+      "reason": "Advice to African member States on tax and governance; national revenue institutions.",
+      "quote": "provides technical assistance, capacity-building and policy advice to members of ECA … Ethiopia developed national guidelines to manage tax incentives",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Increased effectiveness in the production and use of core indicators for national, regional and global reporting"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "LDCs, LLDCs, SIDS and other developing countries",
+        "Member States in Asia and the Pacific"
+      ],
+      "reason": "Three Pacific small island developing States.",
+      "quote": "received requests from Fiji, Micronesia (Federated States of) and Tonga … the Antigua and Barbuda Agenda for Small Island Developing States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Member States introduce new policy initiatives and reforms to accelerate financing for sustainable development"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Member States in Asia and the Pacific"
+      ],
+      "reason": "Policy and regulatory advice to Asia-Pacific member States.",
+      "quote": "Anticipated requests for support in sustainable finance in 2027 will likely come from Tajikistan, Pakistan, Samoa, Cambodia, Sri Lanka and Viet Nam … targeted advisory services on policy and regulatory reforms",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Increased cooperation of member States in the Asia-Pacific region on cross-border power connectivity projects"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Climate and environment",
+        "Member States in Asia and the Pacific"
+      ],
+      "reason": "Asia-Pacific member States; energy transition.",
+      "quote": "Increased cooperation of member States in the Asia-Pacific region on cross-border power connectivity projects … Supporting increased energy security and resilience through energy transition",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Enhanced regulatory framework for sustainable inland transport systems – More public-private partnership infrastructure projects assessed as compliant with the Sustainable Development Goals – Acceleration of Sustainable Development Goal localization by local and regional governments"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Public administration"
+      ],
+      "reason": "ECE member States in Central Asia; local and regional governments.",
+      "quote": "delivered integrated, demand-driven technical cooperation interventions in Central Asia … Acceleration of Sustainable Development Goal localization by local and regional governments",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Improved reporting of air emissions data – Improved reporting for monitoring the Sustainable Development Goals – Reducing greenhouse gas emissions in high-emission intensity industries – Enhanced digitalization of trade – Evidence-based planning and action for the sustainable production and consumption of forest products"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Climate and environment"
+      ],
+      "reason": "ECE member States; air emissions and greenhouse gas emissions.",
+      "quote": "Supporting Central Asian countries in the implementation of recommendations stemming from environmental performance reviews … Reducing greenhouse gas emissions in high-emission intensity industries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Energy compacts: a milestone on the road to energy integration in Central America"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "One Latin American member State; programmes for vulnerable populations.",
+      "quote": "Costa Rica developed a social impact bond framework to finance programmes for vulnerable populations",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Member States diversify their export basket through increased foreign sales of digitally delivered services"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Public administration"
+      ],
+      "reason": "Latin American and Caribbean member States and their Governments.",
+      "quote": "strengthening the role of Latin America and the Caribbean in international trade … support Governments to promote the development of this dynamic export sector",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Modernized national statistical systems for measuring economic activity in Latin American and Caribbean countries"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Public administration"
+      ],
+      "reason": "National statistical systems of Latin American and Caribbean countries.",
+      "quote": "Modernized national statistical systems for measuring economic activity in Latin American and Caribbean countries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Improved public strategies for fostering productive development in specific subnational areas and sectors"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Public administration"
+      ],
+      "reason": "Countries of the subregion and their subnational authorities.",
+      "quote": "Subregional activities in Central America, Cuba, the Dominican Republic, Haiti and Mexico … supporting subnational authorities through multisectoral, territory-based technical assistance",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened national accounts in the Arab region for evidence-based policymaking – Oman employs evidence-based local development planning"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Public administration"
+      ],
+      "reason": "National statistical and planning bodies of ESCWA member States.",
+      "quote": "Strengthened national accounts in the Arab region for evidence-based policymaking – Oman employs evidence-based local development planning",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Transitioning to sustainable food systems – Member States reach bilateral trade agreements beyond the region – Arab countries conduct macroeconomic impact assessments for economic diversification"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "Advice to the Governments of ESCWA member States.",
+      "quote": "Arab countries conduct macroeconomic impact assessments for economic diversification",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Member States adopt multidimensional approach to poverty reduction – Member States leverage machine learning to forecast budget needs for social assistance programming – Policymakers use the integrated regional data platform for evidence-based policymaking – Member States develop and deploy development policies resilient to fragility and sudden shocks"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "ESCWA member States; social assistance for people in poverty.",
+      "quote": "Member States adopt multidimensional approach to poverty reduction … combating rising poverty through more efficient social safety nets",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened genocide prevention capacities of regional organizations, Governments, non-governmental organizations and civil society organizations"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "A national prevention committee; communities at risk of atrocity crimes.",
+      "quote": "the mission supported the Ugandan national committee for the prevention of genocide and other mass atrocities … vulnerable communities benefit from stronger risk analysis",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced protection from atrocity crimes through improved awareness and prevention mechanisms and better risk identification capabilities for Member States and regional organizations"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "International community"
+      ],
+      "reason": "Protection of populations at risk; Member States and regional organizations.",
+      "quote": "efforts to protect populations from genocide, war crimes and crimes against humanity … better risk identification capabilities for Member States and regional organizations",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened capacity of Member States requesting assistance to implement resolution 1540 (2004) through needs-based assistance activities and enhanced international cooperation"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "Assistance to Member States worldwide on a Security Council resolution.",
+      "quote": "Strengthened capacity of Member States requesting assistance to implement resolution 1540 (2004)",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.3",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Advancing implementation of resolution 1540 (2004) through needs-based assistance and enhanced regional cooperation"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["International community"],
+      "reason": "Assistance to Member States worldwide on a Security Council resolution.",
+      "quote": "These activities enhanced Member States’ knowledge and capacity",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "National implementation of the principles of effective governance for sustainable development to enhance trust in public institutions"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "Public servants from African countries.",
+      "quote": "The workshop brought together public servants and stakeholders from across Africa",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Strengthened evidence base on international migration to support policymaking and promote a well-informed public discourse"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "National data systems; migrants.",
+      "quote": "improve national migration data systems … disaggregated data on migrant stocks, flows and Global Compact indicators",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Least developed countries are prepared to navigate the graduation process and post-graduation landscape"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["LDCs, LLDCs, SIDS and other developing countries"],
+      "reason": "Support to least developed countries.",
+      "quote": "Least developed countries are prepared to navigate the graduation process",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Improved availability of digital economy statistics in developing countries"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "LDCs, LLDCs, SIDS and other developing countries",
+        "Member States in Africa"
+      ],
+      "reason": "Developing countries; West African States.",
+      "quote": "Improved availability of digital economy statistics in developing countries … Following a request made by member States of the Economic Community of West African States (ECOWAS) Commission",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Least developed countries enabled to formulate and implement inclusive and coherent trade policies"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["LDCs, LLDCs, SIDS and other developing countries"],
+      "reason": "Support to least developed countries.",
+      "quote": "Least developed countries enabled to formulate and implement inclusive and coherent trade policies",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Developing economies design sustainable industrial and structural transformation policies through South-South and triangular cooperation"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "LDCs, LLDCs, SIDS and other developing countries",
+        "Public administration"
+      ],
+      "reason": "Government officials of developing countries.",
+      "quote": "support government officials and policy practitioners in developing countries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Increased access to adequate housing, land and basic services"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "National and local institutions; refugees and displaced people.",
+      "quote": "strengthening institutional capacities at the national and local levels … Advisory support was also provided to strengthen refugee integration in Pakistan and the management of urban displacement",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Digital transformation for sustainable urban development"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "LDCs, LLDCs, SIDS and other developing countries"
+      ],
+      "reason": "Cities; priority to LDCs, LLDCs and SIDS.",
+      "quote": "Ten cities implement people-centred smart city strategies, plans or projects … prioritizing the least developed countries, landlocked developing countries and small island developing States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Improved accountability and justice system effectiveness in Haiti"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "reason": "The justice system of one Caribbean Member State.",
+      "quote": "Improved accountability and justice system effectiveness in Haiti",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Navigating challenges to safety at sea through strengthened maritime safety management systems"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "Port and maritime law enforcement authorities of nine African States.",
+      "quote": "Nine countries (Angola, the Comoros, Kenya, Madagascar, Mauritius, Mozambique, Namibia, Seychelles and the United Republic of Tanzania) prepared their port facility security plans … Maritime law enforcement entities mentored",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced transparency and efficiency in asset management for improved crime prevention and public trust"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "The Ministry of Finance of one African Member State.",
+      "quote": "contributed to Mozambique leasing 30 assets to third parties … regular on-the-job mentoring for staff of the Ministry of Finance",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Organized criminal activity prevented and addressed on the lands and territories traditionally inhabited by Indigenous Peoples"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Public administration"
+      ],
+      "reason": "Indigenous Peoples; public institutions.",
+      "quote": "Enhance capacity across Indigenous communities and public institutions",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened effectiveness of national human rights institutions in line with the Paris Principles"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration"],
+      "reason": "National human rights institutions.",
+      "quote": "Strengthened effectiveness of national human rights institutions",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Increased technical cooperation to support Member States in the Caribbean Community in their efforts to promote, protect and fulfil human rights"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Latin America and the Caribbean"],
+      "reason": "Member States of the Caribbean Community.",
+      "quote": "Member States of the Caribbean Community increasingly engage with international human rights mechanisms",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Crisis-affected people receive emergency humanitarian assistance in the immediate aftermath of a catastrophe"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Member States in Africa",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "reason": "Crisis-affected people; SADC and Latin American and Caribbean States.",
+      "quote": "Crisis-affected people receive emergency humanitarian assistance … the Office supported the Southern African Development Community (SADC) … In Latin America and the Caribbean, the Office co-hosted",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 23)",
+        "section": "23",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "More efficient and structured humanitarian responses for affected communities"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Member States in Africa",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "reason": "Affected communities; States in the Americas and Africa.",
+      "quote": "to maximize the impact on affected communities … The expected responses will be undertaken across two regions: the Americas and Africa",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Operationalization of the stand-alone mechanism under Security Council resolution 2792 (2025) initiated"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The issue between Iraq and Kuwait.",
+      "quote": "the mechanism on the issue of missing persons and the return of Kuwaiti property",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.2",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Progress and reinforced cooperative approaches between Iraq and Kuwait on missing persons and property"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The issue between Iraq and Kuwait.",
+      "quote": "Progress and reinforced cooperative approaches between Iraq and Kuwait on missing persons and property",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Afghans retain access to dialogue and coordinated assistance"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Asia and the Pacific", "Women and girls"],
+      "reason": "The Afghan population; the rights of women and girls.",
+      "quote": "Afghans retain access to dialogue and coordinated assistance … including the rights of women and girls",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "advancement in the efforts by the international community and the de facto authorities towards the full reintegration of the Afghan State into the international community"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "International community",
+        "Member States in Asia and the Pacific"
+      ],
+      "reason": "The international community and Afghanistan.",
+      "quote": "advancement in the efforts by the international community and the de facto authorities towards the full reintegration of the Afghan State into the international community",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "strengthened economic and social resilience in Afghanistan"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Asia and the Pacific",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Basic human needs assistance to the people of Afghanistan.",
+      "quote": "$1.76 billion mobilized for basic human needs assistance to the people of Afghanistan",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "strengthened human rights awareness"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Asia and the Pacific"],
+      "reason": "The rights of all Afghans.",
+      "quote": "recommending concrete measures to enhance the protection and fulfilment of the rights of all Afghans",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened national capacities in reducing electoral and institutional tensions in Chad and Gabon"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "Public administration"],
+      "reason": "Chad and Gabon and their national authorities.",
+      "quote": "Strengthened national capacities in reducing electoral and institutional tensions in Chad and Gabon … the Office engaged national authorities on post-transition priorities",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Strengthened regional capacities for conflict prevention and mediation in Central Africa"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "ECCAS member States.",
+      "quote": "ECCAS member States regional protocol on good governance is adopted and implemented",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Sustained dialogue and continuous regional engagements in West Africa and the Sahel"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "West African States.",
+      "quote": "supporting dialogue efforts between Burkina Faso, Mali and the Niger and ECOWAS countries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "enhanced regional and subregional partnerships to respond to cross-border and cross-cutting security challenges"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "West African States.",
+      "quote": "an annual dialogue platform of West African Ministries of Foreign Affairs",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "conducive environment for peaceful and inclusive electoral processes in West Africa and the Sahel"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa"],
+      "reason": "West African States.",
+      "quote": "conducive environment for peaceful and inclusive electoral processes in West Africa and the Sahel",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Constructive and strengthened relations among the Central Asian States"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The five Central Asian States.",
+      "quote": "Constructive and strengthened relations among the Central Asian States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "Enhanced regional interaction in Central Asia to address current and emerging risks and threats to peace and security"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "The five Central Asian States.",
+      "quote": "supported dialogue among Central Asian Governments on emerging threats",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Consolidation of the cessation of hostilities"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Public administration"
+      ],
+      "reason": "Lebanon and its State institutions.",
+      "quote": "to promote enduring security and stability for communities on both sides of the Blue Line … support the Government of Lebanon in its effort to establish exclusive State control over weapons",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "political and diplomatic efforts to delineate Lebanon’s international borders"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Europe, Central Asia and Western Asia"],
+      "reason": "Lebanon and its neighbouring States.",
+      "quote": "Lebanon and the Syrian Arab Republic launch process for border delineation",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "extension and consolidation of State authority and strengthened governance to advance Lebanon’s stability and recovery"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Europe, Central Asia and Western Asia",
+        "Public administration"
+      ],
+      "reason": "Lebanon and its State institutions.",
+      "quote": "extension and consolidation of State authority and strengthened governance to advance Lebanon’s stability and recovery",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Strengthened rule of law institutions and transitional justice process protecting the rights of all people in Libya"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Libyan justice and security institutions; victims.",
+      "quote": "capacity-building for justice and security actors … victim-centred transitional justice pathways",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "unified security institutions promoting progress on security sector reform and the implementation of the ceasefire agreement, contributing to reduced risks of renewed conflict through confidence-building and dialogue among security and military actors"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "Libyan security institutions.",
+      "quote": "Maintenance of the ceasefire agreement and development of the code of conduct for all security actors, as led by the Ministry of Defence of Libya",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "a comprehensive road map for holding national elections, towards the establishment of unified, elected, legitimate, inclusive and functional government institutions contributing to political stability and reconciliation"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Member States in Africa", "Women and girls"],
+      "reason": "The Libyan political process; women's participation.",
+      "quote": "The UNSMIL strategic plan for Libyan women’s participation in the structured dialogue led to the establishment of the Libyan Women’s Caucus",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "economic governance and political economy drivers of conflict are addressed in support of the political process"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "Libyan economic and financial institutions.",
+      "quote": "Support continued for unification of the Central Bank of Libya",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "performance",
+        "title": "Sustained national and community commitment to the implementation of the Final Agreement as the path to lasting peace"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Colombia; former combatants and ethnic peoples.",
+      "quote": "Colombian institutions, former combatants and communities … Land delivered to rural reform beneficiaries, including ethnic peoples",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "strengthened security conditions for communities in conflict-affected areas through advances in the implementation of the Final Agreement"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Member States in Latin America and the Caribbean",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Conflict-affected communities in Colombia.",
+      "quote": "strengthened security conditions for communities in conflict-affected areas … Given the evolving security situation in Colombia",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "consolidated, comprehensive and sustainable reintegration process for former combatants’ transition to civilian life"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "Former combatants.",
+      "quote": "consolidated, comprehensive and sustainable reintegration process for former combatants’ transition to civilian life",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)/Add.4",
+        "section": "3",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "strengthened foundations for the implementation of the comprehensive rural reform to rural communities"
+      },
+      "field": "beneficiaries",
+      "raw": null,
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Women and girls"
+      ],
+      "reason": "Rural reform beneficiaries, including women and ethnic peoples.",
+      "quote": "Increased delivery of land to rural reform beneficiaries, including women and ethnic peoples",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "progress in the implementation of the 2018 Revitalized Agreement on the Resolution of the Conflict in the Republic of South Sudan"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Member States in Africa",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["Member States in Africa", "Public administration"],
+      "reason": "The result is about national electoral and transitional institutions; the text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "The National Elections Commission of South Sudan sustained gains achieved during previous reporting periods",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 2,
+        "partKind": "performance",
+        "title": "Strengthened preparedness for the transition and withdrawal of United Nations peacekeeping missions"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is about plans for the withdrawal of peacekeepers. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "ensure the safe, secure and orderly extraction of peacekeepers",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 2,
+        "partKind": "planned",
+        "title": "missions establish explosive ordnance disposal capabilities to respond to threats posed by improvised explosive devices"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is about mission capabilities. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "five explosive ordnance disposal teams and four explosive ordnance reconnaissance teams were deployed to strengthen UNIFIL capabilities",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 2,
+        "partKind": "planned",
+        "title": "peace operations respond to counter threats of hostile unmanned aircraft systems"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is about mission capabilities. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "counter-unmanned aircraft system guidelines aimed at standardizing specifications and requirements for counter-unmanned aircraft system capabilities in peacekeeping operations",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 2,
+        "partKind": "planned",
+        "title": "peace operations strengthen monitoring, analysis and response to misinformation, disinformation and hate speech"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is about mission capabilities. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "has affected the ability of the Mission to implement its mandate and exacerbated risks to United Nations personnel and assets",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "improved performance of United Nations police to enhance mandate implementation"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is about the performance of United Nations police units. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "100 per cent of evaluations of United Nations formed police units receiving a performance level rating of satisfactory or above",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "host States enabled to continue and sustain progress on rule of law and security institutions reform during and after mission transitions"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community", "Public administration"],
+      "reason": "The result supports national rule of law and security institutions. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "host States enabled to continue and sustain progress on rule of law and security institutions reform",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "increased accountability for crimes committed against United Nations personnel serving in peacekeeping operations"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community", "Public administration"],
+      "reason": "The result is about accountability for crimes against peacekeepers, with national authorities. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "supporting national authorities in their efforts to bring the perpetrators of such crimes to justice",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 4,
+        "partKind": "planned",
+        "title": "an online platform to foster direct collaboration among Member States on the preparation of peacekeeping personnel"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is a platform for Member States that prepare peacekeeping personnel. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "52 Member States registering their peacekeeping-related training and capacity-building data",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 5)",
+        "section": "5",
+        "subprogramme": 4,
+        "partKind": "planned",
+        "title": "improved analysis and planning at the field office level to address local conflict dynamics and promote political solutions"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result is a planning tool for peacekeeping personnel. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "28 per cent of peacekeeping personnel dealing with local conflicts utilizing the local conflict analysis and planning tool",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)",
+        "section": "3",
+        "subprogramme": 5,
+        "partKind": "planned",
+        "title": "enhanced Committee briefings and engagement with the Security Council"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "The result serves the Committee and its members. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "100 per cent of Committee members and observers expressing satisfaction with the subprogramme’s support for outreach to Member States",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 3)",
+        "section": "3",
+        "subprogramme": 7,
+        "partKind": "performance",
+        "title": "Enhanced cooperation between the League of Arab States and the United Nations on women’s rights and child protection in armed conflict"
+      },
+      "field": "beneficiaries",
+      "raw": ["International community"],
+      "corrected": ["International community", "Women and girls"],
+      "reason": "The title names women's rights as the subject; the tag omitted women and girls.",
+      "quote": "Enhanced cooperation between the League of Arab States and the United Nations on women’s rights and child protection in armed conflict",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 18)",
+        "section": "18",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "increased use of new technologies by members of ECA, reinforced by robust regulatory frameworks"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Member States in Africa"
+      ],
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "Transport corridor authorities and national strategies for public services; the text does not name the private sector.",
+      "quote": "At least two member States develop national digital transformation strategies to enhance public service delivery",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 18)",
+        "section": "18",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "members of ECA leverage technology and innovation to manage their transport and energy infrastructure"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Member States in Africa"
+      ],
+      "corrected": ["Public administration", "Member States in Africa"],
+      "reason": "National energy planning; the text does not name the private sector.",
+      "quote": "Ghana applied the Model for Analysis of Energy Demand (MAED-2) for long-term energy planning",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 18)",
+        "section": "18",
+        "subprogramme": 8,
+        "partKind": "planned",
+        "title": "members of ECA develop a future-ready workforce"
+      },
+      "field": "beneficiaries",
+      "raw": ["Youth", "Member States in Africa"],
+      "corrected": ["Member States in Africa"],
+      "reason": "A national workforce programme; the text does not name youth.",
+      "quote": "the establishment of a reskilling and upskilling programme by one member of ECA (Djibouti)",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 20)",
+        "section": "20",
+        "subprogramme": 4,
+        "partKind": "planned",
+        "title": "improved innovation policies and initiatives for sustainable development"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "corrected": [
+        "Public administration",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "The result serves policymakers; the text does not name the private sector.",
+      "quote": "At least 50 additional policymakers and other innovation stakeholders improve their innovation policy capacities",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 21)",
+        "section": "21",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "policies enhancing comprehensive and accessible physical integration, infrastructure, transport and logistics"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "corrected": [
+        "Public administration",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "reason": "Policy proposals for Governments; the text does not name the private sector.",
+      "quote": "two new policy proposals related to regional physical integration, infrastructure, transport and logistics",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 21)",
+        "section": "21",
+        "subprogramme": 2,
+        "partKind": "performance",
+        "title": "Strengthened integration of a gender perspective into territorial productive development policies"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Public administration",
+        "Member States in Latin America and the Caribbean"
+      ],
+      "corrected": ["Public administration", "Women and girls"],
+      "reason": "Support to a subnational government on a gender perspective; the tag omitted women and girls.",
+      "quote": "strengthen the integration of a gender perspective into productive development policies",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 22)",
+        "section": "22",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "transitioning to sustainable food systems"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "corrected": [
+        "Public administration",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "A national policy framework; the text does not name the private sector.",
+      "quote": "Lebanon’s development of a national framework for making the transition to sustainable food systems",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 22)",
+        "section": "22",
+        "subprogramme": 2,
+        "partKind": "planned",
+        "title": "member States adopt multidimensional approach to poverty reduction"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Women and girls",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "corrected": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "The result is about poverty; the text does not name women or girls (the tag follows the subprogramme, not the result).",
+      "quote": "assess drivers of poverty, including inequalities and exclusion",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 22)",
+        "section": "22",
+        "subprogramme": 2,
+        "partKind": "planned",
+        "title": "member States leverage machine learning to forecast budget needs for social assistance programming"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Women and girls",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "corrected": [
+        "Public administration",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "reason": "A budget forecasting model for a Government; the text does not name women or girls (the tag follows the subprogramme, not the result).",
+      "quote": "one member State, Jordan, having access to a prototype of a machine learning-enabled model for the forecasting of budget needs for social assistance programmes",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 22)",
+        "section": "22",
+        "subprogramme": 5,
+        "partKind": "planned",
+        "title": "increased private sector investment in regional and national sustainable development priorities"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Refugees, minorities and other groups in vulnerable situations",
+        "Member States in Europe, Central Asia and Western Asia"
+      ],
+      "corrected": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "The title names the private sector; the tag omitted it.",
+      "quote": "increased private sector investment in regional and national sustainable development priorities … accelerating the financial inclusion of underserved groups",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 8)",
+        "section": "8",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "increased access to evidence with the broadest possible admissibility in national, regional and international courts"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["International community"],
+      "reason": "Evidence for national, regional and international courts. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "125 screening notes and witness statements available for sharing",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 24)",
+        "section": "24",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "strengthened promotion and protection of the right to development"
+      },
+      "field": "beneficiaries",
+      "raw": ["LDCs, LLDCs, SIDS and other developing countries"],
+      "corrected": ["International community"],
+      "reason": "The text is about all Member States; it does not name developing countries.",
+      "quote": "Member States and other relevant actors access tailored tools and methodologies to promote the right to development",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 24)",
+        "section": "24",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "advancement of the promotion of the right to development at the regional and national levels"
+      },
+      "field": "beneficiaries",
+      "raw": ["LDCs, LLDCs, SIDS and other developing countries"],
+      "corrected": ["International community"],
+      "reason": "The text is about all Member States; it does not name developing countries.",
+      "quote": "Member States integrate the right to development into regional and national development frameworks",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 6)",
+        "section": "6",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "greater access to space solutions, partnerships, capacity-building and involvement in governance of outer space activities"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "LDCs, LLDCs, SIDS and other developing countries"
+      ],
+      "corrected": ["International community"],
+      "reason": "Membership of an intergovernmental committee; the text does not name developing countries.",
+      "quote": "six Member States applying to become members of the Committee on the Peaceful Uses of Outer Space",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 11)",
+        "section": "11",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "policy ecosystems to equip the workforce of Africa in a global digital economy"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Member States in Africa",
+        "Private sector, including micro, small and medium-sized enterprises"
+      ],
+      "corrected": ["Member States in Africa", "Youth"],
+      "reason": "The text is about youth employment; it does not name the private sector.",
+      "quote": "eight African countries developing and operationalizing national strategies for youth employment",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 15)",
+        "section": "15",
+        "subprogramme": 1,
+        "partKind": "planned",
+        "title": "increased security of tenure rights to land"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": [
+        "Public administration",
+        "Member States in Asia and the Pacific"
+      ],
+      "reason": "Land certificates through municipalities in Nepal. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "issuance of land ownership certificates in two additional cities (Gadhawa and Lamahi municipalities in Dang district, Nepal)",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 15)",
+        "section": "15",
+        "subprogramme": 3,
+        "partKind": "performance",
+        "title": "Urban practitioners have open access to practical knowledge and guidance in multiple languages to help accelerate the implementation of the New Urban Agenda and the Sustainable Development Goals"
+      },
+      "field": "beneficiaries",
+      "raw": ["Public administration", "Youth"],
+      "corrected": ["Public administration"],
+      "reason": "The result serves urban practitioners; the text does not name youth.",
+      "quote": "Building the capacities of urban practitioners across the globe",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 15)",
+        "section": "15",
+        "subprogramme": 3,
+        "partKind": "planned",
+        "title": "national and local authorities increase and improve the production of disaggregated and policy-relevant data on housing, land and basic services (cumulative)"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Public administration",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "corrected": ["Public administration"],
+      "reason": "The result serves national and local authorities. The text gives no support for refugees, minorities or other groups in vulnerable situations.",
+      "quote": "national and local authorities increase and improve the production of disaggregated and policy-relevant data",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 12)",
+        "section": "12",
+        "subprogramme": 4,
+        "partKind": "planned",
+        "title": "improved availability of digital economy statistics in developing countries"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "International community",
+        "Private sector, including micro, small and medium-sized enterprises"
+      ],
+      "corrected": [
+        "International community",
+        "LDCs, LLDCs, SIDS and other developing countries"
+      ],
+      "reason": "The title names developing countries; the text does not name the private sector.",
+      "quote": "improved availability of digital economy statistics in developing countries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 12)",
+        "section": "12",
+        "subprogramme": 4,
+        "partKind": "planned",
+        "title": "enhanced efficiency and sustainability of trade procedures"
+      },
+      "field": "beneficiaries",
+      "raw": [
+        "Private sector, including micro, small and medium-sized enterprises",
+        "LDCs, LLDCs, SIDS and other developing countries"
+      ],
+      "corrected": [
+        "Public administration",
+        "LDCs, LLDCs, SIDS and other developing countries"
+      ],
+      "reason": "Customs and other government agencies; the text does not name the private sector.",
+      "quote": "10 government agencies in six countries (Jamaica, Saint Vincent and the Grenadines, Tajikistan, Timor-Leste, Vanuatu and Zimbabwe)",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
+    },
+    {
+      "key": {
+        "symbol": "A/81/6 (Sect. 27)",
+        "section": "27",
+        "subprogramme": null,
+        "partKind": "planned",
+        "title": "strengthened inclusive multi-hazard early warning systems that reach the most vulnerable"
+      },
+      "field": "beneficiaries",
+      "raw": ["International community"],
+      "corrected": [
+        "LDCs, LLDCs, SIDS and other developing countries",
+        "Refugees, minorities and other groups in vulnerable situations"
+      ],
+      "reason": "The text names SIDS, LDCs and LLDCs and the most vulnerable; the tag had only the international community.",
+      "quote": "strengthened inclusive multi-hazard early warning systems that reach the most vulnerable … 26 small island developing States, least developed countries and landlocked developing countries",
+      "reviewedBy": "Claude Code agent (r13 tag review)",
+      "date": "2026-12-17"
     }
   ]
 }
