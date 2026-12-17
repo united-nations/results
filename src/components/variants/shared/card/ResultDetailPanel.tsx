@@ -10,7 +10,6 @@ import {
 } from "react";
 import {
   ArrowRight,
-  ChevronDown,
   ChevronRight,
   CircleDashed,
 } from "lucide-react";
@@ -76,9 +75,6 @@ import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
 import { resultShareUrl } from "./share";
 import styles from "./card.module.css";
-
-/** Related results shown before "Show all". */
-const relatedShown = 3;
 
 /** The budget record of the result (narrative, measures, figures), loaded
  * from the entity file on demand like the site's other result panels. */
@@ -434,33 +430,25 @@ function HighlightNotes({
   );
 }
 
-/** Other results of the same subprogramme as compact result cards (the
- * same card as on the page, size "sm"); a card opens that result in this
- * panel. The first few, then "Show all". */
+/** All other results of the same subprogramme, each a link by its title
+ * that opens that result in this panel (owner, 17 Dec 2026: the whole
+ * list, not the first few). */
 function RelatedResults({
   results,
   query,
   onOpen,
-  expanded,
-  onExpandedChange,
 }: {
   results: ExplorerResult[];
   query?: string | null;
   onOpen: (result: ExplorerResult) => void;
-  /** "Show all" is on (kept by the panel per result, so Back to this
-   * result finds the card it left from). */
-  expanded: boolean;
-  onExpandedChange: (expanded: boolean) => void;
 }) {
-  const all = expanded;
-  const shown = all ? results : results.slice(0, relatedShown);
   return (
     <PanelSection
       question="What else does this programme achieve?"
       hint={`${results.length} more ${results.length === 1 ? "result" : "results"}`}
     >
       <ul className={styles.related}>
-        {shown.map((result) => (
+        {results.map((result) => (
           <li key={result.id} data-nav-key={`result:${result.id}`}>
             <button
               type="button"
@@ -478,20 +466,6 @@ function RelatedResults({
           </li>
         ))}
       </ul>
-      {results.length > relatedShown && (
-        <button
-          type="button"
-          className={styles.readMore}
-          aria-expanded={all}
-          onClick={() => onExpandedChange(!all)}
-        >
-          {all ? "Show fewer" : `Show all ${results.length} results`}
-          <ChevronDown
-            aria-hidden
-            className={all ? "size-4 rotate-180" : "size-4"}
-          />
-        </button>
-      )}
     </PanelSection>
   );
 }
@@ -531,6 +505,11 @@ function Statement({
   );
 }
 
+/** "Who benefits, and where?": the map for places, then "Where:" with the
+ * place summary ("Global", "Chad and Gabon", "12 countries in Africa") and,
+ * for more than two places, their names (the first four, then "See all"),
+ * then "For:" with the groups. "Where", not "Countries": some places are
+ * territories or areas. */
 function WhoAndWhere({
   result,
   where,
@@ -539,7 +518,8 @@ function WhoAndWhere({
   where: ReturnType<typeof resultWhere>;
 }) {
   const [all, setAll] = useState(false);
-  const countries = where?.kind === "places" ? where.names : [];
+  const names =
+    where?.kind === "places" && where.codes.length > 2 ? where.names : [];
   return (
     <div className={styles.panelWhoText}>
       {where?.kind === "places" && (
@@ -547,11 +527,12 @@ function WhoAndWhere({
       )}
       {where && (
         <p>
-          <strong>{where.kind === "global" ? "Where:" : "Countries:"}</strong>
-          {where.kind === "global"
-            ? "Global"
-            : (all ? countries : countries.slice(0, 4)).join(", ")}
-          {countries.length > 4 && (
+          <strong>Where:</strong>
+          {where.kind === "global" ? "Global" : where.label}
+          {names.length > 0 && (
+            <> – {(all ? names : names.slice(0, 4)).join(", ")}</>
+          )}
+          {names.length > 4 && (
             <>
               {" "}
               <button
@@ -559,7 +540,7 @@ function WhoAndWhere({
                 aria-expanded={all}
                 onClick={() => setAll(!all)}
               >
-                {all ? "Show fewer" : `See all ${countries.length}`}
+                {all ? "Show fewer" : `See all ${names.length}`}
               </button>
             </>
           )}
@@ -687,11 +668,6 @@ export function ResultDetailPanel({
 
   // The panel stays mounted when it moves to another result: start the
   // new one at the top, with focus in the panel (not on a removed row).
-  // Results whose related list shows all: kept while the panel moves from
-  // result to result, so Back returns to a card after the first few.
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
   const body = useRef<HTMLDivElement>(null);
   const shownId = useRef(result.id);
   useEffect(() => {
@@ -916,15 +892,6 @@ export function ResultDetailPanel({
               results={others}
               query={query}
               onOpen={onOpenResult}
-              expanded={expanded.has(result.id)}
-              onExpandedChange={(next) =>
-                setExpanded((value) => {
-                  const changed = new Set(value);
-                  if (next) changed.add(result.id);
-                  else changed.delete(result.id);
-                  return changed;
-                })
-              }
             />
           )}
         </PanelSections>
