@@ -4,10 +4,12 @@
 //
 // - placeholder: only the home page, the 404 page, the Next.js assets and
 //   the favicon stay.
-// - public: the organization results download goes; then a check that no
-//   2025 organization result or 2024 highlight, no Sources note and no
-//   prototype bar is in any file.
-// - extended: nothing is removed.
+// - public: the organization results download goes, and the UN INFO files
+//   that no public page reads (year folders, evaluations, indicator
+//   exports); then a check that no 2025 organization result or 2024
+//   highlight, no Sources note and no prototype bar is in any file.
+// - extended: only the UN INFO year folders and their index go (no page
+//   reads them).
 import fs from "node:fs";
 import path from "node:path";
 import { PROFILES, resolveSiteVariant } from "../config/site-variants.mjs";
@@ -72,6 +74,32 @@ if (!profile.orgResults) {
       }
 }
 
+// UN INFO files that no page of the profile reads (CT-06, 17 Dec 2026):
+// the year folders and their index (an older map, no page reads them),
+// the evaluation links (preview), the indicator exports (the Full detail
+// view, versions only). The plans and results/manifest.json stay: the
+// country panel and the page read them.
+const uninfo = path.join(out, "data/uninfo");
+if (profile.portal && fs.existsSync(uninfo)) {
+  const unread = [
+    ...fs.readdirSync(uninfo).filter((name) => /^\d{4}$/.test(name)),
+    "manifest.json",
+    ...(!profile.preview && !profile.versions ? ["evaluations.json"] : []),
+    ...(!profile.versions && fs.existsSync(path.join(uninfo, "results"))
+      ? fs
+          .readdirSync(path.join(uninfo, "results"))
+          .filter((name) => name !== "manifest.json")
+          .map((name) => `results/${name}`)
+      : []),
+  ];
+  for (const name of unread) {
+    const target = path.join(uninfo, name);
+    if (!fs.existsSync(target)) continue;
+    fs.rmSync(target, { recursive: true, force: true });
+    console.log(`Removed /data/uninfo/${name} (${variant}).`);
+  }
+}
+
 // Checks of the remaining files (text files only).
 const files = walk(out).filter((file) =>
   /\.(html|txt|json|js|csv|xml)$/.test(file),
@@ -105,6 +133,17 @@ if (!profile.orgResults) {
         );
   }
 }
+
+// No page may read a UN INFO file that the profile removed.
+if (profile.portal)
+  for (const file of files) {
+    const text = read(file);
+    const named = text.match(/\/data\/uninfo\/(\d{4}\/|manifest\.json)/);
+    if (named)
+      throw new Error(
+        `${relative(file)} names ${named[0]}, which the ${variant} export no longer has.`,
+      );
+  }
 
 if (!profile.sources || !profile.versions)
   for (const file of walk(out).filter((name) => name.endsWith(".html"))) {
