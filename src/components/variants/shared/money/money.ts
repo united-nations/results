@@ -358,3 +358,32 @@ export function selectionMoney({
   parts.push(...sectionOnlyMoney(budget, results).map((entry) => entry.money));
   return sumMoney(parts);
 }
+
+/** A subprogramme of the 2025 results that the 2027 budget renamed: its
+ * 2025 money is the row of the renamed subprogramme of the same number,
+ * which Open UN labels "... (formerly <old name>)" (ODA subprogramme 4,
+ * Information and outreach, A/81/6 (Sect. 4), para. 4.63). The money stays
+ * with the renamed subprogramme (counted once); this says where it is. */
+export function renamedSubprogrammeText(
+  budget: SecretariatBudget,
+  unit: {
+    entity: { id: string };
+    subprogrammeId?: string;
+    number?: number;
+    name: string;
+  },
+): string | null {
+  const base = unit.subprogrammeId?.match(/^(\d+[A-Z]?-sp-\d+)-./i)?.[1];
+  if (!base) return null;
+  const current = budget.subprogrammes[`${unit.entity.id}:${base}`];
+  if (!current || current.amount <= 0) return null;
+  const label = current.nodeIds
+    .map((id) => budget.openNodes[id]?.label ?? "")
+    .find((text) =>
+      text.toLowerCase().includes(`(formerly ${unit.name.toLowerCase()})`),
+    );
+  if (!label) return null;
+  const name = label.replace(/\s*\(formerly [^)]*\)\s*$/i, "");
+  const number = unit.number === undefined ? "" : ` ${unit.number}`;
+  return `2025 spending shown under subprogramme${number}, renamed ${name}`;
+}

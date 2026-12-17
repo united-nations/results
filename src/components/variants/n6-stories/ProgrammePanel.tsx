@@ -23,6 +23,7 @@ import {
   moneySplit,
   MoneyFigure,
   noMoneyPhrase,
+  renamedSubprogrammeText,
   officeTotal,
   peacekeepingNote,
   type Money as MoneyData,
@@ -145,8 +146,11 @@ function Facts({
   // all funding sources), said as such (E5); else the words from the tile
   // (whole budget section, or no reported expenditure).
   const whole = officeTotal(budget, unit.entity.id);
-  const forOffice = !unitMoney && Boolean(whole);
-  const shown = unitMoney ?? whole;
+  // A subprogramme renamed in the 2027 budget: its 2025 money is on the
+  // renamed one; say so rather than show the whole office.
+  const renamed = unitMoney ? null : renamedSubprogrammeText(budget, unit);
+  const forOffice = !unitMoney && !renamed && Boolean(whole);
+  const shown = unitMoney ?? (renamed ? null : whole);
   const acronym = entityLabel(unit.entity);
   // Section 23: the office's technical cooperation line is the figure;
   // the whole office (all its budget lines) is the context.
@@ -193,7 +197,7 @@ function Facts({
                 ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
                 : `Expenditure in ${year}, all sources`
           }
-          value={shown ? <MoneyFigure money={shown} /> : noMoney}
+          value={shown ? <MoneyFigure money={shown} /> : (renamed ?? noMoney)}
           source={
             notes.length > 0 ? (
               <SourceMark label="About this figure">

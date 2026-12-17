@@ -204,6 +204,11 @@ test("the money link opens the subprogramme's regular-budget row (F6)", async ()
     "Coordination of humanitarian action and emergency response",
   );
   assert.match(ocha.href, /programme-of-work~coordination-of-humanitarian/);
+  // Open UN reads the year and the stage from the URL (globalYear.ts).
+  assert.match(
+    ocha.href,
+    /^https:\/\/open\.un\.org\/secretariat\/programme-budget\/\?year=2025&stage=expenditure#regular-budget=section-27~/,
+  );
   const eca = openBudgetLink(
     snapshot,
     snapshot.subprogrammes["eca:18-sp-3"].nodeIds,
@@ -307,5 +312,36 @@ test("Section 23: each office's component is its own line, counted once", async 
       filtered: false,
     }).usd,
     own + 10_070_000,
+  );
+});
+
+// MO-08: ODA subprogramme 4 of the 2025 results ("Information and
+// outreach") was renamed in the 2027 budget; its 2025 row is labelled
+// "... (formerly Information and outreach)" and stays with the renamed
+// subprogramme. The old one says where its money is (money.ts).
+test("a renamed subprogramme points to the row that holds its 2025 money", async () => {
+  const { moduleAt } = await import("./moduleAt.mjs");
+  const model = await moduleAt("src/components/variants/shared/money/money.ts");
+  const unit = (subprogrammeId, name) => ({
+    key: `oda:${subprogrammeId}`,
+    subprogrammeId,
+    number: 4,
+    name,
+    entity: { id: "oda", code: "ODA", name: "Office for Disarmament Affairs" },
+    results: [],
+  });
+  assert.equal(
+    model.renamedSubprogrammeText(
+      snapshot,
+      unit("4-sp-4-information-and-outreach", "Information and outreach"),
+    ),
+    "2025 spending shown under subprogramme 4, renamed Regional disarmament, capacity-building and outreach",
+  );
+  assert.equal(
+    model.renamedSubprogrammeText(
+      snapshot,
+      unit("4-sp-4", "Regional disarmament, capacity-building and outreach"),
+    ),
+    null,
   );
 });

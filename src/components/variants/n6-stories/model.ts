@@ -33,6 +33,7 @@ import {
   formatMoneyOn,
   type SectionOnlyMoney,
   sectionOnlyText,
+  renamedSubprogrammeText,
   type Money,
   type OfficeMoney,
 } from "../shared/money";
@@ -517,9 +518,11 @@ export function unitMoney(
     own: office.programmes[members.indexOf(unit)] ?? null,
     office,
     noMoney:
+      renamedSubprogrammeText(budget, unit) ??
       noOwnMoneyTexts(budget, { results: unit.results, units: [unit] }).get(
         unit.key,
-      ) ?? "",
+      ) ??
+      "",
   };
 }
 

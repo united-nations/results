@@ -9,6 +9,7 @@ export {
   officeLine,
   officeMoney,
   officeTotal,
+  renamedSubprogrammeText,
   sectionMoney,
   sectionOnlyMoney,
   type SectionOnlyMoney,

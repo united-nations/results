@@ -15,6 +15,7 @@ import {
   PanelSections,
 } from "@/components/look/PanelKit";
 import {
+  renamedSubprogrammeText,
   allSecretariatMoney,
   formatMoneyOn,
   MoneyFigure,
@@ -429,7 +430,10 @@ function UnitRows({
         const money = moneys.get(unit.key)!;
         const row: MoneyRow = {
           money: money.own,
-          noMoney: rests.words.get(unit.key) ?? money.noMoney,
+          noMoney:
+            renamedSubprogrammeText(budget, unit) ??
+            rests.words.get(unit.key) ??
+            money.noMoney,
           rest: rests.carry.get(unit.key) ?? null,
         };
         const detail = unit.subprogrammeId

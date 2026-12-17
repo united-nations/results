@@ -20,6 +20,7 @@ import {
   beneficiaryLabel,
 } from "@/components/look";
 import {
+  renamedSubprogrammeText,
   allSecretariatMoney,
   formatMoneyOn,
   moneyValue,
@@ -253,7 +254,11 @@ export function Story({
       unit,
       count: unit.results.length,
       money: money.units.get(unit.key) ?? null,
-      noMoney: rests.words.get(unit.key) ?? noMoney.get(unit.key) ?? "",
+      noMoney:
+        renamedSubprogrammeText(budget, unit) ??
+        rests.words.get(unit.key) ??
+        noMoney.get(unit.key) ??
+        "",
       rest: rests.carry.get(unit.key) ?? null,
     }));
     const tileMoney = (tile: TileUnit) =>
