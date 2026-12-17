@@ -129,8 +129,8 @@ test("every printed subprogramme row of an office is bound to the subprogramme w
     "rows that are bound now: remove them from knownGaps",
   );
   // Rows outside every office: Section 23 components (shown through the
-  // office of their component, describe.ts) and the 1267 Monitoring Team,
-  // which has no results in the budget data.
+  // office of their component, describe.ts). The 1526/2253 Monitoring Team
+  // (ASM-AQMT, Open UN "ASMT") is bound since its alias.
   const outside = subprogrammeRows.filter(
     (id) =>
       !underOffice.has(id) &&
@@ -139,12 +139,7 @@ test("every printed subprogramme row of an office is bound to the subprogramme w
       ),
   );
   assert.deepEqual(
-    outside.filter(
-      (id) =>
-        !id.startsWith("section-23~") &&
-        id !==
-          "section-3~special-political-missions~cluster-ii~analytical-support-and-sanctions-monitoring-team-pur-63c0b13",
-    ),
+    outside.filter((id) => !id.startsWith("section-23~")),
     [],
   );
 });

@@ -53,10 +53,32 @@ const index = (rows, names) => {
     ...new Set(names.flatMap((name) => map.get(normalize(name)) ?? [])),
   ];
 };
+// Names that Open UN prints differently from the results data (the same
+// table as scripts/prepare-secretariat-mandates.mjs). ASM-AQMT: Open UN
+// gives the acronym ASMT and the label "... pursuant to Security Council
+// resolutions 1526 ...".
+const aliases = {
+  "asm-aqmt": ["ASMT"],
+  eo: ["Ethics Office", "UNEO"],
+  ombud: ["UNOMS"],
+  sweo: ["UNSDG-SWEO", "UNSDG SWEO"],
+  "osrsg-caac": ["SRSG-CAAC"],
+  "osrsg-svc": ["SRSG-SVC"],
+  "osrsg-vac": ["SRSG-VAC"],
+  unyo: ["UN Youth"],
+  rcs: ["RC system"],
+  "gom-cyprus": ["OSASG-Cyprus"],
+};
+for (const id of Object.keys(aliases))
+  assert.ok(
+    results.entities.some((entity) => entity.id === id),
+    `alias for unknown entity ${id}`,
+  );
 const localMatch = index(results.entities, (entity) => [
   entity.id,
   entity.name,
   entity.code,
+  ...(aliases[entity.id] ?? []),
   ...entity.overview.map((section) => section.name),
 ]);
 const byId = new Map(source.nodes.map((node) => [node.id, node]));
@@ -245,6 +267,43 @@ for (const entity of results.entities) {
     }
   }
 }
+
+// Every entity with results has 2025 money, unless the budget prints a
+// dash for it (reviewed list). A name that matches no Open UN row fails
+// here instead of showing "No reported expenditure".
+const printedNil = {
+  "poe-iran":
+    "A/81/6 (Sect. 3)/Add.1, table 6: Panel of Experts on Iran, 2025 expenditure printed as a dash",
+  "senior-representative-for-the-implementation-of-security-council-resolution-2792-2025":
+    "A/81/6 (Sect. 3)/Add.1, table 6: Senior Representative (resolution 2792 (2025)), 2025 expenditure printed as a dash",
+};
+const hasResults = (value) =>
+  Array.isArray(value)
+    ? value.some(hasResults)
+    : value && typeof value === "object"
+      ? Object.entries(value).some(([key, child]) =>
+          ["performance", "planned"].includes(key)
+            ? Array.isArray(child) && child.length > 0
+            : hasResults(child),
+        )
+      : false;
+for (const entity of results.entities) {
+  // Section 23 budget units: their results belong to the implementing
+  // offices (src/lib/programme-budget.ts withTechnicalCooperation).
+  if (entity.kind === "budget-unit") continue;
+  if (!hasResults(entity)) continue;
+  const amount = Object.entries(snapshot.entities)
+    .filter(([key]) => key.startsWith(`${entity.id}|`))
+    .reduce((sum, [, entry]) => sum + entry.amount, 0);
+  if (printedNil[entity.id])
+    assert.equal(amount, 0, `${entity.id} now has money: review printedNil`);
+  else
+    assert.ok(
+      amount > 0,
+      `${entity.id} (${entity.name}) has results but no 2025 expenditure row in Open UN: add an alias or a reviewed printedNil entry`,
+    );
+}
+
 writeFileSync(
   "data/secretariat-expenditure-2025.json",
   `${JSON.stringify(snapshot, null, 2)}\n`,
