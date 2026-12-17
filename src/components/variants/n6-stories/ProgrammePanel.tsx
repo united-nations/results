@@ -157,12 +157,11 @@ function Facts({
       unit.section.number,
       unit.entity.id,
     );
+    // None for the office either (ICJ, the resident coordinator system:
+    // the registry lists 0 documents): say so, never fail the page.
     officeScope = scopes.find((scope) => scope.count > 0) ?? null;
-    if (!officeScope)
-      throw new Error(
-        `No mandates for ${unit.key}, and none for its office (${unit.section.number}:${unit.entity.id})`,
-      );
   }
+  const noMandates = Boolean(single && single.count === 0 && !officeScope);
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     unitMoney &&
@@ -204,6 +203,12 @@ function Facts({
         />
         {single && single.count > 0 && (
           <MandatesFact label="Mandates" scope={single} />
+        )}
+        {noMandates && (
+          <PanelFact
+            label="Mandates"
+            value="None listed in the Mandate Registry"
+          />
         )}
         {officeScope && (
           <MandatesFact
