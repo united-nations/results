@@ -19,6 +19,7 @@ import { entities, plainName } from "@/components/system-orgs/model";
 import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { formatBudgetHeading } from "@/lib/budget-text";
+import { isDeliverableOffice } from "@/lib/deliverable-office";
 import { priorityAreaPhoto } from "@/lib/priority-area-context";
 import {
   budgetEdition,
@@ -258,16 +259,7 @@ export function deliverableLabel(item: {
     : text;
 }
 
-/** True for an office; false for the other budget units that report
- * deliverables (isOffice in src/components/deliverable-variants/shared/
- * data.ts, a client module; tests/search.test.mjs checks both agree). */
-export function isDeliverableOffice(entity: { id: string }) {
-  return (
-    !entity.id.startsWith("source-") &&
-    entity.id !== "sectoral-advisory-services" &&
-    entity.id !== "regional-and-subregional-advisory-services"
-  );
-}
+export { isDeliverableOffice };
 
 /** The short name of the unit of a deliverable line: the office acronym,
  * or the budget section of another unit (their names are long, e.g.
