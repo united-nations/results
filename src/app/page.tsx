@@ -42,7 +42,7 @@ export default function Home() {
         <HomeSystemBand data={data} />
         <RelatedResources
           id="home-resources"
-          title="Further Resources"
+          title="Further resources"
           resources={homeResources}
         />
       </div>

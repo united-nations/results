@@ -77,10 +77,10 @@ export function HomeHero({ data }: { data: HomeData }) {
               </p>
               <div className={styles.actions}>
                 <Link href={priorityAreas}>
-                  Explore All Results <LongArrow />
+                  Explore all results <LongArrow />
                 </Link>
                 <Link href="/secretariat/deliverables/">
-                  Explore Deliverables <LongArrow />
+                  Explore deliverables <LongArrow />
                 </Link>
               </div>
             </div>
@@ -139,7 +139,7 @@ export function HomeHero({ data }: { data: HomeData }) {
       >
         <figure className={styles.heroMosaic}>
           <h2 className={styles.priorityHeading}>
-            Explore Secretariat results by Priority Area
+            Explore Secretariat results by priority area
           </h2>
           <p className={styles.priorityNote}>
             Each mark above represents one Secretariat result. Find the same

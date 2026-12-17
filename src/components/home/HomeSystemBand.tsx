@@ -33,7 +33,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         className="text-2xl leading-[1.2] font-bold tracking-[-0.015em]"
         {...srcAttrs("repo", HOME_COPY)}
       >
-        Explore results Across the UN System by SDGs
+        Explore results across the UN system by SDG
       </h2>
       <div className={`${styles.band} mt-5 px-4 py-6 sm:px-9 sm:pb-9`}>
         <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
