@@ -80,7 +80,8 @@ export function printedActualIn(
     return series.points.some((point) => {
       if (
         point.value === null ||
-        (point.printed !== undefined &&
+        (!point.nil &&
+          point.printed !== undefined &&
           /^[\s–—-]*$|^\s*n\/?a\.?\s*$/i.test(point.printed))
       )
         return false;

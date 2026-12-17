@@ -1,4 +1,5 @@
 import snapshot from "../../data/ppb-2027.json";
+import nilReadings from "../../data/figure-nil-readings.json";
 import type { ResultCardMetadata } from "./result-card-metadata";
 
 /** The printed part of the budget a result stands in (PPB extractor
@@ -66,6 +67,10 @@ export type BudgetFigurePoint = {
   /** Decimals printed, when `printed` gives the value in its own unit
    * (not for "44.5" of 44,532,212 under a display unit of millions). */
   decimals?: number;
+  /** The budget prints a dash and its text says the value is zero
+   * (reviewed, data/figure-nil-readings.json): `value` is 0, `printed`
+   * stays the dash. */
+  nil?: true;
 };
 
 /** One printed cross-reference of a Section 23 result: the result of the
@@ -315,8 +320,91 @@ const officeBackground = snapshot.mandatesAndBackground as Record<
   BudgetBackground[]
 >;
 
+const sameCategory = (a: string, b: string) =>
+  a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+
+/** Reviewed dashes that mean zero (data/figure-nil-readings.json): the
+ * import keeps a printed "–" as no value, which is right unless the
+ * result's own text says the value is zero (Figure 26.VII: "zero …
+ * outbreaks, which met the planned target"). Each listed point must be a
+ * printed dash without a value, and the quote must be in the narrative. */
+function withNilReadings(entities: BudgetEntity[]): BudgetEntity[] {
+  const pending = new Set(nilReadings.readings);
+  const read = (result: BudgetResult): BudgetResult => {
+    const readings = nilReadings.readings.filter(
+      (reading) =>
+        reading.symbol === result.symbol &&
+        result.figures.some((figure) => figure.label === reading.figure),
+    );
+    if (!readings.length) return result;
+    for (const reading of readings) {
+      if (!result.narrative.includes(reading.quote))
+        throw new Error(
+          `${reading.figure}: the quote of para. ${reading.paragraph} is not in the narrative`,
+        );
+      pending.delete(reading);
+    }
+    return {
+      ...result,
+      figures: result.figures.map((figure) => {
+        const reading = readings.find((r) => r.figure === figure.label);
+        if (!reading) return figure;
+        const left = new Set(
+          reading.points.flatMap((entry) =>
+            entry.categories.map((category) => `${entry.series}|${category}`),
+          ),
+        );
+        const series = figure.series.map((item) => {
+          const entry = reading.points.find(
+            (p) => p.series === (item.name || item.dataName),
+          );
+          if (!entry) return item;
+          return {
+            ...item,
+            points: item.points.map((point) => {
+              const category = entry.categories.find((c) =>
+                sameCategory(c, point.category),
+              );
+              if (category === undefined) return point;
+              if (point.value !== null || !/^[–—-]$/.test(point.printed ?? ""))
+                throw new Error(
+                  `${figure.label} ${entry.series} ${category}: not a printed dash without a value`,
+                );
+              left.delete(`${entry.series}|${category}`);
+              return { ...point, value: 0, nil: true as const };
+            }),
+          };
+        });
+        if (left.size)
+          throw new Error(
+            `${figure.label}: no such points ${[...left].join(", ")}`,
+          );
+        return { ...figure, series };
+      }),
+    };
+  };
+  const content = (item: BudgetContent): BudgetContent => ({
+    ...item,
+    performance: item.performance.map(read),
+    planned: item.planned.map(read),
+  });
+  const out = entities.map((entity) => ({
+    ...entity,
+    overview: entity.overview.map(content),
+    subprogrammes: entity.subprogrammes.map((sub) => ({
+      ...sub,
+      sections: sub.sections.map(content),
+    })),
+  }));
+  if (pending.size)
+    throw new Error(
+      `Nil readings without a result: ${[...pending].map((r) => r.figure).join(", ")}`,
+    );
+  return out;
+}
+
 export const budgetEntities = withTechnicalCooperation(
-  snapshot.entities as BudgetEntity[],
+  withNilReadings(snapshot.entities as BudgetEntity[]),
 ).map((entity) =>
   officeBackground[entity.id]
     ? { ...entity, mandatesAndBackground: officeBackground[entity.id] }

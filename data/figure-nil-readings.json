@@ -1,0 +1,36 @@
+{
+  "about": "Reviewed readings of figure points that the budget prints as a dash ('–') where its own text says the value is zero. The import keeps every printed dash as null (no value), which is right for most charts (a measure not yet in place, a future year). For the points listed here the result's narrative states that the value is zero, so src/lib/programme-budget.ts gives them the value 0 and keeps the printed dash. Each entry names the fascicle, the figure, the series (printed name, else the chart data's name) and the categories, and quotes the paragraph that says the value is zero. The load fails when a listed point is not a printed dash with no value, or the quote is not in the result's narrative.",
+  "readings": [
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.VII",
+      "points": [
+        {
+          "series": "Planned",
+          "categories": ["2023", "2024", "2025", "2026", "2027"]
+        },
+        { "series": "Actual", "categories": ["2025"] }
+      ],
+      "paragraph": "26.38",
+      "figurePage": 13,
+      "quote": "contributed to zero vaccine-preventable disease outbreaks, which met the planned target",
+      "reason": "The chart prints the planned dashes and the 2025 actual dash on the zero line; para. 26.38 says there were zero outbreaks in 2025 and that this met the planned target. The 2026 and 2027 actual dashes are future years and stay without a value.",
+      "reviewed": "17 Dec 2026, data review of the public site (A/81/6 (Sect. 26), p. 13)"
+    },
+    {
+      "symbol": "A/81/6 (Sect. 26)",
+      "figure": "Figure 26.XVI",
+      "points": [
+        {
+          "series": "Column1",
+          "categories": ["2023  (actual)", "2024  (actual)", "2025  (actual)"]
+        }
+      ],
+      "paragraph": "26.73",
+      "figurePage": 24,
+      "quote": "no waterborne disease outbreaks were recorded in Palestine refugee camps (excluding Gaza) in recent years",
+      "reason": "The chart prints a dash on the zero line for each year; para. 26.73 says no waterborne disease outbreaks were recorded in recent years.",
+      "reviewed": "17 Dec 2026, data review of the public site (A/81/6 (Sect. 26), p. 24)"
+    }
+  ]
+}
