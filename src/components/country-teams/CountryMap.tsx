@@ -17,6 +17,7 @@ import {
   type WorldMap,
 } from "./geo";
 import {
+  endedYear,
   frameworkColor,
   noFrameworkColor,
   planKind,
@@ -121,10 +122,7 @@ export function CountryMap({
   const hoverShared = hover && shared.get(hover.code);
   const hoverPlan = hovered && manifest.plans[String(hovered.latest_plan_id)];
   // The tooltip shows on hover only, so the date is the reader's.
-  const hoverEnded =
-    hoverPlan?.end && hoverPlan.end < new Date().toISOString().slice(0, 10)
-      ? hoverPlan.end.slice(0, 4)
-      : null;
+  const hoverEnded = hoverPlan ? endedYear(hoverPlan) : null;
   const small = shapes.filter(
     (shape) => manifest.countries[shape.iso3] && shape.size * scale < 9,
   );

@@ -315,3 +315,12 @@ test("place names: UN M49 names, with 'the' where UN style has it", async () => 
   assert.equal(inSentence("Philippines", true), "The Philippines");
   assert.equal(inSentence(unName("Turkiye")), "Türkiye");
 });
+
+// CT-04 (17 Dec 2026): the panel says when the latest plan has ended.
+test("ended plans: the year, only when the plan ended before the date", async () => {
+  const { endedYear } = await moduleAt("src/components/country-teams/data.ts");
+  const plan = { start: "2018-01-01", end: "2022-12-31" };
+  assert.equal(endedYear(plan, "2026-12-17"), "2022");
+  assert.equal(endedYear(plan, "2022-12-31"), null);
+  assert.equal(endedYear({ start: null, end: null }, "2026-12-17"), null);
+});

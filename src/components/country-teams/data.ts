@@ -170,6 +170,15 @@ export function planYears(plan: UninfoPlanSummary) {
   return start === end ? start : `${start}–${end}`;
 }
 
+/** The year a plan ended, when it ended before `today` (YYYY-MM-DD; the
+ * reader's date on the page). */
+export function endedYear(
+  plan: UninfoPlanSummary,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  return plan.end && plan.end < today ? plan.end.slice(0, 4) : null;
+}
+
 /** Labels of a country's period choice: the years, and where two plans
  * have the same years, also whether the plan is shared. */
 export function periodLabels(plans: readonly UninfoPlanSummary[]) {
