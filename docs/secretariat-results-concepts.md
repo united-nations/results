@@ -83,8 +83,11 @@ Shared parts in `src/components/variants/shared/`:
   Peacekeeping operations are not included. Nothing is shown as $0.
   `scope.ts` holds the money scope labels used site-wide (`moneyScope.all`,
   `.results`, `.matching`, `.ceb`); "reported only for the whole office"
-  always shows the whole office (`officeTotal`), and Section 23 money covers
-  "Other work".
+  always shows the whole office (`officeTotal`). Section 23 (regular
+  programme of technical cooperation) is split over its 11 implementing
+  offices: each office's component is a budget line of its own
+  (`<office>|section:23`), the figure of its Section 23 results, labelled
+  "technical cooperation (Section 23)", and part of the office as a whole.
 
 ## Site revamp (round 4, 2 Dec)
 

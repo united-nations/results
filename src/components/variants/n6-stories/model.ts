@@ -291,6 +291,22 @@ export function searchMatch(result: ExplorerResult, query: string) {
   return { shown: false, note: `Match in the full text: “${excerpt}”` };
 }
 
+/** The office's results in Section 23 (regular programme of technical
+ * cooperation): a budget line of their own (the office's Section 23
+ * component), apart from the office's own section. */
+export function isTechnicalCooperation(unit: ProgrammeUnit) {
+  return (
+    !unit.subprogrammeId &&
+    unit.results.every((result) => result.budgetSection?.number === "23")
+  );
+}
+
+/** Words for the money of a Section 23 unit. */
+export const technicalCooperationLabel = {
+  short: "technical cooperation (Section 23)",
+  long: "regular programme of technical cooperation (Section 23)",
+} as const;
+
 /** Name for tiles and lists: the subprogramme name, or a short office name. */
 export function unitDisplayName(unit: ProgrammeUnit) {
   return unit.subprogrammeId ? unit.name : shortEntityName(unit.name);
@@ -403,6 +419,9 @@ export function officeRests({
   )) {
     const office = offices(entityId);
     if (!office) continue;
+    // The office's rest is money of its own section: not shown among its
+    // Section 23 rows alone (their line is theirs in full).
+    if (members.every(isTechnicalCooperation) && members.every(own)) continue;
     // No programme of the office has own money: its whole line is the rest.
     const wholeOnly = !office.programmes.some(Boolean);
     const lacking = members.filter((unit) => !own(unit));

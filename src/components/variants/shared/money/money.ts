@@ -9,7 +9,11 @@
  *   without listed results, and offices that report no programme split).
  * - An office with programmes AND results at office level: the programmes
  *   carry their money; the office-level results have no figure of their own
- *   (their money is in the rest).
+ *   (their money is in the rest). Except results in another section where
+ *   the office has a line of its own: Section 23 (regular programme of
+ *   technical cooperation), whose component of each implementing office is
+ *   that office's line `<office>|section:23`. Those results carry that
+ *   line; the office as a whole counts it once, like any of its lines.
  * - All funding sources (regular budget, other assessed, voluntary) unless a
  *   view offers "Regular budget".
  * - Swiss francs (ITC) come as their US dollar equivalent at the UN budget
@@ -23,8 +27,8 @@
  * filter, an office counts its programmes with matching results; when a
  * matching programme has no money of its own, the office rest counts too
  * (its spending is reported for the office as a whole). Budget lines with
- * money only for their whole budget section (Section 23) count that
- * section once.
+ * money only for their whole budget section (none since Section 23 is
+ * split over its offices) count that section once.
  */
 
 import type { ExplorerResult } from "@/lib/result-explorer";
@@ -267,9 +271,30 @@ export function officeMoney(
   programmes: { subprogrammeId?: string; results: ExplorerResult[] }[],
 ): OfficeMoney {
   const hasProgrammes = programmes.some((unit) => unit.subprogrammeId);
+  // The budget sections of the office's programmes.
+  const programmeSections = new Set(
+    programmes
+      .filter((unit) => unit.subprogrammeId)
+      .flatMap((unit) =>
+        unit.results.map((result) => result.budgetSection?.id),
+      ),
+  );
   const own = programmes.map((unit) => {
-    // Office-level results beside programmes: their money is in the rest.
-    if (hasProgrammes && !unit.subprogrammeId) return null;
+    // Office-level results beside programmes: their money is in the rest,
+    // unless they are in another budget section where the office has a
+    // line of its own (Section 23, technical cooperation: DESA's
+    // component, $10.1M). That line is their money.
+    if (
+      hasProgrammes &&
+      !unit.subprogrammeId &&
+      !unit.results.every(
+        (result) =>
+          result.budgetSection &&
+          !programmeSections.has(result.budgetSection.id) &&
+          budget.entities[`${entityId}|${result.budgetSection.id}`],
+      )
+    )
+      return null;
     const { amount, values, chf } = resultGroupBudget(budget, unit.results);
     if (amount === null) return null;
     const money = allocationMoney({ amount, values, chf });

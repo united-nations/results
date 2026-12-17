@@ -268,6 +268,55 @@ for (const entity of results.entities) {
   }
 }
 
+// Section 23 (regular programme of technical cooperation): one component
+// per implementing office (DESA, UNCTAD, ..., ESCWA). Its results count
+// for that office (src/lib/programme-budget.ts withTechnicalCooperation),
+// so each component row is the office's Section 23 line:
+// `<office>|section:23`. The office's whole amount then includes it, and
+// the section is counted once, through the 11 offices.
+{
+  const officeByName = new Map(
+    results.entities.map((entity) => [entity.name, entity]),
+  );
+  const section23 = source.nodes.find(
+    (node) => node.tier === "section" && String(node.code) === "23",
+  );
+  const rows = descendants(section23).filter(
+    (node) => node.kind === "subprogramme",
+  );
+  let bound = 0;
+  for (const unit of results.entities.filter(
+    (entity) => entity.kind === "budget-unit",
+  ))
+    for (const component of unit.overview.filter(
+      (content) => content.section === "23",
+    )) {
+      const names = new Set(
+        [...component.performance, ...component.planned].map(
+          (result) => result.implementingEntity?.name,
+        ),
+      );
+      assert.equal(names.size, 1, `Section 23 ${component.name}: offices`);
+      const office = officeByName.get([...names][0]);
+      assert.ok(office, `Section 23 ${component.name}: no office`);
+      const matches = rows.filter(
+        (node) =>
+          normalize(node.label) === normalize(component.component) &&
+          normalize(byId.get(node.parentId).label) === normalize(unit.name),
+      );
+      assert.equal(matches.length, 1, `Section 23 ${component.name}: rows`);
+      const key = `${office.id}|section:23`;
+      assert.ok(!snapshot.entities[key], `${key} twice`);
+      add(snapshot.entities, key, matches[0]);
+      bound += 1;
+    }
+  assert.equal(bound, 11, "Section 23: 11 components");
+  const sum = Object.entries(snapshot.entities)
+    .filter(([key]) => key.endsWith("|section:23"))
+    .reduce((total, [, entry]) => total + entry.amount, 0);
+  assert.equal(sum, snapshot.sections["section:23"].amount);
+}
+
 // Every entity with results has 2025 money, unless the budget prints a
 // dash for it (reviewed list). A name that matches no Open UN row fails
 // here instead of showing "No reported expenditure".
@@ -288,8 +337,8 @@ const hasResults = (value) =>
         )
       : false;
 for (const entity of results.entities) {
-  // Section 23 budget units: their results belong to the implementing
-  // offices (src/lib/programme-budget.ts withTechnicalCooperation).
+  // Section 23 budget units: their results and money belong to the
+  // implementing offices (above).
   if (entity.kind === "budget-unit") continue;
   if (!hasResults(entity)) continue;
   const amount = Object.entries(snapshot.entities)

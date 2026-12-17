@@ -249,9 +249,10 @@ export const budgetEdition = snapshot.edition;
  * each Section 23 component, with its results and with its objectives and
  * strategy, moves to the overview of that office: the office then has an
  * office-level programme unit "A/81/6 (Sect. 23)". The budget placement
- * stays printed on each result (symbol, section 23, component), and the
- * money data is not changed (scripts/prepare-secretariat-budget.mjs reads
- * data/ppb-2027.json as it is). The budget units keep no results.
+ * stays printed on each result (symbol, section 23, component). The money
+ * follows the same rule: scripts/prepare-secretariat-budget.mjs binds each
+ * component's 2025 row to its office as `<office>|section:23`. The budget
+ * units keep no results.
  *
  * The objective and strategy of Section 23 are not exported yet; when
  * Programme Budget Data exports them on these components, they move with

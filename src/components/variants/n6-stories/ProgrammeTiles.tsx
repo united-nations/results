@@ -8,7 +8,13 @@ import {
 } from "../shared/money";
 import { cn } from "@/lib/utils";
 import type { ProgrammeUnit } from "../shared/units";
-import { unitDisplayName, type OfficeRest, type RestRow } from "./model";
+import {
+  isTechnicalCooperation,
+  technicalCooperationLabel,
+  unitDisplayName,
+  type OfficeRest,
+  type RestRow,
+} from "./model";
 import styles from "./stories.module.css";
 
 export type TileUnit = {
@@ -90,7 +96,7 @@ export function ProgrammeTiles({
             aria-label={[
               unitDisplayName(unit),
               money
-                ? `${formatMoneyOn(money)} ${moneyWords("all", year)}`
+                ? `${formatMoneyOn(money)} ${moneyWords("all", year)}${isTechnicalCooperation(unit) ? `, ${technicalCooperationLabel.short}` : ""}`
                 : rest
                   ? `${formatMoneyOn(rest.money)}, ${rest.note.join(", ")}`
                   : noMoney,
@@ -110,7 +116,17 @@ export function ProgrammeTiles({
             </span>
             <span className="mt-auto flex items-baseline gap-x-3 gap-y-1 pt-3 text-sm">
               {money ? (
-                <MoneyLine money={money} year={year} />
+                <MoneyLine
+                  money={money}
+                  note={
+                    // Section 23: the office's technical cooperation line,
+                    // not the office's own section.
+                    isTechnicalCooperation(unit)
+                      ? [`in ${year}`, technicalCooperationLabel.short]
+                      : undefined
+                  }
+                  year={year}
+                />
               ) : rest ? (
                 <MoneyLine money={rest.money} note={rest.note} year={year} />
               ) : (

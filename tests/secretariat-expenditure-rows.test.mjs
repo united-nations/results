@@ -128,9 +128,9 @@ test("every printed subprogramme row of an office is bound to the subprogramme w
     [],
     "rows that are bound now: remove them from knownGaps",
   );
-  // Rows outside every office: Section 23 components (shown through the
-  // office of their component, describe.ts). The 1526/2253 Monitoring Team
-  // (ASM-AQMT, Open UN "ASMT") is bound since its alias.
+  // No row outside every office: the Section 23 components are the
+  // Section 23 lines of their implementing offices, and the 1526/2253
+  // Monitoring Team (ASM-AQMT, Open UN "ASMT") is bound by its alias.
   const outside = subprogrammeRows.filter(
     (id) =>
       !underOffice.has(id) &&
@@ -138,10 +138,7 @@ test("every printed subprogramme row of an office is bound to the subprogramme w
         office.nodeIds.includes(id),
       ),
   );
-  assert.deepEqual(
-    outside.filter((id) => !id.startsWith("section-23~")),
-    [],
-  );
+  assert.deepEqual(outside, []);
 });
 
 test("the printed rows that A14 and F2 found reach their subprogramme", () => {
@@ -245,4 +242,70 @@ test("the money link opens the subprogramme's regular-budget row (F6)", async ()
     ].nodeIds,
   ]);
   assert.equal(habitat.label, "Section-wide allocations");
+});
+
+// MO-01: Section 23 (regular programme of technical cooperation). Each
+// implementing office has its component as a line of its own; its Section
+// 23 results carry that line, and the section is counted once.
+test("Section 23: each office's component is its own line, counted once", async () => {
+  const { moduleAt } = await import("./moduleAt.mjs");
+  const M = await moduleAt("src/components/variants/shared/money/money.ts");
+  const lines = Object.entries(snapshot.entities).filter(([key]) =>
+    key.endsWith("|section:23"),
+  );
+  // A/81/6 (Sect. 23), resources by component (thousands of US dollars).
+  assert.deepEqual(
+    Object.fromEntries(lines.map(([key, entry]) => [key, entry.amount])),
+    {
+      "desa|section:23": 10_070_000,
+      "unctad|section:23": 2_039_500,
+      "un-habitat|section:23": 1_316_500,
+      "unodc|section:23": 1_081_200,
+      "ohchr|section:23": 2_779_900,
+      "ocha|section:23": 756_000,
+      "eca|section:23": 9_517_400,
+      "escap|section:23": 3_783_000,
+      "ece|section:23": 2_574_900,
+      "eclac|section:23": 5_156_600,
+      "escwa|section:23": 5_215_500,
+    },
+  );
+  assert.equal(
+    lines.reduce((sum, [, entry]) => sum + entry.amount, 0),
+    snapshot.sections["section:23"].amount,
+  );
+  const result = (subprogramme, section) => ({
+    id: `${section}:${subprogramme ?? "office"}`,
+    reference: {
+      entity: "desa",
+      context: subprogramme ? { subprogramme: { id: subprogramme } } : {},
+    },
+    budgetSection: { id: `section:${section}`, number: section },
+  });
+  const units = [
+    { subprogrammeId: "9-sp-1", results: [result("9-sp-1", "9")] },
+    { results: [result(null, "23")] },
+  ];
+  const office = M.officeMoney(snapshot, "desa", units);
+  const sp1 = snapshot.subprogrammes["desa:9-sp-1"].amount;
+  const own = snapshot.entities["desa|section:9"].amount;
+  // The Section 23 results carry DESA's component, not the office rest.
+  assert.equal(office.programmes[1].usd, 10_070_000);
+  // The whole office is all its lines: Section 9 and its component.
+  assert.equal(office.total.usd, own + 10_070_000);
+  // The rest is the Section 9 money that no programme covers.
+  assert.equal(Math.round(office.rest.usd), Math.round(own - sp1));
+  // Section 23 has office lines now: no "whole section" money besides.
+  assert.deepEqual(M.sectionOnlyMoney(snapshot, units[1].results), []);
+  // Unfiltered, the selection counts the office once (component included).
+  const all = units.flatMap((unit) => unit.results);
+  assert.equal(
+    M.selectionMoney({
+      budget: snapshot,
+      results: all,
+      universe: all,
+      filtered: false,
+    }).usd,
+    own + 10_070_000,
+  );
 });

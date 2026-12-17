@@ -37,7 +37,13 @@ import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
-import { searchMatch, unitDisplayName, type Story } from "./model";
+import {
+  isTechnicalCooperation,
+  searchMatch,
+  technicalCooperationLabel,
+  unitDisplayName,
+  type Story,
+} from "./model";
 import {
   ResultCard,
   achievedCount,
@@ -142,6 +148,9 @@ function Facts({
   const forOffice = !unitMoney && Boolean(whole);
   const shown = unitMoney ?? whole;
   const acronym = entityLabel(unit.entity);
+  // Section 23: the office's technical cooperation line is the figure;
+  // the whole office (all its budget lines) is the context.
+  const cooperation = Boolean(unitMoney) && isTechnicalCooperation(unit);
   const single =
     funding.scopes.length === 1 && !funding.unmatched
       ? funding.scopes[0]
@@ -164,7 +173,10 @@ function Facts({
   const noMandates = Boolean(single && single.count === 0 && !officeScope);
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
+    cooperation &&
+      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). ${acronym} as a whole counts it among its budget lines.`,
     unitMoney &&
+      !cooperation &&
       office?.rest &&
       `${acronym} also reports ${formatMoneyOn(office.rest)} not split by programme${whole ? ` (whole office: ${formatMoneyOn(whole)})` : ""}.`,
     shown && `${moneySplit(shown)}.`,
@@ -177,7 +189,9 @@ function Facts({
           label={
             forOffice
               ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
-              : `Expenditure in ${year}, all sources`
+              : cooperation
+                ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
+                : `Expenditure in ${year}, all sources`
           }
           value={shown ? <MoneyFigure money={shown} /> : noMoney}
           source={
@@ -201,6 +215,12 @@ function Facts({
             ) : undefined
           }
         />
+        {cooperation && whole && (
+          <PanelFact
+            label={`Expenditure in ${year}, all sources, ${acronym} as a whole`}
+            value={<MoneyFigure money={whole} />}
+          />
+        )}
         {single && single.count > 0 && (
           <MandatesFact label="Mandates" scope={single} />
         )}
