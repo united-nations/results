@@ -191,6 +191,16 @@ def hierarchy_context(row, entity, table_contexts, component_names, sections):
             "sourceUnitPath": path}
 
 
+def export_identity(results_export, source):
+    """A repo-relative path when the export lives in the source checkout;
+    otherwise nothing: a local working folder is no provenance, and the
+    input hashes already tie the export to the results snapshot."""
+    try:
+        return {"path": str(results_export.resolve().relative_to(source.resolve()))}
+    except ValueError:
+        return {}
+
+
 def main(source, results_export=None):
     mapping_bytes = (ROOT / "data/ppb-2027.json").read_bytes()
     snapshot = json.loads(mapping_bytes)
@@ -273,7 +283,7 @@ def main(source, results_export=None):
                 "inputs": [{"path": str(path.relative_to(source)), "sha256": hashlib.sha256(content).hexdigest()} for path, content in zip(files, input_bytes)],
                 "mappingSnapshotSha256": hashlib.sha256(mapping_bytes).hexdigest(),
                 "mappingProjectionSha256": mapping_projection_sha256(snapshot),
-                "hierarchySource": {"path": str(results_export), **hierarchy_evidence},
+                "hierarchySource": export_identity(results_export, source) | hierarchy_evidence,
                 "numericLeaves": sum(r["kind"] == "numeric" for r in records), "narrativeLeaves": len(narratives),
                 "unmatchedSourceUnits": list(unresolved.values()), "basis": "Leaf rows only. No aggregation of subtotals and their components; unmatched units retain their printed identity."}
     (ROOT / "data/secretariat-deliverables-sources.json").write_text(json.dumps(evidence, indent=2) + "\n")
