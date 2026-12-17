@@ -337,7 +337,7 @@
     "long": 178.065
   },
   "FK": {
-    "name": "Falkland Islands"
+    "name": "Falkland Islands (Malvinas)"
   },
   "FM": {
     "name": "Micronesia (Federated States of)",
@@ -358,7 +358,7 @@
     "long": 11.6094
   },
   "GB": {
-    "name": "United Kingdom of Great Britain and Northern Ireland (the)",
+    "name": "United Kingdom of Great Britain and Northern Ireland",
     "lat": 55.3781,
     "long": -3.436
   },
@@ -415,7 +415,7 @@
     "long": 21.8243
   },
   "GS": {
-    "name": "South Georgia & South Sandwich Islands"
+    "name": "South Georgia and the South Sandwich Islands"
   },
   "GT": {
     "name": "Guatemala",
@@ -443,7 +443,7 @@
     "long": 114.1694
   },
   "HM": {
-    "name": "Heard & McDonald Islands"
+    "name": "Heard Island and McDonald Islands"
   },
   "HN": {
     "name": "Honduras",
@@ -657,7 +657,7 @@
     "long": 19.3744
   },
   "MF": {
-    "name": "St. Martin"
+    "name": "Saint Martin (French Part)"
   },
   "MG": {
     "name": "Madagascar",
@@ -778,7 +778,7 @@
     "long": -85.2072
   },
   "NL": {
-    "name": "Netherlands",
+    "name": "Netherlands (Kingdom of the)",
     "lat": 52.1326,
     "long": 5.2913
   },
@@ -846,10 +846,10 @@
     "long": 19.1451
   },
   "PM": {
-    "name": "St. Pierre & Miquelon"
+    "name": "Saint Pierre and Miquelon"
   },
   "PN": {
-    "name": "Pitcairn Islands"
+    "name": "Pitcairn"
   },
   "PR": {
     "name": "Puerto Rico",
@@ -935,7 +935,7 @@
     "long": 103.8198
   },
   "SH": {
-    "name": "St. Helena"
+    "name": "Saint Helena"
   },
   "SI": {
     "name": "Slovenia",
@@ -943,7 +943,7 @@
     "long": 14.9955
   },
   "SJ": {
-    "name": "Svalbard & Jan Mayen"
+    "name": "Svalbard and Jan Mayen Islands"
   },
   "SK": {
     "name": "Slovakia",
@@ -1059,7 +1059,7 @@
     "long": -175.1982
   },
   "TR": {
-    "name": "Turkey",
+    "name": "Türkiye",
     "lat": 38.9637,
     "long": 35.2433
   },
@@ -1074,7 +1074,7 @@
     "long": 179.194
   },
   "TW": {
-    "name": "Taiwan"
+    "name": "Taiwan Province of China"
   },
   "TZ": {
     "name": "United Republic of Tanzania",
@@ -1092,7 +1092,7 @@
     "long": 32.2903
   },
   "UM": {
-    "name": "U.S. Outlying Islands"
+    "name": "United States Minor Outlying Islands"
   },
   "US": {
     "name": "United States of America",
@@ -1130,7 +1130,7 @@
     "long": -64.64
   },
   "VI": {
-    "name": "U.S. Virgin Islands"
+    "name": "United States Virgin Islands"
   },
   "VN": {
     "name": "Viet Nam",
@@ -1143,7 +1143,7 @@
     "long": 166.9592
   },
   "WF": {
-    "name": "Wallis & Futuna"
+    "name": "Wallis and Futuna Islands"
   },
   "WS": {
     "name": "Samoa",

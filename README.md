@@ -555,7 +555,11 @@ choropleth map and country names from Open UN. The bundled [UNDP basemap](https:
 is distributed under its [MIT license](public/data/world-map.LICENSE.txt).
 To rebuild the location lookup as well, pass the Open UN
 `public/data/geographic-expenses-2025.json` export and an ISO 3166-1 JSON file
-from the `iso-codes` package as the two arguments.
+from the `iso-codes` package as the two arguments. Either way the script
+applies the UN names of `scripts/lib/un-location-names.mjs` (Türkiye, Taiwan
+Province of China, Netherlands (Kingdom of the) …), so every view of a place
+uses one name; then run `node scripts/build-card-world-dots.mjs` for the
+cards. A set of places with a territory reads "countries and territories".
 
 ## Checks and publishing
 

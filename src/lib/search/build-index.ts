@@ -73,11 +73,13 @@ const resultsTarget = (key: string, value: string): IndexTarget => [
 /** Common names of places with Secretariat results but no UN country
  * team, by their name in data/result-locations.json. */
 export const PLACE_COMMON_NAMES: Record<string, string[]> = {
-  "United Kingdom of Great Britain and Northern Ireland (the)": [
+  "United Kingdom of Great Britain and Northern Ireland": [
     "United Kingdom",
     "UK",
     "Britain",
   ],
+  "Netherlands (Kingdom of the)": ["Netherlands"],
+  "Taiwan Province of China": ["Taiwan"],
   "United States of America": ["United States", "USA", "US"],
   "Russian Federation": ["Russia"],
   "Republic of Korea": ["South Korea", "Korea"],
@@ -361,20 +363,33 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
     const iso3 = toIso3.get(code);
     if (iso3) iso2ByIso3.set(iso3, code);
   }
+  const placeOf = new Map([...toIso3].map(([iso2, iso3]) => [iso3, iso2]));
+  const keepTeamName = new Set(["PSE", "XKX"]);
   for (const [iso3, team] of Object.entries(teams)) {
     const iso2 = iso2ByIso3.get(iso3);
+    // The UN name of the place, as on the Results page (data review TG-06:
+    // "Türkiye", not the manifest's "Turkiye"); the country-team name of
+    // the occupied Palestinian territory and Kosovo stays.
+    const placeCode = placeOf.get(iso3);
+    const unName =
+      placeCode && !keepTeamName.has(iso3) ? names[placeCode]?.name : null;
+    const label = unName ?? team.name;
+    const aliases = [
+      ...(label === team.name ? [] : [team.name]),
+      ...(COMMON_NAMES[team.name] ?? []),
+    ].filter((alias) => fold(alias) !== fold(label));
     records.push({
       id: `country:${iso3}`,
       type: "country",
-      label: team.name,
+      label,
       code: iso3,
-      aliases: COMMON_NAMES[team.name],
+      aliases: aliases.length ? aliases : undefined,
       context: ["UN country team", iso2 && resultsLine(iso2)]
         .filter(Boolean)
         .join(" · "),
       targets: [
         [COUNTRIES, "country", iso3, "Country team"],
-        ...(iso2 ? resultsIn(iso2, team.name) : []),
+        ...(iso2 ? resultsIn(iso2, label) : []),
       ],
     });
   }

@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { DataENG } from "../data/oict/DataENG.js";
 import { CountryNamesENG } from "../data/oict/CountryNames.js";
+import { unLocationNames } from "./lib/un-location-names.mjs";
 
 const data = (name) => new URL(`../data/${name}.json`, import.meta.url);
 const snapshot = JSON.parse(readFileSync(data("ppb-2027")));
@@ -176,8 +177,18 @@ if (openLocations || isoCodes) {
       name: (isoAlpha2.has(code) && display.of(code)) || name,
     });
   }
+  writeLocations(Object.fromEntries([...reference].sort()));
+} else {
+  // Without the reference files, keep the places and apply the UN names.
+  writeLocations(JSON.parse(readFileSync(data("result-locations"))));
+}
+
+/** Writes data/result-locations.json with the UN name of each place. */
+function writeLocations(places) {
+  for (const [code, name] of Object.entries(unLocationNames))
+    if (places[code]) places[code] = { ...places[code], name };
   writeFileSync(
     data("result-locations"),
-    JSON.stringify(Object.fromEntries([...reference].sort()), null, 2) + "\n",
+    JSON.stringify(places, null, 2) + "\n",
   );
 }

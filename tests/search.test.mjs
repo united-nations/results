@@ -445,11 +445,26 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
   assert.equal(humanRights[0].records[0].id, "section:24");
   assert.ok(humanRights.some((group) => group.type === "area"));
   assert.deepEqual(search(prepared, "   "), []);
+  // Country records use the UN name of the place; the country-team name
+  // stays findable (data review TG-06).
   for (const name of Object.keys(COMMON_NAMES))
     assert.ok(
-      core.records.some((record) => record.label === name),
+      core.records.some(
+        (record) =>
+          fold(record.label) === fold(name) ||
+          record.aliases?.includes(name) === true,
+      ),
       `COMMON_NAMES: ${name}`,
     );
+  assert.equal(top("Turkey")?.label, "Türkiye");
+  assert.equal(top("Turkiye")?.label, "Türkiye");
+  assert.equal(top("Moldova")?.label, "Republic of Moldova");
+  assert.deepEqual(
+    core.records
+      .find((record) => record.id === "country:TUR")
+      .targets.map((target) => target[3]),
+    ["Country team", "UN Secretariat results in Türkiye"],
+  );
 });
 
 test("matcher ranks exact code over prefix over word start over substring", () => {

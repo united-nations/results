@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { moduleAt } from "./moduleAt.mjs";
 
-const { resultReach } = await moduleAt(
+const { resultReach, locationName } = await moduleAt(
   "src/components/variants/shared/card/world.ts",
 );
 const { taggedEntities, groupBeneficiaries } = await moduleAt(
@@ -18,6 +18,9 @@ const context = {
     UY: { region: "Americas", subregion: "South America" },
     CL: { region: "Americas", subregion: "South America" },
     KE: { region: "Africa", subregion: "Eastern Africa" },
+    CN: { region: "Asia", subregion: "Eastern Asia" },
+    HK: { region: "Asia", subregion: "Eastern Asia" },
+    MO: { region: "Asia", subregion: "Eastern Asia" },
   },
 };
 const label = (locations, place = null) =>
@@ -29,6 +32,22 @@ test("reach badge: global, no place, the countries", () => {
   assert.equal(label([]), "No specific place");
   assert.equal(label(["AR", "BR", "UY"]), "3 countries in Americas");
   assert.equal(label(["AR", "BR", "UY", "KE"]), "4 countries");
+  // A set with a territory says so (data review TG-10).
+  assert.equal(
+    label(["CN", "HK", "MO"]),
+    "3 countries and territories in Asia",
+  );
+});
+
+test("place names are the UN names (data review TG-06)", () => {
+  assert.equal(locationName("TR"), "Türkiye");
+  assert.equal(locationName("TW"), "Taiwan Province of China");
+  assert.equal(
+    locationName("GB"),
+    "United Kingdom of Great Britain and Northern Ireland",
+  );
+  assert.equal(locationName("NL"), "Netherlands (Kingdom of the)");
+  assert.equal(locationName("VI"), "United States Virgin Islands");
 });
 
 test("reach badge with one country as the place", () => {
