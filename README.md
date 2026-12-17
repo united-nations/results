@@ -331,8 +331,9 @@ funding sources.
 Beneficiary filtering uses `data/oict-result-tags-2027.json`. The overview bars
 count a result under each of its beneficiaries; those counts must not be summed
 as a unique total. The achievements hierarchy displays each matching result
-once. Results without imported beneficiary tags remain available through the
-Unclassified beneficiary filter.
+once. Results without a beneficiary group after the reviewed corrections (two,
+see `docs/result-location-tags.md`) remain available through the "No
+beneficiary tag" filter (`?for=none`).
 
 Reviewed corrections to these tags live in `data/result-tag-overrides.json`;
 `src/lib/tagged-budget-results.ts` applies them at load time and the raw tag
