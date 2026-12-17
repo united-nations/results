@@ -402,9 +402,7 @@ export default function View(props: VariantProps) {
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) =>
-        setPastStrip(
-          !entry.isIntersecting && entry.boundingClientRect.top < 0,
-        ),
+        setPastStrip(!entry.isIntersecting && entry.boundingClientRect.top < 0),
       { rootMargin: "-120px 0px 0px 0px" },
     );
     observer.observe(element);

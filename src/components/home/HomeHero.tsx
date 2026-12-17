@@ -85,9 +85,9 @@ export function HomeHero({ data }: { data: HomeData }) {
               </div>
             </div>
             <ResultFlow
-              areas={data.areas.map(({ slug, color, name, previews }) => ({
+              areas={data.areas.map(({ slug, color, name, count }) => ({
                 name,
-                previews,
+                count,
                 slug,
                 color,
               }))}

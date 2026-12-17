@@ -5,20 +5,59 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/paths";
 import { ChartOptions } from "./HomeHeroVersions";
 import { ArrowRight, X } from "lucide-react";
-import type { HomeData } from "./home-data";
+import type { HomeData, HomePreviews } from "./home-data";
 import card from "../variants/shared/card/card.module.css";
 import styles from "./home.module.css";
 
 type Area = Pick<
   HomeData["areas"][number],
-  "slug" | "color" | "name" | "previews"
+  "slug" | "color" | "name" | "count"
 >;
-type Picked = Area["previews"][number] & {
+/** A mark: its area and its place in the area (the index of its text in
+ * data/home-previews.json). */
+type Picked = {
+  slug: string;
+  slot: number;
   name: string;
   color: string;
   x: number;
   y: number;
 };
+
+/** The texts of the marks, loaded once when the browser is idle (not in
+ * the page HTML: about a thousand headlines). A failed load is thrown. */
+function usePreviewTexts() {
+  const [texts, setTexts] = useState<HomePreviews | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const load = () =>
+      fetch(withBasePath("/data/home-previews.json"), {
+        signal: controller.signal,
+      })
+        .then((response) => {
+          if (!response.ok)
+            throw new Error(
+              `home-previews.json: HTTP ${response.status} ${response.statusText}`,
+            );
+          return response.json() as Promise<HomePreviews>;
+        })
+        .then(setTexts, (error: unknown) => {
+          if (controller.signal.aborted) return;
+          throw error;
+        });
+    // Safari has no requestIdleCallback: a short timer there.
+    const idle = typeof window.requestIdleCallback === "function";
+    const handle = idle
+      ? window.requestIdleCallback(load, { timeout: 2000 })
+      : window.setTimeout(load, 200);
+    return () => {
+      controller.abort();
+      if (idle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, []);
+  return texts;
+}
 const golden = Math.PI * (3 - Math.sqrt(5));
 // Stable samples keep each miniature card on the same path after resizing.
 function sample(index: number, seed: number) {
@@ -42,7 +81,11 @@ function Chart({ areas }: { areas: Area[] }) {
   const host = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<Picked | null>(null);
   const clock = useRef(0);
-  const total = areas.reduce((sum, a) => sum + a.previews.length, 0);
+  const total = areas.reduce((sum, a) => sum + a.count, 0);
+  const texts = usePreviewTexts();
+  const text = preview ? texts?.[preview.slug]?.[preview.slot] : undefined;
+  if (texts && preview && !text)
+    throw new Error(`No preview text for ${preview.slug} #${preview.slot}`);
   useEffect(() => {
     const surface = canvas.current;
     const origin = host.current;
@@ -78,11 +121,11 @@ function Chart({ areas }: { areas: Area[] }) {
       const ink = grid.getContext("2d")!;
       // Fixed columns keep a given number of results visually comparable.
       const rows = 8;
-      const cols = Math.max(40, Math.ceil(area.previews.length / rows));
+      const cols = Math.max(40, Math.ceil(area.count / rows));
       grid.width = cols * 12;
       grid.height = rows * 12;
       ink.fillStyle = "white";
-      const tiles = area.previews.map((result, i) => {
+      const tiles = Array.from({ length: area.count }, (_, i) => {
         const n = index++;
         const latitude = 1 - (2 * (n + 0.5)) / total;
         const phase = n * golden;
@@ -93,7 +136,7 @@ function Chart({ areas }: { areas: Area[] }) {
         else ink.roundRect(col * 12 - 4, row * 12 - 4.5, 8, 9, 1.6);
         ink.fill();
         return {
-          result,
+          slot: i,
           latitude,
           phase,
           ring: Math.sqrt(1 - latitude ** 2),
@@ -332,7 +375,8 @@ function Chart({ areas }: { areas: Area[] }) {
             if (score < best) {
               best = score;
               nearest = {
-                ...tile.result,
+                slug: group.slug,
+                slot: tile.slot,
                 name: group.name,
                 color: group.color,
                 x: px - box.left,
@@ -461,7 +505,7 @@ function Chart({ areas }: { areas: Area[] }) {
       <div aria-live="polite" className={styles.preview}>
         {preview ? (
           <div
-            key={mode === "expand" ? preview.id : mode}
+            key={mode === "expand" ? `${preview.slug}-${preview.slot}` : mode}
             className={styles.previewCard}
             style={
               {
@@ -471,35 +515,48 @@ function Chart({ areas }: { areas: Area[] }) {
               } as React.CSSProperties
             }
           >
-            <a
-              href={withBasePath(
-                `/secretariat/results/?result=${encodeURIComponent(preview.id)}`,
-              )}
-              className={`${card.featured} ${styles.previewLink}`}
-            >
-              <span className={styles.areaName}>{preview.name}</span>
-              <span className={`${card.title} ${styles.previewTitle}`}>
-                {preview.headline}
-              </span>
-              {mode !== "caption" && (preview.value || preview.detail) && (
-                <span className={`${card.fact} ${styles.previewFact}`}>
-                  {preview.period && <small>{preview.period}</small>}
-                  {preview.value && (
-                    <strong className={styles.previewValue}>
-                      {preview.value}
-                    </strong>
-                  )}
-                  {preview.detail && (
-                    <span className={`${card.statement} ${styles.previewText}`}>
-                      {preview.detail}
-                    </span>
-                  )}
+            {text ? (
+              <a
+                href={withBasePath(
+                  `/secretariat/results/?result=${encodeURIComponent(text.id)}`,
+                )}
+                className={`${card.featured} ${styles.previewLink}`}
+              >
+                <span className={styles.areaName}>{preview.name}</span>
+                <span className={`${card.title} ${styles.previewTitle}`}>
+                  {text.headline}
                 </span>
-              )}
-              <span className={card.featuredAction}>
-                See result <ArrowRight size={14} aria-hidden />
+                {mode !== "caption" && (text.value || text.detail) && (
+                  <span className={`${card.fact} ${styles.previewFact}`}>
+                    {text.period && <small>{text.period}</small>}
+                    {text.value && (
+                      <strong className={styles.previewValue}>
+                        {text.value}
+                      </strong>
+                    )}
+                    {text.detail && (
+                      <span
+                        className={`${card.statement} ${styles.previewText}`}
+                      >
+                        {text.detail}
+                      </span>
+                    )}
+                  </span>
+                )}
+                <span className={card.featuredAction}>
+                  See result <ArrowRight size={14} aria-hidden />
+                </span>
+              </a>
+            ) : (
+              // The texts are still loading (only before the first idle
+              // moment after the page load).
+              <span className={`${card.featured} ${styles.previewLink}`}>
+                <span className={styles.areaName}>{preview.name}</span>
+                <span className={`${card.title} ${styles.previewTitle}`}>
+                  Loading…
+                </span>
               </span>
-            </a>
+            )}
             {mode === "expand" && (
               <button
                 type="button"

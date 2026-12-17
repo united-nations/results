@@ -8,11 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import {
-  ArrowRight,
-  ChevronRight,
-  CircleDashed,
-} from "lucide-react";
+import { ArrowRight, ChevronRight, CircleDashed } from "lucide-react";
 import {
   BudgetResultDetails,
   PrintedValues,
@@ -37,11 +33,7 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { withBasePath } from "@/lib/paths";
-import {
-  areaColor,
-  areaShortName,
-  areaStyle,
-} from "@/components/look/area";
+import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
 import { beneficiaryLabel } from "@/components/look/beneficiary";
 import {
   PanelLink,
