@@ -467,6 +467,16 @@ test("matcher: acronyms, diacritics, section numbers and ISO codes", () => {
       .targets.map((target) => target[3]),
     ["Country team", "UN Secretariat results in Türkiye"],
   );
+  // Singapore: no plan of its own; its entry also opens the team in
+  // Malaysia that covers it.
+  assert.ok(
+    top("Singapore")?.targets.some(
+      ([href, key, value]) =>
+        href === "/system/country-teams/" &&
+        key === "country" &&
+        value === "MYS",
+    ),
+  );
 });
 
 test("matcher ranks exact code over prefix over word start over substring", () => {

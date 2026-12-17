@@ -404,6 +404,36 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
       targets: resultsIn(code, name),
     });
   }
+  // Brunei Darussalam and Singapore: no plan of their own; the team in
+  // Malaysia covers them. Their search entry also opens that team.
+  const covered = (countryManifest.covered ?? {}) as Record<
+    string,
+    { name: string; covered_by: string[] }
+  >;
+  for (const [iso3, place] of Object.entries(covered)) {
+    const name = unName(place.name);
+    const teamTargets = place.covered_by.map((code): IndexTarget => [
+      COUNTRIES,
+      "country",
+      code,
+      `UN country team in ${unName(teams[code]?.name ?? code)}`,
+    ]);
+    const record = records.find(
+      (entry) => entry.type === "country" && entry.code === iso3,
+    );
+    if (record) {
+      record.targets.push(...teamTargets);
+      record.context = `${record.context} · covered by the UN country team in ${place.covered_by.map((code) => unName(teams[code]?.name ?? code)).join(" and ")}`;
+    } else
+      records.push({
+        id: `country:${iso3}`,
+        type: "country",
+        label: name,
+        code: iso3,
+        context: "No plan of its own on UN INFO",
+        targets: teamTargets,
+      });
+  }
   // A typo guard: each name is a place name of the result tags (it is
   // used only where the place has results and no country team).
   const placeNames = new Set(Object.values(names).map((place) => place.name));
