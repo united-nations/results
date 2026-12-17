@@ -52,7 +52,17 @@ function Chart({ areas }: { areas: Area[] }) {
     // One gesture starts a timed flight. Its duration is independent of
     // scroll distance, even if scrolling stops before the next row.
     const duration = 900;
-    let launch: number | null = null;
+    let outbound = false;
+    let turnY = 0;
+    let started = 0;
+    let from = 0;
+    // Reverse from the current position, even during a short scroll gesture.
+    function progress(now: number) {
+      const elapsed = Math.max(0, now - started) / duration;
+      return outbound
+        ? Math.min(1, from + elapsed)
+        : Math.max(0, from - elapsed);
+    }
 
     let frame = 0,
       last = 0;
@@ -118,17 +128,25 @@ function Chart({ areas }: { areas: Area[] }) {
         0,
         box.top + window.scrollY + box.height * 0.5 - window.innerHeight * 0.68,
       );
-      if (window.scrollY <= homeY + 1) launch = null;
-      else if (
-        launch === null &&
-        window.scrollY >= homeY + 12 &&
-        groups[0].target.getBoundingClientRect().top < window.innerHeight - 40
-      )
-        launch = performance.now();
+      const y = Math.max(0, window.scrollY);
+      turnY = outbound ? Math.max(turnY, y) : Math.min(turnY, y);
+      const returning =
+        y <= homeY + 1 || (turnY - y >= 12 && box.bottom >= box.height * 0.5);
+      const departing =
+        y >= homeY + 12 &&
+        y - turnY >= 12 &&
+        groups[0].target.getBoundingClientRect().top < window.innerHeight - 40;
+      if (outbound ? returning : departing) {
+        const now = performance.now();
+        from = progress(now);
+        started = now;
+        outbound = !outbound;
+        turnY = y;
+      }
       clear();
     }
     function selectAt(event: PointerEvent) {
-      if (launch !== null && !motion.matches) return;
+      if (origin?.inert) return;
       if (event.target !== origin) return;
       if (event.type === "pointerdown") {
         pinned = event.pointerType === "touch" || !pinned;
@@ -207,18 +225,15 @@ function Chart({ areas }: { areas: Area[] }) {
       }
       drawing.clearRect(0, 0, w, h);
       const still = motion.matches;
-      const flight =
-        still || launch === null
-          ? 0
-          : Math.min(1, Math.max(0, (now - launch) / duration));
-      const flying = launch !== null && !still;
+      const flight = still ? 0 : progress(now);
+      const flying = !still && (outbound || flight > 0);
       origin.toggleAttribute("data-flying", flying);
       origin.inert = flying;
       for (const group of groups) {
         group.grid.style.visibility =
           still || flight === 1 ? "visible" : "hidden";
       }
-      if (flight === 1) {
+      if (flight === 1 && outbound) {
         last = 0;
         return;
       }

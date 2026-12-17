@@ -198,14 +198,15 @@
 .band .groupChip:hover {
   box-shadow: 0 0 0 1px var(--accent);
 }
-.band .allResults {
+/* Outrank ActionPill's primary style regardless of route stylesheet order. */
+.band .allResults[data-variant="primary"] {
   background: var(--accent);
   color: white;
   min-height: 31px;
   padding: 0.25rem 0.875rem;
   font-size: 1rem;
 }
-.band .allResults:hover,
+.band .allResults[data-variant="primary"]:hover,
 .band .programmeCard:hover {
   background: var(--area-strong);
 }

@@ -740,6 +740,8 @@
   flex: none;
 }
 .panel {
+  --link: var(--area-ink);
+  --color-un-blue-text: var(--area-ink);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -821,6 +823,11 @@
   aspect-ratio: 2.55;
   min-height: 9rem;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .mapLayer {
+    transition: transform 850ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
 .panelWhoText {
   display: flex;
   flex-direction: column;
@@ -851,20 +858,47 @@
 .panelDetails {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--panel-gap);
+  padding-top: 0.5rem;
 }
 .panelDetails table {
+  max-width: 100%;
   font-size: var(--panel-meta);
-  line-height: 1.2;
+  line-height: 1.25;
 }
-.panelDetails table :is(td, th) {
-  padding-block: 0.875rem;
+.panelDetails tbody tr {
+  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+.panelDetails tbody :is(td, th) {
+  padding-block: 0.9375rem;
   color: var(--foreground);
   font-size: inherit;
   line-height: inherit;
 }
+.panelDetails tbody th[scope="row"] {
+  width: 3.75rem;
+}
+.panelDetails tbody th[scope="row"] > span:first-child {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.panelDetails tbody tr[data-latest] th[scope="row"] > span:first-child {
+  font-weight: 700;
+}
+.panelDetails th[scope="row"] > span:first-child > [aria-hidden],
+.panelDetails table[data-actual-only] th[scope="row"] > span:nth-child(2) {
+  display: none;
+}
 .panelDetails table td {
   font-weight: 300;
+}
+.panelDetails :is(a, button[aria-expanded]) {
+  color: var(--area-ink);
+  font-weight: 500;
+  font-size: inherit;
+}
+.panelDetails tbody tr:last-child :is(td, th) {
+  padding-bottom: 0;
 }
 .panel .resultSections > section + section {
   border: 0;
