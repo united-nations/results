@@ -148,7 +148,7 @@ test("row counts come from the source data", () => {
   assert.equal(table("secretariat-results", "results").rows.length, 951);
   assert.equal(
     table("secretariat-deliverables", "deliverables").rows.length,
-    3895,
+    3857,
   );
 });
 

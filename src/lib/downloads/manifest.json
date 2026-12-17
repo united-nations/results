@@ -48,12 +48,12 @@
     },
     "secretariat-deliverables": {
       "main": "deliverables",
-      "dataVersion": "A/81/6 · Programme Budget Data commit c062420",
+      "dataVersion": "A/81/6 · Programme Budget Data commit 8020601",
       "rows": {
-        "deliverables": 3895,
+        "deliverables": 3857,
         "offices": 100,
         "subprogrammes": 167,
-        "observations": 12182
+        "observations": 12038
       },
       "tables": [
         {
@@ -78,13 +78,12 @@
           "jsonOnly": true
         }
       ],
-      "source": "United Nations, proposed programme budget for 2027 (A/81/6), deliverables tables, extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit c06242067fd30b23262e7929e4c7a63d0fdae697).",
+      "source": "United Nations, proposed programme budget for 2027 (A/81/6), deliverables tables, extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit 80206010f27b538aaad812bcee871e9927e313d1).",
       "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority.",
       "notes": [
         "Values are as printed. The file has no computed achievement status and no comparison of actual with planned values.",
         "Narrative deliverables have no values.",
         "The JSON file also holds each printed value with its year, measure (planned or actual), printed text and note (table “observations”).",
-        "Attribution “Budget unit (no single office)”: the budget prints these deliverables under a unit that is not one office (for example special political missions). Their Office ID is empty; “Office” gives the unit as printed.",
         "12 deliverables name a subprogramme that the results export does not have under that ID. Their Subprogramme ID is empty; “Subprogramme” gives the name as printed."
       ]
     },
@@ -167,7 +166,7 @@
         "2 frameworks cover more than one country (Framework ID 252: 22 countries; Framework ID 241: 14 countries); their 36 countries share one Framework ID.",
         "Not in the file: BRN (Brunei Darussalam), SGP (Singapore). The UN country team in Malaysia covers them, but its plan is for Malaysia only; they have no plan of their own on UN INFO.",
         "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). UN INFO lists them, but the framework list of UN INFO has no plan for them.",
-        "Latest framework: the latest plan of the country in UN INFO. Status: whether it was current on 2026-12-17 (retrieval date). 9 latest plans had ended (ARG 2025, BLR 2025, JOR 2022, LBR 2025, PSE 2025, PRY 2024, SOM 2025, ZAF 2025, TUR 2025); UN INFO publishes no later plan for them. UN INFO link: the country team's page in UN INFO."
+        "Latest framework: the latest plan of the country in UN INFO. Status: whether it was current on 2026-12-17 (retrieval date). 9 latest plans had ended (ARG 2025, BLR 2025, JOR 2022, LBR 2025, PRY 2024, SOM 2025, ZAF 2025, PSE 2025, TUR 2025); UN INFO publishes no later plan for them. UN INFO link: the country team's page in UN INFO."
       ]
     }
   },
@@ -175,17 +174,17 @@
     "un-secretariat-results-2027.xlsx": 876023,
     "un-secretariat-results-2027.csv": 1491881,
     "un-secretariat-results-2027.json": 5331501,
-    "un-secretariat-deliverables-2027.xlsx": 559515,
-    "un-secretariat-deliverables-2027.csv": 2306434,
-    "un-secretariat-deliverables-2027.json": 5170618,
+    "un-secretariat-deliverables-2027.xlsx": 556457,
+    "un-secretariat-deliverables-2027.csv": 2196455,
+    "un-secretariat-deliverables-2027.json": 5031184,
     "un-system-organizations-2025.xlsx": 22479,
     "un-system-organizations-2025.csv": 23533,
     "un-system-organizations-2025.json": 35107,
     "un-system-organization-results-2025.xlsx": 124016,
     "un-system-organization-results-2025.csv": 253144,
     "un-system-organization-results-2025.json": 457970,
-    "un-country-teams-2025.xlsx": 47797,
-    "un-country-teams-2025.csv": 35178,
-    "un-country-teams-2025.json": 105832
+    "un-country-teams-2025.xlsx": 47815,
+    "un-country-teams-2025.csv": 35166,
+    "un-country-teams-2025.json": 105808
   }
 }

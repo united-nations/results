@@ -160,8 +160,9 @@ place on 2 Dec in the look of the results views (area colours, cards, the
 640px SidePanel, a compact sentence bar). "Categories" keeps its 24 Nov
 idea and switcher label.
 
-- 3,899 outputs (3,059 counted, 840 described in words) of 64 offices and
-  budget units, in five categories with standardized types and units.
+- 3,857 outputs (3,019 counted, 838 described in words) of 94 offices and
+  the two Section 23 budget units, in five categories with standardized
+  types and units.
 - Counted outputs have 2025 planned and delivered values and 2026 and 2027
   plans. The site calls one budget line an "output".
 - Quantities are added only within one standardized type and unit.
@@ -185,8 +186,8 @@ idea and switcher label.
   and `type=a` or `type=a.<subcategory-slug>`. A choice adds a history
   entry (Back undoes it); typing replaces it. d2 keeps its office search in
   `q`.
-- Totals: d1 and d4 say how the totals relate in one line: "3,899 outputs
-  planned for 2025: 3,059 have a number; 2,442 report both plan and result".
+- Totals: d1 and d4 say how the totals relate in one line: "3,857 outputs
+  planned for 2025: 3,019 have a number; 2,405 report both plan and result".
 - Names: budget lines without an office are "Other work", as in the
   results views.
 - Office money (d3, office panels): spending of the whole office in 2025,

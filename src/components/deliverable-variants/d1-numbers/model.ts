@@ -75,9 +75,9 @@ export type Section = {
   unsummed: Deliverable[];
 };
 
-/** Narrative text as the current view shows it: the description first (the
- * title of some records carries another subcategory's text), without the
- * leading "Subcategory:" label. */
+/** Narrative text as the current view shows it: the printed line (title and
+ * description are the same for narratives), without the leading
+ * "Subcategory:" label. */
 export function narrativeText(item: Deliverable) {
   const text = item.description.trim() || item.title.trim();
   const separator = text.indexOf(":");

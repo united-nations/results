@@ -32,6 +32,25 @@ class DeliverableAttributionTests(unittest.TestCase):
         row = {"section": "31", "entity": "", "subprogramme_no": "", "table_title": "Deliverables"}
         self.assertIsNone(importer.select_entity(row, candidates))
 
+    def test_special_political_missions_belong_to_their_mission(self):
+        candidates = [{"id": "unvmc", "name": "United Nations Verification Mission in Colombia", "code": "UNVMC"},
+                      {"id": "gom-cyprus", "name": "Office of the Special Adviser to the Secretary-General on Cyprus", "code": "GOM-Cyprus"}]
+        row = {"section": "3", "entity": "III. Special political missions", "subprogramme_no": "", "table_title": "Deliverables"}
+        path = "III. Special political missions > 7. United Nations Verification Mission in Colombia"
+        self.assertEqual(importer.select_entity(row, candidates, path)["id"], "unvmc")
+        # The mission heading as the printed entity (programme-budget-data 8020601)
+        row = {**row, "entity": "1. Mission of the Secretary-General’s Good Offices in Cyprus"}
+        self.assertEqual(importer.select_entity(row, candidates)["id"], "gom-cyprus")
+
+    def test_cross_cutting_human_rights_table_belongs_to_ohchr(self):
+        candidates = [{"id": "ohchr", "name": "Office of the United Nations High Commissioner for Human Rights", "code": "OHCHR"},
+                      {"id": "vra", "name": "Victims' Rights Advocate", "code": "VRA"}]
+        row = {"section": "24", "entity": "", "subprogramme_no": "",
+               "table_title": "Cross-cutting deliverables for the period 2025–2027, by category and subcategory"}
+        self.assertIsNone(importer.select_entity(row, candidates))
+        path = "Office of the United Nations High Commissioner for Human Rights"
+        self.assertEqual(importer.select_entity(row, candidates, path)["id"], "ohchr")
+
 
 if __name__ == "__main__":
     unittest.main()

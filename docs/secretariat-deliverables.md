@@ -12,14 +12,25 @@ Input hashes, the source revision and unmatched source-unit names are retained
 in `data/secretariat-deliverables-sources.json`. This uses the existing
 deliverables extraction, separately from the verified results-only bundle.
 Hierarchy metadata uses the same corrected, hash-bound results export as
-`data/ppb-2027.json`. The current snapshot was imported (December 2026) with
-the CSVs and export 5 of programme-budget-data `main` at `c062420`:
+`data/ppb-2027.json`. The current snapshot was imported on 17 December 2026
+with the CSVs of programme-budget-data commit `8020601` (branch
+`claude/results-data-fixes`: narrative titles, mission owners and subtotal
+hierarchy corrected), extracted from the 48 fascicles listed in
+`extraction.inputs` of `data/ppb-2027.json` (same checksums). The outline and
+objective datasets were rebuilt at `c062420` from the same fascicles; they are
+byte-identical to the snapshot's (`hashes.document_outline`,
+`hashes.results_objectives`). The bundle holds only these two datasets and a
+manifest of them:
 
 ```bash
+(cd ../programme-budget-data && uv run python -m pipeline.main parse 2027 \
+  && uv run python -m pipeline.extract.deliverables 2027)
 python3 python/14-import_secretariat_deliverables.py \
-  --source ~/worktrees/pbd-ppb-fidelity \
-  --results-export ~/worktrees/pbd-ppb-fidelity/data/processed/ppb2027/results-export-ppb-fidelity-5
+  --source ../programme-budget-data --results-export <bundle directory>
 ```
+
+The deliverables may come from a later programme-budget-data commit than the
+results; the downloads cite each set's own commit.
 
 Pass `--results-export <bundle directory>` when refreshing from a different
 coherent export. The importer checks the outline and objective datasets
@@ -43,8 +54,11 @@ retain the printed wording. Grouping uses the standardized label within its
 original category and keeps quantitative units distinct.
 
 Each numerical card represents a leaf row in its source table and keeps its
-individual year/measure observations. Parent totals that contain those leaves
-are excluded to avoid displaying overlapping totals and components together.
+individual year/measure observations. Printed subtotals that add up those
+leaves are excluded to avoid displaying overlapping totals and components
+together; a subtotal stays only where the budget prints no items under it
+(the Section 23 tables). Every numerical leaf has a unit and a standardized
+subcategory. A narrative card's title is its own printed line.
 The page groups lines by category, subcategory, numbered programme and source subprogramme. Lines without a named subprogramme retain their printed programme-wide or entity-wide scope. Programme numbers and titles come from the budget section in the Results snapshot. Sections that have no numbered programme appear under “No numbered programme”. Cards identify the reporting office. Each card’s information button opens its source document link, table reference and notes. Numerical subcategories with a shared explicit unit show sums of the matching leaf observations for each year and measure, with reporting coverage. Missing values are excluded. Subcategory and programme headings with a shared unit show 2025 achieved / targeted quantities. Opening a subcategory reveals the programme titles and cards together. The 2027 budget commonly provides
 2025 actual and planned values, plus 2026 and 2027 plans. Charts show all three plans together in grey, with the 2025 actual alongside its plan in UN blue. Narrative deliverables belong
 to the budget edition and are not presented as annual measured achievements.
@@ -54,8 +68,13 @@ existing results snapshot. Unnamed subprogrammes in known shared sections use
 the same section hosts as the results importer, including OHCHR for Section 24.
 Printed names take precedence over section hosts; conflicting named units are
 never replaced by the sole entity available in the results snapshot.
-Unmatched units remain under their printed source identity in Other budget
-units. Beneficiary and location tags from results are not copied to deliverables.
+Special political missions (Section 3/Add.2–4) belong to the mission whose
+numbered heading holds the table, and OHCHR owns its cross-cutting Table 24.1
+(both from `sourceUnitPath`). Three mission headings differ from the entity
+name and are listed in the importer's `SOURCE_UNIT_ALIASES` (the same three
+as `nameAliases` in `scripts/import-programme-budget.mjs`). Unmatched units
+would remain under their printed source identity in Other budget units; the
+current snapshot has none. Beneficiary and location tags from results are not copied to deliverables.
 
 Programme-wide and entity-wide tables retain distinct labels. Each record carries
 `budgetSection` (ID, number and title), an optional `subprogramme` (ID and name),
@@ -70,7 +89,7 @@ number; no current programme attribution is inferred from a matching number alon
 `detailsAvailable` is true only for canonical entity/subprogramme IDs with an
 existing sidebar payload. Historical deliverables-only programme groups retain
 their accurate names and IDs while omitting an unavailable Details action.
-The import contains 3,059 numerical leaves and 840 narrative leaves. The
+The import contains 3,019 numerical leaves and 838 narrative leaves. The
 post-publication review adds attribution and snapshot regression tests, plus
 browser coverage for category filters, planned/actual labels, responsive cards
 and keyboard navigation through the shared hierarchy.
