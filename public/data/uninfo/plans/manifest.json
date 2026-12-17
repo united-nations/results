@@ -44,6 +44,14 @@
       ],
       "latest_plan_id": 2688
     },
+    "URY": {
+      "name": "Uruguay",
+      "plan_ids": [
+        2687,
+        1035
+      ],
+      "latest_plan_id": 2687
+    },
     "UGA": {
       "name": "Uganda",
       "plan_ids": [
@@ -1102,13 +1110,6 @@
       ],
       "latest_plan_id": 1037
     },
-    "URY": {
-      "name": "Uruguay",
-      "plan_ids": [
-        1035
-      ],
-      "latest_plan_id": 1035
-    },
     "MLI": {
       "name": "Mali",
       "plan_ids": [
@@ -1273,6 +1274,17 @@
         "Uzbekistan"
       ]
     },
+    "2687": {
+      "id": 2687,
+      "workspace_id": 41,
+      "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
+      "start": "2026-01-01",
+      "end": "2030-12-31",
+      "expenditure": 159175,
+      "workspace_countries": [
+        "Uruguay"
+      ]
+    },
     "2686": {
       "id": 2686,
       "workspace_id": 15,
@@ -1369,7 +1381,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 11298441,
+      "expenditure": 18647224,
       "workspace_countries": [
         "Kosovo"
       ]
@@ -1391,7 +1403,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 14866829,
+      "expenditure": 19000017,
       "workspace_countries": [
         "Indonesia"
       ]
@@ -1413,7 +1425,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 5946303,
+      "expenditure": 7425099,
       "workspace_countries": [
         "Eswatini"
       ]
@@ -1424,7 +1436,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": null,
+      "expenditure": 290000,
       "workspace_countries": [
         "Cuba"
       ]
@@ -1446,7 +1458,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": null,
+      "expenditure": 100,
       "workspace_countries": [
         "China"
       ]
@@ -1524,7 +1536,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 110006086,
+      "expenditure": 128562277,
       "workspace_countries": [
         "Rwanda"
       ]
@@ -1546,7 +1558,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 205216175,
+      "expenditure": 237239986,
       "workspace_countries": [
         "Iraq"
       ]
@@ -1568,7 +1580,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 399840673,
+      "expenditure": 501649734,
       "workspace_countries": [
         "Congo, The Democratic Republic of the"
       ]
@@ -1601,7 +1613,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 158303762,
+      "expenditure": 161382266,
       "workspace_countries": [
         "Senegal"
       ]
@@ -1612,7 +1624,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 379116879,
+      "expenditure": 379194339,
       "workspace_countries": [
         "Philippines"
       ]
@@ -1634,7 +1646,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 361024712,
+      "expenditure": 193169426,
       "workspace_countries": [
         "Malawi"
       ]
@@ -1722,7 +1734,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2023-2026)",
       "start": "2023-01-01",
       "end": "2026-12-31",
-      "expenditure": 920915343,
+      "expenditure": 922821437,
       "workspace_countries": [
         "Burkina Faso"
       ]
@@ -1733,7 +1745,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 58627900.67,
+      "expenditure": 59579871.67,
       "workspace_countries": [
         "Bhutan"
       ]
@@ -1799,7 +1811,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 623253907,
+      "expenditure": 623753907,
       "workspace_countries": [
         "Niger"
       ]
@@ -1843,7 +1855,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 405191712,
+      "expenditure": 417066653,
       "workspace_countries": [
         "Burundi"
       ]
@@ -1854,7 +1866,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2028-12-31",
-      "expenditure": 980083798,
+      "expenditure": 1011010632,
       "workspace_countries": [
         "Haiti"
       ]
@@ -1876,7 +1888,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 39436039,
+      "expenditure": 42684042,
       "workspace_countries": [
         "Gambia"
       ]
@@ -1886,8 +1898,8 @@
       "workspace_id": 144,
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
-      "end": "2027-12-31",
-      "expenditure": 78378891,
+      "end": "2029-12-31",
+      "expenditure": 78448891,
       "workspace_countries": [
         "Iran, Islamic Republic of"
       ]
@@ -1920,7 +1932,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 336498711,
+      "expenditure": 339060160,
       "workspace_countries": [
         "Sri Lanka"
       ]
@@ -1942,7 +1954,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2026-12-31",
-      "expenditure": 336151373,
+      "expenditure": 350287850,
       "workspace_countries": [
         "Ghana"
       ]
@@ -2098,7 +2110,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 46130097,
+      "expenditure": 51855913,
       "workspace_countries": [
         "Cabo Verde"
       ]
@@ -2109,7 +2121,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 560016455,
+      "expenditure": 755243548,
       "workspace_countries": [
         "Brazil"
       ]
@@ -2175,7 +2187,7 @@
       "name": "UNSDCF 2023 - 2027",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 152229007.02,
+      "expenditure": 158047822.02,
       "workspace_countries": [
         "Mongolia"
       ]
@@ -2208,7 +2220,7 @@
       "name": "UNSDCF 2023 - 2029",
       "start": "2023-01-01",
       "end": "2029-12-31",
-      "expenditure": 1903283514,
+      "expenditure": 1903638514,
       "workspace_countries": [
         "Pakistan"
       ]
@@ -2230,7 +2242,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 231856643,
+      "expenditure": 239303680,
       "workspace_countries": [
         "Saudi Arabia"
       ]
@@ -2307,7 +2319,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 2260358287,
+      "expenditure": 2651229061,
       "workspace_countries": [
         "Yemen"
       ]
@@ -2340,7 +2352,7 @@
       "name": "UNSDCF 2022-2026",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 44803859,
+      "expenditure": 45476052,
       "workspace_countries": [
         "Botswana"
       ]
@@ -2362,7 +2374,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework (UNSDCF) 2022-2026",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 1711552063,
+      "expenditure": 1715585730,
       "workspace_countries": [
         "Mozambique"
       ]
@@ -2406,7 +2418,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 198208120,
+      "expenditure": 198186278,
       "workspace_countries": [
         "Peru"
       ]
@@ -2482,7 +2494,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 316330082,
+      "expenditure": 316709082,
       "workspace_countries": [
         "Thailand"
       ]
@@ -3297,7 +3309,7 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2021-01-01",
       "end": "2025-12-31",
-      "expenditure": 735794951,
+      "expenditure": 923238147,
       "workspace_countries": [
         "Guatemala"
       ]
