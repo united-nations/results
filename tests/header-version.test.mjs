@@ -98,15 +98,12 @@ test("a storage that throws is reported; the URL value still applies", () => {
   assert.match(result.errors[0], /cannot be stored/);
 });
 
-test("CSS: Results chapters use the area accent, with no background versions", () => {
+test("CSS: the Results page is white, with no background versions", () => {
   const stories = readFileSync(
     "src/components/variants/n6-stories/stories.module.css",
     "utf8",
   );
-  assert.match(
-    stories,
-    /\.band \{\s+background: color-mix\(in srgb, var\(--accent\)/,
-  );
+  assert.match(stories, /\.band \{\s+background: transparent;/);
   assert.doesNotMatch(stories, /data-bg/);
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.doesNotMatch(css, /data-header|data-areas|data-bg/);

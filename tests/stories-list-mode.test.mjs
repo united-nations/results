@@ -70,11 +70,9 @@ test("pills: fixed order and counts of the whole area, plain buttons, no Everyon
   assert.doesNotMatch(story, /Everyone/);
   assert.match(story, /aria-pressed=\{undefined\}/);
   assert.doesNotMatch(story, /selected=\{/);
-  assert.match(
-    story,
-    /aria-label="Choose a group to list its results on the whole page"/,
-  );
   assert.match(story, /onClick=\{\(\) => onChooseWho\(story\.id, value\)\}/);
+  // Each pill shows its count once the filter is ready.
+  assert.match(story, /count=\{ready \? count : undefined\}/);
   // The chapters show only while nothing is set: no filter branches left.
   assert.doesNotMatch(story, /Matching results|matchedOf|match\?\.|filter\./);
 });
