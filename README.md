@@ -98,22 +98,32 @@ already in the amounts (`chf.usdEquivalent`). The site shows that amount as US
 dollars and does not convert again. The resident coordinator system counts its
 special purpose trust fund spending (net of the regular-budget grant, which is
 counted once) as extrabudgetary, as Open UN does; Section 1 includes it.
-Priority and section headings have no money total. Section headings show names
-without numbers. Money is shown on lower-level group headings and counted once per financial allocation,
-regardless of card count. Missing funding rows remain unreported, and partially
-reported groups are marked. On the budget pages, printed CHF expenditure is
-shown as CHF next to the US dollar part, matching Open's currency formatting. Fixed-width blue amount links use the shared `Tooltip`,
-`FinancialTooltip`, funding definitions and `formatBudget` from `@un-eosg/ui`.
-Filtering cards does not change expenditure. Amounts link to
-`open.un-two-zero.org` with an external-link arrow. Subprogramme links
-use Open's supported node hash. Results are grouped by individual budget sections
-in budget-section order, so sections 12 and 13 and the six 29A–29F subsections each
-have their own heading. Sections spanning several priorities appear only once. Open does not currently restore the year, measure or
-funding selection from URLs: select Expenditure, 2025 and RB/OA/XB there to match
-the displayed figures. The Secretariat Results view uses readable cards only.
-Mandate, expenditure and Details actions share compact blue boxes. Details opens
-the matching entity/subprogramme sidebar; sections and groups spanning several
-entities provide a sidebar listing their corresponding entity overviews.
+Section 23 (regular programme of technical cooperation) prints one component per
+implementing office; the script binds each component row to its office as
+`<office>|section:23`, so those results show their component's money
+("technical cooperation (Section 23)") and the office as a whole counts it once.
+The script fails when an entity with results has no 2025 row, unless the budget
+prints a dash for it (a reviewed list in the script).
+
+Money on the Results page follows one rule (`src/components/variants/shared/money/`,
+see [the concepts](docs/secretariat-results-concepts.md)): each programme with
+results shows its own 2025 expenditure; an office's money not split by
+programme shows once, on its own row; each financial allocation counts once,
+whatever the number of result cards. Priority-area headings have no money
+total. The budget browser (`?budget=1`) and the section panels show the total of
+each budget part and section, as Open UN prints them. Every amount is in US
+dollars: ITC's Swiss francs appear as their US dollar equivalent, never as
+CHF. Filtering cards does not change expenditure. A zero or missing row is
+"No reported expenditure", never "$0".
+
+Amounts link to Open UN (`SISTER_SITES.open` in `src/lib/sister-sites.ts`,
+`https://open.un.org`) at
+`/secretariat/programme-budget/?year=2025&stage=expenditure#regular-budget=<node id>`;
+Open reads the year and the stage from the URL and opens the panel of any node
+of its `budget-ppb-expenditure-2025.json`, so the node ids of the pinned file
+must be those of Open's deployed file (re-pin when Open UN changes it). Open
+does not restore the funding sources from the URL: it starts with the regular
+budget, so select RB, OA and XB there to match the figures shown here.
 
 Lower-level entity and subprogramme headings show counts from the live Mandate Registry
 `https://mandates.un.org/api/v1/programmes` response, snapshotted in

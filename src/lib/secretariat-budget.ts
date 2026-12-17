@@ -63,9 +63,14 @@ export function formatExpenditure(amount: number, chf?: BudgetChf) {
   return Math.abs(usd) < 0.005 ? francs : `${formatBudget(usd)} + ${francs}`;
 }
 
-const openBudgetPage = `${SISTER_SITES.open}/secretariat/programme-budget/`;
+/** Open UN's programme budget page at the year and stage of this data:
+ * Open reads `?year=` and `?stage=` (src/lib/globalYear.ts there) and
+ * opens a node's panel from `#regular-budget=<node id>` (any node of
+ * public/data/budget-ppb-expenditure-<year>.json). The funding sources are
+ * not in its URL: the page starts with the regular budget. */
+const openBudgetPage = (year: number) =>
+  `${SISTER_SITES.open}/secretariat/programme-budget/?year=${year}&stage=expenditure`;
 
-/** Open currently restores a node hash, but not the selected year or measure. */
 export function openBudgetLink(budget: SecretariatBudget, nodeIds: string[]) {
   const path = (id: string) => {
     const ids: string[] = [];
@@ -100,8 +105,8 @@ export function openBudgetLink(budget: SecretariatBudget, nodeIds: string[]) {
     : common.findLast((id) => budget.openNodes[id].available);
   return {
     href: node
-      ? `${openBudgetPage}#regular-budget=${encodeURIComponent(node)}`
-      : openBudgetPage,
+      ? `${openBudgetPage(budget.year)}#regular-budget=${encodeURIComponent(node)}`
+      : openBudgetPage(budget.year),
     label: node ? budget.openNodes[node].label : "Programme budget overview",
   };
 }
