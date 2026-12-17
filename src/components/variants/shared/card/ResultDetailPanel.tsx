@@ -8,7 +8,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { ChevronDown, ChevronRight, CircleDashed } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronRight,
+  CircleDashed,
+} from "lucide-react";
 import {
   BudgetResultDetails,
   PrintedValues,
@@ -33,16 +38,16 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { withBasePath } from "@/lib/paths";
-import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
 import {
-  beneficiaryIcon,
-  beneficiaryLabel,
-} from "@/components/look/beneficiary";
+  chapterAccent,
+  areaShortName,
+  areaStyle,
+} from "@/components/look/area";
+import { beneficiaryLabel } from "@/components/look/beneficiary";
 import {
   PanelLink,
   PanelLinks,
   PanelMeta,
-  PanelPlace,
   PanelReadMore,
   PanelSection,
   PanelSections,
@@ -63,7 +68,7 @@ import {
 import { FigureSummary, figureSummaryChart } from "./FigureChart";
 import { Highlight } from "./Highlight";
 import { useEntityFile } from "./entity-file";
-import { ResultCard } from "./ResultCard";
+import panelStyles from "@/components/look/panel.module.css";
 import { SourceCitation } from "./SourceCitation";
 import { TargetBar } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
@@ -73,7 +78,7 @@ import { resultShareUrl } from "./share";
 import styles from "./card.module.css";
 
 /** Related results shown before "Show all". */
-const relatedShown = 5;
+const relatedShown = 3;
 
 /** The budget record of the result (narrative, measures, figures), loaded
  * from the entity file on demand like the site's other result panels. */
@@ -434,16 +439,12 @@ function HighlightNotes({
  * panel. The first few, then "Show all". */
 function RelatedResults({
   results,
-  context,
-  edition,
   query,
   onOpen,
   expanded,
   onExpandedChange,
 }: {
   results: ExplorerResult[];
-  context: SecretariatContext;
-  edition: number;
   query?: string | null;
   onOpen: (result: ExplorerResult) => void;
   /** "Show all" is on (kept by the panel per result, so Back to this
@@ -460,20 +461,20 @@ function RelatedResults({
     >
       <ul className={styles.related}>
         {shown.map((result) => (
-          <li
-            key={result.id}
-            data-nav-key={`result:${result.id}`}
-            className={styles.rowCell}
-          >
-            <ResultCard
-              result={result}
-              context={context}
-              edition={edition}
-              size="sm"
-              showProgramme={false}
-              query={query}
-              onOpen={onOpen}
-            />
+          <li key={result.id} data-nav-key={`result:${result.id}`}>
+            <button
+              type="button"
+              className={styles.relatedLink}
+              onClick={() => onOpen(result)}
+            >
+              <span>
+                <Highlight
+                  text={formatBudgetHeading(resultTitles(result).title)}
+                  query={query}
+                />
+              </span>
+              <ArrowRight aria-hidden size={24} />
+            </button>
           </li>
         ))}
       </ul>
@@ -520,7 +521,7 @@ function Statement({
     >
       {text.split("\n").map((line, index) => (
         <li key={line}>
-          {index === 0 && (
+          {index === 0 && planned && (
             <span className={styles.statementLead}>{lead}: </span>
           )}
           <Highlight text={line} query={query} />
@@ -530,10 +531,6 @@ function Statement({
   );
 }
 
-/** "Who benefits, and where?" (r11): the text on the left – "For:" with
- * the groups inline, "Where:" with the place label and, for more than
- * two places, their names in the same line – and a small map on the
- * right (PanelPlace). Global or no places: no map. */
 function WhoAndWhere({
   result,
   where,
@@ -541,42 +538,42 @@ function WhoAndWhere({
   result: ExplorerResult;
   where: ReturnType<typeof resultWhere>;
 }) {
-  const text = (
+  const [all, setAll] = useState(false);
+  const countries = where?.kind === "places" ? where.names : [];
+  return (
     <div className={styles.panelWhoText}>
-      {result.beneficiaries.length > 0 && (
-        <div className={styles.panelWhoLine}>
-          <span className={styles.panelWhoLead}>For:</span>{" "}
-          <ul className={styles.panelWho} aria-label="For whom">
-            {result.beneficiaries.map((group) => {
-              const Icon = beneficiaryIcon(group);
-              return (
-                <li key={group} title={group}>
-                  <Icon aria-hidden />
-                  {beneficiaryLabel(group)}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      {where?.kind === "places" && (
+        <WorldDots where={where} crop className={styles.panelMap} />
       )}
       {where && (
-        <p className={styles.panelWhoLine}>
-          <span className={styles.panelWhoLead}>Where:</span>{" "}
-          {where.kind === "global" ? "Global" : where.label}
-          {where.kind === "places" && where.codes.length > 2 && (
-            <> – {where.names.join(", ")}</>
+        <p>
+          <strong>{where.kind === "global" ? "Where:" : "Countries:"}</strong>
+          {where.kind === "global"
+            ? "Global"
+            : (all ? countries : countries.slice(0, 4)).join(", ")}
+          {countries.length > 4 && (
+            <>
+              {" "}
+              <button
+                type="button"
+                aria-expanded={all}
+                onClick={() => setAll(!all)}
+              >
+                {all ? "Show fewer" : `See all ${countries.length}`}
+              </button>
+            </>
           )}
         </p>
       )}
+      {result.beneficiaries.length > 0 && (
+        <p>
+          <strong>For:</strong>
+          {result.beneficiaries
+            .map((group) => beneficiaryLabel(group))
+            .join(", ")}
+        </p>
+      )}
     </div>
-  );
-  if (!where || where.kind === "global") return text;
-  return (
-    <PanelPlace
-      map={<WorldDots where={where} crop className={styles.panelMap} />}
-    >
-      {text}
-    </PanelPlace>
   );
 }
 
@@ -606,27 +603,8 @@ function yearSpan(
   return first === last ? null : `${first}–${last}`;
 }
 
-/** Side panel with the full result (r11), in reading order:
- * header (area line, title; programme link, budget document, status;
- * copy link and close); "What was achieved in 2025?" – the key figure or
- * statement with the target bar; "How has it changed over the years?" –
- * the other figures and measures, always open, 2025 marked; "What
- * happened in 2025?" – the result text of the budget (long texts behind
- * "Read more"); "Who benefits, and where?" – text left, map right; for
- * Section 23, "What does it contribute to?"; then the other results of
- * the same subprogramme. The programme's own texts (objective, strategy)
- * are in the programme panel, not here (owner, 7 Dec 2026). No boxes
- * inside the panel: sections are divided by space and thin rules.
- *
- * Controlled: pass `open` and `onOpenChange`. On close, focus returns to
- * the element that had it when the panel opened (pass `onCloseAutoFocus`
- * to change that). `trail` (e.g. the budget path Budget › Part › Section ›
- * Subprogramme as a <nav>) shows first, under the header. `query` marks
- * the search words. `related` (results of the same programme unit; the
- * result itself is left out) with `onOpenResult` shows the "More from"
- * list at the bottom. `onOpenProgramme` opens the programme of the result
- * in the side panel; without it, the programme link loads the Results
- * page with `?programme=`. */
+/** Result details share the local priority palette. The budget trail and
+ * related links keep the Results page navigation stack intact. */
 export function ResultDetailPanel({
   result,
   context,
@@ -647,7 +625,7 @@ export function ResultDetailPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
-  /** Shown at the top of the body, above the figure and the facts. */
+  /** Budget path above the area name. */
   trail?: ReactNode;
   /** The free-text search; its words are marked. */
   query?: string | null;
@@ -726,15 +704,26 @@ export function ResultDetailPanel({
 
   const achieved = status.achieved;
   const year = result.achievement?.year ?? edition - 2;
+  const offset = trail ? panelStyles.belowFilters : "";
+  const accent = chapterAccent(result.priority, context);
 
   return (
     <SidePanel
       open={open}
       onOpenChange={onOpenChange}
       onCloseAutoFocus={onCloseAutoFocus}
-      color={areaColor(result.priority, context)}
-      style={areaStyle(result.priority, context)}
-      eyebrow={areaShortName(result.priority, context)}
+      className={` ${panelStyles.resultShell} ${offset}`}
+      overlayClassName={` ${panelStyles.resultOverlay} ${offset}`}
+      beforeTitle={trail && <div className={styles.panelTrail}>{trail}</div>}
+      dot={false}
+      color={accent}
+      style={
+        {
+          ...areaStyle(result.priority, context),
+          "--area": accent,
+        } as React.CSSProperties
+      }
+      eyebrow={areaShortName(result.priority, context).toUpperCase()}
       title={
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />
       }
@@ -744,32 +733,15 @@ export function ResultDetailPanel({
         url: () => resultShareUrl(result.id, window.location),
       }}
       meta={
-        <span className={styles.panelHeaderMeta}>
-          <ProgrammeLink
-            result={result}
-            name={programme.name}
-            acronym={programme.acronym}
-            onOpen={onOpenProgramme}
-          />
-          {/* The page that holds the result's own text (C1), as
-              mandates.un.org "View PDF". */}
-          <PanelSourceLink
-            href={result.reference.source}
-            label="Budget document"
-            srName="Budget document of this result"
-          />
-          {status.note && (
-            <Pill tone="outline" icon={CircleDashed}>
-              {status.note}
-            </Pill>
-          )}
-        </span>
+        status.note && (
+          <Pill tone="outline" icon={CircleDashed}>
+            {status.note}
+          </Pill>
+        )
       }
     >
       <div ref={body} tabIndex={-1} className={styles.panel}>
-        {trail && <div className={styles.panelTrail}>{trail}</div>}
-
-        <PanelSections>
+        <PanelSections className={styles.resultSections}>
           {highlight && (
             <PanelSection
               id={`${baseId}-key`}
@@ -933,7 +905,7 @@ export function ResultDetailPanel({
                     : "Who benefits?"
               }
             >
-              <WhoAndWhere result={result} where={where} />
+              <WhoAndWhere key={result.id} result={result} where={where} />
             </PanelSection>
           )}
 
@@ -948,8 +920,6 @@ export function ResultDetailPanel({
             <RelatedResults
               key={result.id}
               results={others}
-              context={context}
-              edition={edition}
               query={query}
               onOpen={onOpenResult}
               expanded={expanded.has(result.id)}
@@ -964,6 +934,21 @@ export function ResultDetailPanel({
             />
           )}
         </PanelSections>
+        <div className={styles.panelHeaderMeta}>
+          <ProgrammeLink
+            result={result}
+            name={programme.name}
+            acronym={programme.acronym}
+            onOpen={onOpenProgramme}
+          />
+          {/* The page that holds the result's own text (C1), as
+              mandates.un.org "View PDF". */}
+          <PanelSourceLink
+            href={result.reference.source}
+            label="Budget document"
+            srName="Budget document of this result"
+          />
+        </div>
       </div>
     </SidePanel>
   );

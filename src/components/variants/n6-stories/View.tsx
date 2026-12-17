@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
@@ -47,7 +46,6 @@ import {
   panelOnPopstate,
   panelPatch,
 } from "./panel-url";
-import { AreaStrip } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
 import { Story } from "./Story";
 import { MatchList, listCountText, type AreaMatch } from "./MatchList";
@@ -340,21 +338,9 @@ export default function View(props: VariantProps) {
       .filter((group) => group.results.length > 0);
   }, [listMode, stories, filter.matches]);
   // The areas on the page: all chapters, or the groups with matches (the
-  // strip and the dots keep report order).
+  // dots keep report order).
   const shown = listMode ? groups.map((group) => group.story) : stories;
-  const counts = useMemo(() => {
-    const matched = new Map(
-      groups.map((group) => [group.story.id, group.results.length]),
-    );
-    return new Map(
-      stories.map((story) => [
-        story.id,
-        listMode ? (matched.get(story.id) ?? 0) : story.results.length,
-      ]),
-    );
-  }, [stories, groups, listMode]);
   const empty = stories.filter((story) => !shown.includes(story));
-  const muted = new Set(empty.map((story) => story.id));
   const matchIds = useMemo(
     () =>
       listMode ? new Set(filter.matches.map((result) => result.id)) : null,
@@ -377,7 +363,7 @@ export default function View(props: VariantProps) {
   );
   // One country in the list by reach (country filter V1; the extended
   // profile also has the layout before, ?view=areas): two sections
-  // instead of the area groups, so the strip, the dots and the "other
+  // instead of the area groups, so the dots and the "other
   // areas" line have nothing to point to.
   const reachList =
     listMode && listPlace !== null && placeVersionFrom(search) === "reach";
@@ -393,22 +379,35 @@ export default function View(props: VariantProps) {
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
 
-  // The chapter dots appear once the reader has passed the strip.
-  const strip = useRef<HTMLDivElement>(null);
-  const [barVisible, setBarVisible] = useState(false);
-  useEffect(() => {
-    const element = strip.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setBarVisible(
-          !entry.isIntersecting && entry.boundingClientRect.top < 0,
-        ),
-      { rootMargin: "-120px 0px 0px 0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
+  const listStart = useRef<HTMLDivElement>(null);
+  const firstArea = shown[0]?.id;
+  const [navState, setNavState] = useState<"hidden" | "expanded" | "compact">(
+    "hidden",
+  );
+  useLayoutEffect(() => {
+    const heading = root.current?.querySelector("[data-story] h2");
+    if (!heading) return;
+    const update = () => {
+      // On tall screens the first title can already be visible at load.
+      // Keep the names through the initial scroll in that case.
+      const compact =
+        window.scrollY >= 160 &&
+        heading.getBoundingClientRect().bottom <= window.innerHeight;
+      setNavState(
+        window.scrollY <= 0 ? "hidden" : compact ? "compact" : "expanded",
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new IntersectionObserver(update);
+    observer.observe(heading);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [firstArea, listMode, reachList]);
 
   const [current, setCurrent] = useState<string | null>(null);
   const jumping = useRef<number | null>(null);
@@ -569,7 +568,7 @@ export default function View(props: VariantProps) {
       pendingPill.current = null;
   }, [filter.ready, listMode, settled, filter.state]);
   // A hash on load can name a group of a shared list link; after the load,
-  // a hash is a place in the chapters (landing, dots, strip).
+  // a hash is a place in the chapters (landing, dots).
   const atLoad = useRef(true);
   useEffect(() => {
     if (filter.ready) atLoad.current = false;
@@ -579,8 +578,7 @@ export default function View(props: VariantProps) {
   // sheet, Reset, Back): place the reader at once, after the new mode has
   // rendered and before it paints.
   // - To the list: a pill goes to its area's group and focuses its
-  //   heading; any other source goes to the list start (the count and the
-  //   strip) when the reader is further down. Focus stays in the field.
+  //   heading; any other source goes to the list count when the reader is further down. Focus stays in the field.
   // - To the chapters: back to the place the reader left.
   useLayoutEffect(() => {
     if (listModeRef.current === listMode) return;
@@ -613,14 +611,14 @@ export default function View(props: VariantProps) {
       group.scrollIntoView({ block: "start", behavior: "instant" });
     } else if (listMode) {
       // A shared link of the list with an area (`?q=water#story-x`, the
-      // strip writes the hash) opens at that group. Later, a hash left by
+      // dots write the hash) opens at that group. Later, a hash left by
       // the chapters names no place in the list: it goes.
       const hash = window.location.hash.startsWith("#story-")
         ? window.location.hash.slice(1)
         : null;
       const linked = loading && hash ? hash : null;
       const group = linked ? document.getElementById(linked) : null;
-      const start = strip.current;
+      const start = listStart.current;
       if (group) group.scrollIntoView({ block: "start", behavior: "instant" });
       else if (
         start &&
@@ -670,7 +668,7 @@ export default function View(props: VariantProps) {
     const before = seenListKey.current;
     seenListKey.current = listKey;
     if (!listChanged(before, listKey)) return;
-    const start = strip.current;
+    const start = listStart.current;
     if (
       start &&
       scrollsToListStart(
@@ -694,7 +692,8 @@ export default function View(props: VariantProps) {
             <StoryNav
               stories={reachList ? [] : shown}
               current={current}
-              visible={barVisible}
+              visible={navState !== "hidden"}
+              expanded={navState === "expanded"}
               onJump={jump}
               context={context}
             />
@@ -714,22 +713,14 @@ export default function View(props: VariantProps) {
               />
             </div>
 
-            {/* One compact pill per area, the same in both modes; the large
-            photo tiles are on the home page. In the list, the strip is
-            its index and the count line its total. The list start: the
-            page scrolls here after a change. */}
+            {/* Scroll target for changes to the filtered list. */}
             <div
-              ref={strip}
-              className="pt-6 pb-10 sm:pt-8"
+              ref={listStart}
+              className={listMode ? "py-3" : undefined}
               style={{ scrollMarginTop: "4.5rem" }}
             >
               {listMode && listTotal > 0 && (
-                <p
-                  className={cn(
-                    "text-sm text-foreground/75 tabular-nums",
-                    !reachList && "mb-4",
-                  )}
-                >
+                <p className="text-sm text-foreground/75 tabular-nums">
                   {listCountText(
                     listTotal,
                     groups.length,
@@ -737,41 +728,6 @@ export default function View(props: VariantProps) {
                   )}
                   {globalExtra && ` ${globalExtra}`}
                 </p>
-              )}
-              {!reachList && (
-                <AreaStrip
-                  stories={stories}
-                  counts={filter.ready ? counts : null}
-                  muted={muted}
-                  onJump={jump}
-                  // The budget browser, after the nine areas (owner, 16 Dec
-                  // 2026: not in the filter bar, not at the page end).
-                  after={
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      onClick={(event) =>
-                        openBudget({ kind: "budget" }, event.currentTarget)
-                      }
-                      className={cn(
-                        styles.lift,
-                        "flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                      )}
-                    >
-                      <span className="grid size-10 place-items-center rounded-full bg-un-blue text-white">
-                        <Landmark aria-hidden className="size-5" />
-                      </span>
-                      <span className="text-sm leading-tight">
-                        <span className="block font-semibold text-un-blue-text">
-                          Or browse by budget section
-                        </span>
-                        <span className="block text-foreground/70">
-                          The same results
-                        </span>
-                      </span>
-                    </button>
-                  }
-                />
               )}
             </div>
 

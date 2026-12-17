@@ -76,6 +76,7 @@ export function useVariantSelection<T extends { id: string }>(
 }
 
 type BarProps = {
+  children?: React.ReactNode;
   options: readonly PrototypeOption[];
   groups: readonly PrototypeGroup[];
   defaultId: string;
@@ -103,6 +104,7 @@ function BarView({
   options,
   groups,
   switches = noSwitches,
+  children,
   active,
   select,
 }: BarProps & {
@@ -192,6 +194,7 @@ function BarView({
                 })}
             </div>
           ))}
+          {children}
           <SiteSwitches params={switches} />
           <SourcesToggle className="ms-auto inline-flex h-7 shrink-0 cursor-pointer items-center rounded-full px-3 text-xs whitespace-nowrap text-white/80 ring-1 ring-white/15 ring-inset hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:text-[#1b1a17]" />
         </div>

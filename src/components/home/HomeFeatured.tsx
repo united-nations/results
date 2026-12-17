@@ -5,7 +5,8 @@ import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { SectionTitle } from "@/components/look";
-import { ResultCard } from "@/components/variants/shared/card";
+import { chapterAccent } from "@/components/look/area";
+import { ResultCard, resultRowCell } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
 import { HOME_COPY, HOME_DATA } from "./sources";
@@ -27,7 +28,7 @@ export function HomeFeatured({
 }) {
   const year = edition - 2;
   return (
-    <section aria-labelledby="home-featured" className="mt-20 sm:mt-28">
+    <section aria-labelledby="home-featured" className="mt-14 sm:mt-20">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
           <SectionTitle id="home-featured" {...srcAttrs("repo", HOME_COPY)}>
@@ -44,7 +45,7 @@ export function HomeFeatured({
         </Link>
       </div>
       <ul
-        className="mt-8 grid gap-5 md:grid-cols-3"
+        className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3"
         {...srcAttrs(
           "data",
           `${HOME_DATA} featured (data/ppb-2027.json; order: data/featured-results-2027.json)`,
@@ -52,8 +53,17 @@ export function HomeFeatured({
         )}
       >
         {results.map((result) => (
-          <li key={result.id} className="grid">
+          <li
+            key={result.id}
+            className={resultRowCell}
+            style={
+              {
+                "--accent": chapterAccent(result.priority, context),
+              } as React.CSSProperties
+            }
+          >
             <ResultCard
+              featured
               result={result}
               context={context}
               edition={edition}

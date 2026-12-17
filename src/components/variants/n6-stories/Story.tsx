@@ -1,5 +1,6 @@
 "use client";
 
+import { chapterAccent } from "@/components/look/area";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import {
   useId,
@@ -52,21 +53,17 @@ const focusRing =
 /** Result cards of a chapter; "See all" opens the rest in a drawer. */
 const featuredCount = 3;
 /** Programme tiles shown before "Show all". */
-const tilePreview = 6;
+const tilePreview = 3;
 /** Beneficiary chips shown before "More" (one row at 1440). */
 const chipPreview = 3;
-/** Programme tiles shown on phones before "Show all". */
-const tilePreviewPhone = 3;
 
 function Rail({
   label,
-  color,
   actions,
   children,
   className,
 }: {
   label: string;
-  color: string;
   /** Small controls at the right of the label (sort, "See all"). */
   actions?: ReactNode;
   children: ReactNode;
@@ -82,14 +79,7 @@ function Rail({
       )}
     >
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h3 className="flex items-center gap-2 text-base font-semibold text-foreground">
-          <span
-            aria-hidden="true"
-            className="h-0.5 w-6 rounded-full"
-            style={{ background: `var(--area, ${color})` }}
-          />
-          {label}
-        </h3>
+        <h3 className={styles.sectionTitle}>{label}</h3>
         {actions}
       </div>
       <div className="min-w-0">{children}</div>
@@ -135,18 +125,17 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
           alt={photo.caption}
           width={photo.width}
           height={photo.height}
-          sizes="(min-width: 1200px) 80rem, 100vw"
-          className={cn(styles.heroImage, styles.heroPhoto)}
+          sizes="(min-width: 1100px) 1064px, 100vw"
+          className={cn(
+            styles.heroImage,
+            styles.heroPhoto,
+            story.name === "Development of Africa" && styles.africaCrop,
+          )}
           style={{ objectPosition: photo.focus }}
         />
       )}
       <span aria-hidden="true" className={styles.heroShade} />
-      <div
-        className={cn(
-          pageContainer,
-          "flex h-full flex-col justify-end pt-10 pb-10 sm:pb-9",
-        )}
-      >
+      <div className={styles.heroCopy}>
         <div
           className={cn(styles.reveal, "max-w-3xl")}
           {...revealData(shown, armed)}
@@ -160,38 +149,27 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
             {story.title}
           </h2>
           {story.headline && (
-            <p className="mt-3 max-w-3xl text-base leading-snug font-light text-white/90 sm:text-lg sm:leading-snug lg:text-xl lg:leading-snug">
+            <p className="mt-2 max-w-[36rem] text-base leading-[1.2] font-light sm:text-xl sm:leading-[1.2]">
               {story.headline}
-            </p>
-          )}
-          {story.headline && story.photo && (
-            // One plain link per priority area to its chapter of the report
-            // (the link opens the PDF at that page); a report spending figure
-            // is explained under "About these figures" (S3).
-            <p className="mt-3 text-sm text-white/80">
-              Read more about this priority area in the{" "}
-              <a
-                href={story.reportHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline decoration-white/50 underline-offset-2 hover:text-white hover:decoration-white"
-              >
-                Secretary-General’s Annual Report {priorityAreaPhotoReport.year}
-                <span className="sr-only"> (PDF, opens in a new tab)</span>
-              </a>
             </p>
           )}
         </div>
       </div>
-      {photo && (
-        <p
-          className="absolute end-4 bottom-3 max-w-[min(28rem,70%)] truncate text-end text-[0.6875rem] text-white/70 sm:end-6"
-          title={photo.caption}
-        >
-          {photo.placeAndDate ? `${photo.placeAndDate} · ` : ""}
-          {photo.credit}
-        </p>
-      )}
+      <a
+        className={styles.credit}
+        href={story.reportHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Read more about this priority area in the Secretary-General’s Annual Report ${priorityAreaPhotoReport.year} (PDF, opens in a new tab)`}
+        title={photo.caption}
+      >
+        <Info aria-hidden size={16} />
+        <span>
+          {photo.placeAndDate} {photo.credit} · Secretary-General’s Annual
+          Report {priorityAreaPhotoReport.year}
+          <span className="sr-only"> (PDF, opens in a new tab)</span>
+        </span>
+      </a>
     </div>
   );
 }
@@ -276,6 +254,7 @@ export function Story({
   const hasNotes = Boolean(reportClaim) || peacekeeping;
   const style = {
     ...areaStyle(story.name, context),
+    "--accent": chapterAccent(story.name, context),
     // The page already pads scrolling by the site header height; leave
     // room for the sentence band.
     scrollMarginTop: "4.5rem",
@@ -291,42 +270,30 @@ export function Story({
       data-story
       aria-labelledby={headingId}
       style={style}
-      className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-6 sm:pb-16")}
+      className={cn(styles.bleed, styles.band, "pt-4 pb-12 sm:pt-8 sm:pb-20")}
     >
       <Hero story={story} headingId={headingId} />
 
-      <div
-        className={cn(pageContainer, "mt-8 space-y-10 sm:mt-10 sm:space-y-12")}
-      >
+      <div className={styles.content}>
         {chips.length > 0 && (
-          <Rail
-            label="Who it serves"
-            color={story.color}
-            actions={
-              // Says what a pill does before the click (owner, 7 Dec).
-              <p className="text-xs text-foreground/60">
-                Choose a group to list its results on the whole page
-              </p>
-            }
-          >
+          <Rail label="Who it serves">
             {/* Plain buttons, not toggles: nothing is chosen while the
                 chapters show. A click sets "for" for the whole page, which
                 then lists the matching results (View.tsx). */}
             <div
               role="group"
-              aria-label="Show results for one group (filters the whole page)"
+              aria-label="Choose a group to list its results on the whole page"
               className="flex flex-wrap gap-2"
             >
-              {visibleChips.map(({ value, count }) => (
+              {visibleChips.map(({ value }) => (
                 <Chip
                   key={value}
                   // Chip is a toggle by default; this one only acts.
                   aria-pressed={undefined}
                   icon={beneficiaryIcon(value)}
-                  count={ready ? count : undefined}
                   onClick={() => onChooseWho(story.id, value)}
                   title={value}
-                  className="shrink-0"
+                  className={styles.groupChip}
                 >
                   {beneficiaryLabel(value)}
                 </Chip>
@@ -337,7 +304,7 @@ export function Story({
                   aria-expanded={moreChips}
                   onClick={() => setMoreChips((value) => !value)}
                   className={cn(
-                    "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-un-blue-text hover:underline hover:underline-offset-4",
+                    "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[var(--area-ink)] hover:underline hover:underline-offset-4",
                     focusRing,
                   )}
                 >
@@ -351,11 +318,11 @@ export function Story({
         {featured.length > 0 && (
           <Rail
             label={allIn2025 ? "Results in 2025" : "Results"}
-            color={story.color}
             actions={
               results.length > featured.length ? (
                 <ActionPill
                   variant="primary"
+                  className={styles.allResults}
                   icon={ArrowRight}
                   aria-haspopup="dialog"
                   onClick={(event) =>
@@ -367,10 +334,11 @@ export function Story({
               ) : null
             }
           >
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3.5 pt-3 md:grid-cols-2 lg:grid-cols-3">
               {featured.map((result) => (
                 <li key={result.id} className={resultRowCell}>
                   <ResultCard
+                    featured
                     result={result}
                     context={context}
                     edition={edition}
@@ -384,16 +352,17 @@ export function Story({
 
         {tiles.length > 0 && (
           <Rail
-            label="The programmes behind it"
-            color={story.color}
+            label="Programmes behind it"
+            className={styles.programmes}
             actions={
               <SortMenu
+                className={styles.sort}
                 label="Sort programmes"
                 value={sort}
                 onChange={(value) => setSort(value as Sort)}
                 options={[
-                  { value: "size", label: "most results" },
-                  { value: "money", label: "most money" },
+                  { value: "size", label: "Most Results" },
+                  { value: "money", label: "Most Money" },
                 ]}
                 align="end"
               />
@@ -402,7 +371,6 @@ export function Story({
             <ProgrammeTiles
               units={shownTiles}
               extra={shownTiles.length === tiles.length ? extraRows : []}
-              phoneLimit={allTiles ? undefined : tilePreviewPhone}
               showCounts={ready}
               year={year}
               onOpen={(unit, opener) =>
@@ -415,15 +383,11 @@ export function Story({
               }
             />
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {tiles.length > tilePreviewPhone && (
-                // A wrapper hides it: ActionPill's own display would win.
-                <div
-                  className={cn(
-                    !allTiles && tiles.length <= tilePreview && "sm:hidden",
-                  )}
-                >
+              {tiles.length > tilePreview && (
+                <div>
                   {/* Primary: the tint button would vanish on the band. */}
                   <ActionPill
+                    className={styles.allResults}
                     variant="primary"
                     aria-expanded={allTiles}
                     onClick={() => setAllTiles((value) => !value)}
@@ -441,7 +405,7 @@ export function Story({
                   aria-controls={aboutId}
                   onClick={() => setAboutOpen((value) => !value)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
+                    "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-[var(--area-ink)] hover:underline hover:underline-offset-4",
                     focusRing,
                   )}
                 >

@@ -6,19 +6,18 @@ import type { Story } from "./model";
 import styles from "./stories.module.css";
 
 /** Chapter dots in the left margin: one numbered dot per chapter in its
- * area colour; the current one grows and shows its number, the name shows
- * on hover and focus. */
+ * area colour; the current one grows and shows its number, names collapse to hover/focus labels at the first heading. */
 export function StoryNav({
   stories,
   current,
-  muted,
+  expanded,
   visible,
   onJump,
   context,
 }: {
   stories: Story[];
   current: string | null;
-  muted?: Set<string>;
+  expanded: boolean;
   visible: boolean;
   onJump: (id: string) => void;
   context: SecretariatContext;
@@ -29,6 +28,7 @@ export function StoryNav({
     <nav
       aria-label="Priority areas"
       className={styles.dots}
+      data-expanded={expanded || undefined}
       style={{ opacity: visible ? 1 : 0 }}
       inert={!visible}
     >
@@ -41,7 +41,6 @@ export function StoryNav({
                 href={`#${story.id}`}
                 aria-current={story.id === current ? "location" : undefined}
                 aria-label={story.title}
-                data-muted={muted?.has(story.id) ? "" : undefined}
                 onClick={(event) => {
                   event.preventDefault();
                   onJump(story.id);

@@ -1,7 +1,13 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { CircleDashed, Globe, MapPin, MapPinOff } from "lucide-react";
+import {
+  ArrowRight,
+  CircleDashed,
+  Globe,
+  MapPin,
+  MapPinOff,
+} from "lucide-react";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
@@ -40,6 +46,7 @@ export type ResultCardProps = {
   /** False hides the programme name in the footer, for places where a
    * heading already names the programme (the acronym and place stay). */
   showProgramme?: boolean;
+  featured?: boolean;
   /** A short line under the fact, e.g. where a search matched text the
    * card does not show. */
   note?: string | null;
@@ -77,6 +84,7 @@ export function ResultCard({
   size = "md",
   tone = "light",
   showProgramme = true,
+  featured = false,
   note,
   query,
   className,
@@ -112,7 +120,7 @@ export function ResultCard({
       <button
         ref={button}
         type="button"
-        className={cn(styles.card, className)}
+        className={cn(styles.card, featured && styles.featured, className)}
         data-size={size}
         data-tone={tone}
         data-highlight={highlight?.kind ?? "none"}
@@ -140,12 +148,15 @@ export function ResultCard({
         </span>
 
         <span id={`${id}-fact`} className={styles.fact}>
-          {label && <span className={styles.factLabel}>{label}</span>}
+          {!featured && label && (
+            <span className={styles.factLabel}>{label}</span>
+          )}
           {highlight?.kind === "figure" && (
             <FigureSummary
               figure={highlight}
               edition={edition}
-              size={size}
+              size={featured ? "sm" : size}
+              numberSize={featured ? "lg" : undefined}
               query={query}
             />
           )}
@@ -197,33 +208,39 @@ export function ResultCard({
           )}
         </span>
 
-        <span id={`${id}-meta`} className={styles.footer}>
-          {showProgramme && (
-            <span
-              className={styles.programme}
-              title={`${programme.name} · ${programme.entityName}`}
-            >
-              {programme.name}
-            </span>
-          )}
-          <span className={styles.meta}>
-            {programme.acronym && (
-              <span className={styles.acronym}>{programme.acronym}</span>
+        {featured ? (
+          <span id={`${id}-meta`} className={styles.featuredAction}>
+            Click to see more <ArrowRight aria-hidden size={16} />
+          </span>
+        ) : (
+          <span id={`${id}-meta`} className={styles.footer}>
+            {showProgramme && (
+              <span
+                className={styles.programme}
+                title={`${programme.name} · ${programme.entityName}`}
+              >
+                {programme.name}
+              </span>
             )}
-            <span
-              className={styles.where}
-              data-reach={where.kind}
-              title={oictWhereText(where) ?? undefined}
-            >
-              <PlaceIcon aria-hidden className={styles.placeIcon} />
-              <span className={styles.whereText}>{where.label}</span>
-              {/* The tooltip in words for screen readers (R8). */}
-              {oictWhereText(where) && (
-                <span className="sr-only"> ({oictWhereText(where)})</span>
+            <span className={styles.meta}>
+              {programme.acronym && (
+                <span className={styles.acronym}>{programme.acronym}</span>
               )}
+              <span
+                className={styles.where}
+                data-reach={where.kind}
+                title={oictWhereText(where) ?? undefined}
+              >
+                <PlaceIcon aria-hidden className={styles.placeIcon} />
+                <span className={styles.whereText}>{where.label}</span>
+                {/* The tooltip in words for screen readers (R8). */}
+                {oictWhereText(where) && (
+                  <span className="sr-only"> ({oictWhereText(where)})</span>
+                )}
+              </span>
             </span>
           </span>
-        </span>
+        )}
       </button>
       {!onOpen && open && (
         <ResultDetailPanel

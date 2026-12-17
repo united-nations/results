@@ -1,6 +1,7 @@
 // Server only: the small summaries the home page shows. Every number is
 // computed here from the data files the other pages use, so the browser
 // receives only the figures and a few featured results.
+import { resultTitles } from "../variants/shared/card/describe";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { m49CountryRegions } from "@/lib/m49-regions";
@@ -12,7 +13,11 @@ import {
   findBudgetEntity,
   budgetSections,
 } from "@/lib/programme-budget";
-import { resultAchievement, resultHighlight } from "@/lib/result-highlight";
+import {
+  resultAchievement,
+  resultHighlight,
+  figureValueText,
+} from "@/lib/result-highlight";
 import { homeLeads } from "@/lib/editorial-order";
 import { editorialEntries } from "@/lib/editorial-ranking";
 import { secretariatResultCounts } from "@/lib/result-counts";
@@ -27,7 +32,7 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { taggedEntities } from "@/lib/tagged-budget-results";
-import { areaColor, areaShortName } from "@/components/look/area";
+import { chapterAccent, areaShortName } from "@/components/look/area";
 import { allSecretariatMoney } from "@/components/variants/shared/money";
 import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import secretariatBudget from "../../../data/secretariat-expenditure-2025.json";
@@ -170,8 +175,36 @@ export function homeData() {
       priority,
       name,
       slug: slugify(name),
-      color: areaColor(priority, context),
+      color: chapterAccent(priority, context),
       results: areaResults,
+      previews: results
+        .filter((result) => result.priority === priority)
+        .map((result) => {
+          // Only send the displayed fact, not the underlying time series.
+          const fact = result.highlight;
+          const planned =
+            fact?.kind === "figure"
+              ? fact.valueType === "planned"
+              : fact?.type === "planned";
+          return {
+            id: result.id,
+            headline: formatBudgetHeading(resultTitles(result).title),
+            period:
+              fact && (planned || fact.year !== reportedYear)
+                ? planned
+                  ? `Target ${fact.year}`
+                  : String(fact.year)
+                : undefined,
+            value:
+              fact?.kind === "figure"
+                ? figureValueText(fact, fact.value)
+                : undefined,
+            detail:
+              fact?.kind === "figure"
+                ? [fact.label, fact.qualifier].filter(Boolean).join(" · ")
+                : fact?.text,
+          };
+        }),
       photo: {
         src: photo.src,
         alt: photo.caption,

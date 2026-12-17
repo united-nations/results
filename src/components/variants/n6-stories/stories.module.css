@@ -35,34 +35,45 @@
 
 /* ---------- Chapter hero ---------- */
 
-/* Inset photo frame: at most 80rem wide (the photos are soft beyond), and
-   with room for the chapter dots at the left from 1200px. */
+.hero,
+.content {
+  width: min(calc(100% - 2rem), 66.5rem);
+  margin-inline: auto;
+}
 .hero {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  width: 100%;
-  margin-inline: auto;
-  /* A wide band (at most 304px high), not the full photo: the one large
-   * picture of the area on this page (the home page has the tile). */
-  height: clamp(16rem, 24vw, 19rem);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(20rem, 35.3vw, 23.5rem);
   background: var(--area);
+  border-radius: 20px 20px 10px 10px;
   color: white;
 }
-
-@media (min-width: 640px) {
-  .hero {
-    width: calc(100% - 2rem);
-    border-radius: 1rem;
-  }
+.heroCopy {
+  padding: 4rem clamp(1.25rem, 3vw, 1.875rem) 2.375rem;
+  text-shadow: 0 2px 6px #0008;
 }
-
-@media (min-width: 1200px) {
-  .hero {
-    width: min(100% - 10rem, 80rem);
-  }
+.credit {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem;
+  font-size: 0.6875rem;
 }
-
+.credit span {
+  display: none;
+}
+.credit:is(:hover, :focus-visible) span {
+  display: block;
+}
+.credit:is(:hover, :focus-visible) {
+  background: #000d;
+}
 .heroImage {
   position: absolute;
   inset: 0;
@@ -74,25 +85,28 @@
   object-position: 50% 30%;
 }
 
+@media (min-width: 900px) {
+  .africaCrop {
+    scale: 1.34;
+    transform-origin: 19% 40%;
+  }
+}
 .heroShade {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(
-      to top,
-      rgb(0 0 0 / 0.88) 0%,
-      rgb(0 0 0 / 0.72) 28%,
-      rgb(0 0 0 / 0.3) 58%,
-      rgb(0 0 0 / 0.3) 100%
-    ),
-    linear-gradient(
-      to right,
-      color-mix(in oklab, var(--area) 35%, transparent),
-      transparent 55%
-    );
+  background: linear-gradient(
+    to top,
+    #000f,
+    rgb(0 0 0 / 0.56) 23%,
+    transparent 67%
+  );
 }
-
+@media (max-width: 640px) {
+  .heroShade {
+    background: linear-gradient(to top, #000f, #0009 50%, transparent);
+  }
+}
 /* ---------- Reveal on scroll ---------- */
 
 /* Visible by default (no JS, print, find-in-page); hidden only while the
@@ -135,13 +149,6 @@
 
 /* ---------- Cards and tiles ---------- */
 
-/* The page is white, as mandates.un.org (owner, 10 Dec 2026; the tinted
-   version, ?bg=tint, was removed on 15 Dec 2026): no chapter bands; the
-   chapters are set apart by the hero photo and space. Cards and tiles are
-   white with a hairline (16% ink, V2 C3) and the soft card shadow; on
-   hover the edge takes the area colour and the card lifts (card.module.css
-   reads these variables). The area colour stays in the card bar, the
-   hero, the dots and the charts. */
 .root {
   --card-surface: white;
   --card-edge: color-mix(in oklab, var(--foreground) 16%, transparent);
@@ -151,11 +158,100 @@
 
 /* ---------- Chapter band, chips, tiles ---------- */
 
-/* A chapter: no background of its own (white page). */
 .band {
-  background: transparent;
+  background: color-mix(in srgb, var(--accent) 11%, #faf9f7);
 }
-
+.content {
+  margin-top: clamp(2rem, 5vw, 3.875rem);
+}
+.content > * + * {
+  margin-top: 3.5rem;
+}
+.sectionTitle {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.sectionTitle::after {
+  display: block;
+  content: "";
+  margin-top: 5px;
+  width: 37px;
+  height: 2px;
+  background: var(--accent);
+}
+.band .groupChip {
+  background: white;
+  border: 0;
+  box-shadow: 0 3px 5px #0000000a;
+  font-size: 0.75rem;
+  min-height: 36px;
+  padding-inline: 1rem;
+  max-width: 100%;
+  white-space: normal;
+}
+.band .groupChip svg {
+  color: var(--area-ink);
+  width: 18px;
+  height: 18px;
+}
+.band .groupChip:hover {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.band .allResults {
+  background: var(--accent);
+  color: white;
+  min-height: 31px;
+  padding: 0.25rem 0.875rem;
+  font-size: 1rem;
+}
+.band .allResults:hover,
+.band .programmeCard:hover {
+  background: var(--area-strong);
+}
+.programmes > div:first-child {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.programmes .sort {
+  align-self: flex-end;
+  color: var(--area-ink);
+  font-size: 1rem;
+}
+.sort strong {
+  color: inherit;
+  text-decoration: underline;
+}
+.band .programmeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.125rem;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  padding: 25px 30px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: white;
+  text-align: start;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.18;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.programmeAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid;
+  border-radius: 5px;
+  padding: 5px 11px;
+  min-height: 31px;
+  font-size: 0.75rem;
+}
 .programmeTile {
   position: relative;
   overflow: hidden;
@@ -216,7 +312,7 @@
     display: block;
     position: fixed;
     z-index: 30;
-    left: max(1rem, calc((100% - 80rem) / 2 - 3.5rem));
+    left: max(1rem, calc((100% - 66.5rem) / 2 - 8.5rem));
     top: calc(50% + var(--site-header-height, 0px) / 2);
     transform: translateY(-50%);
     transition: opacity 300ms ease-out;
@@ -229,7 +325,7 @@
   align-items: center;
   justify-content: center;
   width: 2rem;
-  height: 1.75rem;
+  height: 1.84rem;
   border-radius: 999px;
   outline-offset: 2px;
 }
@@ -260,8 +356,41 @@
   background: var(--area-ink);
 }
 
-.dotLink[data-muted] .dotMark {
-  opacity: 0.3;
+/* Keep labels within the left margin on wide screens. */
+.dots[data-expanded] {
+  left: max(0.5rem, calc((100% - 66.5rem) / 2 - 15rem));
+  max-height: calc(100dvh - var(--site-header-height, 4rem) - 6rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.96);
+}
+.dots[data-expanded] .dotLink {
+  justify-content: flex-start;
+  width: 13.5rem;
+  min-height: 1.84rem;
+  height: auto;
+}
+.dots[data-expanded] .dotMark {
+  margin-inline: 0.5rem;
+  flex-shrink: 0;
+}
+.dots[data-expanded] .dotLabel {
+  position: static;
+  pointer-events: auto;
+  transform: none;
+  opacity: 1;
+  background: none;
+  color: var(--foreground);
+  padding: 0.25rem;
+  line-height: 1.25;
+  white-space: normal;
+}
+.dots[data-expanded] .dotLabel span {
+  display: none;
+}
+.dots[data-expanded] .dotLink:hover {
+  background: var(--area-tint);
 }
 
 .dotLabel {
