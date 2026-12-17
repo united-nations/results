@@ -38,12 +38,14 @@ import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
 import { searchMatch, unitDisplayName, type Story } from "./model";
+import { achievedCount, achievementOrder } from "../shared/card";
+import { ResultLink } from "../shared/card/ResultLink";
+import styles from "../shared/card/card.module.css";
 import {
-  ResultCard,
-  achievedCount,
-  achievementOrder,
-  resultRowCell,
-} from "../shared/card";
+  areaShortName,
+  areaStyle,
+  chapterAccent,
+} from "@/components/look/area";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
@@ -173,7 +175,7 @@ function Facts({
   ].filter((note): note is string => Boolean(note));
   return (
     <div>
-      <PanelFacts>
+      <PanelFacts className={styles.programmeFacts}>
         <PanelFact
           label={
             forOffice
@@ -459,26 +461,21 @@ function ProgrammePanelBody({
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
   const isOffice = !onOpenOffice;
-  const section = unit.section ? `Section ${unit.section.number}` : null;
+  const accent = chapterAccent(story.name, context);
+  const palette = { ...areaStyle(story.name, context), "--area": accent };
   return (
     <Drawer
+      programme
+      eyebrow={areaShortName(story.name, context).toUpperCase()}
       open
       onClose={onClose}
       onBack={onBack}
       backLabel={backLabel}
       trail={trail}
       returnFocus={returnFocus}
-      level={[
-        unit.subprogrammeId && unit.number !== undefined
-          ? `Subprogramme ${unit.number}`
-          : "Office",
-        section,
-      ]
-        .filter(Boolean)
-        .join(" · ")}
       share={share}
       title={unitDisplayName(unit)}
-      color={story.color}
+      color={accent}
       subtitle={
         unit.subprogrammeId ? (
           <p>
@@ -490,88 +487,84 @@ function ProgrammePanelBody({
         ) : undefined
       }
     >
-      <PanelSections>
-        {!file.entity && <TextState {...file} />}
-        <Facts
-          unitMoney={unitMoney}
-          office={office}
-          noMoney={noMoney}
-          peacekeeping={peacekeeping}
-          unit={unit}
-          edition={edition}
-          budget={budget}
-          mandates={mandates}
-        />
-        <PanelSection
-          id="programme-results"
-          question="Selected results"
-          hint={
-            results.length === unit.results.length
-              ? `${resultCountText(results.length)} · ${achievedCount(results).toLocaleString("en")} achieved in ${edition - 2}`
-              : `${results.length.toLocaleString("en")} of ${resultCountText(unit.results.length)} match`
-          }
-        >
-          {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
+      <div className={styles.panel} style={palette}>
+        <PanelSections className={styles.resultSections}>
+          {!file.entity && <TextState {...file} />}
+          <Facts
+            unitMoney={unitMoney}
+            office={office}
+            noMoney={noMoney}
+            peacekeeping={peacekeeping}
+            unit={unit}
+            edition={edition}
+            budget={budget}
+            mandates={mandates}
+          />
+          <PanelSection
+            id="programme-results"
+            question="Selected results"
+            hint={
+              results.length === unit.results.length
+                ? `${resultCountText(results.length)} · ${achievedCount(results).toLocaleString("en")} achieved in ${edition - 2}`
+                : `${results.length.toLocaleString("en")} of ${resultCountText(unit.results.length)} match`
+            }
+          >
+            {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
               about 4 results per programme, not all its work. */}
-          <p className="mb-4 text-[length:var(--panel-meta)] text-muted-foreground">
-            The programme budget reports a few results for each programme.
-          </p>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {results.map((result) => (
-              <li
-                key={result.id}
-                data-nav-key={`result:${result.id}`}
-                className={resultRowCell}
-              >
-                <ResultCard
-                  result={result}
-                  context={context}
-                  edition={edition}
-                  onOpen={openResult}
-                  showProgramme={false}
-                  note={query ? searchMatch(result, query).note : null}
-                  query={query}
-                />
-              </li>
-            ))}
-          </ul>
-        </PanelSection>
-        {isOffice && file.entity && (
-          <OfficeBackground
-            key={`background-${unit.key}`}
-            entity={file.entity}
-            query={query}
-          />
-        )}
-        <Aims key={`aims-${unit.key}`} contents={contents} query={query} />
-        {onOpenOffice && (
-          <PanelSection question="Who runs it?">
-            <PanelText>
-              <p>
-                {unit.subprogrammeId
-                  ? `Subprogramme ${unit.number} of the ${unit.entity.name}.`
-                  : `Run by the ${unit.entity.name}.`}
-              </p>
-            </PanelText>
-            <PanelLinks>
-              <PanelLink onClick={onOpenOffice}>About {acronym}</PanelLink>
-            </PanelLinks>
+            <p className="mb-4 text-[length:var(--panel-meta)] text-muted-foreground">
+              The programme budget reports a few results for each programme.
+            </p>
+            <ul className={styles.related}>
+              {results.map((result) => (
+                <li key={result.id} data-nav-key={`result:${result.id}`}>
+                  <ResultLink
+                    result={result}
+                    onOpen={openResult}
+
+                    note={query ? searchMatch(result, query).note : null}
+                    query={query}
+                  />
+                </li>
+              ))}
+            </ul>
           </PanelSection>
-        )}
-        {onOpenOffice ? (
-          <OfficeEvaluationsPointer
-            key={`evaluations-${unit.entity.id}`}
-            entityId={unit.entity.id}
-            office={acronym}
-            onOpenOffice={onOpenOffice}
-          />
-        ) : (
-          <OfficeEvaluations
-            key={`evaluations-${unit.entity.id}`}
-            entityId={unit.entity.id}
-          />
-        )}
-      </PanelSections>
+          {isOffice && file.entity && (
+            <OfficeBackground
+              key={`background-${unit.key}`}
+              entity={file.entity}
+              query={query}
+            />
+          )}
+          <Aims key={`aims-${unit.key}`} contents={contents} query={query} />
+          {onOpenOffice && (
+            <PanelSection question="Who runs it?">
+              <PanelText>
+                <p>
+                  {unit.subprogrammeId
+                    ? `Subprogramme ${unit.number} of the ${unit.entity.name}.`
+                    : `Run by the ${unit.entity.name}.`}
+                </p>
+              </PanelText>
+              <PanelLinks>
+                <PanelLink onClick={onOpenOffice}>About {acronym}</PanelLink>
+              </PanelLinks>
+            </PanelSection>
+          )}
+          {onOpenOffice ? (
+            <OfficeEvaluationsPointer
+              key={`evaluations-${unit.entity.id}`}
+              entityId={unit.entity.id}
+              office={acronym}
+              onOpenOffice={onOpenOffice}
+            />
+          ) : (
+            <OfficeEvaluations
+              key={`evaluations-${unit.entity.id}`}
+              entityId={unit.entity.id}
+            />
+          )}
+        </PanelSections>
+      </div>
     </Drawer>
   );
 }

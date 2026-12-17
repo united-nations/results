@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { SiteHeader as SharedHeader } from "@un-eosg/ui/components/site-header";
-import { siteConfig } from "@/lib/site-config";
+import { pageContainer, siteConfig } from "@/lib/site-config";
 import { withBasePath } from "@/lib/paths";
 
 export function SiteHeader({
@@ -57,7 +57,7 @@ export function SiteHeader({
         mobileMenuLabel="Open navigation menu"
         emblemPlacement="outboard"
         transparency="low"
-        containerClassName="max-w-6xl px-4 sm:px-8 lg:px-16"
+        containerClassName={pageContainer}
         className="any-pointer-coarse:[&_button[aria-haspopup=menu]]:size-11"
       >
         {children}
