@@ -78,7 +78,8 @@ Shared parts in `src/components/variants/shared/`:
   all funding sources (or the regular budget where offered). An office counts
   its whole budget line; programmes with results get their own share and the
   rest is "reported for the office as a whole". CHF (ITC) is converted to
-  USD at the UN budget rate (0.7737 CHF per USD, A/80/480), as Open UN does.
+  USD at the rate the budget applies to 2025 expenditure (0.8322 CHF per
+  USD, A/81/6 (Sect. 13), table 13.5, footnote a), as Open UN does.
   Peacekeeping operations are not included. Nothing is shown as $0.
   `scope.ts` holds the money scope labels used site-wide (`moneyScope.all`,
   `.results`, `.matching`, `.ceb`); "reported only for the whole office"

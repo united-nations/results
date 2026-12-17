@@ -40,7 +40,7 @@ import {
 /** 2025 expenditure by funding source, in US dollars. */
 export type Money = {
   /** All sources in US dollars (ITC's Swiss francs as their equivalent at
-   * the UN budget rate). */
+   * the rate of the budget document). */
   usd: number;
   regular: number;
   otherAssessed: number;
@@ -105,7 +105,7 @@ export function subtractMoney(a: Money, b: Money): Money {
 
 /** One allocation of the expenditure data as Money, in US dollars only.
  * ITC's Swiss francs are already in `amount` and `extrabudgetary` as their
- * US dollar equivalent at the UN budget rate (`chf.usdEquivalent`, from
+ * US dollar equivalent at the rate of the budget document (`chf.usdEquivalent`, from
  * the source): no second conversion. The source rate must be the rate of
  * chf-rate.ts (the note on the page names it). */
 export function allocationMoney(allocation: {

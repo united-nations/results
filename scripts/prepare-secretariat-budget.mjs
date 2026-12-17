@@ -8,11 +8,13 @@ import { sameProgrammeRow } from "./lib/budget-row-match.mjs";
 // The Open UN input is pinned: read with `git show <commit>:<path>` from the
 // Open UN repository (default ../open; its working tree may hold newer,
 // unrelated changes), and its sha256 must equal the pinned value.
-// b53340e is the newest commit of Open UN main that changes this file.
+// 0594235 (17 Dec 2026, financial-data-v1.11) was the newest commit of Open
+// UN main that changed this file when it was pinned. Check
+// `git log origin/main -- <path>` in Open UN before relying on that.
 const sourcePin = {
-  commit: "b53340e95fd2d3164ea7381e7e4c4bffbc706f88",
+  commit: "0594235ba750a6f404f48afc6871681cc93017e9",
   path: "public/data/budget-ppb-expenditure-2025.json",
-  sha256: "d55341e8c6a6486e8e96e817831da7e15e0df2ede71efb9952e70e5983392d54",
+  sha256: "fad705753e11bf5e627cc8454fb0a7cf874b8f984c4e04a9df9afbbbeb1ab760",
 };
 const [openRoot = "../open"] = process.argv.slice(2);
 const sourcePath = sourcePin.path;
@@ -79,12 +81,13 @@ const descendants = (node) =>
     child,
     ...descendants(child),
   ]);
-// ITC reports its extrabudgetary spending in Swiss francs. The source
-// (Open UN b53340e) gives the printed CHF amount and its US dollar
-// equivalent at the UN budget rate (CHF 0.7737 per USD, A/80/480, para. 4);
-// the expenditure values (`extrabudgetary`, `amount`) already hold that
-// US dollar equivalent. The site shows `amount` as US dollars and never
-// converts the francs again.
+// ITC reports its extrabudgetary spending in Swiss francs. The source gives
+// the printed CHF amount and its US dollar equivalent at the rate that the
+// budget document applies to the same year's expenditure (CHF 0.8322 per
+// USD for 2025, A/81/6 (Sect. 13), table 13.5, footnote a); the expenditure
+// values (`extrabudgetary`, `amount`) already hold that US dollar
+// equivalent. The site shows `amount` as US dollars and never converts the
+// francs again.
 const chfOf = (node) => {
   const { amount, usdEquivalent, chfPerUsd, rateYear } = node.chf;
   for (const [name, value] of Object.entries({ amount, usdEquivalent }))
@@ -177,7 +180,8 @@ const snapshot = {
   source: {
     file: sourcePath,
     sha256: createHash("sha256").update(bytes).digest("hex"),
-    release: source.meta.source.url,
+    commit: sourcePin.commit,
+    release: source.meta.source.release,
     document: source.meta.documentUrl,
   },
   fundingSources,

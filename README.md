@@ -88,12 +88,16 @@ Secretariat amounts use Open UN's **2025 programme-budget expenditure**, includi
 regular budget (RB), other assessed (OA) and extrabudgetary (XB), from
 `public/data/budget-ppb-expenditure-2025.json` of Open UN. Refresh the
 local snapshot with `node scripts/prepare-secretariat-budget.mjs ../open`; it reads
-the file at the pinned Open UN commit `b53340e` with `git show` (not the working
-tree), checks its sha256, writes `data/secretariat-expenditure-2025.json` and
-records the source digest and release. ITC prints its extrabudgetary spending
-in Swiss francs; the source gives its US dollar equivalent at the UN budget rate
-(CHF 0.7737 per USD, A/80/480), already in the amounts (`chf.usdEquivalent`).
-The site shows that amount as US dollars and does not convert again.
+the file at the pinned Open UN commit `0594235` (financial-data-v1.11) with
+`git show` (not the working tree), checks its sha256, writes
+`data/secretariat-expenditure-2025.json` and records the source commit, digest
+and release. ITC prints its extrabudgetary spending in Swiss francs; the source
+gives its US dollar equivalent at the rate the budget applies to 2025
+expenditure (CHF 0.8322 per USD, A/81/6 (Sect. 13), table 13.5, footnote a),
+already in the amounts (`chf.usdEquivalent`). The site shows that amount as US
+dollars and does not convert again. The resident coordinator system counts its
+special purpose trust fund spending (net of the regular-budget grant, which is
+counted once) as extrabudgetary, as Open UN does; Section 1 includes it.
 Priority and section headings have no money total. Section headings show names
 without numbers. Money is shown on lower-level group headings and counted once per financial allocation,
 regardless of card count. Missing funding rows remain unreported, and partially

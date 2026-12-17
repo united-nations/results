@@ -10,12 +10,13 @@ export const budgetFundingSources = [
 export type BudgetFundingSource = (typeof budgetFundingSources)[number];
 export type BudgetFundingValues = Partial<Record<BudgetFundingSource, number>>;
 /** ITC's extrabudgetary spending as printed in Swiss francs, and its US
- * dollar equivalent at the UN budget rate. The allocation's `amount` and
+ * dollar equivalent at the rate the budget document applies to that
+ * year's expenditure. The allocation's `amount` and
  * `extrabudgetary` already hold `usdEquivalent`: never convert again. */
 export type BudgetChf = {
   amount: number;
   usdEquivalent: number;
-  /** CHF per US dollar (UN budget rate of `rateYear`). */
+  /** CHF per US dollar, for the expenditure of `rateYear`. */
   chfPerUsd: number;
   rateYear: number;
 };

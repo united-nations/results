@@ -59,7 +59,7 @@ test("OCHA subprogramme 2 and ECA subprogramme 3 show all printed sources", () =
 // not know shows up here as a new gap.
 const knownGaps = new Map([
   [
-    "section-15~section-wide-allocations~2020-2025-programmatic-structure~reduced-spatial-inequality-and-poverty-in-communities-across",
+    "section-15~section-wide-allocations~2020-2025-programmatic-structure~reduced-spatial-inequality-and-poverty-in-communitie-ce8b915",
     "A/81/6 (Sect. 15), p. 37: subprogramme 1 of the 2020–2025 structure; the results data has no subprogramme of that name (its subprogramme 1 is the 2026–2029 one).",
   ],
   [
@@ -71,7 +71,7 @@ const knownGaps = new Map([
     "A/81/6 (Sect. 14): part of executive direction and management, which Open UN numbers 1 like a subprogramme; not a subprogramme of the programme of work.",
   ],
   [
-    "section-14~section-wide-allocations~executive-direction-and-management~united-nations-scientific-committee-on-the-effects-of-atomic",
+    "section-14~section-wide-allocations~executive-direction-and-management~united-nations-scientific-committee-on-the-effects-o-22ba08a",
     "A/81/6 (Sect. 14): UNSCEAR under executive direction and management, numbered 2 by Open UN; not a subprogramme of the programme of work.",
   ],
 ]);
@@ -143,7 +143,7 @@ test("every printed subprogramme row of an office is bound to the subprogramme w
       (id) =>
         !id.startsWith("section-23~") &&
         id !==
-          "section-3~special-political-missions~cluster-ii~analytical-support-and-sanctions-monitoring-team-pursuant-to",
+          "section-3~special-political-missions~cluster-ii~analytical-support-and-sanctions-monitoring-team-pur-63c0b13",
     ),
     [],
   );
@@ -219,16 +219,19 @@ test("the money link opens the subprogramme's regular-budget row (F6)", async ()
   // The regular-budget row (p. 81), not the "Programme of work" above it.
   assert.match(
     eca.href,
-    /technology-innovation-connectivity-and-infrastructure-develo$/,
+    /technology-innovation-connectivity-and-infrastructur-37b53dd$/,
   );
   // Rows of two subprogrammes still open their common parent.
   const both = openBudgetLink(snapshot, [
     ...snapshot.subprogrammes["ocha:27-sp-2"].nodeIds,
     ...snapshot.subprogrammes["ocha:27-sp-3"].nodeIds,
   ]);
-  assert.equal(
-    both.label,
-    "Office for the Coordination of Humanitarian Affairs",
+  // Since the Open UN pin of 17 Dec 2026, both rows of each OCHA subprogramme sit under
+  // OCHA's "Programme of work".
+  assert.equal(both.label, "Programme of work");
+  assert.match(
+    both.href,
+    /office-for-the-coordination-of-humanitarian-affairs~programme-of-work$/,
   );
   // R3: same-numbered subprogrammes of two offices, and two entries of
   // one office with the same number, open a common parent.
