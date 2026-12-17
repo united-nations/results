@@ -25,7 +25,7 @@ Each subtab has its own URL:
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
 - `/secretariat/deliverables/` — numerical and narrative deliverables.
 - `/system/organizations/` — organizations with their reports and plans (with their results on the `extended` profile); `/system/` and the legacy `/un-system/` open this view.
-- `/system/country-teams/` — country-team results frameworks and reported indicators.
+- `/system/country-teams/` — country-team plans on UN INFO (map and side panel); reported indicators on the `extended` profile.
 
 ## Run locally
 
@@ -199,31 +199,36 @@ to UN INFO, Open UN and UNSDG.
 The standalone Evaluations view is disabled: it has no public route, navigation
 item or mounted component. Its implementation in
 `src/components/SystemEvaluations.tsx` and supporting resources/data remain
-available for future use. Evaluation links within country-framework sidebars
-remain part of those frameworks.
-Country-framework sidebars list all available verified
-reports, grouped by the country's latest framework and previous periods, with
-cover-preview placeholders. Financial period selection does not hide reports.
-They also link to the complete UNSDG listing.
-Discovery and period-matching evidence are described in `docs/uninfo-methodology.md`.
-The country map uses pale framework-coverage shading with proportional
-blue expenditure circles styled after Open UN, using the same colours for single
-and shared frameworks. Each circle shows reported expenditure
-for calendar 2025; hover to see the annual USD amount. Shared country-team
-workspaces have one joint circle rather than duplicated country totals. The page
-no longer compares UN INFO expenditure with all UN system expenditure (owner,
-10 Dec 2026); the payload keeps those values (see `docs/uninfo-methodology.md`).
-`python/09-fetch_uninfo_annual.py --years 2025` refreshes the annual raw
-observations; `python/11-export_uninfo_annual.py --year 2025` creates
-`public/data/uninfo/annual-expenditure-2025.json`. The CEB function input is kept
-at `data/system-function-expenditure-2025.json`; the published country-team
-benchmark is in `data/un-country-team-spending.json`. See `docs/uninfo-methodology.md`
-for source definitions, the annual processing commands and coverage limitations.
-Country sidebars focus on expenditure for the selected framework period. A
-country/shared-framework overview and every strategic priority, outcome and
-output retain their headline expenditure figures and bars, without detailed
-financial breakdowns. Missing metrics remain unreported. All money on the system page uses
-`formatBudget` from `@un-eosg/ui/format-budget`, matching Open UN.
+available for future use.
+
+**Country teams** (`/system/country-teams/`) shows, on the public profile, one
+view: a map of the countries and territories with a UN country team plan on
+UN INFO (one colour; stripes for a plan for several countries, the Caribbean
+and the Pacific), region chips, a country search and a side panel per
+country. The panel gives the plan's kind and years (and says when the latest
+plan has ended and UN INFO publishes no later one), the period choice, the
+places where the team reports its results (UN INFO, UNSDG, the team website),
+a small preview of the framework (priorities, outcomes, output counts) and a
+link to the plan on UN INFO. The page shows no money (owner, 15 Dec 2026);
+the indicator cards ("Full detail") and the evaluation links are on the
+`extended` profile only. The data is the plan snapshot in
+`data/uninfo/plans/raw/` (`python/08-fetch_uninfo.py`), exported by
+`python/10-export_uninfo_json.py` to `public/data/uninfo/plans/`. A UN INFO
+workspace can list more countries than its plan is for (one Resident
+Coordinator for Mauritius and Seychelles, or for Malaysia, Brunei Darussalam
+and Singapore); `data/uninfo/plan-scope.json` records, after review, the
+countries of each plan of such a workspace. Brunei Darussalam and Singapore
+have no plan of their own: the map and the search say that the team in
+Malaysia covers them, and they are not counted. Reporting links are in
+`src/components/country-teams/reporting-links.json`. See
+`docs/uninfo-methodology.md`.
+
+The annual UN INFO expenditure (`python/09-fetch_uninfo_annual.py --years 2025`,
+`python/11-export_uninfo_annual.py --year 2025`,
+`public/data/uninfo/annual-expenditure-2025.json`), the CEB function input
+(`data/system-function-expenditure-2025.json`) and the published country-team
+benchmark (`data/un-country-team-spending.json`) are kept but not shown; the
+download reads only the workspaces without a plan from the annual file.
 
 The Country teams main page also offers one card per published indicator across
 six frameworks: Kenya, Nepal, Ukraine, Afghanistan, Colombia and the shared
