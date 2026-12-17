@@ -124,7 +124,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
           alt={photo.caption}
           width={photo.width}
           height={photo.height}
-          sizes="(min-width: 1200px) 80rem, 100vw"
+          sizes="(min-width: 1100px) 66.5rem, 100vw"
           className={cn(
             styles.heroImage,
             styles.heroPhoto,

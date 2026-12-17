@@ -41,11 +41,7 @@ import { searchMatch, unitDisplayName, type Story } from "./model";
 import { achievedCount, achievementOrder } from "../shared/card";
 import { ResultLink } from "../shared/card/ResultLink";
 import styles from "../shared/card/card.module.css";
-import {
-  areaShortName,
-  areaStyle,
-  areaColor,
-} from "@/components/look/area";
+import { areaShortName, areaStyle, areaColor } from "@/components/look/area";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
@@ -461,8 +457,6 @@ function ProgrammePanelBody({
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
   const isOffice = !onOpenOffice;
-  const accent = areaColor(story.name, context);
-  const palette = { ...areaStyle(story.name, context), "--area": accent };
   return (
     <Drawer
       programme
@@ -475,7 +469,7 @@ function ProgrammePanelBody({
       returnFocus={returnFocus}
       share={share}
       title={unitDisplayName(unit)}
-      color={accent}
+      color={areaColor(story.name, context)}
       subtitle={
         unit.subprogrammeId ? (
           <p>
@@ -487,7 +481,7 @@ function ProgrammePanelBody({
         ) : undefined
       }
     >
-      <div className={styles.panel} style={palette}>
+      <div className={styles.panel} style={areaStyle(story.name, context)}>
         <PanelSections className={styles.resultSections}>
           {!file.entity && <TextState {...file} />}
           <Facts
