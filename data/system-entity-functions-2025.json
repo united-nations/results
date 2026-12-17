@@ -1,7 +1,7 @@
 {
   "year": 2025,
-  "totalSpending": 64396743592.987045,
-  "source": "https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/function-expenses.json",
+  "totalSpending": 64580424634.987045,
+  "source": "https://github.com/united-nations/transparency/blob/750f628e89636f15ab4166837aa0d01e17da3b43/public/data/function-expenses.json",
   "cebSource": "https://unsceb.org/statistics/expenses-by-function/",
   "downloadUrl": "https://unsceb.org/assets/data/FS/expenses_sub_agency.csv",
   "functions": [
@@ -9,29 +9,29 @@
       "key": "development",
       "label": "Development Assistance",
       "description": "Activities supporting development in UN programme countries.",
-      "spending": 22526462044.308567,
-      "share": 0.34980747142564755
+      "spending": 22710143086.308567,
+      "share": 0.3516567630929626
     },
     {
       "key": "humanitarian",
       "label": "Humanitarian Assistance",
       "description": "Activities to save lives, alleviate suffering and protect human dignity during emergencies and their aftermath.",
       "spending": 25100379970.310097,
-      "share": 0.38977716216451025
+      "share": 0.3886685495206814
     },
     {
       "key": "peace",
       "label": "Peace Operations",
       "description": "United Nations peacekeeping operations and special political missions.",
       "spending": 7690955039.89,
-      "share": 0.11943080675786785
+      "share": 0.1190911190714493
     },
     {
       "key": "global",
       "label": "Global Agenda and Specialised Assistance",
       "description": "Global and regional activities outside the other functions, and support for sustainable development in non-programme countries.",
       "spending": 9078946538.478378,
-      "share": 0.14098455965197434
+      "share": 0.1405835683149066
     }
   ],
   "entities": {
@@ -111,6 +111,12 @@
       "primaryFunction": "global",
       "spending": {
         "global": 14344400
+      }
+    },
+    "ITC": {
+      "primaryFunction": "development",
+      "spending": {
+        "development": 183681042
       }
     },
     "ITLOS": {

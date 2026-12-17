@@ -68,10 +68,24 @@ test("scope: CEB expenditure joins where CEB has a row; else one sentence", () =
     "ESCAP",
     "ESCWA",
     "UNCTAD",
-    "ITC",
     "UNIDIR",
+    "UNRISD",
   ])
     assert.equal(byCode.get(code).ceb, "secretariat", code);
+  // ITC reports to CEB in its own row (agency code ITC), not in the UN
+  // Secretariat row; its 2025 data came with the CEB release of November
+  // 2026.
+  assert.equal(byCode.get("ITC").ceb, "own");
+  assert.ok(byCode.get("ITC").spending > 0);
+  // Seven organizations report their amounts by Goal as budget (CEB BUD).
+  assert.deepEqual(
+    snapshot.entities
+      .filter((entity) => entity.goalAmounts === "budget")
+      .map((entity) => entity.code),
+    ["ILO", "IOM", "ITU", "UNCDF", "WFP", "WIPO", "WMO"],
+  );
+  // A tie for the largest Goal amount: no main Goal (ICAO, eight Goals).
+  assert.equal(byCode.get("ICAO").primarySdg, 0);
   for (const code of ["IMF", "World Bank"])
     assert.equal(byCode.get(code).ceb, "not-reported", code);
   // The directory and the rows that left the page add up to all of CEB.

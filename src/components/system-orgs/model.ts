@@ -154,8 +154,15 @@ const categoryLooks: Record<
     icon: Shapes,
     short: "Other entities",
     one: "Other entity",
+    definition: "Other UN bodies and offices, each with its own mandate.",
+  },
+  "Other Bodies": {
+    color: "#7a5c3e",
+    icon: Users,
+    short: "Other bodies",
+    one: "Other body",
     definition:
-      "Other UN bodies, offices and joint programmes, each with its own mandate.",
+      "Bodies that report to the Economic and Social Council (UN System Chart: Other Bodies and Committees).",
   },
   "Research and Training": {
     color: "#b03a5b",
@@ -289,7 +296,8 @@ export function toneStyle(color: string): ToneStyle {
 
 /** One group of organizations: a Goal or a type of organization.
  * `members`, largest 2025 expenditure first (CEB data; no amounts show):
- * for a Goal every organization that reports expenditure on it to CEB,
+ * for a Goal every organization that reports expenditure (or budget) on
+ * it to CEB,
  * ordered by its expenditure on that Goal; for a type its members in the
  * UN System Chart, ordered by their total expenditure. */
 export type Group = {
@@ -395,13 +403,15 @@ export function entitySearchText(entity: Entity) {
 /** All organizations, A–Z by the title on the card. */
 export const entities = [...snapshot.entities].sort(byTitle);
 
-/** "21 organizations report expenditure on this Sustainable Development
- * Goal" (the membership rule, in words) or "8 organizations" for a type. */
+/** "21 organizations report expenditure or budget for this Sustainable
+ * Development Goal" (the membership rule, in words; seven organizations
+ * report budget by Goal, entities[].goalAmounts) or "8 organizations" for
+ * a type. */
 export function countPhrase(group: Group) {
   const count = group.members.length;
   const noun = count === 1 ? "organization" : "organizations";
   if (group.lens === "system") return `${count} ${noun}`;
-  return `${count} ${noun} ${count === 1 ? "reports" : "report"} expenditure on this Sustainable Development Goal`;
+  return `${count} ${noun} ${count === 1 ? "reports" : "report"} expenditure or budget for this Sustainable Development Goal`;
 }
 
 /** Organizations without their own CEB expenditure row (entities[].ceb,

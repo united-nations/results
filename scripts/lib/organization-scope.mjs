@@ -14,19 +14,31 @@ export const mergedInto = {
 /** Organizations without their own CEB row, and why. Every organization
  * of the scope without a CEB row must be here; the script throws else. */
 export const noCebRow = {
-  // Their expenditure is inside the CEB row "UN Secretariat".
+  // Their expenditure is inside the CEB row "UN Secretariat". UNIDIR
+  // and UNRISD report as UN sub-agencies (UN-UNIDIR, UN-UNRISD), which
+  // Open UN adds to the UN Secretariat row.
   ECA: "secretariat",
   ECE: "secretariat",
   ECLAC: "secretariat",
   ESCAP: "secretariat",
   ESCWA: "secretariat",
   UNCTAD: "secretariat",
-  ITC: "secretariat",
   UNIDIR: "secretariat",
+  UNRISD: "secretariat",
   // Not in the CEB financial statistics.
   IMF: "not-reported",
   "World Bank": "not-reported",
-  UNRISD: "not-reported",
+};
+// ITC has its own CEB row (agency code ITC) since the CEB release of
+// 20/26 November 2026; before, its 2025 data was missing.
+
+/** Types of organization chosen by hand: [type, reason]. The type must
+ * be a key of Open UN's system_groupings. */
+export const categoryOverrides = {
+  UNAIDS: [
+    "Other Bodies",
+    "The UN System Chart lists UNAIDS under the Economic and Social Council, “Other Bodies and Committees” (Mandates: other-ecosoc-body); Open UN has “Other Entities”.",
+  ],
 };
 
 /** The one sentence for each case (card, panel, downloads). */
@@ -49,12 +61,18 @@ export const linkTypes = {
 };
 
 /** Choices made by hand, with the reason (docs/organization-scope.md).
- * "mandates", "results" or "none". */
+ * "mandates", "results", "none", or "checked" with a third item: a link
+ * found and checked by hand for this site (its source is "results"). */
 export const overrides = {
   UNFPA: {
     strategicPlan: [
       "mandates",
       "Results linked the annex with the results framework (IRRF) as the strategic plan.",
+    ],
+    resultsFramework: [
+      "checked",
+      "Results linked the general page on results-based management; the results framework is Annex 1 of the Strategic Plan 2026–2029 (DP/FPA/2025/9, IRRF; checked 17 Dec 2026).",
+      "https://www.unfpa.org/sites/default/files/board-documents/DP.FPA_.2025.9%20-%20Strategic%20Plan%202026-2029%20-%20Annex%201%20-%20IRRF%20-%20FINAL%20-%2018Jul25.pdf",
     ],
   },
   UNICEF: {
@@ -73,6 +91,35 @@ export const overrides = {
     strategicPlan: [
       "mandates",
       "Results linked the mandate page, which is not a plan.",
+    ],
+    resultsFramework: [
+      "checked",
+      "The Results link (community.wmo.int operational planning) is gone (HTTP 404). The Operating Plan 2024–2027 to Congress (Cg-19/INF. 3.1(1a)) sets the outputs and indicators of the Strategic Plan 2024–2027; the Operating Plan 2026–2027 on wmo.int needs a sign-in (checked 17 Dec 2026).",
+      "https://meetings.wmo.int/Cg-19/InformationDocuments/Cg-19-INF03-1(1a)-OPERATING_PLAN_en.pdf",
+    ],
+  },
+  WHO: {
+    strategicPlan: [
+      "checked",
+      "Results linked the WHO strategy (2022–2026) for National Action Plans for Health Security, not WHO’s plan. WHO’s plan is the Fourteenth General Programme of Work 2025–2028 (“A Global Health Strategy for 2025–2028”, 19 May 2025; checked 17 Dec 2026). Mandates links the GPW overview page.",
+      "https://www.who.int/publications/i/item/9789240101012",
+    ],
+  },
+  UNCDF: {
+    strategicPlan: [
+      "mandates",
+      "Results linked a news item of 25 January 2018 on the Strategic Framework 2018–2021; the Mandates page has the Strategic Framework 2026–2029 (checked 17 Dec 2026).",
+    ],
+  },
+  UNRWA: {
+    strategicPlan: [
+      "checked",
+      "The Mandates link now redirects to the general list of reports. The plan has a new page, “UNRWA Strategic Plan 2026-2029”, published 24 February 2026 (checked 17 Dec 2026).",
+      "https://www.unrwa.org/news-reports/about-unrwa/unrwa-strategic-plan-2026-2029-0",
+    ],
+    resultsFramework: [
+      "none",
+      "Results linked the “Strategy & Policy” list, which has older strategies and no results framework (checked 17 Dec 2026).",
     ],
   },
   ISA: {
@@ -156,9 +203,17 @@ export const currentCycle = 2026;
 export function choosePlanLink(code, type, ours, mandates) {
   const override = overrides[code]?.[type];
   if (override) {
-    const [side, reason] = override;
+    const [side, reason, url] = override;
+    if ((side === "checked") !== Boolean(url))
+      throw new Error(`${code} ${type}: only "checked" has its own link`);
     const chosen =
-      side === "mandates" ? mandates : side === "results" ? ours : null;
+      side === "mandates"
+        ? mandates
+        : side === "results"
+          ? ours
+          : side === "checked"
+            ? { url, source: "results" }
+            : null;
     if (side !== "none" && !chosen)
       throw new Error(`${code} ${type}: override "${side}" has no link`);
     return {
@@ -253,6 +308,7 @@ export function chooseAnnualReport(ours, mandates) {
 export const sourceNames = {
   results: "Results",
   mandates: "Mandates",
+  checked: "a link checked by hand",
 };
 
 const csvCell = (value) => {
@@ -305,9 +361,13 @@ ${onPage.length} organizations of the Mandates site (owner decision, 15 Dec
 2026). The list and the Mandates links come from
 [${source.mandates.file}](${source.mandates.url})
 (copy: \`data/sources/mandates-un-system.json\`, made by
-\`scripts/sync-mandates-orgs.mjs\`). Types of organization, descriptions
-and logos come from the UN System Chart; expenditure from CEB via Open UN
-(${source.ceb}).
+\`scripts/sync-mandates-orgs.mjs\`). Names, descriptions and logos come
+from the UN System Chart (${source.chart}), else from Open UN; a few
+descriptions were corrected by hand (\`scripts/prepare-system-entities.mjs\`).
+Types of organization are the System Chart groups in Open UN's list of
+entities (${source.metadata}); ${Object.entries(categoryOverrides)
+    .map(([code, [type, reason]]) => `${code} is “${type}” by hand: ${reason}`)
+    .join(" ")} Expenditure comes from CEB via Open UN (${source.ceb}).
 
 The table in [organization-scope.csv](organization-scope.csv) has one row
 for each organization, also for those that left the page.
@@ -323,6 +383,11 @@ for each organization, also for those that left the page.
     .filter((row) => row.ceb_expenditure === "own row (not on the page)")
     .map((row) => row.code)
     .join(", ")}. Their expenditure stays in the CEB totals by Goal.
+- By Goal, CEB has expenditure for most organizations, but budget for
+  ${source.budgetByGoal.join(", ")}: they report their amounts by Goal as
+  budget (CEB type BUD). For them the page says “expenditure or budget”.
+- An organization with the same largest amount on two or more Goals
+  (ICAO) has no main Goal: its dot is grey.
 
 ## How the links are chosen
 
@@ -354,16 +419,20 @@ report: their System Chart plan links were never checked for this site
 
 ### Choices by hand
 
-Every link that Results had and that names a cycle that ended before
-${currentCycle}, or that is not the document of its type, was checked by
-hand (15 Dec 2026). Where neither Mandates nor the System Chart has a
-current document, the page shows no link.
+On 15 Dec 2026, the links that Results had and whose name or URL
+names a cycle that ended before ${currentCycle} were checked by hand. Links
+without a year in their URL stayed by rule 6 without a new check. A data
+review on 17 Dec 2026 opened all links of the page; it found such links
+that were out of date or not the document of their type (WHO, UNCDF), a
+link that was gone (WMO) and one that now redirects to a general list
+(UNRWA). They are corrected below. Where no current document could be
+found, the page shows no link.
 
 ${Object.entries(overrides)
   .flatMap(([code, types]) =>
     Object.entries(types).map(
-      ([type, [side, reason]]) =>
-        `- ${code}, ${linkTypes[type].label.toLowerCase()}: ${side === "none" ? "no link" : sourceNames[side]}. ${reason}`,
+      ([type, [side, reason, url]]) =>
+        `- ${code}, ${linkTypes[type].label.toLowerCase()}: ${side === "none" ? "no link" : side === "checked" ? `[${sourceNames.checked}](${url})` : sourceNames[side]}. ${reason}`,
     ),
   )
   .join("\n")}

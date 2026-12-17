@@ -146,7 +146,10 @@ are recorded in the snapshot. The scope, the CEB join and the choice of each
 link (Mandates or this site) are in
 [docs/organization-scope.md](docs/organization-scope.md) and
 `docs/organization-scope.csv`, which the preparation script writes.
-Descriptions and available logos come from the UN System Chart. Logos the
+Names, descriptions and available logos come from the UN System Chart (a few
+descriptions corrected by hand in the preparation script); types of
+organization are the System Chart groups in Open UN's `entities.json`, with
+UNAIDS under the Economic and Social Council by hand. Logos the
 System Chart does not have were researched and saved under
 `public/images/org-logos/`, each with its source, licence or terms and date in
 `data/sources/org-logos.json` (ready to go into the System Chart Airtable);
@@ -154,12 +157,15 @@ organizations without any logo show their acronym. The earlier `data/systemchart
 is retained as an input for its cleaned strategic plan and results framework
 links.
 
-An organization is listed under each Goal on which it reports CEB
-expenditure. The UN Secretariat card adds the CEB rows of UNODC and
+An organization is listed under each Goal for which it reports an amount to
+CEB: expenditure, or budget for the seven organizations that report by Goal
+as budget (ILO, IOM, ITU, UNCDF, WFP, WIPO, WMO; `goalAmounts` in the
+snapshot). An organization with the same largest amount on two or more Goals
+has no main Goal. The UN Secretariat card adds the CEB rows of UNODC and
 Peacekeeping Operations (Peacekeeping has no card of its own, as on
-Mandates). The regional commissions, UNCTAD, ITC and UNIDIR have no CEB row of
-their own (their spending is in the UN Secretariat row); IMF, the World Bank
-and UNRISD are not in the CEB data. CEB rows of organizations that are not on
+Mandates). The regional commissions, UNCTAD, UNIDIR and UNRISD have no CEB row
+of their own (their spending is in the UN Secretariat row); IMF and the World
+Bank are not in the CEB data. ITC has its own CEB row. CEB rows of organizations that are not on
 the Mandates list (UNFCCC, UNCCD, IARC, PAHO, UNITAID, IRMCT) have no card
 (`removed` in the snapshot); their expenditure stays in the system and Goal
 totals. Grouping the Goals by the five Ps (`?pillars=1`) is in the extended

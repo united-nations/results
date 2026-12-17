@@ -84,8 +84,8 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
         hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
         goals={system.goals.map((goal) => ({
           number: goal.number,
-          title: `${goal.organizations} organizations report expenditure on this Goal in ${system.year} (CEB data)`,
-          label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure on this Goal in ${system.year}`,
+          title: `${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year} (CEB data)`,
+          label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year}`,
         }))}
       />
     </section>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { format } from "prettier";
 import {
+  categoryOverrides,
   cebNotes,
   chooseAnnualReport,
   choosePlanLink,
@@ -14,8 +15,10 @@ import {
 
 // Explicit, local snapshot preparation; never reads or writes a database.
 // The organizations: the Mandates list (data/sources/mandates-un-system.json,
-// scripts/sync-mandates-orgs.mjs). Expenditure: CEB via Open UN. Types,
-// descriptions and logos: the UN System Chart. Writes
+// scripts/sync-mandates-orgs.mjs). Expenditure: CEB via Open UN. Names,
+// descriptions and logos: the UN System Chart, else Open UN. Types: the
+// System Chart groups in Open UN's list of entities (entities.json), with
+// the choices by hand of categoryOverrides. Writes
 // data/system-entities.json and docs/organization-scope.{md,csv}.
 // The Open UN and System Chart checkouts must be at the given commits.
 const [openRoot, chartRoot, openRevision, chartRevision] =
@@ -121,7 +124,7 @@ const annualReports = read(process.cwd(), "data/annual-reports-2025.json");
 /* Codes of other sources where they differ from the Mandates code. */
 const chartCodes = {
   "UN Secretariat": "UN",
-  "UN Tourism": "UNWTO",
+  "UN Women": "UN-Women",
   "World Bank": "WORLD BANK GROUP",
 };
 const metadataCodes = { "World Bank": "WORLD BANK GROUP" };
@@ -140,11 +143,49 @@ const mandatesTypes = {
   "other-entity": "Other Entities",
   "research-training": "Research and Training",
   "regional-commission": "Regional Commissions",
+  "other-ecosoc-body": "Other Bodies",
 };
+/* Descriptions written or corrected by hand (review, 17 Dec 2026): a
+ * typo, and copy in the first person ("we", "our") put in the third
+ * person with the same content. FAO and WFP: the wording Open UN
+ * reviewed. Every other description is the System Chart text unchanged. */
 const descriptions = {
   "UN Secretariat":
     "The departments and offices of the UN Secretariat, including UN peacekeeping operations.",
+  ECLAC:
+    "The ECLAC coordinates policies for the promotion of sustainable Latin American and Caribbean economic development and to foster regional and international trade.",
+  FAO: "The FAO aims to: raise levels of nutrition and standards of living; secure improvements in food production and distribution; better the conditions of rural people; and contribute toward an expanding world economy and ensure freedom from hunger.",
+  WFP: "The World Food Programme is the world’s largest humanitarian organization saving lives in emergencies and using food assistance to build a pathway to peace, stability and prosperity, for people recovering from conflict, disasters and the impact of weather extremes.",
+  UNFPA:
+    "UNFPA is the United Nations sexual and reproductive health agency. Its mission is to deliver a world where every pregnancy is wanted, every childbirth is safe and every young person's potential is fulfilled.",
+  "UN-Habitat":
+    "UN-Habitat works for a better urban future. Based in over 90 countries, it promotes the development of socially and environmentally sustainable cities, towns and communities, and strives for adequate shelter with better living standards for all.",
+  "UN Women":
+    "UN Women works for gender equality: it develops and upholds standards and works for an environment in which every woman and girl can exercise her human rights and live up to her full potential. It works with advocates and decision-makers from all walks of life.",
+  UNRISD:
+    "UNRISD co-creates knowledge and insight on the social dimensions of contemporary development issues through interdisciplinary research and policy analysis with its global networks.",
 };
+/* Whether the CEB amounts by Goal of an organization are expenditure
+ * (EXP) or budget (BUD): seven organizations report them as budget. */
+const goalKeys = [
+  ...Array.from({ length: 17 }, (_, i) => String(i + 1)),
+  "non_sdg",
+];
+const reportedAs = (type) =>
+  new Set(
+    goalKeys.flatMap((key) =>
+      Object.keys(
+        spending[key]?.financialInformationTypes?.[type]?.entities ?? {},
+      ),
+    ),
+  );
+const asBudget = reportedAs("BUD");
+const asExpenditure = reportedAs("EXP");
+for (const code of asBudget)
+  if (asExpenditure.has(code))
+    throw new Error(
+      `${code}: CEB Goal amounts are both budget and expenditure`,
+    );
 
 const cebCodes = new Set(financial.map((row) => row.entity));
 for (const [member, target] of Object.entries(mergedInto)) {
@@ -213,6 +254,10 @@ const entities = mandates.organizations
     const ranked = Object.entries(amounts)
       .filter(([, amount]) => amount > 0)
       .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
+    /* No main Goal when the largest amount is shared by two or more Goals
+     * (ICAO reports the same amount for eight Goals). */
+    const tied =
+      ranked.length > 1 && Math.abs(ranked[0][1] - ranked[1][1]) < 0.01;
     const logo = ["svg", "png"]
       .map((ext) =>
         path.join(
@@ -285,14 +330,20 @@ const entities = mandates.organizations
       return (now || was) && !(now && was && sameUrl(now, was));
     });
     const category =
+      categoryOverrides[code]?.[0] ||
       meta?.system_grouping ||
       source?.category ||
       mandatesTypes[org.grouping] ||
       null;
     if (!category) throw new Error(`${code}: no type of organization`);
+    if (!taxonomy.system_groupings.some((group) => group.key === category))
+      throw new Error(`${code}: type ${category} is not in Open UN's list`);
+    /* The System Chart has the official names (Open UN has "Food and
+     * Agriculture Organization" without "of the United Nations"). */
+    const name = source?.entity_long || meta?.entity_long || org.name;
     scopeRows.push({
       code,
-      name: meta?.entity_long ?? source?.entity_long ?? org.name,
+      name,
       on_page: "yes",
       on_results_before: onResultsBefore ? "yes" : "no",
       on_mandates: "yes",
@@ -313,7 +364,7 @@ const entities = mandates.organizations
     });
     return {
       code,
-      name: meta?.entity_long ?? source?.entity_long ?? org.name,
+      name,
       description:
         descriptions[code] ??
         (source?.entity_description || meta?.entity_description || null),
@@ -340,7 +391,10 @@ const entities = mandates.organizations
       /** "own": its own CEB row (with merged rows); "secretariat": inside
        * the UN Secretariat row; "not-reported": not in the CEB data. */
       ceb: own ? "own" : noCebRow[code],
-      primarySdg: ranked.length ? Number(ranked[0][0]) : 0,
+      /** What the CEB amounts by Goal are: "expenditure", or "budget"
+       * for the organizations that report them as budget (BUD). */
+      goalAmounts: own ? (asBudget.has(code) ? "budget" : "expenditure") : null,
+      primarySdg: ranked.length && !tied ? Number(ranked[0][0]) : 0,
       spending: own ? sumOver(code, amountOf) : 0,
       sdgSpending: {
         ...amounts,
@@ -462,6 +516,11 @@ fs.writeFileSync(
 const docs = scopeDocuments(scopeRows, {
   mandates: mandates.source,
   ceb: snapshot.source,
+  metadata: snapshot.metadataSource,
+  chart: snapshot.chartSource,
+  budgetByGoal: entities
+    .filter((entity) => entity.goalAmounts === "budget")
+    .map((entity) => entity.code),
 });
 fs.writeFileSync("docs/organization-scope.csv", docs.csv);
 fs.writeFileSync(

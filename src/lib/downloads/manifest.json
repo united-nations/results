@@ -101,7 +101,7 @@
           "description": "One row per UN System organization of the Mandate Registry."
         }
       ],
-      "source": "Organizations: the UN System organizations of the Mandate Registry (https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json), with their type from the UN System Chart (https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de748ebf46631cab2adfe0f3efee66ac0511/public/un-entities.json) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md).",
+      "source": "Organizations: the UN System organizations of the Mandate Registry (https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json), with their names from the UN System Chart (https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/0ef4696a117229e9c71a4e724ce2b2034d99eb9c/public/un-entities.json), their type as Open UN lists the System Chart groups (https://github.com/united-nations/transparency/blob/750f628e89636f15ab4166837aa0d01e17da3b43/public/data/entities.json; UNAIDS by hand, as in the System Chart) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md).",
       "licence": "Licence: see the source (Mandate Registry, UN System Chart and each organization's annual report).",
       "notes": [
         "“UN Secretariat” includes peacekeeping operations and UNODC. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping."
@@ -132,7 +132,7 @@
           "description": "One row per figure (number) of a result."
         }
       ],
-      "source": "Organizations: the UN System organizations of the Mandate Registry (https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json), with their type from the UN System Chart (https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de748ebf46631cab2adfe0f3efee66ac0511/public/un-entities.json) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md). Results: the 2025 annual report of each organization (title and link in each row).",
+      "source": "Organizations: the UN System organizations of the Mandate Registry (https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json), with their names from the UN System Chart (https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/0ef4696a117229e9c71a4e724ce2b2034d99eb9c/public/un-entities.json), their type as Open UN lists the System Chart groups (https://github.com/united-nations/transparency/blob/750f628e89636f15ab4166837aa0d01e17da3b43/public/data/entities.json; UNAIDS by hand, as in the System Chart) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md). Results: the 2025 annual report of each organization (title and link in each row).",
       "licence": "Licence: see the source (Mandate Registry, UN System Chart and each organization's annual report).",
       "notes": [
         "“UN Secretariat” includes peacekeeping operations and UNODC. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.",
@@ -177,12 +177,12 @@
     "un-secretariat-deliverables-2027.xlsx": 559515,
     "un-secretariat-deliverables-2027.csv": 2306434,
     "un-secretariat-deliverables-2027.json": 5170618,
-    "un-system-organizations-2025.xlsx": 22413,
-    "un-system-organizations-2025.csv": 23467,
-    "un-system-organizations-2025.json": 34786,
-    "un-system-organization-results-2025.xlsx": 124066,
-    "un-system-organization-results-2025.csv": 252975,
-    "un-system-organization-results-2025.json": 457480,
+    "un-system-organizations-2025.xlsx": 22479,
+    "un-system-organizations-2025.csv": 23533,
+    "un-system-organizations-2025.json": 35107,
+    "un-system-organization-results-2025.xlsx": 124016,
+    "un-system-organization-results-2025.csv": 253144,
+    "un-system-organization-results-2025.json": 457970,
     "un-country-teams-2025.xlsx": 47213,
     "un-country-teams-2025.csv": 34199,
     "un-country-teams-2025.json": 102220
