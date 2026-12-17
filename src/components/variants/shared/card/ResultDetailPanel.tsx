@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { ArrowRight, ChevronRight, CircleDashed } from "lucide-react";
+import { ChevronRight, CircleDashed } from "lucide-react";
 import {
   BudgetResultDetails,
   PrintedValues,
@@ -57,6 +57,7 @@ import {
   technicalCooperation,
 } from "./describe";
 import { FigureSummary, figureSummaryChart } from "./FigureChart";
+import { ResultLink } from "./ResultLink";
 import { Highlight } from "./Highlight";
 import { useEntityFile } from "./entity-file";
 import panelStyles from "@/components/look/panel.module.css";
@@ -442,19 +443,7 @@ function RelatedResults({
       <ul className={styles.related}>
         {results.map((result) => (
           <li key={result.id} data-nav-key={`result:${result.id}`}>
-            <button
-              type="button"
-              className={styles.relatedLink}
-              onClick={() => onOpen(result)}
-            >
-              <span>
-                <Highlight
-                  text={formatBudgetHeading(resultTitles(result).title)}
-                  query={query}
-                />
-              </span>
-              <ArrowRight aria-hidden size={24} />
-            </button>
+            <ResultLink result={result} query={query} onOpen={onOpen} />
           </li>
         ))}
       </ul>

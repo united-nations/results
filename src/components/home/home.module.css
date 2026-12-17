@@ -403,10 +403,6 @@
 }
 
 /* Results homepage */
-.homePage {
-  width: min(75rem, calc(100vw - 4rem));
-  margin-inline: calc(50% - min(37.5rem, 50vw - 2rem));
-}
 .homePage h2 {
   font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: 600;
@@ -834,10 +830,6 @@
   }
 }
 @media (max-width: 640px) {
-  .homePage {
-    width: 100%;
-    margin-inline: 0;
-  }
   .flow .mosaic {
     grid-template-columns: 1fr;
   }

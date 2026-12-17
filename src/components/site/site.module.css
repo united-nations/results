@@ -243,6 +243,11 @@
   font-weight: 600;
   white-space: nowrap;
 }
+@media (max-width: 27rem) {
+  .menuSection {
+    display: none;
+  }
+}
 .menuIcon {
   display: grid;
   place-items: center;
@@ -332,7 +337,6 @@
 /* The page title at the shared page-title size (36/40px, 700,
    30/36px on phones) with the Results light rest. */
 .pageTitle {
-  max-width: 64rem;
   font-size: 1.875rem;
   line-height: 2.25rem;
   font-weight: 700;

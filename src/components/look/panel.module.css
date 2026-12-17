@@ -275,3 +275,32 @@
   padding: clamp(2rem, 9vw, 3.125rem) var(--gutter) 4rem;
   flex: none;
 }
+
+/* Programme cards carry a solid area colour. Keep that treatment above
+   the reading area and deepen it for small white labels. */
+.programmeShell .header:not([data-photo]) {
+  padding-block: 3.25rem 2rem;
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: color-mix(in srgb, var(--panel-color) 76%, black);
+  color: white;
+  --area: white;
+  --focus: white;
+}
+.programmeShell .header [aria-current="page"],
+.programmeShell .title,
+.programmeShell .meta,
+.programmeShell .eyebrow[data-tone="area"] {
+  color: white;
+}
+.programmeShell .eyebrow[data-tone="area"] {
+  margin-block: 1.5rem 0.75rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+.programmeShell .meta {
+  margin-top: 0.75rem;
+}
+.programmeShell .body {
+  padding-top: 1.75rem;
+}

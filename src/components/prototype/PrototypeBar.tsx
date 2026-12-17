@@ -134,7 +134,7 @@ function BarView({
       // "views" only where the bar has a view choice (not on Home, Results
       // or a bare section bar with only switches and the Sources toggle).
       aria-label={options.length ? "Prototype views" : "Prototype"}
-      className="bg-[#1b1a17] text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]"
+      className="relative w-full min-w-0 overflow-x-clip bg-[#1b1a17] text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]"
     >
       <div className="mx-auto w-full max-w-screen-2xl py-2 sm:px-8">
         <div

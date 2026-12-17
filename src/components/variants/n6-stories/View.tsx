@@ -393,61 +393,21 @@ export default function View(props: VariantProps) {
   const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
 
-  // The chapter dots appear once the reader has passed the strip; above
-  // the first chapter title they show the area names (expanded).
+  // The chapter dots appear once the chapters reach the sticky filters
+  // (below the strip).
   const listStart = useRef<HTMLDivElement>(null);
-  const [pastStrip, setPastStrip] = useState(false);
-  useEffect(() => {
-    const element = listStart.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setPastStrip(!entry.isIntersecting && entry.boundingClientRect.top < 0),
-      { rootMargin: "-120px 0px 0px 0px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  const firstArea = shown[0]?.id;
-  const [navState, setNavState] = useState<"hidden" | "expanded" | "compact">(
-    "hidden",
-  );
-  useLayoutEffect(() => {
-    const heading = root.current?.querySelector("[data-story] h2");
-    if (!heading) return;
-    const update = () => {
-      // On tall screens the first title can already be visible at load.
-      // Keep the names through the initial scroll in that case.
-      const compact =
-        window.scrollY >= 160 &&
-        heading.getBoundingClientRect().bottom <= window.innerHeight;
-      setNavState(
-        window.scrollY <= 0 ? "hidden" : compact ? "compact" : "expanded",
-      );
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    const observer = new IntersectionObserver(update);
-    observer.observe(heading);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [firstArea, listMode, reachList]);
-
+  const [navVisible, setNavVisible] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
-  const jumping = useRef<number | null>(null);
+  const jumping = useRef<string | null>(null);
+  const jumpIdle = useRef(0);
   const jump = useCallback((id: string) => {
     const element = document.getElementById(id);
     if (!element) return;
     setCurrent(id);
-    // Keep the clicked chapter current while the smooth scroll runs.
-    if (jumping.current) window.clearTimeout(jumping.current);
-    jumping.current = window.setTimeout(() => (jumping.current = null), 1000);
+    window.clearTimeout(jumpIdle.current);
+    jumping.current = reducedMotion() ? null : id;
     element.scrollIntoView({
-      behavior: reducedMotion() ? "auto" : "smooth",
+      behavior: jumping.current ? "smooth" : "instant",
       block: "start",
     });
     history.replaceState(null, "", `#${id}`);
@@ -518,34 +478,70 @@ export default function View(props: VariantProps) {
   const listModeRef = useRef(listMode);
 
   useEffect(() => {
+    const container = root.current;
+    if (!container) return;
+    let frame = 0;
     const update = () => {
-      if (jumping.current) return;
-      const offset = headerHeight() + barHeight + window.innerHeight * 0.35;
+      frame = 0;
+      const top = headerHeight() + (bar.current?.offsetHeight ?? barHeight);
+      const sections = container.querySelectorAll<HTMLElement>("[data-story]");
+      // Only reveal the rail once the chapters reach the sticky filters.
+      setNavVisible(
+        sections.length > 0 &&
+          sections[0].getBoundingClientRect().top <= top + 2 &&
+          sections[sections.length - 1].getBoundingClientRect().bottom > top,
+      );
+
+      const offset = top + (window.innerHeight - top) * 0.25;
       let found: HTMLElement | null = null;
-      for (const section of document.querySelectorAll<HTMLElement>(
-        "[data-story]",
-      )) {
-        if (section.getBoundingClientRect().top <= offset) found = section;
-        else break;
+      for (const section of sections) {
+        const y = section.getBoundingClientRect().top;
+        if (y > offset) break;
+        found = section;
+        // A short filtered group may share the top quarter with the next one.
+        if (Math.abs(y - top) <= 4) break;
       }
+      if (jumping.current && found?.id !== jumping.current) return;
+      jumping.current = null;
       setCurrent(found?.id ?? null);
       if (!listModeRef.current)
         browseSpot.current = found
           ? { id: found.id, offset: -found.getBoundingClientRect().top }
           : { id: null, offset: window.scrollY };
     };
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
     };
-    update();
+    const settle = () => {
+      jumping.current = null;
+      schedule();
+    };
+    const onScroll = () => {
+      // Keep the destination highlighted through intermediate chapters.
+      // Recheck after the last scroll event if the jump was interrupted.
+      if (jumping.current) {
+        window.clearTimeout(jumpIdle.current);
+        jumpIdle.current = window.setTimeout(settle, 140);
+      }
+      schedule();
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(container);
+    settle();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("wheel", settle, { passive: true });
+    window.addEventListener("touchstart", settle, { passive: true });
     return () => {
+      observer.disconnect();
+      window.clearTimeout(jumpIdle.current);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("wheel", settle);
+      window.removeEventListener("touchstart", settle);
     };
-  }, []);
+  }, [groups, reachList]);
 
   // The last focused element, and whether it was in the sentence bar: a
   // switch can remove it (Reset, Back), and focus must not fall to <body>.
@@ -722,8 +718,7 @@ export default function View(props: VariantProps) {
               stories={reachList ? [] : shown}
               current={current}
               muted={muted}
-              visible={pastStrip && navState !== "hidden"}
-              expanded={navState === "expanded"}
+              visible={navVisible}
               onJump={jump}
               context={context}
             />

@@ -16,4 +16,6 @@ export const siteConfig = {
     debugHierarchy: process.env.NEXT_PUBLIC_DEBUG_HIERARCHY === "true",
   },
 } as const;
-export const pageContainer = "mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-16";
+// Include the two page gutters in the border-box width.
+export const pageContainer =
+  "mx-auto w-full max-w-[calc(var(--page-width)+2rem)] px-4";

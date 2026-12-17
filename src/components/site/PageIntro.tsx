@@ -34,7 +34,7 @@ export function SectionIntro({
         activeHref={page.href}
         transparency="none"
         className="static top-auto"
-        containerClassName="max-w-6xl px-4 sm:px-8 lg:px-16"
+        containerClassName={pageContainer}
         renderLink={({ href, children, className, ...props }) => {
           const item = section.pages.find((entry) => entry.href === href)!;
           const linkClass = cn(className, styles.underlineTab);

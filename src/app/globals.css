@@ -8,6 +8,7 @@
 
 /* Product semantics refer to shared brand facts. Do not copy the palette. */
 :root {
+  --page-width: 66.5rem;
   --background: var(--color-un-white);
   --foreground: var(--color-un-black);
   --card: var(--background);
