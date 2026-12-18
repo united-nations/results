@@ -304,3 +304,58 @@
 .programmeShell .body {
   padding-top: 1.75rem;
 }
+
+/* Docked (every panel of the Results page, SidePanel `docked`): one place
+   for all panels, directly under the site header, which stays in view.
+   After .belowFilters, so a docked panel ignores that older offset. */
+.overlay.docked,
+.shell.docked {
+  top: var(--site-header-height, 4rem);
+  height: auto;
+  bottom: 0;
+}
+/* The header stays in view while the body scrolls (its share and close
+   buttons never float over the text); once scrolled it collapses
+   (data-compact, SidePanel) to the path and one title line. */
+.docked .header:not([data-photo]) {
+  position: sticky;
+  top: 0;
+}
+.header[data-compact] :is(.eyebrow, .meta, .actions, .copyFailed),
+.header[data-compact] [data-budget-line] {
+  display: none;
+}
+.header[data-compact] .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+/* Room for share and close on every line of a compact header. */
+.docked .header[data-compact]:not([data-photo]) {
+  padding-block: 0.75rem;
+  padding-inline-end: 6rem;
+}
+.docked .header[data-compact]:not([data-photo])::before {
+  display: none;
+}
+.programmeShell .header[data-compact]:not([data-photo]) {
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+.header[data-compact] > :first-child:not(.title) {
+  margin-bottom: 0.25rem;
+}
+
+/* The result panel can carry the programme panel's solid area-colour
+   header: give it both classes (resultShell programmeShell), as Drawer
+   does for the programme and budget panels. */
+
+/* Handover (SidePanel `handover`): the panel takes the place of another
+   one, so it does not slide in and the overlay does not fade in again. */
+.overlay.handover[data-state="open"],
+.shell.handover[data-state="open"] {
+  animation: none;
+}

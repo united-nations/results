@@ -179,7 +179,11 @@ export function FigureCaption({
  *
  * `valuesAbove` (panel, design review 17 Dec 2026): a lower plot; the
  * value of each labelled year sits above its dot, the axis under the plot
- * names the years only. */
+ * names the years only.
+ *
+ * `domain`: the top of the value scale when several charts share one
+ * scale (the series of one printed figure in the result panel); the
+ * chart's own highest value when that is higher. */
 export function FigureChart({
   figure,
   edition,
@@ -187,6 +191,7 @@ export function FigureChart({
   planned: showPlanned = true,
   interactive = false,
   valuesAbove = false,
+  domain,
 }: {
   figure: Figure;
   edition: number;
@@ -194,6 +199,7 @@ export function FigureChart({
   planned?: boolean;
   interactive?: boolean;
   valuesAbove?: boolean;
+  domain?: number;
 }) {
   // The year column the keyboard or a tap points at (null: none).
   const [active, setActive] = useState<number | null>(null);
@@ -215,7 +221,7 @@ export function FigureChart({
   if (!labels) return null;
   const { start, end } = labels;
   const all = [...actual, ...planned];
-  const max = Math.max(...all.map((point) => point.value), 0) || 1;
+  const max = Math.max(...all.map((point) => point.value), domain ?? 0, 0) || 1;
   // Dots stay inside the plot; the end labels sit flush with its edges.
   const x = (year: number) => 2 + ((year - start) / (end - start)) * 96;
   const y = (value: number) => 92 - (value / max) * 80;
@@ -559,8 +565,21 @@ export function figureChartText(
     : null;
 }
 
+/** Every value of a figure in words, year first, for a series that
+ * FigureChart does not draw (one point, or one year): "2025: 54",
+ * "2025: 54 · Planned 2025: 60". */
+export function figurePointsText(figure: Figure) {
+  return chartPoints(figure, true)
+    .map((point) => point.text)
+    .join(" · ");
+}
+
 /** True when FigureChart draws a chart for these points. */
-function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
+export function chartDrawn(
+  figure: Figure,
+  edition: number,
+  showPlanned: boolean,
+) {
   return chartLabels(figure, edition, showPlanned) !== null;
 }
 
@@ -608,8 +627,9 @@ export function FigureSummary({
    * caption. */
   size?: "sm" | "md" | "lg";
   numberSize?: "sm" | "md" | "lg";
-  /** Panel use: full caption with notes (see FigureCaption), and the
-   * chart with planned values wherever the values have a shape. */
+  /** Panel use: the chart of actual and planned values wherever the
+   * figure has two years or more (every value of the series), else the
+   * full caption with notes (see FigureCaption). */
   detail?: boolean;
   /** Search words to mark in the label. */
   query?: string | null;
@@ -632,8 +652,15 @@ export function FigureSummary({
   // values) wherever the values have a shape, else a line for a trend. A
   // chart names its values on the axis, so no caption repeats them. A
   // compact card draws nothing under the number.
+  // The panel (`detail`) draws every figure with two years or more, so
+  // the chart holds every value of the series (E2, E3: one point is
+  // words); a card only a figure whose values have a shape.
   const charted = !compact;
-  const fullChart = charted && figureSummaryChart(figure, edition);
+  const fullChart =
+    charted &&
+    (detail
+      ? chartDrawn(figure, edition, true)
+      : figureSummaryChart(figure, edition));
   const trendChart =
     charted &&
     !fullChart &&
@@ -736,5 +763,51 @@ export function FigureSummary({
         <FigureCaption figure={figure} detail />
       ) : null}
     </span>
+  );
+}
+
+/** One series group of a printed figure in the result panel (E1): its
+ * printed name (`name`; none for the only series of a figure), then the
+ * chart in the panel design (interactive, values above the dots, on the
+ * figure's shared scale `domain`), or, for one point or one year, every
+ * value in words (E3). The label and qualifier of the series show only
+ * where the figure has one series: its caption above names it. */
+export function SeriesFigure({
+  figure,
+  edition,
+  name,
+  domain,
+}: {
+  figure: Figure;
+  edition: number;
+  /** The printed legend name; null for the only series of a figure, ""
+   * for a series the legend does not name. */
+  name: string | null;
+  domain?: number;
+}) {
+  const drawn = chartDrawn(figure, edition, true);
+  return (
+    <div className={styles.seriesFigure}>
+      {name !== null && (
+        <p className={styles.seriesName}>
+          {name || (
+            <span className={styles.seriesUnnamed}>
+              Series without a name in the budget
+            </span>
+          )}
+        </p>
+      )}
+      {drawn ? (
+        <FigureChart
+          figure={figure}
+          edition={edition}
+          interactive
+          valuesAbove
+          domain={domain}
+        />
+      ) : (
+        <p className={styles.seriesWords}>{figurePointsText(figure)}</p>
+      )}
+    </div>
   );
 }

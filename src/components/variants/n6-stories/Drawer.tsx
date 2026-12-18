@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SidePanel } from "@/components/look";
-import type { PanelShare } from "@/components/look/SidePanel";
+import { usePanelShell, type PanelShare } from "@/components/look/SidePanel";
 import panelStyles from "@/components/look/panel.module.css";
 import cardStyles from "../shared/card/card.module.css";
 import { cn } from "@/lib/utils";
@@ -69,7 +69,10 @@ export function Drawer({
       className={programme ? cardStyles.panelTrail : "-mt-2 mb-6"}
     />
   );
-  const offset = programme && !!trail && panelStyles.belowFilters;
+  // A docked panel (the page's PanelShellProvider) sits under the site
+  // header; the older offset below the filter bar is for undocked ones.
+  const { docked } = usePanelShell();
+  const offset = !docked && programme && !!trail && panelStyles.belowFilters;
   return (
     <SidePanel
       className={cn(

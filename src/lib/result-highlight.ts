@@ -2,6 +2,7 @@ import type { BudgetPartKind, BudgetResult } from "./programme-budget";
 import {
   figureTimeSeries,
   printedActualIn,
+  twoAxes,
   type TimeSeries,
 } from "./budget-time-series";
 
@@ -510,12 +511,130 @@ export function highlightCoversFigure(
   return !!series && groupSeries(series).length === 1;
 }
 
+/** The highlight of one series group of a printed figure, from its
+ * points (`points`: the group's real points, realPoints): label, unit,
+ * measure word, qualifier and direction, as the key figure of a card
+ * reads them. The label is "" when neither the title nor the series names
+ * a measure. Undefined without a point. No choice and no skip rule here:
+ * figureHighlight picks the key figure, figureSeriesHighlights draws every
+ * group in the panel. */
+function groupHighlight(
+  result: BudgetResult,
+  figure: BudgetResult["figures"][number],
+  series: TimeSeries[],
+  groups: Group[],
+  group: Group,
+  points: { actual: HighlightPoint[]; planned: HighlightPoint[] },
+): FigureHighlight | undefined {
+  const { actual, planned } = points;
+  const latest = actual.at(-1);
+  const target = planned.at(-1);
+  const shown = latest ?? target;
+  if (!shown) return undefined;
+  const title = [figure.title, figure.subtitle].join(" ");
+  const cumulative = /\bcumulative\b/i.test(title);
+  const fullLabel = stripFootnoteMarkers(figure.title)
+    .replace(/\s+/g, " ")
+    .trim();
+  const titleLabel = figureLabel(fullLabel || group.name);
+  const named = groups.filter((entry) => entry.name).length > 1;
+  const seriesLabel = seriesWords(group.name);
+  const label = !named
+    ? titleLabel
+    : group.name.split(" ").length <= 3 && fullLabel
+      ? // "Views: number of views" → "Views", not "Views: views".
+        seriesLabel.toLowerCase() === titleLabel.toLowerCase()
+        ? titleLabel
+        : `${titleLabel}: ${seriesLabel}`
+      : figureLabel(group.name);
+  const values = [...actual, ...planned].map((point) => point.value);
+  const measured = figureMeasure(
+    // "Cumulative impressions generated …" → "Impressions generated …"
+    // with the note "cumulative"; not "Cumulative dropout rate".
+    label.replace(leadingCumulative, (_, first: string) => first.toUpperCase()),
+    figure.unit ?? "",
+    figure.subtitle,
+  );
+  // The printed unit line first ("(Millions)", "(Percentage)", "(United
+  // States dollars)"; A5): it is the budget's own unit.
+  const unitLine = figure.unit ?? "";
+  const lineUnit = printedUnit(unitLine, values);
+  const unit =
+    lineUnit ??
+    figureUnit(
+      [
+        fullLabel,
+        figure.subtitle,
+        ...(named ? [group.name] : series.map((entry) => entry.name)),
+      ],
+      result.narrative,
+      values,
+    );
+  const percent =
+    group.percent ||
+    percentWords.test(named ? group.name : fullLabel) ||
+    // "percentage of … entities adopting …" split into series "Adoption
+    // by Secretariat entities" and "… non-Secretariat …" (A5); not a
+    // title that also counts ("percentage of … and number of
+    // convictions").
+    (named &&
+      /^(?:the )?percentage of\b/i.test(fullLabel) &&
+      !/\bnumber\b/i.test(fullLabel) &&
+      !/\bnumber\b/i.test(group.name)) ||
+    /^percentage$/i.test(figure.subtitle.trim()) ||
+    /^\(percentage\b/i.test(unitLine.trim()) ||
+    statesPercent(fullLabel, shown.value, statedPercents(result.narrative));
+  // "Percentage who accessed …" with "82%": the % says it already. Not
+  // before "who", "that", "of": the label would lose its subject ("Who
+  // accessed preventive health services").
+  if (
+    percent &&
+    /^percentage\s+(?!(?:who|that|which|of)\b)\w/i.test(measured.label)
+  ) {
+    const rest = measured.label.replace(/^percentage\s+/i, "");
+    measured.label = rest[0].toUpperCase() + rest.slice(1);
+  }
+  const qualifier = figureQualifier(
+    fullLabel,
+    figure.subtitle,
+    measured.label,
+    percent,
+  );
+  return {
+    kind: "figure",
+    label: label ? measured.label : "",
+    fullLabel: named ? `${fullLabel} – ${group.name}` : fullLabel,
+    percent,
+    ...(measured.measure && !percent && !unit.currency
+      ? { measure: measured.measure }
+      : {}),
+    ...(qualifier ? { qualifier } : {}),
+    ...unit,
+    ...(lowerIsBetterFigures.has(figure.label) ||
+    lowerIsBetter(result.title, [
+      label,
+      figureLabel(fullLabel.split(" – ")[0] || group.name),
+      ...(named ? [group.name] : []),
+    ])
+      ? { lowerIsBetter: true as const }
+      : {}),
+    digits: printedDecimals([...actual, ...planned]),
+    cumulative,
+    value: shown.value,
+    year: shown.year,
+    valueType: latest ? "actual" : "planned",
+    ...(target && (!latest || target.year > latest.year) ? { target } : {}),
+    actual,
+    planned,
+    source: figure.label,
+  };
+}
+
 function figureHighlight(
   result: BudgetResult,
   reportedThrough: number,
 ): ResultHighlight | undefined {
   const stated = statedNumbers(result.narrative);
-  const percents = statedPercents(result.narrative);
   for (const figure of result.figures) {
     // One unit line over a chart with two value axes: the page does not
     // say which axis it belongs to (R4, reviewed by eye). Fig. 15.IV and
@@ -545,105 +664,15 @@ function figureHighlight(
         continue;
       // One planned value alone is not a story worth a chart.
       if (!latest && planned.length < 2) continue;
-      const shown = latest ?? target!;
-      const fullLabel = stripFootnoteMarkers(figure.title)
-        .replace(/\s+/g, " ")
-        .trim();
-      const titleLabel = figureLabel(fullLabel || group.name);
-      const named = groups.filter((entry) => entry.name).length > 1;
-      const seriesLabel = seriesWords(group.name);
-      const label = !named
-        ? titleLabel
-        : group.name.split(" ").length <= 3 && fullLabel
-          ? // "Views: number of views" → "Views", not "Views: views".
-            seriesLabel.toLowerCase() === titleLabel.toLowerCase()
-            ? titleLabel
-            : `${titleLabel}: ${seriesLabel}`
-          : figureLabel(group.name);
-      if (!label) continue;
-      const values = [...actual, ...planned].map((point) => point.value);
-      const measured = figureMeasure(
-        // "Cumulative impressions generated …" → "Impressions generated …"
-        // with the note "cumulative"; not "Cumulative dropout rate".
-        label.replace(leadingCumulative, (_, first: string) =>
-          first.toUpperCase(),
-        ),
-        figure.unit ?? "",
-        figure.subtitle,
+      const highlight = groupHighlight(
+        result,
+        figure,
+        series,
+        groups,
+        group,
+        points,
       );
-      // The printed unit line first ("(Millions)", "(Percentage)",
-      // "(United States dollars)"; A5): it is the budget's own unit.
-      const unitLine = figure.unit ?? "";
-      const lineUnit = printedUnit(unitLine, values);
-      const unit =
-        lineUnit ??
-        figureUnit(
-          [
-            fullLabel,
-            figure.subtitle,
-            ...(named ? [group.name] : series.map((entry) => entry.name)),
-          ],
-          result.narrative,
-          values,
-        );
-      const percent =
-        group.percent ||
-        percentWords.test(named ? group.name : fullLabel) ||
-        // "percentage of … entities adopting …" split into series
-        // "Adoption by Secretariat entities" and "… non-Secretariat …"
-        // (A5); not a title that also counts ("percentage of … and
-        // number of convictions").
-        (named &&
-          /^(?:the )?percentage of\b/i.test(fullLabel) &&
-          !/\bnumber\b/i.test(fullLabel) &&
-          !/\bnumber\b/i.test(group.name)) ||
-        /^percentage$/i.test(figure.subtitle.trim()) ||
-        /^\(percentage\b/i.test(unitLine.trim()) ||
-        statesPercent(fullLabel, shown.value, percents);
-      // "Percentage who accessed …" with "82%": the % says it already.
-      // Not before "who", "that", "of": the label would lose its subject
-      // ("Who accessed preventive health services").
-      if (
-        percent &&
-        /^percentage\s+(?!(?:who|that|which|of)\b)\w/i.test(measured.label)
-      ) {
-        const rest = measured.label.replace(/^percentage\s+/i, "");
-        measured.label = rest[0].toUpperCase() + rest.slice(1);
-      }
-      const qualifier = figureQualifier(
-        fullLabel,
-        figure.subtitle,
-        measured.label,
-        percent,
-      );
-      const highlight: FigureHighlight = {
-        kind: "figure",
-        label: measured.label,
-        fullLabel: named ? `${fullLabel} – ${group.name}` : fullLabel,
-        percent,
-        ...(measured.measure && !percent && !unit.currency
-          ? { measure: measured.measure }
-          : {}),
-        ...(qualifier ? { qualifier } : {}),
-        ...unit,
-        ...(lowerIsBetterFigures.has(figure.label) ||
-        lowerIsBetter(result.title, [
-          label,
-          figureLabel(fullLabel.split(" – ")[0] || group.name),
-          ...(named ? [group.name] : []),
-        ])
-          ? { lowerIsBetter: true as const }
-          : {}),
-        digits: printedDecimals([...actual, ...planned]),
-        cumulative,
-        value: shown.value,
-        year: shown.year,
-        valueType: latest ? "actual" : "planned",
-        ...(target && (!latest || target.year > latest.year) ? { target } : {}),
-        actual,
-        planned,
-        source: figure.label,
-      };
+      if (!highlight?.label) continue;
       // A figure without a scale is never shown (E6): the statement of the
       // result takes its place.
       if (!figureHasScale(highlight)) continue;
@@ -1151,4 +1180,220 @@ export function resultHighlight(
   return (
     figureHighlight(own, edition - 2) ?? statementHighlight(own, kind, edition)
   );
+}
+
+/** Why a printed figure shows as a table in the result panel, not as
+ * charts: its categories are not years ("categories"), the printed unit
+ * line could belong to either axis ("unclear unit"), a series gives one
+ * year twice ("repeated year"), or a point says neither actual nor planned
+ * ("unlabelled points"). The table holds every printed value. */
+export type FigureTableReason =
+  "categories" | "unclear unit" | "repeated year" | "unlabelled points";
+
+/** One series group of a printed figure, ready for the panel's chart
+ * (FigureChart) or, with one point, for a line of words. `name`: the
+ * printed legend name; "" for the only series of a figure, and for a
+ * series the legend does not name (Fig. 8.I.IV: a "Total" on the second
+ * axis). `series`: how
+ * many printed series the group joins ("… (actual)" and "… (planned)" are
+ * one group). `key`: the group is the result's key figure, which the
+ * panel draws at the top. */
+export type FigureSeriesEntry = {
+  name: string;
+  series: number;
+  key: boolean;
+  highlight: FigureHighlight;
+};
+
+export type FigureSeriesView =
+  | {
+      kind: "series";
+      entries: FigureSeriesEntry[];
+      /** The top of a shared value scale, when all groups have one unit
+       * and one value axis (else each chart has its own scale). */
+      domain?: number;
+    }
+  | { kind: "table"; reason: FigureTableReason };
+
+/** Every series group of a printed figure as the result panel draws it
+ * (E1, E2): one chart per group in the new design, with the same label,
+ * unit and point rules as the key figure (groupHighlight, realPoints).
+ * A group of placeholder zeros only (realPoints keeps none) keeps its
+ * printed values, so no series vanishes. `key`: the result's key figure;
+ * its group is marked (the panel does not draw it twice). Throws when the
+ * key figure comes from this figure and no group, or a table, matches it:
+ * the panel would draw it twice or not at all. */
+export function figureSeriesHighlights(
+  result: BudgetResult,
+  figure: BudgetResult["figures"][number],
+  reportedThrough: number,
+  key?: ResultHighlight,
+): FigureSeriesView {
+  const keyHere = key?.kind === "figure" && key.source === figure.label;
+  const table = (reason: FigureTableReason): FigureSeriesView => {
+    if (keyHere)
+      throw new Error(
+        `The key figure of "${result.title}" comes from ${figure.label}, which the panel shows as a table (${reason})`,
+      );
+    return { kind: "table", reason };
+  };
+  if (unitLineAxisUnclear.has(figure.label)) return table("unclear unit");
+  const series = figureTimeSeries(figure, reportedThrough, 1);
+  if (!series) return table("categories");
+  if (
+    series.some((entry) =>
+      entry.points.some((point) => point.status === "unlabelled"),
+    )
+  )
+    return table("unlabelled points");
+  const groups = groupSeries(series);
+  const cumulative = /\bcumulative\b/i.test(
+    [figure.title, figure.subtitle].join(" "),
+  );
+  const keyOf = (entry: { name: string; dataName?: string }) => {
+    const name = baseName(entry.name);
+    const own = baseName(entry.dataName ?? entry.name);
+    return !genericNames.test(own)
+      ? own.toLowerCase()
+      : genericNames.test(name)
+        ? ""
+        : name.toLowerCase();
+  };
+  const entries: FigureSeriesEntry[] = [];
+  for (const group of groups) {
+    const real = realPoints(group, cumulative);
+    if (!real) return table("repeated year");
+    const points =
+      real.actual.length || real.planned.length
+        ? real
+        : {
+            actual: unique(group.actual) ?? [],
+            planned: unique(group.planned) ?? [],
+          };
+    const made = groupHighlight(result, figure, series, groups, group, points);
+    if (!made)
+      throw new Error(`${figure.label}: a series group without a point`);
+    const highlight = largerScale(made);
+    entries.push({
+      name: groups.length > 1 ? stripFootnoteMarkers(group.name) : "",
+      series: series.filter((entry) => keyOf(entry) === group.key).length,
+      key: keyHere && sameFigure(highlight, key),
+      highlight,
+    });
+  }
+  if (keyHere && entries.filter((entry) => entry.key).length !== 1)
+    throw new Error(
+      `The key figure of "${result.title}" matches ${entries.filter((entry) => entry.key).length} groups of ${figure.label}`,
+    );
+  const unitOf = (entry: FigureSeriesEntry) =>
+    [
+      entry.highlight.percent,
+      entry.highlight.scale,
+      entry.highlight.currency,
+      entry.highlight.measure,
+    ].join("|");
+  const shared =
+    entries.length > 1 &&
+    !twoAxes(series) &&
+    new Set(entries.map(unitOf)).size === 1;
+  const domain = shared
+    ? Math.max(
+        ...entries.flatMap((entry) =>
+          [...entry.highlight.actual, ...entry.highlight.planned].map(
+            (point) => point.value,
+          ),
+        ),
+      )
+    : undefined;
+  return { kind: "series", entries, ...(domain ? { domain } : {}) };
+}
+
+/** The same figure values: label and every point. */
+function sameFigure(a: FigureHighlight, b: FigureHighlight) {
+  const points = (highlight: FigureHighlight) =>
+    JSON.stringify([highlight.actual, highlight.planned]);
+  return a.label === b.label && points(a) === points(b);
+}
+
+/** The cells of a printed table that a key statement shows: the chosen
+ * cell, the cells of the same year in the other rows, and the target
+ * cell. The panel shows the rest of the table under "over the years", so
+ * each cell shows once. Empty for a figure or no highlight. */
+export function highlightCells(
+  highlight: ResultHighlight | undefined,
+  measures: BudgetResult["measures"],
+): Set<BudgetResult["measures"][number]> {
+  if (highlight?.kind !== "statement") return new Set();
+  const own = measures.filter((measure) => measure.table === highlight.source);
+  const text = (measure: BudgetResult["measures"][number]) =>
+    cleanCell(measure.value);
+  return new Set(
+    own.filter(
+      (measure) =>
+        (measure.year === highlight.year &&
+          measure.type === highlight.type &&
+          ((measure.row === highlight.row &&
+            text(measure) === highlight.text) ||
+            !!highlight.otherRows?.some(
+              (other) =>
+                other.row === measure.row && other.text === text(measure),
+            ))) ||
+        (!!highlight.target &&
+          measure.type === "planned" &&
+          measure.year === highlight.target.year &&
+          measure.row === highlight.row &&
+          text(measure) === highlight.target.text),
+    ),
+  );
+}
+
+type Measure = BudgetResult["measures"][number];
+
+/** What the result panel shows under "over the years" (E1, E2): each
+ * printed figure with the series groups the key figure does not show
+ * (a figure whose only group is the key figure is left out), or as a
+ * table; then each printed table with the cells the key statement does
+ * not show. Every series and every cell of the record shows once: here or
+ * in the key figure or statement (tests/result-panel-formats.test.mjs).
+ * Throws when a measure names a table the record does not list. */
+export function resultDetailBlocks(
+  record: BudgetResult,
+  highlight: ResultHighlight | undefined,
+  reportedThrough: number,
+) {
+  type FigureBlock = {
+    figure: BudgetResult["figures"][number];
+    view: FigureSeriesView;
+    /** The groups to draw (the key figure's group left out); none for a
+     * table. */
+    entries: FigureSeriesEntry[];
+  };
+  const figures = record.figures.flatMap((figure): FigureBlock[] => {
+    const view = figureSeriesHighlights(
+      record,
+      figure,
+      reportedThrough,
+      highlight,
+    );
+    if (view.kind === "table") return [{ figure, view, entries: [] }];
+    const entries = view.entries.filter((entry) => !entry.key);
+    return entries.length ? [{ figure, view, entries }] : [];
+  });
+  const shown = highlightCells(highlight, record.measures);
+  const rest = record.measures.filter((measure) => !shown.has(measure));
+  const tables = [...Map.groupBy(rest, (measure) => measure.table)]
+    .map(([label, cells]: [string, Measure[]]) => {
+      const table = record.tables.find((entry) => entry.label === label);
+      if (!table)
+        throw new Error(
+          `No table ${label} in ${record.symbol}: ${record.title}`,
+        );
+      return { table, cells };
+    })
+    // A table left with only empty cells ("–") once the key value took
+    // its cell says nothing: no section of blanks (review, 18 Dec 2026).
+    .filter(({ cells }) =>
+      cells.some((cell) => !/^[\s–—-]*$/.test(cell.value)),
+    );
+  return { figures, tables };
 }

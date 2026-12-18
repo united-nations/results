@@ -19,21 +19,20 @@ import type { VariantProps } from "../types";
 import {
   leadResults,
   leadProgrammeRank,
-  type BudgetLevel,
   type Story as StoryData,
 } from "./model";
-import { useOpenResult } from "./ResultNav";
-import { AreaPanels, type AreaPanel } from "./AreaPanels";
+import { useOpenResult, useOpenUnit, useShowArea } from "./ResultNav";
 import { ProgrammeTiles, type TileUnit } from "./ProgrammeTiles";
 import { Reveal, revealData, useShown } from "./Reveal";
 import styles from "./stories.module.css";
 
-type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
+type Shared = Pick<VariantProps, "edition" | "context">;
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** Result cards of a chapter; "See all" opens the rest in a drawer. */
+/** Result cards of a chapter; "See all" shows the area's results on the
+ * page (?area=, AreaResults). */
 const featuredCount = 3;
 /** Programme tiles shown before "Show all". */
 const tilePreview = 3;
@@ -176,10 +175,7 @@ export function Story({
   story,
   ready,
   onChooseWho,
-  onBudget,
   edition,
-  budget,
-  mandates,
   context,
 }: {
   story: StoryData;
@@ -187,14 +183,13 @@ export function Story({
   ready: boolean;
   /** A "Who it serves" pill: sets the page's "for" (the whole page). */
   onChooseWho: (storyId: string, value: string) => void;
-  /** Opens the budget browser at a level (from a programme's path). */
-  onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
   const { results, units } = story;
   const [moreChips, setMoreChips] = useState(false);
   const [allTiles, setAllTiles] = useState(false);
-  const [panel, setPanel] = useState<AreaPanel | null>(null);
   const openResult = useOpenResult();
+  const openUnit = useOpenUnit();
+  const showArea = useShowArea();
   const year = edition - 2;
 
   // The area's groups with their counts over the whole area, most results
@@ -296,10 +291,7 @@ export function Story({
                   variant="primary"
                   className={styles.allResults}
                   icon={ArrowRight}
-                  aria-haspopup="dialog"
-                  onClick={(event) =>
-                    setPanel({ kind: "results", opener: event.currentTarget })
-                  }
+                  onClick={() => showArea(story.id)}
                 >
                   See all {ready ? `${results.length} ` : ""}results
                 </ActionPill>
@@ -328,14 +320,7 @@ export function Story({
               units={shownTiles}
               all={tiles}
               showCounts={ready}
-              onOpen={(unit, opener) =>
-                setPanel({
-                  kind: "programme",
-                  unit,
-                  opener,
-                  fromResults: false,
-                })
-              }
+              onOpen={openUnit}
             />
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
               {tiles.length > tilePreview && (
@@ -357,22 +342,6 @@ export function Story({
           </Rail>
         )}
       </div>
-
-      <AreaPanels
-        story={story}
-        panel={panel}
-        onPanel={setPanel}
-        results={results}
-        units={units}
-        filtered={false}
-        forWhom={null}
-        query=""
-        onBudget={onBudget}
-        edition={edition}
-        budget={budget}
-        mandates={mandates}
-        context={context}
-      />
     </section>
   );
 }

@@ -4,8 +4,8 @@ import type { BudgetLevel } from "./model";
  * `?programme=<unitKey>` for a programme, `?office=<section>:<office>`
  * for an office ("3:dppa"), `?section=<number>` for a budget section
  * ("3", "29A") and `?budget=1` for the budget browser ("By budget
- * section"; the page lead links to it). Written with replace (no history
- * entry), like `?org=` and `?country=` elsewhere on the site. */
+ * section"; the page lead links to it). Each step into a panel is a
+ * history entry (panelStep), so browser Back is the panel's Back. */
 export const panelParamKeys = [
   "result",
   "programme",
@@ -92,27 +92,111 @@ function sameLevel(a: BudgetLevel, b: BudgetLevel) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** The custom history state key: how many panel entries the current
+ * history entry is above the page without a panel (0 there). */
+export const panelDepthKey = "panelDepth";
+
+/** The panel depth of a history entry: its `panelDepth`; an entry
+ * without one (a link, the site search, a reload of an old entry) counts
+ * 1 when its URL names a panel, else 0. */
+export function panelDepth(state: unknown, search: string): number {
+  const value =
+    state && typeof state === "object"
+      ? (state as Record<string, unknown>)[panelDepthKey]
+      : undefined;
+  if (typeof value === "number") {
+    if (!Number.isInteger(value) || value < 0)
+      throw new Error(`Bad ${panelDepthKey} in history state: ${value}`);
+    return value;
+  }
+  return panelFromSearch(search) ? 1 : 0;
+}
+
+function isPrefix(short: readonly BudgetLevel[], long: readonly BudgetLevel[]) {
+  return (
+    short.length <= long.length &&
+    short.every((level, index) => sameLevel(level, long[index]))
+  );
+}
+
+export type PanelStep =
+  /** A new history entry for the new top (one level deeper, or a panel
+   * opened from the page). */
+  | { kind: "push" }
+  /** Write the new top into the current entry (no new entry). */
+  | { kind: "replace" }
+  /** Go back `by` (negative) entries; popstate then shows the panel. */
+  | { kind: "go"; by: number };
+
+/** How a change of the panel stack from `prev` to `next` (empty: no
+ * panel) goes into the browser history, at panel depth `depth` (see
+ * panelDepth): one level deeper, or a first panel: push. Back to a level
+ * on the path (a step of the path, "Back", close): go back as many
+ * entries, as long as that stays on a panel entry (or reaches the page
+ * when closing); else replace. Any other change (a new path while a panel
+ * shows): replace. */
+export function panelStep(
+  prev: readonly BudgetLevel[],
+  next: readonly BudgetLevel[],
+  depth: number,
+  /** Back to a level on the path: the depth of its history entry, when
+   * known (two levels can share one entry when the URL did not change,
+   * e.g. the budget browser and one of its parts). */
+  targetDepth?: number,
+): PanelStep {
+  if (next.length === 0)
+    return depth > 0 ? { kind: "go", by: -depth } : { kind: "replace" };
+  if (prev.length === 0) return { kind: "push" };
+  if (next.length < prev.length && isPrefix(next, prev)) {
+    const by = (targetDepth ?? depth - (prev.length - next.length)) - depth;
+    return by < 0 && depth + by >= 1 ? { kind: "go", by } : { kind: "replace" };
+  }
+  if (next.length === prev.length + 1 && isPrefix(prev, next))
+    return { kind: "push" };
+  return { kind: "replace" };
+}
+
+/** Do two levels show the same panel URL? The budget browser at any part
+ * counts as the browser (the URL keeps no part). */
+export function sameTop(a: BudgetLevel, b: BudgetLevel) {
+  return sameLevel(a, b) || (a.kind === "budget" && b.kind === "budget");
+}
+
 export type PanelSync =
-  | { action: "keep" }
+  /** No panel. */
   | { action: "close" }
+  /** Keep the first `length` levels of the stack (all of them: no
+   * change). */
+  | { action: "keep"; length: number }
+  /** Add `level` on top of the stack (Forward to the next panel). */
+  | { action: "push"; level: PanelLevel }
+  /** A new stack of `level` alone. */
   | { action: "open"; level: PanelLevel };
 
-/** What Back/Forward (popstate) does to the panels, so the screen matches
- * the URL: open the panel the URL names (as a new stack) unless it is
- * already on top; close the panel when the URL names none. A part of the
- * budget browser counts as the browser (the key does not keep the part). */
+/** What Back/Forward (popstate) does to the panel stack `stack`, so the
+ * screen matches the URL `search`, going from the entry at panel depth
+ * `from` to the one at `to`. The URL names no panel: close. Its panel is
+ * on top: keep. Back by k entries onto a level of the path: keep the path
+ * up to it (so "Back" and the path stay). Forward by one: add the URL's
+ * panel. Anything else: the URL's panel alone. */
 export function panelOnPopstate(
   search: string,
-  top: BudgetLevel | undefined,
+  stack: readonly BudgetLevel[],
+  from: number,
+  to: number,
 ): PanelSync {
   const level = panelFromSearch(search);
-  if (level)
-    return top &&
-      (sameLevel(top, level) ||
-        (top.kind === "budget" && level.kind === "budget"))
-      ? { action: "keep" }
-      : { action: "open", level };
-  return top ? { action: "close" } : { action: "keep" };
+  if (!level) return { action: "close" };
+  const top = stack.at(-1);
+  if (top && sameTop(top, level))
+    return { action: "keep", length: stack.length };
+  if (to < from) {
+    const length = stack.length - (from - to);
+    if (length >= 1 && sameTop(stack[length - 1], level))
+      return { action: "keep", length };
+  }
+  if (to === from + 1 && stack.length > 0) return { action: "push", level };
+  return { action: "open", level };
 }
 
 /** Id of the element that gets focus when a panel opened from the URL

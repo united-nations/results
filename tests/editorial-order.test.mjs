@@ -159,16 +159,19 @@ test("the site calls the shared rules", () => {
   const story = read("src/components/variants/n6-stories/Story.tsx");
   const list = read("src/components/variants/n6-stories/MatchList.tsx");
   assert.match(story, /leadResults\(results, featuredCount, year\)/);
+  // The list orders by programme (ResultGrid: lead programmes first,
+  // ranked results first in each); the place lists keep leadResults.
+  assert.match(list, /units=\{placeOrder \? undefined : units\}/);
   assert.match(
     list,
-    /leadResults\(results, groupPreview, edition - 2, query\)/,
+    /leadResults\(results, results\.length, edition - 2, query\)/,
   );
   for (const text of [story, list]) {
     assert.doesNotMatch(text, /editorialLeads|rankingApplies/);
     assert.doesNotMatch(text, /Selected results/);
   }
   assert.match(
-    read("src/components/variants/n6-stories/ResultsPanel.tsx"),
+    read("src/components/variants/n6-stories/ResultGrid.tsx"),
     /rankedFirst\(ordered\)/,
   );
   assert.match(

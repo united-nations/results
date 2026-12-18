@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -72,6 +75,37 @@ export type PanelHeaderProps = {
 
 const copiedFor = 2000;
 
+/** How the side panels of a page sit (props of SidePanel; a page sets
+ * them for every panel inside it with PanelShellProvider, also for panels
+ * of components that do not pass them on).
+ * - `docked`: the panel starts directly under the site header (the
+ *   header stays in view) and its header is sticky, collapsing to the
+ *   path and one title line once the body scrolls.
+ * - `handover`: the panel replaces another one (a step inside the panel
+ *   path): no slide-in, no overlay fade. */
+export type PanelShell = { docked?: boolean; handover?: boolean };
+
+const PanelShellContext = createContext<PanelShell>({});
+
+export function PanelShellProvider({
+  value,
+  children,
+}: {
+  value: PanelShell;
+  children: ReactNode;
+}) {
+  return <PanelShellContext value={value}>{children}</PanelShellContext>;
+}
+
+/** The page's panel shell settings (PanelShellProvider). */
+export function usePanelShell() {
+  return useContext(PanelShellContext);
+}
+
+/** Scroll position of the panel (px) past the full header height after
+ * which a docked header collapses; it opens again at the top. */
+const compactMargin = 16;
+
 /** The link that "Copy link" copies, for the page at `here` (pure; the
  * button passes `window.location`). */
 export function panelShareHref(
@@ -137,9 +171,14 @@ export function PanelHeader({
   share,
   onClose,
   titleRef,
+  headerRef,
+  compact = false,
 }: PanelHeaderProps & {
   onClose: () => void;
   titleRef?: RefObject<HTMLHeadingElement | null>;
+  headerRef?: RefObject<HTMLElement | null>;
+  /** Collapsed to the path and one title line (docked panels). */
+  compact?: boolean;
 }) {
   const { state, copy } = useCopyLink(share);
   const showDot = (dot ?? !!color) && !photo;
@@ -172,7 +211,9 @@ export function PanelHeader({
         />
       </div>
       <header
+        ref={headerRef}
         className={styles.header}
+        data-compact={compact && !photo ? "" : undefined}
         data-photo={photo ? "" : undefined}
         data-share={share ? "" : undefined}
         style={
@@ -227,8 +268,12 @@ export function PanelHeader({
  * it (it calls `event.preventDefault()`). On close, focus returns to the
  * element that had it when the panel opened, unless `onCloseAutoFocus`
  * is given. `style` is set on the panel (e.g. an `areaStyle()` for the
- * content). The body style follows `?panel=` (`html[data-panel]`). */
+ * content). The body style follows `?panel=` (`html[data-panel]`).
+ * `docked` and `handover`: see PanelShell; a prop wins over the page's
+ * PanelShellProvider. */
 export function SidePanel({
+  docked: dockedProp,
+  handover: handoverProp,
   open,
   onOpenChange,
   onOpenAutoFocus,
@@ -238,31 +283,40 @@ export function SidePanel({
   style,
   children,
   ...header
-}: PanelHeaderProps & {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Radix Dialog's open focus: call `event.preventDefault()` and focus
-   * another element (e.g. a section heading) to open the panel there. */
-  onOpenAutoFocus?: (event: Event) => void;
-  onCloseAutoFocus?: (event: Event) => void;
-  className?: string;
-  overlayClassName?: string;
-  style?: CSSProperties;
-  children: ReactNode;
-}) {
+}: PanelHeaderProps &
+  PanelShell & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** Radix Dialog's open focus: call `event.preventDefault()` and focus
+     * another element (e.g. a section heading) to open the panel there. */
+    onOpenAutoFocus?: (event: Event) => void;
+    onCloseAutoFocus?: (event: Event) => void;
+    className?: string;
+    overlayClassName?: string;
+    style?: CSSProperties;
+    children: ReactNode;
+  }) {
+  const shellSettings = usePanelShell();
+  const docked = dockedProp ?? shellSettings.docked ?? false;
+  const handover = handoverProp ?? shellSettings.handover ?? false;
   const opener = useRef<HTMLElement | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (open && document.activeElement instanceof HTMLElement)
       opener.current = document.activeElement;
   }, [open]);
+  const { shellRef, headerRef, compact } = useCompactHeader(docked && open);
+  const shellClass = cn(docked && styles.docked, handover && styles.handover);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className={cn(styles.overlay, overlayClassName)} />
+        <Dialog.Overlay
+          className={cn(styles.overlay, overlayClassName, shellClass)}
+        />
         <Dialog.Content
+          ref={shellRef}
           aria-describedby={undefined}
-          className={cn(styles.shell, className)}
+          className={cn(styles.shell, className, shellClass)}
           style={style}
           onOpenAutoFocus={(event) => {
             onOpenAutoFocus?.(event);
@@ -281,6 +335,8 @@ export function SidePanel({
           <PanelHeader
             {...header}
             titleRef={title}
+            headerRef={headerRef}
+            compact={compact}
             onClose={() => onOpenChange(false)}
           />
           <div className={styles.body} data-panel-body="">
@@ -290,4 +346,63 @@ export function SidePanel({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/** The collapsing header of a docked panel: compact once the panel (the
+ * one scroller) is scrolled past the full header, full again at the top.
+ * On collapse the scroll position moves up by the height the header lost,
+ * so the text under it does not jump; a panel whose body is too short to
+ * stay scrolled after that never collapses (no flicker). */
+function useCompactHeader(active: boolean) {
+  // A callback ref with state: Radix mounts the content after the first
+  // commit, and the scroll listener must start then.
+  const shellNode = useRef<HTMLDivElement | null>(null);
+  const [shell, setShell] = useState<HTMLDivElement | null>(null);
+  const shellRef = useCallback((node: HTMLDivElement | null) => {
+    shellNode.current = node;
+    setShell(node);
+  }, []);
+  const headerRef = useRef<HTMLElement>(null);
+  // The shell that is compact (a new shell starts full).
+  const [compactShell, setCompactShell] = useState<HTMLElement | null>(null);
+  const compact = active && shell !== null && compactShell === shell;
+  const fullHeight = useRef(0);
+  useEffect(() => {
+    if (!active || !shell) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const header = headerRef.current;
+      if (!header || header.hasAttribute("data-photo")) return;
+      const top = shell.scrollTop;
+      if (header.hasAttribute("data-compact")) {
+        if (top < 1) setCompactShell(null);
+        return;
+      }
+      const height = header.offsetHeight;
+      if (
+        top > height + compactMargin &&
+        shell.scrollHeight - shell.clientHeight > height + compactMargin
+      ) {
+        fullHeight.current = height;
+        setCompactShell(shell);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    shell.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      shell.removeEventListener("scroll", onScroll);
+    };
+  }, [active, shell]);
+  // Before paint: keep the text under the header in place.
+  useLayoutEffect(() => {
+    const node = shellNode.current;
+    const header = headerRef.current;
+    if (!compact || !node || !header) return;
+    node.scrollTop -= fullHeight.current - header.offsetHeight;
+  }, [compact]);
+  return { shellRef, headerRef, compact };
 }

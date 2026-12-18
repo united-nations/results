@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   fallbackFocusId,
+  panelDepth,
   panelFromSearch,
   panelHref,
   panelOnPopstate,
   panelPatch,
+  panelStep,
 } from "../src/components/variants/n6-stories/panel-url.ts";
 
 test("?result=<id> names the result panel", () => {
@@ -112,59 +114,100 @@ test("the copy link of a panel opened outside the Results page", () => {
   assert.equal(panelHref({ kind: "budget" }), "/secretariat/results/?budget=1");
 });
 
-test("Back/Forward opens or closes the panel to match the URL", () => {
+test("the depth of a history entry: its panelDepth, else 1 with a panel key", () => {
+  assert.equal(panelDepth({ panelDepth: 3, __NA: true }, "?result=r-1"), 3);
+  assert.equal(panelDepth({ panelDepth: 0 }, ""), 0);
+  // A link or the site search: the panel is one entry above the page.
+  assert.equal(panelDepth(null, "?result=r-1"), 1);
+  assert.equal(panelDepth({ __NA: true }, "?programme=dppa%3A2"), 1);
+  assert.equal(panelDepth(null, "?for=none"), 0);
+  assert.throws(() => panelDepth({ panelDepth: -1 }, ""), /panelDepth/);
+  assert.throws(() => panelDepth({ panelDepth: 1.5 }, ""), /panelDepth/);
+});
+
+test("each step into a panel is a history entry; steps back go back", () => {
   const result = { kind: "result", id: "r-1" };
   const unit = { kind: "unit", key: "dppa:2" };
-  // The URL names the panel already on top: nothing to do (no loop after
-  // our own replace writes).
-  assert.deepEqual(panelOnPopstate("?result=r-1", result), { action: "keep" });
-  assert.deepEqual(panelOnPopstate("?programme=dppa%3A2", unit), {
-    action: "keep",
+  const office = { kind: "office", section: "section:3", entity: "dppa" };
+  // Opening from the page, and one level deeper: push.
+  assert.deepEqual(panelStep([], [result], 0), { kind: "push" });
+  assert.deepEqual(panelStep([result], [result, unit], 1), { kind: "push" });
+  // Back to a level on the path: back as many entries.
+  assert.deepEqual(panelStep([result, unit, office], [result], 3), {
+    kind: "go",
+    by: -2,
   });
-  // The URL names another panel, or one while none is open: open it.
-  assert.deepEqual(panelOnPopstate("?result=r-2", result), {
+  // Close: back to the page below the first panel.
+  assert.deepEqual(panelStep([result, unit], [], 2), { kind: "go", by: -2 });
+  // No entry to go back to: write the current one.
+  assert.deepEqual(panelStep([result], [], 0), { kind: "replace" });
+  assert.deepEqual(panelStep([result, unit], [result], 1), {
+    kind: "replace",
+  });
+  // A new path while a panel shows: replace.
+  assert.deepEqual(panelStep([result], [unit], 1), { kind: "replace" });
+  // Two levels on one entry (the URL did not change): the target's own
+  // depth decides.
+  const browser = { kind: "budget" };
+  const part = { kind: "budget", part: "VI" };
+  assert.deepEqual(panelStep([part, browser], [part], 1, 1), {
+    kind: "replace",
+  });
+  assert.deepEqual(panelStep([result, unit, office], [result], 4, 2), {
+    kind: "go",
+    by: -2,
+  });
+});
+
+test("Back/Forward restores the panel path to match the URL", () => {
+  const result = { kind: "result", id: "r-1" };
+  const unit = { kind: "unit", key: "dppa:2" };
+  const office = { kind: "office", section: "section:3", entity: "dppa" };
+  // The URL names the panel already on top: nothing to do.
+  assert.deepEqual(panelOnPopstate("?result=r-1", [result], 1, 1), {
+    action: "keep",
+    length: 1,
+  });
+  // Back onto a level of the path: keep the path up to it.
+  assert.deepEqual(
+    panelOnPopstate("?programme=dppa%3A2", [result, unit, office], 3, 2),
+    { action: "keep", length: 2 },
+  );
+  assert.deepEqual(
+    panelOnPopstate("?result=r-1", [result, unit, office], 3, 1),
+    {
+      action: "keep",
+      length: 1,
+    },
+  );
+  // Forward by one: the URL's panel on top of the path.
+  assert.deepEqual(panelOnPopstate("?programme=dppa%3A2", [result], 1, 2), {
+    action: "push",
+    level: unit,
+  });
+  // Anything else: the URL's panel alone.
+  assert.deepEqual(panelOnPopstate("?result=r-2", [result], 1, 1), {
     action: "open",
     level: { kind: "result", id: "r-2" },
   });
-  assert.deepEqual(panelOnPopstate("?result=r-1", undefined), {
+  assert.deepEqual(panelOnPopstate("?result=r-1", [], 0, 1), {
     action: "open",
     level: result,
   });
-  assert.deepEqual(panelOnPopstate("?result=r-1", unit), {
+  assert.deepEqual(panelOnPopstate("?result=r-1", [], 0, 3), {
     action: "open",
     level: result,
-  });
-  const office = { kind: "office", section: "section:3", entity: "dppa" };
-  assert.deepEqual(panelOnPopstate("?office=3:dppa", office), {
-    action: "keep",
-  });
-  assert.deepEqual(panelOnPopstate("?section=3", office), {
-    action: "open",
-    level: { kind: "section", id: "section:3" },
   });
   // The budget browser, also at a part, is the one the URL names.
-  assert.deepEqual(panelOnPopstate("?budget=1", { kind: "budget" }), {
-    action: "keep",
-  });
   assert.deepEqual(
-    panelOnPopstate("?budget=1", { kind: "budget", part: "VI" }),
-    { action: "keep" },
+    panelOnPopstate("?budget=1", [{ kind: "budget", part: "VI" }], 1, 1),
+    { action: "keep", length: 1 },
   );
-  assert.deepEqual(panelOnPopstate("?budget=1", undefined), {
-    action: "open",
-    level: { kind: "budget" },
-  });
   // No key: close the panel.
-  assert.deepEqual(panelOnPopstate("?for=none", result), { action: "close" });
-  assert.deepEqual(panelOnPopstate("", unit), { action: "close" });
-  assert.deepEqual(panelOnPopstate("", office), { action: "close" });
-  assert.deepEqual(panelOnPopstate("", { kind: "section", id: "section:3" }), {
+  assert.deepEqual(panelOnPopstate("?for=none", [result], 1, 0), {
     action: "close",
   });
-  assert.deepEqual(panelOnPopstate("", { kind: "budget" }), {
-    action: "close",
-  });
-  assert.deepEqual(panelOnPopstate("", undefined), { action: "keep" });
+  assert.deepEqual(panelOnPopstate("", [], 0, 0), { action: "close" });
 });
 
 test("without an opener, focus goes to the chapter heading or the main content", () => {

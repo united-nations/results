@@ -17,9 +17,10 @@ const { renderToStaticMarkup } = await load("react-dom/server");
 const { createElement: h } = await load("react");
 const H = await moduleAt("src/lib/result-highlight.ts");
 const { targetProgress } = await moduleAt("src/lib/target-progress.ts");
-const { FigureSummary } = await moduleAt(
+const FigureChartModule = await moduleAt(
   "src/components/variants/shared/card/FigureChart.tsx",
 );
+const { FigureSummary } = FigureChartModule;
 const { VerdictLine } = await moduleAt(
   "src/components/variants/shared/card/TargetBar.tsx",
 );
@@ -258,4 +259,63 @@ test("an earlier-year value names its year after the number (owner, 8 Dec 2026)"
           }
         }
   assert.equal(earlier, 14, "7 figures, card and panel");
+});
+
+test("panel draws the key figure's chart wherever it has two years; the card only where the values have a shape", () => {
+  const { figureSummaryChart, chartDrawn } = FigureChartModule;
+  let flat = 0;
+  for (const entity of ppb.entities)
+    for (const section of [
+      ...entity.overview,
+      ...entity.subprogrammes.flatMap((subprogramme) => subprogramme.sections),
+    ])
+      for (const kind of ["performance", "planned"])
+        for (const result of section[kind]) {
+          const shown = H.resultHighlight(result, kind, edition);
+          if (shown?.kind !== "figure") continue;
+          const panel = render(
+            h(FigureSummary, { figure: shown, edition, detail: true }),
+          );
+          const card = render(h(FigureSummary, { figure: shown, edition }));
+          const drawn = chartDrawn(shown, edition, true);
+          assert.equal(/class="chart"/.test(panel), drawn, shown.label);
+          // Where the panel draws no chart, the words carry the values.
+          if (!drawn) assert.match(panel, /class="caption"/, shown.label);
+          if (drawn && !figureSummaryChart(shown, edition)) {
+            flat += 1;
+            // The card stays as it was: no chart of the full values.
+            assert.doesNotMatch(card, /class="chart"[^>]*aria-hidden/);
+          }
+        }
+  assert.ok(flat > 0, "figures the card leaves undrawn");
+});
+
+test("a shared scale: the same value sits lower under a higher domain", () => {
+  const { FigureChart } = FigureChartModule;
+  const top = (html) =>
+    Number(html.match(/class="valueLabel"[^>]*style="top:([\d.]+)%/)[1]);
+  const own = render(
+    h(FigureChart, { figure, edition, interactive: true, valuesAbove: true }),
+  );
+  const shared = render(
+    h(FigureChart, {
+      figure,
+      edition,
+      interactive: true,
+      valuesAbove: true,
+      domain: 1000,
+    }),
+  );
+  assert.ok(top(shared) > top(own));
+  // A domain under the chart's own values changes nothing.
+  const lower = render(
+    h(FigureChart, {
+      figure,
+      edition,
+      interactive: true,
+      valuesAbove: true,
+      domain: 1,
+    }),
+  );
+  assert.equal(top(lower), top(own));
 });

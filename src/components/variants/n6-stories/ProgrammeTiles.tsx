@@ -13,7 +13,8 @@ export type TileUnit = {
   count: number;
 };
 
-/** Programme cards open the programme panel with its results. No money:
+/** Programme cards open the programme panel with its results (the view's
+ * panel, useOpenUnit). No money:
  * the page is about the programmes and their results (owner, 18 Dec
  * 2026). A name that more than one office uses in the area (such as
  * "Human resources management" in Geneva, Nairobi and Vienna) gets its
@@ -66,12 +67,11 @@ export function ProgrammeTiles({
                 {name}
               </span>
               <span className={styles.programmeAction}>
-                Click to see{" "}
-                {showCounts && count > 1
-                  ? `all ${count} results`
-                  : count === 1
-                    ? "result"
-                    : "results"}
+                {count === 1
+                  ? "See result"
+                  : showCounts
+                    ? `See ${count.toLocaleString("en")} results`
+                    : "See results"}
                 <ArrowRight aria-hidden size={18} />
               </span>
             </button>

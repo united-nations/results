@@ -97,11 +97,18 @@ test("the list: one group per area, chapter ids, no photos or pills", () => {
   assert.match(list, /id=\{headingId\}[\s\S]*?tabIndex=\{-1\}/);
   assert.match(list, /scrollMarginTop: "4\.5rem"/);
   assert.doesNotMatch(list, /next\/image|Reveal|Chip|ProgrammeTiles/);
-  // One drawer set for both modes; no second "From M programmes" control.
-  assert.match(list, /<AreaPanels/);
-  assert.match(read("Story.tsx"), /<AreaPanels/);
-  assert.doesNotMatch(list, /<ResultsPanel|<ProgrammePanel/);
-  assert.doesNotMatch(read("Story.tsx"), /<ResultsPanel|<ProgrammePanel/);
+  // No drawers or panels of their own: the list uses the grid of
+  // featured cards, the chapter goes through the view's navigation
+  // (?area=, ?programme=).
+  assert.match(list, /<ResultGrid/);
+  for (const file of ["MatchList.tsx", "Story.tsx", "ProgrammeTiles.tsx"])
+    assert.doesNotMatch(
+      read(file),
+      /AreaPanels|<ResultsPanel|<ProgrammePanel|<Drawer/,
+      file,
+    );
+  assert.match(read("Story.tsx"), /useShowArea\(\)/);
+  assert.match(read("Story.tsx"), /useOpenUnit\(\)/);
 });
 
 test("S1: a pill acts only while the settled choices have its group", () => {
@@ -148,16 +155,15 @@ test("S3: the list scrolls only when the matches change", () => {
   );
 });
 
-test("list: calm groups, phones show 3 cards, one action per group", () => {
+test("list: calm groups, featured cards, no area-colour buttons", () => {
   const list = read("MatchList.tsx");
   assert.doesNotMatch(list, /variant="primary"/);
   assert.match(list, /text-xl font-bold/);
   assert.match(list, /focus-visible:outline-ring/);
-  assert.match(list, /const groupPreviewPhone = 3;/);
-  assert.match(list, /index >= groupPreviewPhone && "max-md:hidden"/);
-  // "M programmes" opens the drawer where "See all" does not show.
-  assert.match(list, /onClick=\{openAll\}[\s\S]*?\{programmes\}/);
-  // The money is computed only for an open programme.
+  // Every card of the list is the grid's featured card.
+  assert.doesNotMatch(list, /<ResultCard/);
+  assert.match(read("ResultGrid.tsx"), /<ResultCard\s+featured/);
+  // No money in the list.
   assert.doesNotMatch(list, /useAreaMoney/);
 });
 

@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
@@ -17,17 +16,22 @@ import type { VariantProps } from "../types";
 import { SentenceFilter, useSentenceFilter } from "../shared/sentence";
 import { isSentenceSet, slugify } from "../shared/sentence/sentence-filter";
 import {
+  customHistoryState,
   updateUrlParams,
   urlChangeEvent,
   useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
-import { ActionPill, beneficiaryLabel } from "@/components/look";
+import { ActionPill } from "@/components/look";
 import { buildProgrammeUnits } from "../shared/units";
-import { BudgetPanel, Trail, resultTrail } from "./BudgetPanel";
+import { BudgetLine, BudgetPanel, Trail } from "./BudgetPanel";
 import { PanelNav } from "./Drawer";
+import { PanelShellProvider } from "@/components/look/SidePanel";
 import {
   AllUnitsProvider,
+  PanelNavProvider,
+  type OpenUnit,
+  type ShowArea,
   ResultNavProvider,
   type OpenResult,
 } from "./ResultNav";
@@ -37,15 +41,20 @@ import { placeVersionFrom } from "../ResultsPrototypeBar";
 import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
-import { officeLevelFor } from "./office-level";
+import { areaPath, officeLevelFor } from "./office-level";
 import { chapterAbout, landedUrl, landingChapter } from "./landing";
 import { setPageCarry } from "@/components/site/page-carry";
 import {
   fallbackFocusId,
+  panelDepth,
+  panelDepthKey,
   panelFromSearch,
   panelOnPopstate,
   panelPatch,
+  panelStep,
+  sameTop,
 } from "./panel-url";
+import { AreaResults } from "./AreaResults";
 import { AreaStrip } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
 import { Story } from "./Story";
@@ -69,6 +78,20 @@ type NavEntry = {
   level: BudgetLevel;
   /** The row this level was left from (its data-nav-key). */
   focus?: string;
+  /** The panel depth of its history entry, once written. */
+  depth?: number;
+};
+
+/** History state key of an `?area=` entry this view pushed (Clear goes
+ * back to the entry before it). */
+const areaPushedKey = "areaPushed";
+
+type NavState = {
+  stack: NavEntry[];
+  opener: HTMLElement | null;
+  leave?: () => void;
+  /** The panel took the place of another one (no slide-in). */
+  handover: boolean;
 };
 
 function sameLevel(a: BudgetLevel, b: BudgetLevel) {
@@ -94,8 +117,6 @@ function focusRow(key: string) {
       : row?.querySelector<HTMLElement>("button, a[href]");
   target?.focus();
 }
-
-const noSubscribe = () => () => {};
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -158,52 +179,135 @@ export default function View(props: VariantProps) {
   // One path of panels for the whole view (F6): budget levels and results.
   // Each entry keeps the row it was left from, so Back puts focus there.
   // `leave` closes a chapter panel the first result was opened from.
-  const [nav, setNav] = useState<{
-    stack: NavEntry[];
-    opener: HTMLElement | null;
-    leave?: () => void;
-  } | null>(null);
+  // `handover`: the panel took the place of another one (no slide-in).
+  const [nav, setNavState] = useState<NavState | null>(null);
   const navRef = useRef(nav);
-  useEffect(() => {
-    navRef.current = nav;
-  }, [nav]);
+  const setNav = useCallback((next: NavState | null) => {
+    navRef.current = next;
+    setNavState(next);
+  }, []);
+  // Browser history (A1): each step into a panel is a history entry with
+  // `panelDepth` (panel-url.ts), so browser Back is the panel's Back and
+  // the first Back after opening a panel closes it. The depth of the
+  // current entry; a step back (path, "Back", close) goes back in the
+  // history, and popstate then shows the panel (`pending`: what the step
+  // asked for, and what runs after it).
+  const depth = useRef(0);
+  const pending = useRef<{
+    stack: NavEntry[] | null;
+    then?: () => void;
+    /** performance.now() of the step. */
+    at: number;
+  } | null>(null);
+  // Show the stack `stack` (null: no panel), writing the history step.
+  const navigate = useCallback(
+    (
+      stack: NavEntry[] | null,
+      options: {
+        opener?: HTMLElement | null;
+        leave?: () => void;
+        then?: () => void;
+      } = {},
+    ) => {
+      // A step back is under way (a second click on close or "Back"
+      // before the popstate): going back again would overshoot, maybe
+      // off the page. A popstate that never came stops blocking after 1 s.
+      if (pending.current && performance.now() - pending.current.at < 1000)
+        return;
+      const current = navRef.current;
+      const step = panelStep(
+        current?.stack.map((entry) => entry.level) ?? [],
+        stack?.map((entry) => entry.level) ?? [],
+        depth.current,
+        stack?.at(-1)?.depth,
+      );
+      if (step.kind === "go") {
+        pending.current = {
+          stack,
+          then: options.then,
+          at: performance.now(),
+        };
+        window.history.go(step.by);
+        return;
+      }
+      const top = stack?.at(-1)?.level;
+      const nextDepth = !stack
+        ? 0
+        : step.kind === "push"
+          ? depth.current + 1
+          : Math.max(depth.current, 1);
+      const written = updateUrlParams(panelPatch(top), {
+        push: step.kind === "push",
+        state: { [panelDepthKey]: nextDepth },
+      });
+      if (written || step.kind === "replace") depth.current = nextDepth;
+      setNav(
+        stack
+          ? {
+              stack: stack.map((entry, index) =>
+                index === stack.length - 1
+                  ? { ...entry, depth: depth.current }
+                  : entry,
+              ),
+              opener: current ? current.opener : (options.opener ?? null),
+              leave: options.leave,
+              handover: current !== null,
+            }
+          : null,
+      );
+      options.then?.();
+    },
+    [setNav],
+  );
   // Forward to a level, or back to it when it is already on the path.
-  const go = useCallback((level: BudgetLevel) => {
-    const from = rowKey();
-    navRef.current?.leave?.();
-    setNav((value) => {
-      if (!value) return value;
+  const go = useCallback(
+    (level: BudgetLevel) => {
+      const from = rowKey();
+      navRef.current?.leave?.();
+      const value = navRef.current;
+      if (!value) {
+        navigate([{ level }]);
+        return;
+      }
       const known = value.stack.findIndex((entry) =>
         sameLevel(entry.level, level),
       );
-      if (known >= 0)
-        return {
-          ...value,
-          leave: undefined,
-          stack: value.stack.slice(0, known + 1),
-        };
+      if (known >= 0) {
+        navigate(value.stack.slice(0, known + 1));
+        return;
+      }
       const stack = value.stack.map((entry, index) =>
         index === value.stack.length - 1 ? { ...entry, focus: from } : entry,
       );
-      return { ...value, leave: undefined, stack: [...stack, { level }] };
-    });
-  }, []);
-  const back = useCallback(
-    () =>
-      setNav((value) =>
-        value && value.stack.length > 1
-          ? { ...value, stack: value.stack.slice(0, -1) }
-          : value,
-      ),
-    [],
+      navigate([...stack, { level }]);
+    },
+    [navigate],
+  );
+  const back = useCallback(() => {
+    const value = navRef.current;
+    if (value && value.stack.length > 1) navigate(value.stack.slice(0, -1));
+  }, [navigate]);
+  // × and Escape: back to the page as it was before the panel.
+  const close = useCallback(
+    (then?: () => void) => navigate(null, { then }),
+    [navigate],
+  );
+  // A level from the page (no panel shows, or a new path).
+  const openLevel = useCallback(
+    (level: BudgetLevel, opener: HTMLElement | null, leave?: () => void) => {
+      if (navRef.current) go(level);
+      else navigate([{ level }], { opener, leave });
+    },
+    [go, navigate],
   );
   const openResult = useCallback<OpenResult>(
-    (result, opener, leave) => {
-      const level: BudgetLevel = { kind: "result", id: result.id };
-      if (navRef.current) go(level);
-      else setNav({ stack: [{ level }], opener, leave });
-    },
-    [go],
+    (result, opener, leave) =>
+      openLevel({ kind: "result", id: result.id }, opener, leave),
+    [openLevel],
+  );
+  const openUnit = useCallback<OpenUnit>(
+    (unit, opener) => openLevel({ kind: "unit", key: unit.key }, opener),
+    [openLevel],
   );
   /** A result named by id (a Section 23 result's link to the result it
    * contributes to). */
@@ -217,12 +321,12 @@ export default function View(props: VariantProps) {
   );
   const openBudget = useCallback(
     (level: BudgetLevel, opener: HTMLElement | null) =>
-      setNav({ stack: [{ level }], opener }),
-    [],
+      navigate([{ level }], { opener }),
+    [navigate],
   );
   // The lead link "by budget section" (BudgetBrowserLink) opens the
-  // browser in place; the panel effect below writes ?budget=1 and keeps
-  // the rest of the query.
+  // browser in place (?budget=1, a history entry; the rest of the query
+  // stays).
   useEffect(() => {
     const onOpen = (event: Event) => {
       event.preventDefault();
@@ -234,49 +338,173 @@ export default function View(props: VariantProps) {
     window.addEventListener(openBudgetEvent, onOpen);
     return () => window.removeEventListener(openBudgetEvent, onOpen);
   }, [openBudget]);
-  // The panel on top is in the URL (?result=<id>, or ?programme=<unitKey>
-  // for a programme in the budget panel), written with replace like ?org
-  // and ?country elsewhere. A shared link opens it on load; an unknown id
-  // or key fails below, as any unknown result or programme does.
+  // The panel on top is in the URL (?result=<id>, ?programme=<unitKey>,
+  // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
+  // unknown programme fails below, as any unknown one does.
   const search = useUrlSearch();
-  const hydrated = useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
-  const [urlRead, setUrlRead] = useState(false);
+  // All results of one area on the page (?area=<story id>, F1): a history
+  // entry of its own, so Back returns to the chapters. Read from the URL,
+  // so Back/Forward and a link restore it.
+  const areaParam = new URLSearchParams(search).get("area");
+  const areaShown = useMemo(() => {
+    if (!areaParam) return null;
+    if (!stories.some((story) => story.id === areaParam))
+      throw new Error(`Unknown area of work ?area=${areaParam}`);
+    return areaParam;
+  }, [areaParam, stories]);
+  // An explicit step into or out of ?area= (not the first read of the
+  // URL, nor browser Back): focus follows it (layout effect below).
+  const areaStepped = useRef(false);
+  const showArea = useCallback<ShowArea>((storyId) => {
+    areaStepped.current = true;
+    // From one area to another (the area strip): the same entry, so
+    // "Back to all areas of work" (history.back()) lands on the chapters,
+    // never in the area before. The entry keeps its `areaPushed`.
+    if (new URLSearchParams(window.location.search).get("area"))
+      updateUrlParams({ area: storyId }, { state: { [panelDepthKey]: 0 } });
+    else
+      updateUrlParams(
+        { area: storyId },
+        { push: true, state: { [panelDepthKey]: 0, [areaPushedKey]: true } },
+      );
+  }, []);
+  const areaShownStory = areaShown
+    ? (stories.find((story) => story.id === areaShown) ?? null)
+    : null;
+  const clearArea = useCallback(() => {
+    areaStepped.current = true;
+    if (customHistoryState()[areaPushedKey] === true) window.history.back();
+    else updateUrlParams({ area: null });
+  }, []);
   // A `?result=` id this data does not have: a link from an earlier
   // import (F7). It opens through the alias table, or the page says that
   // the link is out of date (never a silent empty page).
   const [oldLink, setOldLink] = useState<string | null>(null);
-  if (hydrated && !urlRead) {
-    setUrlRead(true);
-    const level = panelFromSearch(search);
-    if (level?.kind === "result" && !resultById.has(level.id))
-      setOldLink(level.id);
-    else if (level) setNav({ stack: [{ level }], opener: null });
-  }
-  const top = nav?.stack.at(-1);
-  const topLevel = top?.level;
+  // Read the URL after mount, not during render (A2): on a client-side
+  // navigation to this page (the site search) the address is not yet the
+  // new one while the view renders. A panel link becomes two entries,
+  // the page and the panel above it, so Back and close stay on the page.
   useEffect(() => {
-    if (urlRead) updateUrlParams(panelPatch(topLevel));
-  }, [urlRead, topLevel]);
-  // Back/Forward: open or close the panel to match the URL. Only popstate,
-  // not our own replace writes or the filter's pushes (no popstate), so
-  // this does not loop; the write above then finds the URL unchanged.
+    const here = window.location.search;
+    const level = panelFromSearch(here);
+    const known = panelDepth(window.history.state, here);
+    if (level?.kind === "result" && !resultById.has(level.id)) {
+      updateUrlParams(panelPatch(undefined), {
+        state: { [panelDepthKey]: 0 },
+      });
+      depth.current = 0;
+      // Once, after mount: the URL is only right then (see above).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setOldLink(level.id);
+      return;
+    }
+    if (!level) {
+      // The whole state, Next.js keys included: this effect runs before
+      // the router patches replaceState (which copies them), and an entry
+      // without `__NA` makes Back to it reload the page.
+      const state: unknown = window.history.state;
+      window.history.replaceState(
+        {
+          ...(state && typeof state === "object" ? state : {}),
+          [panelDepthKey]: 0,
+        },
+        "",
+      );
+      depth.current = 0;
+      return;
+    }
+    if (typeof customHistoryState()[panelDepthKey] === "number")
+      depth.current = known;
+    else {
+      updateUrlParams(panelPatch(undefined), {
+        state: { [panelDepthKey]: 0 },
+      });
+      updateUrlParams(panelPatch(level), {
+        push: true,
+        state: { [panelDepthKey]: 1 },
+      });
+      depth.current = 1;
+    }
+    setNav({
+      stack: [{ level, depth: depth.current }],
+      opener: null,
+      handover: false,
+    });
+    // Once, on mount: later changes come through popstate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Back/Forward (and the site search on this page, which pushes and
+  // sends popstate): show the panel the URL names, keeping the path.
   useEffect(() => {
     const onPopState = () => {
+      const here = window.location.search;
+      const from = depth.current;
+      const to = panelDepth(window.history.state, here);
+      depth.current = to;
+      // An entry without a depth (the site search): keep it with it.
+      if (typeof customHistoryState()[panelDepthKey] !== "number")
+        window.history.replaceState(
+          { ...customHistoryState(), [panelDepthKey]: to },
+          "",
+        );
+      const asked = pending.current;
+      pending.current = null;
+      const current = navRef.current;
+      const level = panelFromSearch(here);
+      if (level?.kind === "result" && !resultById.has(level.id)) {
+        setNav(null);
+        setOldLink(level.id);
+        return;
+      }
+      const askedTop = asked?.stack?.at(-1)?.level;
+      if (
+        asked &&
+        (asked.stack === null
+          ? level === null
+          : level !== null &&
+            askedTop !== undefined &&
+            sameTop(askedTop, level))
+      ) {
+        setNav(
+          asked.stack && current
+            ? { ...current, stack: asked.stack, handover: true }
+            : null,
+        );
+        asked.then?.();
+        return;
+      }
       const sync = panelOnPopstate(
-        window.location.search,
-        navRef.current?.stack.at(-1)?.level,
+        here,
+        current?.stack.map((entry) => entry.level) ?? [],
+        from,
+        to,
       );
-      if (sync.action === "open")
-        setNav({ stack: [{ level: sync.level }], opener: null });
-      else if (sync.action === "close") setNav(null);
+      if (sync.action === "close") setNav(null);
+      else if (sync.action === "keep") {
+        if (current && sync.length !== current.stack.length)
+          setNav({
+            ...current,
+            stack: current.stack.slice(0, sync.length),
+            handover: true,
+          });
+      } else if (sync.action === "push" && current)
+        setNav({
+          ...current,
+          stack: [...current.stack, { level: sync.level, depth: to }],
+          handover: true,
+        });
+      else
+        setNav({
+          stack: [{ level: sync.level, depth: to }],
+          opener: current?.opener ?? null,
+          handover: current !== null,
+        });
+      asked?.then?.();
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [resultById, setNav]);
+  const top = nav?.stack.at(-1);
   // Without an opener (opened from the URL), focus goes to the chapter
   // heading of the panel's priority area on close, else the main content.
   const fallbackFocus = useCallback(
@@ -475,6 +703,7 @@ export default function View(props: VariantProps) {
   // on Back restores a position of the shorter list, so the view does it.
   const browseSpot = useRef<{ id: string | null; offset: number } | null>(null);
   const listModeRef = useRef(listMode);
+  const areaRef = useRef(areaShown);
 
   useEffect(() => {
     const container = root.current;
@@ -503,7 +732,7 @@ export default function View(props: VariantProps) {
       if (jumping.current && found?.id !== jumping.current) return;
       jumping.current = null;
       setCurrent(found?.id ?? null);
-      if (!listModeRef.current)
+      if (!listModeRef.current && !areaRef.current)
         browseSpot.current = found
           ? { id: found.id, offset: -found.getBoundingClientRect().top }
           : { id: null, offset: window.scrollY };
@@ -540,7 +769,7 @@ export default function View(props: VariantProps) {
       window.removeEventListener("wheel", settle);
       window.removeEventListener("touchstart", settle);
     };
-  }, [groups, reachList]);
+  }, [groups, reachList, areaShown]);
 
   // The last focused element, and whether it was in the sentence bar: a
   // switch can remove it (Reset, Back), and focus must not fall to <body>.
@@ -680,6 +909,53 @@ export default function View(props: VariantProps) {
     else if (focus === "bar") barFocusTarget(bar.current)?.focus();
   }, [listMode]);
 
+  // All results of one area (?area=) in place of the chapters: start at
+  // the list start; back to the chapters: to the place the reader left.
+  useLayoutEffect(() => {
+    if (areaRef.current === areaShown) return;
+    const before = areaRef.current;
+    areaRef.current = areaShown;
+    const stepped = areaStepped.current;
+    areaStepped.current = false;
+    if (areaShown) {
+      listStart.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+      // Focus the area's heading (it is not on <body> after the click).
+      if (stepped)
+        document
+          .getElementById(`${areaShown}-heading`)
+          ?.focus({ preventScroll: true });
+      return;
+    }
+    if (!before) return;
+    // Back on the chapters (or the list): focus the chapter's "See all"
+    // button, else its heading.
+    const focusChapter = () => {
+      if (!stepped) return;
+      const chapter = document.getElementById(before);
+      (
+        chapter?.querySelector<HTMLElement>(
+          `.${CSS.escape(styles.allResults)}`,
+        ) ?? document.getElementById(`${before}-heading`)
+      )?.focus({ preventScroll: true });
+    };
+    if (listModeRef.current) {
+      focusChapter();
+      return;
+    }
+    const spot = browseSpot.current;
+    const chapter = spot?.id ? document.getElementById(spot.id) : null;
+    if (spot && chapter)
+      window.scrollTo({
+        top: chapter.getBoundingClientRect().top + window.scrollY + spot.offset,
+        behavior: "instant",
+      });
+    else if (spot) window.scrollTo({ top: spot.offset, behavior: "instant" });
+    focusChapter();
+  }, [areaShown]);
+
   // Further changes in the list (another blank, more words): the new first
   // matches are in view.
   const matchesKey = useMemo(
@@ -706,234 +982,274 @@ export default function View(props: VariantProps) {
       });
   }, [listKey]);
 
+  // The area step of a panel path: close the panel, then go to the area
+  // (its chapter, or its results when the chapters do not show).
+  const toArea = (storyId: string) =>
+    close(() =>
+      requestAnimationFrame(() => {
+        if (document.getElementById(storyId)) jump(storyId);
+        else showArea(storyId);
+      }),
+    );
+
   return (
     <ResultNavProvider open={openResult}>
-      <AllUnitsProvider units={allUnits}>
-        {/* The reach badge of every card names the place filter's country
+      <PanelNavProvider openUnit={openUnit} showArea={showArea}>
+        <AllUnitsProvider units={allUnits}>
+          {/* The reach badge of every card names the place filter's country
             ("Argentina + 4 others"), also in the side panels. */}
-        <ReachPlaceProvider place={listMode ? listPlace : null}>
-          <div ref={root} className={styles.root}>
-            <StoryNav
-              stories={reachList ? [] : shown}
-              current={current}
-              muted={muted}
-              visible={navVisible}
-              onJump={jump}
-              context={context}
-            />
+          <ReachPlaceProvider place={listMode ? listPlace : null}>
+            <div ref={root} className={styles.root}>
+              <StoryNav
+                stories={reachList || areaShown ? [] : shown}
+                current={current}
+                muted={muted}
+                visible={navVisible}
+                onJump={jump}
+                context={context}
+              />
 
-            {/* The areas of work at a glance, between the page lead and
+              {/* The areas of work at a glance, between the page lead and
                 the filter bar (owner, 18 Dec 2026). */}
-            {!reachList && (
-              <div className="pb-3">
-                <AreaStrip
-                  stories={stories}
-                  counts={filter.ready ? counts : null}
-                  muted={muted}
-                  onJump={jump}
-                  // No budget pill here: the page lead links to the
-                  // budget browser (owner, 18 Dec 2026).
-                />
-              </div>
-            )}
+              {!reachList && (
+                <div className="pb-3">
+                  <AreaStrip
+                    stories={stories}
+                    counts={filter.ready ? counts : null}
+                    muted={muted}
+                    onJump={areaShown ? showArea : jump}
+                    // No budget pill here: the page lead links to the
+                    // budget browser (owner, 18 Dec 2026).
+                  />
+                </div>
+              )}
 
-            {/* The compact sentence (C4), sticky under the site header, on a
+              {/* The compact sentence (C4), sticky under the site header, on a
             full-width band of the page colour with a hairline below, like
             the header (no shadow; see .stickyBar). */}
-            <div
-              ref={bar}
-              className={cn(styles.stickyBar, "sticky z-30 py-2")}
-              style={{ top: belowHeader }}
-            >
-              <SentenceFilter
-                filter={filter}
-                variant="compact"
-                countExtra={globalExtra}
-              />
-            </div>
+              <div
+                ref={bar}
+                className={cn(styles.stickyBar, "sticky z-30 py-2")}
+                style={{ top: belowHeader }}
+              >
+                <SentenceFilter
+                  filter={filter}
+                  variant="compact"
+                  countExtra={globalExtra}
+                />
+              </div>
 
-            {/* The list start: the page scrolls here after a change. In
+              {/* The list start: the page scrolls here after a change. In
             the list, the count line of all matches. */}
-            <div
-              ref={listStart}
-              className="pt-6 pb-4"
-              style={{ scrollMarginTop: "4.5rem" }}
-            >
-              {listMode && listTotal > 0 && (
-                <p className={cn("text-sm text-foreground/75 tabular-nums")}>
-                  {listCountText(
-                    listTotal,
-                    groups.length,
-                    reachList ? listPlace.name : null,
-                  )}
-                  {globalExtra && ` ${globalExtra}`}
-                </p>
-              )}
-            </div>
-
-            {listMode && groups.length === 0 ? (
-              // Nothing matches: say so plainly, with the way out.
-              <div className="border-t border-foreground/15 pt-8">
-                <p className="text-2xl font-light text-foreground">
-                  {settled.query.trim()
-                    ? `No results for “${settled.query.trim()}”.`
-                    : "No results match this sentence."}
-                </p>
-                <p className="mt-2 text-base text-foreground/75">
-                  Try other words, or change a blank in the sentence above.
-                </p>
-                <ActionPill
-                  variant="primary"
-                  className="mt-5"
-                  onClick={() => filter.reset()}
-                >
-                  Show all results
-                </ActionPill>
-                {settled.query.trim() && (
-                  <p className="mt-5 text-base">
-                    <SearchEverywhereButton query={settled.query} />
+              <div
+                ref={listStart}
+                className="pt-6 pb-4"
+                style={{ scrollMarginTop: "4.5rem" }}
+              >
+                {listMode && listTotal > 0 && (
+                  <p className={cn("text-sm text-foreground/75 tabular-nums")}>
+                    {listCountText(
+                      listTotal,
+                      groups.length,
+                      reachList ? listPlace.name : null,
+                    )}
+                    {globalExtra && ` ${globalExtra}`}
                   </p>
                 )}
               </div>
-            ) : listMode ? (
-              <MatchList
-                groups={groups}
-                place={listPlace}
-                layout={placeVersionFrom(search)}
-                globals={filter.globalMatches}
-                showGlobal={showGlobal}
-                onShowGlobal={() => setGlobalFor(listPlace?.code ?? null)}
-                query={settled.query.trim()}
-                // The settled group (the list's); the bar's label only when
-                // the bar shows the same group.
-                forWhom={
-                  settled.who === null
-                    ? null
-                    : settled.who === filter.state.who
-                      ? filter.display.who
-                      : beneficiaryLabel(settled.who)
-                }
-                onBudget={openBudget}
-                edition={edition}
-                budget={budget}
-                mandates={mandates}
-                context={context}
-              />
-            ) : (
-              stories.map((story) => (
-                <Story
-                  key={story.id}
-                  story={story}
-                  ready={filter.ready}
-                  onChooseWho={chooseWho}
-                  onBudget={openBudget}
+
+              {areaShownStory ? (
+                // All results of one area of work ("See all", F1): the
+                // results that the filter keeps, in the new card grid.
+                <AreaResults
+                  story={areaShownStory}
+                  results={
+                    listMode
+                      ? (groups.find(
+                          (group) => group.story.id === areaShownStory.id,
+                        )?.results ?? [])
+                      : areaShownStory.results
+                  }
+                  query={settled.query.trim()}
                   edition={edition}
-                  budget={budget}
-                  mandates={mandates}
+                  context={context}
+                  onClear={clearArea}
+                />
+              ) : listMode && groups.length === 0 ? (
+                // Nothing matches: say so plainly, with the way out.
+                <div className="border-t border-foreground/15 pt-8">
+                  <p className="text-2xl font-light text-foreground">
+                    {settled.query.trim()
+                      ? `No results for “${settled.query.trim()}”.`
+                      : "No results match this sentence."}
+                  </p>
+                  <p className="mt-2 text-base text-foreground/75">
+                    Try other words, or change a blank in the sentence above.
+                  </p>
+                  <ActionPill
+                    variant="primary"
+                    className="mt-5"
+                    onClick={() => filter.reset()}
+                  >
+                    Show all results
+                  </ActionPill>
+                  {settled.query.trim() && (
+                    <p className="mt-5 text-base">
+                      <SearchEverywhereButton query={settled.query} />
+                    </p>
+                  )}
+                </div>
+              ) : listMode ? (
+                <MatchList
+                  groups={groups}
+                  place={listPlace}
+                  layout={placeVersionFrom(search)}
+                  globals={filter.globalMatches}
+                  showGlobal={showGlobal}
+                  onShowGlobal={() => setGlobalFor(listPlace?.code ?? null)}
+                  query={settled.query.trim()}
+                  edition={edition}
                   context={context}
                 />
-              ))
-            )}
+              ) : (
+                stories.map((story) => (
+                  <Story
+                    key={story.id}
+                    story={story}
+                    ready={filter.ready}
+                    onChooseWho={chooseWho}
+                    edition={edition}
+                    context={context}
+                  />
+                ))
+              )}
 
-            {listMode && !reachList && shown.length > 0 && empty.length > 0 && (
-              <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
-                <span>
-                  {`${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
-                </span>
-                <span className="text-foreground/80">
-                  {empty.map((story) => story.title).join(" · ")}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => filter.reset()}
-                  className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Show all results
-                </button>
-              </p>
-            )}
+              {listMode &&
+                !reachList &&
+                shown.length > 0 &&
+                empty.length > 0 && (
+                  <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">
+                    <span>
+                      {`${empty.length} other ${empty.length === 1 ? "area has" : "areas have"} no matching results:`}
+                    </span>
+                    <span className="text-foreground/80">
+                      {empty.map((story) => story.title).join(" · ")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => filter.reset()}
+                      className="ms-auto rounded-full px-3 py-1 font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      Show all results
+                    </button>
+                  </p>
+                )}
 
-            {oldLink && (
-              <OldResultLink
-                id={oldLink}
-                known={resultById}
-                onFound={(id) => {
-                  setOldLink(null);
-                  setNav({
-                    stack: [{ level: { kind: "result", id } }],
-                    opener: null,
-                  });
-                }}
-                onDismiss={() => setOldLink(null)}
-              />
-            )}
-            {nav &&
-              top &&
-              (top.level.kind === "result" ? (
-                (() => {
-                  const result = resultById.get(top.level.id);
-                  if (!result)
-                    throw new Error(`Unknown result ${top.level.id}`);
-                  const unit = unitByKey.get(programmeUnitKey(result));
-                  if (!unit)
-                    throw new Error(
-                      `No programme unit for result ${result.id}`,
-                    );
-                  return (
-                    <ResultDetailPanel
-                      result={result}
-                      context={context}
-                      edition={edition}
-                      query={filter.state.query}
-                      related={unit.results}
-                      onOpenResult={(next) => openResult(next, null)}
-                      onOpenResultId={openResultId}
-                      onOpenProgramme={go}
-                      open
-                      onOpenChange={(next) => !next && setNav(null)}
-                      onCloseAutoFocus={(event) => {
-                        event.preventDefault();
-                        if (nav.opener?.isConnected) nav.opener.focus();
-                        else fallbackFocus(top.level)?.focus();
-                      }}
-                      trail={
-                        <PanelNav
-                          onBack={nav.stack.length > 1 ? back : undefined}
+              {oldLink && (
+                <OldResultLink
+                  id={oldLink}
+                  known={resultById}
+                  onFound={(id) => {
+                    setOldLink(null);
+                    navigate([{ level: { kind: "result", id } }]);
+                  }}
+                  onDismiss={() => setOldLink(null)}
+                />
+              )}
+              <PanelShellProvider
+                value={{ docked: true, handover: nav?.handover ?? false }}
+              >
+                {nav &&
+                  top &&
+                  (top.level.kind === "result" ? (
+                    (() => {
+                      const result = resultById.get(top.level.id);
+                      if (!result)
+                        throw new Error(`Unknown result ${top.level.id}`);
+                      const unit = unitByKey.get(programmeUnitKey(result));
+                      if (!unit)
+                        throw new Error(
+                          `No programme unit for result ${result.id}`,
+                        );
+                      const story = stories.find(
+                        (entry) => entry.name === unit.priority,
+                      );
+                      if (!story)
+                        throw new Error(
+                          `No chapter for priority ${unit.priority}`,
+                        );
+                      return (
+                        <ResultDetailPanel
+                          result={result}
+                          context={context}
+                          edition={edition}
+                          query={filter.state.query}
+                          related={unit.results}
+                          onOpenResult={(next) => openResult(next, null)}
+                          onOpenResultId={openResultId}
+                          onOpenProgramme={go}
+                          open
+                          onOpenChange={(next) => !next && close()}
+                          onCloseAutoFocus={(event) => {
+                            event.preventDefault();
+                            if (nav.opener?.isConnected) nav.opener.focus();
+                            else fallbackFocus(top.level)?.focus();
+                          }}
+                          // Area › Office › Programme (C1), and its place in
+                          // the budget under it (C2).
                           trail={
-                            <Trail
-                              steps={resultTrail(
-                                unit,
-                                officeLevelFor(unit, allUnits),
-                              )}
-                              onStep={go}
+                            <PanelNav
+                              onBack={nav.stack.length > 1 ? back : undefined}
+                              trail={
+                                <Trail
+                                  steps={areaPath(
+                                    unit,
+                                    officeLevelFor(unit, allUnits),
+                                    {
+                                      id: story.id,
+                                      label: areaShortName(story.name, context),
+                                      title: story.name,
+                                    },
+                                    "result",
+                                  )}
+                                  onStep={go}
+                                  onArea={toArea}
+                                />
+                              }
                             />
                           }
+                          budgetLine={<BudgetLine unit={unit} onStep={go} />}
+                          docked
+                          handover={nav.handover}
                         />
+                      );
+                    })()
+                  ) : (
+                    <BudgetPanel
+                      stack={nav.stack.map((entry) => entry.level)}
+                      tree={tree}
+                      units={allUnits}
+                      stories={stories}
+                      matches={matchIds}
+                      query={filter.state.query}
+                      returnFocus={
+                        nav.opener ?? (() => fallbackFocus(top.level))
                       }
+                      onOpen={go}
+                      onBack={back}
+                      onClose={() => close()}
+                      onArea={toArea}
+                      edition={edition}
+                      budget={budget}
+                      mandates={mandates}
+                      context={context}
                     />
-                  );
-                })()
-              ) : (
-                <BudgetPanel
-                  stack={nav.stack.map((entry) => entry.level)}
-                  tree={tree}
-                  units={allUnits}
-                  stories={stories}
-                  matches={matchIds}
-                  query={filter.state.query}
-                  returnFocus={nav.opener ?? (() => fallbackFocus(top.level))}
-                  onOpen={go}
-                  onBack={back}
-                  onClose={() => setNav(null)}
-                  edition={edition}
-                  budget={budget}
-                  mandates={mandates}
-                  context={context}
-                />
-              ))}
-          </div>
-        </ReachPlaceProvider>
-      </AllUnitsProvider>
+                  ))}
+              </PanelShellProvider>
+            </div>
+          </ReachPlaceProvider>
+        </AllUnitsProvider>
+      </PanelNavProvider>
     </ResultNavProvider>
   );
 }

@@ -197,7 +197,8 @@
   background: white;
   /* The hairline of the cards: the page is white, not tinted. */
   border: 1px solid var(--card-edge);
-  box-shadow: 0 3px 5px #0000000a;
+  /* No drop shadow: flat as the other pills (owner, 18 Dec 2026). */
+  box-shadow: none;
   font-size: 0.75rem;
   min-height: 36px;
   padding-inline: 1rem;
@@ -212,9 +213,10 @@
 .band .groupChip:hover {
   box-shadow: 0 0 0 1px var(--area);
 }
-/* Outrank ActionPill's primary style regardless of route stylesheet order. */
+/* Outrank ActionPill's primary style regardless of route stylesheet order.
+   Fills with white text use --area-strong (AA for every area, area.ts). */
 .band .allResults[data-variant="primary"] {
-  background: var(--area);
+  background: var(--area-strong);
   color: white;
   min-height: 31px;
   padding: 0.25rem 0.875rem;
@@ -222,7 +224,7 @@
 }
 .band .allResults[data-variant="primary"]:hover,
 .band .programmeCard:hover {
-  background: var(--area-strong);
+  background: color-mix(in oklab, var(--area-strong) 85%, black);
 }
 .programmes > div:first-child {
   flex-direction: column;
@@ -239,7 +241,7 @@
   min-height: 150px;
   padding: 25px 30px;
   border-radius: 20px;
-  background: var(--area);
+  background: var(--area-strong);
   color: white;
   text-align: start;
   font-size: 1.375rem;

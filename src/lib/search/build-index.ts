@@ -491,14 +491,14 @@ export function buildSearchIndex(): SearchIndex {
   // ---- Secretariat results ---------------------------------------------
   for (const row of rows) {
     const { reference } = row;
-    const sub = reference.context.subprogramme;
     records.push({
       id: `result:${reference.id}`,
       type: "result",
       label: formatBudgetHeading(reference.title),
       context: [
+        // The office only: "Subprogramme N" is a budget number, shown in
+        // the budget structure rows (owner, 18 Dec 2026).
         acronym(reference.context.entity),
-        sub ? `Subprogramme ${sub.number}` : null,
         row.kind === "performance"
           ? `${edition - 2} result`
           : `Planned for ${edition}`,
@@ -531,7 +531,7 @@ export function buildSearchIndex(): SearchIndex {
       type: "budget",
       label: entity.name,
       code: entity.code ?? undefined,
-      context: `Office · Section ${office.section}`,
+      context: `Office · Budget section ${office.section}`,
       parent: `section:${office.section}`,
       targets: [
         office.target,
@@ -747,7 +747,7 @@ export function buildTextIndex(): TextIndex {
       add({
         id: `text:office:${entity.id}`,
         label: entity.name,
-        context: `${acronym(entity)} · Office · Section ${office.section}`,
+        context: `${acronym(entity)} · Office · Budget section ${office.section}`,
         target: office.target,
         parts: [
           ...(
@@ -769,7 +769,7 @@ export function buildTextIndex(): TextIndex {
       add({
         id: `text:programme:${unit.key}`,
         label: formatBudgetHeading(programme.name),
-        context: `${acronym(entity)} · Subprogramme ${programme.number} · Section ${unit.section}`,
+        context: `${acronym(entity)} · Subprogramme ${programme.number} · Budget section ${unit.section}`,
         target: resultsTarget("programme", unit.key),
         parts: aims(programme.sections),
       });

@@ -323,7 +323,6 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
       /scopeNote/,
       /Money is \{moneyWords/,
     ],
-    "src/components/variants/n6-stories/ResultsPanel.tsx": [/Chapter \$/],
     "src/components/variants/n6-stories/StoryNav.tsx": [
       /aria-label="Chapters"/,
       /`Chapter \$/,
@@ -468,10 +467,9 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
   // r11: the budget page link is in the header meta ("Budget document").
   assert.match(panel, /label="Budget document"/);
   assert.match(panel, /\{target\.resultTitle\}/);
-  // r11 (owner): no tags note; a plan-format result says "plan" in the
-  // question of its text section.
+  // r11 (owner): no tags note. (The text heading by format is tested in
+  // result-panel-formats.test.mjs.)
   assert.doesNotMatch(panel, /tagsNote|separate classification/);
-  assert.match(panel, /`What is the plan for \$\{edition\}\?`/);
   const entity = read("src/components/system-orgs/EntityPanel.tsx");
   assert.match(entity, /highlightsSource\.attribution/);
 });

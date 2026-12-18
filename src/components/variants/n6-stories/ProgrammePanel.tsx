@@ -52,6 +52,7 @@ import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
 import { SourceText, sourceTextMark } from "../shared/card/SourceText";
 import { OfficeEvaluations, OfficeEvaluationsPointer } from "./Evaluations";
+import { programmeExpenditure } from "./programme-expenditure";
 import { sourceGroups, type SourceGroup } from "../shared/card/text";
 
 /** Name of the site that the money link opens (same as ProgrammePage). */
@@ -135,11 +136,10 @@ function Facts({
 } & Shared) {
   const funding = useFunding(unit, budget, mandates);
   const year = edition - 2;
-  // The programme's own figure; else the WHOLE office (all budget lines,
-  // all funding sources), said as such (E5); else no expenditure line.
   const whole = officeTotal(budget, unit.entity.id);
-  const forOffice = !unitMoney && Boolean(whole);
-  const shown = unitMoney ?? whole;
+  const expenditure = programmeExpenditure(unit, unitMoney, whole);
+  const forOffice = expenditure?.forOffice ?? false;
+  const shown = expenditure?.money ?? null;
   const acronym = entityLabel(unit.entity);
   // Section 23: the office's technical cooperation line is the figure;
   // the whole office (all its budget lines) is the context.
@@ -167,7 +167,7 @@ function Facts({
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     cooperation &&
-      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
+      `${acronym}'s component of budget section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
     shown && `${moneySplit(shown)}.`,
     peacekeeping && peacekeepingNote,
   ].filter((note): note is string => Boolean(note));
@@ -206,7 +206,7 @@ function Facts({
         )}
         {cooperation && whole && (
           <PanelFact
-            label={`Expenditure in ${year}, all sources, ${acronym} without its Section 23 component`}
+            label={`Expenditure in ${year}, all sources, ${acronym} without its budget section 23 component`}
             value={<MoneyFigure money={whole} />}
           />
         )}
@@ -472,7 +472,8 @@ function ProgrammePanelBody({
   return (
     <Drawer
       programme
-      eyebrow={areaShortName(story.name, context)}
+      // The path names the area when there is one (no repeat).
+      eyebrow={trail ? undefined : areaShortName(story.name, context)}
       open
       onClose={onClose}
       onBack={onBack}

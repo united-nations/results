@@ -33,16 +33,15 @@ import {
   sectionOnlyText,
   renamedSubprogrammeText,
   type Money,
-  type OfficeMoney,
 } from "../shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   buildProgrammeUnits,
   entityLabel,
   headlineOrder,
-  shortEntityName,
   type ProgrammeUnit,
 } from "../shared/units";
+import { compareUnits, unitDisplayName } from "./office-level";
 
 export type BeneficiaryCount = { value: string; count: number };
 
@@ -325,10 +324,8 @@ export function leadProgrammeRank(unit: ProgrammeUnit) {
   return index === -1 ? Infinity : index;
 }
 
-/** Name for tiles and lists: the subprogramme name, or a short office name. */
-export function unitDisplayName(unit: ProgrammeUnit) {
-  return unit.subprogrammeId ? unit.name : shortEntityName(unit.name);
-}
+// Name for tiles, lists and paths (office-level.ts, a module tests load).
+export { unitDisplayName };
 
 /** Surface tint of an area colour. */
 export function tint(color: string, percent: number) {
@@ -339,25 +336,6 @@ export function tint(color: string, percent: number) {
  * money shown here. */
 export function mentionsPeacekeeping(story: Pick<Story, "headline">) {
   return /peacekeeping/iu.test(story.headline ?? "");
-}
-
-/** Money of a chapter's programmes by the shared rule: each office of the
- * chapter is split over its programmes here; what they do not cover is
- * reported for the office as a whole. */
-export function storyMoney(budget: SecretariatBudget, story: Story) {
-  const units = new Map<string, Money | null>();
-  const offices = new Map<string, OfficeMoney>();
-  for (const [entityId, members] of Map.groupBy(
-    story.units,
-    (unit) => unit.entity.id,
-  )) {
-    const money = officeMoney(budget, entityId, members);
-    offices.set(entityId, money);
-    members.forEach((unit, index) =>
-      units.set(unit.key, money.programmes[index]),
-    );
-  }
-  return { units, offices };
 }
 
 /** Money that was reported; a sum of nothing is not shown as $0. */
@@ -533,11 +511,7 @@ export function budgetTree(
     section.results += unit.results.length;
   }
   for (const section of sections.values())
-    for (const office of section.offices)
-      office.units.sort(
-        (a, b) =>
-          (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name),
-      );
+    for (const office of section.offices) office.units.sort(compareUnits);
   const parts = Map.groupBy(sections.values(), (entry) => entry.part.number);
   return [...parts.values()]
     .map((list) => ({

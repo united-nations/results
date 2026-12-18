@@ -135,7 +135,6 @@ test("money: the amount and the Open UN link only, no share (owner, 10 Dec 2026)
   for (const file of [
     "src/components/variants/n6-stories/ProgrammePanel.tsx",
     "src/components/variants/n6-stories/BudgetPanel.tsx",
-    "src/components/variants/n6-stories/AreaPanels.tsx",
     "src/components/variants/n6-stories/model.ts",
   ]) {
     const text = read(file);
@@ -194,8 +193,8 @@ test("section panel: its own text first, then its programmes (review M2)", () =>
     budget.indexOf("function OfficeLevelBody"),
   );
   assert.ok(
-    section.indexOf("<SectionTexts") <
-      section.indexOf('question="Which programmes does it cover?"'),
+    section.indexOf("<SectionTexts") > 0 &&
+      section.indexOf("<SectionTexts") < section.indexOf("<UnitRows"),
   );
   // Section 23/35 texts are open sections with "Read more" (review S5).
   const texts = read("src/components/variants/n6-stories/SectionTexts.tsx");
@@ -203,7 +202,7 @@ test("section panel: its own text first, then its programmes (review M2)", () =>
   assert.doesNotMatch(texts, /<PanelDisclosure/);
 });
 
-test("the area drawer finds the office level among all units of the view (review S9)", async () => {
+test("a panel finds the office level among all units of the view (review S9)", async () => {
   const { officeLevelFor } = await moduleAt(
     "src/components/variants/n6-stories/office-level.ts",
   );
@@ -223,7 +222,9 @@ test("the area drawer finds the office level among all units of the view (review
     section: "section:24",
     entity: "ohchr",
   });
-  const drawer = read("src/components/variants/n6-stories/AreaPanels.tsx");
-  assert.match(drawer, /officeLevelFor\(panel\.unit, useAllUnits\(\)\)/);
-  assert.doesNotMatch(drawer, /story\.units\)/);
+  // The view's panels (result and programme) look among all units.
+  const view = read("src/components/variants/n6-stories/View.tsx");
+  assert.match(view, /officeLevelFor\(unit, allUnits\)/);
+  const budget = read("src/components/variants/n6-stories/BudgetPanel.tsx");
+  assert.match(budget, /officeLevelFor\(unit, units\)/);
 });
