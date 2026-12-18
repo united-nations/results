@@ -877,7 +877,8 @@
 }
 /* Narrower than the two columns of the opening: no graphic (ResultFlow.tsx
    leaves it out at the same width; owner, 18 Dec 2026), and the nine areas
-   as a compact 3 × 3 grid, so that all of them show at once. */
+   as a compact grid of up to three columns, so that all of them show at
+   once. */
 @media (max-width: 900px) {
   .opening {
     grid-template-columns: 1fr;
@@ -899,9 +900,15 @@
   .flow .resultGrid {
     display: none;
   }
+  /* Three columns while a tile keeps 6.75rem (screens from about 372px);
+     on smaller screens two, then one. */
   .flow .mosaic {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    --gap: 0.5rem;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(6.75rem, (100% - 2 * var(--gap)) / 3), 1fr)
+    );
+    gap: var(--gap);
   }
   .flow .tile {
     border-radius: 0.875rem;
