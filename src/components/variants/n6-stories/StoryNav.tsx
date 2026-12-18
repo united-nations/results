@@ -33,7 +33,7 @@ export function StoryNav({
     >
       <ol className="flex flex-col items-center gap-1">
         {stories.map((story) => {
-          const number = String(story.number).padStart(2, "0");
+          const number = String(story.number);
           return (
             <li key={story.id}>
               <a

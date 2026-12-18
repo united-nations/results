@@ -352,8 +352,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Square marks (owner, 18 Dec 2026). */
   width: 1.5rem;
-  height: 1.8rem;
+  height: 1.5rem;
   transform: scale(0.48);
   border-radius: 0.375rem;
   background: var(--area);
