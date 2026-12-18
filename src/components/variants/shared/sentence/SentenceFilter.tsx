@@ -939,8 +939,9 @@ function CompactRow({
         size="bar"
         placeholder="Search"
         // Takes the free width up to 15rem, at least 7rem; it never grows
-        // over the chips (it does not widen on focus).
-        className={cn("max-w-60 min-w-28 flex-1 shrink", wide.block)}
+        // over the chips (it does not widen on focus). Search and count sit
+        // at the right end of the row (ms-auto takes the space left over).
+        className={cn("ms-auto max-w-60 min-w-28 flex-1 shrink", wide.block)}
         inputClassName="w-full focus:w-full xl:w-full xl:focus:w-full"
       />
       <div
