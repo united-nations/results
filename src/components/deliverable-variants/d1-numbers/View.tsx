@@ -180,8 +180,8 @@ function SectionBlock({
                     onClick={() => onOpen({ kind: "unsummed", section })}
                     className="flex min-h-10 w-full items-center justify-start gap-2 border-t border-un-black/8 px-1 py-2.5 text-start text-[15px] font-medium text-un-blue-text hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
                   >
-                    {plural(section.unsummed.length, "other output")} with no
-                    standard type, not added up
+                    {plural(section.unsummed.length, "other deliverable")} with
+                    no standard type, not added up
                     <ArrowRight aria-hidden className="size-4" />
                   </button>
                 </li>
@@ -214,9 +214,9 @@ export default function View({ context, sections }: DeliverableViewProps) {
         sticky
         filter={filter}
         blanks={["area", "office"]}
-        lead="Outputs about"
+        lead="Deliverables about"
         count={filter.matches.length}
-        noun={["output", "outputs"]}
+        noun={["deliverable", "deliverables"]}
       />
 
       <div className="mt-16 flex flex-col gap-16">

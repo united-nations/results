@@ -230,8 +230,8 @@ export function OfficeBody({
             </PanelBlock>
           )}
           <PanelBlock
-            heading="Outputs"
-            aside={`${plural(numeric.length, "output")} · delivered of planned`}
+            heading="Deliverables"
+            aside={`${plural(numeric.length, "deliverable")} · delivered of planned`}
           >
             <LineRows rows={ordered} showOffice={false} showUnit />
           </PanelBlock>
@@ -253,8 +253,8 @@ export function OfficeBody({
           ),
         )}
       <p className={`${kit.meterText}`}>
-        Shares of plan compare only outputs that report both the 2025 plan and
-        the result.
+        Shares of plan compare only deliverables that report both the 2025 plan
+        and the result.
       </p>
     </>
   );

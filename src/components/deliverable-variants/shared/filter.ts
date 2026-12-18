@@ -106,7 +106,7 @@ function typeLabel(item: Deliverable) {
     ? outputName(item)
     : item.kind === "narrative"
       ? "Other services"
-      : "Other counted outputs";
+      : "Other counted deliverables";
 }
 
 /** Ordered area names: the context order, "Other work" last. */
@@ -344,10 +344,10 @@ export function useDeliverableFilter(
       textMatches.filter(matcher(state, skip, keysOf));
     const byKind = count("kind");
     const kind: ChoiceOption[] = [
-      { value: "all", label: "all outputs", count: byKind.length },
+      { value: "all", label: "all deliverables", count: byKind.length },
       {
         value: "numeric",
-        label: "counted outputs",
+        label: "counted deliverables",
         secondary:
           "Meetings, documents, days, publications: planned and delivered",
         count: byKind.filter((item) => item.kind === "numeric").length,

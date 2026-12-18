@@ -35,7 +35,7 @@ const blankWords: Record<BlankId, string> = {
 
 const blankNames: Record<BlankId, string> = {
   kind: "What",
-  type: "Type of output",
+  type: "Type of deliverable",
   office: "Office",
   area: "Topic",
 };
@@ -178,7 +178,7 @@ function OfficeBlank({ filter }: { filter: DeliverableFilter }) {
         budgetCounts={filter.options.budgetCounts.map}
         onToggle={filter.toggleOffice}
         matches={filter.matches.length}
-        noun={["output", "outputs"]}
+        noun={["deliverable", "deliverables"]}
         onDone={() => setOpen(false)}
       />
     </SentencePopover>
@@ -255,7 +255,7 @@ export function DeliverableSentence({
   lead,
   count,
   noun,
-  searchPlaceholder = "Search outputs",
+  searchPlaceholder = "Search deliverables",
   aside,
   sticky = false,
   className,
@@ -276,7 +276,7 @@ export function DeliverableSentence({
   const bar = (
     <div
       role="group"
-      aria-label="Filter outputs"
+      aria-label="Filter deliverables"
       className={cn(
         "flex min-h-14 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-un-black/10 bg-white px-2 py-1.5 md:ps-3",
         !sticky && className,
@@ -302,7 +302,7 @@ export function DeliverableSentence({
         query={filter.state.query}
         onQuery={(text) => filter.set({ query: text })}
         onClear={() => filter.set({ query: "" })}
-        label="Search outputs"
+        label="Search deliverables"
         placeholder={searchPlaceholder}
         size="bar"
         className="min-w-0 flex-1 sm:flex-none"

@@ -9,6 +9,7 @@ import {
   areaStyle,
   SidePanel,
 } from "@/components/look";
+import { PanelSection, PanelSections } from "@/components/look/PanelKit";
 import { cn } from "@/lib/utils";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import {
@@ -72,7 +73,9 @@ export function Loading({
 }
 
 /** The side panel of the deliverables views: the site SidePanel (C5) with
- * the identity colour of `priority` when there is one, and a gapped body. */
+ * the identity colour of `priority` when there is one. The body is the
+ * panel kit (PanelSections, one question per section) on the type scale
+ * of the result panel: 14 for text, 12 for hints and notes. */
 export function DeliverablePanel({
   open,
   onOpenChange,
@@ -106,34 +109,38 @@ export function DeliverablePanel({
       color={priority ? areaColor(priority, context) : undefined}
       style={priority ? areaStyle(priority, context) : undefined}
     >
-      <div className={styles.panelBody}>{children}</div>
+      <div className={styles.panelBody}>
+        <PanelSections>{children}</PanelSections>
+      </div>
     </SidePanel>
   );
 }
 
+/** One section of a deliverable panel: the panel kit's PanelSection, with
+ * `heading` as its question, `aside` as its hint and `source` as the `i`
+ * mark beside the heading. */
 export function PanelBlock({
   heading,
   aside,
+  source,
   children,
   className,
 }: {
-  heading?: ReactNode;
+  heading: ReactNode;
   aside?: ReactNode;
+  source?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn(styles.panelBlock, className)}>
-      {heading && (
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className={styles.panelHeading}>{heading}</h3>
-          {aside && (
-            <span className="text-sm text-muted-foreground">{aside}</span>
-          )}
-        </div>
-      )}
-      {children}
-    </section>
+    <PanelSection
+      question={heading}
+      hint={aside}
+      source={source}
+      className={className}
+    >
+      <div className={styles.panelBlock}>{children}</div>
+    </PanelSection>
   );
 }
 
@@ -164,7 +171,7 @@ export function PlanMeter({
   if (agg.rate === null)
     return (
       <p className={cn(styles.meterText, className)}>
-        No output reports both a 2025 plan and a result
+        No deliverable reports both a 2025 plan and a result
       </p>
     );
   const over = agg.rateActual > agg.ratePlanned;
@@ -176,11 +183,11 @@ export function PlanMeter({
       ? agg.lines === 1
         ? ""
         : short
-          ? `all ${formatCount(agg.lines)} outputs`
-          : `all ${formatCount(agg.lines)} outputs compared`
+          ? `all ${formatCount(agg.lines)} deliverables`
+          : `all ${formatCount(agg.lines)} deliverables compared`
       : short
-        ? `${formatCount(agg.rateLines)} of ${formatCount(agg.lines)} outputs`
-        : `${formatCount(agg.rateLines)} of ${formatCount(agg.lines)} outputs report plan and result`;
+        ? `${formatCount(agg.rateLines)} of ${formatCount(agg.lines)} deliverables`
+        : `${formatCount(agg.rateLines)} of ${formatCount(agg.lines)} deliverables report plan and result`;
   const label = `${percentFormat(agg.rate)} of the 2025 plan delivered${coverage ? `, ${coverage}` : ""}`;
   return (
     <div
@@ -241,8 +248,8 @@ export function YearBars({ rows }: { rows: Deliverable[] }) {
             {rows.length > 1 && (
               <span className="block">
                 {bar.lines === rows.length
-                  ? "all outputs"
-                  : `${formatCount(bar.lines)} of ${formatCount(rows.length)} outputs`}
+                  ? "all deliverables"
+                  : `${formatCount(bar.lines)} of ${formatCount(rows.length)} deliverables`}
               </span>
             )}
           </span>
@@ -407,7 +414,7 @@ export function LinePanel({
       }
     >
       {item && item.kind === "numeric" && (
-        <PanelBlock heading="Planned and delivered">
+        <PanelBlock heading="What was planned and delivered?">
           <LineFigure item={item} />
           {aggregate2025([item]).rate !== null && (
             <PlanMeter agg={aggregate2025([item])} />
@@ -416,8 +423,8 @@ export function LinePanel({
         </PanelBlock>
       )}
       {item && item.kind === "narrative" && (
-        <PanelBlock heading="What was delivered">
-          <ul className="flex flex-col gap-2 text-lg leading-relaxed font-light">
+        <PanelBlock heading="What was delivered?">
+          <ul className={styles.panelList}>
             {narrativeBody(item)
               .split(";")
               .map((part) => part.trim().replace(/^and\s+/, ""))
@@ -429,64 +436,63 @@ export function LinePanel({
         </PanelBlock>
       )}
       {item && (
-        <dl className="grid gap-x-8 gap-y-5 text-[15px] sm:grid-cols-2">
-          <Fact term="Output type">
-            {item.standardizedSubcategory
-              ? outputName(item)
-              : "No standard type"}
-            <span className="block text-muted-foreground">
-              {item.categoryCode}. {item.category}
-            </span>
-          </Fact>
-          <Fact term="Programme">
-            {item.subprogramme?.name ?? item.programme}
-            {item.component && (
+        <PanelBlock heading="Where is it in the budget?">
+          <dl className={styles.facts}>
+            <Fact term="Type">
+              {item.standardizedSubcategory
+                ? outputName(item)
+                : "No standard type"}
               <span className="block text-muted-foreground">
-                {item.component}
+                {item.categoryCode}. {item.category}
               </span>
-            )}
-          </Fact>
-          <Fact term="Budget section">
-            Section {item.budgetSection.number}. {item.budgetSection.name}
-          </Fact>
-          <Fact term="Source">
-            <SourceLink item={item} />
-            {item.attribution === "source-unit" && (
-              <span className="block text-muted-foreground">
-                Shown under the budget line as printed in the source.
-              </span>
-            )}
-          </Fact>
-          {notes.length > 0 && (
-            <Fact term="Notes in the source" wide>
-              {notes.map((note) => (
-                <span key={note} className="block">
-                  {note}
-                </span>
-              ))}
             </Fact>
-          )}
-        </dl>
+            <Fact term="Programme">
+              {item.subprogramme?.name ?? item.programme}
+              {item.component && (
+                <span className="block text-muted-foreground">
+                  {item.component}
+                </span>
+              )}
+            </Fact>
+            <Fact term="Budget section">
+              Section {item.budgetSection.number}. {item.budgetSection.name}
+            </Fact>
+            <Fact term="Source">
+              <SourceLink item={item} />
+              {item.attribution === "source-unit" && (
+                <span className="block text-muted-foreground">
+                  Shown under the budget line as printed in the source.
+                </span>
+              )}
+            </Fact>
+            {notes.length > 0 && (
+              <Fact term="Notes in the source">
+                {notes.map((note) => (
+                  <span key={note} className="block">
+                    {note}
+                  </span>
+                ))}
+              </Fact>
+            )}
+          </dl>
+        </PanelBlock>
       )}
     </DeliverablePanel>
   );
 }
 
+/** A label and its value on one line, as "Where" and "Programme" in the
+ * result panel. */
 export function Fact({
   term,
-  wide,
   children,
 }: {
   term: string;
-  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="mb-1 text-sm font-semibold text-muted-foreground">
-        {term}
-      </dt>
-      <dd>{children}</dd>
+    <div className={styles.fact}>
+      <dt>{term}</dt> <dd>{children}</dd>
     </div>
   );
 }
@@ -548,7 +554,7 @@ export function OfficeBars({
             style={areaStyle(first.priority, context)}
             className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5"
           >
-            <span className="min-w-0 truncate text-[15px]">
+            <span className="min-w-0 truncate text-(length:--panel-body)">
               {isOffice(first.entity) && (
                 <b className="me-1.5 font-semibold text-(--area-ink)">
                   {officeLabel(first)}
@@ -558,10 +564,10 @@ export function OfficeBars({
                 {officeLongName(first)}
               </span>
             </span>
-            <span className="text-end text-[15px] font-semibold tabular-nums">
+            <span className="text-end text-(length:--panel-body) font-semibold tabular-nums">
               {agg.actualLines ? formatQuantity(agg.actual) : "–"}
               {agg.rate !== null && (
-                <span className="ms-2 text-[13px] font-normal text-muted-foreground">
+                <span className="ms-2 text-(length:--panel-meta) font-normal text-muted-foreground">
                   {percentFormat(agg.rate)} of plan
                   {agg.rateLines < agg.lines && "*"}
                 </span>
@@ -582,9 +588,9 @@ export function OfficeBars({
       {units.some(
         (unit) => unit.agg.rate !== null && unit.agg.rateLines < unit.agg.lines,
       ) && (
-        <p className="text-[13px] text-muted-foreground">
-          * Share of plan over the outputs of that office that report both the
-          plan and the result.
+        <p className="text-(length:--panel-meta) text-muted-foreground">
+          * Share of plan over the deliverables of that office that report both
+          the plan and the result.
         </p>
       )}
       <MoreButton
@@ -621,17 +627,17 @@ export function LineRows({
           return (
             <li key={item.id} className={styles.row}>
               <span className="min-w-0">
-                <span className="line-clamp-2 text-[15px] leading-snug">
+                <span className="line-clamp-2 text-(length:--panel-body) leading-(--panel-body-leading)">
                   {item.title}
                 </span>
-                <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                <span className="mt-0.5 block truncate text-(length:--panel-meta) text-muted-foreground">
                   {showOffice && officeLabel(item)}
                   {showOffice && showUnit && " · "}
                   {showUnit &&
                     (item.unit ? unitWord(item.unit) : "unit not stated")}
                 </span>
               </span>
-              <span className="text-end text-[15px] whitespace-nowrap tabular-nums">
+              <span className="text-end text-(length:--panel-body) whitespace-nowrap tabular-nums">
                 <b className="font-semibold">
                   {actual === null ? "–" : formatQuantity(actual)}
                 </b>
@@ -648,7 +654,7 @@ export function LineRows({
         shown={shown}
         total={rows.length}
         page={pageSize}
-        noun="outputs"
+        noun="deliverables"
         onMore={() => setShown(shown + pageSize * 2)}
         className="self-start"
       />
@@ -676,7 +682,7 @@ export function NarrativeRows({
             key={items[0].entity.id}
             style={areaStyle(items[0].priority, context)}
           >
-            <p className="mb-1.5 truncate text-[13px]">
+            <p className="mb-1.5 truncate text-(length:--panel-meta)">
               {isOffice(items[0].entity) && (
                 <b className="me-1.5 font-semibold text-(--area-ink)">
                   {officeLabel(items[0])}
@@ -686,7 +692,7 @@ export function NarrativeRows({
                 {officeLongName(items[0])}
               </span>
             </p>
-            <ul className="flex flex-col gap-1.5 text-[15px] leading-relaxed font-light">
+            <ul className="flex flex-col gap-1.5 text-(length:--panel-body) leading-(--panel-body-leading)">
               {items.map((item) => (
                 <li key={item.id}>{capitalize(narrativeBody(item))}</li>
               ))}

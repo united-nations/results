@@ -40,12 +40,13 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the UN Secretariat produce?",
     lead: (
       <>
-        Deliverables are what each office produces: meetings, reports, training
-        and advice. The{" "}
+        Results are the changes that offices help bring about. Deliverables are
+        the work that helps get there: meetings, reports, training and advice,
+        from the{" "}
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget
-        </SourceLink>{" "}
-        lists them, as planned and delivered.
+        </SourceLink>
+        .
       </>
     ),
   },
