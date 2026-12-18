@@ -557,11 +557,6 @@
   color: var(--area-ink);
 }
 /* "cumulative" / "per year" after the number of a figure. */
-.qualifier {
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  color: var(--muted-foreground);
-}
 .caption {
   display: block;
   font-size: 0.8125rem;
@@ -1003,7 +998,6 @@
   :is(
     .caption,
     .targetPrefix,
-    .qualifier,
     .ticks,
     .pointTip,
     .citeDetails,

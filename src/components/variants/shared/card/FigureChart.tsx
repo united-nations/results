@@ -639,11 +639,10 @@ export function FigureSummary({
     !fullChart &&
     mode === "trend" &&
     chartDrawn(figure, edition, false);
-  // "cumulative" / "per year" (§3.5): a small note after the number, not
-  // part of the label.
-  const qualifier = figure.qualifier ? (
-    <span className={styles.qualifier}>{figure.qualifier}</span>
-  ) : null;
+  // "cumulative" (§3.5): in brackets after the label, in its words
+  // ("29,199 jobs maintained (cumulative)"), not beside the number
+  // (owner, 18 Dec 2026).
+  const qualifier = figure.qualifier ? ` (${figure.qualifier})` : null;
   const number = (
     <BigNumber
       value={figureDisplayNumber(figure.value, figure.digits)}
@@ -679,7 +678,6 @@ export function FigureSummary({
               size={numberSize ?? (compact ? "sm" : graphicSize)}
               className={styles.targetNumber}
             />
-            {qualifier}
           </span>
         ) : earlier ? (
           // The year after the number, never in front of it (owner, 8 Dec
@@ -689,12 +687,6 @@ export function FigureSummary({
             <span className={styles.targetPrefix} data-earlier>
               in {earlier}
             </span>
-            {qualifier}
-          </span>
-        ) : qualifier ? (
-          <span className={styles.targetLine}>
-            {number}
-            {qualifier}
           </span>
         ) : (
           number
@@ -707,6 +699,7 @@ export function FigureSummary({
               source icon and its citation. */}
           <span title={figure.fullLabel}>
             <Highlight text={figure.label} query={query} />
+            {qualifier}
           </span>
           {source}
         </span>
