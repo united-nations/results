@@ -459,6 +459,8 @@ function SectionLevelBody({
     [budget, section.id],
   );
   const single = scopes.length === 1 && scopes[0].count > 0 ? scopes[0] : null;
+  // A count of 0 is not shown (see ProgrammePanel Facts).
+  const listed = scopes.filter((scope) => scope.count > 0);
   return (
     <BudgetBody>
       {(money || single) && (
@@ -527,10 +529,10 @@ function SectionLevelBody({
           );
         })}
       </PanelSection>
-      {scopes.length > 1 && (
+      {scopes.length > 1 && listed.length > 0 && (
         <PanelSection question="Which mandates does the budget list for it?">
           <PanelLinks>
-            {scopes.map((scope) => (
+            {listed.map((scope) => (
               <PanelLink
                 key={scope.href}
                 href={scope.href}

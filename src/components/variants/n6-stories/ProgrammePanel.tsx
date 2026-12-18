@@ -161,10 +161,12 @@ function Facts({
       unit.entity.id,
     );
     // None for the office either (ICJ, the resident coordinator system:
-    // the registry lists 0 documents): say so, never fail the page.
+    // the registry lists 0 documents): no mandates fact.
     officeScope = scopes.find((scope) => scope.count > 0) ?? null;
   }
-  const noMandates = Boolean(single && single.count === 0 && !officeScope);
+  // A count of 0 is not shown: not all entities list their mandates in the
+  // programme budget, so 0 does not mean "no mandates" (owner, 18 Dec 2026).
+  const listed = funding.scopes.filter((scope) => scope.count > 0);
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     cooperation &&
@@ -211,12 +213,6 @@ function Facts({
         {single && single.count > 0 && (
           <MandatesFact label="Mandates" scope={single} />
         )}
-        {noMandates && (
-          <PanelFact
-            label="Mandates"
-            value="None listed in the Mandate Registry"
-          />
-        )}
         {officeScope && (
           <MandatesFact
             label={`The budget lists mandates for ${acronym} as a whole`}
@@ -224,18 +220,16 @@ function Facts({
           />
         )}
       </PanelFacts>
-      {!single && funding.scopes.length > 0 && (
+      {!single && listed.length > 0 && (
         <>
           <PanelMeta>Mandates the budget lists</PanelMeta>
           <PanelLinks label="Mandates the budget lists">
-            {funding.scopes.map((scope) => (
+            {listed.map((scope) => (
               <PanelLink
                 key={scope.href}
                 href={scope.href}
                 external
-                description={
-                  scope.count > 0 ? mandateCount(scope.count) : undefined
-                }
+                description={mandateCount(scope.count)}
               >
                 {scope.label}
               </PanelLink>
