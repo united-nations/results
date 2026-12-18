@@ -84,8 +84,9 @@ export type OpenUnit = (
 ) => void;
 const UnitOpener = createContext<OpenUnit | null>(null);
 
-/** Shows all results of one area of work on the page (?area=, a history
- * entry), in place of the "See all" drawer. The view provides it. */
+/** Shows all results of one area of work on the page: sets the area as
+ * the sentence's topic (`?about=`, a history entry), as the area pill does
+ * ("See all"). The view provides it. */
 export type ShowArea = (storyId: string) => void;
 const AreaShower = createContext<ShowArea | null>(null);
 

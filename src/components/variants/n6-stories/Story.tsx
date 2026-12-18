@@ -31,8 +31,8 @@ type Shared = Pick<VariantProps, "edition" | "context">;
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** Result cards of a chapter; "See all" shows the area's results on the
- * page (?area=, AreaResults). */
+/** Result cards of a chapter; "See all" sets the area as the filter, as
+ * its pill does (`?about=`, AreaResults). */
 const featuredCount = 3;
 /** Programme tiles shown before "Show all". */
 const tilePreview = 3;

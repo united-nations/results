@@ -22,8 +22,10 @@ const read = (file) =>
   );
 
 // Which choices count as "set" (and so open the list) is isSentenceSet,
-// tested in tests/sentence-filter.test.mjs; the view does not offer `show`
-// and `about`, and the filter hook drops them (useSentenceFilter `offered`).
+// tested in tests/sentence-filter.test.mjs; the view does not offer `show`,
+// and the filter hook drops it (useSentenceFilter `offered`). The area
+// (`about`) is a filter: with it set the view shows the area's results
+// (tests/stories-area-filter.test.mjs).
 
 test("focus after a mode switch", () => {
   const base = {
@@ -99,7 +101,7 @@ test("the list: one group per area, chapter ids, no photos or pills", () => {
   assert.doesNotMatch(list, /next\/image|Reveal|Chip|ProgrammeTiles/);
   // No drawers or panels of their own: the list uses the grid of
   // featured cards, the chapter goes through the view's navigation
-  // (?area=, ?programme=).
+  // (?about=, ?programme=).
   assert.match(list, /<ResultGrid/);
   for (const file of ["MatchList.tsx", "Story.tsx", "ProgrammeTiles.tsx"])
     assert.doesNotMatch(
@@ -128,7 +130,7 @@ test("S1: a pill acts only while the settled choices have its group", () => {
   assert.match(view, /pendingPill\.current = null;\n/);
   assert.match(
     view,
-    /if \(filter\.ready && !listMode && settled === filter\.state\)\s+pendingPill\.current = null;/,
+    /if \(filter\.ready && !listMode && settled === filter\.state\)\s+\{?\s*pendingPill\.current = null;/,
   );
 });
 

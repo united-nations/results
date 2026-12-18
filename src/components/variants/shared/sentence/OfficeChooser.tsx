@@ -27,9 +27,10 @@ export type OfficeChoice = {
   group?: string;
 };
 
-/** Body of the "by any office" popover of a filter (results,
- * deliverables): a pill toggle between the list of offices and the budget
- * structure, one search for both, several choices. */
+/** Body of the "by any office" popover of a filter: the list of offices,
+ * with a search, several choices. With `budgetTree` (deliverables), a pill
+ * toggle switches to the budget structure, one search for both. Without it
+ * (results, which have their own "under any section" slot), offices only. */
 export function OfficeChooser({
   selected,
   offices,
@@ -41,13 +42,14 @@ export function OfficeChooser({
   noun,
   onDone,
 }: {
-  /** Chosen budget keys ("entity:<id>", "section:3", …). */
+  /** Chosen keys ("entity:<id>"; with `budgetTree` also "section:3", …). */
   selected: string[];
   offices: OfficeChoice[];
   /** Count of "Any office". */
   total: number;
-  budgetTree: BudgetTree;
-  budgetCounts: Map<string, number>;
+  /** The budget structure as a second mode; leave out for offices only. */
+  budgetTree?: BudgetTree;
+  budgetCounts?: Map<string, number>;
   /** Adds or removes one key; null clears the choice. */
   onToggle: (key: string | null) => void;
   /** Count of the filter's matches, with its noun (singular, plural). */
@@ -56,9 +58,10 @@ export function OfficeChooser({
   onDone: () => void;
 }) {
   // Open on the budget tree when a budget node other than an office is set.
-  const [mode, setMode] = useState<OfficeMode>(() =>
+  const [chosenMode, setMode] = useState<OfficeMode>(() =>
     selected.some((key) => !key.startsWith("entity:")) ? "budget" : "offices",
   );
+  const mode: OfficeMode = budgetTree ? chosenMode : "offices";
   const [term, setTerm] = useState("");
   const terms = normalizeSearchText(term).trim();
   const matching = terms
@@ -80,47 +83,49 @@ export function OfficeChooser({
     <>
       <PopoverHeading
         aside={
-          <div
-            role="radiogroup"
-            aria-label="Show"
-            className="flex rounded-full bg-[#f0f1f3] p-1"
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
-                return;
-              event.preventDefault();
-              const next = mode === "offices" ? "budget" : "offices";
-              setMode(next);
-              event.currentTarget
-                .querySelector<HTMLElement>(`[data-mode=${next}]`)
-                ?.focus();
-            }}
-          >
-            {(
-              [
-                ["offices", "Offices", Building2],
-                ["budget", "Budget structure", ListTree],
-              ] as const
-            ).map(([value, label, Icon]) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                data-mode={value}
-                aria-checked={mode === value}
-                tabIndex={mode === value ? 0 : -1}
-                onClick={() => setMode(value)}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
-                  mode === value
-                    ? "bg-white text-un-blue-shade shadow-[0_1px_2px_rgb(0_0_0/0.08),0_2px_8px_-2px_rgb(0_0_0/0.12)]"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <Icon aria-hidden className="size-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
+          budgetTree && (
+            <div
+              role="radiogroup"
+              aria-label="Show"
+              className="flex rounded-full bg-[#f0f1f3] p-1"
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+                  return;
+                event.preventDefault();
+                const next = mode === "offices" ? "budget" : "offices";
+                setMode(next);
+                event.currentTarget
+                  .querySelector<HTMLElement>(`[data-mode=${next}]`)
+                  ?.focus();
+              }}
+            >
+              {(
+                [
+                  ["offices", "Offices", Building2],
+                  ["budget", "Budget structure", ListTree],
+                ] as const
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  data-mode={value}
+                  aria-checked={mode === value}
+                  tabIndex={mode === value ? 0 : -1}
+                  onClick={() => setMode(value)}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-[color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
+                    mode === value
+                      ? "bg-white text-un-blue-shade shadow-[0_1px_2px_rgb(0_0_0/0.08),0_2px_8px_-2px_rgb(0_0_0/0.12)]"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon aria-hidden className="size-3.5" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          )
         }
       >
         Office
@@ -137,7 +142,7 @@ export function OfficeChooser({
           const first =
             mode === "offices"
               ? visible[0]?.value
-              : searchBudgetTree(budgetTree, term)?.ranked[0];
+              : budgetTree && searchBudgetTree(budgetTree, term)?.ranked[0];
           if (first && !selected.includes(first)) onToggle(first);
         }}
         placeholder={
@@ -198,41 +203,69 @@ export function OfficeChooser({
           {visible.length === 0 && <NoMatches />}
         </div>
       ) : (
-        <BudgetTreeView
-          // A new search starts from its own expansion.
-          key={terms}
-          tree={budgetTree}
-          counts={budgetCounts}
-          selected={selected}
-          onToggle={(key) => onToggle(key)}
-          term={term}
-        />
+        budgetTree && (
+          <BudgetTreeView
+            // A new search starts from its own expansion.
+            key={terms}
+            tree={budgetTree}
+            counts={budgetCounts ?? new Map()}
+            selected={selected}
+            onToggle={(key) => onToggle(key)}
+            term={term}
+          />
+        )
       )}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-un-black/5 px-4 py-2.5">
-        <span className="text-sm text-muted-foreground" aria-live="polite">
-          {chosen === 0
-            ? "Choose one or more"
-            : `${chosen} chosen · ${matches.toLocaleString("en")} ${matches === 1 ? noun[0] : noun[1]}`}
-        </span>
-        <div className="flex items-center gap-1">
-          {chosen > 0 && (
-            <button
-              type="button"
-              onClick={() => onToggle(null)}
-              className="h-8 rounded-full px-3 text-sm text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
-            >
-              Clear
-            </button>
-          )}
+      <ChooserFooter
+        chosen={chosen}
+        matches={matches}
+        noun={noun}
+        onClear={() => onToggle(null)}
+        onDone={onDone}
+      />
+    </>
+  );
+}
+
+/** The footer of a multiple-choice popover: how many chosen and the
+ * count of matches, Clear and Done. */
+export function ChooserFooter({
+  chosen,
+  matches,
+  noun,
+  onClear,
+  onDone,
+}: {
+  chosen: number;
+  matches: number;
+  noun: [string, string];
+  onClear: () => void;
+  onDone: () => void;
+}) {
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-un-black/5 px-4 py-2.5">
+      <span className="text-sm text-muted-foreground" aria-live="polite">
+        {chosen === 0
+          ? "Choose one or more"
+          : `${chosen} chosen · ${matches.toLocaleString("en")} ${matches === 1 ? noun[0] : noun[1]}`}
+      </span>
+      <div className="flex items-center gap-1">
+        {chosen > 0 && (
           <button
             type="button"
-            onClick={onDone}
-            className="h-8 rounded-full bg-un-blue-shade px-4 text-sm font-medium text-white hover:bg-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+            onClick={onClear}
+            className="h-8 rounded-full px-3 text-sm text-muted-foreground hover:bg-un-black/5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-un-blue"
           >
-            Done
+            Clear
           </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={onDone}
+          className="h-8 rounded-full bg-un-blue-shade px-4 text-sm font-medium text-white hover:bg-un-blue-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-un-blue"
+        >
+          Done
+        </button>
       </div>
-    </>
+    </div>
   );
 }

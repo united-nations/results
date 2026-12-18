@@ -369,10 +369,11 @@ test("every target opens: a page that exists and a key its page reads", () => {
 
 test("the pages react to a key set on the same page (popstate)", () => {
   const source = (file) => fs.readFileSync(file, "utf8");
-  // The panels and the priority-area landing of the Results page.
+  // The panels of the Results page; its area (?about=) is a filter of the
+  // sentence, which follows the URL (url-state.ts, below).
   const view = source("src/components/variants/n6-stories/View.tsx");
   assert.match(view, /panelOnPopstate\(/);
-  assert.match(view, /setLanding\(/);
+  assert.match(view, /topicChoice: true/);
   // The country page read ?country= once; now also on popstate.
   assert.match(
     source("src/components/CountryResultsFrameworks.tsx"),

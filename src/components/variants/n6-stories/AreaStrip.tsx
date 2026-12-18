@@ -1,30 +1,37 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { areaPill, type AreaRef } from "./area-filter";
 import type { Story } from "./model";
 
 /** The pill of transcripts.un.org (components/category-pill.tsx there):
- * label, colour dot, count; grey, no border. The same classes here, so the
- * sister sites look alike (owner, 18 Dec 2026). */
-const areaPill =
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors";
+ * label, colour dot, count; grey, no border; filled when selected. The
+ * same classes here, so the sister sites look alike (owner, 18 Dec 2026). */
+const pillBase =
+  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const idle = "bg-gray-100 text-gray-700 hover:bg-gray-200";
+const selectedPill = "bg-primary text-white";
 
-/** The areas of work at a glance, between the page lead and the filter bar
- * (owner, 18 Dec 2026), with the label "Areas of work" in the row. One
- * pill per chapter in report order, each jumping to its chapter. A filter changes the counts and mutes the chapters without matches. */
+/** The areas of work as filter pills, between the page lead and the filter
+ * bar (owner, 18 Dec 2026, option B), with the label "Areas of work" in the
+ * row. One pill per chapter in report order. A pill sets the sentence's
+ * topic (the view then shows the area's results); a second click on the
+ * active pill clears it. Counts are the results of each area under the
+ * other filters; an area without any is dimmed and disabled, unless it is
+ * the active one. */
 export function AreaStrip({
   stories,
+  active,
   counts,
-  muted,
-  onJump,
+  onToggle,
 }: {
   stories: Story[];
-  /** Results per chapter; null while the filter is not ready (no flash). */
-  counts: Map<string, number> | null;
-  /** Chapters without matches for the filter: not on the page. */
-  muted: Set<string>;
-  onJump: (id: string) => void;
+  /** The topic set in the filter (a priority name), or null. */
+  active: string | null;
+  /** Results per priority name under the other filters; null while the
+   * filter is not ready (no flash). */
+  counts: ReadonlyMap<string, number> | null;
+  onToggle: (area: AreaRef) => void;
 }) {
   return (
     <ul
@@ -37,52 +44,48 @@ export function AreaStrip({
         Areas of work
       </li>
       {stories.map((story) => {
-        const dim = muted.has(story.id);
-        const count = counts?.get(story.id) ?? 0;
-        const content = (
-          <>
-            {story.title}
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full"
-              style={{ background: story.color }}
-            />
-            {/* Empty while not ready, so the pill does not flash. */}
-            {counts && (
-              <span className="ml-0.5 tabular-nums opacity-50">
-                {dim ? 0 : count.toLocaleString("en")}
-                <span className="sr-only">
-                  {!dim && count === 1 ? " result" : " results"}
-                </span>
-              </span>
-            )}
-          </>
-        );
+        const { selected, count, disabled } = areaPill(story, {
+          active,
+          counts,
+        });
         return (
           <li key={story.id}>
-            {dim ? (
-              // The chapter is not on the page: nothing to jump to.
+            <button
+              type="button"
+              aria-pressed={selected}
+              aria-disabled={disabled || undefined}
+              onClick={() => {
+                if (!disabled) onToggle(story);
+              }}
+              className={cn(
+                pillBase,
+                selected ? selectedPill : idle,
+                disabled && "cursor-default opacity-45 hover:bg-gray-100",
+              )}
+            >
+              {story.title}
+              {/* Selected: a solid white dot, clearly visible on bg-primary
+                  (the area colour can be as dark as the pill). */}
               <span
-                className={cn(areaPill, "bg-gray-100 text-gray-700 opacity-45")}
-              >
-                {content}
-              </span>
-            ) : (
-              <a
-                href={`#${story.id}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onJump(story.id);
-                }}
-                className={cn(
-                  areaPill,
-                  idle,
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                )}
-              >
-                {content}
-              </a>
-            )}
+                aria-hidden
+                className={cn("size-1.5 rounded-full", selected && "bg-white")}
+                style={selected ? undefined : { background: story.color }}
+              />
+              {/* Empty while not ready, so the pill does not flash. */}
+              {count !== null && (
+                <span
+                  className={cn(
+                    "ml-0.5 tabular-nums",
+                    selected ? "opacity-75" : "opacity-50",
+                  )}
+                >
+                  {count.toLocaleString("en")}
+                  <span className="sr-only">
+                    {count === 1 ? " result" : " results"}
+                  </span>
+                </span>
+              )}
+            </button>
           </li>
         );
       })}

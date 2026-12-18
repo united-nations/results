@@ -18,7 +18,6 @@ import { isSentenceSet, slugify } from "../shared/sentence/sentence-filter";
 import {
   customHistoryState,
   updateUrlParams,
-  urlChangeEvent,
   useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
@@ -42,7 +41,8 @@ import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
 import { areaPath, officeLevelFor } from "./office-level";
-import { chapterAbout, landedUrl, landingChapter } from "./landing";
+import { chapterAbout } from "./landing";
+import { areaTopic, oldAreaAbout, type AreaRef } from "./area-filter";
 import { setPageCarry } from "@/components/site/page-carry";
 import {
   fallbackFocusId,
@@ -74,6 +74,36 @@ import styles from "./stories.module.css";
  * 3.5rem + 0.5rem). Chapters use it as scroll-margin-top (4.5rem). */
 const barHeight = 72;
 
+type BrowseSpot = { id: string | null; offset: number };
+
+/** The chapter in the top quarter below the sticky filters (`top`). */
+function chapterInView(sections: NodeListOf<HTMLElement>, top: number) {
+  const offset = top + (window.innerHeight - top) * 0.25;
+  let found: HTMLElement | null = null;
+  for (const section of sections) {
+    const y = section.getBoundingClientRect().top;
+    if (y > offset) break;
+    found = section;
+    // A short filtered group may share the top quarter with the next one.
+    if (Math.abs(y - top) <= 4) break;
+  }
+  return found;
+}
+
+/** The place in the chapters: the chapter in view and how far the window
+ * top is past its top, or the scroll position above the first chapter. */
+function spotOf(chapter: HTMLElement | null): BrowseSpot {
+  return chapter
+    ? { id: chapter.id, offset: -chapter.getBoundingClientRect().top }
+    : { id: null, offset: window.scrollY };
+}
+
+function spotNow(container: HTMLElement, top: number): BrowseSpot {
+  return spotOf(
+    chapterInView(container.querySelectorAll<HTMLElement>("[data-story]"), top),
+  );
+}
+
 type NavEntry = {
   level: BudgetLevel;
   /** The row this level was left from (its data-nav-key). */
@@ -81,10 +111,6 @@ type NavEntry = {
   /** The panel depth of its history entry, once written. */
   depth?: number;
 };
-
-/** History state key of an `?area=` entry this view pushed (Clear goes
- * back to the entry before it). */
-const areaPushedKey = "areaPushed";
 
 type NavState = {
   stack: NavEntry[];
@@ -342,40 +368,6 @@ export default function View(props: VariantProps) {
   // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
   // unknown programme fails below, as any unknown one does.
   const search = useUrlSearch();
-  // All results of one area on the page (?area=<story id>, F1): a history
-  // entry of its own, so Back returns to the chapters. Read from the URL,
-  // so Back/Forward and a link restore it.
-  const areaParam = new URLSearchParams(search).get("area");
-  const areaShown = useMemo(() => {
-    if (!areaParam) return null;
-    if (!stories.some((story) => story.id === areaParam))
-      throw new Error(`Unknown area of work ?area=${areaParam}`);
-    return areaParam;
-  }, [areaParam, stories]);
-  // An explicit step into or out of ?area= (not the first read of the
-  // URL, nor browser Back): focus follows it (layout effect below).
-  const areaStepped = useRef(false);
-  const showArea = useCallback<ShowArea>((storyId) => {
-    areaStepped.current = true;
-    // From one area to another (the area strip): the same entry, so
-    // "Back to all areas of work" (history.back()) lands on the chapters,
-    // never in the area before. The entry keeps its `areaPushed`.
-    if (new URLSearchParams(window.location.search).get("area"))
-      updateUrlParams({ area: storyId }, { state: { [panelDepthKey]: 0 } });
-    else
-      updateUrlParams(
-        { area: storyId },
-        { push: true, state: { [panelDepthKey]: 0, [areaPushedKey]: true } },
-      );
-  }, []);
-  const areaShownStory = areaShown
-    ? (stories.find((story) => story.id === areaShown) ?? null)
-    : null;
-  const clearArea = useCallback(() => {
-    areaStepped.current = true;
-    if (customHistoryState()[areaPushedKey] === true) window.history.back();
-    else updateUrlParams({ area: null });
-  }, []);
   // A `?result=` id this data does not have: a link from an earlier
   // import (F7). It opens through the alias table, or the page says that
   // the link is out of date (never a silent empty page).
@@ -530,15 +522,29 @@ export default function View(props: VariantProps) {
     });
     return () => cancelAnimationFrame(frame);
   }, [top]);
-  // The chapters are the topics: `about` is not a filter here, a link
-  // with it lands on that chapter (below).
+  // One area filter (owner, 18 Dec 2026, option B): the sentence's topic
+  // (`about`) is the only area state. The bar offers it, the area pills
+  // and "See all" set it, and a link with it (the home tiles) opens the
+  // area's results.
   const filter = useSentenceFilter({
     results,
     filterOptions,
     context,
     edition,
-    topicChoice: false,
+    topicChoice: true,
+    otherTopics: false,
   });
+  const setFilter = filter.set;
+  const activeTopic = filter.state.topic;
+
+  // Mode switch (below): the place in the chapters to come back to, kept
+  // by the scroll spy while the chapters show: the chapter in view and how
+  // far the window top is past its top (or the scroll position above the
+  // first chapter). Next.js leaves scroll restoration to the browser, which
+  // on Back restores a position of the shorter list, so the view does it.
+  const root = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const browseSpot = useRef<BrowseSpot | null>(null);
   // Two modes (owner, 7 Dec 2026): the priority area is the scroll
   // structure, the other blanks and the search are filters.
   // - Browse (nothing set): one photo chapter per area.
@@ -549,6 +555,43 @@ export default function View(props: VariantProps) {
   // choices before (from browse: every result).
   const settled = useDeferredValue(filter.state);
   const listMode = filter.ready && isSentenceSet(settled);
+  const listModeRef = useRef(listMode);
+  // The spot at the moment an area is chosen from the chapters (a pill or
+  // "See all"). The spy's spot can move between the click and the list
+  // (the deferred render); Back, which clears the area, returns here.
+  const topicSpot = useRef<BrowseSpot | null>(null);
+  const keepTopicSpot = useCallback(() => {
+    if (listModeRef.current || !root.current) return;
+    topicSpot.current = spotNow(
+      root.current,
+      headerHeight() + (bar.current?.offsetHeight ?? barHeight),
+    );
+  }, []);
+  // A pill: the area as the topic, or none on a second click. One history
+  // entry, as every other filter change.
+  const toggleArea = useCallback(
+    (area: AreaRef) => {
+      keepTopicSpot();
+      setFilter({ topic: areaTopic(area, activeTopic, { toggle: true }) });
+    },
+    [setFilter, activeTopic, keepTopicSpot],
+  );
+  // "See all" under a chapter: the same action, never a toggle.
+  const showArea = useCallback<ShowArea>(
+    (storyId) => {
+      const story = stories.find((entry) => entry.id === storyId);
+      if (!story) throw new Error(`Unknown area of work ${storyId}`);
+      keepTopicSpot();
+      setFilter({ topic: areaTopic(story, activeTopic, { toggle: false }) });
+    },
+    [stories, setFilter, activeTopic, keepTopicSpot],
+  );
+  // The area filter set: the area's results in place of the chapters or
+  // the list (AreaResults), with every other filter applied.
+  const topicStory = listMode
+    ? (stories.find((story) => story.name === settled.topic) ?? null)
+    : null;
+  const topicId = topicStory?.id ?? null;
   const settledWho = useRef(settled.who);
   useLayoutEffect(() => {
     settledWho.current = settled.who;
@@ -567,19 +610,8 @@ export default function View(props: VariantProps) {
       .filter((group) => group.results.length > 0);
   }, [listMode, stories, filter.matches]);
   // The areas on the page: all chapters, or the groups with matches (the
-  // strip and the dots keep report order).
+  // dots keep report order).
   const shown = listMode ? groups.map((group) => group.story) : stories;
-  const counts = useMemo(() => {
-    const matched = new Map(
-      groups.map((group) => [group.story.id, group.results.length]),
-    );
-    return new Map(
-      stories.map((story) => [
-        story.id,
-        listMode ? (matched.get(story.id) ?? 0) : story.results.length,
-      ]),
-    );
-  }, [stories, groups, listMode]);
   const empty = stories.filter((story) => !shown.includes(story));
   const muted = new Set(empty.map((story) => story.id));
   const matchIds = useMemo(
@@ -607,7 +639,10 @@ export default function View(props: VariantProps) {
   // instead of the area groups, so the strip, the dots and the "other
   // areas" line have nothing to point to.
   const reachList =
-    listMode && listPlace !== null && placeVersionFrom(search) === "reach";
+    listMode &&
+    !topicStory &&
+    listPlace !== null &&
+    placeVersionFrom(search) === "reach";
   // The global results under the list by reach show on request, for one
   // country: another country starts without them.
   const [globalFor, setGlobalFor] = useState<string | null>(null);
@@ -617,7 +652,6 @@ export default function View(props: VariantProps) {
       ? `+ ${filter.globalMatches.length.toLocaleString("en")} global`
       : undefined;
 
-  const root = useRef<HTMLDivElement>(null);
   useBleedWidth(root);
 
   // The chapter dots appear once the chapters reach the sticky filters
@@ -640,11 +674,7 @@ export default function View(props: VariantProps) {
     history.replaceState(null, "", `#${id}`);
   }, []);
 
-  // A link with ?about=<area> (the home tiles) lands on that chapter, once
-  // the filter has read the URL; all chapters stay. Then `?about=x` becomes
-  // `#chapter` (replace, no history entry). The page pads anchors by the
-  // header height (scroll-padding); the chapter's scroll-margin adds only
-  // the bar.
+  // The `about` slugs of each chapter (the first: the current form).
   const chapterSlugs = useMemo(
     () =>
       stories.map((story) => ({
@@ -660,50 +690,24 @@ export default function View(props: VariantProps) {
       })),
     [stories, context],
   );
-  const landed = useRef(false);
-  // Back/Forward or the site search to `?about=` on this page lands again,
-  // once the chapters show (the search clears the filter).
-  const [landing, setLanding] = useState(0);
-  useEffect(() => {
-    const onPopState = () => {
-      if (!new URLSearchParams(window.location.search).has("about")) return;
-      landed.current = false;
-      setLanding((count) => count + 1);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
-  useEffect(() => {
-    if (landed.current || !filter.ready || (landing > 0 && listMode)) return;
-    landed.current = true;
-    if (!new URLSearchParams(window.location.search).has("about")) return;
-    const id = landingChapter(window.location.search, chapterSlugs);
-    const element = id ? document.getElementById(id) : null;
-    element?.scrollIntoView({ behavior: "instant", block: "start" });
-    history.replaceState(
-      null,
-      "",
-      landedUrl(window.location, element ? id : null),
-    );
-    window.dispatchEvent(new Event(urlChangeEvent));
-  }, [filter.ready, chapterSlugs, landing, listMode]);
 
-  // The Deliverables tab carries the area of the chapter in view (`about`
-  // is not in this view's URL).
+  // An old link with `?area=<chapter id>` (the area view before the area
+  // filter) becomes `?about=<slug>` (replace, no history entry).
+  useEffect(() => {
+    const about = oldAreaAbout(window.location.search, stories, (name) =>
+      slugify(areaShortName(name, context)),
+    );
+    if (about !== null) updateUrlParams({ area: null, about });
+    // Once, on mount (a link from before the area filter).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The Deliverables tab carries the area of the chapter in view.
   const currentAbout = chapterAbout(current, chapterSlugs);
   useEffect(() => {
     setPageCarry(currentAbout ? { about: currentAbout } : null);
     return () => setPageCarry(null);
   }, [currentAbout]);
-
-  // Mode switch (below): the place in the chapters to come back to, kept
-  // by the scroll spy while the chapters show: the chapter in view and how
-  // far the window top is past its top (or the scroll position above the
-  // first chapter). Next.js leaves scroll restoration to the browser, which
-  // on Back restores a position of the shorter list, so the view does it.
-  const browseSpot = useRef<{ id: string | null; offset: number } | null>(null);
-  const listModeRef = useRef(listMode);
-  const areaRef = useRef(areaShown);
 
   useEffect(() => {
     const container = root.current;
@@ -720,22 +724,11 @@ export default function View(props: VariantProps) {
           sections[sections.length - 1].getBoundingClientRect().bottom > top,
       );
 
-      const offset = top + (window.innerHeight - top) * 0.25;
-      let found: HTMLElement | null = null;
-      for (const section of sections) {
-        const y = section.getBoundingClientRect().top;
-        if (y > offset) break;
-        found = section;
-        // A short filtered group may share the top quarter with the next one.
-        if (Math.abs(y - top) <= 4) break;
-      }
+      const found = chapterInView(sections, top);
       if (jumping.current && found?.id !== jumping.current) return;
       jumping.current = null;
       setCurrent(found?.id ?? null);
-      if (!listModeRef.current && !areaRef.current)
-        browseSpot.current = found
-          ? { id: found.id, offset: -found.getBoundingClientRect().top }
-          : { id: null, offset: window.scrollY };
+      if (!listModeRef.current) browseSpot.current = spotOf(found);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -769,11 +762,10 @@ export default function View(props: VariantProps) {
       window.removeEventListener("wheel", settle);
       window.removeEventListener("touchstart", settle);
     };
-  }, [groups, reachList, areaShown]);
+  }, [groups, reachList, topicId]);
 
   // The last focused element, and whether it was in the sentence bar: a
   // switch can remove it (Reset, Back), and focus must not fall to <body>.
-  const bar = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<{ element: Element; inBar: boolean } | null>(null);
   useEffect(() => {
     const onFocus = (event: FocusEvent) => {
@@ -805,7 +797,6 @@ export default function View(props: VariantProps) {
   // A "Who it serves" pill sets "for" for the whole page (the sentence
   // shows it); the list then opens at the pill's area.
   const pendingPill = useRef<PendingPill | null>(null);
-  const setFilter = filter.set;
   const chooseWho = useCallback(
     (storyId: string, value: string) => {
       pendingPill.current = { area: storyId, who: value };
@@ -816,11 +807,13 @@ export default function View(props: VariantProps) {
   // A pill whose click ended in the chapters (Back before the list showed,
   // or a value the filter cleaned out) must not act at a later switch.
   useEffect(() => {
-    if (filter.ready && !listMode && settled === filter.state)
+    if (filter.ready && !listMode && settled === filter.state) {
       pendingPill.current = null;
+      topicSpot.current = null;
+    }
   }, [filter.ready, listMode, settled, filter.state]);
   // A hash on load can name a group of a shared list link; after the load,
-  // a hash is a place in the chapters (landing, dots, strip).
+  // a hash is a place in the chapters (the dots).
   const atLoad = useRef(true);
   useEffect(() => {
     if (filter.ready) atLoad.current = false;
@@ -864,7 +857,7 @@ export default function View(props: VariantProps) {
       group.scrollIntoView({ block: "start", behavior: "instant" });
     } else if (listMode) {
       // A shared link of the list with an area (`?q=water#story-x`, the
-      // strip writes the hash) opens at that group. Later, a hash left by
+      // dots write the hash) opens at that group. Later, a hash left by
       // the chapters names no place in the list: it goes.
       const hash = window.location.hash.startsWith("#story-")
         ? window.location.hash.slice(1)
@@ -892,7 +885,10 @@ export default function View(props: VariantProps) {
           window.location.pathname + window.location.search,
         );
     } else {
-      const spot = browseSpot.current;
+      // Back to the place the area was chosen from, else to the last
+      // place the spy kept.
+      const spot = topicSpot.current ?? browseSpot.current;
+      topicSpot.current = null;
       const chapter = spot?.id ? document.getElementById(spot.id) : null;
       if (spot && chapter) {
         window.scrollTo({
@@ -909,52 +905,30 @@ export default function View(props: VariantProps) {
     else if (focus === "bar") barFocusTarget(bar.current)?.focus();
   }, [listMode]);
 
-  // All results of one area (?area=) in place of the chapters: start at
-  // the list start; back to the chapters: to the place the reader left.
+  // The area filter set, changed or cleared while the list stays (another
+  // filter is set): the mode switch above does not run. When the control
+  // that was clicked went away ("See all", "All areas of work"), focus goes
+  // to the area's heading or the first group's, not to <body>; the page
+  // does not scroll for it (the list scroll below places it).
+  const topicRef = useRef(topicId);
   useLayoutEffect(() => {
-    if (areaRef.current === areaShown) return;
-    const before = areaRef.current;
-    areaRef.current = areaShown;
-    const stepped = areaStepped.current;
-    areaStepped.current = false;
-    if (areaShown) {
-      listStart.current?.scrollIntoView({
-        block: "start",
-        behavior: "instant",
-      });
-      // Focus the area's heading (it is not on <body> after the click).
-      if (stepped)
-        document
-          .getElementById(`${areaShown}-heading`)
-          ?.focus({ preventScroll: true });
-      return;
-    }
-    if (!before) return;
-    // Back on the chapters (or the list): focus the chapter's "See all"
-    // button, else its heading.
-    const focusChapter = () => {
-      if (!stepped) return;
-      const chapter = document.getElementById(before);
-      (
-        chapter?.querySelector<HTMLElement>(
-          `.${CSS.escape(styles.allResults)}`,
-        ) ?? document.getElementById(`${before}-heading`)
-      )?.focus({ preventScroll: true });
-    };
-    if (listModeRef.current) {
-      focusChapter();
-      return;
-    }
-    const spot = browseSpot.current;
-    const chapter = spot?.id ? document.getElementById(spot.id) : null;
-    if (spot && chapter)
-      window.scrollTo({
-        top: chapter.getBoundingClientRect().top + window.scrollY + spot.offset,
-        behavior: "instant",
-      });
-    else if (spot) window.scrollTo({ top: spot.offset, behavior: "instant" });
-    focusChapter();
-  }, [areaShown]);
+    if (topicRef.current === topicId) return;
+    topicRef.current = topicId;
+    if (!listModeRef.current) return;
+    const active = document.activeElement;
+    const last = lastFocus.current;
+    const lost =
+      (active === null || active === document.body) &&
+      last !== null &&
+      !last.element.isConnected;
+    if (!lost) return;
+    (
+      (topicId
+        ? document.getElementById(`${topicId}-heading`)
+        : document.querySelector<HTMLElement>("[data-story] h2")) ??
+      barFocusTarget(bar.current)
+    )?.focus({ preventScroll: true });
+  }, [topicId]);
 
   // Further changes in the list (another blank, more words): the new first
   // matches are in view.
@@ -983,7 +957,7 @@ export default function View(props: VariantProps) {
   }, [listKey]);
 
   // The area step of a panel path: close the panel, then go to the area
-  // (its chapter, or its results when the chapters do not show).
+  // (its chapter or group on the page, else its results by the filter).
   const toArea = (storyId: string) =>
     close(() =>
       requestAnimationFrame(() => {
@@ -1001,7 +975,7 @@ export default function View(props: VariantProps) {
           <ReachPlaceProvider place={listMode ? listPlace : null}>
             <div ref={root} className={styles.root}>
               <StoryNav
-                stories={reachList || areaShown ? [] : shown}
+                stories={reachList || topicStory ? [] : shown}
                 current={current}
                 muted={muted}
                 visible={navVisible}
@@ -1015,9 +989,9 @@ export default function View(props: VariantProps) {
                 <div className="pb-3">
                   <AreaStrip
                     stories={stories}
-                    counts={filter.ready ? counts : null}
-                    muted={muted}
-                    onJump={areaShown ? showArea : jump}
+                    active={activeTopic}
+                    counts={filter.ready ? filter.counts.topic.map : null}
+                    onToggle={toggleArea}
                     // No budget pill here: the page lead links to the
                     // budget browser (owner, 18 Dec 2026).
                   />
@@ -1046,7 +1020,8 @@ export default function View(props: VariantProps) {
                 className="pt-6 pb-4"
                 style={{ scrollMarginTop: "4.5rem" }}
               >
-                {listMode && listTotal > 0 && (
+                {/* The area's own head counts its results. */}
+                {listMode && !topicStory && listTotal > 0 && (
                   <p className={cn("text-sm text-foreground/75 tabular-nums")}>
                     {listCountText(
                       listTotal,
@@ -1058,22 +1033,20 @@ export default function View(props: VariantProps) {
                 )}
               </div>
 
-              {areaShownStory ? (
-                // All results of one area of work ("See all", F1): the
-                // results that the filter keeps, in the new card grid.
+              {topicStory ? (
+                // The area filter: the area's results that every other
+                // filter keeps, by programme. "All areas of work" clears
+                // only the area.
                 <AreaResults
-                  story={areaShownStory}
+                  story={topicStory}
                   results={
-                    listMode
-                      ? (groups.find(
-                          (group) => group.story.id === areaShownStory.id,
-                        )?.results ?? [])
-                      : areaShownStory.results
+                    groups.find((group) => group.story.id === topicStory.id)
+                      ?.results ?? []
                   }
                   query={settled.query.trim()}
                   edition={edition}
                   context={context}
-                  onClear={clearArea}
+                  onClear={() => setFilter({ topic: null })}
                 />
               ) : listMode && groups.length === 0 ? (
                 // Nothing matches: say so plainly, with the way out.
@@ -1126,6 +1099,7 @@ export default function View(props: VariantProps) {
 
               {listMode &&
                 !reachList &&
+                !topicStory &&
                 shown.length > 0 &&
                 empty.length > 0 && (
                   <p className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 pt-5 text-sm text-muted-foreground">

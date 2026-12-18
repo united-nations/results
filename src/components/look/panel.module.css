@@ -281,7 +281,6 @@
    the reading area and deepen it for small white labels. */
 .programmeShell .header:not([data-photo]) {
   padding-block: 3.25rem 2rem;
-  border-radius: 0 0 1.25rem 1.25rem;
   background: color-mix(in srgb, var(--panel-color) 76%, black);
   color: white;
   --area: white;
@@ -341,9 +340,6 @@
 }
 .docked .header[data-compact]:not([data-photo])::before {
   display: none;
-}
-.programmeShell .header[data-compact]:not([data-photo]) {
-  border-radius: 0 0 0.75rem 0.75rem;
 }
 .header[data-compact] > :first-child:not(.title) {
   margin-bottom: 0.25rem;

@@ -1,19 +1,17 @@
 "use client";
 
-/* All results of one area of work on the page (?area=<story id>), in place
- * of the old "See all" drawer. The view mounts it in place of the chapters
- * while ?area= is set.
+/* All results of one area of work on the page: the view of the area
+ * filter (the sentence's topic, `?about=`), in place of the chapters or
+ * the list while the topic is set (owner, 18 Dec 2026, option B).
  *
  * Props:
  * - story: the area (Story of model.ts); its `units` give the programmes.
- * - results: the area's results to show, already filtered by the view
- *   (all of story.results when nothing else is set). Each must be in one
- *   of story.units.
- * - query: the free-text search, if the view keeps it with ?area= (marks
- *   the words on the cards); default "".
+ * - results: the area's results that every other filter keeps (the
+ *   view's matches). Each must be in one of story.units.
+ * - query: the free-text search (marks the words on the cards); default "".
  * - edition, context: as for every result card (VariantProps).
- * - onClear: back to all areas (the view removes ?area=; a history
- *   entry, or history.back()).
+ * - onClear: all areas of work (the view clears only the topic; the other
+ *   filters stay).
  *
  * Needs ResultNavProvider and PanelNavProvider above it (cards open the
  * result panel, programme heads the programme panel). The section has the
@@ -79,7 +77,7 @@ export function AreaResults({
             {programmes === 1 ? "programme" : "programmes"}
           </p>
         </div>
-        <ActionPill onClick={onClear}>Back to all areas of work</ActionPill>
+        <ActionPill onClick={onClear}>All areas of work</ActionPill>
       </div>
       <div className="mt-6">
         {results.length > 0 ? (

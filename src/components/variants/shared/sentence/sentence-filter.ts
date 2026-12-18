@@ -1,6 +1,6 @@
 /**
- * Pure logic of the sentence filter ("Show all results about any topic for
- * anyone anywhere by any office"). No React here, so tests can run it with
+ * Pure logic of the sentence filter ("Results about any area for anyone
+ * anywhere by any office under any section"). No React here, so tests can run it with
  * `node --test` (see tests/sentence-filter.test.mjs).
  */
 import type { ExplorerOption, ExplorerResult } from "@/lib/result-explorer";
@@ -14,18 +14,21 @@ export type ResultKind = "performance" | "planned";
 export type SentenceState = {
   /** null: all results. */
   kind: ResultKind | null;
-  /** Priority area name; null: any topic. */
+  /** Priority area (area of work) name; null: any area. */
   topic: string | null;
   /** Beneficiary tag or `unclassified`; null: anyone. */
   who: string | null;
   /** Country code, `region:<name>`, `subregion:<name>`, `globalLocation` or
    * `unclassified`; null: anywhere. */
   where: string | null;
-  /** Budget keys (`part:II`, `section:3`, `entity:<id>`,
-   * `programme:<entity>:<id>`), combined with OR; empty: any office. */
+  /** Offices (`entity:<id>` keys), combined with OR; empty: any office.
+   * URL `by`. */
   offices: string[];
+  /** Budget structure (`part:II`, `section:3`, `programme:<entity>:<id>`),
+   * combined with OR; empty: any section. URL `under`. */
+  budget: string[];
   /** Free text. Entity acronyms, "section 3" and "part II" in it count as
-   * budget structure (see parseQuery). */
+   * offices and budget structure (see parseQuery). */
   query: string;
 };
 
@@ -37,8 +40,13 @@ export const emptySentence: SentenceState = {
   who: null,
   where: null,
   offices: [],
+  budget: [],
   query: "",
 };
+
+/** True for an office key (`entity:<id>`); other budget keys belong to the
+ * budget structure slot. */
+export const isOfficeKey = (key: string) => key.startsWith("entity:");
 
 /** The one Member States group. The four regional tags ("Member States in
  * Africa", …) are this group in the data (tagged-budget-results.ts); old
@@ -58,6 +66,7 @@ export function isSentenceSet(state: SentenceState) {
   return (
     Boolean(state.kind || state.topic || state.who || state.where) ||
     state.offices.length > 0 ||
+    state.budget.length > 0 ||
     state.query.trim().length > 0
   );
 }
@@ -96,11 +105,13 @@ export type QueryLookup = {
   parts: Map<string, string>;
 };
 
-/** Reads entity acronyms ("dppa"), "section 3" and "part II" in the query as
- * budget structure; the rest stays full text. Structured parts combine with
- * OR. Keys are lower case. */
+/** Reads entity acronyms ("dppa") in the query as offices and "section 3"
+ * and "part II" as budget structure; the rest stays full text. As in the
+ * sentence, offices combine with OR, budget keys with OR, and the two with
+ * AND. Keys are lower case. */
 export function parseQuery(query: string, lookup: QueryLookup) {
   const keys: string[] = [];
+  const officeKeys: string[] = [];
   const labels: string[] = [];
   let text = query.replace(
     /\bsection\s+(\d+[a-z]?)\b/gi,
@@ -126,26 +137,34 @@ export function parseQuery(query: string, lookup: QueryLookup) {
   for (const word of text.split(/\s+/).filter(Boolean)) {
     const entity = lookup.entities.get(word.toLowerCase());
     if (entity) {
-      keys.push(`entity:${entity.id}`.toLowerCase());
+      officeKeys.push(`entity:${entity.id}`.toLowerCase());
       labels.push(entity.code);
     } else rest.push(word);
   }
-  return { keys: new Set(keys), labels, text: rest.join(" ") };
+  return {
+    offices: new Set(officeKeys),
+    budget: new Set(keys),
+    labels,
+    text: rest.join(" "),
+  };
 }
 
 export type ParsedQuery = ReturnType<typeof parseQuery>;
 
 /** Results that contain every word of the free text and, when the query
- * names budget structure, belong to one of the named parts. */
+ * names offices or budget structure, belong to one of the named offices
+ * and to one of the named parts. */
 export function searchResults<
   T extends Pick<ExplorerResult, "searchText" | "budgetKeys">,
 >(results: T[], parsed: ParsedQuery) {
   const terms = searchTerms(parsed.text);
+  const inAny = (result: T, keys: Set<string>) =>
+    !keys.size || result.budgetKeys.some((key) => keys.has(key.toLowerCase()));
   return results.filter(
     (result) =>
       terms.every((term) => result.searchText.includes(term)) &&
-      (!parsed.keys.size ||
-        result.budgetKeys.some((key) => parsed.keys.has(key.toLowerCase()))),
+      inAny(result, parsed.offices) &&
+      inAny(result, parsed.budget),
   );
 }
 
@@ -179,7 +198,7 @@ export function matchesChoices(
   index: SentenceIndex,
   omit?: SentenceDimension,
 ) {
-  const { kind, topic, who, where, offices } = state;
+  const { kind, topic, who, where, offices, budget } = state;
   // "Achieved in 2025" or "New for 2027": the status rule of the cards
   // and the home page (D1, src/lib/result-counts.ts), not the record kind.
   if (omit !== "kind" && kind && statusKind(result) !== kind) return false;
@@ -195,6 +214,12 @@ export function matchesChoices(
     omit !== "offices" &&
     offices.length &&
     !offices.some((key) => result.budgetKeys.includes(key))
+  )
+    return false;
+  if (
+    omit !== "budget" &&
+    budget.length &&
+    !budget.some((key) => result.budgetKeys.includes(key))
   )
     return false;
   return true;
@@ -242,6 +267,7 @@ export function evaluateSentence<T extends Matchable>(
       ),
       where: count(without("where"), (row) => index.places.get(row.id) ?? []),
       offices: count(without("offices"), (row) => row.budgetKeys),
+      budget: count(without("budget"), (row) => row.budgetKeys),
     },
   };
 }
@@ -473,10 +499,32 @@ export function officeDisplay(tree: BudgetTree, offices: string[]) {
   return `${offices.length} offices`;
 }
 
+/** The text of the budget blank: "any section", one readable label, up to
+ * three short labels, or "5 sections" ("5 budget parts" when they are not
+ * all sections). */
+export function budgetDisplay(tree: BudgetTree, keys: string[]) {
+  if (!keys.length) return "any section";
+  if (keys.length === 1) return budgetKeyLabel(tree, keys[0]);
+  if (keys.length <= 3)
+    return keys.map((key) => budgetKeyShortLabel(tree, key)).join(", ");
+  return keys.every((key) => key.startsWith("section:"))
+    ? `${keys.length} sections`
+    : `${keys.length} budget parts`;
+}
+
 // ---- URL ---------------------------------------------------------------------
 
-/** Query parameters of the sentence: show, about, for, in, by (repeated), q. */
-export const sentenceParamKeys = ["show", "about", "for", "in", "by", "q"];
+/** Query parameters of the sentence: show, about, for, in, by (offices,
+ * repeated), under (budget structure, repeated), q. */
+export const sentenceParamKeys = [
+  "show",
+  "about",
+  "for",
+  "in",
+  "by",
+  "under",
+  "q",
+];
 
 export function slugify(text: string) {
   return normalizeSearchText(text)
@@ -510,6 +558,7 @@ export function sentenceToParams(
           : state.where,
     );
   for (const key of state.offices) params.append("by", key);
+  for (const key of state.budget) params.append("under", key);
   if (state.query.trim()) params.set("q", state.query);
   return params;
 }
@@ -524,7 +573,9 @@ export function sentenceKeys({ topic = true }: { topic?: boolean } = {}) {
 
 /** Reads the sentence from query parameters. Unknown values are ignored
  * (`topicFromSlug` returns undefined for an unknown topic). With
- * `topic: false`, `about` is ignored. */
+ * `topic: false`, `about` is ignored. Budget keys go to their slot by
+ * kind, whichever parameter holds them: older links put sections, parts
+ * and subprogrammes in `by`, and they open under `under`. */
 export function paramsToSentence(
   params: URLSearchParams,
   topicFromSlug: (slug: string) => string | undefined,
@@ -534,6 +585,9 @@ export function paramsToSentence(
   const who = params.get("for");
   const where = params.get("in");
   const about = params.get("about");
+  const keys = [
+    ...new Set([...params.getAll("by"), ...params.getAll("under")]),
+  ].filter(Boolean);
   return {
     kind:
       show === "achieved"
@@ -550,7 +604,8 @@ export function paramsToSentence(
         : where === "none"
           ? unclassified
           : where,
-    offices: [...new Set(params.getAll("by").filter(Boolean))],
+    offices: keys.filter(isOfficeKey),
+    budget: keys.filter((key) => !isOfficeKey(key)),
     query: params.get("q") ?? "",
   };
 }
@@ -592,6 +647,7 @@ export type SentenceValues = {
   who: Set<string>;
   where: Set<string>;
   offices: Set<string>;
+  budget: Set<string>;
 };
 
 /** The state without values that are not known choices (e.g. a mistyped
@@ -605,6 +661,7 @@ export function sanitizeSentence(
     who: state.who && values.who.has(state.who) ? state.who : null,
     where: state.where && values.where.has(state.where) ? state.where : null,
     offices: state.offices.filter((key) => values.offices.has(key)),
+    budget: state.budget.filter((key) => values.budget.has(key)),
   };
 }
 

@@ -12,9 +12,7 @@ import { entityLabel, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
 import { leadProgrammeRank, searchMatch, unitDisplayName } from "./model";
 import { useOpenResult, useOpenUnit } from "./ResultNav";
-
-/** Cards per step: four rows of three. */
-export const gridPageSize = 12;
+import { gridMore, gridStep, revealDelay } from "./area-filter";
 
 /** One programme of the grid and its results, in card order. `unit` is
  * null for a list in a given order (no programme heads). */
@@ -83,7 +81,7 @@ export function firstCards(groups: readonly GridGroup[], count: number) {
 }
 
 /** Many results as the featured result cards (the cards of the chapters),
- * gridPageSize at a time with "Show more". With `units`, the cards come by
+ * gridStep at a time with "Show more" ("Show all" when few remain). With `units`, the cards come by
  * programme (programmeGroups), each programme with a head that opens it;
  * without, in the order given. */
 export function ResultGrid({
@@ -107,26 +105,36 @@ export function ResultGrid({
         : [{ unit: null, results: [...results] }],
     [results, units, query],
   );
-  // A new list starts at the first step again.
-  const [shown, setShown] = useState(gridPageSize);
+  // A new list starts at the first step again, without animation.
+  const [shown, setShown] = useState(gridStep);
+  // The first card that "Show more" added: it and the cards after it come
+  // in (fade and slide, staggered). Null: no card comes in.
+  const [firstNew, setFirstNew] = useState<number | null>(null);
   const [source, setSource] = useState(groups);
   if (source !== groups) {
     setSource(groups);
-    setShown(gridPageSize);
+    setShown(gridStep);
+    setFirstNew(null);
   }
-  // "Show more" moves focus to the first new card, not to the page body.
+  // "Show more" moves focus to the first new card, not to the page body,
+  // and the page does not scroll: the new cards come in under the reader.
   const list = useRef<HTMLDivElement>(null);
   const focusAt = useRef<number | null>(null);
   useEffect(() => {
     if (focusAt.current === null) return;
     list.current
       ?.querySelector<HTMLElement>(`[data-card="${focusAt.current}"] button`)
-      ?.focus();
+      ?.focus({ preventScroll: true });
     focusAt.current = null;
   }, [shown]);
+  const showTo = (count: number) => {
+    focusAt.current = shown;
+    setFirstNew(shown);
+    setShown(count);
+  };
 
   const total = results.length;
-  const remaining = total - shown;
+  const more = gridMore(shown, total);
   // A name that more than one office uses gets its office in the head.
   const names = Map.groupBy(
     groups.flatMap((group) => (group.unit ? [group.unit] : [])),
@@ -162,39 +170,57 @@ export function ResultGrid({
                   unit && "mt-3",
                 )}
               >
-                {cards.map((result, at) => (
-                  <li
-                    key={result.id}
-                    data-card={start + at}
-                    className={resultRowCell}
-                  >
-                    <ResultCard
-                      featured
-                      result={result}
-                      context={context}
-                      edition={edition}
-                      onOpen={openResult}
-                      note={query ? searchMatch(result, query).note : null}
-                      query={query}
-                    />
-                  </li>
-                ))}
+                {cards.map((result, at) => {
+                  const index = start + at;
+                  const entering = firstNew !== null && index >= firstNew;
+                  return (
+                    <li
+                      key={result.id}
+                      data-card={index}
+                      className={cn(
+                        resultRowCell,
+                        // Only when the reader allows motion.
+                        entering &&
+                          "motion-safe:animate-in motion-safe:duration-300 motion-safe:fade-in-0 motion-safe:fill-mode-backwards motion-safe:slide-in-from-bottom-2",
+                      )}
+                      style={
+                        entering
+                          ? {
+                              animationDelay: `${revealDelay(index, firstNew)}ms`,
+                            }
+                          : undefined
+                      }
+                    >
+                      <ResultCard
+                        featured
+                        result={result}
+                        context={context}
+                        edition={edition}
+                        onOpen={openResult}
+                        note={query ? searchMatch(result, query).note : null}
+                        query={query}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );
         },
       )}
-      {remaining > 0 && (
+      {more && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <ActionPill
             icon={ArrowRight}
-            onClick={() => {
-              focusAt.current = shown;
-              setShown((count) => count + gridPageSize);
-            }}
+            onClick={() => showTo(shown + more.next)}
           >
-            Show {Math.min(gridPageSize, remaining).toLocaleString("en")} more
+            Show {more.next.toLocaleString("en")} more
           </ActionPill>
+          {more.all !== null && (
+            <ActionPill onClick={() => showTo(total)}>
+              Show all {more.all.toLocaleString("en")}
+            </ActionPill>
+          )}
           <span className="text-sm text-foreground/70 tabular-nums">
             {shown.toLocaleString("en")} of {total.toLocaleString("en")} shown
           </span>

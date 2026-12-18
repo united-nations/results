@@ -96,14 +96,31 @@ const run = (state, query = "") =>
   );
 const ids = (state, query) => run(state, query).matches.map((row) => row.id);
 
-test("choices combine with AND; offices combine with OR", () => {
+test("choices combine with AND; values within a slot with OR", () => {
   assert.deepEqual(ids({}), ["a", "b", "c"]);
   assert.deepEqual(ids({ kind: "performance", topic: "Peace" }), ["a"]);
-  assert.deepEqual(ids({ offices: ["programme:dppa:2", "entity:desa"] }), [
+  // Offices: OR.
+  assert.deepEqual(ids({ offices: ["entity:dppa", "entity:desa"] }), [
+    "a",
+    "b",
+    "c",
+  ]);
+  // Budget structure: OR.
+  assert.deepEqual(ids({ budget: ["section:3"] }), ["a", "b"]);
+  assert.deepEqual(ids({ budget: ["programme:dppa:2", "section:9"] }), [
     "a",
     "c",
   ]);
-  assert.deepEqual(ids({ offices: ["section:3"] }), ["a", "b"]);
+  // Office and budget structure: AND.
+  assert.deepEqual(
+    ids({ offices: ["entity:dppa"], budget: ["section:9"] }),
+    [],
+  );
+  assert.deepEqual(
+    ids({ offices: ["entity:dppa", "entity:desa"], budget: ["section:9"] }),
+    ["c"],
+  );
+  assert.deepEqual(ids({ topic: "Peace", budget: ["part:IV"] }), []);
 });
 
 test("places include regions, global coverage and untagged results", () => {
@@ -140,6 +157,20 @@ test("counts of a choice apply every other choice but not itself", () => {
   assert.equal(counts.where.map.get(globalLocation), 1);
 });
 
+test("office and budget counts leave out their own slot only", () => {
+  const { counts } = run({ offices: ["entity:desa"], budget: ["section:3"] });
+  // Office counts keep the section: DESA is not in Section 3.
+  assert.equal(counts.offices.total, 2);
+  assert.equal(counts.offices.map.get("entity:dppa"), 2);
+  assert.equal(counts.offices.map.get("entity:desa"), undefined);
+  // Budget counts keep the office: Section 3 has no DESA result.
+  assert.equal(counts.budget.total, 1);
+  assert.equal(counts.budget.map.get("section:9"), 1);
+  assert.equal(counts.budget.map.get("section:3"), undefined);
+  // The area counts apply both slots.
+  assert.equal(counts.topic.total, 0);
+});
+
 test("free text: words must all match; acronyms and sections become structure", () => {
   assert.deepEqual(ids({}, "electoral kenya"), ["a"]);
   assert.deepEqual(ids({}, "dppa"), ["a", "b"]);
@@ -147,10 +178,35 @@ test("free text: words must all match; acronyms and sections become structure", 
   assert.deepEqual(ids({}, "nothing"), []);
 });
 
+test("free text: acronyms are offices, sections and parts are budget", () => {
+  const lookup = {
+    entities: new Map([
+      ["dppa", { id: "dppa", code: "DPPA" }],
+      ["desa", { id: "desa", code: "DESA" }],
+    ]),
+    sections: new Map([
+      ["3", "Political affairs"],
+      ["9", "Economic and social affairs"],
+    ]),
+    parts: new Map([["ii", "Political affairs"]]),
+  };
+  const parsed = parseQuery("DPPA section 3 part II elections", lookup);
+  assert.deepEqual([...parsed.offices], ["entity:dppa"]);
+  assert.deepEqual([...parsed.budget].sort(), ["part:ii", "section:3"]);
+  assert.equal(parsed.text, "elections");
+  const found = (query) =>
+    searchResults(rows, parseQuery(query, lookup)).map((row) => row.id);
+  // Two offices: OR; an office and a section: AND.
+  assert.deepEqual(found("dppa desa"), ["a", "b", "c"]);
+  assert.deepEqual(found("desa section 3"), []);
+  assert.deepEqual(found("desa section 9"), ["c"]);
+});
+
 test("isSentenceSet and toggleValue", () => {
   assert.equal(isSentenceSet(emptySentence), false);
   assert.equal(isSentenceSet({ ...emptySentence, query: "  " }), false);
   assert.equal(isSentenceSet({ ...emptySentence, offices: ["x"] }), true);
+  assert.equal(isSentenceSet({ ...emptySentence, budget: ["x"] }), true);
   assert.deepEqual(toggleValue(["a"], "b"), ["a", "b"]);
   assert.deepEqual(toggleValue(["a", "b"], "a"), ["b"]);
   assert.deepEqual(toggleValue(["a"], null), []);
@@ -327,7 +383,8 @@ test("URL: the sentence round-trips through query parameters", () => {
     topic: "Maintenance of international peace and security",
     who: memberStatesTag,
     where: globalLocation,
-    offices: ["section:3", "programme:dppa:2"],
+    offices: ["entity:dppa"],
+    budget: ["section:3", "programme:dppa:2"],
     query: "electoral",
   };
   const slugs = {
@@ -336,7 +393,7 @@ test("URL: the sentence round-trips through query parameters", () => {
   const params = sentenceToParams(state, (topic) => slugs[topic]);
   assert.equal(
     params.toString(),
-    "show=achieved&about=peace-and-security&for=Member+States&in=global&by=section%3A3&by=programme%3Adppa%3A2&q=electoral",
+    "show=achieved&about=peace-and-security&for=Member+States&in=global&by=entity%3Adppa&under=section%3A3&under=programme%3Adppa%3A2&q=electoral",
   );
   const back = paramsToSentence(params, (slug) =>
     Object.keys(slugs).find((name) => slugs[name] === slug),
@@ -350,6 +407,33 @@ test("URL: the sentence round-trips through query parameters", () => {
     { ...emptySentence, where: unclassified },
   );
   assert.equal(slugify("Peace and Security!"), "peace-and-security");
+  // Older links had every budget key in `by`: the office stays, the rest
+  // moves to `under`.
+  const old = paramsToSentence(
+    new URLSearchParams("by=section:3&by=entity:dppa&by=part:II&by=section:3"),
+    () => undefined,
+  );
+  assert.deepEqual(old.offices, ["entity:dppa"]);
+  assert.deepEqual(old.budget, ["section:3", "part:II"]);
+  const moved = sentenceToParams(old, () => "");
+  assert.deepEqual(moved.getAll("by"), ["entity:dppa"]);
+  assert.deepEqual(moved.getAll("under"), ["section:3", "part:II"]);
+  // The patch of the cleaned sentence rewrites the old URL.
+  assert.equal(
+    mergeSearch(
+      "?view=x&by=section%3A3&by=entity%3Adppa",
+      sentencePatch(
+        sentenceToParams(
+          paramsToSentence(
+            new URLSearchParams("view=x&by=section:3&by=entity:dppa"),
+            () => undefined,
+          ),
+          () => "",
+        ),
+      ),
+    ),
+    "?view=x&by=entity%3Adppa&under=section%3A3",
+  );
   // Older links: "member-states" and a regional group open the one group.
   for (const old of [
     "for=member-states",
@@ -379,6 +463,7 @@ test("URL: without the topic choice, `about` is not part of the sentence", () =>
     "for",
     "in",
     "by",
+    "under",
     "q",
   ]);
   // A patch without the topic key leaves `about` in the URL.
@@ -406,7 +491,8 @@ test("unknown URL values are dropped", () => {
   const values = {
     who: new Set(["Youth"]),
     where: new Set(["region:Africa"]),
-    offices: new Set(["section:3"]),
+    offices: new Set(["entity:dppa"]),
+    budget: new Set(["section:3"]),
   };
   assert.deepEqual(
     sanitizeSentence(
@@ -414,11 +500,17 @@ test("unknown URL values are dropped", () => {
         ...emptySentence,
         who: "Youth",
         where: "africa",
-        offices: ["section:3", "entity:nope"],
+        offices: ["entity:dppa", "entity:nope"],
+        budget: ["section:3", "section:99"],
       },
       values,
     ),
-    { ...emptySentence, who: "Youth", offices: ["section:3"] },
+    {
+      ...emptySentence,
+      who: "Youth",
+      offices: ["entity:dppa"],
+      budget: ["section:3"],
+    },
   );
 });
 

@@ -4,6 +4,7 @@ import {
   Fragment,
   forwardRef,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -19,6 +20,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BudgetChooser } from "./BudgetChooser";
 import { ChoiceList } from "./ChoiceList";
 import { OfficeChooser } from "./OfficeChooser";
 import { QuerySearch, type QuerySearchSize } from "./QuerySearch";
@@ -215,7 +217,7 @@ const BlankTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
         type="button"
         {...props}
         className={cn(
-          "group/blank inline-flex h-8 max-w-[22rem] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+          "group/blank inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
           "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-un-blue",
           set
             ? "border-transparent bg-un-blue-tint-50 text-un-blue-shade hover:bg-un-blue-tint data-[state=open]:bg-un-blue-tint"
@@ -230,7 +232,9 @@ const BlankTrigger = forwardRef<HTMLButtonElement, TriggerProps>(
             style={{ background: color }}
           />
         )}
-        <span className="min-w-0 truncate" title={text}>
+        {/* A chosen value is cut at 8rem (full text in title and
+            aria-label), so the bar keeps to one line. */}
+        <span className="max-w-[8rem] min-w-0 truncate" title={text}>
           {text}
         </span>
         <ChevronDown
@@ -296,7 +300,7 @@ function Blank({
 }
 
 type BlankSpec = {
-  id: "kind" | "topic" | "who" | "where" | "office";
+  id: "kind" | "topic" | "who" | "where" | "office" | "budget";
   name: string;
   /** Word before the blank in the sentence; row label in the sheet. */
   word: string;
@@ -310,7 +314,9 @@ type BlankSpec = {
   content: (close: () => void) => ReactNode;
 };
 
-/** The five blanks of the sentence and the chooser of each. */
+/** The blanks of the sentence and the chooser of each: "About
+ * [any area] for [anyone] [anywhere] by [any office] under [any section]"
+ * (and "Show [all results]" first where the view offers the status). */
 function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
   const { state, set, display, options } = filter;
   const choose =
@@ -348,22 +354,23 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
     },
     {
       id: "topic",
-      name: "Topic",
-      word: "About",
+      name: "Area of work",
+      word: "Area",
+      // The bar is short of room: "About" alone leads it.
       joiner: filter.statusChoice
         ? "about"
         : source === "hero"
           ? "Show results about"
-          : "Results about",
+          : "About",
       text: display.topic,
       set: Boolean(state.topic),
       color: filter.topicColor,
       width: "24rem",
       content: (close) => (
         <>
-          <PopoverHeading>Topic</PopoverHeading>
+          <PopoverHeading>Area of work</PopoverHeading>
           <ChoiceList
-            name="Topic"
+            name="Area of work"
             options={options.topic}
             selected={state.topic}
             onSelect={choose("topic", close)}
@@ -433,9 +440,29 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
           selected={state.offices}
           offices={filter.offices}
           total={filter.counts.offices.total}
-          budgetTree={filter.budgetTree}
-          budgetCounts={filter.counts.offices.map}
           onToggle={(key) => filter.toggleOffice(key, { commit: false })}
+          matches={filter.matches.length}
+          noun={["result", "results"]}
+          onDone={close}
+        />
+      ),
+    },
+    {
+      id: "budget",
+      name: "Budget section",
+      word: "Under",
+      joiner: "under",
+      text: display.budget,
+      set: state.budget.length > 0,
+      width: "30rem",
+      focusSelector: "[data-popover-search]",
+      content: (close) => (
+        <BudgetChooser
+          selected={state.budget}
+          tree={filter.budgetTree}
+          counts={filter.counts.budget.map}
+          total={filter.counts.budget.total}
+          onToggle={(key) => filter.toggleBudget(key, { commit: false })}
           matches={filter.matches.length}
           noun={["result", "results"]}
           onDone={close}
@@ -453,7 +480,7 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
   );
 }
 
-/** The five blanks with the words between them (hero, compact). */
+/** The blanks with the words between them (hero, compact). */
 function Sentence({
   filter,
   look,
@@ -502,20 +529,26 @@ function FilterSearch({
   source,
   size = "hero",
   className,
+  inputClassName,
+  placeholder,
 }: {
   filter: Filter;
   source: CommitSource;
   size?: QuerySearchSize;
   className?: string;
+  inputClassName?: string;
+  placeholder?: string;
 }) {
   return (
     <QuerySearch
+      placeholder={placeholder}
       query={filter.state.query}
       onQuery={(text) => filter.set({ query: text }, { commit: false, source })}
       onCommit={() => filter.commit(source)}
       onClear={() => filter.set({ query: "" }, { source })}
       size={size}
       className={className}
+      inputClassName={inputClassName}
     />
   );
 }
@@ -597,7 +630,8 @@ const Hero = forwardRef<HTMLDivElement, { filter: Filter; className?: string }>(
   },
 );
 
-/** Below 1100px: one button with the count that opens the whole sentence,
+/** Below 1100px, or where the chips do not fit: one button with the count
+ * that opens the whole sentence,
  * as labelled rows, in a sheet. */
 function MobileSummary({
   filter,
@@ -649,6 +683,7 @@ function MobileSummary({
       filter.state.where,
     ].filter(Boolean).length +
     (filter.state.offices.length > 0 ? 1 : 0) +
+    (filter.state.budget.length > 0 ? 1 : 0) +
     (filter.state.query.trim() ? 1 : 0);
   return (
     <>
@@ -768,10 +803,94 @@ function MobileSummary({
   );
 }
 
-/** Chips with the sentence words; one summary button below 1100px, where
- * the chips would not fit. `aside`: a control after the count (e.g. "By
- * budget section"); `countExtra`: words after the count for results the
- * page shows beyond the matches (e.g. "+ 318 global"). */
+/** Width the row needs beyond what it has before it gives way to the
+ * summary button, and the free width it needs before it comes back: the
+ * gap between the two keeps it from switching to and fro (the count
+ * counts up and changes its width a little). */
+const rowSlack = 24;
+
+/** The one-line row of chips (at 1100px and wider) or the summary button.
+ * The row must fit on one line: it gives way to the summary button when
+ * its natural width is more than the bar has, also above 1100px (long
+ * values, a narrow window). The width it needs is measured while it
+ * shows, before paint, and kept while the summary shows; the row comes
+ * back when the bar is wider than that by `rowSlack`, or when the values
+ * change (then it is measured again, before paint). */
+function useRowFits(contentKey: string) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  // The row did not fit: for which values, and the width it needed. Other
+  // values show the row again, to be measured (before paint).
+  const [tooWide, setTooWide] = useState<{
+    key: string;
+    needed: number;
+  } | null>(null);
+  const fits = tooWide?.key !== contentKey;
+
+  // While the row shows: measure it now and at each change of size.
+  useLayoutEffect(() => {
+    if (!fits) return;
+    const row = rowRef.current;
+    const bar = row?.parentElement;
+    if (!row || !bar) return;
+    const check = () => {
+      // Below 1100px the row is not shown: nothing to measure.
+      if (row.getClientRects().length === 0) return;
+      // The parts in the flow (not the screen-reader text, not a hairline).
+      const parts = [...bar.children].filter(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement &&
+          child.getClientRects().length > 0 &&
+          !["absolute", "fixed"].includes(getComputedStyle(child).position),
+      );
+      // Each part at its own width (the search, which takes the free
+      // width, at its least) and the gaps.
+      const width = parts.reduce((sum, part) => {
+        if (part === row) return sum + row.scrollWidth;
+        if (part.querySelector("[data-query-search]"))
+          return sum + Number.parseFloat(getComputedStyle(part).minWidth);
+        return sum + part.offsetWidth;
+      }, 0);
+      const gap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0;
+      const needed = width + gap * (parts.length - 1);
+      if (needed > innerWidth(bar)) setTooWide({ key: contentKey, needed });
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(bar);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [fits, contentKey]);
+
+  // While the summary shows: back to the row once the bar has room.
+  useEffect(() => {
+    if (!tooWide || tooWide.key !== contentKey) return;
+    const bar = rowRef.current?.parentElement;
+    if (!bar) return;
+    const observer = new ResizeObserver(() => {
+      if (innerWidth(bar) >= tooWide.needed + rowSlack) setTooWide(null);
+    });
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [tooWide, contentKey]);
+
+  return { rowRef, fits };
+}
+
+/** Width of an element's content box. */
+function innerWidth(element: HTMLElement) {
+  const style = getComputedStyle(element);
+  return (
+    element.clientWidth -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight)
+  );
+}
+
+/** Chips with the sentence words on one line; one summary button below
+ * 1100px, or wider when the chips would not fit (useRowFits). `aside`: a
+ * control after the count (e.g. "By budget section"); `countExtra`: words
+ * after the count for results the page shows beyond the matches (e.g. "+
+ * 318 global"). */
 function CompactRow({
   filter,
   aside,
@@ -782,24 +901,60 @@ function CompactRow({
   countExtra?: string;
 }) {
   const count = filter.matches.length;
+  const blanks = blankSpecs(filter, "compact");
+  const { rowRef, fits } = useRowFits(
+    [
+      ...blanks.map((blank) => `${blank.id}=${blank.text}`),
+      filter.isSet,
+      countExtra ?? "",
+      String(count).length,
+    ].join("\u0000"),
+  );
+  // Classes of the parts of the row: shown at 1100px and wider while the
+  // chips fit, else not at all.
+  const wide = {
+    flex: fits ? "hidden min-[1100px]:flex" : "hidden",
+    block: fits ? "hidden min-[1100px]:block" : "hidden",
+    inline: fits ? "hidden min-[1100px]:inline" : "hidden",
+  };
   return (
     <>
-      <div className="flex min-w-0 flex-1 items-center min-[1100px]:hidden">
+      <div
+        className={cn(
+          "min-w-0 flex-1 items-center",
+          fits ? "flex min-[1100px]:hidden" : "flex",
+        )}
+      >
         <MobileSummary filter={filter} countExtra={countExtra} />
       </div>
-      <div className="hidden min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] px-6 py-2 min-[1100px]:-mx-5 min-[1100px]:flex [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={rowRef}
+        className={cn("shrink-0 items-center gap-1 py-2", wide.flex)}
+      >
         <Sentence filter={filter} look="compact" />
       </div>
       <FilterSearch
         filter={filter}
         source="compact"
         size="bar"
-        className="hidden min-[1100px]:block"
+        placeholder="Search"
+        // Takes the free width up to 15rem, at least 7rem; it never grows
+        // over the chips (it does not widen on focus).
+        className={cn("max-w-60 min-w-28 flex-1 shrink", wide.block)}
+        inputClassName="w-full focus:w-full xl:w-full xl:focus:w-full"
       />
-      <div className="flex shrink-0 items-center gap-1 min-[1100px]:ps-2">
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1",
+          fits && "min-[1100px]:ps-2",
+        )}
+      >
         <span
           aria-hidden
-          className="hidden text-sm whitespace-nowrap text-muted-foreground min-[1100px]:inline"
+          className={cn(
+            "text-sm whitespace-nowrap text-muted-foreground",
+            wide.inline,
+          )}
         >
           <AnimatedNumber
             value={filter.ready ? count : null}
