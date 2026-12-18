@@ -323,7 +323,7 @@ export function Story({
         )}
 
         {tiles.length > 0 && (
-          <Rail label="Programmes behind it" className={styles.programmes}>
+          <Rail label="The programmes behind it" className={styles.programmes}>
             <ProgrammeTiles
               units={shownTiles}
               all={tiles}

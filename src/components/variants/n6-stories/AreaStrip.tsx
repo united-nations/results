@@ -1,27 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { Story } from "./model";
 
 /** The pill of transcripts.un.org (components/category-pill.tsx there):
  * label, colour dot, count; grey, no border. The same classes here, so the
  * sister sites look alike (owner, 18 Dec 2026). */
-export const areaPill =
+const areaPill =
   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors";
 const idle = "bg-gray-100 text-gray-700 hover:bg-gray-200";
 
 /** The areas of work at a glance, between the page lead and the filter bar
  * (owner, 18 Dec 2026), with the label "Areas of work" in the row. One
- * pill per chapter
- * in report order, each jumping to its chapter; then the budget browser.
- * A filter changes the counts and mutes the chapters without matches. */
+ * pill per chapter in report order, each jumping to its chapter. A filter changes the counts and mutes the chapters without matches. */
 export function AreaStrip({
   stories,
   counts,
   muted,
   onJump,
-  after,
 }: {
   stories: Story[];
   /** Results per chapter; null while the filter is not ready (no flash). */
@@ -29,8 +25,6 @@ export function AreaStrip({
   /** Chapters without matches for the filter: not on the page. */
   muted: Set<string>;
   onJump: (id: string) => void;
-  /** One more item at the end of the row (the budget browser). */
-  after?: ReactNode;
 }) {
   return (
     <ul
@@ -92,7 +86,6 @@ export function AreaStrip({
           </li>
         );
       })}
-      {after && <li>{after}</li>}
     </ul>
   );
 }

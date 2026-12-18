@@ -520,7 +520,7 @@ export function OmniSearch() {
             {core.status === "ready" && !query.trim() && (
               <div className="px-4 py-5 text-sm text-muted-foreground">
                 <p>
-                  Find a UN Secretariat result, an office or subprogramme, a
+                  Find a UN Secretariat result, an office or programme, a
                   deliverable, an organization, a country or region, or a
                   beneficiary group. From three characters, the search also
                   looks in the programme texts.

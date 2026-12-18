@@ -183,7 +183,7 @@ test("every text at its level: office texts and evaluations on the office panel"
   );
   assert.match(
     evaluations,
-    /`The budget reports evaluations for \$\{office\} as a whole, not for each subprogramme\.`/,
+    /`The budget reports evaluations for \$\{office\} as a whole, not for each programme\.`/,
   );
 });
 

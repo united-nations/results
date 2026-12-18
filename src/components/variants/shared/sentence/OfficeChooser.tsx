@@ -143,7 +143,7 @@ export function OfficeChooser({
         placeholder={
           mode === "offices"
             ? "Search an acronym or a name"
-            : "Search a part, section, office or subprogramme"
+            : "Search a part, section, office or programme"
         }
       />
       {mode === "offices" ? (

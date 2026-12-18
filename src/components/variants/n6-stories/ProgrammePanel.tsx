@@ -543,9 +543,9 @@ function ProgrammePanelBody({
             <PanelSection question="Who runs it?">
               <PanelText>
                 <p>
-                  {unit.subprogrammeId
-                    ? `Subprogramme ${unit.number} of the ${unit.entity.name}.`
-                    : `Run by the ${unit.entity.name}.`}
+                  {/* "Programme" for the reader; the budget path keeps
+                      "Subprogramme N" (owner, 18 Dec 2026). */}
+                  Run by the {unit.entity.name}.
                 </p>
               </PanelText>
               <PanelLinks>

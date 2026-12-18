@@ -10,7 +10,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SearchEverywhereButton } from "@/components/search/SearchEverywhereButton";
 import { belowHeader, headerHeight } from "@/components/site/header-offset";
@@ -47,7 +46,7 @@ import {
   panelOnPopstate,
   panelPatch,
 } from "./panel-url";
-import { AreaStrip, areaPill } from "./AreaStrip";
+import { AreaStrip } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
 import { Story } from "./Story";
 import { MatchList, listCountText, type AreaMatch } from "./MatchList";
@@ -732,24 +731,8 @@ export default function View(props: VariantProps) {
                   counts={filter.ready ? counts : null}
                   muted={muted}
                   onJump={jump}
-                  // The budget browser, after the nine areas (owner, 16 Dec
-                  // 2026: not in the filter bar, not at the page end).
-                  after={
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      onClick={(event) =>
-                        openBudget({ kind: "budget" }, event.currentTarget)
-                      }
-                      className={cn(
-                        areaPill,
-                        "border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                      )}
-                    >
-                      <Landmark aria-hidden className="size-3.5" />
-                      Budget section view
-                    </button>
-                  }
+                  // No budget pill here: the page lead links to the
+                  // budget browser (owner, 18 Dec 2026).
                 />
               </div>
             )}

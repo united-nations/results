@@ -874,40 +874,13 @@
         "key": {
           "symbol": "A/81/6 (Sect. 8)",
           "section": "8",
-          "subprogramme": null,
-          "component": null,
-          "partKind": "performance",
-          "title": "Competent authorities have access to forensic analysis of open-source information"
-        },
-        "area": "justice-and-international-law",
-        "rank": 3,
-        "office": "IIMM",
-        "why": "Myanmar Mechanism: open-source items available to competent authorities rose to 61,718 (cumulative; 12,828 in 2024) and analyses to 123; an output count of evidence for future trials.",
-        "evidence": {
-          "quote": "The Mechanism analyses and cross-references open-source evidence with other evidence and prepares analysis that is available for sharing with competent authorities.",
-          "page": 60,
-          "figure": {
-            "caption": "Figure 8.II.I – Performance measure: number of information items collected and analysis produced from open sources for use by competent authorities (cumulative)",
-            "series": "Items",
-            "category": "2025 (actual)",
-            "printed": "61718",
-            "page": 61
-          }
-        },
-        "chosenBy": "agent-curator",
-        "date": "2026-12-07"
-      },
-      {
-        "key": {
-          "symbol": "A/81/6 (Sect. 8)",
-          "section": "8",
           "subprogramme": 3,
           "component": null,
           "partKind": "performance",
           "title": "Special Committee on the Charter of the United Nations and on the Strengthening of the Role of the Organization adopted a substantive report"
         },
         "area": "justice-and-international-law",
-        "rank": 4,
+        "rank": 3,
         "office": "OLA",
         "why": "The Charter Committee adopted a substantive report by consensus for the first time since 2021.",
         "evidence": {
@@ -927,7 +900,7 @@
           "title": "Strengthened judicial capacity in applying guidance provided in United Nations Commission on International Trade Law insolvency law texts"
         },
         "area": "justice-and-international-law",
-        "rank": 5,
+        "rank": 4,
         "office": "OLA",
         "why": "Judges from 55 jurisdictions (30 in 2023) joined the insolvency-law initiative, now in all six languages; capacity rather than outcome.",
         "evidence": {

@@ -532,7 +532,7 @@ function OfficeLevelBody({
           query={query}
         />
       )}
-      <PanelSection question={`Which subprogrammes does ${name} run?`}>
+      <PanelSection question={`Which programmes does ${name} run?`}>
         <RowList>
           <UnitRows units={office.units} office={false} onOpen={onOpen} />
         </RowList>
@@ -621,7 +621,7 @@ export function BudgetPanel({
         onOpenOffice={office ? () => onOpen(office) : undefined}
         share={copyLink(
           unit.subprogrammeId
-            ? "Copy link to this subprogramme"
+            ? "Copy link to this programme"
             : "Copy link to this office",
         )}
         trail={<Trail steps={unitTrail(unit, office)} onStep={onOpen} />}
@@ -668,8 +668,8 @@ export function BudgetPanel({
             {name !== office.entity.name && `${name} · `}
             {programmes.length.toLocaleString("en")}{" "}
             {programmes.length === 1
-              ? "subprogramme with results"
-              : "subprogrammes with results"}
+              ? "programme with results"
+              : "programmes with results"}
           </p>
         }
       >

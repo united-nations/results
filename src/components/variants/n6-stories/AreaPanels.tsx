@@ -172,7 +172,7 @@ function ProgrammeDrawer({
       // programme on the Results page.
       share={{
         label: panel.unit.subprogrammeId
-          ? "Copy link to this subprogramme"
+          ? "Copy link to this programme"
           : "Copy link to this office",
         url: panelHref({ kind: "unit", key: panel.unit.key }),
       }}
