@@ -18,6 +18,7 @@ import {
 import { formatBudget } from "@un-eosg/ui/format-budget";
 import { normalizeSearchText } from "@/lib/search-text";
 import snapshot from "../../../data/system-entities.json";
+import { contributesToGoal } from "@/lib/goal-floor";
 import functionSnapshot from "../../../data/system-entity-functions-2025.json";
 import orgLogos from "../../../data/sources/org-logos.json";
 
@@ -342,7 +343,7 @@ function goalGroups(): Group[] {
       color: goalColors[goal.number],
       goal,
       members: snapshot.entities
-        .filter((entity) => goalAllocation(entity, goal.number) > 0)
+        .filter((entity) => contributesToGoal(entity.sdgSpending, goal.number))
         .sort(byGoalExpenditure(goal.number)),
     }));
 }

@@ -2,6 +2,7 @@
 // computed here from the data files the other pages use, so the browser
 // receives only the figures and a few featured results.
 import { formatBudgetHeading } from "@/lib/budget-text";
+import { contributesToGoal } from "@/lib/goal-floor";
 import { isDeliverableOffice } from "@/lib/deliverable-office";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { m49CountryRegions } from "@/lib/m49-regions";
@@ -218,11 +219,9 @@ export function homeData() {
       number: goal.number,
       name: goal.name,
       spending: goal.spending,
-      // Organizations with 2025 spending on this Goal (CEB).
-      organizations: systemEntities.entities.filter(
-        (entity) =>
-          (entity.sdgSpending as Record<string, number>)[String(goal.number)] >
-          0,
+      // Organizations listed under this Goal (CEB 2025, goal-floor.ts).
+      organizations: systemEntities.entities.filter((entity) =>
+        contributesToGoal(entity.sdgSpending, goal.number),
       ).length,
     }))
     .sort((a, b) => a.number - b.number);

@@ -436,11 +436,13 @@ function Explorer({
             An organization is listed under a Sustainable Development Goal when
             its {year} data to the UN System Chief Executives Board (CEB) has an
             amount for that Goal: expenditure, or for {budgetByGoal.join(", ")}{" "}
-            budget, which is how they report to CEB by Goal. The order is by
-            these amounts, largest first: under a Goal, the amount for that
-            Goal; in a type of organization, the total {year} expenditure. A
-            search across all organizations lists A–Z; a search under a Goal
-            keeps the Goal order. The page shows no amounts.{" "}
+            budget, which is how they report to CEB by Goal. Amounts under USD
+            100,000 that are also under 0.5% of the organization&apos;s amounts
+            for all 17 Goals are left out. The order is by these amounts,
+            largest first: under a Goal, the amount for that Goal; in a type of
+            organization, the total {year} expenditure. A search across all
+            organizations lists A–Z; a search under a Goal keeps the Goal order.
+            The page shows no amounts.{" "}
             {showResults &&
               "Under a Goal, a card shows a result tagged with that Goal when there is one; an AI model assigned most of these Goal tags. "}
             The colour of the dot in the side panel header is the Goal with the
