@@ -61,11 +61,18 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           {...srcAttrs(
             "repo",
             HOME_COPY,
-            "The plan count in the second entry comes from the UN INFO manifest.",
+            "The plan count in the first entry comes from the UN INFO manifest.",
           )}
         >
+          {/* Country plans lead: the organizations are still coming
+              (owner, 18 Dec 2026). */}
           <HomeEntry
             primary
+            href="/system/country-teams"
+            title="Country-team plans"
+            text={`${teams.latestPlans} latest plans: what the UN sets out to do, country by country`}
+          />
+          <HomeEntry
             href="/system/organizations/"
             {...(SHOW_ORG_RESULTS
               ? {
@@ -78,11 +85,6 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
                   title: "Organizations and their results",
                   text: "Coming soon",
                 })}
-          />
-          <HomeEntry
-            href="/system/country-teams"
-            title="Country-team plans"
-            text={`${teams.latestPlans} latest plans: what the UN sets out to do, country by country`}
           />
         </ul>
       </div>
