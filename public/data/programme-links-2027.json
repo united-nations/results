@@ -4,8 +4,8 @@
   "sources": {
     "mandates": {
       "url": "https://mandates.un.org/api/v1/programmes",
-      "retrievedAt": "2026-12-18T15:17:36.066Z",
-      "sha256": "88f34205eacec4abf9181b30b3d940fddbe07c84a88e7f843f3ef34195309ace"
+      "retrievedAt": "2026-12-18T17:11:56.889Z",
+      "sha256": "3b62b4c7d6fd02dc23a7bc20b502567f2f06308675ccab821723fa5349a49f9f"
     },
     "expenditure": {
       "file": "public/data/budget-ppb-expenditure-2025.json",
@@ -2833,8 +2833,8 @@
       },
       "mandates": [
         {
-          "count": 0,
-          "href": "https://mandates.un.org/secretariat?ppb_version=ppb2027&budget_document=ppb&cited=1&group=0&section=1&entity=RC+system",
+          "count": 10,
+          "href": "https://mandates.un.org/secretariat?ppb_version=ppb2027&budget_document=ppb&cited=1&group=0&section=1&entity=DCO",
           "label": "Resident coordinator system"
         }
       ],
@@ -8524,7 +8524,7 @@
     "[\"stream\",\"ppb\",\"part\",\"II\",\"section\",\"3 (Add.3)\",\"entity\",\"PoE-Yemen\"]": [
       "office:poe-yemen"
     ],
-    "[\"stream\",\"ppb\",\"part\",\"I\",\"section\",\"1\",\"entity\",\"RC system\"]": [
+    "[\"stream\",\"ppb\",\"part\",\"I\",\"section\",\"1\",\"entity\",\"DCO\"]": [
       "office:rcs"
     ],
     "[\"stream\",\"ppb\",\"part\",\"II\",\"section\",\"3 (Add.2)\",\"entity\",\"OSASG-Genocide\"]": [
