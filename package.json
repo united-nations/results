@@ -24,7 +24,7 @@
     "@radix-ui/react-popover": "^1.3.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@sentry/nextjs": "^11.28.0",
-    "@un-eosg/ui": "github:UN-EOSG-Analytics/ui#b9d0bb7ef9addb597a5f45885689295bc3378acd",
+    "@un-eosg/ui": "github:UN-EOSG-Analytics/ui#79c4b7b49fca0f516f2cea8972afc4428389a8a5",
     "@undp/data-viz": "2.2.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

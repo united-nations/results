@@ -71,11 +71,10 @@ export const secretariatResources: readonly RelatedResource[] = [
   openUN,
 ];
 
-/** The home page: UN INFO and the Chair Report, then the sister sites
- * (owner, 15 Dec 2026). */
+/** The home page: UN INFO and the Chair Report. The sister sites moved
+ * to the SiteFamily band above the footer (owner, 18 Dec 2026). */
 export const homeResources: readonly (readonly RelatedResource[])[] = [
   [uninfo, chairReportResults],
-  [mandates, openUN, systemChart],
 ];
 
 export const organizationResources: readonly RelatedResource[] = [
