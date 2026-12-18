@@ -1,6 +1,12 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { withBasePath } from "@/lib/paths";
 import { ChartOptions } from "./HomeHeroVersions";
@@ -139,8 +145,28 @@ function ease(value: number) {
   return t * t * (3 - 2 * t);
 }
 
+/** The graphic shows only where it fits beside the ways in (the two
+ * columns of `.opening`, home.module.css). On narrower screens it would
+ * take a screen of its own, so it is left out (owner, 18 Dec 2026). Keep
+ * the width in step with the `max-width: 900px` rules there. */
+const sideBySide = "(min-width: 901px)";
+function useSideBySide() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia(sideBySide);
+      query.addEventListener("change", change);
+      return () => query.removeEventListener("change", change);
+    },
+    () => window.matchMedia(sideBySide).matches,
+    // The server renders the graphic; the CSS hides it on narrow screens
+    // until the client removes it.
+    () => true,
+  );
+}
+
 export function ResultFlow({ areas }: { areas: Area[] }) {
   const { shape, mode } = useContext(ChartOptions);
+  if (!useSideBySide()) return null;
   return <Chart key={shape + mode} areas={areas} />;
 }
 function Chart({ areas }: { areas: Area[] }) {
