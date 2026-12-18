@@ -160,7 +160,7 @@ function Breadcrumbs({
   const areaNote =
     area?.from === "section"
       ? "Area of the other entities in the same budget section (the entity has no area of its own in Results)."
-      : "Main priority area of the entity in Results (data/ppb-2027.json mainPriority).";
+      : "Main area of work of the entity in Results (data/ppb-2027.json mainPriority).";
   return (
     <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
       <ol>
@@ -189,7 +189,7 @@ function Breadcrumbs({
             )
           ) : (
             <Src kind="agent" from={SELF}>
-              No priority area
+              No area of work
             </Src>
           )}
         </li>

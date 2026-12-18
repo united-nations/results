@@ -11,7 +11,7 @@ export default function Locations() {
     <SiteShell activeHref="/secretariat">
       <MovedPage
         href="/secretariat/results/"
-        label="UN Secretariat results by priority area"
+        label="UN Secretariat results by area of work"
       />
     </SiteShell>
   );

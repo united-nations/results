@@ -31,7 +31,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget
         </SourceLink>
-        . Explore them by priority area below, or{" "}
+        . Explore them by area of work below, or{" "}
         <BudgetBrowserLink>by budget section</BudgetBrowserLink>.
       </>
     ),

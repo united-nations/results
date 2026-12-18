@@ -116,6 +116,7 @@ const PAGE_ALIASES: Record<string, string[]> = {
   "/secretariat/results/": [
     "UN Secretariat results",
     "Programme budget results",
+    "Areas of work",
     "Priority areas",
   ],
   "/secretariat/deliverables/": [
@@ -617,7 +618,7 @@ export function buildSearchIndex(): SearchIndex {
       type: "area",
       label,
       aliases: aliases.length ? aliases : undefined,
-      context: "Priority area · UN Secretariat results",
+      context: "Area of work · UN Secretariat results",
       targets: [[RESULTS, "about", slugify(priority.name), "Results"]],
     });
   }

@@ -1,6 +1,6 @@
 import { ResultFlow } from "./ResultFlow";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { homeResultsFigure } from "@/lib/result-counts";
@@ -15,12 +15,12 @@ import { HOME_COPY, HOME_DATA } from "./sources";
 const priorityAreas = "/secretariat/results/";
 
 const intro =
-  "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
+  "The results that the UN Secretariat and UN organizations plan and report, by area of work, group of people and place.";
 
 /** Opening: what the site is, the ways in (results, deliverables, the
- * Secretary-General's Annual Report), and the priority areas of the UN
- * Secretariat as a photo mosaic (Annual Report photos; no credits on the
- * homepage, as on the Annual Report website, owner 18 Dec 2026). Each tile
+ * Secretary-General's Annual Report), and the areas of work of the UN
+ * Secretariat as a photo mosaic (Annual Report photos; each credit behind
+ * an info mark, owner 18 Dec 2026). Each tile
  * opens the default results view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
   const { secretariat } = data;
@@ -69,10 +69,8 @@ export function HomeHero({ data }: { data: HomeData }) {
             >
               {heading}
               <p>
-                Every year, the offices, departments and political missions of
-                the UN Secretariat report selected results about what they
-                achieve and list the deliverables that they produce. Here are
-                those results and deliverables for {data.reportedYear}.
+                Explore what UN Secretariat offices achieved in{" "}
+                {data.reportedYear}, and what they produced to get there.
               </p>
               <ul className={styles.actions}>
                 <HomeEntry
@@ -87,11 +85,26 @@ export function HomeHero({ data }: { data: HomeData }) {
                   text="What offices produce: meetings, reports, training and advice"
                 />
               </ul>
-              <a href={priorityAreaPhotoReport.url} className={styles.report}>
-                <BookOpen aria-hidden />
-                Read the Secretary-General’s Annual Report{" "}
-                {priorityAreaPhotoReport.year}
+              {/* The Annual Report: an entry of its own, outlined and with
+                  the external-link arrow, so it reads as a way out of the
+                  site (owner, 18 Dec 2026). */}
+              <a
+                href={priorityAreaPhotoReport.url}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.report}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.9375rem] leading-snug font-semibold">
+                    Read more about the work of the UN
+                  </span>
+                  <span className="block text-sm leading-snug text-muted-foreground">
+                    In the Secretary-General’s Annual Report{" "}
+                    {priorityAreaPhotoReport.year}
+                  </span>
+                </span>
                 <ArrowUpRight aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </div>
             <ResultFlow
@@ -136,7 +149,7 @@ export function HomeHero({ data }: { data: HomeData }) {
                 primary
                 href={priorityAreas}
                 title="Explore the results"
-                text="By priority area, group of people and place"
+                text="By area of work, group of people and place"
               />
               <HomeEntry
                 href="/secretariat/deliverables/"
@@ -149,15 +162,17 @@ export function HomeHero({ data }: { data: HomeData }) {
       >
         <div className={styles.heroMosaic}>
           <h2 className={styles.priorityHeading}>
-            Explore results of the UN Secretariat by priority area
+            Explore results of the UN Secretariat by area of work
           </h2>
           <p className={styles.priorityNote}>
-            Each dot above is one result. Select a priority area to explore its
-            results.
+            Each dot above is one result, in the colour of its area of work.
+            <br />
+            Open an area of work below to explore its results, who they help and
+            the programmes behind them.
           </p>
           <ul
             className={styles.mosaic}
-            aria-label="The nine priority areas of the UN Secretariat"
+            aria-label="The nine areas of work of the UN Secretariat"
           >
             {data.areas.map((area) => (
               <li
@@ -209,6 +224,18 @@ export function HomeHero({ data }: { data: HomeData }) {
                   </span>
                   <ArrowRight aria-hidden className={styles.tileArrow} />
                 </Link>
+                {/* The photo credit behind an info mark, as on the
+                    Results page; the text shows on hover. */}
+                <p
+                  className={styles.tileCredit}
+                  {...srcAttrs(
+                    "data",
+                    "data/priority-area-photos.json → photos[].credit",
+                  )}
+                >
+                  <Info aria-hidden />
+                  <span>{area.photo.credit}</span>
+                </p>
               </li>
             ))}
           </ul>

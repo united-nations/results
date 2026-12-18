@@ -32,7 +32,7 @@ function PriorityEntities({ priority }: { priority: string }) {
     ?.filter((entity) => entity.priority === priority)
     .toSorted((a, b) => a.name.localeCompare(b.name));
   return (
-    <section aria-label="Entities in this priority area" className="space-y-3">
+    <section aria-label="Entities in this area of work" className="space-y-3">
       <h2 className={typography.sectionTitle}>Entities</h2>
       {!entities ? (
         <p role="status">
@@ -132,8 +132,8 @@ export function PriorityAreaSidebar({
       </Dialog.Trigger>
       <SidecarContent
         title={priority}
-        eyebrow={`Priority area · Annual report ${priorityAreaReport.reportYear}`}
-        closeLabel="Close priority area"
+        eyebrow={`Area of work · Annual report ${priorityAreaReport.reportYear}`}
+        closeLabel="Close area of work"
         onClose={() => setOpen(false)}
       >
         {photo && (

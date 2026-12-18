@@ -32,10 +32,10 @@ for (const width of [1440, 390, 320]) {
         .first(),
     ).toHaveAttribute("href", "/");
 
-    // Nine priority-area photos, each opening its chapter (no credits on
-    // the homepage, owner 18 Dec 2026).
+    // Nine area-of-work photos, each opening its chapter (credits behind
+    // an info mark, owner 18 Dec 2026).
     const mosaic = page.getByRole("list", {
-      name: "The nine priority areas of the UN Secretariat",
+      name: "The nine areas of work of the UN Secretariat",
     });
     await expect(mosaic.getByRole("listitem")).toHaveCount(9);
     await expect(mosaic.locator("img")).toHaveCount(9);
@@ -46,11 +46,15 @@ for (const width of [1440, 390, 320]) {
       );
     }
 
-    // Under the hero: the UN System band, one link per Goal.
+    // Under the hero: the UN System band, one link per Goal on the
+    // extended profile; elsewhere plain tiles (owner, 18 Dec 2026).
     const goals = page.getByRole("list", {
       name: "The 17 Sustainable Development Goals",
     });
-    await expect(goals.getByRole("link")).toHaveCount(17);
+    await expect(goals.getByRole("listitem")).toHaveCount(17);
+    await expect(goals.getByRole("link")).toHaveCount(
+      process.env.SITE_VARIANT === "extended" ? 17 : 0,
+    );
     for (const [index, link] of (await goals.getByRole("link").all()).entries())
       await expect(link).toHaveAttribute(
         "href",
@@ -168,7 +172,7 @@ for (const query of ["", "?home=large", "?home=sister"])
     page,
   }) => {
     const intro =
-      "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
+      "The results that the UN Secretariat and UN organizations plan and report, by area of work, group of people and place.";
     await page.goto(`/${query}`);
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toHaveText(title);

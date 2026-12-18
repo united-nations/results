@@ -92,9 +92,9 @@ function officesTable(count: {
       ),
       column(
         "priorityArea",
-        "Priority area",
+        "Area of work",
         "text",
-        "The priority area under which this website shows the office's results.",
+        "The area of work under which this website shows the office's results.",
       ),
       column(
         "budgetSections",

@@ -151,7 +151,7 @@ export type SentenceFilter = {
 };
 
 /** @deprecated The topic list now says "Other work" (areaShortName). */
-export const otherTopicLabel = "Other (no main priority area)";
+export const otherTopicLabel = "Other (no main area of work)";
 
 const noSubscribe = () => () => {};
 
@@ -476,7 +476,7 @@ export function useSentenceFilter({
         .map((option) => ({
           value: option.value,
           label: areaShortName(option.value, context),
-          secondary: "No main priority area",
+          secondary: "No main area of work",
           color: otherAreaColor,
           count: counts.topic.map.get(option.value) ?? 0,
         })),

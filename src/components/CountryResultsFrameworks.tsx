@@ -10,6 +10,7 @@ import {
 import { Globe2 } from "lucide-react";
 import { Chip, textStyles } from "@/components/look";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
+import { MapBoundaryDisclaimer } from "@/components/country-teams/MapBoundaryDisclaimer";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
 import { CountryGateway } from "@/components/country-teams/CountryGateway";
 import { CountryPanel } from "@/components/country-teams/CountryPanel";
@@ -273,7 +274,7 @@ export function CountryResultsFrameworks({
           role="region"
           aria-label="Map of the country teams"
           tabIndex={-1}
-          className="mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] sm:p-6"
+          className="relative mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] sm:p-6"
         >
           <CountryMap
             manifest={manifest}
@@ -283,6 +284,7 @@ export function CountryResultsFrameworks({
             aspect={phone ? 4 / 3 : 2.06}
             onSelect={select}
           />
+          <MapBoundaryDisclaimer />
           <div className="mt-4 px-2 sm:px-0">
             <MapLegend indicators={!entry} />
           </div>

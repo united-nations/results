@@ -111,11 +111,11 @@ function Details({
             trigger={
               <button
                 type="button"
-                aria-label={`Priority area: ${data.entity.mainPriority}`}
+                aria-label={`Area of work: ${data.entity.mainPriority}`}
                 className={contextCardClassName}
               >
                 <ContextCardContent
-                  label="Priority area"
+                  label="Area of work"
                   title={data.entity.mainPriority}
                 />
               </button>

@@ -1,17 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Image from "next/image";
-import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
 import type { Story } from "./model";
-import styles from "./stories.module.css";
 
-/** The opening: one compact pill per chapter (photo thumbnail, name, result
- * count), always in report order. The home page has the large photo tiles
- * and each chapter its photo hero, so the pills only lead to the chapters.
- * The strip keeps its shape with and without a filter: a filter changes
- * the counts and mutes the chapters without matches. */
+/** The pill of transcripts.un.org (components/category-pill.tsx there):
+ * label, colour dot, count; grey, no border. The same classes here, so the
+ * sister sites look alike (owner, 18 Dec 2026). */
+export const areaPill =
+  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors";
+const idle = "bg-gray-100 text-gray-700 hover:bg-gray-200";
+
+/** The areas of work at a glance, between the page lead and the filter bar
+ * (owner, 18 Dec 2026). The lead names them ("Explore them by area of
+ * work below"), so the row has no label of its own. One pill per chapter
+ * in report order, each jumping to its chapter; then the budget browser.
+ * A filter changes the counts and mutes the chapters without matches. */
 export function AreaStrip({
   stories,
   counts,
@@ -25,57 +29,40 @@ export function AreaStrip({
   /** Chapters without matches for the filter: not on the page. */
   muted: Set<string>;
   onJump: (id: string) => void;
-  /** One more pill at the end of the strip (the budget browser). */
+  /** One more item at the end of the row (the budget browser). */
   after?: ReactNode;
 }) {
   return (
-    <ul
-      aria-label="Priority areas"
-      className="-mx-4 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-    >
+    <ul aria-label="Areas of work" className="flex flex-wrap gap-1.5">
       {stories.map((story) => {
         const dim = muted.has(story.id);
         const count = counts?.get(story.id) ?? 0;
         const content = (
           <>
-            {story.photo ? (
-              <Image
-                src={withBasePath(story.photo.src)}
-                alt=""
-                width={story.photo.width}
-                height={story.photo.height}
-                sizes="3rem"
-                style={{ objectPosition: story.photo.focus }}
-                className={cn(
-                  "size-10 rounded-full object-cover",
-                  dim && "grayscale",
-                )}
-              />
-            ) : (
-              <span
-                className="size-10 rounded-full"
-                style={{ background: story.color }}
-              />
+            {story.title}
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full"
+              style={{ background: story.color }}
+            />
+            {/* Empty while not ready, so the pill does not flash. */}
+            {counts && (
+              <span className="ml-0.5 tabular-nums opacity-50">
+                {dim ? 0 : count.toLocaleString("en")}
+                <span className="sr-only">
+                  {!dim && count === 1 ? " result" : " results"}
+                </span>
+              </span>
             )}
-            <span className="text-sm leading-tight">
-              <span className="block font-semibold text-foreground">
-                {story.title}
-              </span>
-              {/* Kept empty while not ready, so the pill does not jump. */}
-              <span className="block min-h-[1.25em] text-foreground/70 tabular-nums">
-                {counts &&
-                  (dim
-                    ? "No matches"
-                    : `${count.toLocaleString("en")} ${count === 1 ? "result" : "results"}`)}
-              </span>
-            </span>
           </>
         );
         return (
-          <li key={story.id} className="shrink-0">
+          <li key={story.id}>
             {dim ? (
               // The chapter is not on the page: nothing to jump to.
-              <span className="flex items-center gap-3 rounded-full bg-white/60 py-1.5 ps-1.5 pe-4 opacity-55">
+              <span
+                className={cn(areaPill, "bg-gray-100 text-gray-700 opacity-45")}
+              >
                 {content}
               </span>
             ) : (
@@ -86,8 +73,9 @@ export function AreaStrip({
                   onJump(story.id);
                 }}
                 className={cn(
-                  styles.lift,
-                  "flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  areaPill,
+                  idle,
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 )}
               >
                 {content}
@@ -96,7 +84,7 @@ export function AreaStrip({
           </li>
         );
       })}
-      {after && <li className="shrink-0">{after}</li>}
+      {after && <li>{after}</li>}
     </ul>
   );
 }

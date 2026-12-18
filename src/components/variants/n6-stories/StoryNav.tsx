@@ -26,7 +26,7 @@ export function StoryNav({
   if (stories.length === 0) return null;
   return (
     <nav
-      aria-label="Priority areas"
+      aria-label="Areas of work"
       className={styles.dots}
       data-visible={visible || undefined}
       inert={!visible}

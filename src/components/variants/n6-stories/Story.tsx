@@ -158,7 +158,7 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
             // (the link opens the PDF at that page); a report spending figure
             // is explained under "About these figures" (S3).
             <p className="mt-3 text-sm text-white/85">
-              Read more about this priority area in the{" "}
+              Read more about this area of work in the{" "}
               <a
                 href={story.reportHref}
                 target="_blank"

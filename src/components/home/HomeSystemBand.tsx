@@ -28,6 +28,15 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
       "countries and territories with a UN country team plan on UN INFO",
     ],
   ];
+  const goalTiles = {
+    className: "mt-8",
+    label: "The 17 Sustainable Development Goals",
+    goals: system.goals.map((goal) => ({
+      number: goal.number,
+      title: `${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year} (CEB data)`,
+      label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year}`,
+    })),
+  };
   return (
     <section
       aria-labelledby="home-system-band"
@@ -77,16 +86,16 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
           />
         </ul>
       </div>
-      <GoalTiles
-        className="mt-8"
-        label="The 17 Sustainable Development Goals"
-        hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
-        goals={system.goals.map((goal) => ({
-          number: goal.number,
-          title: `${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year} (CEB data)`,
-          label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure or budget for this Goal in ${system.year}`,
-        }))}
-      />
+      {/* Links to the organizations page only where it shows them
+          (extended); elsewhere plain tiles (owner, 18 Dec 2026). */}
+      {SHOW_ORG_RESULTS ? (
+        <GoalTiles
+          {...goalTiles}
+          hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
+        />
+      ) : (
+        <GoalTiles {...goalTiles} />
+      )}
     </section>
   );
 }

@@ -47,8 +47,8 @@ function programmeCountText(programmes: number) {
   return `${programmes.toLocaleString("en")} ${programmes === 1 ? "programme" : "programmes"}`;
 }
 
-/** The count line at the start of the list: "214 results in 7 priority
- * areas", or "42 results for Argentina" in the list by reach. Null without
+/** The count line at the start of the list: "214 results in 7 areas of
+ * work", or "42 results for Argentina" in the list by reach. Null without
  * matches (the page then says that no area has matching results). */
 export function listCountText(
   results: number,
@@ -57,7 +57,7 @@ export function listCountText(
 ) {
   if (results === 0) return null;
   if (placeName) return `${resultCountText(results)} for ${placeName}`;
-  return `${resultCountText(results)} in ${areas.toLocaleString("en")} ${areas === 1 ? "priority area" : "priority areas"}`;
+  return `${resultCountText(results)} in ${areas.toLocaleString("en")} ${areas === 1 ? "area of work" : "areas of work"}`;
 }
 
 /** The result list of the page when a filter or a search is set: the
@@ -197,7 +197,7 @@ function PlaceSection({
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-foreground/70">
             {specific.length > 0
-              ? `${resultCountText(specific.length)} for ${place.name} ${few}. Below: all ${resultCountText(total)} by priority area.`
+              ? `${resultCountText(specific.length)} for ${place.name} ${few}. Below: all ${resultCountText(total)} by area of work.`
               : `No result is for ${place.name} ${few}. ${total === 1 ? "The result below covers" : `The ${resultCountText(total)} below cover`} ${place.name} as part of a larger group of countries.`}
           </p>
         </div>

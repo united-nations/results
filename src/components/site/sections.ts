@@ -37,7 +37,7 @@ export const siteSections: readonly SiteSection[] = [
       {
         href: "/secretariat/results/",
         label: "Results",
-        description: "By priority area",
+        description: "By area of work",
         icon: BadgeCheck,
       },
       {

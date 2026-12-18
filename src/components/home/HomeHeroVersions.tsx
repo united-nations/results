@@ -24,7 +24,7 @@ const shapes = [
     id: "freeform",
     group: "hero",
     label: "freeform version",
-    description: "Drifting result tiles in the nine priority colours.",
+    description: "Drifting result tiles in the nine area colours.",
   },
 ] as const;
 const treatments = [

@@ -47,7 +47,7 @@ import {
   panelOnPopstate,
   panelPatch,
 } from "./panel-url";
-import { AreaStrip } from "./AreaStrip";
+import { AreaStrip, areaPill } from "./AreaStrip";
 import { OldResultLink } from "./OldResultLink";
 import { Story } from "./Story";
 import { MatchList, listCountText, type AreaMatch } from "./MatchList";
@@ -394,7 +394,7 @@ export default function View(props: VariantProps) {
   useBleedWidth(root);
 
   // The chapter dots appear once the chapters reach the sticky filters
-  // (below the strip).
+  // (the area strip is above them).
   const listStart = useRef<HTMLDivElement>(null);
   const [navVisible, setNavVisible] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
@@ -723,46 +723,10 @@ export default function View(props: VariantProps) {
               context={context}
             />
 
-            {/* The compact sentence (C4), sticky under the site header, on a
-            full-width band of the page colour with a hairline below, like
-            the header (no shadow; see .stickyBar). */}
-            <div
-              ref={bar}
-              className={cn(styles.stickyBar, "sticky z-30 py-2")}
-              style={{ top: belowHeader }}
-            >
-              <SentenceFilter
-                filter={filter}
-                variant="compact"
-                countExtra={globalExtra}
-              />
-            </div>
-
-            {/* One compact pill per area, the same in both modes; the large
-            photo tiles are on the home page. In the list, the strip is
-            its index and the count line its total. The list start: the
-            page scrolls here after a change. */}
-            <div
-              ref={listStart}
-              className="pt-6 pb-10 sm:pt-8"
-              style={{ scrollMarginTop: "4.5rem" }}
-            >
-              {listMode && listTotal > 0 && (
-                <p
-                  className={cn(
-                    "text-sm text-foreground/75 tabular-nums",
-                    !reachList && "mb-4",
-                  )}
-                >
-                  {listCountText(
-                    listTotal,
-                    groups.length,
-                    reachList ? listPlace.name : null,
-                  )}
-                  {globalExtra && ` ${globalExtra}`}
-                </p>
-              )}
-              {!reachList && (
+            {/* The areas of work at a glance, between the page lead and
+                the filter bar (owner, 18 Dec 2026). */}
+            {!reachList && (
+              <div className="pb-3">
                 <AreaStrip
                   stories={stories}
                   counts={filter.ready ? counts : null}
@@ -778,24 +742,49 @@ export default function View(props: VariantProps) {
                         openBudget({ kind: "budget" }, event.currentTarget)
                       }
                       className={cn(
-                        styles.lift,
-                        "flex items-center gap-3 rounded-full bg-white py-1.5 ps-1.5 pe-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                        areaPill,
+                        "border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                       )}
                     >
-                      <span className="grid size-10 place-items-center rounded-full bg-un-blue text-white">
-                        <Landmark aria-hidden className="size-5" />
-                      </span>
-                      <span className="text-sm leading-tight">
-                        <span className="block font-semibold text-un-blue-text">
-                          Or browse by budget section
-                        </span>
-                        <span className="block text-foreground/70">
-                          The same results
-                        </span>
-                      </span>
+                      <Landmark aria-hidden className="size-3.5" />
+                      Budget section view
                     </button>
                   }
                 />
+              </div>
+            )}
+
+            {/* The compact sentence (C4), sticky under the site header, on a
+            full-width band of the page colour with a hairline below, like
+            the header (no shadow; see .stickyBar). */}
+            <div
+              ref={bar}
+              className={cn(styles.stickyBar, "sticky z-30 py-2")}
+              style={{ top: belowHeader }}
+            >
+              <SentenceFilter
+                filter={filter}
+                variant="compact"
+                countExtra={globalExtra}
+              />
+            </div>
+
+            {/* The list start: the page scrolls here after a change. In
+            the list, the count line of all matches. */}
+            <div
+              ref={listStart}
+              className="pt-6 pb-4"
+              style={{ scrollMarginTop: "4.5rem" }}
+            >
+              {listMode && listTotal > 0 && (
+                <p className={cn("text-sm text-foreground/75 tabular-nums")}>
+                  {listCountText(
+                    listTotal,
+                    groups.length,
+                    reachList ? listPlace.name : null,
+                  )}
+                  {globalExtra && ` ${globalExtra}`}
+                </p>
               )}
             </div>
 

@@ -428,31 +428,80 @@
   display: grid;
   gap: 0.5rem;
   margin-top: 2rem;
-  max-width: 32rem;
+  max-width: 31rem;
 }
+/* The Annual Report entry: as compact as the entries above, but outlined
+   on white, with the external-link arrow. */
 .report {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-un-blue-text, var(--foreground));
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 3px;
+  gap: 0.75rem;
+  max-width: 31rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 16%, transparent));
+  border-radius: 0.75rem;
+  background: white;
+  color: var(--foreground);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 .report:hover {
-  text-decoration-color: currentColor;
+  border-color: var(--foreground);
 }
 .report:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
-.report svg {
-  width: 1.125rem;
-  height: 1.125rem;
+.report > svg {
+  width: 1.25rem;
+  height: 1.25rem;
   flex-shrink: 0;
+  transition: translate var(--duration-fast) var(--ease-out);
+}
+.report:hover > svg {
+  translate: 2px -2px;
+}
+/* The photo credit of an area tile: an info mark in the top corner; the
+   credit shows on hover (as .credit on the Results page). */
+.tileCredit {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: white;
+}
+.tileCredit svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+.tileCredit span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tileCredit:hover {
+  background: #000d;
+}
+.tileCredit:hover span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
 }
 .graphic {
   position: relative;

@@ -97,7 +97,7 @@ test.describe("touch navigation and search", () => {
   }) => {
     await page.goto("/secretariat/results/");
     await expect(
-      page.getByRole("navigation", { name: "Priority areas" }),
+      page.getByRole("navigation", { name: "Areas of work" }),
     ).toBeAttached();
     await page.getByRole("button", { name: "Open navigation menu" }).tap();
     await page.getByRole("menuitem", { name: "UN System", exact: true }).tap();

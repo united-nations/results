@@ -572,7 +572,7 @@ function Chart({ areas }: { areas: Area[] }) {
         ref={canvas}
         className={styles.particles}
         role="img"
-        aria-label={`${total} Secretariat results. Each ${circle ? "circle" : "tile"} represents one result, coloured by the priority area it belongs to below.`}
+        aria-label={`${total} Secretariat results. Each ${circle ? "circle" : "tile"} represents one result, coloured by the area of work it belongs to below.`}
       />
       <div aria-live="polite" className={styles.preview}>
         {preview ? (

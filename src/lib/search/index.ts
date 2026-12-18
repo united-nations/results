@@ -22,7 +22,7 @@ export const SEARCH_TYPES = {
   organization: "UN System organizations",
   orgResult: "Organization results",
   country: "Countries and regions",
-  area: "Priority areas",
+  area: "Areas of work",
   who: "Who benefits",
   page: "Pages",
 } as const;

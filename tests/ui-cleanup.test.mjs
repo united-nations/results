@@ -358,7 +358,7 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
   );
   assert.match(
     read("src/components/variants/n6-stories/Story.tsx"),
-    /Read more about this priority area in the/,
+    /Read more about this area of work in the/,
   );
 });
 
