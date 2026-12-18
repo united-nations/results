@@ -187,6 +187,8 @@ function Hero({ story, headingId }: { story: StoryData; headingId: string }) {
   );
 }
 
+type Sort = "size" | "money";
+
 /** One photo chapter of a priority area, for browsing (no filter or search
  * is set; with one, the view shows the result list, MatchList.tsx). All
  * figures here are of the whole area, so nothing moves under the reader. */
@@ -213,6 +215,7 @@ export function Story({
   const [allTiles, setAllTiles] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const aboutId = useId();
+  const [sort, setSort] = useState<Sort>("size");
   const [panel, setPanel] = useState<AreaPanel | null>(null);
   const openResult = useOpenResult();
   const year = edition - 2;
@@ -227,23 +230,45 @@ export function Story({
   );
   const allIn2025 = featured.every(has2025Achievement);
 
-  // The programmes the area leads with first (data/lead-programmes-2027.json),
-  // then the others by result count. No money here: the page is about
-  // the programmes and their results (owner, 18 Dec 2026).
-  const tiles = useMemo(
-    () =>
-      units
-        .map((unit): TileUnit => ({ unit, count: unit.results.length }))
-        .sort(
-          (a, b) =>
-            leadProgrammeRank(a.unit) - leadProgrammeRank(b.unit) ||
-            b.count - a.count ||
-            a.unit.name.localeCompare(b.unit.name),
-        ),
-    [units],
-  );
+  const { money, noMoney } = useAreaMoney(budget, story);
+  const { tiles, extraRows } = useMemo(() => {
+    // Office money not split by programme: once, so the tiles add up.
+    const rests = officeRests({
+      units,
+      offices: (entityId) => money.offices.get(entityId),
+      own: (unit) => money.units.get(unit.key) ?? null,
+      sections: sectionOnlyMoney(budget, results),
+      filtered: false,
+    });
+    const list: TileUnit[] = units.map((unit) => ({
+      unit,
+      count: unit.results.length,
+      money: money.units.get(unit.key) ?? null,
+      noMoney:
+        renamedSubprogrammeText(budget, unit) ??
+        rests.words.get(unit.key) ??
+        noMoney.get(unit.key) ??
+        "",
+      rest: rests.carry.get(unit.key) ?? null,
+    }));
+    const tileMoney = (tile: TileUnit) =>
+      moneyValue(tile.money ?? tile.rest?.money ?? null, "all");
+    list.sort(
+      (a, b) =>
+        (sort === "money" ? tileMoney(b) - tileMoney(a) : b.count - a.count) ||
+        b.count - a.count ||
+        a.unit.name.localeCompare(b.unit.name),
+    );
+    return { tiles: list, extraRows: rests.extra };
+  }, [results, units, money, noMoney, sort, budget]);
 
   const headingId = `${story.id}-heading`;
+  const reportClaim = story.headline ? spendingClaim(story.headline) : null;
+  const allSpending = formatMoneyOn(allSecretariatMoney(budget));
+  // The notes under "About these figures": only what the money leaves out
+  // (peacekeeping), where the area's text names it.
+  const peacekeeping = mentionsPeacekeeping(story) && !reportClaim;
+  const hasNotes = Boolean(reportClaim) || peacekeeping;
   const style = {
     ...areaStyle(story.name, context),
     // The page already pads scrolling by the site header height; leave
@@ -346,10 +371,25 @@ export function Story({
           <Rail
             label="Programmes behind it"
             className={styles.programmes}
+            actions={
+              <SortMenu
+                className={styles.sort}
+                label="Sort programmes"
+                value={sort}
+                onChange={(value) => setSort(value as Sort)}
+                options={[
+                  { value: "size", label: "most results" },
+                  { value: "money", label: "most money" },
+                ]}
+                align="end"
+              />
+            }
           >
             <ProgrammeTiles
               units={shownTiles}
+              extra={shownTiles.length === tiles.length ? extraRows : []}
               showCounts={ready}
+              year={year}
               onOpen={(unit, opener) =>
                 setPanel({
                   kind: "programme",
@@ -375,7 +415,42 @@ export function Story({
                   </ActionPill>
                 </div>
               )}
+              {ready && hasNotes && (
+                <button
+                  type="button"
+                  aria-expanded={aboutOpen}
+                  aria-controls={aboutId}
+                  onClick={() => setAboutOpen((value) => !value)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full text-sm font-medium text-[var(--area-ink)] hover:underline hover:underline-offset-4",
+                    focusRing,
+                  )}
+                >
+                  <Info aria-hidden="true" className="size-4" />
+                  About these figures
+                </button>
+              )}
             </div>
+            {ready && hasNotes && aboutOpen && (
+              // Only the notes a reader needs: what the money leaves out.
+              <div
+                id={aboutId}
+                className="mt-3 max-w-3xl space-y-1.5 text-sm text-foreground/75"
+              >
+                {reportClaim && (
+                  // The report's own figure; not comparable with the
+                  // programme money here (C1).
+                  <p>
+                    {reportClaim}
+                    {allSpending
+                      ? `; the ${allSpending} on this site does not include peacekeeping`
+                      : ""}
+                    .
+                  </p>
+                )}
+                {peacekeeping && <p>{peacekeepingNote}</p>}
+              </div>
+            )}
           </Rail>
         )}
       </div>

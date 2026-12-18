@@ -1,6 +1,5 @@
 // Data logic of the Stories view. Originally copied from the removed n3-chapters/chapters.ts (that
 // view stays unchanged) and extended with what the photo chapters need.
-import leadProgrammes from "../../../../data/lead-programmes-2027.json";
 import { unclassified, type ExplorerResult } from "@/lib/result-explorer";
 import {
   programmeUnitKey,
@@ -310,22 +309,6 @@ export const technicalCooperationLabel = {
 } as const;
 
 /** Name for tiles and lists: the subprogramme name, or a short office name. */
-/** Place of a programme among the ones its area shows first
- * (data/lead-programmes-2027.json; owner, 18 Dec 2026); Infinity when it
- * is not one of them. */
-export function leadProgrammeRank(unit: ProgrammeUnit) {
-  const list =
-    (leadProgrammes.areas as Record<string, [string, string | null][]>)[
-      unit.priority
-    ] ?? [];
-  const index = list.findIndex(
-    ([code, name]) =>
-      unit.entity.code === code &&
-      (name === null ? !unit.subprogrammeId : unit.name === name),
-  );
-  return index === -1 ? Infinity : index;
-}
-
 export function unitDisplayName(unit: ProgrammeUnit) {
   return unit.subprogrammeId ? unit.name : shortEntityName(unit.name);
 }
