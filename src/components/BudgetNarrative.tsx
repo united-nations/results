@@ -99,7 +99,10 @@ function YearList({
     stages.set(id, stage);
   }
   return (
-    <table className="w-full max-w-[62ch] border-collapse text-[length:var(--panel-body)] leading-[var(--panel-body-leading)]">
+    <table
+      data-actual-only={measures.every((m) => m.type === "actual") || undefined}
+      className="w-full max-w-[62ch] border-collapse text-[length:var(--panel-body)] leading-[var(--panel-body-leading)]"
+    >
       <caption className="sr-only">{label}</caption>
       <thead className="sr-only">
         <tr>

@@ -47,6 +47,7 @@ export type PanelShare = {
 };
 
 export type PanelHeaderProps = {
+  beforeTitle?: ReactNode;
   title: ReactNode;
   /** Small sentence-case line above the title (r11 M3): the priority area
    * on result panels and area drawers, the budget level ("Section 3 ·
@@ -124,6 +125,7 @@ function useCopyLink(share: PanelShare | undefined) {
  * never fills the screen). Must be rendered inside a Radix
  * `Dialog.Content` (SidePanel does that). */
 export function PanelHeader({
+  beforeTitle,
   title,
   eyebrow,
   dot,
@@ -192,6 +194,7 @@ export function PanelHeader({
             <span className={styles.credit}>{photo.credit}</span>
           </>
         )}
+        {beforeTitle}
         {eyebrow && (
           <p className={styles.eyebrow} data-tone={color ? "area" : undefined}>
             {showDot && <span aria-hidden className={styles.dot} />}
@@ -230,6 +233,7 @@ export function SidePanel({
   onOpenChange,
   onOpenAutoFocus,
   onCloseAutoFocus,
+  overlayClassName,
   className,
   style,
   children,
@@ -242,6 +246,7 @@ export function SidePanel({
   onOpenAutoFocus?: (event: Event) => void;
   onCloseAutoFocus?: (event: Event) => void;
   className?: string;
+  overlayClassName?: string;
   style?: CSSProperties;
   children: ReactNode;
 }) {
@@ -254,7 +259,7 @@ export function SidePanel({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className={styles.overlay} />
+        <Dialog.Overlay className={cn(styles.overlay, overlayClassName)} />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(styles.shell, className)}

@@ -4,6 +4,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SidePanel } from "@/components/look";
 import type { PanelShare } from "@/components/look/SidePanel";
+import panelStyles from "@/components/look/panel.module.css";
+import cardStyles from "../shared/card/card.module.css";
 import { cn } from "@/lib/utils";
 import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 
@@ -19,6 +21,7 @@ import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 export type ReturnFocus = HTMLElement | null | (() => HTMLElement | null);
 
 export function Drawer({
+  programme = false,
   open,
   onClose,
   eyebrow,
@@ -34,6 +37,7 @@ export function Drawer({
   trail,
   children,
 }: {
+  programme?: boolean;
   open: boolean;
   onClose: () => void;
   /** The priority area line (with the area dot). */
@@ -55,8 +59,23 @@ export function Drawer({
   trail?: ReactNode;
   children: ReactNode;
 }) {
+  const nav = (
+    <PanelNav
+      onBack={onBack}
+      backLabel={backLabel}
+      trail={trail}
+      className={programme ? cardStyles.panelTrail : "-mt-2 mb-6"}
+    />
+  );
+  const offset = programme && !!trail && panelStyles.belowFilters;
   return (
     <SidePanel
+      className={cn(
+        programme && [panelStyles.resultShell, panelStyles.programmeShell],
+        offset,
+      )}
+      overlayClassName={cn(programme && panelStyles.resultOverlay, offset)}
+      beforeTitle={programme && nav}
       open={open}
       onOpenChange={(next) => !next && onClose()}
       onCloseAutoFocus={(event) => {
@@ -69,14 +88,16 @@ export function Drawer({
       }}
       // A budget path in the body already names the levels: no level
       // line above the title then (r11 V2 S7, one context line).
-      eyebrow={level && trail ? undefined : (level ?? eyebrow)}
-      dot={level ? false : undefined}
+      eyebrow={
+        programme ? eyebrow : level && trail ? undefined : (level ?? eyebrow)
+      }
+      dot={programme || level ? false : undefined}
       share={share}
       title={title}
       meta={subtitle}
       // The area colour stays on the panel (`--area`, below) for the
       // result cards; a budget level line is not in the area ink.
-      color={level ? undefined : color}
+      color={level && !programme ? undefined : color}
       photo={
         photo
           ? {
@@ -90,12 +111,7 @@ export function Drawer({
       }
       style={{ "--area": color } as CSSProperties}
     >
-      <PanelNav
-        onBack={onBack}
-        backLabel={backLabel}
-        trail={trail}
-        className="-mt-2 mb-6"
-      />
+      {!programme && nav}
       {children}
     </SidePanel>
   );

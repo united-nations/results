@@ -33,13 +33,13 @@ export default function Home() {
     >
       <div className={styles.homePage}>
         <HomeHero data={data} />
-        <HomeSystemBand data={data} />
         <HomeFeatured
           results={data.featured.results}
           context={data.featured.context}
           edition={data.edition}
           total={data.secretariat.results}
         />
+        <HomeSystemBand data={data} />
         <RelatedResources
           id="home-resources"
           title="Further resources"

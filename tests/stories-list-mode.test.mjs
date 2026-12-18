@@ -70,11 +70,9 @@ test("pills: fixed order and counts of the whole area, plain buttons, no Everyon
   assert.doesNotMatch(story, /Everyone/);
   assert.match(story, /aria-pressed=\{undefined\}/);
   assert.doesNotMatch(story, /selected=\{/);
-  assert.match(
-    story,
-    /aria-label="Show results for one group \(filters the whole page\)"/,
-  );
   assert.match(story, /onClick=\{\(\) => onChooseWho\(story\.id, value\)\}/);
+  // Each pill shows its count once the filter is ready.
+  assert.match(story, /count=\{ready \? count : undefined\}/);
   // The chapters show only while nothing is set: no filter branches left.
   assert.doesNotMatch(story, /Matching results|matchedOf|match\?\.|filter\./);
 });
@@ -163,9 +161,9 @@ test("list: calm groups, phones show 3 cards, one action per group", () => {
   assert.doesNotMatch(list, /useAreaMoney/);
 });
 
-test("pills: visible hint, full tag as tooltip; empty list says so", () => {
+test("pills: accessible group hint, full tag as tooltip; empty list says so", () => {
   const story = read("Story.tsx");
-  assert.match(story, /Choose a group to list its results on the whole page/);
+  assert.match(story, /role="group"/);
   assert.match(story, /title=\{value\}/);
   assert.doesNotMatch(read("stories.module.css"), /areaChips/);
   const view = read("View.tsx");

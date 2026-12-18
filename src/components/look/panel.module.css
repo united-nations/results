@@ -216,3 +216,91 @@
     padding: 1.25rem 1rem 1.5rem;
   }
 }
+
+.resultOverlay.overlay {
+  background: rgb(0 0 0 / 0.3);
+  backdrop-filter: none;
+}
+.resultShell.shell {
+  --panel-width: min(35rem, 100%);
+  --panel-title: clamp(1.5rem, 4.8vw, 1.6875rem);
+  --panel-question: var(--panel-body);
+  --panel-question-leading: 1.2;
+  --panel-body: clamp(1rem, 3vw, 1.0625rem);
+  --panel-body-leading: 1.25;
+  --panel-heading-gap: 0.4rem;
+  --panel-gap: 1.375rem;
+  --panel-meta: 0.9375rem;
+  --gutter: clamp(1.25rem, 7.5vw, 2.625rem);
+  box-shadow: none;
+  background: white;
+}
+@media (min-width: 64rem) and (min-height: 38rem) {
+  .belowFilters.overlay,
+  .belowFilters.shell {
+    top: calc(var(--site-header-height, 4rem) + 4.625rem);
+    height: auto;
+    bottom: 0;
+  }
+}
+.resultShell .header:not([data-photo]) {
+  position: relative;
+  top: auto;
+  border: 0;
+  padding: 2.125rem var(--gutter) 0;
+}
+@media (max-width: 35rem) {
+  .resultShell .header:not([data-photo]) {
+    padding-top: 3.25rem;
+  }
+}
+.resultShell .header::before {
+  display: none;
+}
+.resultShell .eyebrow[data-tone="area"] {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--panel-color);
+  line-height: 1.15;
+  min-height: 0;
+  margin-bottom: 1.125rem;
+}
+.resultShell .title {
+  font-size: var(--panel-title);
+  font-weight: 700;
+  line-height: 1.18;
+  color: black;
+}
+.resultShell .body {
+  padding: clamp(2rem, 9vw, 3.125rem) var(--gutter) 4rem;
+  flex: none;
+}
+
+/* Programme cards carry a solid area colour. Keep that treatment above
+   the reading area and deepen it for small white labels. */
+.programmeShell .header:not([data-photo]) {
+  padding-block: 3.25rem 2rem;
+  border-radius: 0 0 1.25rem 1.25rem;
+  background: color-mix(in srgb, var(--panel-color) 76%, black);
+  color: white;
+  --area: white;
+  --focus: white;
+}
+.programmeShell .header [aria-current="page"],
+.programmeShell .title,
+.programmeShell .meta,
+.programmeShell .eyebrow[data-tone="area"] {
+  color: white;
+}
+.programmeShell .eyebrow[data-tone="area"] {
+  margin-block: 1.5rem 0.75rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+.programmeShell .meta {
+  margin-top: 0.75rem;
+}
+.programmeShell .body {
+  padding-top: 1.75rem;
+}

@@ -5,9 +5,7 @@ import { areaStyle } from "@/components/look";
 import type { Story } from "./model";
 import styles from "./stories.module.css";
 
-/** Chapter dots in the left margin: one numbered dot per chapter in its
- * area colour; the current one grows and shows its number, the name shows
- * on hover and focus. */
+/** Fixed priority tiles with labels available on hover and keyboard focus. */
 export function StoryNav({
   stories,
   current,
@@ -18,6 +16,7 @@ export function StoryNav({
 }: {
   stories: Story[];
   current: string | null;
+  /** Areas with no results in the list: their dots are faint. */
   muted?: Set<string>;
   visible: boolean;
   onJump: (id: string) => void;
@@ -29,7 +28,7 @@ export function StoryNav({
     <nav
       aria-label="Priority areas"
       className={styles.dots}
-      style={{ opacity: visible ? 1 : 0 }}
+      data-visible={visible || undefined}
       inert={!visible}
     >
       <ol className="flex flex-col items-center gap-1">

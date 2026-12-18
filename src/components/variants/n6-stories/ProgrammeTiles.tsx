@@ -6,6 +6,7 @@ import {
   moneyWords,
   type Money,
 } from "../shared/money";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProgrammeUnit } from "../shared/units";
 import {
@@ -55,20 +56,16 @@ function MoneyLine({
   );
 }
 
-/** Compact programme tiles in the area tint: the programme name first, then
- * its 2025 money and, small, its number of results. */
+/** Programme cards open the programme panel with its results and expenditure. */
 export function ProgrammeTiles({
   units,
   year,
   showCounts = true,
-  phoneLimit,
   extra = [],
   onOpen,
 }: {
   /** Office money not split by programme, one tile each (officeRests). */
   extra?: RestRow[];
-  /** Tiles shown on phones; the others are hidden below 640px. */
-  phoneLimit?: number;
   units: TileUnit[];
   /** False until the sentence filter is ready (no count flash). */
   showCounts?: boolean;
@@ -80,15 +77,8 @@ export function ProgrammeTiles({
       data-programme-tiles
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
     >
-      {units.map(({ unit, count, money, noMoney, rest }, index) => (
-        <li
-          key={unit.key}
-          className={
-            phoneLimit !== undefined && index >= phoneLimit
-              ? "max-sm:hidden"
-              : undefined
-          }
-        >
+      {units.map(({ unit, count, money, noMoney, rest }) => (
+        <li key={unit.key}>
           <button
             type="button"
             aria-haspopup="dialog"
@@ -102,41 +92,17 @@ export function ProgrammeTiles({
                   : noMoney,
               `${count} ${count === 1 ? "result" : "results"}`,
             ].join(", ")}
-            className={cn(
-              styles.lift,
-              styles.programmeTile,
-              "flex size-full flex-col rounded-2xl px-5 pt-5 pb-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            )}
+            className={cn(styles.lift, styles.programmeCard)}
           >
-            <span
-              className="text-base leading-snug font-semibold text-pretty text-foreground"
-              title={unit.name}
-            >
-              {unitDisplayName(unit)}
-            </span>
-            <span className="mt-auto flex items-baseline gap-x-3 gap-y-1 pt-3 text-sm">
-              {money ? (
-                <MoneyLine
-                  money={money}
-                  note={
-                    // Section 23: the office's technical cooperation line,
-                    // not the office's own section.
-                    isTechnicalCooperation(unit)
-                      ? [`in ${year}`, technicalCooperationLabel.short]
-                      : undefined
-                  }
-                  year={year}
-                />
-              ) : rest ? (
-                <MoneyLine money={rest.money} note={rest.note} year={year} />
-              ) : (
-                <span className="text-foreground/65">{noMoney}</span>
-              )}
-              {showCounts && (
-                <span className="ms-auto text-xs whitespace-nowrap text-foreground/65 tabular-nums">
-                  {count} {count === 1 ? "result" : "results"}
-                </span>
-              )}
+            <span title={unit.name}>{unitDisplayName(unit)}</span>
+            <span className={styles.programmeAction}>
+              Click to see{" "}
+              {showCounts && count > 1
+                ? `all ${count} results`
+                : count === 1
+                  ? "result"
+                  : "results"}
+              <ArrowRight aria-hidden size={18} />
             </span>
           </button>
         </li>

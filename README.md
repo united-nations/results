@@ -5,19 +5,24 @@
 - **UN Secretariat:** Explore programme-budget results by priority area: one photo chapter per area with its 2025 achievements, the groups it serves and the programmes behind it. A sentence filter ("Show … results about … for … in … by …") narrows the results; side panels open a result, its programme and its budget section (objective, strategy, money).
 - **UN System:** Explore UN country results frameworks and browse the 50 UN system organizations of the Mandate Registry by Sustainable Development Goal (CEB expenditure) or by System Chart type at `/system/` (also `/un-system/`), with their annual reports, strategic plans and results frameworks.
 
-The homepage at `/` follows Open UN’s two-column directory, with Secretariat
-first and System second. Four linked cards use static SVG previews computed at
-build time from the existing snapshots: results by priority area, deliverable
-record counts by category (not sums of unlike quantities), organization counts
-by System Chart group, and UN INFO country-framework coverage. The previews do
-not load a chart library or fetch source datasets in the browser.
+The homepage at `/` opens with the UN Secretariat: a short introduction, the
+links to the results and the deliverables, and a graphic with one mark per
+result that flows into the nine priority-area tiles on scroll
+(`src/components/home/ResultFlow.tsx`). In the extended profile the prototype
+bar compares its shapes and hover styles (`?view=`, `?hover=`); the
+"tile" version is the default and the only one elsewhere. The page HTML
+carries only a count per area; the texts of the marks come from
+`/data/home-previews.json`, which a static route handler writes at build time
+and the graphic loads when the browser is idle. Featured results, the UN
+system band (figures, two entries, the 17 Goals) and further resources follow.
 
 The Secretariat Results page has one view, **Priority areas**
 (`src/components/variants/n6-stories/`). The earlier versions and the other
 concept views were removed on 10 Dec 2026 (they are in the git history); an
-old `?view=` link shows the Priority areas. The prototype bar above the page
-has two switches: the page background (`?bg=white`, default, or `?bg=tint`)
-and the side-panel style (`?panel=`). See
+old `?view=` link shows the Priority areas. The page is white (the tinted
+background was removed on 15 Dec 2026). In the extended profile the prototype
+bar has the side-panel style (`?panel=`) and the layout of the list for one
+country (`?view=reach`, default, or `?view=areas`). See
 [Secretariat results concepts](docs/secretariat-results-concepts.md).
 
 Each subtab has its own URL:

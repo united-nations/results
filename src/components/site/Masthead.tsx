@@ -13,7 +13,7 @@ import {
 } from "react";
 import { ArrowRight, ChevronDown, Home, Menu, X } from "lucide-react";
 import { UnEmblem } from "@un-eosg/ui/components/un-logos";
-import { siteConfig } from "@/lib/site-config";
+import { pageContainer, siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import {
   isCurrentPage,
@@ -32,10 +32,6 @@ const OmniSearch = dynamic(
   { ssr: false },
 );
 
-/* The UN lockup, exactly as the template header draws it: the emblem at the
- * h-10 lockup size, bold brand + light descriptor at the wordmark size, the
- * brand hidden on narrow screens, and the emblem tucked into the page margin
- * (outboard) from 1408px so the wordmark lines up with the main column. */
 function Emblem({ className }: { className?: string }) {
   return (
     <UnEmblem
@@ -52,18 +48,10 @@ function Lockup() {
     <div className="relative flex items-center">
       <Link
         href="/"
-        aria-hidden
-        tabIndex={-1}
-        className="absolute end-[calc(100%+var(--spacing-emblem-gap))] top-1/2 hidden h-10 w-emblem-w -translate-y-1/2 transition-opacity hover:opacity-75 min-[1408px]:block"
-      >
-        <Emblem />
-      </Link>
-      <Link
-        href="/"
         aria-label={homeLabel}
-        className="relative inline-flex items-center gap-emblem-gap ps-[calc(var(--spacing-emblem-w)+var(--spacing-emblem-gap))] transition-opacity hover:opacity-75 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-un-blue min-[1408px]:ps-0"
+        className="relative inline-flex items-center gap-emblem-gap ps-[calc(var(--spacing-emblem-w)+var(--spacing-emblem-gap))] transition-opacity hover:opacity-75 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-un-blue"
       >
-        <Emblem className="absolute start-0 top-1/2 -translate-y-1/2 min-[1408px]:hidden" />
+        <Emblem className="absolute start-0 top-1/2 -translate-y-1/2" />
         <span className="text-wordmark leading-none tracking-tight text-foreground">
           <span className="hidden font-bold md:inline">
             {siteConfig.brand}{" "}
@@ -407,7 +395,7 @@ export function Masthead({ activeHref }: { activeHref?: string }) {
       className={styles.header}
       data-stuck={stuck || undefined}
     >
-      <div className="mx-auto flex h-full w-full max-w-6xl items-center gap-4 px-4 sm:px-8 lg:px-16">
+      <div className={cn(pageContainer, "flex h-full items-center gap-4")}>
         <Lockup />
         {/* Placeholder profile: the lockup only (no pages to go to). */}
         {SHOW_PORTAL && (

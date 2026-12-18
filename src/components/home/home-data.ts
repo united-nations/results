@@ -1,6 +1,7 @@
 // Server only: the small summaries the home page shows. Every number is
 // computed here from the data files the other pages use, so the browser
 // receives only the figures and a few featured results.
+import { resultTitles } from "../variants/shared/card/describe";
 import { formatBudgetHeading } from "@/lib/budget-text";
 import { contributesToGoal } from "@/lib/goal-floor";
 import { isDeliverableOffice } from "@/lib/deliverable-office";
@@ -14,7 +15,11 @@ import {
   findBudgetEntity,
   budgetSections,
 } from "@/lib/programme-budget";
-import { resultAchievement, resultHighlight } from "@/lib/result-highlight";
+import {
+  resultAchievement,
+  resultHighlight,
+  figureValueText,
+} from "@/lib/result-highlight";
 import { homeLeads } from "@/lib/editorial-order";
 import { editorialEntries } from "@/lib/editorial-ranking";
 import { secretariatResultCounts } from "@/lib/result-counts";
@@ -174,6 +179,9 @@ export function homeData() {
       slug: slugify(name),
       color: areaColor(priority, context),
       results: areaResults,
+      // The marks of the hero graphic: one per result, in the order of
+      // homePreviews (their texts load from data/home-previews.json).
+      count: results.filter((result) => result.priority === priority).length,
       photo: {
         src: photo.src,
         alt: photo.caption,
@@ -277,5 +285,52 @@ export function homeData() {
     },
   };
 }
+
+/** The text of one mark of the home graphic (ResultFlow): only the fact it
+ * shows, not the time series. */
+function resultPreview(result: ExplorerResult, reportedYear: number) {
+  const fact = result.highlight;
+  const planned =
+    fact?.kind === "figure"
+      ? fact.valueType === "planned"
+      : fact?.type === "planned";
+  return {
+    id: result.id,
+    headline: formatBudgetHeading(resultTitles(result).title),
+    period:
+      fact && (planned || fact.year !== reportedYear)
+        ? planned
+          ? `Target ${fact.year}`
+          : String(fact.year)
+        : undefined,
+    value:
+      fact?.kind === "figure" ? figureValueText(fact, fact.value) : undefined,
+    detail:
+      fact?.kind === "figure"
+        ? [fact.label, fact.qualifier].filter(Boolean).join(" · ")
+        : fact?.text,
+  };
+}
+
+/** The texts of the home graphic's marks by area slug, in the order of the
+ * marks. Not in the home page HTML: a static route handler writes them
+ * (src/app/data/home-previews.json) and the graphic loads them when the
+ * browser is idle. */
+export function homePreviews() {
+  const reportedYear = budgetEdition - 2;
+  const results = explorerResults();
+  const context = buildSecretariatContext(m49CountryRegions());
+  return Object.fromEntries(
+    Object.keys(priorityAreaColors).map((priority) => [
+      slugify(areaShortName(priority, context)),
+      results
+        .filter((result) => result.priority === priority)
+        .map((result) => resultPreview(result, reportedYear)),
+    ]),
+  );
+}
+
+export type HomePreviews = ReturnType<typeof homePreviews>;
+export type HomePreview = HomePreviews[string][number];
 
 export type HomeData = ReturnType<typeof homeData>;

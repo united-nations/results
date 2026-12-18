@@ -689,23 +689,43 @@
   stroke-opacity: 0.55;
 }
 
-/* Detail panel (r11): the panel type scale of the kit (tokens.css
-   --panel-*): one reading size 16/1.5, meta 14/1.45. */
 .panelHeaderMeta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 1rem;
-}
-/* The budget path (or another trail) at the top of the panel body. */
-.panelTrail {
-  margin-bottom: -0.5rem;
+  gap: 0.5rem 1rem;
   font-size: var(--panel-meta);
-  line-height: var(--panel-meta-leading);
-  color: var(--muted-foreground);
 }
-/* The programme of the result in the panel header: a link that opens
-   the programme panel. */
+.panelTrail {
+  margin-bottom: 0.8rem;
+  font-weight: 300;
+  line-height: 1.2;
+}
+.panelTrail nav,
+.panelTrail nav :is(button, a, li, svg) {
+  font-size: var(--panel-meta);
+  color: var(--area);
+  font-weight: 300;
+}
+.panelTrail > button {
+  color: var(--area);
+}
+.panel .programmeFacts {
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.panel .programmeFacts > div {
+  padding-inline: 0;
+  border-inline-start: 0;
+}
+.panel .programmeFacts > div + div {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--panel-rule);
+}
+.panelTrail nav :is(button, a) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .programmeLink {
   display: inline-flex;
   flex-wrap: wrap;
@@ -735,6 +755,8 @@
   flex: none;
 }
 .panel {
+  --link: var(--area-ink);
+  --color-un-blue-text: var(--area-ink);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -743,7 +765,7 @@
   outline: none;
 }
 .panel > * {
-  max-width: 62ch;
+  max-width: 100%;
 }
 /* The key figure or statement: the first thing to read, no box. */
 .panelLead {
@@ -806,53 +828,126 @@
   font-size: var(--panel-body);
   line-height: var(--panel-body-leading);
 }
-/* "Who benefits, and where?": plain lines of body text (no bold, no
-   indent), the groups inline with their icons. */
+
 .panelMap {
   width: 100%;
+  display: block;
+  background: #f6f4f1;
+  padding: 1.25rem;
+  height: auto;
+  aspect-ratio: 2.55;
+  min-height: 9rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mapLayer {
+    transition: transform 850ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
 }
 .panelWhoText {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 1.25rem;
   font-size: var(--panel-body);
   line-height: var(--panel-body-leading);
-  color: color-mix(in oklab, var(--foreground) 88%, white);
 }
-.panelWhoLead {
-  font-weight: 500;
-  color: var(--foreground);
+.panelWhoText strong {
+  display: block;
+  font-weight: 600;
 }
-.panelWho {
-  display: inline;
-}
-.panelWho li {
-  display: inline;
-  white-space: nowrap;
-}
-.panelWho li + li::before {
-  content: "·";
-  margin-inline: 0.5rem;
-  color: var(--muted-foreground);
-}
-.panelWho svg {
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  margin-inline-end: 0.3125rem;
-  vertical-align: -0.1875rem;
+.panelWhoText button {
   color: var(--area-ink);
+  font-weight: 500;
+}
+.panelWhoText button:hover {
+  text-decoration: underline;
+}
+.panelWhoText,
+.panelStatement,
+.panelProse {
+  font-weight: 300;
+}
+.panelStatement,
+.panelProse {
+  gap: 0;
 }
 .panelDetails {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--panel-gap);
+  padding-top: 0.5rem;
 }
-/* Related results: compact cards in a row grid (resultRowCell). */
+.panelDetails table {
+  max-width: 100%;
+  font-size: var(--panel-meta);
+  line-height: 1.25;
+}
+.panelDetails tbody tr {
+  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+}
+.panelDetails tbody :is(td, th) {
+  padding-block: 0.9375rem;
+  color: var(--foreground);
+  font-size: inherit;
+  line-height: inherit;
+}
+.panelDetails tbody th[scope="row"] {
+  width: 3.75rem;
+}
+.panelDetails tbody th[scope="row"] > span:first-child {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.panelDetails tbody tr[data-latest] th[scope="row"] > span:first-child {
+  font-weight: 700;
+}
+.panelDetails th[scope="row"] > span:first-child > [aria-hidden],
+.panelDetails table[data-actual-only] th[scope="row"] > span:nth-child(2) {
+  display: none;
+}
+.panelDetails table td {
+  font-weight: 300;
+}
+.panelDetails :is(a, button[aria-expanded]) {
+  color: var(--area-ink);
+  font-weight: 500;
+  font-size: inherit;
+}
+.panelDetails tbody tr:last-child :is(td, th) {
+  padding-bottom: 0;
+}
+.panel .resultSections > section + section {
+  border: 0;
+  margin-top: var(--panel-gap);
+  padding-top: 0;
+}
 .related {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.relatedLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid var(--area);
+  background: color-mix(in srgb, var(--area) 3%, white);
+  border-radius: 12px;
+  min-height: 5rem;
+  gap: 1.25rem;
+  font-size: var(--panel-meta);
+  line-height: 1.2;
+  text-align: start;
+}
+.relatedLink svg {
+  color: var(--area);
+  flex: none;
+}
+.relatedLink:hover,
+.relatedLink:focus-visible {
+  background: color-mix(in srgb, var(--area) 10%, white);
 }
 /* "Show all N results" under the related cards (the "Read more" style
    of the kit: 16/500, link colour). */
@@ -1119,3 +1214,79 @@
   white-space: pre-wrap;
 }
 /* The tag note behind the icon of a fact label: plain case. */
+
+/* Featured cards share the title and action rows across each chapter. */
+.rowCell > .featured {
+  min-height: 26rem;
+  padding: 36px 28px 31px;
+  /* A hairline: the Results page and the home page are white. */
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 16%, transparent));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--area) 3%, white);
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.featured::before {
+  display: none;
+}
+.featured:hover {
+  box-shadow: var(--shadow-lift);
+}
+.featured .title {
+  font-size: 1.375rem;
+  line-height: 1.18;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--foreground);
+}
+.featured .fact {
+  border-top: 2px solid var(--area);
+  padding-top: 1rem;
+}
+.featured .figureHead [data-weight] {
+  color: var(--area);
+  font-weight: 700;
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+.featured .statement,
+.featured .figure[data-size] .figureLabel {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.featured .verdictFigures {
+  display: none;
+}
+.featured .verdictLabel {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}
+.featuredAction {
+  grid-row: 4;
+  place-self: end start;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid var(--area);
+  border-radius: 5px;
+  min-height: 31px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--area-ink);
+}
+.featured:hover .featuredAction {
+  background: var(--area-strong);
+  color: white;
+}
+
+.featured .statement {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
