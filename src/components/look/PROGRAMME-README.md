@@ -23,7 +23,7 @@ lists the entity's subprogrammes.
 | ------------------------------ | ---------------------------------------------------------------- |
 | `ProgrammePage.tsx`            | the component (no hooks; works in server and client trees)       |
 | `programme.module.css`         | its styles (look tokens with fallbacks)                          |
-| `programme-backbone.ts`        | types, `backboneLinks()`, `formatUsd()`, priority-area colours   |
+| `programme-backbone.ts`        | types, `backboneLinks()`, priority-area colours                  |
 | `sites.ts`                     | facet and site names (Mandates / Resources / Results; "Open UN") |
 | `data/programme-backbone.json` | the snapshot (+ `programme-backbone.json.sha256`)                |
 

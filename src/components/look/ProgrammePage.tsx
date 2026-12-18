@@ -11,7 +11,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
-  formatUsd,
   programmeAreaColors,
   programmeOtherColor,
   programmePhotos,
@@ -25,6 +24,7 @@ import {
   type ResourcesFacet,
   type ResultsFacet,
 } from "./programme-backbone";
+import { formatBudget } from "@un-eosg/ui/format-budget";
 import { sisterSites } from "./sites";
 import { Src } from "@/components/sources/Sourced";
 import { srcAttrs } from "@/lib/sources/attrs";
@@ -714,7 +714,7 @@ function Expenditure({
                 )}
                 note="Open UN budget-ppb-expenditure-2025.json, the same node (values)."
               >
-                {formatUsd(line.expenditure!.values[key]!)}
+                {formatBudget(line.expenditure!.values[key]!)}
               </Src>
             </dd>
           </div>
@@ -747,7 +747,7 @@ function TwoFigures({
         size={size}
         value={
           typeof line.expenditure?.amount === "number"
-            ? formatUsd(line.expenditure.amount)
+            ? formatBudget(line.expenditure.amount)
             : "–"
         }
         label={
@@ -763,7 +763,7 @@ function TwoFigures({
       />
       <Figure
         size={size}
-        value={line.proposed ? formatUsd(line.proposed.amount) : "–"}
+        value={line.proposed ? formatBudget(line.proposed.amount) : "–"}
         label={
           line.proposed
             ? proposed.label
@@ -936,7 +936,7 @@ function Resources({
                           `facets.resources.lines[${index}].expenditure.amount`,
                         )}
                       >
-                        {formatUsd(line.expenditure.amount)}
+                        {formatBudget(line.expenditure.amount)}
                       </Src>
                     ) : (
                       <Src kind="agent" from={SELF}>
@@ -959,7 +959,7 @@ function Resources({
                           `facets.resources.lines[${index}].proposed.amount`,
                         )}
                       >
-                        {formatUsd(line.proposed.amount)}
+                        {formatBudget(line.proposed.amount)}
                       </Src>
                     ) : (
                       <Src kind="agent" from={SELF}>
@@ -1242,7 +1242,7 @@ function SubprogrammeList({
                             "facets.resources.lines[0].proposed.amount",
                           )}
                         >
-                          {formatUsd(line.proposed.amount)}
+                          {formatBudget(line.proposed.amount)}
                         </Src>
                       ) : sp.facets.resources ? (
                         <Src kind="agent" from={SELF} className={styles.muted}>

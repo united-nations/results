@@ -1,5 +1,5 @@
 import type { SecretariatDisplayRecord } from "./secretariat-display";
-import { formatBudget } from "@un-eosg/ui/format-budget";
+import { formatBudget, formatCurrency } from "@un-eosg/ui/format-budget";
 import { SISTER_SITES } from "./sister-sites";
 
 export const budgetFundingSources = [
@@ -59,7 +59,7 @@ export function formatExpenditure(amount: number, chf?: BudgetChf) {
   const usd = amount - chf.usdEquivalent;
   if (!Number.isFinite(usd))
     throw new Error(`Expenditure ${amount} with CHF ${JSON.stringify(chf)}`);
-  const francs = formatBudget(chf.amount).replace("$", "CHF ");
+  const francs = formatCurrency(chf.amount, "CHF");
   return Math.abs(usd) < 0.005 ? francs : `${formatBudget(usd)} + ${francs}`;
 }
 
