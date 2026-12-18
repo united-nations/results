@@ -101,7 +101,8 @@ counted once) as extrabudgetary, as Open UN does; Section 1 includes it.
 Section 23 (regular programme of technical cooperation) prints one component per
 implementing office; the script binds each component row to its office as
 `<office>|section:23`, so those results show their component's money
-("technical cooperation (Section 23)") and the office as a whole counts it once.
+("technical cooperation (Section 23)"). An office total leaves its component out;
+selections and the Secretariat total count it once.
 The script fails when an entity with results has no 2025 row, unless the budget
 prints a dash for it (a reviewed list in the script).
 

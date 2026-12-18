@@ -296,13 +296,16 @@ test("Section 23: each office's component is its own line, counted once", async 
   const own = snapshot.entities["desa|section:9"].amount;
   // The Section 23 results carry DESA's component, not the office rest.
   assert.equal(office.programmes[1].usd, 10_070_000);
-  // The whole office is all its lines: Section 9 and its component.
-  assert.equal(office.total.usd, own + 10_070_000);
+  // The office total is its own lines: Section 9, not the component.
+  assert.equal(office.total.usd, own);
+  assert.equal(office.separate.usd, 10_070_000);
+  assert.equal(M.officeTotal(snapshot, "desa").usd, own);
   // The rest is the Section 9 money that no programme covers.
   assert.equal(Math.round(office.rest.usd), Math.round(own - sp1));
   // Section 23 has office lines now: no "whole section" money besides.
   assert.deepEqual(M.sectionOnlyMoney(snapshot, units[1].results), []);
-  // Unfiltered, the selection counts the office once (component included).
+  // Unfiltered, the selection counts the office and, beside it, the
+  // component, each once.
   const all = units.flatMap((unit) => unit.results);
   assert.equal(
     M.selectionMoney({

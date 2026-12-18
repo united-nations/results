@@ -178,7 +178,7 @@ function Facts({
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     cooperation &&
-      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). ${acronym} as a whole counts it among its budget lines.`,
+      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
     unitMoney &&
       !cooperation &&
       office?.rest &&
@@ -221,7 +221,7 @@ function Facts({
         />
         {cooperation && whole && (
           <PanelFact
-            label={`Expenditure in ${year}, all sources, ${acronym} as a whole`}
+            label={`Expenditure in ${year}, all sources, ${acronym} without its Section 23 component`}
             value={<MoneyFigure money={whole} />}
           />
         )}

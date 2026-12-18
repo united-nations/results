@@ -87,7 +87,9 @@ Shared parts in `src/components/variants/shared/`:
   programme of technical cooperation) is split over its 11 implementing
   offices: each office's component is a budget line of its own
   (`<office>|section:23`), the figure of its Section 23 results, labelled
-  "technical cooperation (Section 23)", and part of the office as a whole.
+  "technical cooperation (Section 23)". It is not part of the office total
+  (`officeTotal` leaves it out, owner 18 Dec 2026); a selection of results
+  counts it beside the office, and the Secretariat total counts it once.
 
 ## Site revamp (round 4, 2 Dec)
 
