@@ -1,14 +1,14 @@
 {
   "year": 2025,
-  "source": "https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/sdg-expenses-2025.json",
-  "metadataSource": "https://github.com/united-nations/transparency/blob/c903a319d59966d3d84c218db7879b5756acd7a7/public/data/entities.json",
-  "chartSource": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/3d35de748ebf46631cab2adfe0f3efee66ac0511/public/un-entities.json",
+  "source": "https://github.com/united-nations/transparency/blob/750f628e89636f15ab4166837aa0d01e17da3b43/public/data/sdg-expenses-2025.json",
+  "metadataSource": "https://github.com/united-nations/transparency/blob/750f628e89636f15ab4166837aa0d01e17da3b43/public/data/entities.json",
+  "chartSource": "https://github.com/UN-EOSG-Analytics/un-system-chart-navigator/blob/0ef4696a117229e9c71a4e724ce2b2034d99eb9c/public/un-entities.json",
   "mandatesSource": "https://github.com/united-nations/mandates/blob/51631f585651ad7a674eeba1539be97e70524844/website/src/data/un-system-airtable.json",
   "mandatesDate": "2026-12-01",
   "iconsSource": "https://sdgs.un.org/goals",
-  "totalSpending": 64396743592.987045,
+  "totalSpending": 64580424634.987045,
   "nonSdgSpending": 10127178509.517584,
-  "unspecifiedSpending": -63811392.82246396,
+  "unspecifiedSpending": -63811393.82246396,
   "mergedInto": {
     "UNODC": "UN Secretariat",
     "Peacekeeping Operations": "UN Secretariat"
@@ -206,7 +206,13 @@
       "key": "Other Entities",
       "label": "Other Entities",
       "order": 11,
-      "spending": 8962701149.72
+      "spending": 8965338864.72
+    },
+    {
+      "key": "Other Bodies",
+      "label": "Other Bodies",
+      "order": 12,
+      "spending": 181043327
     }
   ],
   "goals": [
@@ -215,16 +221,16 @@
       "name": "No Poverty",
       "description": "End poverty in all its forms everywhere",
       "icon": "/images/sdgs/01.jpg",
-      "spending": 3915573779.969134,
-      "share": 0.06080390966222008
+      "spending": 3988109423.969134,
+      "share": 0.06175415300395127
     },
     {
       "number": 2,
       "name": "Zero Hunger",
       "description": "End hunger, achieve food security and improved nutrition and promote sustainable agriculture",
       "icon": "/images/sdgs/02.jpg",
-      "spending": 9643297864.309706,
-      "share": 0.1497482221346342
+      "spending": 9650645106.309706,
+      "share": 0.1494360738699971
     },
     {
       "number": 3,
@@ -232,23 +238,23 @@
       "description": "Ensure healthy lives and promote well-being for all at all ages",
       "icon": "/images/sdgs/03.jpg",
       "spending": 9158972511.871475,
-      "share": 0.14222726182801748
+      "share": 0.14182273597051445
     },
     {
       "number": 4,
       "name": "Quality Education",
       "description": "Ensure inclusive and equitable quality education and promote lifelong learning opportunities for all",
       "icon": "/images/sdgs/04.jpg",
-      "spending": 2315239524.793293,
-      "share": 0.035952742260175835
+      "spending": 2319556028.793293,
+      "share": 0.03591732389347982
     },
     {
       "number": 5,
       "name": "Gender Equality",
       "description": "Achieve gender equality and empower all women and girls",
       "icon": "/images/sdgs/05.jpg",
-      "spending": 2454280941.616436,
-      "share": 0.0381118796492019
+      "spending": 2457550464.616436,
+      "share": 0.03805410816832931
     },
     {
       "number": 6,
@@ -256,7 +262,7 @@
       "description": "Ensure availability and sustainable management of water and sanitation for all",
       "icon": "/images/sdgs/06.jpg",
       "spending": 1203830620.067406,
-      "share": 0.018693967317293135
+      "share": 0.01864079753069972
     },
     {
       "number": 7,
@@ -264,23 +270,23 @@
       "description": "Ensure access to affordable, reliable, sustainable and modern energy for all",
       "icon": "/images/sdgs/07.jpg",
       "spending": 428409236.444385,
-      "share": 0.0066526537296994585
+      "share": 0.0066337321079225344
     },
     {
       "number": 8,
       "name": "Decent Work and Economic Growth",
       "description": "Promote sustained, inclusive and sustainable economic growth, full and productive employment and decent work for all",
       "icon": "/images/sdgs/08.jpg",
-      "spending": 1323627477.1986551,
-      "share": 0.02055426102854681
+      "spending": 1325721441.1986551,
+      "share": 0.020528224283004066
     },
     {
       "number": 9,
       "name": "Industry, Innovation, and Infrastructure",
       "description": "Build resilient infrastructure, promote inclusive and sustainable industrialization and foster innovation",
       "icon": "/images/sdgs/09.jpg",
-      "spending": 866140321.7918919,
-      "share": 0.013450063985630116
+      "spending": 866379106.7918919,
+      "share": 0.013415506505086109
     },
     {
       "number": 10,
@@ -288,7 +294,7 @@
       "description": "Reduce inequality within and among countries",
       "icon": "/images/sdgs/10.jpg",
       "spending": 2742000833.879887,
-      "share": 0.042579805761769875
+      "share": 0.04245869935631211
     },
     {
       "number": 11,
@@ -296,23 +302,23 @@
       "description": "Make cities and human settlements inclusive, safe, resilient and sustainable",
       "icon": "/images/sdgs/11.jpg",
       "spending": 1309532833.459595,
-      "share": 0.020335389033587812
+      "share": 0.020277550679809922
     },
     {
       "number": 12,
       "name": "Responsible Consumption and Production",
       "description": "Ensure sustainable consumption and production patterns",
       "icon": "/images/sdgs/12.jpg",
-      "spending": 382383956.998166,
-      "share": 0.005937939337662542
+      "spending": 427238867.998166,
+      "share": 0.0066156094577102765
     },
     {
       "number": 13,
       "name": "Climate Action",
       "description": "Take urgent action to combat climate change and its impacts",
       "icon": "/images/sdgs/13.jpg",
-      "spending": 1620200566.077158,
-      "share": 0.02515966608991082
+      "spending": 1646411851.077158,
+      "share": 0.025493976857271995
     },
     {
       "number": 14,
@@ -320,31 +326,31 @@
       "description": "Conserve and sustainably use the oceans, seas and marine resources for sustainable development",
       "icon": "/images/sdgs/14.jpg",
       "spending": 301894175.927983,
-      "share": 0.004688034814866943
+      "share": 0.00467470100474423
     },
     {
       "number": 15,
       "name": "Life on Land",
       "description": "Protect, restore and promote sustainable use of terrestrial ecosystems, sustainably manage forests, combat desertification, and halt and reverse land degradation and halt biodiversity loss",
       "icon": "/images/sdgs/15.jpg",
-      "spending": 535084759.987468,
-      "share": 0.008309189721912273
+      "spending": 542854467.987468,
+      "share": 0.008405867119265914
     },
     {
       "number": 16,
       "name": "Peace, Justice, and Strong Institutions",
       "description": "Promote peaceful and inclusive societies for sustainable development, provide access to justice for all and build effective, accountable and inclusive institutions at all levels",
       "icon": "/images/sdgs/16.jpg",
-      "spending": 11455216701.496256,
-      "share": 0.17788503055213115
+      "spending": 11462839464.496256,
+      "share": 0.17749712129155243
     },
     {
       "number": 17,
       "name": "Partnerships for the Goals",
       "description": "Strengthen the means of implementation and revitalize the Global Partnership for Sustainable Development",
       "icon": "/images/sdgs/17.jpg",
-      "spending": 4677690370.403029,
-      "share": 0.07263861663514987
+      "spending": 4685111084.403029,
+      "share": 0.0725469228622078
     },
     {
       "number": 0,
@@ -352,7 +358,7 @@
       "description": "Expenditure explicitly reported under CEB’s Non-SDG code (X00).",
       "icon": null,
       "spending": 10127178509.517584,
-      "share": 0.15726227670028423
+      "share": 0.15681498792795318
     }
   ],
   "entities": [
@@ -377,6 +383,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 143356822,
       "sdgSpending": {
@@ -421,6 +428,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -465,6 +473,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -491,7 +500,7 @@
     {
       "code": "ECLAC",
       "name": "Economic Commission for Latin America and the Caribbean",
-      "description": "The ECLAC coordinates policies for the promotion of sustainable Latin American and Carriibean economic development and to foster regional and international trade.",
+      "description": "The ECLAC coordinates policies for the promotion of sustainable Latin American and Caribbean economic development and to foster regional and international trade.",
       "category": "Regional Commissions",
       "logo": "/images/system-entities/ECLAC.svg",
       "website": "https://www.cepal.org/en/",
@@ -509,6 +518,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -553,6 +563,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -597,6 +608,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -622,8 +634,8 @@
     },
     {
       "code": "FAO",
-      "name": "Food and Agriculture Organization",
-      "description": "The FAO aims to: raise levels of nutrition and standards of living secure improvements in food production and distribution better the conditions of rural people and contribute toward an expanding world economy and ensure freedom from hunger.",
+      "name": "Food and Agriculture Organization of the United Nations",
+      "description": "The FAO aims to: raise levels of nutrition and standards of living; secure improvements in food production and distribution; better the conditions of rural people; and contribute toward an expanding world economy and ensure freedom from hunger.",
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/FAO.svg",
       "website": "https://www.fao.org/",
@@ -641,6 +653,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 2,
       "spending": 2167084708.3,
       "sdgSpending": {
@@ -685,6 +698,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 0,
       "spending": 866758823.529412,
       "sdgSpending": {
@@ -729,7 +743,8 @@
         "website": "mandates"
       },
       "ceb": "own",
-      "primarySdg": 4,
+      "goalAmounts": "expenditure",
+      "primarySdg": 0,
       "spending": 250366832.40673,
       "sdgSpending": {
         "0": 169583228.529627,
@@ -773,6 +788,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 229970497.094117,
       "sdgSpending": {
@@ -817,6 +833,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 2,
       "spending": 263456000,
       "sdgSpending": {
@@ -842,7 +859,7 @@
     },
     {
       "code": "ILO",
-      "name": "International Labor Organization",
+      "name": "International Labour Organization",
       "description": "The ILO was founded in 1919, its Constitution forming part of the Treaty of Versailles. The ILO became the first specialised agency of the UN in 1946.",
       "category": "Specialized Agencies",
       "logo": null,
@@ -861,6 +878,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 8,
       "spending": 863040805,
       "sdgSpending": {
@@ -905,6 +923,7 @@
         "website": "mandates"
       },
       "ceb": "not-reported",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -949,6 +968,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 9,
       "spending": 99940527.665316,
       "sdgSpending": {
@@ -993,6 +1013,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 10,
       "spending": 2951278308.75,
       "sdgSpending": {
@@ -1037,6 +1058,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 14,
       "spending": 14344400,
       "sdgSpending": {
@@ -1071,33 +1093,34 @@
       "resultsFramework": "https://www.intracen.org/about-us/governance-and-accountability/results-based-management",
       "annualReport": null,
       "linkSources": {
-        "strategicPlan": "mandates",
+        "strategicPlan": "results",
         "resultsFramework": "mandates",
         "annualReport": null,
         "website": "mandates"
       },
-      "ceb": "secretariat",
-      "primarySdg": 0,
-      "spending": 0,
+      "ceb": "own",
+      "goalAmounts": "expenditure",
+      "primarySdg": 1,
+      "spending": 183681042,
       "sdgSpending": {
         "0": 0,
-        "1": 0,
-        "2": 0,
+        "1": 72535644,
+        "2": 7347242,
         "3": 0,
-        "4": 0,
-        "5": 0,
+        "4": 4316504,
+        "5": 3269523,
         "6": 0,
         "7": 0,
-        "8": 0,
-        "9": 0,
+        "8": 2093964,
+        "9": 238785,
         "10": 0,
         "11": 0,
-        "12": 0,
-        "13": 0,
+        "12": 44854911,
+        "13": 26211285,
         "14": 0,
-        "15": 0,
-        "16": 0,
-        "17": 0
+        "15": 7769708,
+        "16": 7622763,
+        "17": 7420714
       }
     },
     {
@@ -1121,6 +1144,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 19217471.764703,
       "sdgSpending": {
@@ -1165,6 +1189,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 9,
       "spending": 254833967.046894,
       "sdgSpending": {
@@ -1209,6 +1234,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 106037558.317646,
       "sdgSpending": {
@@ -1253,6 +1279,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 14059618212.599998,
       "sdgSpending": {
@@ -1297,6 +1324,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 0,
       "spending": 41963092.164705,
       "sdgSpending": {
@@ -1323,7 +1351,7 @@
     {
       "code": "UN Women",
       "name": "United Nations Entity for Gender Equality and the Empowerment of Women",
-      "description": "UN Women is the global champion for gender equality, working to develop and uphold standards and create an environment in which every woman and girl can exercise her human rights and live up to her full potential. We are trusted partners for advocates and decision-makers from all walks of life, and a leader in the effort to achieve gender equality.",
+      "description": "UN Women works for gender equality: it develops and upholds standards and works for an environment in which every woman and girl can exercise her human rights and live up to her full potential. It works with advocates and decision-makers from all walks of life.",
       "category": "Other Entities",
       "logo": null,
       "website": "https://www.unwomen.org/",
@@ -1341,6 +1369,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 5,
       "spending": 638438479.997,
       "sdgSpending": {
@@ -1367,7 +1396,7 @@
     {
       "code": "UN-Habitat",
       "name": "United Nations Human Settlements Programme",
-      "description": "UN-Habitat works for a better urban future. Based in over 90 countries, we promote the development of socially and environmentally sustainable cities, towns & communities. UN-Habitat strives for adequate shelter with better living standards for all.",
+      "description": "UN-Habitat works for a better urban future. Based in over 90 countries, it promotes the development of socially and environmentally sustainable cities, towns and communities, and strives for adequate shelter with better living standards for all.",
       "category": "Funds and Programmes",
       "logo": null,
       "website": "https://unhabitat.org/",
@@ -1385,6 +1414,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 11,
       "spending": 234714891.83,
       "sdgSpending": {
@@ -1410,9 +1440,9 @@
     },
     {
       "code": "UNAIDS",
-      "name": "Joint United Nations Programme on HIV and AIDS",
-      "description": null,
-      "category": "Other Entities",
+      "name": "Joint United Nations Programme on HIV/AIDS",
+      "description": "UNAIDS brings together the efforts and resources of 10 UN system organizations to help prevent new HIV infections, care for people living with HIV and mitigate the impact of the epidemic.",
+      "category": "Other Bodies",
       "logo": null,
       "website": "https://www.unaids.org/",
       "strategicPlan": null,
@@ -1429,6 +1459,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 3,
       "spending": 181043327,
       "sdgSpending": {
@@ -1459,7 +1490,7 @@
       "category": "Funds and Programmes",
       "logo": null,
       "website": "https://www.uncdf.org/",
-      "strategicPlan": "https://www.uncdf.org/article/3208/making-finance-work-for-inclusion-uncdf-presents-new-four-year-strategic-framework-to-its-board",
+      "strategicPlan": "https://www.uncdf.org/strategic-framework",
       "resultsFramework": null,
       "annualReport": {
         "url": "https://documents.un.org/api/symbol/access?s=DP/2026/22&l=en&t=pdf",
@@ -1467,12 +1498,13 @@
         "year": 2025
       },
       "linkSources": {
-        "strategicPlan": "results",
+        "strategicPlan": "mandates",
         "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 17,
       "spending": 91108000,
       "sdgSpending": {
@@ -1517,6 +1549,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -1561,6 +1594,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 5547424621.309999,
       "sdgSpending": {
@@ -1605,6 +1639,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 13,
       "spending": 802622623.5600001,
       "sdgSpending": {
@@ -1645,6 +1680,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 4,
       "spending": 904505673,
       "sdgSpending": {
@@ -1671,12 +1707,12 @@
     {
       "code": "UNFPA",
       "name": "United Nations Population Fund",
-      "description": "UNFPA is the United Nations sexual and reproductive health agency. Our mission is to deliver a world where every pregnancy is wanted, every childbirth is safe and every young person's potential is fulfilled.",
+      "description": "UNFPA is the United Nations sexual and reproductive health agency. Its mission is to deliver a world where every pregnancy is wanted, every childbirth is safe and every young person's potential is fulfilled.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/UNFPA.svg",
       "website": "https://www.unfpa.org/",
       "strategicPlan": "https://www.unfpa.org/sites/default/files/board-documents/main-document/UNFPA%20Strategic%20Plan%202026-2029%20-%20FINAL%20-%2014Jul25.pdf",
-      "resultsFramework": "https://www.unfpa.org/results-based-management-unfpa",
+      "resultsFramework": "https://www.unfpa.org/sites/default/files/board-documents/DP.FPA_.2025.9%20-%20Strategic%20Plan%202026-2029%20-%20Annex%201%20-%20IRRF%20-%20FINAL%20-%2018Jul25.pdf",
       "annualReport": {
         "url": "https://www.unfpa.org/sites/default/files/pub-pdf/unfpa-ar2025-EN-v260608.pdf",
         "title": "UNFPA Annual Report 2025",
@@ -1689,6 +1725,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 3,
       "spending": 1498163160,
       "sdgSpending": {
@@ -1733,6 +1770,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 1,
       "spending": 3977186528.633,
       "sdgSpending": {
@@ -1777,6 +1815,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 3,
       "spending": 8576242650,
       "sdgSpending": {
@@ -1821,6 +1860,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 14365561.28,
       "sdgSpending": {
@@ -1865,6 +1905,7 @@
         "website": "mandates"
       },
       "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -1909,6 +1950,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 9,
       "spending": 414514812.729412,
       "sdgSpending": {
@@ -1953,6 +1995,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 60992831.91,
       "sdgSpending": {
@@ -1997,6 +2040,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 3,
       "spending": 2914028398.99,
       "sdgSpending": {
@@ -2023,7 +2067,7 @@
     {
       "code": "UNRISD",
       "name": "United Nations Research Institute for Social Development",
-      "description": "UNRISD co-creates knowledge and insight on the social dimensions of contemporary development issues through interdisciplinary research and policy analysis with our global networks.",
+      "description": "UNRISD co-creates knowledge and insight on the social dimensions of contemporary development issues through interdisciplinary research and policy analysis with its global networks.",
       "category": "Research and Training",
       "logo": null,
       "website": "https://www.unrisd.org/",
@@ -2040,7 +2084,8 @@
         "annualReport": "results",
         "website": "mandates"
       },
-      "ceb": "not-reported",
+      "ceb": "secretariat",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -2071,20 +2116,21 @@
       "category": "Other Entities",
       "logo": "/images/system-entities/UNRWA.svg",
       "website": "https://www.unrwa.org/",
-      "strategicPlan": "https://www.unrwa.org/resources/about-unrwa/unrwa-strategic-plan-2026-29",
-      "resultsFramework": "https://www.unrwa.org/resources/strategy-policy",
+      "strategicPlan": "https://www.unrwa.org/news-reports/about-unrwa/unrwa-strategic-plan-2026-2029-0",
+      "resultsFramework": null,
       "annualReport": {
         "url": "https://documents.un.org/api/symbol/access?s=A/81/13&l=en&t=pdf",
         "title": "Report of the Commissioner-General of UNRWA, 1 January-31 December 2025 (A/81/13)",
         "year": 2025
       },
       "linkSources": {
-        "strategicPlan": "mandates",
-        "resultsFramework": "results",
+        "strategicPlan": "results",
+        "resultsFramework": null,
         "annualReport": "results",
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 4,
       "spending": 1252004415.1,
       "sdgSpending": {
@@ -2129,6 +2175,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 16,
       "spending": 20438200,
       "sdgSpending": {
@@ -2173,6 +2220,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 13,
       "spending": 84117490,
       "sdgSpending": {
@@ -2217,6 +2265,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 0,
       "spending": 29695108.56,
       "sdgSpending": {
@@ -2257,6 +2306,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 0,
       "spending": 103906894.803548,
       "sdgSpending": {
@@ -2283,7 +2333,7 @@
     {
       "code": "WFP",
       "name": "World Food Programme",
-      "description": "We are the world’s largest humanitarian organization, saving lives in emergencies and using food assistance to build a pathway to peace, stability and prosperity for people recovering from conflict, disasters and the impact of climate change.",
+      "description": "The World Food Programme is the world’s largest humanitarian organization saving lives in emergencies and using food assistance to build a pathway to peace, stability and prosperity, for people recovering from conflict, disasters and the impact of weather extremes.",
       "category": "Funds and Programmes",
       "logo": "/images/system-entities/WFP.svg",
       "website": "https://www.wfp.org/",
@@ -2301,6 +2351,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 2,
       "spending": 8576703495.1519985,
       "sdgSpending": {
@@ -2331,7 +2382,7 @@
       "category": "Specialized Agencies",
       "logo": "/images/system-entities/WHO.svg",
       "website": "https://www.who.int/",
-      "strategicPlan": "https://www.who.int/publications/i/item/9789240061545",
+      "strategicPlan": "https://www.who.int/publications/i/item/9789240101012",
       "resultsFramework": "https://www.who.int/publications/m/item/who-results-framework-delivering-a-measurable-impact-in-countries",
       "annualReport": {
         "url": "https://apps.who.int/gb/ebwha/pdf_files/WHA79/A79_13-en.pdf",
@@ -2345,6 +2396,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 3,
       "spending": 3429273527.0643005,
       "sdgSpending": {
@@ -2389,6 +2441,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 9,
       "spending": 513289794.2458791,
       "sdgSpending": {
@@ -2420,7 +2473,7 @@
       "logo": "/images/system-entities/WMO.svg",
       "website": "https://wmo.int/",
       "strategicPlan": "https://wmo.int/site/knowledge-hub/planning-and-budgeting",
-      "resultsFramework": "https://community.wmo.int/en/planning-and-monitoring/operational-planning",
+      "resultsFramework": "https://meetings.wmo.int/Cg-19/InformationDocuments/Cg-19-INF03-1(1a)-OPERATING_PLAN_en.pdf",
       "annualReport": null,
       "linkSources": {
         "strategicPlan": "mandates",
@@ -2429,6 +2482,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "budget",
       "primarySdg": 0,
       "spending": 131148288.973374,
       "sdgSpending": {
@@ -2473,6 +2527,7 @@
         "website": "mandates"
       },
       "ceb": "not-reported",
+      "goalAmounts": null,
       "primarySdg": 0,
       "spending": 0,
       "sdgSpending": {
@@ -2517,6 +2572,7 @@
         "website": "mandates"
       },
       "ceb": "own",
+      "goalAmounts": "expenditure",
       "primarySdg": 1,
       "spending": 313148270.773129,
       "sdgSpending": {

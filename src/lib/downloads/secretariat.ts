@@ -21,9 +21,14 @@ import type { Column, DownloadSet, Row, Table } from "./types";
 const names = locationNames as Record<string, { name: string }>;
 
 const commit = snapshot.extraction.producerGitHead;
-if (deliverableSources.sourceRevision !== commit)
+/** The deliverables can come from a later Programme Budget Data commit than
+ * the results: their extraction was corrected after the results export. Each
+ * download cites its own commit. The deliverables stay bound to the results'
+ * hierarchy (tests/secretariat-deliverables.test.mjs). */
+const deliverablesCommit = deliverableSources.sourceRevision;
+if (!/^[0-9a-f]{40}$/.test(deliverablesCommit))
   throw new Error(
-    `Downloads: the results (${commit}) and the deliverables (${deliverableSources.sourceRevision}) come from different Programme Budget Data commits`,
+    `Downloads: the deliverables name no Programme Budget Data commit (${deliverablesCommit})`,
   );
 /** The day the Programme Budget Data export of this commit was read. */
 const dataDate = deliverablesFile.retrievedAt.slice(0, 10);
@@ -721,16 +726,20 @@ export function secretariatDeliverablesSet(): DownloadSet {
     main: "deliverables",
     about: {
       title: `UN Secretariat deliverables – proposed programme budget for ${budgetEdition}`,
-      summary: `All ${deliverables.length} deliverables of the proposed programme budget for ${budgetEdition} (A/81/6): planned and actual 2025, planned 2026 and planned ${budgetEdition}, as the deliverables tables print them, with the offices and subprogrammes. Filters on the website do not change this file.`,
-      source: `United Nations, proposed programme budget for ${budgetEdition} (A/81/6), deliverables tables, extracted by Programme Budget Data (${repository}, commit ${commit}).`,
+      summary: `All ${deliverables.length} deliverables of the proposed programme budget for ${budgetEdition} (A/81/6), one row per line of the deliverables tables: each numbered output with its planned and actual 2025, planned 2026 and planned ${budgetEdition} values, and each narrative line. Printed subtotals are left out, because their outputs have their own rows. With the offices and subprogrammes. Filters on the website do not change this file.`,
+      source: `United Nations, proposed programme budget for ${budgetEdition} (A/81/6), deliverables tables, extracted by Programme Budget Data (${repository}, commit ${deliverablesCommit}).`,
       licence,
-      dataVersion: `A/81/6 · Programme Budget Data commit ${shortCommit}`,
+      dataVersion: `A/81/6 · Programme Budget Data commit ${deliverablesCommit.slice(0, 7)}`,
       generated: dataDate,
       notes: [
         "Values are as printed. The file has no computed achievement status and no comparison of actual with planned values.",
         "Narrative deliverables have no values.",
         "The JSON file also holds each printed value with its year, measure (planned or actual), printed text and note (table “observations”).",
-        `Attribution “Budget unit (no single office)”: the budget prints these deliverables under a unit that is not one office (for example special political missions). Their Office ID is empty; “Office” gives the unit as printed.`,
+        ...(records.some((record) => record.attribution === "source-unit")
+          ? [
+              `Attribution “Budget unit (no single office)”: the budget prints these deliverables under a unit that is not one office. Their Office ID is empty; “Office” gives the unit as printed.`,
+            ]
+          : []),
         ...(unknownSubprogrammes
           ? [
               `${unknownSubprogrammes} deliverables name a subprogramme that the results export does not have under that ID. Their Subprogramme ID is empty; “Subprogramme” gives the name as printed.`,

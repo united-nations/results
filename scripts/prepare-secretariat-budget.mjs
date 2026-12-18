@@ -8,11 +8,13 @@ import { sameProgrammeRow } from "./lib/budget-row-match.mjs";
 // The Open UN input is pinned: read with `git show <commit>:<path>` from the
 // Open UN repository (default ../open; its working tree may hold newer,
 // unrelated changes), and its sha256 must equal the pinned value.
-// b53340e is the newest commit of Open UN main that changes this file.
+// 0594235 (17 Dec 2026, financial-data-v1.11) was the newest commit of Open
+// UN main that changed this file when it was pinned. Check
+// `git log origin/main -- <path>` in Open UN before relying on that.
 const sourcePin = {
-  commit: "b53340e95fd2d3164ea7381e7e4c4bffbc706f88",
+  commit: "0594235ba750a6f404f48afc6871681cc93017e9",
   path: "public/data/budget-ppb-expenditure-2025.json",
-  sha256: "d55341e8c6a6486e8e96e817831da7e15e0df2ede71efb9952e70e5983392d54",
+  sha256: "fad705753e11bf5e627cc8454fb0a7cf874b8f984c4e04a9df9afbbbeb1ab760",
 };
 const [openRoot = "../open"] = process.argv.slice(2);
 const sourcePath = sourcePin.path;
@@ -51,10 +53,32 @@ const index = (rows, names) => {
     ...new Set(names.flatMap((name) => map.get(normalize(name)) ?? [])),
   ];
 };
+// Names that Open UN prints differently from the results data (the same
+// table as scripts/prepare-secretariat-mandates.mjs). ASM-AQMT: Open UN
+// gives the acronym ASMT and the label "... pursuant to Security Council
+// resolutions 1526 ...".
+const aliases = {
+  "asm-aqmt": ["ASMT"],
+  eo: ["Ethics Office", "UNEO"],
+  ombud: ["UNOMS"],
+  sweo: ["UNSDG-SWEO", "UNSDG SWEO"],
+  "osrsg-caac": ["SRSG-CAAC"],
+  "osrsg-svc": ["SRSG-SVC"],
+  "osrsg-vac": ["SRSG-VAC"],
+  unyo: ["UN Youth"],
+  rcs: ["RC system"],
+  "gom-cyprus": ["OSASG-Cyprus"],
+};
+for (const id of Object.keys(aliases))
+  assert.ok(
+    results.entities.some((entity) => entity.id === id),
+    `alias for unknown entity ${id}`,
+  );
 const localMatch = index(results.entities, (entity) => [
   entity.id,
   entity.name,
   entity.code,
+  ...(aliases[entity.id] ?? []),
   ...entity.overview.map((section) => section.name),
 ]);
 const byId = new Map(source.nodes.map((node) => [node.id, node]));
@@ -79,12 +103,13 @@ const descendants = (node) =>
     child,
     ...descendants(child),
   ]);
-// ITC reports its extrabudgetary spending in Swiss francs. The source
-// (Open UN b53340e) gives the printed CHF amount and its US dollar
-// equivalent at the UN budget rate (CHF 0.7737 per USD, A/80/480, para. 4);
-// the expenditure values (`extrabudgetary`, `amount`) already hold that
-// US dollar equivalent. The site shows `amount` as US dollars and never
-// converts the francs again.
+// ITC reports its extrabudgetary spending in Swiss francs. The source gives
+// the printed CHF amount and its US dollar equivalent at the rate that the
+// budget document applies to the same year's expenditure (CHF 0.8322 per
+// USD for 2025, A/81/6 (Sect. 13), table 13.5, footnote a); the expenditure
+// values (`extrabudgetary`, `amount`) already hold that US dollar
+// equivalent. The site shows `amount` as US dollars and never converts the
+// francs again.
 const chfOf = (node) => {
   const { amount, usdEquivalent, chfPerUsd, rateYear } = node.chf;
   for (const [name, value] of Object.entries({ amount, usdEquivalent }))
@@ -177,7 +202,8 @@ const snapshot = {
   source: {
     file: sourcePath,
     sha256: createHash("sha256").update(bytes).digest("hex"),
-    release: source.meta.source.url,
+    commit: sourcePin.commit,
+    release: source.meta.source.release,
     document: source.meta.documentUrl,
   },
   fundingSources,
@@ -241,6 +267,92 @@ for (const entity of results.entities) {
     }
   }
 }
+
+// Section 23 (regular programme of technical cooperation): one component
+// per implementing office (DESA, UNCTAD, ..., ESCWA). Its results count
+// for that office (src/lib/programme-budget.ts withTechnicalCooperation),
+// so each component row is the office's Section 23 line:
+// `<office>|section:23`. The office's whole amount then includes it, and
+// the section is counted once, through the 11 offices.
+{
+  const officeByName = new Map(
+    results.entities.map((entity) => [entity.name, entity]),
+  );
+  const section23 = source.nodes.find(
+    (node) => node.tier === "section" && String(node.code) === "23",
+  );
+  const rows = descendants(section23).filter(
+    (node) => node.kind === "subprogramme",
+  );
+  let bound = 0;
+  for (const unit of results.entities.filter(
+    (entity) => entity.kind === "budget-unit",
+  ))
+    for (const component of unit.overview.filter(
+      (content) => content.section === "23",
+    )) {
+      const names = new Set(
+        [...component.performance, ...component.planned].map(
+          (result) => result.implementingEntity?.name,
+        ),
+      );
+      assert.equal(names.size, 1, `Section 23 ${component.name}: offices`);
+      const office = officeByName.get([...names][0]);
+      assert.ok(office, `Section 23 ${component.name}: no office`);
+      const matches = rows.filter(
+        (node) =>
+          normalize(node.label) === normalize(component.component) &&
+          normalize(byId.get(node.parentId).label) === normalize(unit.name),
+      );
+      assert.equal(matches.length, 1, `Section 23 ${component.name}: rows`);
+      const key = `${office.id}|section:23`;
+      assert.ok(!snapshot.entities[key], `${key} twice`);
+      add(snapshot.entities, key, matches[0]);
+      bound += 1;
+    }
+  assert.equal(bound, 11, "Section 23: 11 components");
+  const sum = Object.entries(snapshot.entities)
+    .filter(([key]) => key.endsWith("|section:23"))
+    .reduce((total, [, entry]) => total + entry.amount, 0);
+  assert.equal(sum, snapshot.sections["section:23"].amount);
+}
+
+// Every entity with results has 2025 money, unless the budget prints a
+// dash for it (reviewed list). A name that matches no Open UN row fails
+// here instead of showing "No reported expenditure".
+const printedNil = {
+  "poe-iran":
+    "A/81/6 (Sect. 3)/Add.1, table 6: Panel of Experts on Iran, 2025 expenditure printed as a dash",
+  "senior-representative-for-the-implementation-of-security-council-resolution-2792-2025":
+    "A/81/6 (Sect. 3)/Add.1, table 6: Senior Representative (resolution 2792 (2025)), 2025 expenditure printed as a dash",
+};
+const hasResults = (value) =>
+  Array.isArray(value)
+    ? value.some(hasResults)
+    : value && typeof value === "object"
+      ? Object.entries(value).some(([key, child]) =>
+          ["performance", "planned"].includes(key)
+            ? Array.isArray(child) && child.length > 0
+            : hasResults(child),
+        )
+      : false;
+for (const entity of results.entities) {
+  // Section 23 budget units: their results and money belong to the
+  // implementing offices (above).
+  if (entity.kind === "budget-unit") continue;
+  if (!hasResults(entity)) continue;
+  const amount = Object.entries(snapshot.entities)
+    .filter(([key]) => key.startsWith(`${entity.id}|`))
+    .reduce((sum, [, entry]) => sum + entry.amount, 0);
+  if (printedNil[entity.id])
+    assert.equal(amount, 0, `${entity.id} now has money: review printedNil`);
+  else
+    assert.ok(
+      amount > 0,
+      `${entity.id} (${entity.name}) has results but no 2025 expenditure row in Open UN: add an alias or a reviewed printedNil entry`,
+    );
+}
+
 writeFileSync(
   "data/secretariat-expenditure-2025.json",
   `${JSON.stringify(snapshot, null, 2)}\n`,

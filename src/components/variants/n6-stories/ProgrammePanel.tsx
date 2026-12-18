@@ -23,6 +23,7 @@ import {
   moneySplit,
   MoneyFigure,
   noMoneyPhrase,
+  renamedSubprogrammeText,
   officeTotal,
   peacekeepingNote,
   type Money as MoneyData,
@@ -37,7 +38,13 @@ import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
-import { searchMatch, unitDisplayName, type Story } from "./model";
+import {
+  isTechnicalCooperation,
+  searchMatch,
+  technicalCooperationLabel,
+  unitDisplayName,
+  type Story,
+} from "./model";
 import { achievedCount, achievementOrder } from "../shared/card";
 import { ResultLink } from "../shared/card/ResultLink";
 import styles from "../shared/card/card.module.css";
@@ -137,9 +144,15 @@ function Facts({
   // all funding sources), said as such (E5); else the words from the tile
   // (whole budget section, or no reported expenditure).
   const whole = officeTotal(budget, unit.entity.id);
-  const forOffice = !unitMoney && Boolean(whole);
-  const shown = unitMoney ?? whole;
+  // A subprogramme renamed in the 2027 budget: its 2025 money is on the
+  // renamed one; say so rather than show the whole office.
+  const renamed = unitMoney ? null : renamedSubprogrammeText(budget, unit);
+  const forOffice = !unitMoney && !renamed && Boolean(whole);
+  const shown = unitMoney ?? (renamed ? null : whole);
   const acronym = entityLabel(unit.entity);
+  // Section 23: the office's technical cooperation line is the figure;
+  // the whole office (all its budget lines) is the context.
+  const cooperation = Boolean(unitMoney) && isTechnicalCooperation(unit);
   const single =
     funding.scopes.length === 1 && !funding.unmatched
       ? funding.scopes[0]
@@ -155,15 +168,17 @@ function Facts({
       unit.section.number,
       unit.entity.id,
     );
+    // None for the office either (ICJ, the resident coordinator system:
+    // the registry lists 0 documents): say so, never fail the page.
     officeScope = scopes.find((scope) => scope.count > 0) ?? null;
-    if (!officeScope)
-      throw new Error(
-        `No mandates for ${unit.key}, and none for its office (${unit.section.number}:${unit.entity.id})`,
-      );
   }
+  const noMandates = Boolean(single && single.count === 0 && !officeScope);
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
+    cooperation &&
+      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
     unitMoney &&
+      !cooperation &&
       office?.rest &&
       `${acronym} also reports ${formatMoneyOn(office.rest)} not split by programme${whole ? ` (whole office: ${formatMoneyOn(whole)})` : ""}.`,
     shown && `${moneySplit(shown)}.`,
@@ -176,9 +191,11 @@ function Facts({
           label={
             forOffice
               ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
-              : `Expenditure in ${year}, all sources`
+              : cooperation
+                ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
+                : `Expenditure in ${year}, all sources`
           }
-          value={shown ? <MoneyFigure money={shown} /> : noMoney}
+          value={shown ? <MoneyFigure money={shown} /> : (renamed ?? noMoney)}
           source={
             notes.length > 0 ? (
               <SourceMark label="About this figure">
@@ -200,8 +217,20 @@ function Facts({
             ) : undefined
           }
         />
+        {cooperation && whole && (
+          <PanelFact
+            label={`Expenditure in ${year}, all sources, ${acronym} without its Section 23 component`}
+            value={<MoneyFigure money={whole} />}
+          />
+        )}
         {single && single.count > 0 && (
           <MandatesFact label="Mandates" scope={single} />
+        )}
+        {noMandates && (
+          <PanelFact
+            label="Mandates"
+            value="None listed in the Mandate Registry"
+          />
         )}
         {officeScope && (
           <MandatesFact

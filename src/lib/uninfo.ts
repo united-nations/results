@@ -14,7 +14,11 @@ export type UninfoPlanSummary = {
   start: string | null;
   end: string | null;
   expenditure?: number | null;
+  /** The countries of the UN INFO workspace (the team's space). */
   workspace_countries?: string[];
+  /** The countries the plan is for (data/uninfo/plan-scope.json): one
+   * Resident Coordinator can cover several countries with a plan for one. */
+  plan_countries?: string[];
 };
 
 export type UninfoPlan = UninfoPlanSummary & {
@@ -45,8 +49,19 @@ export type UninfoFrameworkNode = Omit<ResultsFrameworkNode, "children"> & {
   reported_metrics?: (keyof UninfoResources)[];
 };
 
+/** A country of a team's workspace with no plan of its own on UN INFO
+ * (Brunei Darussalam and Singapore: the team in Malaysia covers them). */
+export type UninfoCoveredCountry = {
+  name: string;
+  workspace_id: number;
+  /** The countries of the plan of that team (ISO3). */
+  covered_by: string[];
+};
+
 export type UninfoManifest = {
+  retrieved_at?: string | null;
   countries: Record<string, UninfoCountrySummary>;
+  covered?: Record<string, UninfoCoveredCountry>;
   plans: Record<string, UninfoPlanSummary>;
 };
 
@@ -101,4 +116,19 @@ export function formatPlanPeriod(plan: UninfoPlanSummary): string {
   if (plan.start.endsWith("-01-01") && plan.end.endsWith("-12-31"))
     return `${plan.start.slice(0, 4)}–${plan.end.slice(0, 4)}`;
   return `${monthYear.format(new Date(plan.start))}–${monthYear.format(new Date(plan.end))}`;
+}
+
+/** The manifest without the plans' expenditure, for pages that show no
+ * money (the country-teams page passes it to the browser). */
+export function withoutMoney<M extends UninfoManifest>(manifest: M): M {
+  return {
+    ...manifest,
+    plans: Object.fromEntries(
+      Object.entries(manifest.plans).map(([id, plan]) => {
+        const copy = { ...plan };
+        delete copy.expenditure;
+        return [id, copy];
+      }),
+    ),
+  };
 }

@@ -19,12 +19,45 @@ def normalize(value):
     return re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()
 
 
-def select_entity(row, candidates):
+# Printed unit names that differ from the entity's name in data/ppb-2027.json.
+# The same three special political missions need the results importer's
+# nameAliases (scripts/import-programme-budget.mjs).
+SOURCE_UNIT_ALIASES = {
+    normalize(name): identifier for name, identifier in [
+        # The 2027 Section 3/Add.2 fascicle documents the mission's rename.
+        ("Mission of the Secretary-General’s Good Offices in Cyprus", "gom-cyprus"),
+        ("Support for the implementation of Security Council resolution 1559 (2004)", "osesg-scres1559"),
+        ("Office of the Focal Point for Delisting", "focal-point"),
+    ]
+}
+
+
+def match_name(name, candidates):
+    key = normalize(name)
+    if not key:
+        return []
+    alias = SOURCE_UNIT_ALIASES.get(key)
+    return [entity for entity in candidates
+            if entity["id"] == alias or normalize(entity["name"]) == key or normalize(entity["code"] or "") == key]
+
+
+def select_entity(row, candidates, unit_path=""):
     label = row["entity"].strip()
     names = [normalize(label), normalize(row["table_title"].split(":")[0])]
     matches = [entity for entity in candidates if normalize(entity["name"]) in names or normalize(entity["code"] or "") in [name for name in names if name]]
+    if not matches:
+        matches = match_name(label, candidates)
     if len(matches) == 1:
         return matches[0]
+    # The innermost printed unit that names an entity owns the table: a
+    # special political mission under its cluster heading ("III. Special
+    # political missions > 7. United Nations Verification Mission in
+    # Colombia"), or the Office of the High Commissioner for its
+    # cross-cutting table (A/81/6 (Sect. 24), Table 24.1).
+    for name in reversed(unit_path.split(" > ") if unit_path else []):
+        found = match_name(name, candidates)
+        if len(found) == 1:
+            return found[0]
     # Named units in shared documents must never be replaced by a section host.
     if not label and row["subprogramme_no"]:
         hosts = {"3": "dppa", "5": "dpo", "8": "ola", "18": "eca", "24": "ohchr", "27": "ocha"}
@@ -158,6 +191,16 @@ def hierarchy_context(row, entity, table_contexts, component_names, sections):
             "sourceUnitPath": path}
 
 
+def export_identity(results_export, source):
+    """A repo-relative path when the export lives in the source checkout;
+    otherwise nothing: a local working folder is no provenance, and the
+    input hashes already tie the export to the results snapshot."""
+    try:
+        return {"path": str(results_export.resolve().relative_to(source.resolve()))}
+    except ValueError:
+        return {}
+
+
 def main(source, results_export=None):
     mapping_bytes = (ROOT / "data/ppb-2027.json").read_bytes()
     snapshot = json.loads(mapping_bytes)
@@ -188,7 +231,8 @@ def main(source, results_export=None):
     for row, values, kind in leaves:
         candidates = list(by_symbol.get(row["symbol"], {}).values())
         label = row["entity"].strip()
-        entity = select_entity(row, candidates)
+        unit_paths = table_contexts.get((row["symbol"], row["table_id"]), set())
+        entity = select_entity(row, candidates, next(iter(unit_paths)) if len(unit_paths) == 1 else "")
         if not entity:
             name = re.sub(r"^[IVXLCDM]+\.\s*", "", label) or row["table_title"]
             identifier = "source-" + hashlib.sha256(f"{row['symbol']}:{name}".encode()).hexdigest()[:12]
@@ -211,7 +255,12 @@ def main(source, results_export=None):
                 raise ValueError(f"Duplicate year/measure in {row['table_uid']}:{row['row_seq']}")
             observations.append({"year": int(value["calendar_year"]), "measure": value["measure"], "value": number,
                                  "raw": value["value_raw"], "note": value["value_note"]})
-        title = row.get("item_label") or row.get("subgroup_label") or row.get("subcategory_label") or row.get("text") or row["category_label"]
+        # A narrative line is its own title. Its subcategory_label is the
+        # heading it sits under, never the text of another line.
+        if kind == "narrative":
+            title = row.get("text") or row.get("item_label") or row["category_label"]
+        else:
+            title = row.get("item_label") or row.get("subgroup_label") or row.get("subcategory_label") or row["category_label"]
         identifier = f"{kind}:{row['table_uid']}:{row['row_seq']}"
         records.append({"id": identifier, "kind": kind, "title": title, "description": row.get("text", ""),
                         "unit": row.get("unit", ""), "entity": {"id": entity["id"], "name": entity["name"], "code": entity["code"]},
@@ -234,7 +283,7 @@ def main(source, results_export=None):
                 "inputs": [{"path": str(path.relative_to(source)), "sha256": hashlib.sha256(content).hexdigest()} for path, content in zip(files, input_bytes)],
                 "mappingSnapshotSha256": hashlib.sha256(mapping_bytes).hexdigest(),
                 "mappingProjectionSha256": mapping_projection_sha256(snapshot),
-                "hierarchySource": {"path": str(results_export), **hierarchy_evidence},
+                "hierarchySource": export_identity(results_export, source) | hierarchy_evidence,
                 "numericLeaves": sum(r["kind"] == "numeric" for r in records), "narrativeLeaves": len(narratives),
                 "unmatchedSourceUnits": list(unresolved.values()), "basis": "Leaf rows only. No aggregation of subtotals and their components; unmatched units retain their printed identity."}
     (ROOT / "data/secretariat-deliverables-sources.json").write_text(json.dumps(evidence, indent=2) + "\n")

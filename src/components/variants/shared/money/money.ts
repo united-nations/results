@@ -9,7 +9,13 @@
  *   without listed results, and offices that report no programme split).
  * - An office with programmes AND results at office level: the programmes
  *   carry their money; the office-level results have no figure of their own
- *   (their money is in the rest).
+ *   (their money is in the rest). Except results in another section where
+ *   the office has a line of its own: Section 23 (regular programme of
+ *   technical cooperation), whose component of each implementing office is
+ *   that office's line `<office>|section:23`. Those results carry that
+ *   line. It is NOT part of the office total (owner, 18 Dec 2026): the
+ *   office figure is the office's own budget lines; a selection counts
+ *   the component beside it.
  * - All funding sources (regular budget, other assessed, voluntary) unless a
  *   view offers "Regular budget".
  * - Swiss francs (ITC) come as their US dollar equivalent at the UN budget
@@ -23,8 +29,8 @@
  * filter, an office counts its programmes with matching results; when a
  * matching programme has no money of its own, the office rest counts too
  * (its spending is reported for the office as a whole). Budget lines with
- * money only for their whole budget section (Section 23) count that
- * section once.
+ * money only for their whole budget section (none since Section 23 is
+ * split over its offices) count that section once.
  */
 
 import type { ExplorerResult } from "@/lib/result-explorer";
@@ -40,7 +46,7 @@ import {
 /** 2025 expenditure by funding source, in US dollars. */
 export type Money = {
   /** All sources in US dollars (ITC's Swiss francs as their equivalent at
-   * the UN budget rate). */
+   * the rate of the budget document). */
   usd: number;
   regular: number;
   otherAssessed: number;
@@ -105,7 +111,7 @@ export function subtractMoney(a: Money, b: Money): Money {
 
 /** One allocation of the expenditure data as Money, in US dollars only.
  * ITC's Swiss francs are already in `amount` and `extrabudgetary` as their
- * US dollar equivalent at the UN budget rate (`chf.usdEquivalent`, from
+ * US dollar equivalent at the rate of the budget document (`chf.usdEquivalent`, from
  * the source): no second conversion. The source rate must be the rate of
  * chf-rate.ts (the note on the page names it). */
 export function allocationMoney(allocation: {
@@ -159,6 +165,12 @@ export function checkBudgetYear(budget: SecretariatBudget) {
 }
 
 /** The whole budget line of an office (all its entity rows), or null. */
+/** A budget line of an office that is not part of its office total: its
+ * component of Section 23 (regular programme of technical cooperation). */
+export function isSeparateLine(key: string) {
+  return key.endsWith("|section:23");
+}
+
 export function officeLine(
   budget: SecretariatBudget,
   entityId: string,
@@ -166,12 +178,13 @@ export function officeLine(
   checkBudgetYear(budget);
   return sumMoney(
     Object.entries(budget.entities)
-      .filter(([key]) => key.startsWith(`${entityId}|`))
+      .filter(([key]) => key.startsWith(`${entityId}|`) && !isSeparateLine(key))
       .map(([, allocation]) => allocationMoney(allocation)),
   );
 }
 
-/** E5: the WHOLE office: all its budget lines, all funding sources (the
+/** E5: the WHOLE office: all its budget lines but its Section 23
+ * component, all funding sources (the
  * Deliverables figure: OHCHR $454.5M, UNODC $440.3M). Use it wherever a
  * programme has no money of its own ("reported only for the whole
  * office"), never the unallocated rest. */
@@ -256,6 +269,9 @@ export type OfficeMoney = {
   programmes: (Money | null)[];
   /** Reported for the office as a whole; null when there is none. */
   rest: Money | null;
+  /** The programmes whose money is a line outside the office total
+   * (Section 23 components), summed; null when there is none. */
+  separate: Money | null;
 };
 
 /** Split an office's budget line over its programmes with results.
@@ -267,22 +283,57 @@ export function officeMoney(
   programmes: { subprogrammeId?: string; results: ExplorerResult[] }[],
 ): OfficeMoney {
   const hasProgrammes = programmes.some((unit) => unit.subprogrammeId);
-  const own = programmes.map((unit) => {
-    // Office-level results beside programmes: their money is in the rest.
-    if (hasProgrammes && !unit.subprogrammeId) return null;
+  // The budget sections of the office's programmes.
+  const programmeSections = new Set(
+    programmes
+      .filter((unit) => unit.subprogrammeId)
+      .flatMap((unit) =>
+        unit.results.map((result) => result.budgetSection?.id),
+      ),
+  );
+  // Units whose money is a separate line (isSeparateLine): outside the
+  // office total and its rest.
+  const separate = programmes.map(() => false);
+  const own = programmes.map((unit, index) => {
+    // Office-level results beside programmes: their money is in the rest,
+    // unless they are in another budget section where the office has a
+    // line of its own (Section 23, technical cooperation: DESA's
+    // component, $10.1M). That line is their money.
+    if (
+      hasProgrammes &&
+      !unit.subprogrammeId &&
+      !unit.results.every(
+        (result) =>
+          result.budgetSection &&
+          !programmeSections.has(result.budgetSection.id) &&
+          budget.entities[`${entityId}|${result.budgetSection.id}`],
+      )
+    )
+      return null;
     const { amount, values, chf } = resultGroupBudget(budget, unit.results);
     if (amount === null) return null;
     const money = allocationMoney({ amount, values, chf });
+    separate[index] =
+      !unit.subprogrammeId &&
+      unit.results.every(
+        (result) =>
+          result.budgetSection &&
+          isSeparateLine(`${entityId}|${result.budgetSection.id}`) &&
+          budget.entities[`${entityId}|${result.budgetSection.id}`],
+      );
     return hasMoney(money) ? money : null;
   });
-  const units = sumMoney(own);
+  const inside = sumMoney(own.filter((_, index) => !separate[index]));
+  const outside = sumMoney(own.filter((_, index) => separate[index]));
   const line = officeLine(budget, entityId);
-  if (!line) return { total: units, programmes: own, rest: null };
-  const rest = subtractMoney(line, units ?? noMoney);
+  if (!line)
+    return { total: inside, programmes: own, rest: null, separate: outside };
+  const rest = subtractMoney(line, inside ?? noMoney);
   return {
     total: line,
     programmes: own,
     rest: rest.usd + rest.chf > restThreshold ? rest : null,
+    separate: outside,
   };
 }
 
@@ -316,7 +367,7 @@ export function selectionMoney({
     }));
     const money = officeMoney(budget, entityId, units);
     if (!filtered) {
-      parts.push(money.total);
+      parts.push(money.total, money.separate);
       continue;
     }
     let needRest = false;
@@ -332,4 +383,33 @@ export function selectionMoney({
   // in the selection.
   parts.push(...sectionOnlyMoney(budget, results).map((entry) => entry.money));
   return sumMoney(parts);
+}
+
+/** A subprogramme of the 2025 results that the 2027 budget renamed: its
+ * 2025 money is the row of the renamed subprogramme of the same number,
+ * which Open UN labels "... (formerly <old name>)" (ODA subprogramme 4,
+ * Information and outreach, A/81/6 (Sect. 4), para. 4.63). The money stays
+ * with the renamed subprogramme (counted once); this says where it is. */
+export function renamedSubprogrammeText(
+  budget: SecretariatBudget,
+  unit: {
+    entity: { id: string };
+    subprogrammeId?: string;
+    number?: number;
+    name: string;
+  },
+): string | null {
+  const base = unit.subprogrammeId?.match(/^(\d+[A-Z]?-sp-\d+)-./i)?.[1];
+  if (!base) return null;
+  const current = budget.subprogrammes[`${unit.entity.id}:${base}`];
+  if (!current || current.amount <= 0) return null;
+  const label = current.nodeIds
+    .map((id) => budget.openNodes[id]?.label ?? "")
+    .find((text) =>
+      text.toLowerCase().includes(`(formerly ${unit.name.toLowerCase()})`),
+    );
+  if (!label) return null;
+  const name = label.replace(/\s*\(formerly [^)]*\)\s*$/i, "");
+  const number = unit.number === undefined ? "" : ` ${unit.number}`;
+  return `2025 spending shown under subprogramme${number}, renamed ${name}`;
 }

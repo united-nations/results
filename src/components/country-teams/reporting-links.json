@@ -1,6 +1,6 @@
 {
   "retrievedAt": "2026-12-04",
-  "method": "UNSDG: https://unsdg.un.org/un-in-action/{slug}, kept only when the page answered 200 with the title 'UN in Action - …'. Website: the *.un.org team site that this UNSDG page links (most linked host), or https://{name}.un.org/en with a 'United Nations' title; kept only when it answered 200. Scripts: build-country-links.py and verify-team-sites.py (round 7 scratch). Checked by hand: no UNSDG URL is used for two countries; COD fixed (the slug 'congo' is the Republic of the Congo).",
+  "method": "UNSDG: https://unsdg.un.org/un-in-action/{slug}, kept only when the page answered 200 with the title 'UN in Action - …'. Website: the *.un.org team site that this UNSDG page links (most linked host), or https://{name}.un.org/en with a 'United Nations' title; kept only when it answered 200. Scripts: build-country-links.py and verify-team-sites.py (round 7 scratch). Checked by hand: no UNSDG URL is used for two countries; COD fixed (the slug 'congo' is the Republic of the Congo). Added by hand on 17 Dec 2026: the website of the multi-country team for COK, NIU and TKL (samoa.un.org, 'United Nations in Cook Islands, Niue, Samoa and Tokelau'), VCT and VGB (easterncaribbean.un.org lists them on its 'About the UN' page) and TCA (jamaica.un.org lists it); each answered 200.",
   "countries": {
     "ABW": {
       "unsdg": "https://unsdg.un.org/un-in-action/aruba",
@@ -132,7 +132,7 @@
     },
     "COK": {
       "unsdg": "https://unsdg.un.org/un-in-action/cook-islands",
-      "website": null
+      "website": "https://samoa.un.org/"
     },
     "COL": {
       "unsdg": "https://unsdg.un.org/un-in-action/colombia",
@@ -404,7 +404,7 @@
     },
     "NIU": {
       "unsdg": "https://unsdg.un.org/un-in-action/niue",
-      "website": null
+      "website": "https://samoa.un.org/"
     },
     "NPL": {
       "unsdg": "https://unsdg.un.org/un-in-action/nepal",
@@ -516,7 +516,7 @@
     },
     "TCA": {
       "unsdg": null,
-      "website": null
+      "website": "https://jamaica.un.org/"
     },
     "TCD": {
       "unsdg": "https://unsdg.un.org/un-in-action/chad",
@@ -536,7 +536,7 @@
     },
     "TKL": {
       "unsdg": "https://unsdg.un.org/un-in-action/tokelau",
-      "website": null
+      "website": "https://samoa.un.org/"
     },
     "TKM": {
       "unsdg": "https://unsdg.un.org/un-in-action/turkmenistan",
@@ -588,7 +588,7 @@
     },
     "VCT": {
       "unsdg": null,
-      "website": null
+      "website": "https://easterncaribbean.un.org/"
     },
     "VEN": {
       "unsdg": "https://unsdg.un.org/un-in-action/venezuela-bolivarian-republic",
@@ -596,7 +596,7 @@
     },
     "VGB": {
       "unsdg": null,
-      "website": null
+      "website": "https://easterncaribbean.un.org/"
     },
     "VNM": {
       "unsdg": "https://unsdg.un.org/un-in-action/viet-nam",

@@ -30,7 +30,7 @@ Each subtab has its own URL:
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
 - `/secretariat/deliverables/` — numerical and narrative deliverables.
 - `/system/organizations/` — on the `extended` profile, organizations with their reports, plans and results; elsewhere only the title and a "coming soon" box. `/system/` and the legacy `/un-system/` open this view.
-- `/system/country-teams/` — country-team results frameworks and reported indicators.
+- `/system/country-teams/` — country-team plans on UN INFO (map and side panel); reported indicators on the `extended` profile.
 
 ## Run locally
 
@@ -93,28 +93,43 @@ Secretariat amounts use Open UN's **2025 programme-budget expenditure**, includi
 regular budget (RB), other assessed (OA) and extrabudgetary (XB), from
 `public/data/budget-ppb-expenditure-2025.json` of Open UN. Refresh the
 local snapshot with `node scripts/prepare-secretariat-budget.mjs ../open`; it reads
-the file at the pinned Open UN commit `b53340e` with `git show` (not the working
-tree), checks its sha256, writes `data/secretariat-expenditure-2025.json` and
-records the source digest and release. ITC prints its extrabudgetary spending
-in Swiss francs; the source gives its US dollar equivalent at the UN budget rate
-(CHF 0.7737 per USD, A/80/480), already in the amounts (`chf.usdEquivalent`).
-The site shows that amount as US dollars and does not convert again.
-Priority and section headings have no money total. Section headings show names
-without numbers. Money is shown on lower-level group headings and counted once per financial allocation,
-regardless of card count. Missing funding rows remain unreported, and partially
-reported groups are marked. On the budget pages, printed CHF expenditure is
-shown as CHF next to the US dollar part, matching Open's currency formatting. Fixed-width blue amount links use the shared `Tooltip`,
-`FinancialTooltip`, funding definitions and `formatBudget` from `@un-eosg/ui`.
-Filtering cards does not change expenditure. Amounts link to
-`open.un-two-zero.org` with an external-link arrow. Subprogramme links
-use Open's supported node hash. Results are grouped by individual budget sections
-in budget-section order, so sections 12 and 13 and the six 29A–29F subsections each
-have their own heading. Sections spanning several priorities appear only once. Open does not currently restore the year, measure or
-funding selection from URLs: select Expenditure, 2025 and RB/OA/XB there to match
-the displayed figures. The Secretariat Results view uses readable cards only.
-Mandate, expenditure and Details actions share compact blue boxes. Details opens
-the matching entity/subprogramme sidebar; sections and groups spanning several
-entities provide a sidebar listing their corresponding entity overviews.
+the file at the pinned Open UN commit `0594235` (financial-data-v1.11) with
+`git show` (not the working tree), checks its sha256, writes
+`data/secretariat-expenditure-2025.json` and records the source commit, digest
+and release. ITC prints its extrabudgetary spending in Swiss francs; the source
+gives its US dollar equivalent at the rate the budget applies to 2025
+expenditure (CHF 0.8322 per USD, A/81/6 (Sect. 13), table 13.5, footnote a),
+already in the amounts (`chf.usdEquivalent`). The site shows that amount as US
+dollars and does not convert again. The resident coordinator system counts its
+special purpose trust fund spending (net of the regular-budget grant, which is
+counted once) as extrabudgetary, as Open UN does; Section 1 includes it.
+Section 23 (regular programme of technical cooperation) prints one component per
+implementing office; the script binds each component row to its office as
+`<office>|section:23`, so those results show their component's money
+("technical cooperation (Section 23)"). An office total leaves its component out;
+selections and the Secretariat total count it once.
+The script fails when an entity with results has no 2025 row, unless the budget
+prints a dash for it (a reviewed list in the script).
+
+Money on the Results page follows one rule (`src/components/variants/shared/money/`,
+see [the concepts](docs/secretariat-results-concepts.md)): each programme with
+results shows its own 2025 expenditure; an office's money not split by
+programme shows once, on its own row; each financial allocation counts once,
+whatever the number of result cards. Priority-area headings have no money
+total. The budget browser (`?budget=1`) and the section panels show the total of
+each budget part and section, as Open UN prints them. Every amount is in US
+dollars: ITC's Swiss francs appear as their US dollar equivalent, never as
+CHF. Filtering cards does not change expenditure. A zero or missing row is
+"No reported expenditure", never "$0".
+
+Amounts link to Open UN (`SISTER_SITES.open` in `src/lib/sister-sites.ts`,
+`https://open.un.org`) at
+`/secretariat/programme-budget/?year=2025&stage=expenditure#regular-budget=<node id>`;
+Open reads the year and the stage from the URL and opens the panel of any node
+of its `budget-ppb-expenditure-2025.json`, so the node ids of the pinned file
+must be those of Open's deployed file (re-pin when Open UN changes it). Open
+does not restore the funding sources from the URL: it starts with the regular
+budget, so select RB, OA and XB there to match the figures shown here.
 
 Lower-level entity and subprogramme headings show counts from the live Mandate Registry
 `https://mandates.un.org/api/v1/programmes` response, snapshotted in
@@ -151,7 +166,10 @@ are recorded in the snapshot. The scope, the CEB join and the choice of each
 link (Mandates or this site) are in
 [docs/organization-scope.md](docs/organization-scope.md) and
 `docs/organization-scope.csv`, which the preparation script writes.
-Descriptions and available logos come from the UN System Chart. Logos the
+Names, descriptions and available logos come from the UN System Chart (a few
+descriptions corrected by hand in the preparation script); types of
+organization are the System Chart groups in Open UN's `entities.json`, with
+UNAIDS under the Economic and Social Council by hand. Logos the
 System Chart does not have were researched and saved under
 `public/images/org-logos/`, each with its source, licence or terms and date in
 `data/sources/org-logos.json` (ready to go into the System Chart Airtable);
@@ -159,12 +177,15 @@ organizations without any logo show their acronym. The earlier `data/systemchart
 is retained as an input for its cleaned strategic plan and results framework
 links.
 
-An organization is listed under each Goal on which it reports CEB
-expenditure. The UN Secretariat card adds the CEB rows of UNODC and
+An organization is listed under each Goal for which it reports an amount to
+CEB: expenditure, or budget for the seven organizations that report by Goal
+as budget (ILO, IOM, ITU, UNCDF, WFP, WIPO, WMO; `goalAmounts` in the
+snapshot). An organization with the same largest amount on two or more Goals
+has no main Goal. The UN Secretariat card adds the CEB rows of UNODC and
 Peacekeeping Operations (Peacekeeping has no card of its own, as on
-Mandates). The regional commissions, UNCTAD, ITC and UNIDIR have no CEB row of
-their own (their spending is in the UN Secretariat row); IMF, the World Bank
-and UNRISD are not in the CEB data. CEB rows of organizations that are not on
+Mandates). The regional commissions, UNCTAD, UNIDIR and UNRISD have no CEB row
+of their own (their spending is in the UN Secretariat row); IMF and the World
+Bank are not in the CEB data. ITC has its own CEB row. CEB rows of organizations that are not on
 the Mandates list (UNFCCC, UNCCD, IARC, PAHO, UNITAID, IRMCT) have no card
 (`removed` in the snapshot); their expenditure stays in the system and Goal
 totals. Grouping the Goals by the five Ps (`?pillars=1`) is in the extended
@@ -184,31 +205,36 @@ to UN INFO, Open UN and UNSDG.
 The standalone Evaluations view is disabled: it has no public route, navigation
 item or mounted component. Its implementation in
 `src/components/SystemEvaluations.tsx` and supporting resources/data remain
-available for future use. Evaluation links within country-framework sidebars
-remain part of those frameworks.
-Country-framework sidebars list all available verified
-reports, grouped by the country's latest framework and previous periods, with
-cover-preview placeholders. Financial period selection does not hide reports.
-They also link to the complete UNSDG listing.
-Discovery and period-matching evidence are described in `docs/uninfo-methodology.md`.
-The country map uses pale framework-coverage shading with proportional
-blue expenditure circles styled after Open UN, using the same colours for single
-and shared frameworks. Each circle shows reported expenditure
-for calendar 2025; hover to see the annual USD amount. Shared country-team
-workspaces have one joint circle rather than duplicated country totals. The page
-no longer compares UN INFO expenditure with all UN system expenditure (owner,
-10 Dec 2026); the payload keeps those values (see `docs/uninfo-methodology.md`).
-`python/09-fetch_uninfo_annual.py --years 2025` refreshes the annual raw
-observations; `python/11-export_uninfo_annual.py --year 2025` creates
-`public/data/uninfo/annual-expenditure-2025.json`. The CEB function input is kept
-at `data/system-function-expenditure-2025.json`; the published country-team
-benchmark is in `data/un-country-team-spending.json`. See `docs/uninfo-methodology.md`
-for source definitions, the annual processing commands and coverage limitations.
-Country sidebars focus on expenditure for the selected framework period. A
-country/shared-framework overview and every strategic priority, outcome and
-output retain their headline expenditure figures and bars, without detailed
-financial breakdowns. Missing metrics remain unreported. All money on the system page uses
-`formatBudget` from `@un-eosg/ui/format-budget`, matching Open UN.
+available for future use.
+
+**Country teams** (`/system/country-teams/`) shows, on the public profile, one
+view: a map of the countries and territories with a UN country team plan on
+UN INFO (one colour; stripes for a plan for several countries, the Caribbean
+and the Pacific), region chips, a country search and a side panel per
+country. The panel gives the plan's kind and years (and says when the latest
+plan has ended and UN INFO publishes no later one), the period choice, the
+places where the team reports its results (UN INFO, UNSDG, the team website),
+a small preview of the framework (priorities, outcomes, output counts) and a
+link to the plan on UN INFO. The page shows no money (owner, 15 Dec 2026);
+the indicator cards ("Full detail") and the evaluation links are on the
+`extended` profile only. The data is the plan snapshot in
+`data/uninfo/plans/raw/` (`python/08-fetch_uninfo.py`), exported by
+`python/10-export_uninfo_json.py` to `public/data/uninfo/plans/`. A UN INFO
+workspace can list more countries than its plan is for (one Resident
+Coordinator for Mauritius and Seychelles, or for Malaysia, Brunei Darussalam
+and Singapore); `data/uninfo/plan-scope.json` records, after review, the
+countries of each plan of such a workspace. Brunei Darussalam and Singapore
+have no plan of their own: the map and the search say that the team in
+Malaysia covers them, and they are not counted. Reporting links are in
+`src/components/country-teams/reporting-links.json`. See
+`docs/uninfo-methodology.md`.
+
+The annual UN INFO expenditure (`python/09-fetch_uninfo_annual.py --years 2025`,
+`python/11-export_uninfo_annual.py --year 2025`,
+`public/data/uninfo/annual-expenditure-2025.json`), the CEB function input
+(`data/system-function-expenditure-2025.json`) and the published country-team
+benchmark (`data/un-country-team-spending.json`) are kept but not shown; the
+download reads only the workspaces without a plan from the annual file.
 
 The Country teams main page also offers one card per published indicator across
 six frameworks: Kenya, Nepal, Ukraine, Afghanistan, Colombia and the shared
@@ -330,8 +356,9 @@ funding sources.
 Beneficiary filtering uses `data/oict-result-tags-2027.json`. The overview bars
 count a result under each of its beneficiaries; those counts must not be summed
 as a unique total. The achievements hierarchy displays each matching result
-once. Results without imported beneficiary tags remain available through the
-Unclassified beneficiary filter.
+once. Results without a beneficiary group after the reviewed corrections (two,
+see `docs/result-location-tags.md`) remain available through the "No
+beneficiary tag" filter (`?for=none`).
 
 Reviewed corrections to these tags live in `data/result-tag-overrides.json`;
 `src/lib/tagged-budget-results.ts` applies them at load time and the raw tag
@@ -553,7 +580,11 @@ choropleth map and country names from Open UN. The bundled [UNDP basemap](https:
 is distributed under its [MIT license](public/data/world-map.LICENSE.txt).
 To rebuild the location lookup as well, pass the Open UN
 `public/data/geographic-expenses-2025.json` export and an ISO 3166-1 JSON file
-from the `iso-codes` package as the two arguments.
+from the `iso-codes` package as the two arguments. Either way the script
+applies the UN names of `scripts/lib/un-location-names.mjs` (Türkiye, Taiwan
+Province of China, Netherlands (Kingdom of the) …), so every view of a place
+uses one name; then run `node scripts/build-card-world-dots.mjs` for the
+cards. A set of places with a territory reads "countries and territories".
 
 ## Checks and publishing
 

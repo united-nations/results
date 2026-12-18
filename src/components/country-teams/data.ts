@@ -7,7 +7,9 @@ import type {
 
 /* ---------- UN place names ---------- */
 
-// UN INFO uses ISO-style names. Show the UN M49 names instead.
+// UN INFO uses ISO-style names. Show the UN M49 names instead (as the
+// rest of the site and the map do; "occupied Palestinian territory" is the
+// name of the UN INFO workspace, the M49 name is "State of Palestine").
 const unNames: Record<string, string> = {
   "Anguilla (United Kingdom)": "Anguilla",
   "Bolivia, Plurinational State of": "Bolivia (Plurinational State of)",
@@ -19,6 +21,7 @@ const unNames: Record<string, string> = {
   "Micronesia, Federated States of": "Micronesia (Federated States of)",
   "Moldova, Republic of": "Republic of Moldova",
   "North Macedonia, Republic of": "North Macedonia",
+  "occupied Palestinian territory": "State of Palestine",
   "Tanzania, United Republic of": "United Republic of Tanzania",
   Turkiye: "Türkiye",
   "Venezuela, Bolivarian Republic of": "Venezuela (Bolivarian Republic of)",
@@ -27,6 +30,38 @@ const unNames: Record<string, string> = {
 
 export function unName(name: string) {
   return unNames[name] ?? name;
+}
+
+/* UN style puts "the" before these names ("the UN team in the
+ * Philippines"); the names as unName() gives them. */
+const withArticle = new Set([
+  "Bahamas",
+  "British Virgin Islands",
+  "Cayman Islands",
+  "Central African Republic",
+  "Comoros",
+  "Congo",
+  "Cook Islands",
+  "Democratic Republic of the Congo",
+  "Dominican Republic",
+  "Gambia",
+  "Lao People's Democratic Republic",
+  "Maldives",
+  "Marshall Islands",
+  "Niger",
+  "Philippines",
+  "Republic of Moldova",
+  "Solomon Islands",
+  "State of Palestine",
+  "Syrian Arab Republic",
+  "Turks and Caicos Islands",
+  "United Republic of Tanzania",
+]);
+
+/** A UN place name in a sentence: "the Philippines", "Kenya". `start`:
+ * at the start of a sentence ("The Philippines"). */
+export function inSentence(name: string, start = false) {
+  return withArticle.has(name) ? `${start ? "The" : "the"} ${name}` : name;
 }
 
 /** The manifest with UN place names. */
@@ -85,9 +120,15 @@ export const regionFrames: Record<
 export const frameworkColor = "#6a889e";
 export const noFrameworkColor = "#e6e2da";
 
-/** The other countries and territories of a country's latest plan, when
- * that plan covers several (the Pacific, the Caribbean, Malaysia with
- * Brunei and Singapore). From the UN INFO plan list, not the money file. */
+/** The countries a plan is for: the reviewed plan scope, else (older
+ * manifests) the UN INFO workspace. */
+export function planCountries(plan: UninfoPlanSummary): string[] {
+  return plan.plan_countries ?? plan.workspace_countries ?? [];
+}
+
+/** The countries and territories of a country's latest plan, when that
+ * plan is for several (the Pacific, the Caribbean). From the UN INFO plan
+ * list and the reviewed plan scope, not the money file. */
 export function sharedPlanOf(
   code: string,
   manifest: UninfoManifest,
@@ -129,15 +170,23 @@ export function planYears(plan: UninfoPlanSummary) {
   return start === end ? start : `${start}–${end}`;
 }
 
+/** The year a plan ended, when it ended before `today` (YYYY-MM-DD; the
+ * reader's date on the page). */
+export function endedYear(
+  plan: UninfoPlanSummary,
+  today = new Date().toISOString().slice(0, 10),
+) {
+  return plan.end && plan.end < today ? plan.end.slice(0, 4) : null;
+}
+
 /** Labels of a country's period choice: the years, and where two plans
- * have the same years (Seychelles: its own plan and the one shared with
- * Mauritius), also whether the plan is shared. */
+ * have the same years, also whether the plan is shared. */
 export function periodLabels(plans: readonly UninfoPlanSummary[]) {
   const years = plans.map(planYears);
   return plans.map((plan, index) =>
     years.indexOf(years[index]) === years.lastIndexOf(years[index])
       ? years[index]
-      : `${years[index]} · ${(plan.workspace_countries?.length ?? 1) > 1 ? "shared plan" : "own plan"}`,
+      : `${years[index]} · ${planCountries(plan).length > 1 ? "shared plan" : "own plan"}`,
   );
 }
 
@@ -145,7 +194,11 @@ export function periodLabels(plans: readonly UninfoPlanSummary[]) {
 export function planKind(plan: UninfoPlanSummary) {
   const name = plan.name ?? "";
   if (/interim/i.test(name)) return "Interim Cooperation Framework";
-  if (/strategic framework/i.test(name)) return "UN Strategic Framework";
+  // Viet Nam's "One Strategic Framework for Sustainable Development
+  // Cooperation" is its Cooperation Framework; mission settings (AFG) have
+  // a UN Strategic Framework.
+  if (/strategic framework/i.test(name) && !/cooperation/i.test(name))
+    return "UN Strategic Framework";
   if (/transitional|transition/i.test(name)) return "Transitional Framework";
   if (
     /cooperation|cooperaci[oó]n|coop[ée]ration|UNSDCF|UNSCDF|\bCF\b/i.test(name)
@@ -158,6 +211,12 @@ export function planKind(plan: UninfoPlanSummary) {
   return "Results framework";
 }
 
+/* Kept in capitals when an all-capitals title is lowercased. */
+const acronyms = /\b(un|sdgs?|unsdcf|undaf|drr|hiv|aids)\b/gi;
+/* Proper names in the all-capitals titles of the plans; a test checks
+ * that no country name of the manifest is lowercased. */
+const properNames = ["Bhutan", "Aral Sea"];
+
 /** "OUTCOME 1.1: BY 2026, PEOPLE…" → "By 2026, people…". */
 export function displayTitle(text: string) {
   let title = text
@@ -166,11 +225,19 @@ export function displayTitle(text: string) {
     // Quote marks around a whole title are typing, not quotation.
     .replace(/^["“”'‘’](.*)["“”'‘’]$/u, "$1")
     .trim();
-  if (title === title.toLocaleUpperCase() && /\p{L}/u.test(title))
+  // All capitals, or nearly ("By 2028, BHUTAN HAS…").
+  const letters = title.match(/\p{L}/gu) ?? [];
+  const lower = letters.filter(
+    (letter) => letter !== letter.toLocaleUpperCase(),
+  ).length;
+  if (letters.length > 0 && lower <= Math.max(0, letters.length * 0.1 - 1)) {
     title = title
       .toLocaleLowerCase()
       .replace(/^\p{L}/u, (letter) => letter.toLocaleUpperCase())
-      .replace(/\b(un|sdg|sdgs)\b/gi, (word) => word.toUpperCase());
+      .replace(acronyms, (word) => word.toUpperCase());
+    for (const name of properNames)
+      title = title.replace(new RegExp(`\\b${name}\\b`, "giu"), name);
+  }
   return title;
 }
 

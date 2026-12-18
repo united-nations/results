@@ -1,0 +1,37 @@
+{
+  "about": "Reviewed scope of the UN INFO plans whose workspace lists several countries or territories. A UN INFO workspace is the country team's space: one Resident Coordinator can cover several countries (Mauritius and Seychelles; Malaysia, Brunei Darussalam and Singapore), and the workspace then lists them all, even when its plan is for one country. python/10-export_uninfo_json.py reads this file: 'countries' is 'workspace' (the plan is for every country of the workspace) or the ISO3 codes the plan is for. A workspace country outside the plan, with no plan of its own, is listed as 'covered' by the team. The export fails when a plan of a multi-country workspace is not listed here, or when 'workspace' no longer matches the workspace. Evidence: the names of the countries in the plan's priorities, outcomes and outputs (titles and descriptions, UN INFO snapshot of 17 Dec 2026).",
+  "reviewed": "2026-12-17",
+  "reviewedBy": "Claude Code agent (country-teams data review)",
+  "plans": {
+    "1031": {
+      "workspace": 252,
+      "countries": "workspace",
+      "reason": "Caribbean Multi-country Sustainable Development Framework 2017–2021: one framework for the 22 countries and territories of the Barbados, Jamaica and Trinidad and Tobago multi-country offices."
+    },
+    "1193": {
+      "workspace": 252,
+      "countries": "workspace",
+      "reason": "Caribbean Multi-country Sustainable Development Cooperation Framework 2022–2026: one framework for the 22 countries and territories of the workspace."
+    },
+    "1517": {
+      "workspace": 241,
+      "countries": "workspace",
+      "reason": "Pacific Sustainable Development Cooperation Framework 2023–2027: one framework for the 14 Pacific countries and territories of the workspace; its outcomes name Fiji, Kiribati, Tonga, Cook Islands, Nauru and others."
+    },
+    "2244": {
+      "workspace": 105,
+      "countries": ["MUS"],
+      "reason": "Mauritius Cooperation Framework 2024–2028: its outcomes name Mauritius 19 times and Seychelles never (\"By 2028, all people in Mauritius thrive…\"). Seychelles has its own plan 2245 (workspace 54)."
+    },
+    "1038": {
+      "workspace": 26,
+      "countries": ["MYS"],
+      "reason": "Malaysia Cooperation Framework 2021–2025: its priorities and outcomes name Malaysia 14 times, Brunei Darussalam and Singapore never. The UN country team in Malaysia also covers Brunei Darussalam and Singapore, which have no plan of their own on UN INFO."
+    },
+    "2674": {
+      "workspace": 26,
+      "countries": ["MYS"],
+      "reason": "Malaysia Cooperation Framework 2026–2030: its priorities and outcomes name Malaysia 23 times, Brunei Darussalam and Singapore never (\"By 2030, all people living in Malaysia…\")."
+    }
+  }
+}

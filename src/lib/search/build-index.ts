@@ -13,11 +13,13 @@
  * checks each one). A join that fails throws: a broken index must stop
  * the build, not show fewer records.
  */
+import { unName } from "@/components/country-teams/data";
 import { siteSections } from "@/components/site/sections";
 import { entities, plainName } from "@/components/system-orgs/model";
 import { slugify } from "@/components/variants/shared/sentence/sentence-filter";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { formatBudgetHeading } from "@/lib/budget-text";
+import { isDeliverableOffice } from "@/lib/deliverable-office";
 import { priorityAreaPhoto } from "@/lib/priority-area-context";
 import {
   budgetEdition,
@@ -73,11 +75,13 @@ const resultsTarget = (key: string, value: string): IndexTarget => [
 /** Common names of places with Secretariat results but no UN country
  * team, by their name in data/result-locations.json. */
 export const PLACE_COMMON_NAMES: Record<string, string[]> = {
-  "United Kingdom of Great Britain and Northern Ireland (the)": [
+  "United Kingdom of Great Britain and Northern Ireland": [
     "United Kingdom",
     "UK",
     "Britain",
   ],
+  "Netherlands (Kingdom of the)": ["Netherlands"],
+  "Taiwan Province of China": ["Taiwan"],
   "United States of America": ["United States", "USA", "US"],
   "Russian Federation": ["Russia"],
   "Republic of Korea": ["South Korea", "Korea"],
@@ -255,16 +259,7 @@ export function deliverableLabel(item: {
     : text;
 }
 
-/** True for an office; false for the other budget units that report
- * deliverables (isOffice in src/components/deliverable-variants/shared/
- * data.ts, a client module; tests/search.test.mjs checks both agree). */
-export function isDeliverableOffice(entity: { id: string }) {
-  return (
-    !entity.id.startsWith("source-") &&
-    entity.id !== "sectoral-advisory-services" &&
-    entity.id !== "regional-and-subregional-advisory-services"
-  );
-}
+export { isDeliverableOffice };
 
 /** The short name of the unit of a deliverable line: the office acronym,
  * or the budget section of another unit (their names are long, e.g.
@@ -363,18 +358,23 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
   }
   for (const [iso3, team] of Object.entries(teams)) {
     const iso2 = iso2ByIso3.get(iso3);
+    // The page's UN name; the UN INFO name and common names find it too.
+    const label = unName(team.name);
+    const aliases = [team.name, ...(COMMON_NAMES[team.name] ?? [])].filter(
+      (name, index, all) => name !== label && all.indexOf(name) === index,
+    );
     records.push({
       id: `country:${iso3}`,
       type: "country",
-      label: team.name,
+      label,
       code: iso3,
-      aliases: COMMON_NAMES[team.name],
+      aliases: aliases.length ? aliases : undefined,
       context: ["UN country team", iso2 && resultsLine(iso2)]
         .filter(Boolean)
         .join(" · "),
       targets: [
         [COUNTRIES, "country", iso3, "Country team"],
-        ...(iso2 ? resultsIn(iso2, team.name) : []),
+        ...(iso2 ? resultsIn(iso2, label) : []),
       ],
     });
   }
@@ -395,6 +395,36 @@ function placeRecords(rows: readonly Row[]): SearchRecord[] {
       context: resultsLine(code)!,
       targets: resultsIn(code, name),
     });
+  }
+  // Brunei Darussalam and Singapore: no plan of their own; the team in
+  // Malaysia covers them. Their search entry also opens that team.
+  const covered = (countryManifest.covered ?? {}) as Record<
+    string,
+    { name: string; covered_by: string[] }
+  >;
+  for (const [iso3, place] of Object.entries(covered)) {
+    const name = unName(place.name);
+    const teamTargets = place.covered_by.map((code): IndexTarget => [
+      COUNTRIES,
+      "country",
+      code,
+      `UN country team in ${unName(teams[code]?.name ?? code)}`,
+    ]);
+    const record = records.find(
+      (entry) => entry.type === "country" && entry.code === iso3,
+    );
+    if (record) {
+      record.targets.push(...teamTargets);
+      record.context = `${record.context} · covered by the UN country team in ${place.covered_by.map((code) => unName(teams[code]?.name ?? code)).join(" and ")}`;
+    } else
+      records.push({
+        id: `country:${iso3}`,
+        type: "country",
+        label: name,
+        code: iso3,
+        context: "No plan of its own on UN INFO",
+        targets: teamTargets,
+      });
   }
   // A typo guard: each name is a place name of the result tags (it is
   // used only where the place has results and no country team).

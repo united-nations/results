@@ -1,7 +1,8 @@
 // ITC's Swiss francs (owner decision, money option A): the expenditure
-// data (Open UN b53340e) holds the US dollar equivalent at the UN budget
-// rate in `amount`; the site shows it as US dollars and never converts
-// again. ITC stays about $163.9 million; no money text is NaN.
+// data (Open UN 0594235) holds the US dollar equivalent in `amount`, at the
+// rate the budget applies to 2025 expenditure (0.8322, A/81/6 (Sect. 13),
+// table 13.5, footnote a); the site shows it as US dollars and never
+// converts again. ITC is about $154 million; no money text is NaN.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -18,18 +19,18 @@ test("ITC: one US dollar amount, the francs converted once", () => {
   const itc = budget.entities["itc|section:13"];
   assert.deepEqual(itc.chf, {
     amount: 109410100,
-    usdEquivalent: 141411529.02,
-    chfPerUsd: 0.7737,
-    rateYear: 2026,
+    usdEquivalent: 131470920.45,
+    chfPerUsd: 0.8322,
+    rateYear: 2025,
   });
   const money = M.allocationMoney(itc);
-  assert.equal(Math.round(money.usd), 163911629);
+  assert.equal(Math.round(money.usd), 153971020);
   assert.equal(
     Math.round(money.voluntary),
     Math.round(itc.values.extrabudgetary),
   );
   assert.equal(money.chf, 0);
-  assert.equal(F.formatMoneyOn(money), "$163.9M");
+  assert.equal(F.formatMoneyOn(money), "$154M");
   // Open UN style: the US dollar part and the printed francs.
   assert.match(
     S.formatExpenditure(itc.amount, itc.chf),
@@ -38,7 +39,7 @@ test("ITC: one US dollar amount, the francs converted once", () => {
   // Section 13 has the same amount.
   assert.equal(
     Math.round(M.allocationMoney(budget.sections["section:13"]).usd),
-    163911629,
+    153971020,
   );
 });
 

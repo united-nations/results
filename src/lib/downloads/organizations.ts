@@ -119,7 +119,7 @@ export function fullValue(value: number | null, printed: string) {
 }
 
 /** Source and version of the organization list (data/system-entities.json). */
-const organizationsSource = `Organizations: the UN System organizations of the Mandate Registry (${snapshot.mandatesSource}), with their type from the UN System Chart (${snapshot.chartSource}) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md).`;
+const organizationsSource = `Organizations: the UN System organizations of the Mandate Registry (${snapshot.mandatesSource}), with their names from the UN System Chart (${snapshot.chartSource}), their type as Open UN lists the System Chart groups (${snapshot.metadataSource}; UNAIDS by hand, as in the System Chart) and their links from the Mandate Registry or this website (rule: docs/organization-scope.md).`;
 const organizationsVersion = `Mandate Registry list of ${snapshot.mandatesDate}`;
 const secretariatNote =
   "“UN Secretariat” includes peacekeeping operations and UNODC. The UN Secretariat downloads use the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own rows here) and leaves out peacekeeping.";
@@ -265,7 +265,7 @@ export function systemOrganizationResultsSet(): DownloadSet {
             "category",
             "Category",
             "text",
-            "Type of organization in the UN System (UN System Chart).",
+            "Type of organization in the UN System (the UN System Chart groups, as Open UN lists them).",
           ),
           column("website", "Website", "url", "The organization's website."),
           column(
@@ -296,7 +296,7 @@ export function systemOrganizationResultsSet(): DownloadSet {
             "linkSources",
             "Link sources",
             "text",
-            "Where each link comes from: the Mandate Registry, or this website (links it had before, the annual reports checked by hand). The rule: docs/organization-scope.md in the website's repository.",
+            "Where each link comes from: the Mandate Registry, or this website (links it had before, links and annual reports checked by hand). The rule: docs/organization-scope.md in the website's repository.",
           ),
           column(
             "results",

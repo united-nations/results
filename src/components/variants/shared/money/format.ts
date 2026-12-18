@@ -2,7 +2,7 @@ import { formatBudget } from "@un-eosg/ui/format-budget";
 import { chfBudgetRate } from "./chf-rate";
 import { chfOf, moneyValue, type Money, type MoneyBasis } from "./money";
 
-/** "$12.3M". Money is in US dollars (ITC's francs are converted at the UN budget rate); a CHF part shows only if a caller passes francs. */
+/** "$12.3M". Money is in US dollars (ITC's francs are converted at the rate of the budget document); a CHF part shows only if a caller passes francs. */
 export function formatMoney(usd: number, chf = 0) {
   if (chf <= 0) return formatBudget(usd);
   const francs = `CHF ${formatBudget(chf).replace("$", "")}`;
@@ -68,4 +68,4 @@ export const filteredMoneyNote =
 const rate = chfBudgetRate();
 
 /** Say this where ITC money appears. */
-export const chfNote = `ITC reports in Swiss francs; converted at the UN budget rate (CHF ${rate.chfPerUsd} per US dollar, ${rate.symbol}).`;
+export const chfNote = `ITC reports in Swiss francs; converted at the rate the budget applies to 2025 spending (CHF ${rate.chfPerUsd} per US dollar, ${rate.symbol}).`;

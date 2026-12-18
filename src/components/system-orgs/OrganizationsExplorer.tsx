@@ -67,6 +67,12 @@ function useUrlState() {
 
 const sectionId = (group: Group) => `orgs-${group.id}`;
 
+/** Organizations whose CEB amounts by Goal are budget, not expenditure
+ * (About this page). */
+const budgetByGoal = entities
+  .filter((entity) => entity.goalAmounts === "budget")
+  .map((entity) => entity.code);
+
 /** Organizations without their own CEB row (About this page). */
 const withoutCebRow = {
   secretariat: entities
@@ -428,16 +434,20 @@ function Explorer({
           </li>
           <li>
             An organization is listed under a Sustainable Development Goal when
-            it reports work on that Goal in its {year} expenditure data to the
-            UN System Chief Executives Board (CEB). The order is by expenditure,
-            largest first, from the same CEB data: under a Goal, the expenditure
-            on that Goal; in a type of organization, the total {year}{" "}
-            expenditure. A search across all organizations lists A–Z; a search
-            under a Goal keeps the Goal order. The page shows no amounts.{" "}
+            its {year} data to the UN System Chief Executives Board (CEB) has an
+            amount for that Goal: expenditure, or for {budgetByGoal.join(", ")}{" "}
+            budget, which is how they report to CEB by Goal. Amounts under USD
+            100,000 that are also under 0.5% of the organization&apos;s amounts
+            for all 17 Goals are left out. The order is by these amounts,
+            largest first: under a Goal, the amount for that Goal; in a type of
+            organization, the total {year} expenditure. A search across all
+            organizations lists A–Z; a search under a Goal keeps the Goal order.
+            The page shows no amounts.{" "}
             {showResults &&
               "Under a Goal, a card shows a result tagged with that Goal when there is one; an AI model assigned most of these Goal tags. "}
             The colour of the dot in the side panel header is the Goal with the
-            largest amount in the same data. The amounts are on{" "}
+            largest amount in the same data; it is grey when two or more Goals
+            share the largest amount. The amounts are on{" "}
             <a href={openGoalsUrl(year)} target="_blank" rel="noreferrer">
               Open UN
             </a>
@@ -467,12 +477,15 @@ function Explorer({
             organization.
           </li>
           <li>
-            Types of organization, descriptions and most logos come from the{" "}
+            Names, descriptions and most logos come from the{" "}
             <a href={systemChartUrl} target="_blank" rel="noreferrer">
               UN System Chart
             </a>
-            ; other logos from the organizations’ websites or Wikimedia Commons,
-            each with its source and terms recorded. Goal artwork from the{" "}
+            , a few descriptions corrected by hand; other logos from the
+            organizations’ websites or Wikimedia Commons, each with its source
+            and terms recorded. Types of organization are the System Chart
+            groups as Open UN lists them; UNAIDS is under the Economic and
+            Social Council, as in the System Chart. Goal artwork from the{" "}
             <a href={snapshot.iconsSource} target="_blank" rel="noreferrer">
               United Nations
             </a>

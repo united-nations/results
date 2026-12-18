@@ -1,62 +1,118 @@
 # UN INFO processing
 
-The country map lists every country or area with a published Cooperation Framework
-or UNDAF results hierarchy. Opening a country selects the most recent published
-plan overlapping the map's reporting year (2025), or the latest plan if none
-overlaps. Available plans are
-ordered by its actual start date, end date and source plan ID. The sidebar offers
-that country's available plan spans using the shared period selector.
+## What the public site shows
 
-## Plan periods and finances
+`/system/country-teams/` (public profile) has one view: the map, the region
+chips, a country search and a side panel per country. No money is shown
+(owner, 15 Dec 2026).
+
+- **Map.** One colour for each country or territory with a published
+  Cooperation Framework or UNDAF results hierarchy on UN INFO; stripes for a
+  plan for several countries (the Caribbean, 22; the Pacific, 14). The
+  tooltip (hover) gives the plan kind and years, and says when the latest
+  plan has ended. Brunei Darussalam and Singapore are drawn without a plan;
+  their tooltip says that the UN country team in Malaysia covers them.
+- **Figures.** The countries and territories with a plan (155 in the
+  17 Dec 2026 snapshot) and the distinct latest plans (121). The home page
+  shows the same two numbers.
+- **Side panel.** Opening a country selects its latest plan
+  (`latest_plan_id`: latest start date, then end date, then plan ID), not the
+  plan of a reporting year. The meta line gives the plan kind, its years,
+  "shared with N other countries and territories" for a multi-country plan,
+  and "Ended 2025; UN INFO publishes no later plan" when the latest plan has
+  ended (the reader's date). A period toggle offers the country's other
+  plans; the labels give years only (Ethiopia's July–June plans read
+  "2025–2030"), and two plans with the same years also say "own plan" or
+  "shared plan". The panel lists where the team reports (UN INFO, UNSDG, the
+  team website: `src/components/country-teams/reporting-links.json`), a
+  preview of the framework (priorities, outcomes, output counts) and a link
+  to the plan on UN INFO.
+- **Titles.** Fully or nearly fully uppercase source titles show in sentence
+  case; UN, SDG, UNSDCF, UNDAF, DRR, HIV, AIDS and the place names in
+  `properNames` (`src/components/country-teams/data.ts`) keep their case. A
+  test checks that no country name of the manifest is lowercased.
+- **Names.** UN INFO uses ISO-style names; the page, the search and the
+  download use UN M49 names (`unName()`), e.g. "Türkiye", "Kosovo (under
+  UNSC resolution 1244)", "State of Palestine" (UN INFO: "occupied
+  Palestinian territory"). The header search keeps the UN INFO names as
+  aliases.
+- **Download** (`un-country-teams-2025.*`): one row per country with its
+  latest plan, its years, its status on the retrieval date ("Current",
+  "Ended 2025"), the UN INFO workspace, the number of countries the plan is
+  for, and the reporting links.
+
+The indicator cards ("Full detail") and the evaluation links are on the
+`extended` profile only; `scripts/prune-site-variant.mjs` removes their files
+(`results/<id>.json`, `evaluations.json`) and the old year folders from the
+public export.
+
+## Plan scope: workspace countries and plan countries
+
+A UN INFO workspace is the space of a country team. One Resident Coordinator
+can cover several countries, and the workspace then lists them all, even when
+its plan is for one of them: workspace 105 lists Mauritius and Seychelles
+(Seychelles has its own plan 2245 in workspace 54), workspace 26 lists
+Malaysia, Brunei Darussalam and Singapore. The plans of these workspaces name
+only Mauritius and Malaysia.
+
+`data/uninfo/plan-scope.json` records, after review, the countries of every
+plan of a multi-country workspace: `"workspace"` (all its countries: the
+Caribbean plans 1031 and 1193, the Pacific plan 1517) or a list of ISO3 codes
+(2244: MUS; 1038 and 2674: MYS), with the evidence. The exporter fails when a
+plan of a multi-country workspace has no entry, so a new plan in such a
+workspace needs a review. The manifest keeps both lists per plan
+(`workspace_countries`, `plan_countries`); a country gets only the plans it is
+in. Workspace countries outside the plan with no plan of their own go to
+`covered` (BRN, SGP, `covered_by: ["MYS"]`); they are not counted as
+countries with a plan.
+
+## Plan periods
 
 Framework periods vary by country. Ethiopia's published plans span July 2020–June
 2025 and July 2025–June 2030. Kenya has a July 2022–June 2027 plan, while Nepal's
-2023–2027 plan uses calendar years. Mid-year dates remain visible in selector
-labels. If two published source plans have the same date span, their IDs
-disambiguate the options.
+2023–2027 plan uses calendar years. Available plans are ordered by their
+actual start date, end date and source plan ID. Some plan names give other
+years than the plan's dates (Togo 1953 and Lebanon 1496: "2023-2026", dates
+2023–2027); the site shows the dates.
 
+## Freshness
+
+The snapshot was retrieved on 17 December 2026 (`provenance.json`, the
+manifest's `retrieved_at`, the download's source line). Compared with the
+17 November 2026 snapshot: Uruguay's 2026–2030 plan (2687, published
+8 December 2026) was added, and Iran's plan 1530 now ends in 2029 (was 2027).
+Re-run the fetch and the export before a release; the fetch makes about 870
+read-only requests (11 minutes with 4 workers).
+
+UN INFO does not hold every current framework: Paraguay (2025–2029) and
+Argentina (2026–2030) announce newer frameworks on their team websites than
+the latest plan on UN INFO. The site says "ended" rather than guessing.
+
+## Finances (kept in the data, not shown)
+
+The site showed money until 15 December 2026; the data and scripts remain.
 Financial requests use explicit `planIds` and include all reported financial
 years for the selected plan. The API's `workspaceIds` parameter otherwise
 selects its newest plan, which can hide an older plan's financial observations.
-Each framework row shows expenditure in USD, with an expenditure-only tooltip.
-The country/shared-framework overview and every hierarchy item retain headline
-expenditure figures and bars; entity and required/available/spent breakdowns are
-omitted from the sidebar. Parent and child hierarchy finances overlap.
+Parent and child hierarchy finances overlap. The plan payloads
+(`public/data/uninfo/plans/<id>.json`, read by the side panel for the
+framework) still carry `resources`, `agencies` and `projects`; the page's
+embedded manifest drops the plans' `expenditure`.
 
-## Expenditure circles
-
-The map overlays expenditure circles using Open UN's circle styling: translucent
-blue fill, solid blue outlines and circle area proportional to USD expenditure.
-A $1 billion reference circle has a 12px radius at the initial zoom. The country
-fill is pale blue for all available frameworks, and all expenditure circles use
-UN Blue. Shared and single-country frameworks use the same visual treatment.
-Circles counter-scale map zoom completely to keep
-their screen sizes consistent with the fixed expenditure-size legend.
-The initial map scale is capped at 0.9 to leave space for the shared
-Pacific marker near the date line; the earlier enlarged view could clip it.
-
-The map uses calendar-year **2025** expenditure, rather than full-plan figures.
+The former map circles used calendar-year **2025** expenditure.
 `python/09-fetch_uninfo_annual.py` explicitly binds finance requests to published
 plan IDs active in the selected year and passes `financeYears`. The annual
 country-team workspace totals sum reported `Total Expenditure` across all SDG
-groups, including the unclassified group. These groups are not added to the
-separate framework hierarchy or project totals. There is no full-period fallback.
-
-`python/11-export_uninfo_annual.py` prepares the map payload (and the values of the former comparison) at
+groups, including the unclassified group.
+`python/11-export_uninfo_annual.py` prepares
 `public/data/uninfo/annual-expenditure-2025.json`, with the exact source query,
 year, retrieval time and reconciliation values. The 2025 global UN INFO amount
 is $15,521,335,435.275 before display rounding; it matches the sum of unique
-workspace totals. A country with missing annual observations remains null.
-Zero, negative or absent expenditure produces no circle; frameworks remain
-selectable. Shared multi-country workspaces produce one circle, positioned at
-the spherical mean of their displayed member-country coordinates. Tooltips label
-shared totals as such, rather than inventing country allocations.
-
-The selected sidebar continues to show full-plan framework figures, with a
-visible note distinguishing those figures from the annual map. The manifest
-also retains full-period expenditure summaries: these sum a non-overlapping
-framework finance frontier, using a parent's reported expenditure when present
-and descending only when it is absent. They are not used for map circles.
+workspace totals. The download uses this file only for the workspaces that
+have no published plan (PRK, ARE, KWT, MMR, NIC). The manifest also retains
+full-period expenditure summaries: these sum a non-overlapping framework
+finance frontier, using a parent's reported expenditure when present and
+descending only when it is absent.
 
 ## Scope comparison
 
@@ -121,13 +177,7 @@ the gap. CEB also includes humanitarian, regional and global activities. The
 difference cannot be assigned wholly to headquarters costs or unreported work.
 Definitions, percentages and sources stay inside the chart's collapsed expander.
 
-The sidebar presents the results hierarchy. Fully uppercase source
-titles display in title case. Expanded items show full descriptions before
-child items, aligned with the parent title text. Numbered badges show their
-strategic priority, outcome or output type. Shared workspace member
-countries are identified in the sidebar.
-
-## Entity finance breakdowns
+## Entity finance breakdowns (not shown)
 
 All system-page amounts use `formatBudget` from `@un-eosg/ui/format-budget`, the
 same formatter used by Open UN. It rounds compact USD amounts consistently and
@@ -157,11 +207,8 @@ python3 python/10-export_uninfo_json.py
 The fetcher requires curl and uses public, read-only API requests. Its stored
 scope and retrieval time identify the explicitly requested plan IDs. Omitting
 `--plan-ids` requests all published plans and can take substantially longer.
-Plan period selection and full-period scope remain explicit in the sidebar;
-the map still shows the separate 2025 annual workspace totals. Absent financial
-observations display as unreported rather than fabricated zeroes. An actual
-disagreement between entity allocations and the reported aggregate is displayed
-inside the entity expander; amounts are never prorated to force reconciliation.
+Absent financial observations stay unreported rather than fabricated zeroes;
+amounts are never prorated to force reconciliation.
 
 ## Fetch and process
 
@@ -184,11 +231,15 @@ The source snapshot in `data/uninfo/plans/raw/` retains framework IDs, parent
 and plan links, complete titles, descriptions and dates, plus financial responses.
 The exporter writes one payload per
 source plan in `public/data/uninfo/plans/<id>.json` and creates
-`public/data/uninfo/plans/manifest.json` with country membership, available
-plans, plan expenditure totals, workspace member names and the latest plan IDs. Countries sharing a framework read the same
-plan payload. Previous year-indexed files remain historical snapshots.
-The sidebar uses the plan-based dataset; annual map figures come from the
-separately year-filtered snapshot in `data/uninfo/raw/2025/`.
+`public/data/uninfo/plans/manifest.json` with the retrieval date, country
+membership (from the reviewed plan scope, `data/uninfo/plan-scope.json`),
+available plans, plan expenditure totals, workspace and plan countries, the
+countries covered by a team without a plan of their own, and the latest plan
+IDs. Countries sharing a framework read the same plan payload. The
+year-indexed folders `public/data/uninfo/2022…2026/` are historical snapshots
+that no page reads; the export drops them. After a new export, re-run
+`node scripts/export-unct-evaluations.mjs` (the evaluation index follows the
+latest plans) and `node scripts/write-downloads-manifest.mjs`.
 
 Source IDs establish framework identity. Duplicate dated descriptions of a source
 ID retain the latest end date when parents, codes and financial observations
@@ -197,7 +248,7 @@ outcomes and outputs retain their null parent and actual level. Regression
 checks verify every exported identity, description, parent, finance join and
 country-to-plan relationship, including its basemap representation.
 
-## Country-framework evaluation links
+## Country-framework evaluation links (extended profile only)
 
 The UNSDG [country-team evaluation listing](https://unsdg.un.org/resources/unct-key-documents?f%5B0%5D=country_document_type_api:Eval&page=0)
 is a separate document source. The 20 November 2026 discovery snapshot covers
@@ -241,9 +292,9 @@ Inspect each report's actual title, document type and evaluated cycle before
 updating the source evidence and public link index. Unavailable or ambiguous
 documents stay unresolved rather than acquiring a country-only match.
 
-## Shared UI
+## Shared UI (the former financial sidebar)
 
-The sidebar uses `FinancialDetailPanel`, the shared
+The former sidebar used `FinancialDetailPanel`, the shared
 `FinancialPanelPeriodSelector`, drawer controls, `FinancialBreakdownRow` and
 financial comparison rows from `@un-eosg/ui`. The existing year-selector API delegates to
 the same selector. Its background uses Results' neutral `secondary` token.
@@ -320,7 +371,7 @@ references. [UN INFO API documentation](https://api.uninfo.org/docs),
 [Afghanistan public plan](https://api.uninfo.org/v1.0/plan/public/1945),
 [Georgia public plan](https://api.uninfo.org/v1.0/plan/public/774).
 
-## Multi-framework result-card coverage
+## Multi-framework result-card coverage (extended profile only)
 
 `public/data/uninfo/results/manifest.json` indexes six complete published
 indicator exports: Kenya (1488, 87 indicators), Nepal (1539, 87), Ukraine

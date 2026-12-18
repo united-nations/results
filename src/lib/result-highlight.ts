@@ -1123,12 +1123,31 @@ export function firstTitleFacts(result: BudgetResult): BudgetResult {
   };
 }
 
+/** A figure that a reviewed source note says disagrees with the text
+ * (Figure 17.II prints 57 as the 2025 actual, para. 17.29 says 14 per cent
+ * against a target of 57, and A/80/6 (Sect. 17), figure 17.III, printed 57
+ * as the 2025 plan) is never the key figure: the card would headline a
+ * value the budget's own text contradicts. The panel still shows the
+ * figure as printed, with the note. */
+function withoutDisputedFigures(result: BudgetResult): BudgetResult {
+  const disputed = new Set(
+    (result.sourceNotes ?? [])
+      .filter((note) => note.kind === "source_inconsistency")
+      .map((note) => note.figure),
+  );
+  if (!disputed.size) return result;
+  return {
+    ...result,
+    figures: result.figures.filter((figure) => !disputed.has(figure.label)),
+  };
+}
+
 export function resultHighlight(
   result: BudgetResult,
   kind: "performance" | "planned",
   edition: number,
 ): ResultHighlight | undefined {
-  const own = firstTitleFacts(result);
+  const own = withoutDisputedFigures(firstTitleFacts(result));
   return (
     figureHighlight(own, edition - 2) ?? statementHighlight(own, kind, edition)
   );

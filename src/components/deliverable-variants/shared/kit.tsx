@@ -706,8 +706,8 @@ export function NarrativeRows({
   );
 }
 
-/** How the output totals relate, the same line in d1 and d4: "3,059 have a
- * number; 2,442 report both plan and result". */
+/** How the output totals relate, the same line in d1 and d4: "3,019 have a
+ * number; 2,405 report both plan and result". */
 export function countsLine(rows: Deliverable[]) {
   const numeric = rows.filter((row) => row.kind === "numeric");
   const both = delivery2025(numeric).lines;

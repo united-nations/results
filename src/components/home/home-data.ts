@@ -3,6 +3,8 @@
 // receives only the figures and a few featured results.
 import { resultTitles } from "../variants/shared/card/describe";
 import { formatBudgetHeading } from "@/lib/budget-text";
+import { contributesToGoal } from "@/lib/goal-floor";
+import { isDeliverableOffice } from "@/lib/deliverable-office";
 import { indexedBudgetResults } from "@/lib/budget-result-index";
 import { m49CountryRegions } from "@/lib/m49-regions";
 import { priorityAreaColors } from "@/lib/priority-area-colors";
@@ -225,11 +227,9 @@ export function homeData() {
       number: goal.number,
       name: goal.name,
       spending: goal.spending,
-      // Organizations with 2025 spending on this Goal (CEB).
-      organizations: systemEntities.entities.filter(
-        (entity) =>
-          (entity.sdgSpending as Record<string, number>)[String(goal.number)] >
-          0,
+      // Organizations listed under this Goal (CEB 2025, goal-floor.ts).
+      organizations: systemEntities.entities.filter((entity) =>
+        contributesToGoal(entity.sdgSpending, goal.number),
       ).length,
     }))
     .sort((a, b) => a.number - b.number);
@@ -244,14 +244,15 @@ export function homeData() {
       // "Achieved in 2025" gives the same.
       achieved: counts.achieved,
       // Offices, departments and missions that report results or
-      // deliverables. Deliverable groups without an office of their own
-      // (ids "source-…": cross-cutting tables, special political missions
-      // as a group) are not offices and are left out.
+      // deliverables. Budget units that are not offices (the two Section 23
+      // units of technical cooperation, unnamed source units) are left out,
+      // as on the Deliverables page.
       offices: new Set([
         ...counts.entities,
         ...deliverables.records
-          .map((record) => record.entity.id)
-          .filter((id) => !id.startsWith("source-")),
+          .map((record) => record.entity)
+          .filter(isDeliverableOffice)
+          .map((entity) => entity.id),
       ]).size,
       deliverables: deliverables.records.length,
       money: { year: secretariatBudget.year, ...money },

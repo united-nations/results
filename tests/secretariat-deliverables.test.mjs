@@ -109,7 +109,9 @@ test("human-rights attribution and component distinctions survive the deliverabl
   const components = data.records.filter(
     (item) => item.sourceLevel === "component",
   );
-  assert.equal(components.length, 314);
+  // 310 since December 2026: two printed subtotals (29A.27, 29B.16) and two
+  // "Administration:" headings (29A.17, 29A.31) are no longer leaves.
+  assert.equal(components.length, 310);
   assert.ok(
     components.every(
       (item) =>

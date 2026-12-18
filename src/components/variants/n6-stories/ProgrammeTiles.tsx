@@ -9,7 +9,13 @@ import {
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProgrammeUnit } from "../shared/units";
-import { unitDisplayName, type OfficeRest, type RestRow } from "./model";
+import {
+  isTechnicalCooperation,
+  technicalCooperationLabel,
+  unitDisplayName,
+  type OfficeRest,
+  type RestRow,
+} from "./model";
 import styles from "./stories.module.css";
 
 export type TileUnit = {
@@ -80,7 +86,7 @@ export function ProgrammeTiles({
             aria-label={[
               unitDisplayName(unit),
               money
-                ? `${formatMoneyOn(money)} ${moneyWords("all", year)}`
+                ? `${formatMoneyOn(money)} ${moneyWords("all", year)}${isTechnicalCooperation(unit) ? `, ${technicalCooperationLabel.short}` : ""}`
                 : rest
                   ? `${formatMoneyOn(rest.money)}, ${rest.note.join(", ")}`
                   : noMoney,

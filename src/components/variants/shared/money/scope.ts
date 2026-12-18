@@ -19,7 +19,7 @@ import {
 /** The scope of a money figure, in words. */
 export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
-  all: "All UN Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the UN budget rate)",
+  all: "All UN Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the rate of the budget document)",
   /** S-results: selectionMoney over all results (results views). */
   results: "Expenditure of the offices with results in 2025",
   /** A filtered selection in the results views. */

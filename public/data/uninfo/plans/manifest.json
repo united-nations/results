@@ -1,4 +1,5 @@
 {
+  "retrieved_at": "2026-12-17T12:57:51.181050+00:00",
   "countries": {
     "SDN": {
       "name": "Sudan",
@@ -43,6 +44,14 @@
         855
       ],
       "latest_plan_id": 2688
+    },
+    "URY": {
+      "name": "Uruguay",
+      "plan_ids": [
+        2687,
+        1035
+      ],
+      "latest_plan_id": 2687
     },
     "UGA": {
       "name": "Uganda",
@@ -103,22 +112,6 @@
     },
     "MYS": {
       "name": "Malaysia",
-      "plan_ids": [
-        2674,
-        1038
-      ],
-      "latest_plan_id": 2674
-    },
-    "BRN": {
-      "name": "Brunei Darussalam",
-      "plan_ids": [
-        2674,
-        1038
-      ],
-      "latest_plan_id": 2674
-    },
-    "SGP": {
-      "name": "Singapore",
       "plan_ids": [
         2674,
         1038
@@ -219,8 +212,7 @@
     "SYC": {
       "name": "Seychelles",
       "plan_ids": [
-        2245,
-        2244
+        2245
       ],
       "latest_plan_id": 2245
     },
@@ -1102,13 +1094,6 @@
       ],
       "latest_plan_id": 1037
     },
-    "URY": {
-      "name": "Uruguay",
-      "plan_ids": [
-        1035
-      ],
-      "latest_plan_id": 1035
-    },
     "MLI": {
       "name": "Mali",
       "plan_ids": [
@@ -1217,6 +1202,22 @@
       "latest_plan_id": 768
     }
   },
+  "covered": {
+    "BRN": {
+      "name": "Brunei Darussalam",
+      "workspace_id": 26,
+      "covered_by": [
+        "MYS"
+      ]
+    },
+    "SGP": {
+      "name": "Singapore",
+      "workspace_id": 26,
+      "covered_by": [
+        "MYS"
+      ]
+    }
+  },
   "plans": {
     "3625": {
       "id": 3625,
@@ -1226,6 +1227,9 @@
       "end": "2028-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Sudan"
+      ],
+      "plan_countries": [
         "Sudan"
       ]
     },
@@ -1238,6 +1242,9 @@
       "expenditure": 1432021,
       "workspace_countries": [
         "Guatemala"
+      ],
+      "plan_countries": [
+        "Guatemala"
       ]
     },
     "2694": {
@@ -1248,6 +1255,9 @@
       "end": "2029-12-31",
       "expenditure": 648381149,
       "workspace_countries": [
+        "Ukraine"
+      ],
+      "plan_countries": [
         "Ukraine"
       ]
     },
@@ -1260,6 +1270,9 @@
       "expenditure": 153887078,
       "workspace_countries": [
         "Ethiopia"
+      ],
+      "plan_countries": [
+        "Ethiopia"
       ]
     },
     "2688": {
@@ -1271,6 +1284,23 @@
       "expenditure": 3821733,
       "workspace_countries": [
         "Uzbekistan"
+      ],
+      "plan_countries": [
+        "Uzbekistan"
+      ]
+    },
+    "2687": {
+      "id": 2687,
+      "workspace_id": 41,
+      "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
+      "start": "2026-01-01",
+      "end": "2030-12-31",
+      "expenditure": 159175,
+      "workspace_countries": [
+        "Uruguay"
+      ],
+      "plan_countries": [
+        "Uruguay"
       ]
     },
     "2686": {
@@ -1281,6 +1311,9 @@
       "end": "2030-12-31",
       "expenditure": 1354251,
       "workspace_countries": [
+        "Uganda"
+      ],
+      "plan_countries": [
         "Uganda"
       ]
     },
@@ -1293,6 +1326,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Turkmenistan"
+      ],
+      "plan_countries": [
+        "Turkmenistan"
       ]
     },
     "2682": {
@@ -1303,6 +1339,9 @@
       "end": "2030-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Timor-Leste"
+      ],
+      "plan_countries": [
         "Timor-Leste"
       ]
     },
@@ -1315,6 +1354,9 @@
       "expenditure": 114600,
       "workspace_countries": [
         "Serbia"
+      ],
+      "plan_countries": [
+        "Serbia"
       ]
     },
     "2677": {
@@ -1325,6 +1367,9 @@
       "end": "2030-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Panama"
+      ],
+      "plan_countries": [
         "Panama"
       ]
     },
@@ -1337,6 +1382,9 @@
       "expenditure": 684494,
       "workspace_countries": [
         "North Macedonia, Republic of"
+      ],
+      "plan_countries": [
+        "North Macedonia, Republic of"
       ]
     },
     "2675": {
@@ -1347,6 +1395,9 @@
       "end": "2031-12-31",
       "expenditure": 14222409,
       "workspace_countries": [
+        "Mexico"
+      ],
+      "plan_countries": [
         "Mexico"
       ]
     },
@@ -1361,6 +1412,9 @@
         "Brunei Darussalam",
         "Malaysia",
         "Singapore"
+      ],
+      "plan_countries": [
+        "Malaysia"
       ]
     },
     "2672": {
@@ -1369,8 +1423,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 11298441,
+      "expenditure": 18647224,
       "workspace_countries": [
+        "Kosovo"
+      ],
+      "plan_countries": [
         "Kosovo"
       ]
     },
@@ -1383,6 +1440,9 @@
       "expenditure": 167629,
       "workspace_countries": [
         "Kazakhstan"
+      ],
+      "plan_countries": [
+        "Kazakhstan"
       ]
     },
     "2670": {
@@ -1391,8 +1451,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 14866829,
+      "expenditure": 19000017,
       "workspace_countries": [
+        "Indonesia"
+      ],
+      "plan_countries": [
         "Indonesia"
       ]
     },
@@ -1405,6 +1468,9 @@
       "expenditure": 206279,
       "workspace_countries": [
         "Georgia"
+      ],
+      "plan_countries": [
+        "Georgia"
       ]
     },
     "2668": {
@@ -1413,8 +1479,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": 5946303,
+      "expenditure": 7425099,
       "workspace_countries": [
+        "Eswatini"
+      ],
+      "plan_countries": [
         "Eswatini"
       ]
     },
@@ -1424,8 +1493,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": null,
+      "expenditure": 290000,
       "workspace_countries": [
+        "Cuba"
+      ],
+      "plan_countries": [
         "Cuba"
       ]
     },
@@ -1438,6 +1510,9 @@
       "expenditure": 50000,
       "workspace_countries": [
         "Côte d'Ivoire"
+      ],
+      "plan_countries": [
+        "Côte d'Ivoire"
       ]
     },
     "2664": {
@@ -1446,8 +1521,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2026-2030)",
       "start": "2026-01-01",
       "end": "2030-12-31",
-      "expenditure": null,
+      "expenditure": 100,
       "workspace_countries": [
+        "China"
+      ],
+      "plan_countries": [
         "China"
       ]
     },
@@ -1460,6 +1538,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Bosnia and Herzegovina"
+      ],
+      "plan_countries": [
+        "Bosnia and Herzegovina"
       ]
     },
     "2660": {
@@ -1470,6 +1551,9 @@
       "end": "2030-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Azerbaijan"
+      ],
+      "plan_countries": [
         "Azerbaijan"
       ]
     },
@@ -1482,6 +1566,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Armenia"
+      ],
+      "plan_countries": [
+        "Armenia"
       ]
     },
     "2245": {
@@ -1492,6 +1579,9 @@
       "end": "2028-12-31",
       "expenditure": 8724585,
       "workspace_countries": [
+        "Seychelles"
+      ],
+      "plan_countries": [
         "Seychelles"
       ]
     },
@@ -1505,6 +1595,9 @@
       "workspace_countries": [
         "Mauritius",
         "Seychelles"
+      ],
+      "plan_countries": [
+        "Mauritius"
       ]
     },
     "2114": {
@@ -1516,6 +1609,9 @@
       "expenditure": 111204652,
       "workspace_countries": [
         "Sierra Leone"
+      ],
+      "plan_countries": [
+        "Sierra Leone"
       ]
     },
     "2113": {
@@ -1524,8 +1620,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 110006086,
+      "expenditure": 128562277,
       "workspace_countries": [
+        "Rwanda"
+      ],
+      "plan_countries": [
         "Rwanda"
       ]
     },
@@ -1538,6 +1637,9 @@
       "expenditure": 25002205,
       "workspace_countries": [
         "Namibia"
+      ],
+      "plan_countries": [
+        "Namibia"
       ]
     },
     "2108": {
@@ -1546,8 +1648,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 205216175,
+      "expenditure": 237239986,
       "workspace_countries": [
+        "Iraq"
+      ],
+      "plan_countries": [
         "Iraq"
       ]
     },
@@ -1560,6 +1665,9 @@
       "expenditure": 41877584,
       "workspace_countries": [
         "Djibouti"
+      ],
+      "plan_countries": [
+        "Djibouti"
       ]
     },
     "2106": {
@@ -1568,8 +1676,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2025-2029)",
       "start": "2025-01-01",
       "end": "2029-12-31",
-      "expenditure": 399840673,
+      "expenditure": 501649734,
       "workspace_countries": [
+        "Congo, The Democratic Republic of the"
+      ],
+      "plan_countries": [
         "Congo, The Democratic Republic of the"
       ]
     },
@@ -1582,6 +1693,9 @@
       "expenditure": 4938552,
       "workspace_countries": [
         "Bahrain"
+      ],
+      "plan_countries": [
+        "Bahrain"
       ]
     },
     "2103": {
@@ -1593,6 +1707,9 @@
       "expenditure": 972298917,
       "workspace_countries": [
         "Sudan"
+      ],
+      "plan_countries": [
+        "Sudan"
       ]
     },
     "2102": {
@@ -1601,8 +1718,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 158303762,
+      "expenditure": 161382266,
       "workspace_countries": [
+        "Senegal"
+      ],
+      "plan_countries": [
         "Senegal"
       ]
     },
@@ -1612,8 +1732,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 379116879,
+      "expenditure": 379194339,
       "workspace_countries": [
+        "Philippines"
+      ],
+      "plan_countries": [
         "Philippines"
       ]
     },
@@ -1626,6 +1749,9 @@
       "expenditure": 152128155,
       "workspace_countries": [
         "Mauritania"
+      ],
+      "plan_countries": [
+        "Mauritania"
       ]
     },
     "2098": {
@@ -1634,8 +1760,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 361024712,
+      "expenditure": 193169426,
       "workspace_countries": [
+        "Malawi"
+      ],
+      "plan_countries": [
         "Malawi"
       ]
     },
@@ -1648,6 +1777,9 @@
       "expenditure": 420852926,
       "workspace_countries": [
         "Madagascar"
+      ],
+      "plan_countries": [
+        "Madagascar"
       ]
     },
     "2096": {
@@ -1658,6 +1790,9 @@
       "end": "2028-12-31",
       "expenditure": 27534416,
       "workspace_countries": [
+        "Lesotho"
+      ],
+      "plan_countries": [
         "Lesotho"
       ]
     },
@@ -1670,6 +1805,9 @@
       "expenditure": 173551585,
       "workspace_countries": [
         "Guinea"
+      ],
+      "plan_countries": [
+        "Guinea"
       ]
     },
     "2094": {
@@ -1680,6 +1818,9 @@
       "end": "2028-12-31",
       "expenditure": 39877052,
       "workspace_countries": [
+        "Equatorial Guinea"
+      ],
+      "plan_countries": [
         "Equatorial Guinea"
       ]
     },
@@ -1692,6 +1833,9 @@
       "expenditure": 199944989,
       "workspace_countries": [
         "Colombia"
+      ],
+      "plan_countries": [
+        "Colombia"
       ]
     },
     "2092": {
@@ -1702,6 +1846,9 @@
       "end": "2026-12-31",
       "expenditure": 398441922,
       "workspace_countries": [
+        "Chad"
+      ],
+      "plan_countries": [
         "Chad"
       ]
     },
@@ -1714,6 +1861,9 @@
       "expenditure": 199739889,
       "workspace_countries": [
         "Cambodia"
+      ],
+      "plan_countries": [
+        "Cambodia"
       ]
     },
     "2090": {
@@ -1722,8 +1872,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2023-2026)",
       "start": "2023-01-01",
       "end": "2026-12-31",
-      "expenditure": 920915343,
+      "expenditure": 922821437,
       "workspace_countries": [
+        "Burkina Faso"
+      ],
+      "plan_countries": [
         "Burkina Faso"
       ]
     },
@@ -1733,8 +1886,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (2024-2028)",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 58627900.67,
+      "expenditure": 59579871.67,
       "workspace_countries": [
+        "Bhutan"
+      ],
+      "plan_countries": [
         "Bhutan"
       ]
     },
@@ -1747,6 +1903,9 @@
       "expenditure": 175952792,
       "workspace_countries": [
         "Angola"
+      ],
+      "plan_countries": [
+        "Angola"
       ]
     },
     "1953": {
@@ -1757,6 +1916,9 @@
       "end": "2027-12-31",
       "expenditure": 103716766,
       "workspace_countries": [
+        "Togo"
+      ],
+      "plan_countries": [
         "Togo"
       ]
     },
@@ -1769,6 +1931,9 @@
       "expenditure": 722831250,
       "workspace_countries": [
         "Sudan"
+      ],
+      "plan_countries": [
+        "Sudan"
       ]
     },
     "1947": {
@@ -1779,6 +1944,9 @@
       "end": "2027-12-31",
       "expenditure": 397558851,
       "workspace_countries": [
+        "Benin"
+      ],
+      "plan_countries": [
         "Benin"
       ]
     },
@@ -1791,6 +1959,9 @@
       "expenditure": 4039565918,
       "workspace_countries": [
         "Afghanistan"
+      ],
+      "plan_countries": [
+        "Afghanistan"
       ]
     },
     "1540": {
@@ -1799,8 +1970,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 623253907,
+      "expenditure": 623753907,
       "workspace_countries": [
+        "Niger"
+      ],
+      "plan_countries": [
         "Niger"
       ]
     },
@@ -1813,6 +1987,9 @@
       "expenditure": 307220669,
       "workspace_countries": [
         "Nepal"
+      ],
+      "plan_countries": [
+        "Nepal"
       ]
     },
     "1538": {
@@ -1823,6 +2000,9 @@
       "end": "2027-12-31",
       "expenditure": 561182622,
       "workspace_countries": [
+        "India"
+      ],
+      "plan_countries": [
         "India"
       ]
     },
@@ -1835,6 +2015,9 @@
       "expenditure": 157022605,
       "workspace_countries": [
         "Bolivia, Plurinational State of"
+      ],
+      "plan_countries": [
+        "Bolivia, Plurinational State of"
       ]
     },
     "1535": {
@@ -1843,8 +2026,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 405191712,
+      "expenditure": 417066653,
       "workspace_countries": [
+        "Burundi"
+      ],
+      "plan_countries": [
         "Burundi"
       ]
     },
@@ -1854,8 +2040,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2028-12-31",
-      "expenditure": 980083798,
+      "expenditure": 1011010632,
       "workspace_countries": [
+        "Haiti"
+      ],
+      "plan_countries": [
         "Haiti"
       ]
     },
@@ -1868,6 +2057,9 @@
       "expenditure": 368292410,
       "workspace_countries": [
         "Venezuela, Bolivarian Republic of"
+      ],
+      "plan_countries": [
+        "Venezuela, Bolivarian Republic of"
       ]
     },
     "1532": {
@@ -1876,8 +2068,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2024-01-01",
       "end": "2028-12-31",
-      "expenditure": 39436039,
+      "expenditure": 42684042,
       "workspace_countries": [
+        "Gambia"
+      ],
+      "plan_countries": [
         "Gambia"
       ]
     },
@@ -1886,9 +2081,12 @@
       "workspace_id": 144,
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
-      "end": "2027-12-31",
-      "expenditure": 78378891,
+      "end": "2029-12-31",
+      "expenditure": 78448891,
       "workspace_countries": [
+        "Iran, Islamic Republic of"
+      ],
+      "plan_countries": [
         "Iran, Islamic Republic of"
       ]
     },
@@ -1901,6 +2099,9 @@
       "expenditure": 1239305967,
       "workspace_countries": [
         "Nigeria"
+      ],
+      "plan_countries": [
+        "Nigeria"
       ]
     },
     "1528": {
@@ -1912,6 +2113,9 @@
       "expenditure": 68509605,
       "workspace_countries": [
         "São Tomé and Príncipe"
+      ],
+      "plan_countries": [
+        "São Tomé and Príncipe"
       ]
     },
     "1527": {
@@ -1920,8 +2124,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 336498711,
+      "expenditure": 339060160,
       "workspace_countries": [
+        "Sri Lanka"
+      ],
+      "plan_countries": [
         "Sri Lanka"
       ]
     },
@@ -1934,6 +2141,9 @@
       "expenditure": 232738120.73,
       "workspace_countries": [
         "Papua New Guinea"
+      ],
+      "plan_countries": [
+        "Papua New Guinea"
       ]
     },
     "1525": {
@@ -1942,8 +2152,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2026-12-31",
-      "expenditure": 336151373,
+      "expenditure": 350287850,
       "workspace_countries": [
+        "Ghana"
+      ],
+      "plan_countries": [
         "Ghana"
       ]
     },
@@ -1956,6 +2169,9 @@
       "expenditure": 49950596,
       "workspace_countries": [
         "Gabon"
+      ],
+      "plan_countries": [
+        "Gabon"
       ]
     },
     "1523": {
@@ -1966,6 +2182,9 @@
       "end": "2029-12-31",
       "expenditure": 627262543.3,
       "workspace_countries": [
+        "Central African Republic"
+      ],
+      "plan_countries": [
         "Central African Republic"
       ]
     },
@@ -1978,6 +2197,9 @@
       "expenditure": 87002118,
       "workspace_countries": [
         "Chile"
+      ],
+      "plan_countries": [
+        "Chile"
       ]
     },
     "1521": {
@@ -1988,6 +2210,9 @@
       "end": "2027-12-31",
       "expenditure": 576436289.58,
       "workspace_countries": [
+        "Egypt"
+      ],
+      "plan_countries": [
         "Egypt"
       ]
     },
@@ -2000,6 +2225,9 @@
       "expenditure": 1359428485,
       "workspace_countries": [
         "Ukraine"
+      ],
+      "plan_countries": [
+        "Ukraine"
       ]
     },
     "1518": {
@@ -2010,6 +2238,9 @@
       "end": "2025-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "occupied Palestinian territory"
+      ],
+      "plan_countries": [
         "occupied Palestinian territory"
       ]
     },
@@ -2035,6 +2266,22 @@
         "Tonga",
         "Tuvalu",
         "Vanuatu"
+      ],
+      "plan_countries": [
+        "Cook Islands",
+        "Fiji",
+        "Kiribati",
+        "Marshall Islands",
+        "Micronesia, Federated States of",
+        "Nauru",
+        "Niue",
+        "Palau",
+        "Samoa",
+        "Solomon Islands",
+        "Tokelau",
+        "Tonga",
+        "Tuvalu",
+        "Vanuatu"
       ]
     },
     "1516": {
@@ -2045,6 +2292,9 @@
       "end": "2026-12-31",
       "expenditure": 229496847,
       "workspace_countries": [
+        "Tajikistan"
+      ],
+      "plan_countries": [
         "Tajikistan"
       ]
     },
@@ -2057,6 +2307,9 @@
       "expenditure": 458866998,
       "workspace_countries": [
         "Moldova, Republic of"
+      ],
+      "plan_countries": [
+        "Moldova, Republic of"
       ]
     },
     "1514": {
@@ -2067,6 +2320,9 @@
       "end": "2027-12-31",
       "expenditure": 164058386,
       "workspace_countries": [
+        "Kyrgyzstan"
+      ],
+      "plan_countries": [
         "Kyrgyzstan"
       ]
     },
@@ -2079,6 +2335,9 @@
       "expenditure": 171941751,
       "workspace_countries": [
         "Dominican Republic"
+      ],
+      "plan_countries": [
+        "Dominican Republic"
       ]
     },
     "1512": {
@@ -2090,6 +2349,9 @@
       "expenditure": 168641019,
       "workspace_countries": [
         "Costa Rica"
+      ],
+      "plan_countries": [
+        "Costa Rica"
       ]
     },
     "1511": {
@@ -2098,8 +2360,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 46130097,
+      "expenditure": 51855913,
       "workspace_countries": [
+        "Cabo Verde"
+      ],
+      "plan_countries": [
         "Cabo Verde"
       ]
     },
@@ -2109,8 +2374,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 560016455,
+      "expenditure": 755243548,
       "workspace_countries": [
+        "Brazil"
+      ],
+      "plan_countries": [
         "Brazil"
       ]
     },
@@ -2123,6 +2391,9 @@
       "expenditure": 50119096,
       "workspace_countries": [
         "Algeria"
+      ],
+      "plan_countries": [
+        "Algeria"
       ]
     },
     "1508": {
@@ -2133,6 +2404,9 @@
       "end": "2027-12-31",
       "expenditure": 157678906,
       "workspace_countries": [
+        "Zambia"
+      ],
+      "plan_countries": [
         "Zambia"
       ]
     },
@@ -2145,6 +2419,9 @@
       "expenditure": 1101765,
       "workspace_countries": [
         "Comoros"
+      ],
+      "plan_countries": [
+        "Comoros"
       ]
     },
     "1506": {
@@ -2155,6 +2432,9 @@
       "end": "2027-12-31",
       "expenditure": 58719638,
       "workspace_countries": [
+        "Montenegro"
+      ],
+      "plan_countries": [
         "Montenegro"
       ]
     },
@@ -2167,6 +2447,9 @@
       "expenditure": 185008864,
       "workspace_countries": [
         "Morocco"
+      ],
+      "plan_countries": [
+        "Morocco"
       ]
     },
     "1504": {
@@ -2175,8 +2458,11 @@
       "name": "UNSDCF 2023 - 2027",
       "start": "2023-01-01",
       "end": "2027-12-31",
-      "expenditure": 152229007.02,
+      "expenditure": 158047822.02,
       "workspace_countries": [
+        "Mongolia"
+      ],
+      "plan_countries": [
         "Mongolia"
       ]
     },
@@ -2189,6 +2475,9 @@
       "expenditure": 321453216.88,
       "workspace_countries": [
         "Libya"
+      ],
+      "plan_countries": [
+        "Libya"
       ]
     },
     "1501": {
@@ -2200,6 +2489,9 @@
       "expenditure": 591872360.7,
       "workspace_countries": [
         "Ecuador"
+      ],
+      "plan_countries": [
+        "Ecuador"
       ]
     },
     "1499": {
@@ -2208,8 +2500,11 @@
       "name": "UNSDCF 2023 - 2029",
       "start": "2023-01-01",
       "end": "2029-12-31",
-      "expenditure": 1903283514,
+      "expenditure": 1903638514,
       "workspace_countries": [
+        "Pakistan"
+      ],
+      "plan_countries": [
         "Pakistan"
       ]
     },
@@ -2222,6 +2517,9 @@
       "expenditure": 1217309654,
       "workspace_countries": [
         "South Sudan"
+      ],
+      "plan_countries": [
+        "South Sudan"
       ]
     },
     "1497": {
@@ -2230,8 +2528,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 231856643,
+      "expenditure": 239303680,
       "workspace_countries": [
+        "Saudi Arabia"
+      ],
+      "plan_countries": [
         "Saudi Arabia"
       ]
     },
@@ -2244,6 +2545,9 @@
       "expenditure": 1444940642,
       "workspace_countries": [
         "Lebanon"
+      ],
+      "plan_countries": [
+        "Lebanon"
       ]
     },
     "1491": {
@@ -2254,6 +2558,9 @@
       "end": "2027-06-30",
       "expenditure": 402343826.0,
       "workspace_countries": [
+        "Tanzania, United Republic of"
+      ],
+      "plan_countries": [
         "Tanzania, United Republic of"
       ]
     },
@@ -2266,6 +2573,9 @@
       "expenditure": 335047234.5,
       "workspace_countries": [
         "Viet Nam"
+      ],
+      "plan_countries": [
+        "Viet Nam"
       ]
     },
     "1488": {
@@ -2276,6 +2586,9 @@
       "end": "2027-06-30",
       "expenditure": 1939724486,
       "workspace_countries": [
+        "Kenya"
+      ],
+      "plan_countries": [
         "Kenya"
       ]
     },
@@ -2288,6 +2601,9 @@
       "expenditure": 4308715607,
       "workspace_countries": [
         "Afghanistan"
+      ],
+      "plan_countries": [
+        "Afghanistan"
       ]
     },
     "1486": {
@@ -2299,6 +2615,9 @@
       "expenditure": 127627766,
       "workspace_countries": [
         "Eritrea"
+      ],
+      "plan_countries": [
+        "Eritrea"
       ]
     },
     "1485": {
@@ -2307,8 +2626,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 2260358287,
+      "expenditure": 2651229061,
       "workspace_countries": [
+        "Yemen"
+      ],
+      "plan_countries": [
         "Yemen"
       ]
     },
@@ -2321,6 +2643,9 @@
       "expenditure": 832932584,
       "workspace_countries": [
         "Bangladesh"
+      ],
+      "plan_countries": [
+        "Bangladesh"
       ]
     },
     "1482": {
@@ -2332,6 +2657,9 @@
       "expenditure": 1316406083,
       "workspace_countries": [
         "Zimbabwe"
+      ],
+      "plan_countries": [
+        "Zimbabwe"
       ]
     },
     "1481": {
@@ -2340,8 +2668,11 @@
       "name": "UNSDCF 2022-2026",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 44803859,
+      "expenditure": 45476052,
       "workspace_countries": [
+        "Botswana"
+      ],
+      "plan_countries": [
         "Botswana"
       ]
     },
@@ -2354,6 +2685,9 @@
       "expenditure": 267512883,
       "workspace_countries": [
         "Brazil"
+      ],
+      "plan_countries": [
+        "Brazil"
       ]
     },
     "1203": {
@@ -2362,8 +2696,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework (UNSDCF) 2022-2026",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 1711552063,
+      "expenditure": 1715585730,
       "workspace_countries": [
+        "Mozambique"
+      ],
+      "plan_countries": [
         "Mozambique"
       ]
     },
@@ -2376,6 +2713,9 @@
       "expenditure": 7315452,
       "workspace_countries": [
         "Cameroon"
+      ],
+      "plan_countries": [
+        "Cameroon"
       ]
     },
     "1199": {
@@ -2386,6 +2726,9 @@
       "end": "2026-12-31",
       "expenditure": 348126673,
       "workspace_countries": [
+        "El Salvador"
+      ],
+      "plan_countries": [
         "El Salvador"
       ]
     },
@@ -2398,6 +2741,9 @@
       "expenditure": 179965824,
       "workspace_countries": [
         "Venezuela, Bolivarian Republic of"
+      ],
+      "plan_countries": [
+        "Venezuela, Bolivarian Republic of"
       ]
     },
     "1196": {
@@ -2406,8 +2752,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 198208120,
+      "expenditure": 198186278,
       "workspace_countries": [
+        "Peru"
+      ],
+      "plan_countries": [
         "Peru"
       ]
     },
@@ -2419,6 +2768,9 @@
       "end": "2023-12-31",
       "expenditure": 241391730,
       "workspace_countries": [
+        "Madagascar"
+      ],
+      "plan_countries": [
         "Madagascar"
       ]
     },
@@ -2452,6 +2804,30 @@
         "Trinidad and Tobago",
         "Turks and Caicos Islands",
         "Virgin Islands, British"
+      ],
+      "plan_countries": [
+        "Anguilla (United Kingdom)",
+        "Antigua and Barbuda",
+        "Aruba",
+        "Bahamas",
+        "Barbados",
+        "Belize",
+        "Bermuda",
+        "Cayman Islands",
+        "Curaçao",
+        "Dominica",
+        "Grenada",
+        "Guyana",
+        "Jamaica",
+        "Montserrat",
+        "Saint Kitts and Nevis",
+        "Saint Lucia",
+        "Saint Vincent and the Grenadines",
+        "Sint Maarten (Dutch part)",
+        "Suriname",
+        "Trinidad and Tobago",
+        "Turks and Caicos Islands",
+        "Virgin Islands, British"
       ]
     },
     "1190": {
@@ -2462,6 +2838,9 @@
       "end": "2025-12-31",
       "expenditure": 121784719,
       "workspace_countries": [
+        "Azerbaijan"
+      ],
+      "plan_countries": [
         "Azerbaijan"
       ]
     },
@@ -2474,6 +2853,9 @@
       "expenditure": 4763827,
       "workspace_countries": [
         "Bolivia, Plurinational State of"
+      ],
+      "plan_countries": [
+        "Bolivia, Plurinational State of"
       ]
     },
     "1148": {
@@ -2482,8 +2864,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2022-01-01",
       "end": "2026-12-31",
-      "expenditure": 316330082,
+      "expenditure": 316709082,
       "workspace_countries": [
+        "Thailand"
+      ],
+      "plan_countries": [
         "Thailand"
       ]
     },
@@ -2496,6 +2881,9 @@
       "expenditure": 273256540,
       "workspace_countries": [
         "Lao People's Democratic Republic"
+      ],
+      "plan_countries": [
+        "Lao People's Democratic Republic"
       ]
     },
     "1058": {
@@ -2506,6 +2894,9 @@
       "end": "2023-12-31",
       "expenditure": 253027908,
       "workspace_countries": [
+        "Mauritania"
+      ],
+      "plan_countries": [
         "Mauritania"
       ]
     },
@@ -2518,6 +2909,9 @@
       "expenditure": 302059148,
       "workspace_countries": [
         "Philippines"
+      ],
+      "plan_countries": [
+        "Philippines"
       ]
     },
     "1040": {
@@ -2528,6 +2922,9 @@
       "end": "2022-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Iran, Islamic Republic of"
+      ],
+      "plan_countries": [
         "Iran, Islamic Republic of"
       ]
     },
@@ -2542,6 +2939,9 @@
         "Brunei Darussalam",
         "Malaysia",
         "Singapore"
+      ],
+      "plan_countries": [
+        "Malaysia"
       ]
     },
     "1037": {
@@ -2552,6 +2952,9 @@
       "end": "2027-12-31",
       "expenditure": 203387605,
       "workspace_countries": [
+        "Guinea-Bissau"
+      ],
+      "plan_countries": [
         "Guinea-Bissau"
       ]
     },
@@ -2564,6 +2967,9 @@
       "expenditure": 315621499,
       "workspace_countries": [
         "Uzbekistan"
+      ],
+      "plan_countries": [
+        "Uzbekistan"
       ]
     },
     "1035": {
@@ -2574,6 +2980,9 @@
       "end": "2025-12-31",
       "expenditure": 264584166,
       "workspace_countries": [
+        "Uruguay"
+      ],
+      "plan_countries": [
         "Uruguay"
       ]
     },
@@ -2586,6 +2995,9 @@
       "expenditure": null,
       "workspace_countries": [
         "China"
+      ],
+      "plan_countries": [
+        "China"
       ]
     },
     "1032": {
@@ -2596,6 +3008,9 @@
       "end": "2022-12-31",
       "expenditure": 35008648,
       "workspace_countries": [
+        "Chile"
+      ],
+      "plan_countries": [
         "Chile"
       ]
     },
@@ -2629,6 +3044,30 @@
         "Trinidad and Tobago",
         "Turks and Caicos Islands",
         "Virgin Islands, British"
+      ],
+      "plan_countries": [
+        "Anguilla (United Kingdom)",
+        "Antigua and Barbuda",
+        "Aruba",
+        "Bahamas",
+        "Barbados",
+        "Belize",
+        "Bermuda",
+        "Cayman Islands",
+        "Curaçao",
+        "Dominica",
+        "Grenada",
+        "Guyana",
+        "Jamaica",
+        "Montserrat",
+        "Saint Kitts and Nevis",
+        "Saint Lucia",
+        "Saint Vincent and the Grenadines",
+        "Sint Maarten (Dutch part)",
+        "Suriname",
+        "Trinidad and Tobago",
+        "Turks and Caicos Islands",
+        "Virgin Islands, British"
       ]
     },
     "1030": {
@@ -2639,6 +3078,9 @@
       "end": "2025-12-31",
       "expenditure": 576293514,
       "workspace_countries": [
+        "Côte d'Ivoire"
+      ],
+      "plan_countries": [
         "Côte d'Ivoire"
       ]
     },
@@ -2651,6 +3093,9 @@
       "expenditure": 392965265.11,
       "workspace_countries": [
         "Sierra Leone"
+      ],
+      "plan_countries": [
+        "Sierra Leone"
       ]
     },
     "1025": {
@@ -2661,6 +3106,9 @@
       "end": "2025-12-31",
       "expenditure": 320538092,
       "workspace_countries": [
+        "Cuba"
+      ],
+      "plan_countries": [
         "Cuba"
       ]
     },
@@ -2673,6 +3121,9 @@
       "expenditure": 53314640.0,
       "workspace_countries": [
         "Mali"
+      ],
+      "plan_countries": [
+        "Mali"
       ]
     },
     "1021": {
@@ -2683,6 +3134,9 @@
       "end": "2024-12-31",
       "expenditure": 17018170,
       "workspace_countries": [
+        "Bahrain"
+      ],
+      "plan_countries": [
         "Bahrain"
       ]
     },
@@ -2695,6 +3149,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Botswana"
+      ],
+      "plan_countries": [
+        "Botswana"
       ]
     },
     "1018": {
@@ -2705,6 +3162,9 @@
       "end": "2025-12-31",
       "expenditure": 811645301,
       "workspace_countries": [
+        "Indonesia"
+      ],
+      "plan_countries": [
         "Indonesia"
       ]
     },
@@ -2717,6 +3177,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Equatorial Guinea"
+      ],
+      "plan_countries": [
+        "Equatorial Guinea"
       ]
     },
     "882": {
@@ -2727,6 +3190,9 @@
       "end": "2025-12-31",
       "expenditure": 42094591,
       "workspace_countries": [
+        "Belarus"
+      ],
+      "plan_countries": [
         "Belarus"
       ]
     },
@@ -2739,6 +3205,9 @@
       "expenditure": 669175164,
       "workspace_countries": [
         "Honduras"
+      ],
+      "plan_countries": [
+        "Honduras"
       ]
     },
     "875": {
@@ -2749,6 +3218,9 @@
       "end": "2026-12-31",
       "expenditure": 70824046,
       "workspace_countries": [
+        "Maldives"
+      ],
+      "plan_countries": [
         "Maldives"
       ]
     },
@@ -2761,6 +3233,9 @@
       "expenditure": 99618563,
       "workspace_countries": [
         "Tajikistan"
+      ],
+      "plan_countries": [
+        "Tajikistan"
       ]
     },
     "873": {
@@ -2771,6 +3246,9 @@
       "end": "2023-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Cambodia"
+      ],
+      "plan_countries": [
         "Cambodia"
       ]
     },
@@ -2783,6 +3261,9 @@
       "expenditure": 145049984.14,
       "workspace_countries": [
         "Morocco"
+      ],
+      "plan_countries": [
+        "Morocco"
       ]
     },
     "870": {
@@ -2793,6 +3274,9 @@
       "end": "2021-12-31",
       "expenditure": 80266557,
       "workspace_countries": [
+        "Sudan"
+      ],
+      "plan_countries": [
         "Sudan"
       ]
     },
@@ -2805,6 +3289,9 @@
       "expenditure": 762356073.15,
       "workspace_countries": [
         "South Sudan"
+      ],
+      "plan_countries": [
+        "South Sudan"
       ]
     },
     "867": {
@@ -2815,6 +3302,9 @@
       "end": "2024-12-31",
       "expenditure": 51769288.51,
       "workspace_countries": [
+        "Namibia"
+      ],
+      "plan_countries": [
         "Namibia"
       ]
     },
@@ -2827,6 +3317,9 @@
       "expenditure": 939908358.06,
       "workspace_countries": [
         "India"
+      ],
+      "plan_countries": [
+        "India"
       ]
     },
     "865": {
@@ -2837,6 +3330,9 @@
       "end": "2022-12-31",
       "expenditure": 53708423,
       "workspace_countries": [
+        "Central African Republic"
+      ],
+      "plan_countries": [
         "Central African Republic"
       ]
     },
@@ -2849,6 +3345,9 @@
       "expenditure": 663618733,
       "workspace_countries": [
         "Chad"
+      ],
+      "plan_countries": [
+        "Chad"
       ]
     },
     "863": {
@@ -2859,6 +3358,9 @@
       "end": "2022-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Kyrgyzstan"
+      ],
+      "plan_countries": [
         "Kyrgyzstan"
       ]
     },
@@ -2871,6 +3373,9 @@
       "expenditure": 232859127,
       "workspace_countries": [
         "Albania"
+      ],
+      "plan_countries": [
+        "Albania"
       ]
     },
     "861": {
@@ -2881,6 +3386,9 @@
       "end": "2022-12-31",
       "expenditure": 122907299.5,
       "workspace_countries": [
+        "Sri Lanka"
+      ],
+      "plan_countries": [
         "Sri Lanka"
       ]
     },
@@ -2893,6 +3401,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Guinea-Bissau"
+      ],
+      "plan_countries": [
+        "Guinea-Bissau"
       ]
     },
     "856": {
@@ -2903,6 +3414,9 @@
       "end": "2021-12-31",
       "expenditure": 197095873.23,
       "workspace_countries": [
+        "Viet Nam"
+      ],
+      "plan_countries": [
         "Viet Nam"
       ]
     },
@@ -2915,6 +3429,9 @@
       "expenditure": 56069707.27,
       "workspace_countries": [
         "Uzbekistan"
+      ],
+      "plan_countries": [
+        "Uzbekistan"
       ]
     },
     "854": {
@@ -2925,6 +3442,9 @@
       "end": "2022-12-31",
       "expenditure": 808750112.48,
       "workspace_countries": [
+        "Ukraine"
+      ],
+      "plan_countries": [
         "Ukraine"
       ]
     },
@@ -2937,6 +3457,9 @@
       "expenditure": 29792092.71,
       "workspace_countries": [
         "Turkmenistan"
+      ],
+      "plan_countries": [
+        "Turkmenistan"
       ]
     },
     "852": {
@@ -2947,6 +3470,9 @@
       "end": "2022-06-30",
       "expenditure": 867058640.42,
       "workspace_countries": [
+        "Tanzania, United Republic of"
+      ],
+      "plan_countries": [
         "Tanzania, United Republic of"
       ]
     },
@@ -2959,6 +3485,9 @@
       "expenditure": 418612386.76,
       "workspace_countries": [
         "Papua New Guinea"
+      ],
+      "plan_countries": [
+        "Papua New Guinea"
       ]
     },
     "850": {
@@ -2969,6 +3498,9 @@
       "end": "2022-12-31",
       "expenditure": 872439158,
       "workspace_countries": [
+        "Pakistan"
+      ],
+      "plan_countries": [
         "Pakistan"
       ]
     },
@@ -2981,6 +3513,9 @@
       "expenditure": 31765769,
       "workspace_countries": [
         "Montenegro"
+      ],
+      "plan_countries": [
+        "Montenegro"
       ]
     },
     "848": {
@@ -2991,6 +3526,9 @@
       "end": "2022-12-31",
       "expenditure": 54272307,
       "workspace_countries": [
+        "Togo"
+      ],
+      "plan_countries": [
         "Togo"
       ]
     },
@@ -3003,6 +3541,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Haiti"
+      ],
+      "plan_countries": [
+        "Haiti"
       ]
     },
     "846": {
@@ -3013,6 +3554,9 @@
       "end": "2022-12-31",
       "expenditure": 350999033.43,
       "workspace_countries": [
+        "Costa Rica"
+      ],
+      "plan_countries": [
         "Costa Rica"
       ]
     },
@@ -3025,6 +3569,9 @@
       "expenditure": 37898778,
       "workspace_countries": [
         "Senegal"
+      ],
+      "plan_countries": [
+        "Senegal"
       ]
     },
     "844": {
@@ -3035,6 +3582,9 @@
       "end": "2024-12-31",
       "expenditure": 530897017.79,
       "workspace_countries": [
+        "Rwanda"
+      ],
+      "plan_countries": [
         "Rwanda"
       ]
     },
@@ -3047,6 +3597,9 @@
       "expenditure": 2669115660.88,
       "workspace_countries": [
         "Nigeria"
+      ],
+      "plan_countries": [
+        "Nigeria"
       ]
     },
     "842": {
@@ -3057,6 +3610,9 @@
       "end": "2021-12-31",
       "expenditure": 799641133.99,
       "workspace_countries": [
+        "Mozambique"
+      ],
+      "plan_countries": [
         "Mozambique"
       ]
     },
@@ -3069,6 +3625,9 @@
       "expenditure": 90152105,
       "workspace_countries": [
         "Moldova, Republic of"
+      ],
+      "plan_countries": [
+        "Moldova, Republic of"
       ]
     },
     "840": {
@@ -3079,6 +3638,9 @@
       "end": "2022-12-31",
       "expenditure": 211379069.69,
       "workspace_countries": [
+        "Mongolia"
+      ],
+      "plan_countries": [
         "Mongolia"
       ]
     },
@@ -3091,6 +3653,9 @@
       "expenditure": 286249007.55,
       "workspace_countries": [
         "Lao People's Democratic Republic"
+      ],
+      "plan_countries": [
+        "Lao People's Democratic Republic"
       ]
     },
     "838": {
@@ -3101,6 +3666,9 @@
       "end": "2022-06-30",
       "expenditure": 1263160277.19,
       "workspace_countries": [
+        "Kenya"
+      ],
+      "plan_countries": [
         "Kenya"
       ]
     },
@@ -3113,6 +3681,9 @@
       "expenditure": 78464727.19,
       "workspace_countries": [
         "Cabo Verde"
+      ],
+      "plan_countries": [
+        "Cabo Verde"
       ]
     },
     "836": {
@@ -3123,6 +3694,9 @@
       "end": "2025-12-31",
       "expenditure": 468604388.5,
       "workspace_countries": [
+        "Bosnia and Herzegovina"
+      ],
+      "plan_countries": [
         "Bosnia and Herzegovina"
       ]
     },
@@ -3135,6 +3709,9 @@
       "expenditure": 268659984.5,
       "workspace_countries": [
         "Jordan"
+      ],
+      "plan_countries": [
+        "Jordan"
       ]
     },
     "834": {
@@ -3145,6 +3722,9 @@
       "end": "2020-12-31",
       "expenditure": 117264810.47,
       "workspace_countries": [
+        "Indonesia"
+      ],
+      "plan_countries": [
         "Indonesia"
       ]
     },
@@ -3157,6 +3737,9 @@
       "expenditure": 222046248,
       "workspace_countries": [
         "Guinea"
+      ],
+      "plan_countries": [
+        "Guinea"
       ]
     },
     "832": {
@@ -3167,6 +3750,9 @@
       "end": "2022-12-31",
       "expenditure": 74098774.78,
       "workspace_countries": [
+        "Gabon"
+      ],
+      "plan_countries": [
         "Gabon"
       ]
     },
@@ -3179,6 +3765,9 @@
       "expenditure": 49863185.81,
       "workspace_countries": [
         "Côte d'Ivoire"
+      ],
+      "plan_countries": [
+        "Côte d'Ivoire"
       ]
     },
     "830": {
@@ -3189,6 +3778,9 @@
       "end": "2021-12-31",
       "expenditure": 2927149,
       "workspace_countries": [
+        "Comoros"
+      ],
+      "plan_countries": [
         "Comoros"
       ]
     },
@@ -3201,6 +3793,9 @@
       "expenditure": 101706134,
       "workspace_countries": [
         "Cameroon"
+      ],
+      "plan_countries": [
+        "Cameroon"
       ]
     },
     "828": {
@@ -3211,6 +3806,9 @@
       "end": "2022-12-31",
       "expenditure": null,
       "workspace_countries": [
+        "Burundi"
+      ],
+      "plan_countries": [
         "Burundi"
       ]
     },
@@ -3223,6 +3821,9 @@
       "expenditure": 211609907.42,
       "workspace_countries": [
         "Benin"
+      ],
+      "plan_countries": [
+        "Benin"
       ]
     },
     "826": {
@@ -3233,6 +3834,9 @@
       "end": "2020-12-31",
       "expenditure": 21070264,
       "workspace_countries": [
+        "Belarus"
+      ],
+      "plan_countries": [
         "Belarus"
       ]
     },
@@ -3245,6 +3849,9 @@
       "expenditure": 38091845.26,
       "workspace_countries": [
         "Azerbaijan"
+      ],
+      "plan_countries": [
+        "Azerbaijan"
       ]
     },
     "824": {
@@ -3255,6 +3862,9 @@
       "end": "2021-12-31",
       "expenditure": 61452034,
       "workspace_countries": [
+        "Albania"
+      ],
+      "plan_countries": [
         "Albania"
       ]
     },
@@ -3267,6 +3877,9 @@
       "expenditure": 26573860,
       "workspace_countries": [
         "Bhutan"
+      ],
+      "plan_countries": [
+        "Bhutan"
       ]
     },
     "822": {
@@ -3277,6 +3890,9 @@
       "end": "2025-12-31",
       "expenditure": 312659156,
       "workspace_countries": [
+        "Serbia"
+      ],
+      "plan_countries": [
         "Serbia"
       ]
     },
@@ -3289,6 +3905,9 @@
       "expenditure": null,
       "workspace_countries": [
         "Egypt"
+      ],
+      "plan_countries": [
+        "Egypt"
       ]
     },
     "820": {
@@ -3297,8 +3916,11 @@
       "name": "United Nations Sustainable Development Cooperation Framework",
       "start": "2021-01-01",
       "end": "2025-12-31",
-      "expenditure": 735794951,
+      "expenditure": 923238147,
       "workspace_countries": [
+        "Guatemala"
+      ],
+      "plan_countries": [
         "Guatemala"
       ]
     },
@@ -3311,6 +3933,9 @@
       "expenditure": 219350976,
       "workspace_countries": [
         "Armenia"
+      ],
+      "plan_countries": [
+        "Armenia"
       ]
     },
     "817": {
@@ -3321,6 +3946,9 @@
       "end": "2025-12-31",
       "expenditure": 6723288,
       "workspace_countries": [
+        "South Africa"
+      ],
+      "plan_countries": [
         "South Africa"
       ]
     },
@@ -3333,6 +3961,9 @@
       "expenditure": 334433010,
       "workspace_countries": [
         "Turkmenistan"
+      ],
+      "plan_countries": [
+        "Turkmenistan"
       ]
     },
     "815": {
@@ -3343,6 +3974,9 @@
       "end": "2026-12-31",
       "expenditure": 332694585,
       "workspace_countries": [
+        "Tunisia"
+      ],
+      "plan_countries": [
         "Tunisia"
       ]
     },
@@ -3355,6 +3989,9 @@
       "expenditure": 1217755934,
       "workspace_countries": [
         "Uganda"
+      ],
+      "plan_countries": [
+        "Uganda"
       ]
     },
     "813": {
@@ -3365,6 +4002,9 @@
       "end": "2025-12-31",
       "expenditure": 152528205,
       "workspace_countries": [
+        "Kazakhstan"
+      ],
+      "plan_countries": [
         "Kazakhstan"
       ]
     },
@@ -3377,6 +4017,9 @@
       "expenditure": 349464126,
       "workspace_countries": [
         "Panama"
+      ],
+      "plan_countries": [
+        "Panama"
       ]
     },
     "810": {
@@ -3387,6 +4030,9 @@
       "end": "2022-12-31",
       "expenditure": 140787165.73,
       "workspace_countries": [
+        "Dominican Republic"
+      ],
+      "plan_countries": [
         "Dominican Republic"
       ]
     },
@@ -3399,6 +4045,9 @@
       "expenditure": 2050156922,
       "workspace_countries": [
         "Iraq"
+      ],
+      "plan_countries": [
+        "Iraq"
       ]
     },
     "802": {
@@ -3409,6 +4058,9 @@
       "end": "2025-12-31",
       "expenditure": 330903614.75,
       "workspace_countries": [
+        "Liberia"
+      ],
+      "plan_countries": [
         "Liberia"
       ]
     },
@@ -3421,6 +4073,9 @@
       "expenditure": 5000,
       "workspace_countries": [
         "Congo"
+      ],
+      "plan_countries": [
+        "Congo"
       ]
     },
     "797": {
@@ -3431,6 +4086,9 @@
       "end": "2023-12-31",
       "expenditure": 1160025869,
       "workspace_countries": [
+        "Colombia"
+      ],
+      "plan_countries": [
         "Colombia"
       ]
     },
@@ -3443,6 +4101,9 @@
       "expenditure": 106489405,
       "workspace_countries": [
         "Ghana"
+      ],
+      "plan_countries": [
+        "Ghana"
       ]
     },
     "795": {
@@ -3453,6 +4114,9 @@
       "end": "2025-12-31",
       "expenditure": 120325006,
       "workspace_countries": [
+        "Kosovo"
+      ],
+      "plan_countries": [
         "Kosovo"
       ]
     },
@@ -3465,6 +4129,9 @@
       "expenditure": 3046837175,
       "workspace_countries": [
         "Ethiopia"
+      ],
+      "plan_countries": [
+        "Ethiopia"
       ]
     },
     "792": {
@@ -3475,6 +4142,9 @@
       "end": "2025-12-31",
       "expenditure": 2616322921,
       "workspace_countries": [
+        "Mexico"
+      ],
+      "plan_countries": [
         "Mexico"
       ]
     },
@@ -3487,6 +4157,9 @@
       "expenditure": 1874954,
       "workspace_countries": [
         "Eswatini"
+      ],
+      "plan_countries": [
+        "Eswatini"
       ]
     },
     "790": {
@@ -3497,6 +4170,9 @@
       "end": "2023-12-31",
       "expenditure": 25698,
       "workspace_countries": [
+        "Angola"
+      ],
+      "plan_countries": [
         "Angola"
       ]
     },
@@ -3509,6 +4185,9 @@
       "expenditure": 637881309,
       "workspace_countries": [
         "Congo, The Democratic Republic of the"
+      ],
+      "plan_countries": [
+        "Congo, The Democratic Republic of the"
       ]
     },
     "780": {
@@ -3519,6 +4198,9 @@
       "end": "2024-12-31",
       "expenditure": 252085454,
       "workspace_countries": [
+        "Paraguay"
+      ],
+      "plan_countries": [
         "Paraguay"
       ]
     },
@@ -3531,6 +4213,9 @@
       "expenditure": 768896390.5,
       "workspace_countries": [
         "Malawi"
+      ],
+      "plan_countries": [
+        "Malawi"
       ]
     },
     "777": {
@@ -3541,6 +4226,9 @@
       "end": "2025-12-31",
       "expenditure": 2043541731,
       "workspace_countries": [
+        "Argentina"
+      ],
+      "plan_countries": [
         "Argentina"
       ]
     },
@@ -3553,6 +4241,9 @@
       "expenditure": 3301925592,
       "workspace_countries": [
         "Somalia"
+      ],
+      "plan_countries": [
+        "Somalia"
       ]
     },
     "774": {
@@ -3563,6 +4254,9 @@
       "end": "2025-12-31",
       "expenditure": 261663958,
       "workspace_countries": [
+        "Georgia"
+      ],
+      "plan_countries": [
         "Georgia"
       ]
     },
@@ -3575,6 +4269,9 @@
       "expenditure": 156878216,
       "workspace_countries": [
         "North Macedonia, Republic of"
+      ],
+      "plan_countries": [
+        "North Macedonia, Republic of"
       ]
     },
     "771": {
@@ -3585,6 +4282,9 @@
       "end": "2026-12-31",
       "expenditure": 614437636,
       "workspace_countries": [
+        "Syrian Arab Republic"
+      ],
+      "plan_countries": [
         "Syrian Arab Republic"
       ]
     },
@@ -3597,6 +4297,9 @@
       "expenditure": 41239779,
       "workspace_countries": [
         "Gambia"
+      ],
+      "plan_countries": [
+        "Gambia"
       ]
     },
     "768": {
@@ -3607,6 +4310,9 @@
       "end": "2025-12-31",
       "expenditure": 1168351854,
       "workspace_countries": [
+        "Turkiye"
+      ],
+      "plan_countries": [
         "Turkiye"
       ]
     },
@@ -3619,6 +4325,9 @@
       "expenditure": 192800623,
       "workspace_countries": [
         "Timor-Leste"
+      ],
+      "plan_countries": [
+        "Timor-Leste"
       ]
     },
     "759": {
@@ -3629,6 +4338,9 @@
       "end": "2023-12-31",
       "expenditure": 92176434,
       "workspace_countries": [
+        "Lesotho"
+      ],
+      "plan_countries": [
         "Lesotho"
       ]
     }

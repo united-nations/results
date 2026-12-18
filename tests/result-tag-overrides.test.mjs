@@ -180,9 +180,25 @@ test("every stored override applies to the current tags and quotes its result", 
     ]
       .filter(Boolean)
       .join("\n");
-    const quote = item.quote.replace(/ …$/, "");
-    assert.ok(text.includes(quote), `${label}: quote not in the result text`);
+    // A quote may join passages with " … "; each passage must be there.
+    for (const passage of item.quote.replace(/ …$/, "").split(" … "))
+      assert.ok(
+        text.includes(passage),
+        `${label}: quote not in the result text: ${passage}`,
+      );
   }
+  // Beneficiary corrections use only the groups of the raw tags.
+  const groups = new Set(tags.flatMap(({ beneficiaries }) => beneficiaries));
+  for (const item of overrides.filter(({ field }) => field === "beneficiaries"))
+    for (const group of item.corrected ?? [])
+      assert.ok(groups.has(group), `${tagKeyText(item.key)}: ${group}`);
+  // Every result has a beneficiary group, except the two of the Geneva
+  // International Discussions, whose text names none (r13 review).
+  const untagged = rows.filter((row, i) => !out[i]?.beneficiaries.length);
+  assert.deepEqual(
+    untagged.map(({ key }) => key.symbol),
+    ["A/81/6 (Sect. 3)/Add.2", "A/81/6 (Sect. 3)/Add.2"],
+  );
   // The example from the review: one policy in Paraguay, not 62 places.
   const paraguay = overrides.find(
     ({ key }) =>

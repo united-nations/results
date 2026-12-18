@@ -16,7 +16,13 @@ import {
 import { usePublicJson } from "@/hooks/usePublicJson";
 import { SHOW_PREVIEW } from "@/lib/site-variant";
 import type { UninfoManifest } from "@/lib/uninfo";
-import { periodLabels, planKind, planYears } from "./data";
+import {
+  endedYear,
+  inSentence,
+  periodLabels,
+  planKind,
+  planYears,
+} from "./data";
 import styles from "./country-teams.module.css";
 import { FrameworkPreview } from "./FrameworkPreview";
 import { countPhrase } from "./preview";
@@ -200,7 +206,7 @@ function Body({
       key: "unsdg",
       href: links.unsdg,
       site: "UNSDG",
-      title: `The UN in ${country.name}`,
+      title: `The UN in ${inSentence(country.name)}`,
       text: "The Resident Coordinator, the plan, annual results reports and evaluations.",
     },
     links.website && {
@@ -301,6 +307,9 @@ export function CountryPanel({
 }) {
   const data = useCountryPlan(code, manifest);
   const { country, planId, setPlanId, summary } = data;
+  // The latest plan has ended and UN INFO has no later one (as the map's
+  // tooltip says). The date is the reader's.
+  const ended = data.older ? null : endedYear(summary);
   const plans = [...country.plan_ids]
     .map((id) => manifest.plans[String(id)])
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""));
@@ -317,6 +326,12 @@ export function CountryPanel({
         <>
           {planKind(summary)} {planYears(summary)}
           {data.sharedWith > 0 && `, shared with ${data.sharedOthers}`}
+          {ended && (
+            <>
+              <br />
+              Ended {ended}; UN INFO publishes no later plan
+            </>
+          )}
         </>
       }
       actions={

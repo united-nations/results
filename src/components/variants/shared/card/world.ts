@@ -12,6 +12,7 @@ export const worldGrid = {
 
 const countries = world.countries as Record<string, string>;
 const names = world.names as Record<string, string>;
+const territories = new Set(world.territories);
 
 /** Grid cells [x, y] of the dots of the given ISO2 codes. */
 export function countryDots(codes: string[]): [number, number][] {
@@ -36,8 +37,9 @@ export type Where =
   | { kind: "places"; label: string; codes: string[]; names: string[] };
 
 /** Plain words for a result's locations: "Global", "Sudan", "Chad and Gabon",
- * "5 countries in Africa", "24 countries". Null when the result has no
- * location tags. */
+ * "5 countries in Africa", "24 countries"; "countries and territories" when
+ * the set has a place that is not a UN Member or observer State (Hong Kong,
+ * Guam …). Null when the result has no location tags. */
 export function resultWhere(
   locations: ExplorerResult["locations"],
   context: SecretariatContext,
@@ -58,14 +60,17 @@ export function resultWhere(
     codes.map((code) => context.countryRegions[code]?.region ?? "?"),
   );
   const [region] = regions;
+  const what = codes.some((code) => territories.has(code))
+    ? "countries and territories"
+    : "countries";
   return {
     kind: "places",
     codes,
     names: placeNames,
     label:
       regions.size === 1 && region !== "?"
-        ? `${codes.length} countries in ${region}`
-        : `${codes.length} countries`,
+        ? `${codes.length} ${what} in ${region}`
+        : `${codes.length} ${what}`,
   };
 }
 

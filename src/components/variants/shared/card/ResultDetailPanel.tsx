@@ -565,6 +565,16 @@ function yearSpan(
   return first === last ? null : `${first}–${last}`;
 }
 
+/** The year the key figure stands for, as the chart prints it: a school
+ * year stays "2024/25" (Figure 26.IX), never the 2024.5 the series use. */
+function highlightPeriod(highlight: ResultHighlight) {
+  if (highlight.kind !== "figure") return String(highlight.year);
+  const point = [...highlight.actual, ...highlight.planned].find(
+    (entry) => entry.year === highlight.year,
+  );
+  return point?.period ?? String(highlight.year);
+}
+
 /** Result details share the local priority palette. The budget trail and
  * related links keep the Results page navigation stack intact. */
 export function ResultDetailPanel({
@@ -702,8 +712,8 @@ export function ResultDetailPanel({
                     ? highlight.valueType === "actual"
                     : highlight.type === "actual"
                 )
-                  ? `What was achieved in ${highlight.year}?`
-                  : `What is planned for ${highlight.year}?`
+                  ? `What was achieved in ${highlightPeriod(highlight)}?`
+                  : `What is planned for ${highlightPeriod(highlight)}?`
               }
               // The question names the year: the hint says only what the
               // value is (D1).
@@ -790,6 +800,11 @@ export function ResultDetailPanel({
               hint={yearSpan(budget.record, edition, shownAbove, tablesAbove)}
             >
               <div className={styles.panelDetails}>
+                {!highlight && result.progress && (
+                  // No key figure (Figure 17.II: chart and text disagree):
+                  // the budget's verdict and its bar from the text stay.
+                  <TargetBar progress={result.progress} labelled />
+                )}
                 <BudgetResultDetails
                   result={{ ...budget.record, narrative: "" }}
                   edition={edition}
@@ -798,6 +813,7 @@ export function ResultDetailPanel({
                   skipFigures={shownAbove}
                   skipTables={tablesAbove}
                 />
+                {!highlight && <SourceNotes record={budget.record} />}
               </div>
             </PanelSection>
           )}

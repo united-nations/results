@@ -78,12 +78,18 @@ Shared parts in `src/components/variants/shared/`:
   all funding sources (or the regular budget where offered). An office counts
   its whole budget line; programmes with results get their own share and the
   rest is "reported for the office as a whole". CHF (ITC) is converted to
-  USD at the UN budget rate (0.7737 CHF per USD, A/80/480), as Open UN does.
+  USD at the rate the budget applies to 2025 expenditure (0.8322 CHF per
+  USD, A/81/6 (Sect. 13), table 13.5, footnote a), as Open UN does.
   Peacekeeping operations are not included. Nothing is shown as $0.
   `scope.ts` holds the money scope labels used site-wide (`moneyScope.all`,
   `.results`, `.matching`, `.ceb`); "reported only for the whole office"
-  always shows the whole office (`officeTotal`), and Section 23 money covers
-  "Other work".
+  always shows the whole office (`officeTotal`). Section 23 (regular
+  programme of technical cooperation) is split over its 11 implementing
+  offices: each office's component is a budget line of its own
+  (`<office>|section:23`), the figure of its Section 23 results, labelled
+  "technical cooperation (Section 23)". It is not part of the office total
+  (`officeTotal` leaves it out, owner 18 Dec 2026); a selection of results
+  counts it beside the office, and the Secretariat total counts it once.
 
 ## Site revamp (round 4, 2 Dec)
 
@@ -156,8 +162,9 @@ place on 2 Dec in the look of the results views (area colours, cards, the
 640px SidePanel, a compact sentence bar). "Categories" keeps its 24 Nov
 idea and switcher label.
 
-- 3,899 outputs (3,059 counted, 840 described in words) of 64 offices and
-  budget units, in five categories with standardized types and units.
+- 3,857 outputs (3,019 counted, 838 described in words) of 94 offices and
+  the two Section 23 budget units, in five categories with standardized
+  types and units.
 - Counted outputs have 2025 planned and delivered values and 2026 and 2027
   plans. The site calls one budget line an "output".
 - Quantities are added only within one standardized type and unit.
@@ -181,8 +188,8 @@ idea and switcher label.
   and `type=a` or `type=a.<subcategory-slug>`. A choice adds a history
   entry (Back undoes it); typing replaces it. d2 keeps its office search in
   `q`.
-- Totals: d1 and d4 say how the totals relate in one line: "3,899 outputs
-  planned for 2025: 3,059 have a number; 2,442 report both plan and result".
+- Totals: d1 and d4 say how the totals relate in one line: "3,857 outputs
+  planned for 2025: 3,019 have a number; 2,405 report both plan and result".
 - Names: budget lines without an office are "Other work", as in the
   results views.
 - Office money (d3, office panels): spending of the whole office in 2025,
