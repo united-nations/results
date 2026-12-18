@@ -59,6 +59,10 @@ import { sourceGroups, type SourceGroup } from "../shared/card/text";
 export const openSiteName = sisterSites.find(
   (site) => site.id === "open",
 )!.name;
+/** Name of the site that the mandates link opens. */
+export const mandatesSiteName = sisterSites.find(
+  (site) => site.id === "mandates",
+)!.name;
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
 type WithContext = Pick<VariantProps, "context">;
@@ -104,11 +108,8 @@ export function MandatesFact({
     <PanelFact
       label={label}
       value={scope.count.toLocaleString("en")}
-      link={
-        <PanelLink href={scope.href} external>
-          See them on mandates.un.org
-        </PanelLink>
-      }
+      href={scope.href}
+      site={mandatesSiteName}
     />
   );
 }
@@ -195,13 +196,10 @@ function Facts({
                 </SourceMark>
               ) : undefined
             }
-            link={
-              // The expenditure view of Open UN shows the same "2025
-              // expenditure" figures (C5).
-              <PanelLink href={funding.link.href} external>
-                Open on {openSiteName}
-              </PanelLink>
-            }
+            // The expenditure view of Open UN shows the same "2025
+            // expenditure" figures (C5).
+            href={funding.link.href}
+            site={openSiteName}
           />
         )}
         {cooperation && whole && (

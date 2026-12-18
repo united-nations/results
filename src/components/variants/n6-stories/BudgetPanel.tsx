@@ -15,7 +15,7 @@ import {
   PanelSections,
 } from "@/components/look/PanelKit";
 import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
-import { MoneyFigure, officeTotal } from "../shared/money";
+import { MoneyFigure, officeTotal, sectionMoney } from "../shared/money";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
 import {
@@ -431,12 +431,16 @@ function UnitRows({
  * evaluations are on the office panels). */
 function SectionLevelBody({
   section,
+  budget,
   mandates,
+  year,
   query,
   onOpen,
 }: {
   section: BudgetSectionNode;
+  budget: Shared["budget"];
   mandates: Shared["mandates"];
+  year: number;
   /** The free-text search: its words are marked in the budget texts. */
   query?: string | null;
   onOpen: (level: BudgetLevel) => void;
@@ -445,8 +449,31 @@ function SectionLevelBody({
   const scopes = sectionMandates(mandates, section.number);
   // Offices without subprogrammes are listed as offices.
   const programmes = section.offices.some((office) => hasOfficeLevel(office));
+  // The section's 2025 expenditure and its node on Open UN (owner, 18 Dec
+  // 2026: the section level links to Open UN as the office and the
+  // programme levels do). One mandate list: a fact beside it; a section
+  // printed in several fascicles keeps its list below (never added up).
+  const money = sectionMoney(budget, section.id);
+  const link = useMemo(
+    () => openBudgetLink(budget, budget.sections[section.id]?.nodeIds ?? []),
+    [budget, section.id],
+  );
+  const single = scopes.length === 1 && scopes[0].count > 0 ? scopes[0] : null;
   return (
     <BudgetBody>
+      {(money || single) && (
+        <PanelFacts>
+          {money && (
+            <PanelFact
+              label={`Expenditure in ${year}, all sources`}
+              value={<MoneyFigure money={money} />}
+              href={link.href}
+              site={openSiteName}
+            />
+          )}
+          {single && <MandatesFact label="Mandates" scope={single} />}
+        </PanelFacts>
+      )}
       {/* The section's own text first (only where the budget prints one,
           Sect. 23), then its programmes (owner, 10 Dec 2026). */}
       <SectionTexts section={section.number} query={query} />
@@ -500,7 +527,7 @@ function SectionLevelBody({
           );
         })}
       </PanelSection>
-      {scopes.length > 0 && (
+      {scopes.length > 1 && (
         <PanelSection question="Which mandates does the budget list for it?">
           <PanelLinks>
             {scopes.map((scope) => (
@@ -569,11 +596,8 @@ function OfficeLevelBody({
             <PanelFact
               label={`Expenditure in ${year}, all sources`}
               value={<MoneyFigure money={money} />}
-              link={
-                <PanelLink href={link.href} external>
-                  Open on {openSiteName}
-                </PanelLink>
-              }
+              href={link.href}
+              site={openSiteName}
             />
           )}
           {scope && <MandatesFact label="Mandates" scope={scope} />}
@@ -822,7 +846,9 @@ export function BudgetPanel({
       >
         <SectionLevelBody
           section={section}
+          budget={budget}
           mandates={mandates}
+          year={year}
           query={query}
           onOpen={onOpen}
         />

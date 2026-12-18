@@ -170,6 +170,25 @@ test("facts, items and lists render as definition and list markup", () => {
   );
 });
 
+test("a sister-site fact: the value is the link, the site under it", () => {
+  const html = render(
+    h(kit.PanelFact, {
+      label: "Mandates",
+      value: "21",
+      href: "https://mandates.un.org/secretariat?section=9",
+      site: "UN Mandate Registry",
+    }),
+  );
+  assert.match(
+    html,
+    /<dd class="factValue"><a href="https:\/\/mandates\.un\.org\/secretariat\?section=9" target="_blank" rel="noopener noreferrer" class="factValueLink">21<svg[^>]*lucide-arrow-up-right[^>]*>.*<\/svg><span class="sr-only"> on UN Mandate Registry \(opens in a new tab\)<\/span><\/a><\/dd><dd class="factSite" aria-hidden="true">on UN Mandate Registry<\/dd>/,
+  );
+  assert.throws(
+    () => render(h(kit.PanelFact, { label: "X", value: "1", href: "/x" })),
+    /needs the name of its site/,
+  );
+});
+
 test("no uppercase in the panel body; the header eyebrow is sentence case", () => {
   const kitCss = readFileSync(
     "src/components/look/panel-kit.module.css",
