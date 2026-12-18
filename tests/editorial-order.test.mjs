@@ -146,13 +146,6 @@ test("home: ranks 1 to 3 only, one per area first, fixed order", () => {
   );
   assert.match(source, /export const homeLeadCount = 3;/);
   assert.match(source, /homeLeads\([\s\S]*homeLeadCount,\s*\)/);
-  assert.match(
-    readFileSync(
-      new URL("../src/components/home/HomeFeatured.tsx", import.meta.url),
-      "utf8",
-    ),
-    />\s*UN Secretariat results in \{year\}\s*</,
-  );
 });
 
 test("the site calls the shared rules", () => {

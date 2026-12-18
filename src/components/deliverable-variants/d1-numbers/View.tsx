@@ -16,10 +16,8 @@ import { kit, Loading, PlanMeter, formatDisplay, plural } from "../shared/kit";
 import { DeliverableSentence } from "../shared/Sentence";
 import {
   buildSections,
-  leadParts,
   reporters,
   tileThreshold,
-  type LeadPart,
   type NumericType,
   type OutputType,
   type Section,
@@ -32,42 +30,6 @@ function mostly(type: OutputType, context: SecretariatContext) {
     (a, b) => b[1].length - a[1].length,
   )[0];
   return top ? areaShortName(top[0], context) : "";
-}
-
-/** Noun of a lead figure without its number: "three-hour meetings". */
-function leadLabel(part: LeadPart) {
-  return `${part.figure.replace(/^[\d,.]+\s/, "")}${part.rest}`;
-}
-
-function HeroFigures({
-  parts,
-  onOpen,
-}: {
-  parts: LeadPart[];
-  onOpen: (type: NumericType) => void;
-}) {
-  return (
-    <ul className="grid gap-4 md:grid-cols-3">
-      {parts.map((part) => (
-        <li key={part.type.key} className="min-w-0">
-          <button
-            type="button"
-            onClick={() => onOpen(part.type)}
-            className="group flex h-full w-full flex-col gap-4 rounded-2xl bg-[#f7f5f1] p-6 text-start transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-12px_rgb(0_0_0/0.2)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-un-blue motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
-            <span className="text-[clamp(3rem,2rem+3vw,4.5rem)] leading-[0.95] font-light tracking-[-0.03em] tabular-nums">
-              {formatDisplay(part.type.agg.actual)}
-            </span>
-            <span className="text-lg leading-snug">
-              <b className="font-semibold">{leadLabel(part)}</b>{" "}
-              <span className="text-muted-foreground">{part.verb}</span>
-            </span>
-            <PlanMeter agg={part.type.agg} short className="mt-auto" />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function NumericTile({
@@ -232,7 +194,6 @@ function SectionBlock({
   );
 }
 
-/** True when the lead shows both kinds of serviced meetings. */
 export default function View({ context, sections }: DeliverableViewProps) {
   const { data, failed, retry } = useDeliverables();
   const filter = useDeliverableFilter(data?.records, context, sections);
@@ -241,18 +202,12 @@ export default function View({ context, sections }: DeliverableViewProps) {
     () => buildSections(filter.matches),
     [filter.matches],
   );
-  const parts = useMemo(
-    () => leadParts(outputSections, filter.state.offices.length > 0),
-    [outputSections, filter.state.offices.length],
-  );
   if (!data) return <Loading failed={failed} retry={retry} />;
 
-  const findSection = (type: NumericType) =>
-    outputSections.find((section) => section.types.includes(type))!;
   return (
     <section
       aria-label="UN Secretariat deliverables in numbers"
-      className="pt-8 pb-16"
+      className="pb-16"
     >
       <DeliverableSentence
         variant="compact"
@@ -264,26 +219,16 @@ export default function View({ context, sections }: DeliverableViewProps) {
         noun={["output", "outputs"]}
       />
 
-      {parts.length > 0 && (
-        <div className="mt-8">
-          <HeroFigures
-            parts={parts}
-            onOpen={(type) =>
-              setSubject({ kind: "type", type, section: findSection(type) })
-            }
-          />
-          {/* Owner, 16 Dec 2026: each office reports only the
-              publications it leads; other outputs can be reported by every
-              office that works on them. */}
-          <p className="mt-4 max-w-3xl text-sm text-muted-foreground">
-            Each office reports its own outputs. A publication is counted once:
-            only the office that leads it reports it. Other outputs, such as a
-            meeting or a training event, can be counted several times when
-            several offices work on them, for example for substantive support
-            and for conference services.
-          </p>
-        </div>
-      )}
+      {/* Owner, 16 Dec 2026: each office reports only the publications it
+          leads; other outputs can be reported by every office that works on
+          them. */}
+      <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
+        Each office reports its own outputs. A publication is counted once: only
+        the office that leads it reports it. Other outputs, such as a meeting or
+        a training event, can be counted several times when several offices work
+        on them, for example for substantive support and for conference
+        services.
+      </p>
 
       <div className="mt-16 flex flex-col gap-16">
         {outputSections.map((section) => (

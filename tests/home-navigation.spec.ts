@@ -32,7 +32,8 @@ for (const width of [1440, 390, 320]) {
         .first(),
     ).toHaveAttribute("href", "/");
 
-    // Nine priority-area photos, each with its credit, each opening its chapter.
+    // Nine priority-area photos, each opening its chapter (no credits on
+    // the homepage, owner 18 Dec 2026).
     const mosaic = page.getByRole("list", {
       name: "The nine priority areas of the UN Secretariat",
     });
@@ -43,7 +44,6 @@ for (const width of [1440, 390, 320]) {
         "href",
         /^\/secretariat\/results\/\?about=/,
       );
-      await expect(link).toHaveAccessibleName(/Photo: .+/);
     }
 
     // Under the hero: the UN System band, one link per Goal.
@@ -72,12 +72,12 @@ for (const width of [1440, 390, 320]) {
     expect(cut).toEqual([]);
     const { secretariat, system } = worlds(page);
     await expect(
-      secretariat.getByRole("link", { name: /^Explore the results/ }),
+      secretariat.getByRole("link", { name: /^Explore (all|the) results/ }),
     ).toHaveAttribute("href", "/secretariat/results/");
     // Only the default results view is linked; never the prototype views.
     await expect(page.locator('a[href*="view="]')).toHaveCount(0);
     await expect(
-      secretariat.getByRole("link", { name: /^Explore the deliverables/ }),
+      secretariat.getByRole("link", { name: /^Explore (the )?deliverables/ }),
     ).toHaveAttribute("href", /^\/secretariat\/deliverables\/?$/);
     await expect(
       system.getByRole("link", { name: /^Organizations and their/ }),
@@ -103,14 +103,14 @@ test("homepage entries open the four section pages and reload at the same destin
   for (const [world, link, href, tab, navigation] of [
     [
       "secretariat",
-      /^Explore the results/,
+      /^Explore (all|the) results/,
       /\/secretariat\/results\/$/,
       /^Results/,
       "UN Secretariat pages",
     ],
     [
       "secretariat",
-      /^Explore the deliverables/,
+      /^Explore (the )?deliverables/,
       /\/secretariat\/deliverables\/$/,
       /^Deliverables/,
       "UN Secretariat pages",

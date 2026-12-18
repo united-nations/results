@@ -7,7 +7,8 @@ import { srcAttrs } from "@/lib/sources/attrs";
 import { HOME_COPY } from "./sources";
 import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
 
-/** Under the hero: the UN System in one warm band. First the big numbers
+/** The second section of the homepage, after the UN Secretariat: the UN
+ * System in one warm band, its title inside. First the big numbers
  * and the ways in, then the 17 Goals as square tiles in their official
  * colours (two rows on wide screens), each opening that Goal on the
  * organizations page. The organization count per Goal is only in the
@@ -28,65 +29,64 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
     ],
   ];
   return (
-    <section aria-labelledby="home-system-band" className={`mt-14 sm:mt-20`}>
-      <h2
-        id="home-system-band"
-        className="text-2xl leading-[1.2] font-bold tracking-[-0.015em]"
-        {...srcAttrs("repo", HOME_COPY)}
-      >
-        Explore results across the UN system by SDG
+    <section
+      aria-labelledby="home-system-band"
+      className={`${styles.band} mt-16 px-4 py-6 sm:mt-24 sm:px-9 sm:py-9`}
+    >
+      <h2 id="home-system-band" {...srcAttrs("repo", HOME_COPY)}>
+        Results across the UN System
       </h2>
-      <div className={`${styles.band} mt-5 px-4 py-6 sm:px-9 sm:pb-9`}>
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
-          <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:col-span-7">
-            {figures.map(([from, value, label]) => (
-              <div key={label} className={styles.figureItem}>
-                <dt {...srcAttrs("repo", HOME_COPY)}>{label}</dt>
-                <dd className={styles.figure} {...srcAttrs("data", from)}>
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <ul
-            className="grid gap-2 lg:col-span-5"
-            {...srcAttrs(
-              "repo",
-              HOME_COPY,
-              "The plan count in the second entry comes from the UN INFO manifest.",
-            )}
-          >
-            <HomeEntry
-              primary
-              href="/system/organizations/"
-              {...(SHOW_ORG_RESULTS
-                ? {
-                    title: "Organizations and their results",
-                    text: `What each organization reports it achieved in ${system.year}, with its annual report`,
-                  }
-                : {
-                    title: "Organizations and their reports",
-                    text: "What each organization does, with its annual report and plans",
-                  })}
-            />
-            <HomeEntry
-              href="/system/country-teams"
-              title="Country-team plans"
-              text={`${teams.latestPlans} latest plans: what the UN sets out to do, country by country`}
-            />
-          </ul>
-        </div>
-        <GoalTiles
-          className="mt-8"
-          label="The 17 Sustainable Development Goals"
-          hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
-          goals={system.goals.map((goal) => ({
-            number: goal.number,
-            title: `${goal.organizations} organizations report expenditure on this Goal in ${system.year} (CEB data)`,
-            label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure on this Goal in ${system.year}`,
-          }))}
-        />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-x-12">
+        <dl className="grid gap-4 pt-5 sm:grid-cols-2 lg:col-span-7">
+          {figures.map(([from, value, label]) => (
+            <div key={label} className={styles.figureItem}>
+              <dt {...srcAttrs("repo", HOME_COPY)}>{label}</dt>
+              <dd className={styles.figure} {...srcAttrs("data", from)}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <ul
+          className="grid gap-2 lg:col-span-5"
+          {...srcAttrs(
+            "repo",
+            HOME_COPY,
+            "The plan count in the second entry comes from the UN INFO manifest.",
+          )}
+        >
+          <HomeEntry
+            primary
+            href="/system/organizations/"
+            {...(SHOW_ORG_RESULTS
+              ? {
+                  title: "Organizations and their results",
+                  text: `What each organization reports it achieved in ${system.year}, with its annual report`,
+                }
+              : {
+                  // The page shows only "coming soon" outside the
+                  // extended profile (owner, 18 Dec 2026).
+                  title: "Organizations and their results",
+                  text: "Coming soon",
+                })}
+          />
+          <HomeEntry
+            href="/system/country-teams"
+            title="Country-team plans"
+            text={`${teams.latestPlans} latest plans: what the UN sets out to do, country by country`}
+          />
+        </ul>
       </div>
+      <GoalTiles
+        className="mt-8"
+        label="The 17 Sustainable Development Goals"
+        hrefFor={(goal) => `/system/organizations/?group=sdg-${goal}`}
+        goals={system.goals.map((goal) => ({
+          number: goal.number,
+          title: `${goal.organizations} organizations report expenditure on this Goal in ${system.year} (CEB data)`,
+          label: `Goal ${goal.number}, ${goalShortNames[goal.number]}: ${goal.organizations} organizations report expenditure on this Goal in ${system.year}`,
+        }))}
+      />
     </section>
   );
 }

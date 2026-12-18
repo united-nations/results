@@ -536,18 +536,21 @@ export function buildSearchIndex(): SearchIndex {
   }
 
   // ---- UN System organizations and their results ------------------------
-  for (const entity of entities) {
-    const plain = plainName(entity);
-    records.push({
-      id: `org:${entity.code}`,
-      type: "organization",
-      label: entity.name,
-      code: entity.code,
-      aliases: plain !== entity.name ? [plain] : undefined,
-      context: entity.category,
-      targets: [[ORGANIZATIONS, "org", entity.code, "Organizations"]],
-    });
-  }
+  // Extended profile only: elsewhere the organizations page shows only
+  // "coming soon" (owner, 18 Dec 2026).
+  if (SHOW_ORG_RESULTS)
+    for (const entity of entities) {
+      const plain = plainName(entity);
+      records.push({
+        id: `org:${entity.code}`,
+        type: "organization",
+        label: entity.name,
+        code: entity.code,
+        aliases: plain !== entity.name ? [plain] : undefined,
+        context: entity.category,
+        targets: [[ORGANIZATIONS, "org", entity.code, "Organizations"]],
+      });
+    }
   // Organization results: extended profile only (config/site-variants.mjs).
   if (SHOW_ORG_RESULTS)
     for (const org of systemResults)

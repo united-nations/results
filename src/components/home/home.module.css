@@ -264,51 +264,40 @@
     display: block;
   }
 }
+/* An arrow in the corner of each area tile: the tiles are links. It moves
+   on hover and focus. */
+.tileArrow {
+  position: absolute;
+  right: 0.875rem;
+  bottom: 0.875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0.85;
+  transition:
+    translate var(--duration) var(--ease-out),
+    opacity var(--duration) var(--ease-out);
+}
+/* The small mosaic of the older hero versions has no room on phones. */
+@media (max-width: 639px) {
+  .tileArrow {
+    display: none;
+  }
+  .flow .tileArrow {
+    display: block;
+  }
+}
+/* Room for the arrow beside the count line of the large tiles. */
+.flow .tileCount {
+  padding-right: 2.25rem;
+}
+.tile:hover .tileArrow,
+.tile:focus-within .tileArrow {
+  translate: 4px;
+  opacity: 1;
+}
 .tileCount b {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-/* Credits sit on the photos from 640px; below that the tiles are too small,
-   and the credits are listed under the grid (.credits). */
-.tileCredit {
-  display: none;
-}
-@media (min-width: 640px) {
-  .tileCredit {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.625rem;
-    left: 0.625rem;
-    display: block;
-    text-align: right;
-    font-size: 0.625rem;
-    line-height: 0.875rem;
-    color: rgb(255 255 255 / 0.9);
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-.credits summary {
-  cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.credits summary::-webkit-details-marker {
-  display: none;
-}
-.credits summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-@media (min-width: 640px) {
-  .credits {
-    display: none;
-  }
 }
 
 /* ---------- Bands and cards ---------- */
@@ -405,67 +394,65 @@
 /* Results homepage */
 .homePage h2 {
   font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
+/* The title starts at the top (2rem under the header, SiteShell), as on
+   the sister sites; the graphic sits beside it. */
 .opening {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 4%;
-  align-items: center;
-  margin-top: 1rem;
+  align-items: start;
 }
+/* Title and intro as on the sister sites (Open UN, Mandates, Transcripts):
+   36px bold, then an 18px regular lead, relaxed, nothing bold. */
 .introduction h1 {
-  text-wrap: initial;
-  font-size: clamp(2rem, 3.3vw, 2.5rem);
-  line-height: 1.15;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
-.introduction p {
-  font-size: clamp(1.125rem, 1.88vw, 1.5rem);
-  font-weight: 300;
-  line-height: 1.18;
-  margin-top: 1.125rem;
-  letter-spacing: -0.012em;
+.introduction > p {
+  max-width: 48rem;
+  margin-top: 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--foreground);
+  text-wrap: pretty;
 }
-.introduction strong {
-  font-weight: 600;
-}
-.introduction b {
-  font-weight: 400;
-}
+/* The ways in under the intro: two compact entries (HomeEntry, a title
+   and a one-line explainer), then the Annual Report as a text link. */
 .actions {
   display: grid;
-  gap: 1.125rem;
-  margin-top: clamp(2rem, 5vw, 3.75rem);
-  max-width: 37.25rem;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  max-width: 32rem;
 }
-.actions a {
-  display: flex;
+.report {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: clamp(4.5rem, 7.5vw, 5.875rem);
-  padding: 1rem clamp(1.4rem, 4vw, 3.5rem);
-  border-radius: 15px;
-  background: var(--surface-warm);
-  font-weight: 700;
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-un-blue-text, var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
 }
-.actions a:first-child {
-  background: #1a1a1a;
-  color: white;
+.report:hover {
+  text-decoration-color: currentColor;
 }
-.actions a:hover {
-  box-shadow: var(--shadow-lift);
+.report:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
-.actions svg {
-  transition: translate 0.2s;
-}
-.actions a:hover svg {
-  translate: 6px;
+.report svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
 }
 .graphic {
   position: relative;
@@ -501,7 +488,9 @@
   inset: 0;
   z-index: 8;
   pointer-events: none;
-  --size: min(74cqw, 22rem);
+  /* A small result card: about the width of a featured card scaled down,
+     with text in the same proportion to the card (owner, 18 Dec 2026). */
+  --size: min(64cqw, 18.5rem);
 }
 .previewCard,
 .hint {
@@ -524,9 +513,9 @@
   width: 100%;
   height: 100%;
   min-height: 0;
-  gap: clamp(5px, 1.6cqw, 10px);
+  gap: clamp(6px, 2cqw, 12px);
   overflow: hidden;
-  padding: 4cqw;
+  padding: 6cqw 5.5cqw;
   border-radius: inherit;
 }
 .previewLink:focus-visible {
@@ -540,20 +529,23 @@
   overflow: hidden;
   overflow-wrap: anywhere;
   -webkit-line-clamp: 4;
-  font-size: clamp(0.875rem, 3.55cqw, 1.175rem);
+  font-size: clamp(0.95rem, 4.6cqw, 1.3rem);
+  line-height: 1.18;
   flex-shrink: 0;
 }
+/* As on the featured cards: the figure sits at the bottom of the card. */
 .previewLink .previewFact {
-  padding-top: 1.4cqw;
+  margin-top: auto;
+  padding-top: 2.5cqw;
   width: 100%;
   gap: 2px;
 }
 .previewCard .previewLink .previewText {
   -webkit-line-clamp: 3;
-  font-size: clamp(0.75rem, 2.8cqw, 0.9375rem);
+  font-size: clamp(0.8rem, 3.4cqw, 0.9375rem);
 }
 .previewLink .previewValue {
-  font-size: clamp(1.2rem, 6cqw, 2rem);
+  font-size: clamp(1.5rem, 8.5cqw, 2.5rem);
   font-weight: 700;
   line-height: 1.08;
   color: var(--area);
@@ -587,9 +579,14 @@
   box-shadow: var(--shadow-card);
   color: var(--area-ink);
 }
+/* The preview is a small result card, as the featured cards below (same
+   classes, the same hairline and corners), also on the circle (owner,
+   18 Dec 2026). */
 .graphic[data-mode="expand"] .previewCard {
   width: var(--size);
   height: var(--size);
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 16%, transparent));
   border-radius: 20px;
   --left: clamp(0px, var(--px) - var(--size)/2, 100cqw - var(--size));
   --top: clamp(
@@ -609,19 +606,6 @@
     background: var(--area);
     opacity: 0.5;
   }
-}
-.graphic[data-shape="circle"][data-mode="expand"] .previewCard {
-  --size: min(79cqw, 23rem);
-  border-radius: 50%;
-}
-.graphic[data-shape="circle"][data-mode="expand"] .previewLink {
-  padding: 7% 13%;
-  text-align: center;
-  align-items: center;
-}
-.graphic[data-shape="circle"] .closePreview {
-  top: 10%;
-  right: 12%;
 }
 .graphic[data-mode="caption"] :is(.previewCard, .hint) {
   inset: auto 1% 0;
@@ -784,18 +768,8 @@
   font-size: clamp(1rem, 1.7vw, 1.375rem);
   line-height: 1.2;
 }
-.flow .tileCredit {
-  font-size: clamp(0.75rem, 1.25vw, 1.0625rem);
-  top: 1rem;
-  right: 1rem;
-  line-height: 1.25;
-}
-.flow figcaption {
-  margin-top: 1.375rem;
-  font-size: clamp(0.9rem, 1.5vw, 1.25rem);
-}
 .homePage .band {
-  border-radius: 0 0 1.75rem 1.75rem;
+  border-radius: 1.75rem;
   background: #f8f6f3;
 }
 .band .figure {
@@ -842,18 +816,9 @@
   .flow .tileLink {
     padding: 1.375rem;
   }
-  .actions {
-    gap: 0.75rem;
-  }
-  .actions svg {
-    width: 2rem;
-  }
-  .opening {
-    margin-top: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .actions svg {
+  .tileArrow {
     transition: none;
   }
 }

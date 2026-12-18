@@ -32,7 +32,7 @@ export const chairReportResults: RelatedResource = {
 
 export const openUN: RelatedResource = {
   title: "Open UN",
-  description: "Financial data on the UN Secretariat and the wider UN system.",
+  description: "Financial data on the UN Secretariat and the wider UN System.",
   href: "https://open.un.org/",
   icon: BarChart3,
 };
@@ -109,7 +109,7 @@ export const evaluationResources: readonly RelatedResource[] = [
   {
     title: "United Nations Evaluation Group",
     description:
-      "Evaluation standards, guidance and learning across the UN system.",
+      "Evaluation standards, guidance and learning across the UN System.",
     href: "https://www.unevaluation.org/",
     icon: BookOpen,
   },
