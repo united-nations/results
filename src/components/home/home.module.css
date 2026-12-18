@@ -427,7 +427,7 @@
 .actions {
   display: grid;
   gap: 0.5rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   max-width: 31rem;
 }
 /* The Annual Report entry: as compact as the entries above, but outlined
@@ -802,7 +802,9 @@
   }
 }
 .flow .heroMosaic {
-  margin-top: clamp(4rem, 8vw, 7.5rem);
+  /* Room for the dots to fly from the graphic to the tiles, but not more
+     (owner, 18 Dec 2026: was up to 7.5rem). */
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
 }
 .priorityHeading {
   display: none;
@@ -825,7 +827,7 @@
   z-index: 6;
   width: fit-content;
   background: white;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   font-size: 1rem;
   color: var(--muted-foreground);
 }

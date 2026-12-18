@@ -40,7 +40,7 @@ export function HomeSystemBand({ data }: { data: HomeData }) {
   return (
     <section
       aria-labelledby="home-system-band"
-      className={`${styles.band} mt-16 px-4 py-6 sm:mt-24 sm:px-9 sm:py-9`}
+      className={`${styles.band} mt-12 px-4 py-6 sm:mt-16 sm:px-9 sm:py-9`}
     >
       <h2 id="home-system-band" {...srcAttrs("repo", HOME_COPY)}>
         Results across the UN System
