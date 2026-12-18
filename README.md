@@ -44,7 +44,7 @@ SITE_VARIANT=extended pnpm dev
 Without `SITE_VARIANT` the site is the `public` profile (see
 [Site profiles](#site-profiles)).
 
-Open [localhost:3000](http://localhost:3000). For local site or analytics
+Open [localhost:3000](http://localhost:3000). For local site
 settings, copy `.env.example` to `.env.local`.
 
 ## Site profiles
