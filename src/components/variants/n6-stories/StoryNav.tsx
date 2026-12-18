@@ -26,14 +26,14 @@ export function StoryNav({
   if (stories.length === 0) return null;
   return (
     <nav
-      aria-label="Priority areas"
+      aria-label="Areas of work"
       className={styles.dots}
       data-visible={visible || undefined}
       inert={!visible}
     >
       <ol className="flex flex-col items-center gap-1">
         {stories.map((story) => {
-          const number = String(story.number).padStart(2, "0");
+          const number = String(story.number);
           return (
             <li key={story.id}>
               <a

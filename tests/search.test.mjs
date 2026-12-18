@@ -28,6 +28,8 @@ const {
   budgetTree,
   fold,
   prepare,
+  resultsQueryTarget,
+  sameRoute,
   search,
   targetHref,
   targetParams,
@@ -367,10 +369,11 @@ test("every target opens: a page that exists and a key its page reads", () => {
 
 test("the pages react to a key set on the same page (popstate)", () => {
   const source = (file) => fs.readFileSync(file, "utf8");
-  // The panels and the priority-area landing of the Results page.
+  // The panels of the Results page; its area (?about=) is a filter of the
+  // sentence, which follows the URL (url-state.ts, below).
   const view = source("src/components/variants/n6-stories/View.tsx");
   assert.match(view, /panelOnPopstate\(/);
-  assert.match(view, /setLanding\(/);
+  assert.match(view, /topicChoice: true/);
   // The country page read ?country= once; now also on popstate.
   assert.match(
     source("src/components/CountryResultsFrameworks.tsx"),
@@ -661,4 +664,28 @@ test("no all-caps labels in the search UI (r11 design rule)", () => {
       /\buppercase\b/,
       file,
     );
+});
+
+test("a hit on /secretariat/ opens in place: it shows the Results page", () => {
+  const results = "/secretariat/results/";
+  for (const route of ["/secretariat", "/secretariat/", "/secretariat/results"])
+    assert.ok(sameRoute(results, route), route);
+  assert.ok(sameRoute("/secretariat/", "/secretariat/results"));
+  // Other pages (the home page among them) go to the Results page.
+  for (const route of ["/", "", "/secretariat/deliverables", "/system"])
+    assert.ok(!sameRoute(results, route), route);
+  assert.ok(sameRoute("/", ""));
+  assert.ok(sameRoute("/system/organizations/", "/system/organizations"));
+  assert.ok(!sameRoute("/secretariat/deliverables/", "/secretariat"));
+});
+
+test("the dialog's first row goes to the Results page filtered by the query", () => {
+  assert.equal(
+    targetHref(resultsQueryTarget("  climate change ")),
+    "/secretariat/results/?q=climate+change",
+  );
+  // The Results page reads the same key as its filter bar.
+  const target = resultsQueryTarget("Ghana");
+  assert.deepEqual(targetParams(target), [["q", "Ghana"]]);
+  assert.ok(sameRoute(target[0], "/secretariat"));
 });

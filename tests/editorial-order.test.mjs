@@ -146,13 +146,6 @@ test("home: ranks 1 to 3 only, one per area first, fixed order", () => {
   );
   assert.match(source, /export const homeLeadCount = 3;/);
   assert.match(source, /homeLeads\([\s\S]*homeLeadCount,\s*\)/);
-  assert.match(
-    readFileSync(
-      new URL("../src/components/home/HomeFeatured.tsx", import.meta.url),
-      "utf8",
-    ),
-    />\s*UN Secretariat results in \{year\}\s*</,
-  );
 });
 
 test("the site calls the shared rules", () => {
@@ -166,16 +159,19 @@ test("the site calls the shared rules", () => {
   const story = read("src/components/variants/n6-stories/Story.tsx");
   const list = read("src/components/variants/n6-stories/MatchList.tsx");
   assert.match(story, /leadResults\(results, featuredCount, year\)/);
+  // The list orders by programme (ResultGrid: lead programmes first,
+  // ranked results first in each); the place lists keep leadResults.
+  assert.match(list, /units=\{placeOrder \? undefined : units\}/);
   assert.match(
     list,
-    /leadResults\(results, groupPreview, edition - 2, query\)/,
+    /leadResults\(results, results\.length, edition - 2, query\)/,
   );
   for (const text of [story, list]) {
     assert.doesNotMatch(text, /editorialLeads|rankingApplies/);
     assert.doesNotMatch(text, /Selected results/);
   }
   assert.match(
-    read("src/components/variants/n6-stories/ResultsPanel.tsx"),
+    read("src/components/variants/n6-stories/ResultGrid.tsx"),
     /rankedFirst\(ordered\)/,
   );
   assert.match(

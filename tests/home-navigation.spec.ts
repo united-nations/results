@@ -32,9 +32,10 @@ for (const width of [1440, 390, 320]) {
         .first(),
     ).toHaveAttribute("href", "/");
 
-    // Nine priority-area photos, each with its credit, each opening its chapter.
+    // Nine area-of-work photos, each opening its chapter (credits behind
+    // an info mark, owner 18 Dec 2026).
     const mosaic = page.getByRole("list", {
-      name: "The nine priority areas of the UN Secretariat",
+      name: "The nine areas of work of the UN Secretariat",
     });
     await expect(mosaic.getByRole("listitem")).toHaveCount(9);
     await expect(mosaic.locator("img")).toHaveCount(9);
@@ -43,14 +44,17 @@ for (const width of [1440, 390, 320]) {
         "href",
         /^\/secretariat\/results\/\?about=/,
       );
-      await expect(link).toHaveAccessibleName(/Photo: .+/);
     }
 
-    // Under the hero: the UN System band, one link per Goal.
+    // Under the hero: the UN System band, one link per Goal on the
+    // extended profile; elsewhere plain tiles (owner, 18 Dec 2026).
     const goals = page.getByRole("list", {
       name: "The 17 Sustainable Development Goals",
     });
-    await expect(goals.getByRole("link")).toHaveCount(17);
+    await expect(goals.getByRole("listitem")).toHaveCount(17);
+    await expect(goals.getByRole("link")).toHaveCount(
+      process.env.SITE_VARIANT === "extended" ? 17 : 0,
+    );
     for (const [index, link] of (await goals.getByRole("link").all()).entries())
       await expect(link).toHaveAttribute(
         "href",
@@ -72,12 +76,12 @@ for (const width of [1440, 390, 320]) {
     expect(cut).toEqual([]);
     const { secretariat, system } = worlds(page);
     await expect(
-      secretariat.getByRole("link", { name: /^Explore the results/ }),
+      secretariat.getByRole("link", { name: /^Explore (all|the) results/ }),
     ).toHaveAttribute("href", "/secretariat/results/");
     // Only the default results view is linked; never the prototype views.
     await expect(page.locator('a[href*="view="]')).toHaveCount(0);
     await expect(
-      secretariat.getByRole("link", { name: /^Explore the deliverables/ }),
+      secretariat.getByRole("link", { name: /^Explore (the )?deliverables/ }),
     ).toHaveAttribute("href", /^\/secretariat\/deliverables\/?$/);
     await expect(
       system.getByRole("link", { name: /^Organizations and their/ }),
@@ -103,14 +107,14 @@ test("homepage entries open the four section pages and reload at the same destin
   for (const [world, link, href, tab, navigation] of [
     [
       "secretariat",
-      /^Explore the results/,
+      /^Explore (all|the) results/,
       /\/secretariat\/results\/$/,
       /^Results/,
       "UN Secretariat pages",
     ],
     [
       "secretariat",
-      /^Explore the deliverables/,
+      /^Explore (the )?deliverables/,
       /\/secretariat\/deliverables\/$/,
       /^Deliverables/,
       "UN Secretariat pages",
@@ -168,7 +172,7 @@ for (const query of ["", "?home=large", "?home=sister"])
     page,
   }) => {
     const intro =
-      "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
+      "The results that the UN Secretariat and UN organizations plan and report, by area of work, group of people and place.";
     await page.goto(`/${query}`);
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toHaveText(title);

@@ -79,7 +79,11 @@ const aliases = {
   "osrsg-svc": ["SRSG-SVC"],
   "osrsg-vac": ["SRSG-VAC"],
   unyo: ["UN Youth"],
-  rcs: ["RC system"],
+  // The registry files the Section 1 mandates of the resident coordinator
+  // system under "DCO" (Development Coordination Office, 10 documents) and
+  // keeps an empty "RC system" row for the budget unit. A/81/6 names the
+  // budget unit "Resident coordinator system"; the office is part of it.
+  rcs: ["RC system", "DCO"],
   "gom-cyprus": ["OSASG-Cyprus"],
 };
 const snapshot = {
@@ -132,7 +136,10 @@ for (const entity of results.entities) {
           matchesEntity(row),
       ),
     );
-    snapshot.entities[`${section}:${entity.id}`] = matches.map(entry);
+    snapshot.entities[`${section}:${entity.id}`] = matches.map((row) =>
+      // The scope is the budget unit, whatever the registry row calls it.
+      entity.id === "rcs" ? { ...entry(row), label: entity.name } : entry(row),
+    );
   }
   for (const programme of entity.subprogrammes) {
     const sections = new Set(

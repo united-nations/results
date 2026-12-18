@@ -1,5 +1,6 @@
 import { ResultFlow } from "./ResultFlow";
 import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
 import { withBasePath } from "@/lib/paths";
 import { priorityAreaPhotoReport } from "@/lib/priority-area-context";
 import { homeResultsFigure } from "@/lib/result-counts";
@@ -14,11 +15,13 @@ import { HOME_COPY, HOME_DATA } from "./sources";
 const priorityAreas = "/secretariat/results/";
 
 const intro =
-  "The results that the UN Secretariat and UN organizations plan and report, by priority area, group of people and place.";
+  "The results that the UN Secretariat and UN organizations plan and report, by area of work, group of people and place.";
 
-/** Opening: what the site is, and the nine priority areas of the UN
- * Secretariat as a photo mosaic (annual report photos, credits shown). Each
- * tile opens the default results view on that area. */
+/** Opening: what the site is, the ways in (results, deliverables, the
+ * Secretary-General's Annual Report), and the areas of work of the UN
+ * Secretariat as a photo mosaic (Annual Report photos; each credit behind
+ * an info mark, owner 18 Dec 2026). Each tile
+ * opens the default results view on that area. */
 export function HomeHero({ data }: { data: HomeData }) {
   const { secretariat } = data;
   // One results figure (owner, 15 Dec 2026): the results achieved in
@@ -52,7 +55,7 @@ export function HomeHero({ data }: { data: HomeData }) {
       id="home-title"
       className="max-w-5xl text-3xl font-bold tracking-tight text-balance md:text-4xl"
     >
-      See what the UN achieves
+      See what the UN achieves.
     </h1>
   );
   return (
@@ -66,23 +69,43 @@ export function HomeHero({ data }: { data: HomeData }) {
             >
               {heading}
               <p>
-                Every year, the offices, departments, and political missions of
-                the UN Secretariat report selected results about what they
-                achieve and list the deliverables that they produce.
+                Explore what UN Secretariat offices achieved in{" "}
+                {data.reportedYear}, and what they produced to get there.
               </p>
-              <p>
-                <strong>
-                  Here are those results and deliverables for the year 2025.
-                </strong>
-              </p>
-              <div className={styles.actions}>
-                <Link href={priorityAreas}>
-                  Explore all results <LongArrow />
-                </Link>
-                <Link href="/secretariat/deliverables/">
-                  Explore deliverables <LongArrow />
-                </Link>
-              </div>
+              <ul className={styles.actions}>
+                <HomeEntry
+                  primary
+                  href={priorityAreas}
+                  title="Explore all results"
+                  text="The changes that offices help bring about"
+                />
+                <HomeEntry
+                  href="/secretariat/deliverables/"
+                  title="Explore deliverables"
+                  text="What offices produce: meetings, reports, training and advice"
+                />
+              </ul>
+              {/* The Annual Report: an entry of its own, outlined and with
+                  the external-link arrow, so it reads as a way out of the
+                  site (owner, 18 Dec 2026). */}
+              <a
+                href={priorityAreaPhotoReport.url}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.report}
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.9375rem] leading-snug font-semibold">
+                    Read more about the work of the UN
+                  </span>
+                  <span className="block text-sm leading-snug text-muted-foreground">
+                    In the Secretary-General’s Annual Report{" "}
+                    {priorityAreaPhotoReport.year}
+                  </span>
+                </span>
+                <ArrowUpRight aria-hidden />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
             <ResultFlow
               areas={data.areas.map(({ slug, color, name, count }) => ({
@@ -126,10 +149,10 @@ export function HomeHero({ data }: { data: HomeData }) {
                 primary
                 href={priorityAreas}
                 title="Explore the results"
-                text="By priority area, group of people and place"
+                text="By area of work, group of people and place"
               />
               <HomeEntry
-                href="/secretariat/deliverables"
+                href="/secretariat/deliverables/"
                 title="Explore the deliverables"
                 text="What each office produces, year by year"
               />
@@ -137,17 +160,19 @@ export function HomeHero({ data }: { data: HomeData }) {
           </div>
         }
       >
-        <figure className={styles.heroMosaic}>
+        <div className={styles.heroMosaic}>
           <h2 className={styles.priorityHeading}>
-            Explore Secretariat results by priority area
+            Explore results of the UN Secretariat by area of work
           </h2>
           <p className={styles.priorityNote}>
-            Each mark above represents one Secretariat result. Find the same
-            marks grouped by priority area below.
+            Each dot above is one result, in the colour of its area of work.
+            <br />
+            Open an area of work below to explore its results, who they help and
+            the programmes behind them.
           </p>
           <ul
             className={styles.mosaic}
-            aria-label="The nine priority areas of the UN Secretariat"
+            aria-label="The nine areas of work of the UN Secretariat"
           >
             {data.areas.map((area) => (
               <li
@@ -166,20 +191,10 @@ export function HomeHero({ data }: { data: HomeData }) {
                   decoding="async"
                 />
                 <span className={styles.tileShade} aria-hidden />
-                <span
-                  className={styles.tileCredit}
-                  aria-hidden
-                  {...srcAttrs(
-                    "data",
-                    "data/priority-area-photos.json → photos[].credit",
-                  )}
-                >
-                  {area.photo.credit}
-                </span>
                 <Link
                   href={`${priorityAreas}?about=${area.slug}`}
                   className={styles.tileLink}
-                  aria-label={`${area.name}: ${area.results} results. Photo: ${area.photo.caption} ${area.photo.credit}`}
+                  aria-label={`${area.name}: ${area.results} results`}
                 >
                   <span
                     data-priority-title
@@ -207,49 +222,25 @@ export function HomeHero({ data }: { data: HomeData }) {
                       aria-hidden="true"
                     />
                   </span>
+                  <ArrowRight aria-hidden className={styles.tileArrow} />
                 </Link>
+                {/* The photo credit behind an info mark, as on the
+                    Results page; the text shows on hover. */}
+                <p
+                  className={styles.tileCredit}
+                  {...srcAttrs(
+                    "data",
+                    "data/priority-area-photos.json → photos[].credit",
+                  )}
+                >
+                  <Info aria-hidden />
+                  <span>{area.photo.credit}</span>
+                </p>
               </li>
             ))}
           </ul>
-          <figcaption
-            className="mt-3 text-xs leading-relaxed text-muted-foreground"
-            {...srcAttrs("repo", HOME_COPY)}
-          >
-            The nine priority areas of the UN Secretariat. Photos:{" "}
-            <a
-              href={priorityAreaPhotoReport.url}
-              className="underline underline-offset-2 hover:text-foreground"
-            >
-              Secretary-General’s Annual Report {priorityAreaPhotoReport.year}
-            </a>
-            .
-            <details className={`${styles.credits} mt-1`}>
-              <summary>Photo credits</summary>
-              <p className="mt-1">
-                {data.areas
-                  .map((area) => `${area.name} ${area.photo.credit}`)
-                  .join(" · ")}
-              </p>
-            </details>
-          </figcaption>
-        </figure>
+        </div>
       </HomeHeroGrid>
     </section>
-  );
-}
-
-function LongArrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="48"
-      height="24"
-      viewBox="0 0 48 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="M1 12h44m-8-8 8 8-8 8" />
-    </svg>
   );
 }

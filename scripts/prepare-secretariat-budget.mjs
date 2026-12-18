@@ -8,13 +8,13 @@ import { sameProgrammeRow } from "./lib/budget-row-match.mjs";
 // The Open UN input is pinned: read with `git show <commit>:<path>` from the
 // Open UN repository (default ../open; its working tree may hold newer,
 // unrelated changes), and its sha256 must equal the pinned value.
-// 0594235 (17 Dec 2026, financial-data-v1.11) was the newest commit of Open
+// d435db4 (18 Dec 2026, financial-data-v1.11; same as open.un.org) was the newest commit of Open
 // UN main that changed this file when it was pinned. Check
 // `git log origin/main -- <path>` in Open UN before relying on that.
 const sourcePin = {
-  commit: "0594235ba750a6f404f48afc6871681cc93017e9",
+  commit: "d435db43f263f7a1285b19de20c1c85332584477",
   path: "public/data/budget-ppb-expenditure-2025.json",
-  sha256: "fad705753e11bf5e627cc8454fb0a7cf874b8f984c4e04a9df9afbbbeb1ab760",
+  sha256: "7b8582fb61d9df8f484e90b1134305a7041066bdfe8483e6bc4e47ac53211605",
 };
 const [openRoot = "../open"] = process.argv.slice(2);
 const sourcePath = sourcePin.path;

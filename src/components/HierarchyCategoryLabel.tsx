@@ -2,7 +2,7 @@ import { typography } from "@un-eosg/ui/typography";
 import { siteConfig } from "@/lib/site-config";
 
 export type HierarchyCategory =
-  | "Priority area"
+  | "Area of work"
   | "Beneficiary"
   | "Budget section / programme"
   | "Budget section / not a programme"

@@ -3,14 +3,14 @@
 # UN Results
 
 - **UN Secretariat:** Explore programme-budget results by priority area: one photo chapter per area with its 2025 achievements, the groups it serves and the programmes behind it. A sentence filter ("Show … results about … for … in … by …") narrows the results; side panels open a result, its programme and its budget section (objective, strategy, money).
-- **UN System:** Explore UN country results frameworks and browse the 50 UN system organizations of the Mandate Registry by Sustainable Development Goal (CEB expenditure) or by System Chart type at `/system/` (also `/un-system/`), with their annual reports, strategic plans and results frameworks.
+- **UN System:** Explore UN country results frameworks. On the `extended` profile, also browse the 50 UN System organizations of the Mandate Registry by Sustainable Development Goal (CEB expenditure) or by System Chart type at `/system/` (also `/un-system/`), with their annual reports, strategic plans and results frameworks; elsewhere that page says that their results come soon.
 
 The homepage at `/` opens with the UN Secretariat: a short introduction, the
 links to the results and the deliverables, and a graphic with one mark per
 result that flows into the nine priority-area tiles on scroll
 (`src/components/home/ResultFlow.tsx`). In the extended profile the prototype
 bar compares its shapes and hover styles (`?view=`, `?hover=`); the
-"tile" version is the default and the only one elsewhere. The page HTML
+"circle" version is the default and the only one elsewhere. The page HTML
 carries only a count per area; the texts of the marks come from
 `/data/home-previews.json`, which a static route handler writes at build time
 and the graphic loads when the browser is idle. Featured results, the UN
@@ -29,7 +29,7 @@ Each subtab has its own URL:
 
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
 - `/secretariat/deliverables/` — numerical and narrative deliverables.
-- `/system/organizations/` — organizations with their reports and plans (with their results on the `extended` profile); `/system/` and the legacy `/un-system/` open this view.
+- `/system/organizations/` — on the `extended` profile, organizations with their reports, plans and results; elsewhere only the title and a "coming soon" box. `/system/` and the legacy `/un-system/` open this view.
 - `/system/country-teams/` — country-team plans on UN INFO (map and side panel); reported indicators on the `extended` profile.
 
 ## Run locally
@@ -41,10 +41,10 @@ pnpm install --frozen-lockfile
 SITE_VARIANT=extended pnpm dev
 ```
 
-Without `SITE_VARIANT` the site is the placeholder home page only (see
+Without `SITE_VARIANT` the site is the `public` profile (see
 [Site profiles](#site-profiles)).
 
-Open [localhost:3000](http://localhost:3000). For local site or analytics
+Open [localhost:3000](http://localhost:3000). For local site
 settings, copy `.env.example` to `.env.local`.
 
 ## Site profiles
@@ -53,18 +53,18 @@ settings, copy `.env.example` to `.env.local`.
 (`config/site-variants.mjs`):
 
 - `placeholder`: the home page says that a new results.un.org is coming soon.
-  There are no other pages, data files or downloads. results.un.org shows
-  this profile until the launch.
-- `public`: the site as it launches. Each page has one fixed version, with no
-  prototype bar, no Sources overlay (`?sources=1` does nothing) and no
-  results of the UN System organizations (cards, side panel, search and
-  downloads show only their reports and plans).
+  There are no other pages, data files or downloads.
+- `public`: the site as it launches, and the profile that results.un.org
+  shows. Each page has one fixed version, with no
+  prototype bar, no Sources overlay (`?sources=1` does nothing) and no UN
+  System organizations: their page says that their results come soon, and
+  search does not list them.
 - `extended`: everything, with the prototype bar to compare page versions
   (Deliverables, Organizations, Country teams, panel style) and the Sources
   toggle.
 
-An unset `SITE_VARIANT` means `placeholder`, so a build that names no profile
-shows only the announcement. An unknown value stops the build. Selection
+An unset `SITE_VARIANT` means `public`, so a build that names no profile
+shows the site as it launches. An unknown value stops the build. Selection
 happens at build time, so a change of profile needs a restart of `pnpm dev`
 or a new build.
 
@@ -111,13 +111,14 @@ selections and the Secretariat total count it once.
 The script fails when an entity with results has no 2025 row, unless the budget
 prints a dash for it (a reviewed list in the script).
 
-Money on the Results page follows one rule (`src/components/variants/shared/money/`,
-see [the concepts](docs/secretariat-results-concepts.md)): each programme with
-results shows its own 2025 expenditure; an office's money not split by
-programme shows once, on its own row; each financial allocation counts once,
-whatever the number of result cards. Priority-area headings have no money
-total. The budget browser (`?budget=1`) and the section panels show the total of
-each budget part and section, as Open UN prints them. Every amount is in US
+The Results page is about programmes and their results, not money (owner,
+18 Dec 2026): the programme tiles, the budget browser (`?budget=1`) and the
+section panels show no amounts, and there is no row for office money not
+split by programme. Only the programme and office panels keep one fact,
+"Expenditure in 2025, all sources", with its link to Open UN. That figure
+follows one rule (`src/components/variants/shared/money/`, see
+[the concepts](docs/secretariat-results-concepts.md)): each financial
+allocation counts once. Every amount is in US
 dollars: ITC's Swiss francs appear as their US dollar equivalent, never as
 CHF. Filtering cards does not change expenditure. A zero or missing row is
 "No reported expenditure", never "$0".
@@ -606,7 +607,7 @@ pnpm test:browser
 ```
 
 The [GitHub Pages workflow](.github/workflows/nextjs.yml) builds the static site
-on pushes to `main`, with `SITE_VARIANT=placeholder` until the launch (see
+on pushes to `main`, with `SITE_VARIANT=public` (see
 [Site profiles](#site-profiles)).
 
 - [Customize the site](docs/customization.md)

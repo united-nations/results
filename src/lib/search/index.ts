@@ -22,7 +22,7 @@ export const SEARCH_TYPES = {
   organization: "UN System organizations",
   orgResult: "Organization results",
   country: "Countries and regions",
-  area: "Priority areas",
+  area: "Areas of work",
   who: "Who benefits",
   page: "Pages",
 } as const;
@@ -90,6 +90,30 @@ export function targetParams(target: IndexTarget): [string, string][] {
 export function targetHref(target: IndexTarget): string {
   const params = new URLSearchParams(targetParams(target));
   return params.size ? `${target[0]}?${params}` : target[0];
+}
+
+/** Routes that show the same page as another route: /secretariat/ renders
+ * the Results page (src/app/secretariat/page.tsx). */
+const ROUTE_ALIASES: Record<string, string> = {
+  "/secretariat": "/secretariat/results",
+};
+
+function canonicalRoute(route: string): string {
+  const bare = route.replace(/\/+$/, "") || "/";
+  return ROUTE_ALIASES[bare] ?? bare;
+}
+
+/** True when a target's path shows the page the reader is on (`route`,
+ * with or without its trailing slash), so a hit opens in place. */
+export function sameRoute(path: string, route: string): boolean {
+  return canonicalRoute(path) === canonicalRoute(route);
+}
+
+/** The Results page, filtered by a text query (the filter bar's ?q=). */
+export const RESULTS_PATH = "/secretariat/results/";
+
+export function resultsQueryTarget(query: string): IndexTarget {
+  return [RESULTS_PATH, "q", query.trim(), "Results page"];
 }
 
 /** Lower case, no diacritics, punctuation as spaces, single spaces. */

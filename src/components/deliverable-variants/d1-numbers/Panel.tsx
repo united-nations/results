@@ -1,5 +1,6 @@
 "use client";
 
+import { SourceMark } from "@/components/look/PanelKit";
 import { categoryTitles } from "../shared/filter";
 import type { SecretariatContext } from "@/lib/secretariat-context";
 import { formatQuantity, observed } from "../shared/data";
@@ -13,12 +14,26 @@ import {
   YearBars,
   formatCount,
   plural,
+  kit,
 } from "../shared/kit";
 import type { NarrativeType, NumericType, Section } from "./model";
 
 export type PanelSubject =
   | { kind: "type"; type: NumericType | NarrativeType; section: Section }
   | { kind: "unsummed"; section: Section };
+
+/** How offices count (owner, 16 Dec 2026): a publication only by the
+ * office that leads it; any other deliverable by every office that works
+ * on it, so its sum can count one deliverable more than once. */
+function CountingNote({ type }: { type: NumericType }) {
+  return (
+    <SourceMark label="About this sum">
+      {/^publications\b/i.test(type.official)
+        ? "Each publication is counted once: only the office that leads it reports it."
+        : "Each office reports the deliverables that it works on. When several offices work on the same deliverable, for example the same meeting, each of them can report it. Thus this sum can count one deliverable more than once."}
+    </SourceMark>
+  );
+}
 
 function NumericBody({
   type,
@@ -34,27 +49,31 @@ function NumericBody({
   );
   return (
     <>
-      <PanelBlock heading="Delivered in 2025">
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[3.5rem] leading-none font-light tracking-[-0.02em] tabular-nums">
-            {agg.actualLines ? formatQuantity(agg.actual) : "–"}
-          </span>
-          <span className="text-lg text-muted-foreground">{type.unit}</span>
+      <PanelBlock
+        heading="How much was delivered in 2025?"
+        source={<CountingNote type={type} />}
+      >
+        <p className={kit.panelFigure}>
+          <span>{agg.actualLines ? formatQuantity(agg.actual) : "–"}</span>
+          <span>{type.unit}</span>
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className={kit.panelNote}>
           Sum of the {formatCount(agg.actualLines)} of{" "}
-          {plural(agg.lines, "output")} that report a 2025 result.
+          {plural(agg.lines, "deliverable")} that report a 2025 result.
         </p>
         <PlanMeter agg={agg} />
         <YearBars rows={type.rows} />
       </PanelBlock>
       <PanelBlock
-        heading="Who delivers it"
+        heading="Which offices deliver it?"
         aside={plural(type.offices + type.units, "office")}
       >
         <OfficeBars rows={type.rows} context={context} />
       </PanelBlock>
-      <PanelBlock heading="Outputs" aside="delivered of planned, 2025">
+      <PanelBlock
+        heading="Which deliverables add up to this?"
+        aside="delivered of planned, 2025"
+      >
         <LineRows rows={sorted} />
       </PanelBlock>
     </>
@@ -86,11 +105,11 @@ export function OutputPanel({
         subject &&
         `${subject.section.code} · ${categoryTitles[subject.section.code] ?? subject.section.title}`
       }
-      title={type ? type.name : "Other counted outputs"}
+      title={type ? type.name : "Other counted deliverables"}
       meta={
         type
           ? type.official !== type.name && type.official
-          : "Outputs without a standard type or unit. They are listed, never added up."
+          : "Deliverables without a standard type or unit. They are listed, never added up."
       }
     >
       {type?.kind === "numeric" && (
@@ -98,14 +117,17 @@ export function OutputPanel({
       )}
       {type?.kind === "narrative" && (
         <PanelBlock
-          heading="What offices list"
+          heading="What do offices list?"
           aside={plural(type.offices + type.units, "office")}
         >
           <NarrativeRows rows={type.rows} context={context} />
         </PanelBlock>
       )}
       {subject?.kind === "unsummed" && (
-        <PanelBlock heading="Outputs" aside="delivered of planned, 2025">
+        <PanelBlock
+          heading="Which deliverables are these?"
+          aside="delivered of planned, 2025"
+        >
           <LineRows rows={subject.section.unsummed} showUnit />
         </PanelBlock>
       )}

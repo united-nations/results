@@ -9,7 +9,7 @@ import ts from "typescript";
 const require = createRequire(import.meta.url);
 // src/lib/site-variant.ts reads the profile that next.config.ts embeds.
 // In node it is SITE_VARIANT, else extended: tests check the whole site
-// (a build without SITE_VARIANT is placeholder, config/site-variants.mjs);
+// (a build without SITE_VARIANT is public, config/site-variants.mjs);
 // a test or script sets NEXT_PUBLIC_SITE_VARIANT itself before its first
 // moduleAt call to load a module as another profile.
 process.env.NEXT_PUBLIC_SITE_VARIANT ??= process.env.SITE_VARIANT || "extended";

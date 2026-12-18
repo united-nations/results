@@ -1,5 +1,6 @@
 // Data logic of the Stories view. Originally copied from the removed n3-chapters/chapters.ts (that
 // view stays unchanged) and extended with what the photo chapters need.
+import leadProgrammes from "../../../../data/lead-programmes-2027.json";
 import { unclassified, type ExplorerResult } from "@/lib/result-explorer";
 import {
   programmeUnitKey,
@@ -22,7 +23,6 @@ import { normalizeSearchText, searchTerms } from "@/lib/search-text";
 import { editorialLeads, rankingApplies } from "@/lib/editorial-order";
 import { declined, figureHasUnit } from "@/lib/result-highlight";
 import {
-  annualReportQuote,
   noMoneyPhrase,
   sectionMoney,
   sumMoney,
@@ -30,21 +30,18 @@ import {
   officeOnlyText,
   officeTotal,
   sectionOnlyMoney,
-  formatMoneyOn,
-  type SectionOnlyMoney,
   sectionOnlyText,
   renamedSubprogrammeText,
   type Money,
-  type OfficeMoney,
 } from "../shared/money";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import {
   buildProgrammeUnits,
   entityLabel,
   headlineOrder,
-  shortEntityName,
   type ProgrammeUnit,
 } from "../shared/units";
+import { compareUnits, unitDisplayName } from "./office-level";
 
 export type BeneficiaryCount = { value: string; count: number };
 
@@ -308,10 +305,27 @@ export const technicalCooperationLabel = {
   long: "regular programme of technical cooperation (Section 23)",
 } as const;
 
-/** Name for tiles and lists: the subprogramme name, or a short office name. */
-export function unitDisplayName(unit: ProgrammeUnit) {
-  return unit.subprogrammeId ? unit.name : shortEntityName(unit.name);
+/** Place of a programme among the ones its area shows first
+ * (data/lead-programmes-2027.json; owner, 18 Dec 2026); Infinity when it
+ * is not one of them. */
+export function leadProgrammeRank(unit: ProgrammeUnit) {
+  const list =
+    (
+      leadProgrammes.areas as unknown as Record<
+        string,
+        [string, string | null][]
+      >
+    )[unit.priority] ?? [];
+  const index = list.findIndex(
+    ([code, name]) =>
+      unit.entity.code === code &&
+      (name === null ? !unit.subprogrammeId : unit.name === name),
+  );
+  return index === -1 ? Infinity : index;
 }
+
+// Name for tiles, lists and paths (office-level.ts, a module tests load).
+export { unitDisplayName };
 
 /** Surface tint of an area colour. */
 export function tint(color: string, percent: number) {
@@ -324,158 +338,9 @@ export function mentionsPeacekeeping(story: Pick<Story, "headline">) {
   return /peacekeeping/iu.test(story.headline ?? "");
 }
 
-/** Money of a chapter's programmes by the shared rule: each office of the
- * chapter is split over its programmes here; what they do not cover is
- * reported for the office as a whole. */
-export function storyMoney(budget: SecretariatBudget, story: Story) {
-  const units = new Map<string, Money | null>();
-  const offices = new Map<string, OfficeMoney>();
-  for (const [entityId, members] of Map.groupBy(
-    story.units,
-    (unit) => unit.entity.id,
-  )) {
-    const money = officeMoney(budget, entityId, members);
-    offices.set(entityId, money);
-    members.forEach((unit, index) =>
-      units.set(unit.key, money.programmes[index]),
-    );
-  }
-  return { units, offices };
-}
-
-/** Money of an office not split by programme, shown once in a table of
- * programmes so the rows add up to the total (never the whole office
- * again beside its programmes). */
-export type OfficeRest = {
-  money: Money;
-  /** Short lines under the figure: "not split by programme", … */
-  note: string[];
-};
-export type RestRow = OfficeRest & {
-  key: string;
-  label: string;
-  /** The programme rows this money is shared by (for their result count). */
-  units: string[];
-};
-
-/** Where an office's money not split by programme goes in a table of
- * programme rows: on the office's own row (`carry`), else on an extra row
- * (`extra`); the other rows of the office without own money get words
- * (`words`). An office without any programme money shows its whole line
- * once in the same way. As in selectionMoney: without a filter
- * the rest always counts; with one, only when a shown row needs it. */
-export function officeRests({
-  units,
-  offices,
-  own,
-  sections = [],
-  filtered,
-}: {
-  /** Money only for a whole budget section (sectionOnlyMoney of the
-   * shown results); shown once like an office rest. */
-  sections?: SectionOnlyMoney[];
-  /** The programme rows shown. */
-  units: ProgrammeUnit[];
-  /** The office money by entity id (officeMoney of all its units). */
-  offices: (entityId: string) => OfficeMoney | undefined;
-  /** The programme's own money (from the same officeMoney). */
-  own: (unit: ProgrammeUnit) => Money | null;
-  filtered: boolean;
-}) {
-  const carry = new Map<string, OfficeRest>();
-  const words = new Map<string, string>();
-  const extra: RestRow[] = [];
-  const place = (
-    lacking: ProgrammeUnit[],
-    carrier: ProgrammeUnit | undefined,
-    rest: Omit<RestRow, "units">,
-    part: string,
-  ) => {
-    const row = { ...rest, units: lacking.map((unit) => unit.key) };
-    if (carrier) carry.set(carrier.key, row);
-    else extra.push(row);
-    for (const unit of lacking) if (unit !== carrier) words.set(unit.key, part);
-  };
-  for (const section of sections) {
-    const lacking = units.filter(
-      (unit) => section.entityIds.includes(unit.entity.id) && !own(unit),
-    );
-    if (!lacking.length) continue;
-    place(
-      lacking,
-      lacking.length === 1 ? lacking[0] : undefined,
-      {
-        key: section.sectionId,
-        // The section named in words (S9).
-        label: `Whole ${section.label}, ${section.name}`,
-        money: section.money,
-        note: [`whole ${section.label}`],
-      },
-      `Part of the money of ${section.label}, ${section.name}`,
-    );
-  }
-  for (const [entityId, members] of Map.groupBy(
-    units,
-    (unit) => unit.entity.id,
-  )) {
-    const office = offices(entityId);
-    if (!office) continue;
-    // The office's rest is money of its own section: not shown among its
-    // Section 23 rows alone (their line is theirs in full).
-    if (members.every(isTechnicalCooperation) && members.every(own)) continue;
-    // No programme of the office has own money: its whole line is the rest.
-    const wholeOnly = !office.programmes.some(Boolean);
-    const lacking = members.filter((unit) => !own(unit));
-    const label = entityLabel(members[0].entity);
-    if (!office.rest) {
-      if (!wholeOnly)
-        for (const unit of lacking)
-          words.set(unit.key, `No figure apart from ${label}'s programmes`);
-      continue;
-    }
-    if (filtered && lacking.length === 0) continue;
-    const carrier =
-      lacking.find((unit) => !unit.subprogrammeId) ??
-      (wholeOnly && lacking.length === 1 ? lacking[0] : undefined);
-    place(
-      lacking,
-      carrier,
-      {
-        key: entityId,
-        label: `${label}, ${wholeOnly ? "whole office" : "not split by programme"}`,
-        money: office.rest,
-        note: wholeOnly
-          ? ["for the whole office"]
-          : [
-              "not split by programme",
-              ...(office.total
-                ? [`whole office ${formatMoneyOn(office.total)}`]
-                : []),
-            ],
-      },
-      wholeOnly
-        ? `Part of ${label}'s money for the whole office`
-        : `Part of ${label}'s money not split by programme`,
-    );
-  }
-  return { carry, words, extra };
-}
-
 /** Money that was reported; a sum of nothing is not shown as $0. */
 export function reported(money: Money | null): Money | null {
   return money && (money.usd > 0 || money.chf > 0) ? money : null;
-}
-
-/** A spending figure in an annual-report headline ("… 46 per cent of UN
- * Secretariat spending ($7.6 billion) in Africa"), quoted as the report's
- * own figure, which includes peacekeeping (C1); null when there is none. */
-export function spendingClaim(headline: string) {
-  const found = headline.match(
-    /Secretariat spending \((\$[\d.]+ (?:billion|million))\) in ([A-Z][\w ]*\w)/,
-  );
-  return found
-    ? annualReportQuote(`${found[1]} of UN Secretariat spending in ${found[2]}`)
-    : null;
 }
 
 /** For each programme of a chapter without its own figure: what is
@@ -646,11 +511,7 @@ export function budgetTree(
     section.results += unit.results.length;
   }
   for (const section of sections.values())
-    for (const office of section.offices)
-      office.units.sort(
-        (a, b) =>
-          (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name),
-      );
+    for (const office of section.offices) office.units.sort(compareUnits);
   const parts = Map.groupBy(sections.values(), (entry) => entry.part.number);
   return [...parts.values()]
     .map((list) => ({

@@ -357,7 +357,7 @@ export default function View({ context }: DeliverableViewProps) {
     mode === "delivery" ? share.equal + share.more : share.same + share.up;
   const reset = () => setShown(firstPage);
   return (
-    <section aria-label="Delivery check" className="pt-8 pb-16">
+    <section aria-label="Delivery check" className="pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Eyebrow>Delivery check · counted outputs</Eyebrow>
         <PillToggle

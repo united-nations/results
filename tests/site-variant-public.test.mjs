@@ -24,9 +24,11 @@ test("public: no Sources notes, and ?sources=1 does nothing", () => {
   assert.equal(attrs.sourcesOn("?sources=1"), false);
 });
 
-test("public: the search index has organizations but no results of them", () => {
+// The organizations page shows only "coming soon" outside the extended
+// profile (owner, 18 Dec 2026), so search does not lead there.
+test("public: the search index has no organizations and no results of them", () => {
   const { records } = buildSearchIndex();
-  assert.ok(records.some(({ type }) => type === "organization"));
+  assert.equal(records.filter(({ type }) => type === "organization").length, 0);
   assert.equal(records.filter(({ type }) => type === "orgResult").length, 0);
 });
 

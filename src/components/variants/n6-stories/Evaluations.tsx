@@ -224,8 +224,8 @@ export function OfficeEvaluationsPointer({
       <PanelText>
         <p>
           {own.length
-            ? `The budget reports evaluations for ${office} as a whole, not for each subprogramme.`
-            : `The budget reports evaluations for the budget document of ${office}, not for each subprogramme.`}
+            ? `The budget reports evaluations for ${office} as a whole, not for each programme.`
+            : `The budget reports evaluations for the budget document of ${office}, not for each programme.`}
         </p>
       </PanelText>
       <PanelLinks>

@@ -55,7 +55,7 @@
   flex: none;
   height: 0;
 }
-.controls > * {
+.controls > :not(.bar) {
   position: absolute;
   top: 0.75rem;
   inset-inline-end: 0.5rem;
@@ -258,7 +258,8 @@
   display: none;
 }
 .resultShell .eyebrow[data-tone="area"] {
-  font-size: 1.25rem;
+  /* The panel body is 14/12 (owner, 18 Dec 2026: fewer font sizes). */
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--panel-color);
   line-height: 1.15;
@@ -280,7 +281,6 @@
    the reading area and deepen it for small white labels. */
 .programmeShell .header:not([data-photo]) {
   padding-block: 3.25rem 2rem;
-  border-radius: 0 0 1.25rem 1.25rem;
   background: color-mix(in srgb, var(--panel-color) 76%, black);
   color: white;
   --area: white;
@@ -295,7 +295,6 @@
 .programmeShell .eyebrow[data-tone="area"] {
   margin-block: 1.5rem 0.75rem;
   font-size: 0.875rem;
-  letter-spacing: 0.04em;
   line-height: 1.3;
 }
 .programmeShell .meta {
@@ -303,4 +302,67 @@
 }
 .programmeShell .body {
   padding-top: 1.75rem;
+}
+
+/* Docked (every panel of the Results page, SidePanel `docked`): one place
+   for all panels, directly under the site header, which stays in view.
+   After .belowFilters, so a docked panel ignores that older offset. */
+.overlay.docked,
+.shell.docked {
+  top: var(--site-header-height, 4rem);
+  height: auto;
+  bottom: 0;
+}
+/* A docked panel's header scrolls away with the body at every width;
+   the title bar (.bar) takes over once the title is out of view. */
+.docked .header:not([data-photo]) {
+  position: relative;
+}
+/* The title bar: behind share and close (z-index -1 in the controls'
+   stacking context), in the header colour, the title on one line. Visual
+   only (aria-hidden): the dialog's title stays the heading. */
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: -1;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 6rem 0 var(--gutter, 1.5rem);
+  background: color-mix(in srgb, var(--panel-color, #57534e) 76%, black);
+  color: white;
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.bar[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+.barTitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out;
+  }
+}
+
+/* The result panel can carry the programme panel's solid area-colour
+   header: give it both classes (resultShell programmeShell), as Drawer
+   does for the programme and budget panels. */
+
+/* Handover (SidePanel `handover`): the panel takes the place of another
+   one, so it does not slide in and the overlay does not fade in again. */
+.overlay.handover[data-state="open"],
+.shell.handover[data-state="open"] {
+  animation: none;
 }

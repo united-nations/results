@@ -1,4 +1,6 @@
 import type { ExplorerResult } from "@/lib/result-explorer";
+import type { ResultHighlight } from "@/lib/result-highlight";
+import type { TargetProgress } from "@/lib/target-progress";
 import { isAchieved } from "@/lib/result-counts";
 import {
   programmeUnitKey,
@@ -220,4 +222,94 @@ export function groupsByAchieved<G>(
         b.achieved - a.achieved || b.total - a.total || a.index - b.index,
     )
     .map(({ group }) => group);
+}
+
+/** Printed formats whose text reports the reported year (2025):
+ * "Programme performance in 2025", "… and target for 2027", and in
+ * Section 23 "Responses provided in 2025". */
+const reportFormats: ReadonlySet<string> = new Set([
+  "performance",
+  "performance_and_target",
+  "response_provided",
+]);
+
+/** The printed format of a result (part.kind). Null: not known yet (the
+ * panel before the record loads, for a result without a 2025
+ * achievement): every result of a report format has one (D1), so it is a
+ * plan format. Throws on a format the panel does not know ("unknown"
+ * included), so a new one shows instead of a wrong heading. */
+function knownFormat(kind: string | null) {
+  if (kind === null) return "proposed_plan";
+  if (!(reportFormats.has(kind) || planFormats.has(kind)))
+    throw new Error(`Unknown result format: ${kind}`);
+  return kind;
+}
+
+/** The year the key value stands for, as the budget prints it: a school
+ * year stays "2024/25" (Figure 26.IX), never the 2024.5 of the series. */
+export function highlightPeriod(highlight: ResultHighlight) {
+  if (highlight.kind !== "figure") return String(highlight.year);
+  const point = [...highlight.actual, ...highlight.planned].find(
+    (entry) => entry.year === highlight.year,
+  );
+  return point?.period ?? String(highlight.year);
+}
+
+/** The heading of the key value of the result panel (D1), by format and
+ * value: an actual of a report format is the result of its year ("Result
+ * in 2025"); a value that is only planned is a target ("Target for
+ * 2027"); the 2025 value of a plan format is its baseline ("2025
+ * baseline", "2025 baseline and 2027 target" when the budget also plans a
+ * value), never an achievement. */
+export function keyHeading(kind: string | null, highlight: ResultHighlight) {
+  const format = knownFormat(kind);
+  const period = highlightPeriod(highlight);
+  const actual =
+    highlight.kind === "figure"
+      ? highlight.valueType === "actual"
+      : highlight.type === "actual";
+  if (!actual) return `Target for ${period}`;
+  if (reportFormats.has(format)) return `Result in ${period}`;
+  const target =
+    highlight.kind === "figure"
+      ? highlight.target?.period
+      : highlight.target && String(highlight.target.year);
+  return target
+    ? `${period} baseline and ${target} target`
+    : `${period} baseline`;
+}
+
+/** The heading of the result text (D3), by format: a report format tells
+ * what the programme did in the reported year; a plan format, what it
+ * plans for the budget year. */
+export function narrativeHeading(kind: string | null, edition: number) {
+  return reportFormats.has(knownFormat(kind))
+    ? `What the programme did in ${edition - 2}`
+    : `What the programme plans for ${edition}`;
+}
+
+/** The budget's verdict on the planned target shows only for results of
+ * "Programme performance in 2025 and target for 2027" (D2): the other
+ * formats print no target for the reported year in their structure. */
+export function showsVerdict(kind: string | null) {
+  return knownFormat(kind) === "performance_and_target";
+}
+
+/** True when the result text, shown in full (`shownInFull`: the length up
+ * to which the panel shows a text without "Read more"), already says the
+ * verdict: the printed phrase and, where set, the planned and actual
+ * values as the verdict line prints them. Then the verdict line is not
+ * shown as well (D3); the budget text always stays. */
+export function verdictRepeated(
+  progress: Pick<TargetProgress, "printed" | "planned" | "actual">,
+  narrative: string,
+  shownInFull: number,
+) {
+  const text = narrative.replace(/\s+/g, " ");
+  return (
+    text.length <= shownInFull &&
+    [progress.printed, progress.planned, progress.actual].every(
+      (part) => !part || text.includes(part.replace(/\s+/g, " ")),
+    )
+  );
 }

@@ -7,32 +7,54 @@ import {
   budgetPath,
   searchBudgetTree,
   type BudgetNode,
+  type BudgetNodeKind,
   type BudgetTree,
 } from "./sentence-filter";
 import { NoMatches, SelectionMark } from "./ChoiceList";
 
 type Row = { node: BudgetNode; expanded: boolean; match: boolean };
 
-/** Part → Section → Entity → Subprogramme, every node selectable, with
- * counts. Keyboard: arrows move and open/close, Enter or Space selects. */
+// A stable default, so the rows are not built again on every render.
+const noKinds: readonly BudgetNodeKind[] = [];
+
+/** Part → Section → Entity → Subprogramme with counts. Every node is
+ * selectable, except nodes of `pathKinds`: these are only steps on the
+ * way (no count, no mark; a click opens or closes them). Keyboard: arrows
+ * move and open/close, Enter or Space selects. */
 export function BudgetTreeView({
   tree,
   counts,
   selected,
   onToggle,
   term,
+  pathKinds = noKinds,
+  openKinds = noKinds,
+  label = "Budget structure",
 }: {
   tree: BudgetTree;
   counts: Map<string, number>;
   selected: string[];
   onToggle: (key: string) => void;
   term: string;
+  /** Node kinds that cannot be chosen, e.g. offices in the budget slot.
+   * Give a module-level constant: a new array each render rebuilds the rows. */
+  pathKinds?: readonly BudgetNodeKind[];
+  /** Node kinds open at first, e.g. parts, so the sections show. Give a
+   * module-level constant: a new array each render rebuilds the rows. */
+  openKinds?: readonly BudgetNodeKind[];
+  label?: string;
 }) {
-  // Open the path to each chosen node at first.
+  // Open the path to each chosen node, and nodes of `openKinds`, at first.
   const [initial] = useState(
     () =>
-      new Set(selected.flatMap((key) => budgetPath(tree, key).slice(0, -1))),
+      new Set([
+        ...selected.flatMap((key) => budgetPath(tree, key).slice(0, -1)),
+        ...[...tree.nodes.values()]
+          .filter((node) => openKinds.includes(node.kind))
+          .map((node) => node.key),
+      ]),
   );
+  const isPath = (node: BudgetNode) => pathKinds.includes(node.kind);
   // Nodes the reader opened or closed, relative to the base set; reset
   // whenever the search changes (see the key on this component).
   const [toggled, setToggled] = useState<Set<string>>(() => new Set());
@@ -48,6 +70,8 @@ export function BudgetTreeView({
       for (const key of keys) {
         if (search && !search.visible.has(key)) continue;
         const node = tree.nodes.get(key)!;
+        // A path step with nothing below it offers nothing to choose.
+        if (pathKinds.includes(node.kind) && !node.children.length) continue;
         const expanded =
           node.children.length > 0 && base.has(key) !== toggled.has(key);
         list.push({ node, expanded, match: search?.matches.has(key) ?? false });
@@ -56,7 +80,7 @@ export function BudgetTreeView({
     };
     walk(tree.roots);
     return list;
-  }, [tree, search, initial, toggled]);
+  }, [tree, search, initial, toggled, pathKinds]);
 
   const toggleOpen = (key: string) =>
     setToggled((current) => {
@@ -65,6 +89,12 @@ export function BudgetTreeView({
       else next.add(key);
       return next;
     });
+
+  // A path step opens or closes; any other node is chosen.
+  const activate = (node: BudgetNode) => {
+    if (!isPath(node)) onToggle(node.key);
+    else if (node.children.length) toggleOpen(node.key);
+  };
 
   const tabKey = rows.some((row) => row.node.key === focusKey)
     ? focusKey
@@ -112,7 +142,7 @@ export function BudgetTreeView({
         break;
       case "Enter":
       case " ":
-        onToggle(row.node.key);
+        activate(row.node);
         break;
       default:
         return;
@@ -123,15 +153,16 @@ export function BudgetTreeView({
   return (
     <div
       role="tree"
-      aria-label="Budget structure"
+      aria-label={label}
       aria-multiselectable
       onKeyDown={onKeyDown}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
     >
       {rows.map(({ node, expanded, match }) => {
-        const isSelected = selected.includes(node.key);
+        const path = isPath(node);
+        const isSelected = !path && selected.includes(node.key);
         const count = counts.get(node.key) ?? 0;
-        const empty = count === 0 && !isSelected;
+        const empty = !path && count === 0 && !isSelected;
         return (
           <div
             key={node.key}
@@ -139,10 +170,10 @@ export function BudgetTreeView({
             data-tree-key={node.key}
             aria-level={node.depth + 1}
             aria-expanded={node.children.length ? expanded : undefined}
-            aria-selected={isSelected}
+            aria-selected={path ? undefined : isSelected}
             tabIndex={node.key === tabKey ? 0 : -1}
             onFocus={() => setFocusKey(node.key)}
-            onClick={() => onToggle(node.key)}
+            onClick={() => activate(node)}
             className={cn(
               "group/row flex cursor-pointer items-center gap-2 rounded-xl py-2 pe-3 transition-colors duration-150 select-none",
               "hover:bg-[#f3f4f6] focus-visible:bg-[#f3f4f6] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue",
@@ -176,16 +207,22 @@ export function BudgetTreeView({
               empty={empty}
               match={match}
             />
-            <span
-              className={cn(
-                "shrink-0 text-sm tabular-nums",
-                empty ? "text-muted-foreground/50" : "text-muted-foreground",
-                isSelected && "text-un-blue-shade",
-              )}
-            >
-              {count.toLocaleString("en")}
-            </span>
-            <SelectionMark selected={isSelected} multiple />
+            {!path && (
+              <>
+                <span
+                  className={cn(
+                    "shrink-0 text-sm tabular-nums",
+                    empty
+                      ? "text-muted-foreground/50"
+                      : "text-muted-foreground",
+                    isSelected && "text-un-blue-shade",
+                  )}
+                >
+                  {count.toLocaleString("en")}
+                </span>
+                <SelectionMark selected={isSelected} multiple />
+              </>
+            )}
           </div>
         );
       })}

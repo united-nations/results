@@ -1,19 +1,35 @@
 /* Rows of the budget panels (budget browser, section, office): one row
    per section, office or programme. The look follows the panel body
    style of ?panel= (html[data-panel], site/header-version.ts):
-   - b (default, no attribute): a list with hairlines between rows, no
-     boxes, as mandates.un.org;
-   - c: the sections are bordered cards (kit); rows stay a hairline list.
-   One reading size (16/1.5) for the row name; meta 14 muted. */
+   - b (default, no attribute): each row a white rounded box with a soft
+     shadow, a small gap between them (the budget browser before
+     10 Dec 2026; owner, 18 Dec 2026: back to the boxes);
+   - c: the sections are bordered cards (kit); rows inside them are a
+     hairline list (no boxes in boxes).
+   Two sizes only, the panel's: body for the row name, meta (muted) for
+   the label line and the result count. */
+
+/* The body of the budget panels: the question sections of the programme
+   panel in its one rhythm (card.module.css `.resultSections`): no rule
+   between them, the panel gap above each. */
+.body .sections > * + * {
+  margin-top: var(--panel-gap, 1.5rem);
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The line above the results list of the programme panel: the list
+   follows it at the small gap, not at the gap under a heading. */
+.listNote + ul {
+  margin-top: 0.75rem;
+}
 
 .rows {
+  display: grid;
+  gap: 0.5rem;
   list-style: none;
   margin: 0;
   padding: 0;
-  border-block: 1px solid var(--panel-rule, var(--border));
-}
-.rows > li + li {
-  border-top: 1px solid var(--panel-rule, var(--border));
 }
 
 .row {
@@ -22,18 +38,32 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem 0.5rem;
+  padding: 0.75rem 1rem;
+  /* The panel is white: a hairline as well as the shadow. */
+  border: 1px solid
+    var(--card-edge, color-mix(in oklab, var(--foreground) 12%, transparent));
+  border-radius: 0.75rem;
   text-align: start;
   font-size: var(--panel-body, 1rem);
   line-height: var(--panel-body-leading, 1.5);
   color: var(--foreground);
-  background: transparent;
+  background: white;
+  box-shadow:
+    0 1px 3px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition: box-shadow 150ms ease-out;
+}
+.row[data-plain] {
+  background: color-mix(in oklab, var(--foreground) 2%, white);
+  box-shadow: none;
 }
 button.row {
   cursor: pointer;
 }
 button.row:hover {
-  background: var(--muted);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 button.row:focus-visible {
   outline: 2px solid var(--ring);
@@ -114,8 +144,19 @@ button.row:focus-visible {
    no boxes in boxes). */
 :global(html[data-panel="c"]) .rows {
   display: block;
-  border-block: 0;
+  border-block: 1px solid var(--panel-rule, var(--border));
 }
 :global(html[data-panel="c"]) .rows > li + li {
   border-top: 1px solid var(--panel-rule, var(--border));
+}
+:global(html[data-panel="c"]) .row {
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:global(html[data-panel="c"]) button.row:hover {
+  background: var(--muted);
+  box-shadow: none;
 }

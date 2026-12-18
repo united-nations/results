@@ -26,9 +26,9 @@ type Figure = Extract<ResultHighlight, { kind: "figure" }>;
 /** How a figure is drawn:
  * - "progress": an actual value and a higher target → the chart of actual
  *   and planned values (panel; card version "chart"). The site sets no
- *   value against the 2027 target and prints no ratio (D4). The one bar
- *   is the target bar (TargetBar.tsx): the 2025 actual against the 2025
- *   planned target that the budget's own verdict names (r10);
+ *   value against the 2027 target and prints no ratio (D4). The budget's
+ *   own verdict on the 2025 target is a line of words (VerdictLine in
+ *   TargetBar.tsx), no bar;
  * - "neutral": an actual value and a target at or below it (lower may be
  *   better, or the basis changed) → both values in words, no graphic;
  * - "trend": two or more actual values that really change → line;
@@ -175,19 +175,31 @@ export function FigureCaption({
  * (touch has no hover) shows the year tapped; a tap elsewhere hides it.
  * Without `interactive` the chart is
  * hidden from assistive technology; `figureChartText` gives the same
- * words for an sr-only text. */
+ * words for an sr-only text.
+ *
+ * `valuesAbove` (panel, design review 17 Dec 2026): a lower plot; the
+ * value of each labelled year sits above its dot, the axis under the plot
+ * names the years only.
+ *
+ * `domain`: the top of the value scale when several charts share one
+ * scale (the series of one printed figure in the result panel); the
+ * chart's own highest value when that is higher. */
 export function FigureChart({
   figure,
   edition,
   size = "md",
   planned: showPlanned = true,
   interactive = false,
+  valuesAbove = false,
+  domain,
 }: {
   figure: Figure;
   edition: number;
   size?: "md" | "lg";
   planned?: boolean;
   interactive?: boolean;
+  valuesAbove?: boolean;
+  domain?: number;
 }) {
   // The year column the keyboard or a tap points at (null: none).
   const [active, setActive] = useState<number | null>(null);
@@ -209,7 +221,7 @@ export function FigureChart({
   if (!labels) return null;
   const { start, end } = labels;
   const all = [...actual, ...planned];
-  const max = Math.max(...all.map((point) => point.value), 0) || 1;
+  const max = Math.max(...all.map((point) => point.value), domain ?? 0, 0) || 1;
   // Dots stay inside the plot; the end labels sit flush with its edges.
   const x = (year: number) => 2 + ((year - start) / (end - start)) * 96;
   const y = (value: number) => 92 - (value / max) * 80;
@@ -244,6 +256,7 @@ export function FigureChart({
       className={styles.chart}
       data-size={size}
       data-interactive={interactive || undefined}
+      data-values={valuesAbove ? "above" : undefined}
       {...(interactive
         ? {
             role: "img",
@@ -284,6 +297,37 @@ export function FigureChart({
             </>
           )}
         </svg>
+        {valuesAbove &&
+          labels.items.map((label, index) => {
+            const point =
+              actual.find((entry) => entry.year === label.year) ??
+              planned.find((entry) => entry.year === label.year);
+            if (!label.value || !point) return null;
+            return (
+              <span
+                key={label.year}
+                aria-hidden
+                className={styles.valueLabel}
+                data-edge={
+                  index === 0
+                    ? "start"
+                    : index === labels.items.length - 1
+                      ? "end"
+                      : undefined
+                }
+                data-latest={label.latest || undefined}
+                data-planned={label.planned || undefined}
+                style={{
+                  top: `${y(point.value)}%`,
+                  ...(index === labels.items.length - 1
+                    ? { right: `${100 - x(label.year)}%` }
+                    : { left: `${x(label.year)}%` }),
+                }}
+              >
+                {label.value}
+              </span>
+            );
+          })}
         {columns.map((column, index) => {
           // Positions inside the column, in % of its width.
           const at = ((column.x - column.left) / column.width) * 100;
@@ -364,7 +408,7 @@ export function FigureChart({
             <span className={styles.tickYear}>
               {label.planned ? `Target ${label.period}` : label.period}
             </span>
-            {label.value && (
+            {label.value && !valuesAbove && (
               <span
                 className={styles.tickValue}
                 data-latest={label.latest || undefined}
@@ -521,8 +565,21 @@ export function figureChartText(
     : null;
 }
 
+/** Every value of a figure in words, year first, for a series that
+ * FigureChart does not draw (one point, or one year): "2025: 54",
+ * "2025: 54 · Planned 2025: 60". */
+export function figurePointsText(figure: Figure) {
+  return chartPoints(figure, true)
+    .map((point) => point.text)
+    .join(" · ");
+}
+
 /** True when FigureChart draws a chart for these points. */
-function chartDrawn(figure: Figure, edition: number, showPlanned: boolean) {
+export function chartDrawn(
+  figure: Figure,
+  edition: number,
+  showPlanned: boolean,
+) {
   return chartLabels(figure, edition, showPlanned) !== null;
 }
 
@@ -570,8 +627,9 @@ export function FigureSummary({
    * caption. */
   size?: "sm" | "md" | "lg";
   numberSize?: "sm" | "md" | "lg";
-  /** Panel use: full caption with notes (see FigureCaption), and the
-   * chart with planned values wherever the values have a shape. */
+  /** Panel use: the chart of actual and planned values wherever the
+   * figure has two years or more (every value of the series), else the
+   * full caption with notes (see FigureCaption). */
   detail?: boolean;
   /** Search words to mark in the label. */
   query?: string | null;
@@ -594,20 +652,24 @@ export function FigureSummary({
   // values) wherever the values have a shape, else a line for a trend. A
   // chart names its values on the axis, so no caption repeats them. A
   // compact card draws nothing under the number.
+  // The panel (`detail`) draws every figure with two years or more, so
+  // the chart holds every value of the series (E2, E3: one point is
+  // words); a card only a figure whose values have a shape.
   const charted = !compact;
-  const fullChart = charted && figureSummaryChart(figure, edition);
+  const fullChart =
+    charted &&
+    (detail
+      ? chartDrawn(figure, edition, true)
+      : figureSummaryChart(figure, edition));
   const trendChart =
     charted &&
     !fullChart &&
     mode === "trend" &&
     chartDrawn(figure, edition, false);
-  // "cumulative" / "per year" (§3.5): a small note after the number, not
-  // part of the label.
-  const qualifier = figure.qualifier ? (
-    <span className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
-      {figure.qualifier}
-    </span>
-  ) : null;
+  // "cumulative" (§3.5): in brackets after the label, in its words
+  // ("29,199 jobs maintained (cumulative)"), not beside the number
+  // (owner, 18 Dec 2026).
+  const qualifier = figure.qualifier ? ` (${figure.qualifier})` : null;
   const number = (
     <BigNumber
       value={figureDisplayNumber(figure.value, figure.digits)}
@@ -643,7 +705,6 @@ export function FigureSummary({
               size={numberSize ?? (compact ? "sm" : graphicSize)}
               className={styles.targetNumber}
             />
-            {qualifier}
           </span>
         ) : earlier ? (
           // The year after the number, never in front of it (owner, 8 Dec
@@ -653,12 +714,6 @@ export function FigureSummary({
             <span className={styles.targetPrefix} data-earlier>
               in {earlier}
             </span>
-            {qualifier}
-          </span>
-        ) : qualifier ? (
-          <span className={styles.targetLine}>
-            {number}
-            {qualifier}
           </span>
         ) : (
           number
@@ -671,6 +726,7 @@ export function FigureSummary({
               source icon and its citation. */}
           <span title={figure.fullLabel}>
             <Highlight text={figure.label} query={query} />
+            {qualifier}
           </span>
           {source}
         </span>
@@ -682,6 +738,7 @@ export function FigureSummary({
             edition={edition}
             size={graphicSize}
             interactive
+            valuesAbove
           />
           <FigureNote figure={figure} />
         </>
@@ -706,5 +763,51 @@ export function FigureSummary({
         <FigureCaption figure={figure} detail />
       ) : null}
     </span>
+  );
+}
+
+/** One series group of a printed figure in the result panel (E1): its
+ * printed name (`name`; none for the only series of a figure), then the
+ * chart in the panel design (interactive, values above the dots, on the
+ * figure's shared scale `domain`), or, for one point or one year, every
+ * value in words (E3). The label and qualifier of the series show only
+ * where the figure has one series: its caption above names it. */
+export function SeriesFigure({
+  figure,
+  edition,
+  name,
+  domain,
+}: {
+  figure: Figure;
+  edition: number;
+  /** The printed legend name; null for the only series of a figure, ""
+   * for a series the legend does not name. */
+  name: string | null;
+  domain?: number;
+}) {
+  const drawn = chartDrawn(figure, edition, true);
+  return (
+    <div className={styles.seriesFigure}>
+      {name !== null && (
+        <p className={styles.seriesName}>
+          {name || (
+            <span className={styles.seriesUnnamed}>
+              Series without a name in the budget
+            </span>
+          )}
+        </p>
+      )}
+      {drawn ? (
+        <FigureChart
+          figure={figure}
+          edition={edition}
+          interactive
+          valuesAbove
+          domain={domain}
+        />
+      ) : (
+        <p className={styles.seriesWords}>{figurePointsText(figure)}</p>
+      )}
+    </div>
   );
 }

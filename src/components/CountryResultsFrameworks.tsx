@@ -10,6 +10,7 @@ import {
 import { Globe2 } from "lucide-react";
 import { Chip, textStyles } from "@/components/look";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
+import { MapBoundaryDisclaimer } from "@/components/country-teams/MapBoundaryDisclaimer";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
 import { CountryGateway } from "@/components/country-teams/CountryGateway";
 import { CountryPanel } from "@/components/country-teams/CountryPanel";
@@ -200,7 +201,7 @@ export function CountryResultsFrameworks({
       <section
         ref={explorer}
         aria-label="Plans of the UN country teams on UN INFO"
-        className="scroll-mt-24"
+        className="scroll-mt-24 pt-4"
       >
         {/* The page lead introduces the map; no second intro text and
             no money on this page (owner, 15 Dec 2026). */}
@@ -227,7 +228,11 @@ export function CountryResultsFrameworks({
           )}
         </dl>
 
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
+        {/* What to do with the map, right above it (owner, 18 Dec 2026). */}
+        <p className="mt-10 text-lg leading-relaxed">
+          Select a country on the map or in the search to see its plan.
+        </p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row-reverse sm:items-center sm:justify-between">
           <CountrySearch
             options={options}
             notes={notes}
@@ -269,7 +274,7 @@ export function CountryResultsFrameworks({
           role="region"
           aria-label="Map of the country teams"
           tabIndex={-1}
-          className="mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] sm:p-6"
+          className="relative mt-4 rounded-[var(--radius-band)] bg-[var(--surface-warm)] p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] sm:p-6"
         >
           <CountryMap
             manifest={manifest}
@@ -279,22 +284,22 @@ export function CountryResultsFrameworks({
             aspect={phone ? 4 / 3 : 2.06}
             onSelect={select}
           />
+          <MapBoundaryDisclaimer />
           <div className="mt-4 px-2 sm:px-0">
             <MapLegend indicators={!entry} />
           </div>
         </div>
       </section>
 
-      {/* In every view, also the side panel: the map is the way in. With
-          the side panel the note stays when a country is open, so the page
-          does not jump (owner, 16 Dec 2026). */}
-      {(!selected || inPanel) && (
+      {/* The views that show the plan on the page keep a placeholder where
+          it will appear; with the side panel, the prompt above the map is
+          enough (owner, 18 Dec 2026). */}
+      {!selected && !inPanel && (
         <p
           id="country-dossier"
           className="mt-14 rounded-[var(--radius-band)] bg-[var(--surface-warm)] px-5 py-8 text-lg leading-relaxed font-light sm:px-10 sm:py-10"
         >
-          Select a country above — in the search or on the map — to see its plan
-          {inPanel ? "" : " here"}.
+          The plan of the country that you select shows here.
         </p>
       )}
       {selected && inPanel && (

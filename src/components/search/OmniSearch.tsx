@@ -10,6 +10,7 @@ import {
   Layers,
   ListChecks,
   ScrollText,
+  Search,
   Trophy,
   Users,
   type LucideIcon,
@@ -45,6 +46,8 @@ import { withBasePath } from "@/lib/paths";
 import {
   fold,
   prepare,
+  resultsQueryTarget,
+  sameRoute,
   SEARCH_EXAMPLES,
   SUBSTRING_MIN,
   targetHref,
@@ -72,6 +75,9 @@ const ICONS: Record<SearchType, LucideIcon> = {
   page: FileText,
 };
 
+/** Keys that start a fresh filter on the Results page. */
+const startsFilter = (key: string) => ["about", "in", "for", "q"].includes(key);
+
 /**
  * The URL keys a search target replaces on its own page: the panel keys,
  * and for a priority area (a chapter of the Results page) the filter too,
@@ -80,8 +86,8 @@ const ICONS: Record<SearchType, LucideIcon> = {
 function keysToClear(path: string, key: string): readonly string[] {
   switch (path) {
     case "/secretariat/results/":
-      // A chapter, a place or a group starts a fresh filter.
-      return ["about", "in", "for"].includes(key)
+      // A chapter, a place, a group or a text query starts a fresh filter.
+      return startsFilter(key)
         ? [...panelParamKeys, ...sentenceParamKeys]
         : panelParamKeys;
     case "/secretariat/deliverables/":
@@ -127,7 +133,7 @@ function hitOf(record: SearchRecord, route: string): Hit {
   const targets = record.targets.map((target) => ({
     target,
     label: target[3],
-    onPage: target[0].replace(/\/+$/, "") === route,
+    onPage: sameRoute(target[0], route),
   }));
   // Stable: the index order stays within each group.
   targets.sort((a, b) => Number(b.onPage) - Number(a.onPage));
@@ -343,7 +349,8 @@ export function OmniSearch() {
   const go = (target: IndexTarget) => {
     setOpen(false);
     const [path, key] = target;
-    const samePage = path.replace(/\/+$/, "") === route;
+    // /secretariat/ shows the Results page: a hit opens in place there.
+    const samePage = sameRoute(path, route);
     // A side panel takes focus; else focus goes back to the opener.
     navigated.current = opensPanel(target, samePage);
     if (!samePage) {
@@ -355,11 +362,9 @@ export function OmniSearch() {
     const params = new URLSearchParams(window.location.search);
     for (const name of keysToClear(path, key)) params.delete(name);
     for (const [name, value] of targetParams(target)) params.set(name, value);
-    // A chapter (about) lands as its own hash; a new filter (in, for)
+    // A chapter (about) lands as its own hash; a new filter (in, for, q)
     // starts the list at its top; panels keep the hash.
-    const hash = ["about", "in", "for"].includes(key)
-      ? ""
-      : window.location.hash;
+    const hash = startsFilter(key) ? "" : window.location.hash;
     window.history.pushState(
       null,
       "",
@@ -520,7 +525,7 @@ export function OmniSearch() {
             {core.status === "ready" && !query.trim() && (
               <div className="px-4 py-5 text-sm text-muted-foreground">
                 <p>
-                  Find a UN Secretariat result, an office or subprogramme, a
+                  Find a UN Secretariat result, an office or programme, a
                   deliverable, an organization, a country or region, or a
                   beneficiary group. From three characters, the search also
                   looks in the programme texts.
@@ -683,6 +688,23 @@ export function OmniSearch() {
                   {moreItem(group.type, group.total)}
                 </CommandGroup>
               ),
+            )}
+            {total > 0 && (
+              // The Results page's own filter (?q=) lists every result
+              // that matches, in its cards. Last, so Enter
+              // opens the first hit (firstHitValue).
+              <CommandGroup>
+                <CommandItem
+                  value="all:results"
+                  onSelect={() => go(resultsQueryTarget(query))}
+                  className="min-h-11 gap-3 px-3 py-2 text-sm text-un-blue-text"
+                >
+                  <Search aria-hidden className="size-4" />
+                  <span className="min-w-0 flex-1 truncate">
+                    See all results for “{query.trim()}” on the Results page
+                  </span>
+                </CommandItem>
+              </CommandGroup>
             )}
             {pending.map((note) => (
               <p

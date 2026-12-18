@@ -37,7 +37,7 @@ export const siteSections: readonly SiteSection[] = [
       {
         href: "/secretariat/results/",
         label: "Results",
-        description: "By priority area",
+        description: "By area of work",
         icon: BadgeCheck,
       },
       {
@@ -59,7 +59,7 @@ export const siteSections: readonly SiteSection[] = [
         label: "Organizations",
         description: SHOW_ORG_RESULTS
           ? "Results, money by goal and reports"
-          : "Reports, plans and money by goal",
+          : "Coming soon",
         icon: Building2,
       },
       {

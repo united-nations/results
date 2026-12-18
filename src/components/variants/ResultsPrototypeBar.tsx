@@ -37,9 +37,9 @@ const versions: {
   {
     id: "areas",
     group: "place",
-    label: "By priority area",
+    label: "By area of work",
     description:
-      "With one country as the place: “For <country>” (up to 5 countries), then all matches by priority area.",
+      "With one country as the place: “For <country>” (up to 5 countries), then all matches by area of work.",
   },
 ];
 

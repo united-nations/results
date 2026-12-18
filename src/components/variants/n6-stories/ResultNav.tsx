@@ -74,3 +74,46 @@ export function useAllUnits() {
   if (!units) throw new Error("useAllUnits needs an AllUnitsProvider");
   return units;
 }
+
+/** Opens a programme unit in the view's one panel stack (?programme=, a
+ * history entry), so tiles and lists never mount a panel of their own. The
+ * view provides it. */
+export type OpenUnit = (
+  unit: ProgrammeUnit,
+  opener: HTMLElement | null,
+) => void;
+const UnitOpener = createContext<OpenUnit | null>(null);
+
+/** Shows all results of one area of work on the page: sets the area as
+ * the sentence's topic (`?about=`, a history entry), as the area pill does
+ * ("See all"). The view provides it. */
+export type ShowArea = (storyId: string) => void;
+const AreaShower = createContext<ShowArea | null>(null);
+
+export function PanelNavProvider({
+  openUnit,
+  showArea,
+  children,
+}: {
+  openUnit: OpenUnit;
+  showArea: ShowArea;
+  children: ReactNode;
+}) {
+  return (
+    <UnitOpener value={openUnit}>
+      <AreaShower value={showArea}>{children}</AreaShower>
+    </UnitOpener>
+  );
+}
+
+export function useOpenUnit() {
+  const open = useContext(UnitOpener);
+  if (!open) throw new Error("useOpenUnit needs a PanelNavProvider");
+  return open;
+}
+
+export function useShowArea() {
+  const show = useContext(AreaShower);
+  if (!show) throw new Error("useShowArea needs a PanelNavProvider");
+  return show;
+}

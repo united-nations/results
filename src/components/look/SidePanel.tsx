@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -72,6 +75,38 @@ export type PanelHeaderProps = {
 
 const copiedFor = 2000;
 
+/** How the side panels of a page sit (props of SidePanel; a page sets
+ * them for every panel inside it with PanelShellProvider, also for panels
+ * of components that do not pass them on).
+ * - `docked`: the panel starts directly under the site header (the
+ *   header stays in view). Its own header scrolls away with the body;
+ *   once the title is out of view, a thin bar in the area colour with the
+ *   title on one line fades in behind share and close (owner, 18 Dec
+ *   2026: no sticky header that snaps smaller).
+ * - `handover`: the panel replaces another one (a step inside the panel
+ *   path): no slide-in, no overlay fade. */
+export type PanelShell = { docked?: boolean; handover?: boolean };
+
+const PanelShellContext = createContext<PanelShell>({});
+
+export function PanelShellProvider({
+  value,
+  children,
+}: {
+  value: PanelShell;
+  children: ReactNode;
+}) {
+  return <PanelShellContext value={value}>{children}</PanelShellContext>;
+}
+
+/** The page's panel shell settings (PanelShellProvider). */
+export function usePanelShell() {
+  return useContext(PanelShellContext);
+}
+
+/** Height of the title bar of a docked panel (px; `.bar` in the CSS). */
+const barHeight = 56;
+
 /** The link that "Copy link" copies, for the page at `here` (pure; the
  * button passes `window.location`). */
 export function panelShareHref(
@@ -137,9 +172,15 @@ export function PanelHeader({
   share,
   onClose,
   titleRef,
+  bar = false,
+  barShown = false,
 }: PanelHeaderProps & {
   onClose: () => void;
   titleRef?: RefObject<HTMLHeadingElement | null>;
+  /** A docked panel: the title bar behind the controls. */
+  bar?: boolean;
+  /** The title has scrolled out of view: the bar shows. */
+  barShown?: boolean;
 }) {
   const { state, copy } = useCopyLink(share);
   const showDot = (dot ?? !!color) && !photo;
@@ -149,6 +190,20 @@ export function PanelHeader({
           height, so the buttons stay at the top right over the header and
           the body while the panel scrolls. */}
       <div className={styles.controls} data-photo={photo ? "" : undefined}>
+        {bar && (
+          // Visual only: the title is the dialog's heading below, and
+          // share and close are the one set of buttons (no duplicates).
+          <div
+            aria-hidden
+            className={styles.bar}
+            data-shown={barShown ? "" : undefined}
+            style={
+              color ? ({ "--panel-color": color } as CSSProperties) : undefined
+            }
+          >
+            <span className={styles.barTitle}>{title}</span>
+          </div>
+        )}
         <DetailPanelControls
           share={
             share
@@ -227,8 +282,12 @@ export function PanelHeader({
  * it (it calls `event.preventDefault()`). On close, focus returns to the
  * element that had it when the panel opened, unless `onCloseAutoFocus`
  * is given. `style` is set on the panel (e.g. an `areaStyle()` for the
- * content). The body style follows `?panel=` (`html[data-panel]`). */
+ * content). The body style follows `?panel=` (`html[data-panel]`).
+ * `docked` and `handover`: see PanelShell; a prop wins over the page's
+ * PanelShellProvider. */
 export function SidePanel({
+  docked: dockedProp,
+  handover: handoverProp,
   open,
   onOpenChange,
   onOpenAutoFocus,
@@ -238,31 +297,40 @@ export function SidePanel({
   style,
   children,
   ...header
-}: PanelHeaderProps & {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** Radix Dialog's open focus: call `event.preventDefault()` and focus
-   * another element (e.g. a section heading) to open the panel there. */
-  onOpenAutoFocus?: (event: Event) => void;
-  onCloseAutoFocus?: (event: Event) => void;
-  className?: string;
-  overlayClassName?: string;
-  style?: CSSProperties;
-  children: ReactNode;
-}) {
+}: PanelHeaderProps &
+  PanelShell & {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** Radix Dialog's open focus: call `event.preventDefault()` and focus
+     * another element (e.g. a section heading) to open the panel there. */
+    onOpenAutoFocus?: (event: Event) => void;
+    onCloseAutoFocus?: (event: Event) => void;
+    className?: string;
+    overlayClassName?: string;
+    style?: CSSProperties;
+    children: ReactNode;
+  }) {
+  const shellSettings = usePanelShell();
+  const docked = dockedProp ?? shellSettings.docked ?? false;
+  const handover = handoverProp ?? shellSettings.handover ?? false;
   const opener = useRef<HTMLElement | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     if (open && document.activeElement instanceof HTMLElement)
       opener.current = document.activeElement;
   }, [open]);
+  const { shellRef, barShown } = useTitleBar(docked && open, title);
+  const shellClass = cn(docked && styles.docked, handover && styles.handover);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className={cn(styles.overlay, overlayClassName)} />
+        <Dialog.Overlay
+          className={cn(styles.overlay, overlayClassName, shellClass)}
+        />
         <Dialog.Content
+          ref={shellRef}
           aria-describedby={undefined}
-          className={cn(styles.shell, className)}
+          className={cn(styles.shell, className, shellClass)}
           style={style}
           onOpenAutoFocus={(event) => {
             onOpenAutoFocus?.(event);
@@ -281,6 +349,8 @@ export function SidePanel({
           <PanelHeader
             {...header}
             titleRef={title}
+            bar={docked}
+            barShown={barShown}
             onClose={() => onOpenChange(false)}
           />
           <div className={styles.body} data-panel-body="">
@@ -290,4 +360,35 @@ export function SidePanel({
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+/** The title bar of a docked panel: shown while the panel's title is out
+ * of view (an IntersectionObserver on the title, the panel as root, the
+ * bar's height cut off at the top). Nothing changes the layout or the
+ * scroll position, so nothing jumps. */
+function useTitleBar(
+  active: boolean,
+  title: RefObject<HTMLHeadingElement | null>,
+) {
+  // A callback ref with state: Radix mounts the content after the first
+  // commit, and the observer must start then.
+  const [shell, setShell] = useState<HTMLDivElement | null>(null);
+  const shellRef = useCallback((node: HTMLDivElement | null) => {
+    setShell(node);
+  }, []);
+  const [hidden, setHidden] = useState<Element | null>(null);
+  useEffect(() => {
+    const heading = title.current;
+    if (!active || !shell || !heading) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setHidden(entry.isIntersecting ? null : entry.target),
+      { root: shell, rootMargin: `-${barHeight}px 0px 0px 0px` },
+    );
+    observer.observe(heading);
+    return () => {
+      observer.disconnect();
+      setHidden(null);
+    };
+  }, [active, shell, title]);
+  return { shellRef, barShown: active && hidden !== null };
 }

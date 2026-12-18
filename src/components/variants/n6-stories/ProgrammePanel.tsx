@@ -19,15 +19,12 @@ import {
   SourceMark,
 } from "@/components/look/PanelKit";
 import {
-  formatMoneyOn,
   moneySplit,
   MoneyFigure,
   noMoneyPhrase,
-  renamedSubprogrammeText,
   officeTotal,
   peacekeepingNote,
   type Money as MoneyData,
-  type OfficeMoney,
 } from "../shared/money";
 import {
   officeMandates,
@@ -48,17 +45,23 @@ import {
 import { achievedCount, achievementOrder } from "../shared/card";
 import { ResultLink } from "../shared/card/ResultLink";
 import styles from "../shared/card/card.module.css";
+import budgetStyles from "./budget.module.css";
 import { areaShortName, areaStyle, areaColor } from "@/components/look/area";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
 import { SourceText, sourceTextMark } from "../shared/card/SourceText";
 import { OfficeEvaluations, OfficeEvaluationsPointer } from "./Evaluations";
+import { programmeExpenditure } from "./programme-expenditure";
 import { sourceGroups, type SourceGroup } from "../shared/card/text";
 
 /** Name of the site that the money link opens (same as ProgrammePage). */
 export const openSiteName = sisterSites.find(
   (site) => site.id === "open",
+)!.name;
+/** Name of the site that the mandates link opens. */
+export const mandatesSiteName = sisterSites.find(
+  (site) => site.id === "mandates",
 )!.name;
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates">;
@@ -105,11 +108,8 @@ export function MandatesFact({
     <PanelFact
       label={label}
       value={scope.count.toLocaleString("en")}
-      link={
-        <PanelLink href={scope.href} external>
-          See them on mandates.un.org
-        </PanelLink>
-      }
+      href={scope.href}
+      site={mandatesSiteName}
     />
   );
 }
@@ -119,36 +119,28 @@ export function MandatesFact({
  * or office anywhere) and the mandates. A subprogramme for which the
  * budget prints no mandate list of its own shows the list of its office,
  * said plainly ("The budget lists mandates for DPPA as a whole"). No
- * boxes. The result count is the hint of the results section. */
+ * boxes. The result count is the hint of the results section. Nothing
+ * that is there only for money (owner, 18 Dec 2026): no line for a
+ * programme without a figure, no office money "not split by programme". */
 function Facts({
   unit,
   edition,
   budget,
   mandates,
   unitMoney,
-  office,
-  noMoney,
   peacekeeping,
 }: {
   unit: ProgrammeUnit;
-  /** Words for a programme without its own figure (from the tile). */
-  noMoney: string;
   unitMoney: MoneyData | null;
-  office: OfficeMoney | null;
   /** The chapter's headline names peacekeeping (not in this money). */
   peacekeeping: boolean;
 } & Shared) {
   const funding = useFunding(unit, budget, mandates);
   const year = edition - 2;
-  // The programme's own figure; else the WHOLE office (all budget lines,
-  // all funding sources), said as such (E5); else the words from the tile
-  // (whole budget section, or no reported expenditure).
   const whole = officeTotal(budget, unit.entity.id);
-  // A subprogramme renamed in the 2027 budget: its 2025 money is on the
-  // renamed one; say so rather than show the whole office.
-  const renamed = unitMoney ? null : renamedSubprogrammeText(budget, unit);
-  const forOffice = !unitMoney && !renamed && Boolean(whole);
-  const shown = unitMoney ?? (renamed ? null : whole);
+  const expenditure = programmeExpenditure(unit, unitMoney, whole);
+  const forOffice = expenditure?.forOffice ?? false;
+  const shown = expenditure?.money ?? null;
   const acronym = entityLabel(unit.entity);
   // Section 23: the office's technical cooperation line is the figure;
   // the whole office (all its budget lines) is the context.
@@ -169,68 +161,57 @@ function Facts({
       unit.entity.id,
     );
     // None for the office either (ICJ, the resident coordinator system:
-    // the registry lists 0 documents): say so, never fail the page.
+    // the registry lists 0 documents): no mandates fact.
     officeScope = scopes.find((scope) => scope.count > 0) ?? null;
   }
-  const noMandates = Boolean(single && single.count === 0 && !officeScope);
+  // A count of 0 is not shown: not all entities list their mandates in the
+  // programme budget, so 0 does not mean "no mandates" (owner, 18 Dec 2026).
+  const listed = funding.scopes.filter((scope) => scope.count > 0);
   // The notes of the figure, behind one mark beside its label (V1 #15).
   const notes = [
     cooperation &&
-      `${acronym}'s component of Section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
-    unitMoney &&
-      !cooperation &&
-      office?.rest &&
-      `${acronym} also reports ${formatMoneyOn(office.rest)} not split by programme${whole ? ` (whole office: ${formatMoneyOn(whole)})` : ""}.`,
+      `${acronym}'s component of budget section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
     shown && `${moneySplit(shown)}.`,
     peacekeeping && peacekeepingNote,
   ].filter((note): note is string => Boolean(note));
   return (
     <div>
       <PanelFacts className={styles.programmeFacts}>
-        <PanelFact
-          label={
-            forOffice
-              ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
-              : cooperation
-                ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
-                : `Expenditure in ${year}, all sources`
-          }
-          value={shown ? <MoneyFigure money={shown} /> : (renamed ?? noMoney)}
-          source={
-            notes.length > 0 ? (
-              <SourceMark label="About this figure">
-                {notes.map((note) => (
-                  <span key={note} className="block">
-                    {note}
-                  </span>
-                ))}
-              </SourceMark>
-            ) : undefined
-          }
-          link={
-            shown ? (
-              // The expenditure view of Open UN shows the same "2025
-              // expenditure" figures (C5).
-              <PanelLink href={funding.link.href} external>
-                Open on {openSiteName}
-              </PanelLink>
-            ) : undefined
-          }
-        />
+        {shown && (
+          <PanelFact
+            label={
+              forOffice
+                ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
+                : cooperation
+                  ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
+                  : `Expenditure in ${year}, all sources`
+            }
+            value={<MoneyFigure money={shown} />}
+            source={
+              notes.length > 0 ? (
+                <SourceMark label="About this figure">
+                  {notes.map((note) => (
+                    <span key={note} className="block">
+                      {note}
+                    </span>
+                  ))}
+                </SourceMark>
+              ) : undefined
+            }
+            // The expenditure view of Open UN shows the same "2025
+            // expenditure" figures (C5).
+            href={funding.link.href}
+            site={openSiteName}
+          />
+        )}
         {cooperation && whole && (
           <PanelFact
-            label={`Expenditure in ${year}, all sources, ${acronym} without its Section 23 component`}
+            label={`Expenditure in ${year}, all sources, ${acronym} without its budget section 23 component`}
             value={<MoneyFigure money={whole} />}
           />
         )}
         {single && single.count > 0 && (
           <MandatesFact label="Mandates" scope={single} />
-        )}
-        {noMandates && (
-          <PanelFact
-            label="Mandates"
-            value="None listed in the Mandate Registry"
-          />
         )}
         {officeScope && (
           <MandatesFact
@@ -239,18 +220,16 @@ function Facts({
           />
         )}
       </PanelFacts>
-      {!single && funding.scopes.length > 0 && (
+      {!single && listed.length > 0 && (
         <>
           <PanelMeta>Mandates the budget lists</PanelMeta>
           <PanelLinks label="Mandates the budget lists">
-            {funding.scopes.map((scope) => (
+            {listed.map((scope) => (
               <PanelLink
                 key={scope.href}
                 href={scope.href}
                 external
-                description={
-                  scope.count > 0 ? mandateCount(scope.count) : undefined
-                }
+                description={mandateCount(scope.count)}
               >
                 {scope.label}
               </PanelLink>
@@ -281,7 +260,7 @@ export function TextState({
   retry: () => void;
 }) {
   return (
-    <p role="status" className="text-sm text-muted-foreground">
+    <p role="status" className={styles.panelSmall}>
       {failed ? (
         <>
           The budget text could not be loaded.{" "}
@@ -425,8 +404,6 @@ type ProgrammePanelProps = {
   trail?: ReactNode;
   returnFocus?: ReturnFocus;
   unitMoney: MoneyData | null;
-  office: OfficeMoney | null;
-  noMoney: string;
   /** The chapter's headline names peacekeeping (said beside the money). */
   peacekeeping?: boolean;
   /** Opens the office panel of this unit's office ("Who runs it?"). Absent
@@ -462,8 +439,6 @@ function ProgrammePanelBody({
   trail,
   returnFocus,
   unitMoney,
-  office,
-  noMoney,
   peacekeeping = false,
   onOpenOffice,
   share,
@@ -489,7 +464,8 @@ function ProgrammePanelBody({
   return (
     <Drawer
       programme
-      eyebrow={areaShortName(story.name, context).toUpperCase()}
+      // The path names the area when there is one (no repeat).
+      eyebrow={trail ? undefined : areaShortName(story.name, context)}
       open
       onClose={onClose}
       onBack={onBack}
@@ -515,8 +491,6 @@ function ProgrammePanelBody({
           {!file.entity && <TextState {...file} />}
           <Facts
             unitMoney={unitMoney}
-            office={office}
-            noMoney={noMoney}
             peacekeeping={peacekeeping}
             unit={unit}
             edition={edition}
@@ -534,7 +508,7 @@ function ProgrammePanelBody({
           >
             {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
               about 4 results per programme, not all its work. */}
-            <p className="mb-4 text-[length:var(--panel-meta)] text-muted-foreground">
+            <p className={`${styles.panelSmall} ${budgetStyles.listNote}`}>
               The programme budget reports a few results for each programme.
             </p>
             <ul className={styles.related}>
@@ -543,7 +517,6 @@ function ProgrammePanelBody({
                   <ResultLink
                     result={result}
                     onOpen={openResult}
-
                     note={query ? searchMatch(result, query).note : null}
                     query={query}
                   />
@@ -563,9 +536,9 @@ function ProgrammePanelBody({
             <PanelSection question="Who runs it?">
               <PanelText>
                 <p>
-                  {unit.subprogrammeId
-                    ? `Subprogramme ${unit.number} of the ${unit.entity.name}.`
-                    : `Run by the ${unit.entity.name}.`}
+                  {/* "Programme" for the reader; the budget path keeps
+                      "Subprogramme N" (owner, 18 Dec 2026). */}
+                  Run by the {unit.entity.name}.
                 </p>
               </PanelText>
               <PanelLinks>

@@ -24,6 +24,76 @@ type Picked = {
   y: number;
 };
 
+/** The preview card of mode "expand" in units of --u, 1/74 of the side of
+ * the square (home.module.css, `.graphic[data-mode="expand"]` rules; keep
+ * the two in step). The card scales as one, so these hold at each width. */
+const previewBox = {
+  // 74 less the side padding (2 × 4.25) and the borders.
+  width: 74 - 2 * 4.25 - 0.5,
+  // 74 less the padding (4.25 + 4), the area name (2.6 × 1.2), three gaps
+  // (3 × 1.5), the rule and padding above the fact (1.75), the "See
+  // result" button (6.5) and 1.2 for the borders (4px).
+  height: 74 - 4.25 - 4 - 2.6 * 1.2 - 3 * 1.5 - 1.75 - 6.5 - 1.2,
+  title: { size: 3.8, line: 3.8 * 1.18 },
+  text: { size: 3.1, line: 3.1 * 1.22 },
+  // The figure and its gap; the period line ("Target 2026") and its gap.
+  value: 5.5 * 1.08 + 0.5,
+  period: 2.6 * 1.2 + 0.5,
+};
+
+/** Lines of a text, wrapped word by word, at 0.5em a character (Roboto
+ * runs at about 0.47em, so this errs to more lines). */
+function lineCount(text: string, size: number) {
+  const perLine = Math.floor(previewBox.width / (0.5 * size));
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(/\s+/)) {
+    if (used && used + 1 + word.length <= perLine) {
+      used += 1 + word.length;
+      continue;
+    }
+    if (used) lines++;
+    used = word.length;
+    while (used > perLine) {
+      lines++;
+      used -= perLine;
+    }
+  }
+  return lines;
+}
+
+/** The line clamps of the title and the statement of a preview: the two
+ * share the height of the square, so a short title leaves room for a long
+ * statement and the reverse. In turns: the title up to 3 lines, the
+ * statement up to 3, the title up to 4, the statement up to 6, the title
+ * up to 5, then each in full; room that is left goes to the title, then
+ * to the statement, in case a text wraps to more lines than estimated. */
+function previewLines(text: HomePreviews[string][number]) {
+  const { height, title, text: statement, value, period } = previewBox;
+  const room = height - (text.value ? value : 0) - (text.period ? period : 0);
+  const need = {
+    title: lineCount(text.headline, title.size),
+    text: text.detail ? lineCount(text.detail, statement.size) : 0,
+  };
+  const lines = { title: 0, text: 0 };
+  const used = () => lines.title * title.line + lines.text * statement.line;
+  const grow = (part: "title" | "text", upTo: number) => {
+    const step = part === "title" ? title.line : statement.line;
+    while (lines[part] < Math.min(need[part], upTo) && used() + step <= room)
+      lines[part]++;
+  };
+  grow("title", 3);
+  grow("text", 3);
+  grow("title", 4);
+  grow("text", 6);
+  grow("title", 5);
+  grow("text", Infinity);
+  grow("title", Infinity);
+  if (used() + title.line <= room) lines.title++;
+  if (used() + statement.line <= room) lines.text++;
+  return { title: Math.max(lines.title, 1), text: Math.max(lines.text, 1) };
+}
+
 /** The texts of the marks, loaded once when the browser is idle (not in
  * the page HTML: about a thousand headlines). A failed load is thrown. */
 function usePreviewTexts() {
@@ -86,6 +156,8 @@ function Chart({ areas }: { areas: Area[] }) {
   const text = preview ? texts?.[preview.slug]?.[preview.slot] : undefined;
   if (texts && preview && !text)
     throw new Error(`No preview text for ${preview.slug} #${preview.slot}`);
+  // Mode "expand" only: the other modes set their own clamps.
+  const lines = text && mode === "expand" ? previewLines(text) : undefined;
   useEffect(() => {
     const surface = canvas.current;
     const origin = host.current;
@@ -500,7 +572,7 @@ function Chart({ areas }: { areas: Area[] }) {
         ref={canvas}
         className={styles.particles}
         role="img"
-        aria-label={`${total} Secretariat results. Each ${circle ? "circle" : "tile"} represents one result, coloured by the priority area it belongs to below.`}
+        aria-label={`${total} Secretariat results. Each ${circle ? "circle" : "tile"} represents one result, coloured by the area of work it belongs to below.`}
       />
       <div aria-live="polite" className={styles.preview}>
         {preview ? (
@@ -512,6 +584,8 @@ function Chart({ areas }: { areas: Area[] }) {
                 "--area": preview.color,
                 "--px": preview.x + "px",
                 "--py": preview.y + "px",
+                "--title-lines": lines?.title,
+                "--text-lines": lines?.text,
               } as React.CSSProperties
             }
           >
@@ -543,7 +617,9 @@ function Chart({ areas }: { areas: Area[] }) {
                     )}
                   </span>
                 )}
-                <span className={card.featuredAction}>
+                <span
+                  className={`${card.featuredAction} ${styles.previewAction}`}
+                >
                   See result <ArrowRight size={14} aria-hidden />
                 </span>
               </a>

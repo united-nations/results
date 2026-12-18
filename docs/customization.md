@@ -77,4 +77,4 @@ Only pass site-relative paths beginning with `/` to this helper. Leave external 
 
 [Prepare website data with Python](data-preparation.md) walks through CSV conversion and displaying the result. The website can also use JSON you prepare without Python. Put browser-readable data in `public/data/`, and explain its source, update date and limitations on the page.
 
-Analytics is off by default. For a local build, set both `NEXT_PUBLIC_ANALYTICS_SCRIPT_URL` and `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID` in `.env.local`, then rebuild. For GitHub Pages, configure repository variables as described in [the publishing guide](github-pages.md#analytics-and-other-build-settings). On a Node.js host, supply them at build time. The integration supports Umami-compatible services; adapt `src/app/layout.tsx` for other providers.
+Umami analytics is set in `src/app/layout.tsx`. Its `data-domains` attribute limits counting to results.un.org, so local and preview builds send no events.

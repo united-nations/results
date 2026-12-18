@@ -24,7 +24,7 @@ const shapes = [
     id: "freeform",
     group: "hero",
     label: "freeform version",
-    description: "Drifting result tiles in the nine priority colours.",
+    description: "Drifting result tiles in the nine area colours.",
   },
 ] as const;
 const treatments = [
@@ -50,7 +50,7 @@ const treatments = [
 type Shape = (typeof shapes)[number]["id"];
 type Treatment = (typeof treatments)[number]["id"];
 type HeroVersion = Shape | "row" | "classic";
-export const defaultHeroVersion = "tile";
+export const defaultHeroVersion = "circle";
 const chartDefault = { shape: defaultHeroVersion, mode: "expand" } as const;
 export const ChartOptions = createContext<{ shape: Shape; mode: Treatment }>(
   chartDefault,

@@ -265,8 +265,8 @@ test("no 'repeat' concept is left in the site or its data", () => {
     "src/components/variants/shared/sentence/sentence-filter.ts",
     "src/components/variants/n6-stories/Story.tsx",
     "src/components/variants/n6-stories/MatchList.tsx",
-    "src/components/variants/n6-stories/AreaPanels.tsx",
-    "src/components/variants/n6-stories/ResultsPanel.tsx",
+    "src/components/variants/n6-stories/ResultGrid.tsx",
+    "src/components/variants/n6-stories/AreaResults.tsx",
     "src/components/variants/n6-stories/ProgrammePanel.tsx",
   ])
     assert.doesNotMatch(

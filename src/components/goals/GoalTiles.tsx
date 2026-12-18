@@ -43,7 +43,7 @@ type Common = {
 
 /** The 17 Goals as square tiles in their official colours, with the
  * number and the short name (the official icon wording). Home: links
- * (`hrefFor`). Organizations page: toggle buttons (`onSelect`, with
+ * (`hrefFor`) on the extended profile, else plain tiles (neither prop). Organizations page: toggle buttons (`onSelect`, with
  * aria-pressed on the selected Goal). The grid of squares is 3 → 4 → 5 →
  * 6 → 9 columns; the compact grid (small number squares) has 9 columns
  * from 640px and 17 from 1024px; grouped by the five Ps, two rows. */
@@ -59,6 +59,13 @@ export function GoalTiles(
           onSelect: (goal: number | null) => void;
           selected: number | null;
           hrefFor?: never;
+        }
+      | {
+          /** Plain tiles, no link and no filter (home, public profile:
+           * the organizations page is not ready; owner, 18 Dec 2026). */
+          hrefFor?: never;
+          onSelect?: never;
+          selected?: never;
         }
     ),
 ) {
@@ -100,6 +107,18 @@ export function GoalTiles(
           >
             {body}
           </Link>
+        ) : !props.onSelect ? (
+          <div
+            className={styles.tile}
+            data-static=""
+            style={style}
+            title={goal.title}
+          >
+            <span className="sr-only">{goal.label}</span>
+            <span aria-hidden className="contents">
+              {body}
+            </span>
+          </div>
         ) : (
           <button
             type="button"

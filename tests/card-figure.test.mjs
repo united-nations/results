@@ -1,7 +1,8 @@
-// Result cards (r10): no small numbers outside a plot; the target bar with
-// the budget's verdict as a label and both printed values, no quote and
-// nothing derived from them (D4; T2); the card draws the chart (the owner chose "chart" and dropped
-// "plain", 8 Dec 2026). react-dom/server output
+// Result cards (r10): no small numbers outside a plot; the verdict line
+// with the budget's verdict as a label and the printed values, no quote
+// and nothing derived from them (D4; T2); no target bar (design review,
+// 18 Dec 2026: the verdict says it); the card draws the chart (the owner
+// chose "chart" and dropped "plain", 8 Dec 2026). react-dom/server output
 // of the real components with the key figure of a real result.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,10 +17,11 @@ const { renderToStaticMarkup } = await load("react-dom/server");
 const { createElement: h } = await load("react");
 const H = await moduleAt("src/lib/result-highlight.ts");
 const { targetProgress } = await moduleAt("src/lib/target-progress.ts");
-const { FigureSummary } = await moduleAt(
+const FigureChartModule = await moduleAt(
   "src/components/variants/shared/card/FigureChart.tsx",
 );
-const { TargetBar, VerdictLine, targetBarText } = await moduleAt(
+const { FigureSummary } = FigureChartModule;
+const { VerdictLine } = await moduleAt(
   "src/components/variants/shared/card/TargetBar.tsx",
 );
 const ppb = JSON.parse(readFileSync("data/ppb-2027.json", "utf8"));
@@ -38,10 +40,10 @@ const figure = H.resultHighlight(record, "performance", edition);
 const progress = targetProgress(record, figure, edition);
 const render = (element) => renderToStaticMarkup(element);
 
-test("the example has a 2027 target, a chart in the panel and a bar", () => {
+test("the example has a 2027 target and a verdict", () => {
   assert.equal(figure.kind, "figure");
   assert.ok(figure.target, "a 2027 target");
-  assert.ok(progress.bar);
+  assert.equal(progress.verdict, "exceeded");
 });
 
 test("compact card: the number and its label, no caption, no chart", () => {
@@ -66,13 +68,18 @@ test("panel: the interactive chart; the caption only where no chart is drawn", (
   assert.doesNotMatch(html, /class="caption"/);
 });
 
-test("target bar: label, both printed values, no quote, no ratio", () => {
-  const html = render(h(TargetBar, { progress, labelled: true }));
-  assert.equal(
-    targetBarText(progress),
-    "Target exceeded (the budget's verdict); planned for 2025: 90%; actual 2025: 91%",
-  );
-  assert.match(html, /role="img"/);
+test("panel chart: values above the dots, years only on the axis; card unchanged", () => {
+  const panel = render(h(FigureSummary, { figure, edition, detail: true }));
+  assert.match(panel, /data-values="above"/);
+  assert.match(panel, /class="valueLabel"[^>]*>91%</);
+  assert.doesNotMatch(panel, /class="tickValue"/);
+  const card = render(h(FigureSummary, { figure, edition }));
+  assert.doesNotMatch(card, /valueLabel|data-values/);
+  assert.match(card, /class="tickValue"/);
+});
+
+test("verdict line: label, both printed values, no quote, no ratio, no bar", () => {
+  const html = render(h(VerdictLine, { progress }));
   assert.match(html, /Target exceeded/);
   assert.match(html, /Planned <strong>90%<\/strong>/);
   assert.match(html, /Actual <strong>91%<\/strong>/);
@@ -80,36 +87,25 @@ test("target bar: label, both printed values, no quote, no ratio", () => {
   // No quotation marks and no printed phrase (owner, 8 Dec 2026).
   assert.doesNotMatch(html, /[“”"]Exceeded|planned target of|&quot;E/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g, " "), /[“”]/);
-  // Only the two printed values appear as numbers (plus the year in the
-  // image name): no share, no gap.
-  const text = html.replace(/<[^>]+>/g, " ");
-  const numbers = text.match(/\d+(?:\.\d+)?/g);
+  // Only the two printed values appear as numbers: no share, no gap.
+  const numbers = html.replace(/<[^>]+>/g, " ").match(/\d+(?:\.\d+)?/g);
   assert.deepEqual([...new Set(numbers)].sort(), ["90", "91"]);
-  assert.doesNotMatch(html, /101|% of/);
-  // The fill passes the tick (exceeded).
-  const fill = Number(html.match(/class="barFill" style="width:([\d.]+)%/)[1]);
-  const tick = Number(html.match(/class="barTick" style="left:([\d.]+)%/)[1]);
-  assert.ok(fill > tick);
+  assert.doesNotMatch(html, /barTrack|barFill|barTick/);
 });
 
-test("under a key figure the bar does not repeat the 2025 value (V1 #8, #10)", () => {
-  const html = render(h(TargetBar, { progress, valueShown: true }));
+test("under a key figure the verdict does not repeat the 2025 value (V1 #8, #10)", () => {
+  const html = render(h(VerdictLine, { progress, valueShown: true }));
   assert.doesNotMatch(html.replace(/<[^>]+>/g, " "), /91/);
   assert.match(html, /Planned <strong>90%<\/strong>/);
-  // The panel's image name keeps both values.
-  const panel = render(
-    h(TargetBar, { progress, labelled: true, valueShown: true }),
-  );
-  assert.match(
-    panel,
-    /aria-label="[^"]*planned for 2025: 90%; actual 2025: 91%"/,
-  );
 });
 
-test("percentages draw on 0–100 (V1 #5)", () => {
-  const html = render(h(TargetBar, { progress }));
-  assert.match(html, /class="barFill" style="width:91%"/);
-  assert.match(html, /class="barTick" style="left:90%"/);
+test("result panel: the verdict line, no target bar", () => {
+  const panel = readFileSync(
+    "src/components/variants/shared/card/ResultDetailPanel.tsx",
+    "utf8",
+  );
+  assert.match(panel, /<VerdictLine\b/);
+  assert.doesNotMatch(panel, /<TargetBar\b/);
 });
 
 test("verdict line without figures: the mark and the label only", () => {
@@ -126,7 +122,6 @@ test("verdict line without figures: the mark and the label only", () => {
     /<span class="sr-only">The budget reports: <\/span>Target met<\/span>/,
   );
   assert.doesNotMatch(html, /Planned|Actual|[“”]/);
-  assert.match(render(h(TargetBar, { progress: met })), /verdictLine/);
   // A plan from the words alone: printed as a labelled value.
   const plan = render(
     h(VerdictLine, {
@@ -264,4 +259,63 @@ test("an earlier-year value names its year after the number (owner, 8 Dec 2026)"
           }
         }
   assert.equal(earlier, 14, "7 figures, card and panel");
+});
+
+test("panel draws the key figure's chart wherever it has two years; the card only where the values have a shape", () => {
+  const { figureSummaryChart, chartDrawn } = FigureChartModule;
+  let flat = 0;
+  for (const entity of ppb.entities)
+    for (const section of [
+      ...entity.overview,
+      ...entity.subprogrammes.flatMap((subprogramme) => subprogramme.sections),
+    ])
+      for (const kind of ["performance", "planned"])
+        for (const result of section[kind]) {
+          const shown = H.resultHighlight(result, kind, edition);
+          if (shown?.kind !== "figure") continue;
+          const panel = render(
+            h(FigureSummary, { figure: shown, edition, detail: true }),
+          );
+          const card = render(h(FigureSummary, { figure: shown, edition }));
+          const drawn = chartDrawn(shown, edition, true);
+          assert.equal(/class="chart"/.test(panel), drawn, shown.label);
+          // Where the panel draws no chart, the words carry the values.
+          if (!drawn) assert.match(panel, /class="caption"/, shown.label);
+          if (drawn && !figureSummaryChart(shown, edition)) {
+            flat += 1;
+            // The card stays as it was: no chart of the full values.
+            assert.doesNotMatch(card, /class="chart"[^>]*aria-hidden/);
+          }
+        }
+  assert.ok(flat > 0, "figures the card leaves undrawn");
+});
+
+test("a shared scale: the same value sits lower under a higher domain", () => {
+  const { FigureChart } = FigureChartModule;
+  const top = (html) =>
+    Number(html.match(/class="valueLabel"[^>]*style="top:([\d.]+)%/)[1]);
+  const own = render(
+    h(FigureChart, { figure, edition, interactive: true, valuesAbove: true }),
+  );
+  const shared = render(
+    h(FigureChart, {
+      figure,
+      edition,
+      interactive: true,
+      valuesAbove: true,
+      domain: 1000,
+    }),
+  );
+  assert.ok(top(shared) > top(own));
+  // A domain under the chart's own values changes nothing.
+  const lower = render(
+    h(FigureChart, {
+      figure,
+      edition,
+      interactive: true,
+      valuesAbove: true,
+      domain: 1,
+    }),
+  );
+  assert.equal(top(lower), top(own));
 });

@@ -336,6 +336,8 @@ export function PanelFact({
   value,
   link,
   source,
+  href,
+  site,
 }: {
   label: ReactNode;
   /** A formatted figure ("$12.4 million") or a `BigNumber size="sm"`. */
@@ -345,14 +347,45 @@ export function PanelFact({
   /** One `SourceMark` after the label ("About this figure"): the notes
    * of the figure, so they do not stack under the row. */
   source?: ReactNode;
+  /** A sister-site fact (owner, 18 Dec 2026): the value itself is the
+   * link to the same budget location on that site (new tab, ArrowUpRight)
+   * and `site` names the site under it ("on Open UN"). The same order and
+   * form as on Mandates and Open UN: mandates, expenditure, results. */
+  href?: string;
+  site?: string;
 }) {
+  if (href && !site)
+    throw new Error("PanelFact: a linked fact needs the name of its site");
   return (
     <div className={styles.fact}>
       <dt className={styles.factLabel}>
         {label}
         {source && <> {source}</>}
       </dt>
-      <dd className={styles.factValue}>{value}</dd>
+      <dd className={styles.factValue}>
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.factValueLink}
+          >
+            {value}
+            <ArrowUpRight aria-hidden="true" className={styles.factGlyph} />
+            <span className="sr-only">
+              {" "}
+              on {site} {NEW_TAB}
+            </span>
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
+      {href && (
+        <dd className={styles.factSite} aria-hidden="true">
+          on {site}
+        </dd>
+      )}
       {link && <dd className={styles.factLink}>{link}</dd>}
     </div>
   );

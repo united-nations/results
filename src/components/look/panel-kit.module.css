@@ -227,6 +227,35 @@
   color: var(--foreground);
 }
 
+/* A sister-site fact: the value is the link, the site under it. */
+.factValueLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  color: var(--link);
+  border-radius: 0.125rem;
+}
+.factValueLink:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.factValueLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.factGlyph {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  align-self: center;
+}
+.factSite {
+  font-size: var(--panel-meta);
+  line-height: var(--panel-meta-leading);
+  color: var(--muted-foreground);
+}
+
 .factLink {
   order: 3;
   margin-top: 0.25rem;

@@ -8,10 +8,6 @@ export const siteConfig = {
     { href: "/secretariat", label: "UN Secretariat", requiresAuth: false },
     { href: "/system", label: "UN System", requiresAuth: false },
   ],
-  analytics: {
-    scriptUrl: process.env.NEXT_PUBLIC_ANALYTICS_SCRIPT_URL,
-    websiteId: process.env.NEXT_PUBLIC_ANALYTICS_WEBSITE_ID,
-  },
   features: {
     debugHierarchy: process.env.NEXT_PUBLIC_DEBUG_HIERARCHY === "true",
   },

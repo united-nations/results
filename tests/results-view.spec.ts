@@ -9,7 +9,7 @@ for (const query of ["", "?view=n5-finder", "?view=n7-zoom", "?view=current"])
   }) => {
     await page.goto(`/secretariat/results/${query}`);
     await expect(
-      page.getByRole("navigation", { name: "Priority areas" }),
+      page.getByRole("navigation", { name: "Areas of work" }),
     ).toBeAttached();
     const bar = page.getByRole("region", {
       name: "Prototype",

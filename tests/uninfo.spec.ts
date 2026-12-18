@@ -291,7 +291,7 @@ test("?country= opens that country; without one or with an unknown code, no coun
 
   for (const address of [page_, `${page_}&country=XXX`]) {
     await page.goto(address);
-    await expect(page.getByText(/^Select a country above/)).toBeVisible();
+    await expect(page.getByText(/^Select a country on the map/)).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Choose another country" }),
     ).toHaveCount(0);

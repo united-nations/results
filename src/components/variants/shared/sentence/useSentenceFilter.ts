@@ -29,8 +29,10 @@ import {
 } from "@/components/look/beneficiary";
 import { updateUrlParams, useUrlSearch } from "./url-state";
 import {
+  budgetDisplay,
   buildBudgetTree,
   buildSentenceIndex,
+  isOfficeKey,
   emptySentence,
   evaluateSentence,
   isSentenceSet,
@@ -98,8 +100,11 @@ export type SentenceFilter = {
   state: SentenceState;
   /** Changes some choices; the rest stay. */
   set: (patch: Partial<SentenceState>, options?: ChangeOptions) => void;
-  /** Adds or removes one office or budget key; null clears all. */
+  /** Adds or removes one office (`entity:<id>`); null clears all. */
   toggleOffice: (key: string | null, options?: ChangeOptions) => void;
+  /** Adds or removes one budget key (part, section, subprogramme); null
+   * clears all. */
+  toggleBudget: (key: string | null, options?: ChangeOptions) => void;
   reset: (options?: ChangeOptions) => void;
   /** Ends a change in progress: one history entry, then `onCommit`. */
   commit: (source?: CommitSource) => void;
@@ -110,12 +115,13 @@ export type SentenceFilter = {
   globalMatches: ExplorerResult[];
   /** Per choice: results of each option with the other choices applied. */
   counts: SentenceCounts;
-  /** Plain sentence of the current filter, e.g. "Results achieved in 2025
-   * about Human rights in Africa by DPPA". For headings and aria-live. */
+  /** Plain sentence of the current filter, e.g. "Results about Human
+   * rights in Africa by DPPA under Section 3 · Political affairs". For
+   * headings and aria-live. */
   description: string;
   /** Whether the sentence offers the achieved/planned choice. */
   statusChoice: boolean;
-  /** Whether the sentence offers the topic choice ("about"). */
+  /** Whether the sentence offers the area of work choice ("about"). */
   topicChoice: boolean;
   /** The description to use inside a sentence: "all results about Peace
    * and Security by DPPA" (do not lower-case `description`: names). */
@@ -129,6 +135,7 @@ export type SentenceFilter = {
     who: string;
     where: string;
     office: string;
+    budget: string;
   };
   options: {
     kind: ChoiceOption[];
@@ -138,7 +145,7 @@ export type SentenceFilter = {
   };
   offices: OfficeEntry[];
   budgetTree: BudgetTree;
-  /** Budget structure read from the free text, e.g. ["DPPA"]. */
+  /** Offices and budget structure read from the free text, e.g. ["DPPA"]. */
   queryLabels: string[];
   /** False until the URL has been read (prerender and hydration): show a
    * neutral placeholder instead of counts, so a deep link does not first
@@ -151,7 +158,7 @@ export type SentenceFilter = {
 };
 
 /** @deprecated The topic list now says "Other work" (areaShortName). */
-export const otherTopicLabel = "Other (no main priority area)";
+export const otherTopicLabel = "Other (no main area of work)";
 
 const noSubscribe = () => () => {};
 
@@ -185,6 +192,7 @@ export function useSentenceFilter({
   onCommit,
   statusChoice = false,
   topicChoice = true,
+  otherTopics = true,
 }: {
   results: ExplorerResult[];
   filterOptions: ExplorerOptions;
@@ -192,7 +200,8 @@ export function useSentenceFilter({
   /** Budget edition (e.g. 2027); achieved results are of edition − 2. */
   edition: number;
   initial?: Partial<SentenceState>;
-  /** Keep the sentence in the query string (show, about, for, in, by, q)
+  /** Keep the sentence in the query string (show, about, for, in, by,
+   * under, q)
    * and read it on load and on Back/Forward. Default true. */
   url?: boolean;
   /** Called after each completed change (not on every keystroke, not on
@@ -207,6 +216,11 @@ export function useSentenceFilter({
    * the topics: `about` is then not a filter, and the hook leaves it in the
    * URL for the view to read (e.g. to scroll to that chapter). */
   topicChoice?: boolean;
+  /** Offer the topics that are no area of work ("No main area of work").
+   * Default true. False where only the areas are chapters (the Results
+   * page: such results are in no chapter, so the choice would show
+   * nothing). */
+  otherTopics?: boolean;
 }): SentenceFilter {
   const entityNames = useMemo((): EntityNames => {
     const map: EntityNames = new Map();
@@ -240,7 +254,13 @@ export function useSentenceFilter({
     }
     const who = new Set<string>([unclassified]);
     for (const option of filterOptions.beneficiary) who.add(option.value);
-    return { who, where, offices: new Set(budgetTree.nodes.keys()) };
+    const keys = [...budgetTree.nodes.keys()];
+    return {
+      who,
+      where,
+      offices: new Set(keys.filter(isOfficeKey)),
+      budget: new Set(keys.filter((key) => !isOfficeKey(key))),
+    };
   }, [filterOptions, context.countryRegions, budgetTree]);
 
   // Local state; with `url`, the query string is the source of truth and
@@ -449,7 +469,7 @@ export function useSentenceFilter({
     () => [
       {
         value: null,
-        label: "Any topic",
+        label: "Any area",
         // All area colours in one dot.
         color: `conic-gradient(${context.priorities
           .map((priority) => areaColor(priority.name, context))
@@ -469,6 +489,7 @@ export function useSentenceFilter({
       ...filterOptions.priority
         .filter(
           (option) =>
+            otherTopics &&
             !context.priorities.some(
               (priority) => priority.name === option.value,
             ),
@@ -476,12 +497,12 @@ export function useSentenceFilter({
         .map((option) => ({
           value: option.value,
           label: areaShortName(option.value, context),
-          secondary: "No main priority area",
+          secondary: "No main area of work",
           color: otherAreaColor,
           count: counts.topic.map.get(option.value) ?? 0,
         })),
     ],
-    [counts, context, filterOptions],
+    [counts, context, filterOptions, otherTopics],
   );
 
   const whoOptions: ChoiceOption[] = useMemo(() => {
@@ -592,7 +613,7 @@ export function useSentenceFilter({
         : "all results";
   const topicDisplay = state.topic
     ? labelOf(topicOptions, state.topic)
-    : "any topic";
+    : "any area";
   const whoDisplay = !state.who
     ? "anyone"
     : state.who === unclassified
@@ -606,6 +627,7 @@ export function useSentenceFilter({
         ? "without location tags"
         : `in ${labelOf(whereOptions, state.where)}`;
   const office = officeDisplay(budgetTree, state.offices);
+  const budget = budgetDisplay(budgetTree, state.budget);
 
   const description = [
     state.kind === "performance"
@@ -617,6 +639,7 @@ export function useSentenceFilter({
     state.who && `for ${whoDisplay}`,
     state.where && whereDisplay,
     state.offices.length > 0 && `by ${office}`,
+    state.budget.length > 0 && `under ${budget}`,
     state.query.trim() && `matching “${state.query.trim()}”`,
   ]
     .filter(Boolean)
@@ -640,6 +663,17 @@ export function useSentenceFilter({
       ),
     [update],
   );
+  const toggleBudget = useCallback(
+    (key: string | null, options?: ChangeOptions) =>
+      update(
+        (current) => ({
+          ...current,
+          budget: toggleValue(current.budget, key),
+        }),
+        options,
+      ),
+    [update],
+  );
   const reset = useCallback(
     (options?: ChangeOptions) => update(() => emptySentence, options),
     [update],
@@ -649,6 +683,7 @@ export function useSentenceFilter({
     state,
     set,
     toggleOffice,
+    toggleBudget,
     reset,
     commit,
     matches,
@@ -665,6 +700,7 @@ export function useSentenceFilter({
       who: whoDisplay,
       where: whereDisplay,
       office,
+      budget,
     },
     options: {
       kind: kindOptions,

@@ -59,6 +59,14 @@
   outline: 2px solid var(--focus, #009edb);
   outline-offset: 3px;
 }
+/* Plain tiles (no link): no pointer and no lift. */
+.tile[data-static] {
+  cursor: default;
+}
+.tile[data-static]:hover {
+  transform: none;
+  box-shadow: var(--shadow-card);
+}
 /* Organizations page: the chosen Goal keeps its colour and gets a ring;
    the others step back. */
 .tile[aria-pressed="true"] {

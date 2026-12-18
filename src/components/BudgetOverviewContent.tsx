@@ -221,10 +221,10 @@ export function BudgetOverviewContent({
                 <button
                   type="button"
                   className={contextCardClassName}
-                  aria-label={`Priority area: ${entity.mainPriority}`}
+                  aria-label={`Area of work: ${entity.mainPriority}`}
                 >
                   <ContextCardContent
-                    label="Priority area"
+                    label="Area of work"
                     title={entity.mainPriority}
                   />
                 </button>

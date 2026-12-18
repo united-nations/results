@@ -170,6 +170,25 @@ test("facts, items and lists render as definition and list markup", () => {
   );
 });
 
+test("a sister-site fact: the value is the link, the site under it", () => {
+  const html = render(
+    h(kit.PanelFact, {
+      label: "Mandates",
+      value: "21",
+      href: "https://mandates.un.org/secretariat?section=9",
+      site: "UN Mandate Registry",
+    }),
+  );
+  assert.match(
+    html,
+    /<dd class="factValue"><a href="https:\/\/mandates\.un\.org\/secretariat\?section=9" target="_blank" rel="noopener noreferrer" class="factValueLink">21<svg[^>]*lucide-arrow-up-right[^>]*>.*<\/svg><span class="sr-only"> on UN Mandate Registry \(opens in a new tab\)<\/span><\/a><\/dd><dd class="factSite" aria-hidden="true">on UN Mandate Registry<\/dd>/,
+  );
+  assert.throws(
+    () => render(h(kit.PanelFact, { label: "X", value: "1", href: "/x" })),
+    /needs the name of its site/,
+  );
+});
+
 test("no uppercase in the panel body; the header eyebrow is sentence case", () => {
   const kitCss = readFileSync(
     "src/components/look/panel-kit.module.css",
@@ -334,4 +353,39 @@ test("r11: Read more – focus in the clipped text opens it", () => {
     kitSource,
     /onFocusCapture=\{\s*clipped \? \(\) => setChoice\(\{ key: revealKey, open: true \}\) : undefined\s*\}/,
   );
+});
+
+test("docked panel: a visual title bar, one set of controls", () => {
+  const html = render(
+    h(
+      Dialog.Root,
+      { open: true },
+      h(PanelHeader, {
+        title: "Strengthened capacity",
+        color: "#123456",
+        closeLabel: "Close result",
+        share: { label: "Copy link to this result" },
+        onClose: () => {},
+        bar: true,
+        barShown: true,
+      }),
+    ),
+  );
+  const bar = html.match(
+    /<div aria-hidden="true"[^>]*data-shown[^>]*>([\s\S]*?)<\/div>/,
+  );
+  assert.ok(bar, "the bar renders, hidden from assistive technology");
+  assert.match(bar[1], /Strengthened capacity/);
+  assert.doesNotMatch(bar[1], /<(a|button)\b/);
+  assert.equal(html.match(/aria-label="Close result"/g).length, 1);
+  assert.equal(html.match(/aria-label="Copy link to this result"/g).length, 1);
+  // Not docked: no bar.
+  const plain = render(
+    h(
+      Dialog.Root,
+      { open: true },
+      h(PanelHeader, { title: "T", onClose: () => {} }),
+    ),
+  );
+  assert.doesNotMatch(plain, /data-shown/);
 });

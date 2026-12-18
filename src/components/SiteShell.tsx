@@ -47,7 +47,10 @@ export function SiteShell({
         <div
           className={cn(
             pageContainer,
-            intro ? "pt-8 pb-12 sm:pt-10 sm:pb-16" : "py-7 sm:py-12",
+            // Without an intro the page title starts 2rem under the header,
+            // as on the sister sites; under an intro the filter bar follows
+            // the lead closely (owner, 18 Dec 2026).
+            intro ? "pt-4 pb-12 sm:pb-16" : "pt-8 pb-12",
           )}
         >
           {children}

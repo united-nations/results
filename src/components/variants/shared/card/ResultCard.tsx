@@ -181,8 +181,8 @@ export function ResultCard({
           {result.progress && size !== "sm" && (
             // The budget's own verdict on the planned target (D4): mark,
             // label and the printed figures, no quote (T2). The big number
-            // names the actual, so a figure card prints only the plan. The
-            // target bar stays in the panel (r10).
+            // names the actual, so a figure card prints only the plan. No
+            // target bar anywhere (owner, 18 Dec 2026).
             <VerdictLine
               progress={result.progress}
               valueShown={highlight?.kind === "figure"}

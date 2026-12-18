@@ -41,16 +41,9 @@ Open `http://localhost:3000`. This local file server serves the site at its root
 
 The build creates `out/`; `pnpm start` serves those generated files. Editing source files while this preview runs requires another build.
 
-## Analytics and other build settings
+## Build settings
 
-Your local `.env.local` is not uploaded to GitHub and is not available to Actions. The workflow derives `BASE_PATH` and `NEXT_PUBLIC_SITE_URL` from Pages settings.
-
-For optional Umami-compatible analytics, open **Settings → Secrets and variables → Actions → Variables** and create both repository variables:
-
-- `NEXT_PUBLIC_ANALYTICS_SCRIPT_URL`: the service's script URL.
-- `NEXT_PUBLIC_ANALYTICS_WEBSITE_ID`: your website's analytics identifier.
-
-The supplied workflow passes these variables to the build. Run the deployment again after changing them. Both values are public in the generated website; use repository secrets for any future setting that contains a credential, and never expose a credential through a `NEXT_PUBLIC_*` value.
+Your local `.env.local` is not uploaded to GitHub and is not available to Actions. The workflow derives `BASE_PATH` and `NEXT_PUBLIC_SITE_URL` from Pages settings. Use repository secrets for any future setting that contains a credential, and never expose a credential through a `NEXT_PUBLIC_*` value.
 
 ## Custom domains
 

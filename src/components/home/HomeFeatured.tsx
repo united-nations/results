@@ -4,15 +4,16 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { SectionTitle } from "@/components/look";
+import { SubTitle } from "@/components/look";
 import { ResultCard, resultRowCell } from "@/components/variants/shared/card";
 import styles from "./home.module.css";
 import { srcAttrs } from "@/lib/sources/attrs";
 import { HOME_COPY, HOME_DATA } from "./sources";
 
 /** One lead result per priority area (home-data.ts), each achieved in
- * the reported year. A card opens the full result in the shared side
- * panel; the links go on to all results. */
+ * the reported year: examples, under the priority areas of the UN
+ * Secretariat (one section with them, so an h3). A card opens the full
+ * result in the shared side panel; the link goes on to all results. */
 export function HomeFeatured({
   results,
   context,
@@ -27,24 +28,24 @@ export function HomeFeatured({
 }) {
   const year = edition - 2;
   return (
-    <section aria-labelledby="home-featured" className="mt-14 sm:mt-20">
+    <section aria-labelledby="home-featured" className="mt-12 sm:mt-16">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="max-w-3xl">
-          <SectionTitle id="home-featured" {...srcAttrs("repo", HOME_COPY)}>
-            UN Secretariat results in {year}
-          </SectionTitle>
+          <SubTitle id="home-featured" {...srcAttrs("repo", HOME_COPY)}>
+            Selected results achieved in {year}
+          </SubTitle>
         </div>
         <Link
           href="/secretariat/results/"
           className={styles.more}
           {...srcAttrs("data", `${HOME_DATA} secretariat.results (count)`)}
         >
-          All {total.toLocaleString("en")} results
+          Explore all {total.toLocaleString("en")} results
           <ArrowRight aria-hidden />
         </Link>
       </div>
       <ul
-        className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3"
+        className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3"
         {...srcAttrs(
           "data",
           `${HOME_DATA} featured (data/ppb-2027.json; order: data/featured-results-2027.json)`,

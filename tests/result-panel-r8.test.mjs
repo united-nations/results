@@ -86,11 +86,31 @@ test("source icon: also inline for a short text that can collapse (S1)", () => {
   assert.equal([...html.matchAll(/aria-label="Source"/g)].length, 1);
 });
 
-test("result panel: the programme opens in the side panel; no programme step in the path", () => {
+test("result panel: the programme opens in the side panel; the path ends at the programme", async () => {
   const view = read("src/components/variants/n6-stories/View.tsx");
   assert.match(view, /onOpenProgramme=\{go\}/);
-  const budget = read("src/components/variants/n6-stories/BudgetPanel.tsx");
-  assert.match(budget, /return unitTrail\(unit, office\)\.slice\(0, -1\);/);
+  // The path of a result: area, then office (the programme is the line
+  // under the title).
+  const { areaPath } = await moduleAt(
+    "src/components/variants/n6-stories/office-level.ts",
+  );
+  const steps = areaPath(
+    {
+      key: "dppa:3-sp-2",
+      subprogrammeId: "3-sp-2",
+      name: "Electoral assistance",
+      entity: { id: "dppa", code: "DPPA", name: "DPPA" },
+      section: { id: "section:3", number: "3", name: "Political affairs" },
+    },
+    { kind: "office", section: "section:3", entity: "dppa" },
+    { id: "story-peace", label: "Peace and security" },
+    "result",
+  );
+  assert.deepEqual(steps.at(-1).level, {
+    kind: "office",
+    section: "section:3",
+    entity: "dppa",
+  });
 });
 
 test("source icon: Escape closes an open citation before the panel", () => {
