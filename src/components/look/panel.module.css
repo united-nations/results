@@ -55,7 +55,7 @@
   flex: none;
   height: 0;
 }
-.controls > * {
+.controls > :not(.bar) {
   position: absolute;
   top: 0.75rem;
   inset-inline-end: 0.5rem;
@@ -313,36 +313,47 @@
   height: auto;
   bottom: 0;
 }
-/* The header stays in view while the body scrolls (its share and close
-   buttons never float over the text); once scrolled it collapses
-   (data-compact, SidePanel) to the path and one title line. */
+/* A docked panel's header scrolls away with the body at every width;
+   the title bar (.bar) takes over once the title is out of view. */
 .docked .header:not([data-photo]) {
-  position: sticky;
+  position: relative;
+}
+/* The title bar: behind share and close (z-index -1 in the controls'
+   stacking context), in the header colour, the title on one line. Visual
+   only (aria-hidden): the dialog's title stays the heading. */
+.bar {
+  position: absolute;
+  inset-inline: 0;
   top: 0;
+  z-index: -1;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 6rem 0 var(--gutter, 1.5rem);
+  background: color-mix(in srgb, var(--panel-color, #57534e) 76%, black);
+  color: white;
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
 }
-.header[data-compact] :is(.eyebrow, .meta, .actions, .copyFailed),
-.header[data-compact] [data-budget-line] {
-  display: none;
+.bar[data-shown] {
+  opacity: 1;
+  transform: none;
 }
-.header[data-compact] .title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
+.barTitle {
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 1.0625rem;
+  font-weight: 600;
   line-height: 1.3;
 }
-/* Room for share and close on every line of a compact header. */
-.docked .header[data-compact]:not([data-photo]) {
-  padding-block: 0.75rem;
-  padding-inline-end: 6rem;
-}
-.docked .header[data-compact]:not([data-photo])::before {
-  display: none;
-}
-.header[data-compact] > :first-child:not(.title) {
-  margin-bottom: 0.25rem;
+@media (prefers-reduced-motion: no-preference) {
+  .bar {
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out;
+  }
 }
 
 /* The result panel can carry the programme panel's solid area-colour

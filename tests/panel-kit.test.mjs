@@ -354,3 +354,38 @@ test("r11: Read more – focus in the clipped text opens it", () => {
     /onFocusCapture=\{\s*clipped \? \(\) => setChoice\(\{ key: revealKey, open: true \}\) : undefined\s*\}/,
   );
 });
+
+test("docked panel: a visual title bar, one set of controls", () => {
+  const html = render(
+    h(
+      Dialog.Root,
+      { open: true },
+      h(PanelHeader, {
+        title: "Strengthened capacity",
+        color: "#123456",
+        closeLabel: "Close result",
+        share: { label: "Copy link to this result" },
+        onClose: () => {},
+        bar: true,
+        barShown: true,
+      }),
+    ),
+  );
+  const bar = html.match(
+    /<div aria-hidden="true"[^>]*data-shown[^>]*>([\s\S]*?)<\/div>/,
+  );
+  assert.ok(bar, "the bar renders, hidden from assistive technology");
+  assert.match(bar[1], /Strengthened capacity/);
+  assert.doesNotMatch(bar[1], /<(a|button)\b/);
+  assert.equal(html.match(/aria-label="Close result"/g).length, 1);
+  assert.equal(html.match(/aria-label="Copy link to this result"/g).length, 1);
+  // Not docked: no bar.
+  const plain = render(
+    h(
+      Dialog.Root,
+      { open: true },
+      h(PanelHeader, { title: "T", onClose: () => {} }),
+    ),
+  );
+  assert.doesNotMatch(plain, /data-shown/);
+});

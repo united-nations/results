@@ -79,8 +79,10 @@ const copiedFor = 2000;
  * them for every panel inside it with PanelShellProvider, also for panels
  * of components that do not pass them on).
  * - `docked`: the panel starts directly under the site header (the
- *   header stays in view) and its header is sticky, collapsing to the
- *   path and one title line once the body scrolls.
+ *   header stays in view). Its own header scrolls away with the body;
+ *   once the title is out of view, a thin bar in the area colour with the
+ *   title on one line fades in behind share and close (owner, 18 Dec
+ *   2026: no sticky header that snaps smaller).
  * - `handover`: the panel replaces another one (a step inside the panel
  *   path): no slide-in, no overlay fade. */
 export type PanelShell = { docked?: boolean; handover?: boolean };
@@ -102,9 +104,8 @@ export function usePanelShell() {
   return useContext(PanelShellContext);
 }
 
-/** Scroll position of the panel (px) past the full header height after
- * which a docked header collapses; it opens again at the top. */
-const compactMargin = 16;
+/** Height of the title bar of a docked panel (px; `.bar` in the CSS). */
+const barHeight = 56;
 
 /** The link that "Copy link" copies, for the page at `here` (pure; the
  * button passes `window.location`). */
@@ -171,14 +172,15 @@ export function PanelHeader({
   share,
   onClose,
   titleRef,
-  headerRef,
-  compact = false,
+  bar = false,
+  barShown = false,
 }: PanelHeaderProps & {
   onClose: () => void;
   titleRef?: RefObject<HTMLHeadingElement | null>;
-  headerRef?: RefObject<HTMLElement | null>;
-  /** Collapsed to the path and one title line (docked panels). */
-  compact?: boolean;
+  /** A docked panel: the title bar behind the controls. */
+  bar?: boolean;
+  /** The title has scrolled out of view: the bar shows. */
+  barShown?: boolean;
 }) {
   const { state, copy } = useCopyLink(share);
   const showDot = (dot ?? !!color) && !photo;
@@ -188,6 +190,20 @@ export function PanelHeader({
           height, so the buttons stay at the top right over the header and
           the body while the panel scrolls. */}
       <div className={styles.controls} data-photo={photo ? "" : undefined}>
+        {bar && (
+          // Visual only: the title is the dialog's heading below, and
+          // share and close are the one set of buttons (no duplicates).
+          <div
+            aria-hidden
+            className={styles.bar}
+            data-shown={barShown ? "" : undefined}
+            style={
+              color ? ({ "--panel-color": color } as CSSProperties) : undefined
+            }
+          >
+            <span className={styles.barTitle}>{title}</span>
+          </div>
+        )}
         <DetailPanelControls
           share={
             share
@@ -211,9 +227,7 @@ export function PanelHeader({
         />
       </div>
       <header
-        ref={headerRef}
         className={styles.header}
-        data-compact={compact && !photo ? "" : undefined}
         data-photo={photo ? "" : undefined}
         data-share={share ? "" : undefined}
         style={
@@ -305,7 +319,7 @@ export function SidePanel({
     if (open && document.activeElement instanceof HTMLElement)
       opener.current = document.activeElement;
   }, [open]);
-  const { shellRef, headerRef, compact } = useCompactHeader(docked && open);
+  const { shellRef, barShown } = useTitleBar(docked && open, title);
   const shellClass = cn(docked && styles.docked, handover && styles.handover);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -335,8 +349,8 @@ export function SidePanel({
           <PanelHeader
             {...header}
             titleRef={title}
-            headerRef={headerRef}
-            compact={compact}
+            bar={docked}
+            barShown={barShown}
             onClose={() => onOpenChange(false)}
           />
           <div className={styles.body} data-panel-body="">
@@ -348,61 +362,33 @@ export function SidePanel({
   );
 }
 
-/** The collapsing header of a docked panel: compact once the panel (the
- * one scroller) is scrolled past the full header, full again at the top.
- * On collapse the scroll position moves up by the height the header lost,
- * so the text under it does not jump; a panel whose body is too short to
- * stay scrolled after that never collapses (no flicker). */
-function useCompactHeader(active: boolean) {
+/** The title bar of a docked panel: shown while the panel's title is out
+ * of view (an IntersectionObserver on the title, the panel as root, the
+ * bar's height cut off at the top). Nothing changes the layout or the
+ * scroll position, so nothing jumps. */
+function useTitleBar(
+  active: boolean,
+  title: RefObject<HTMLHeadingElement | null>,
+) {
   // A callback ref with state: Radix mounts the content after the first
-  // commit, and the scroll listener must start then.
-  const shellNode = useRef<HTMLDivElement | null>(null);
+  // commit, and the observer must start then.
   const [shell, setShell] = useState<HTMLDivElement | null>(null);
   const shellRef = useCallback((node: HTMLDivElement | null) => {
-    shellNode.current = node;
     setShell(node);
   }, []);
-  const headerRef = useRef<HTMLElement>(null);
-  // The shell that is compact (a new shell starts full).
-  const [compactShell, setCompactShell] = useState<HTMLElement | null>(null);
-  const compact = active && shell !== null && compactShell === shell;
-  const fullHeight = useRef(0);
+  const [hidden, setHidden] = useState<Element | null>(null);
   useEffect(() => {
-    if (!active || !shell) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const header = headerRef.current;
-      if (!header || header.hasAttribute("data-photo")) return;
-      const top = shell.scrollTop;
-      if (header.hasAttribute("data-compact")) {
-        if (top < 1) setCompactShell(null);
-        return;
-      }
-      const height = header.offsetHeight;
-      if (
-        top > height + compactMargin &&
-        shell.scrollHeight - shell.clientHeight > height + compactMargin
-      ) {
-        fullHeight.current = height;
-        setCompactShell(shell);
-      }
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    shell.addEventListener("scroll", onScroll, { passive: true });
+    const heading = title.current;
+    if (!active || !shell || !heading) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setHidden(entry.isIntersecting ? null : entry.target),
+      { root: shell, rootMargin: `-${barHeight}px 0px 0px 0px` },
+    );
+    observer.observe(heading);
     return () => {
-      cancelAnimationFrame(frame);
-      shell.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+      setHidden(null);
     };
-  }, [active, shell]);
-  // Before paint: keep the text under the header in place.
-  useLayoutEffect(() => {
-    const node = shellNode.current;
-    const header = headerRef.current;
-    if (!compact || !node || !header) return;
-    node.scrollTop -= fullHeight.current - header.offsetHeight;
-  }, [compact]);
-  return { shellRef, headerRef, compact };
+  }, [active, shell, title]);
+  return { shellRef, barShown: active && hidden !== null };
 }
