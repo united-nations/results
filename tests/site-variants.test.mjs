@@ -9,10 +9,10 @@ import {
   resolveSiteVariant,
 } from "../config/site-variants.mjs";
 
-test("SITE_VARIANT: unset is placeholder; an unknown value fails", () => {
-  assert.equal(resolveSiteVariant({ SITE_VARIANT: "" }), "placeholder");
-  assert.equal(resolveSiteVariant({}), "placeholder");
-  assert.equal(resolveSiteVariant({ CI: "true" }), "placeholder");
+test("SITE_VARIANT: unset is public; an unknown value fails", () => {
+  assert.equal(resolveSiteVariant({ SITE_VARIANT: "" }), "public");
+  assert.equal(resolveSiteVariant({}), "public");
+  assert.equal(resolveSiteVariant({ CI: "true" }), "public");
   for (const variant of SITE_VARIANTS)
     assert.equal(
       resolveSiteVariant({ SITE_VARIANT: variant, CI: "true" }),
@@ -45,7 +45,7 @@ test("every profile has the same boolean features", () => {
 
 test("the deploy workflow names its profile; CI builds all three", () => {
   const deploy = readFileSync(".github/workflows/nextjs.yml", "utf8");
-  assert.match(deploy, /SITE_VARIANT: placeholder/);
+  assert.match(deploy, /SITE_VARIANT: public/);
   const checks = readFileSync(".github/workflows/checks.yml", "utf8");
   for (const variant of SITE_VARIANTS)
     assert.match(checks, new RegExp(variant));

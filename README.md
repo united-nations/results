@@ -41,7 +41,7 @@ pnpm install --frozen-lockfile
 SITE_VARIANT=extended pnpm dev
 ```
 
-Without `SITE_VARIANT` the site is the placeholder home page only (see
+Without `SITE_VARIANT` the site is the `public` profile (see
 [Site profiles](#site-profiles)).
 
 Open [localhost:3000](http://localhost:3000). For local site or analytics
@@ -53,9 +53,9 @@ settings, copy `.env.example` to `.env.local`.
 (`config/site-variants.mjs`):
 
 - `placeholder`: the home page says that a new results.un.org is coming soon.
-  There are no other pages, data files or downloads. results.un.org shows
-  this profile until the launch.
-- `public`: the site as it launches. Each page has one fixed version, with no
+  There are no other pages, data files or downloads.
+- `public`: the site as it launches, and the profile that results.un.org
+  shows. Each page has one fixed version, with no
   prototype bar, no Sources overlay (`?sources=1` does nothing) and no UN
   System organizations: their page says that their results come soon, and
   search does not list them.
@@ -63,8 +63,8 @@ settings, copy `.env.example` to `.env.local`.
   (Deliverables, Organizations, Country teams, panel style) and the Sources
   toggle.
 
-An unset `SITE_VARIANT` means `placeholder`, so a build that names no profile
-shows only the announcement. An unknown value stops the build. Selection
+An unset `SITE_VARIANT` means `public`, so a build that names no profile
+shows the site as it launches. An unknown value stops the build. Selection
 happens at build time, so a change of profile needs a restart of `pnpm dev`
 or a new build.
 
@@ -599,7 +599,7 @@ pnpm test:browser
 ```
 
 The [GitHub Pages workflow](.github/workflows/nextjs.yml) builds the static site
-on pushes to `main`, with `SITE_VARIANT=placeholder` until the launch (see
+on pushes to `main`, with `SITE_VARIANT=public` (see
 [Site profiles](#site-profiles)).
 
 - [Customize the site](docs/customization.md)

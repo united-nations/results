@@ -8,9 +8,9 @@
  * - extended: everything, with the prototype bar (page versions, panel
  *   style, Sources toggle) for development and review.
  *
- * An unset SITE_VARIANT means placeholder (owner, 15 Dec 2026): a build
- * that names no profile never shows more than the announcement. Use
- * SITE_VARIANT=extended (or public) to work on the site.
+ * An unset SITE_VARIANT means public (owner, 18 Dec 2026): a build that
+ * names no profile, the GitHub Pages deploy included, shows the site as it
+ * launches. Use SITE_VARIANT=extended to work on the site.
  * No imports: next.config.ts, the build scripts and node tests load this
  * file directly. */
 
@@ -55,14 +55,14 @@ export const PROFILES = {
 };
 
 /**
- * The profile that `env` selects; placeholder when SITE_VARIANT is unset.
+ * The profile that `env` selects; public when SITE_VARIANT is unset.
  * Throws for an unknown value.
  * @param {Record<string, string | undefined>} env
  * @returns {SiteVariant}
  */
 export function resolveSiteVariant(env) {
   const value = env.SITE_VARIANT;
-  if (value === undefined || value === "") return "placeholder";
+  if (value === undefined || value === "") return "public";
   if (!SITE_VARIANTS.includes(/** @type {SiteVariant} */ (value)))
     throw new Error(
       `Invalid SITE_VARIANT: "${value}". Expected ${SITE_VARIANTS.join(", ")}.`,
