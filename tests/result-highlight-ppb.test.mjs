@@ -1,4 +1,4 @@
-// The card fact of every PPB 2027 result (resultHighlight on all 951
+// The card fact of every PPB 2027 result (resultHighlight on all 952
 // records of data/ppb-2027.json), against the findings of the PPB review
 // (A5–A8, A12, A15, A16): year, unit, direction, series and labels.
 import assert from "node:assert/strict";
@@ -44,8 +44,8 @@ const withTitle = (pattern) => {
   return found[0];
 };
 
-test("the data has the 951 records the review checked", () => {
-  assert.equal(records.length, 951);
+test("the data has the 952 records the review checked", () => {
+  assert.equal(records.length, 952);
 });
 
 test("lower-is-better agrees with the reviewed direction of all 401 figures (A7)", () => {

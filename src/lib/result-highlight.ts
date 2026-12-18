@@ -1035,6 +1035,10 @@ export function declined(highlight: ResultHighlight | undefined) {
 const performanceFormats: ReadonlySet<string> = new Set([
   "performance",
   "performance_and_target",
+  // Section 23 "Responses provided to member States' requests for support
+  // in 2025": a 2025 response. The other 11 print a 2025 value as well;
+  // para. 23.127 (ECA, energy security) prints text only.
+  "response_provided",
 ]);
 
 /** A printed table value that is not a value: empty, a dash, or "N/A". */

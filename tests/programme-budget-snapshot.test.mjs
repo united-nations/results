@@ -294,7 +294,7 @@ test("the additional ODA fellowship performance result is retained alongside thr
   );
 });
 
-test("technical cooperation retains eleven named advisory areas and all thirty results", () => {
+test("technical cooperation retains eleven named advisory areas and all thirty-one results", () => {
   let total = 0;
   for (const [id, count] of [
     ["sectoral-advisory-services", 6],
@@ -310,5 +310,5 @@ test("technical cooperation retains eleven named advisory areas and all thirty r
       total += results.length;
     }
   }
-  assert.equal(total, 30);
+  assert.equal(total, 31);
 });

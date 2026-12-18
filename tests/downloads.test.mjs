@@ -145,7 +145,7 @@ test("row counts come from the source data", () => {
     ),
   );
   // Fixed snapshot of the 2027 edition (update with the data).
-  assert.equal(table("secretariat-results", "results").rows.length, 951);
+  assert.equal(table("secretariat-results", "results").rows.length, 952);
   assert.equal(
     table("secretariat-deliverables", "deliverables").rows.length,
     3857,

@@ -656,6 +656,14 @@ function sourceBlock(block) {
 // Section 23 record must have at least one, and every "(A/81/6 …" in its
 // heading must be read (R10).
 const crossReferenceStats = { records: 0, references: 0 };
+// Reviewed: Section 23 response blocks printed with no title and no
+// cross-reference. Their heading is the block heading itself; the result
+// names no result of the office's own section (A/81/6 (Sect. 23), para.
+// 23.127, ECA energy security: the text names subprogramme 3 and
+// subprogramme 7, component 5, but prints no "Result N of" reference).
+const untitledResponses = new Set([
+  "A/81/6 (Sect. 23)|Responses provided to member States’ requests for support in 2025",
+]);
 const crossReferencePattern =
   /\((Result (\d+) of|Programme performance in (\d{4}),? (?:of )?)\s*subprogramme (\d+)(?:, component (\d+))? \(A\/\d+\/\d+ \(?Sect\. ?(\d+[A-Z]?)\)\)\)?/g;
 function crossReferencesOf(item, blocks) {
@@ -669,6 +677,13 @@ function crossReferencesOf(item, blocks) {
       0,
       `Cross-reference outside Section 23: ${item.symbol} ${item.title}`,
     );
+    return [];
+  }
+  if (
+    matches.length === 0 &&
+    untitledResponses.has(`${item.symbol}|${clean(text)}`)
+  ) {
+    crossReferenceStats.records += 1;
     return [];
   }
   assert(

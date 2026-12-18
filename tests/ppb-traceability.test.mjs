@@ -33,10 +33,10 @@ const findFigure = (label) => {
   return found[0].result;
 };
 
-test("all 951 results link the page of their own first narrative line (C1)", () => {
-  assert.equal(records.length, 951);
+test("all 952 results link the page of their own first narrative line (C1)", () => {
+  assert.equal(records.length, 952);
   const references = [...indexedBudgetResults.values()].flat();
-  assert.equal(references.length, 951);
+  assert.equal(references.length, 952);
   let fromBlocks = 0;
   for (const { result, unit } of records) {
     const where = `${result.symbol}: ${result.title}`;
@@ -59,7 +59,7 @@ test("all 951 results link the page of their own first narrative line (C1)", () 
     assert.ok(unit.symbol === result.symbol, where);
     fromBlocks += 1;
   }
-  assert.equal(fromBlocks, 951);
+  assert.equal(fromBlocks, 952);
   for (const { reference, result } of references)
     assert.equal(reference.source, result.source, reference.title);
 });
@@ -325,7 +325,7 @@ test("the printed part of each result is recorded, not used for status (D1)", ()
       proposed_plan: 214,
       response_expected: 19,
       planned_results: 4,
-      response_provided: 11,
+      response_provided: 12,
     },
   );
 });

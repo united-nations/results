@@ -1,10 +1,10 @@
 // The result numbers of the home page, of the results filter and of the
 // card status come from one rule (src/lib/result-counts.ts, D1). This test
-// - recounts data/ppb-2027.json on its own (no site code): 951 results,
+// - recounts data/ppb-2027.json on its own (no site code): 952 results,
 //   and those achieved in 2025 by the printed rule;
 // - checks that the home figures, the "Achieved in 2025" filter count and
 //   the card status give the same numbers for the rows the site builds;
-// - checks that the 30 Section 23 records are ordinary results and that
+// - checks that the 31 Section 23 records are ordinary results and that
 //   each printed cross-reference resolves to exactly one site result;
 // - checks that the home page and the results page call the shared
 //   functions (they cannot load in node as a whole).
@@ -65,7 +65,8 @@ const { evaluateSentence, emptySentence } = await moduleAt(
 
 // Independent recount of D1, from the printed data only: a result in a
 // format that prints a 2025 narrative ("Programme performance in 2025",
-// with or without "and target for 2027"), or a 2025 actual chart point or
+// with or without "and target for 2027"; Section 23 "Responses provided
+// … in 2025"), or a 2025 actual chart point or
 // table row with a printed value ("N/A", "–" and empty are not values).
 const printed = (value) =>
   value !== null &&
@@ -74,7 +75,9 @@ const printed = (value) =>
 const actualYear = (text) =>
   /\bactual\b/i.test(text) || !/\b(planned|target|estimate)/i.test(text);
 const achievedByHand = ({ result }) =>
-  ["performance", "performance_and_target"].includes(result.part?.kind) ||
+  ["performance", "performance_and_target", "response_provided"].includes(
+    result.part?.kind,
+  ) ||
   result.figures.some((figure) =>
     figure.series.some((series) =>
       series.points.some(
@@ -134,13 +137,13 @@ const indexed = new Map(
     .map((entry) => [entry.reference.id, entry]),
 );
 
-test("the snapshot has 951 results; 925 achieved in 2025 (D1)", () => {
+test("the snapshot has 952 results; 926 achieved in 2025 (D1)", () => {
   // If the snapshot changes, this test names the new numbers instead of
   // letting the home page drift.
-  assert.equal(recount.results, 951);
-  assert.equal(rows.length, 951);
-  assert.equal(counts.results, 951);
-  assert.equal(recount.achieved, 925);
+  assert.equal(recount.results, 952);
+  assert.equal(rows.length, 952);
+  assert.equal(counts.results, 952);
+  assert.equal(recount.achieved, 926);
   assert.equal(counts.achieved, recount.achieved);
   assert.deepEqual(
     Object.fromEntries([...counts.byArea].sort()),
@@ -161,7 +164,7 @@ test("home figure = filter count = card status: one rule (D1)", () => {
   const index = { places: new Map(), memberStateValues: [] };
   const all = evaluateSentence(rows, emptySentence, index);
   assert.equal(all.counts.kind.map.get("performance"), counts.achieved);
-  assert.equal(all.counts.kind.map.get("planned"), 951 - counts.achieved);
+  assert.equal(all.counts.kind.map.get("planned"), 952 - counts.achieved);
   const achieved = evaluateSentence(
     rows,
     { ...emptySentence, kind: "performance" },
@@ -198,19 +201,28 @@ test("plan-format results with a 2025 actual say so on the card (D1)", () => {
   assert.equal(describe.achievementLabel(report), null);
 });
 
-test("Section 23: 30 ordinary results; 42 cross-references, each to one result", () => {
-  assert.equal(inSectionTwentyThree.length, 30);
+test("Section 23: 31 ordinary results; 42 cross-references, each to one result", () => {
+  assert.equal(inSectionTwentyThree.length, 31);
+  // Para. 23.127 (ECA, energy security) prints no title and no
+  // cross-reference (reviewed, scripts/import-programme-budget.mjs).
+  const uncited = [
+    "Responses provided to member States’ requests for support in 2025",
+  ];
   for (const { result } of inSectionTwentyThree) {
     assert.ok(result.implementingEntity?.name, result.title);
-    assert.ok(result.contributesTo?.length, result.title);
+    assert.equal(
+      result.contributesTo?.length > 0,
+      !uncited.includes(result.title),
+      result.title,
+    );
   }
   // Only Section 23 records cite other results.
   assert.equal(
-    records.filter((record) => record.result.contributesTo).length,
+    records.filter((record) => record.result.contributesTo?.length).length,
     30,
   );
   const references = inSectionTwentyThree.flatMap(
-    (record) => record.result.contributesTo,
+    (record) => record.result.contributesTo ?? [],
   );
   assert.equal(references.length, 42);
   const ids = new Set(rows.map((row) => row.id));
@@ -221,7 +233,7 @@ test("Section 23: 30 ordinary results; 42 cross-references, each to one result",
   }
   // A record that cites several results links to each.
   const several = inSectionTwentyThree.find(
-    ({ result }) => result.contributesTo.length > 1,
+    ({ result }) => result.contributesTo?.length > 1,
   );
   assert.ok(several);
   const targets = new Set(
@@ -271,7 +283,7 @@ test("the home sentence says the shared numbers", () => {
     reportedYear,
   });
   // One results figure (owner, 15 Dec 2026): the results achieved (D1).
-  assert.equal(figure.value, "925");
+  assert.equal(figure.value, "926");
   assert.equal(figure.label, "results achieved in 2025");
 });
 
@@ -338,13 +350,13 @@ test("every result has a priority area; Section 23 results are their offices' (n
   );
   // No result is without an area: the "Other work" chapter is not built.
   assert.equal(rows.filter((row) => row.priority === "Other").length, 0);
-  // The 30 Section 23 results stand under their implementing office (owner
+  // The 31 Section 23 results stand under their implementing office (owner
   // decision), with that office's area; the budget units keep none.
   const byName = new Map(entities.map((entity) => [entity.name, entity]));
   const twentyThree = rows.filter(
     (row) => indexed.get(row.id).location.section === "23",
   );
-  assert.equal(twentyThree.length, 30);
+  assert.equal(twentyThree.length, 31);
   for (const row of twentyThree) {
     const office = byName.get(
       indexed.get(row.id).result.implementingEntity.name,
@@ -372,7 +384,11 @@ test("no result that prints a 2025 performance text says “New for 2027”", ()
     split[format] ??= { achieved: 0, results: 0 };
     split[format].results += 1;
     if (isAchieved(row)) split[format].achieved += 1;
-    if (["performance", "performance_and_target"].includes(format))
+    if (
+      ["performance", "performance_and_target", "response_provided"].includes(
+        format,
+      )
+    )
       assert.notEqual(
         describe.resultStatus(row, edition).label,
         `New for ${edition}`,
@@ -385,7 +401,7 @@ test("no result that prints a 2025 performance text says “New for 2027”", ()
     performance_and_target: { achieved: 448, results: 448 },
     proposed_plan: { achieved: 189, results: 214 },
     planned_results: { achieved: 4, results: 4 },
-    response_provided: { achieved: 11, results: 11 },
+    response_provided: { achieved: 12, results: 12 },
     response_expected: { achieved: 18, results: 19 },
   });
   // A printed "N/A" is not a value: Sect. 2 "resilient operations …"

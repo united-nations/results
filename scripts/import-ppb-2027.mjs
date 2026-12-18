@@ -62,11 +62,12 @@ const backbonePins = {
 };
 
 // The evaluation activities of A/81/6 (Programme Budget Data main
-// c062420, inside export 5; 61 blocks, the same blocks as the earlier
-// file of eddc223).
+// dd01005, inside export 6; 61 blocks, the same blocks as export 5 of
+// c062420 and the earlier file of eddc223: only the producer commit
+// differs).
 const evaluationsPin = {
-  sha256: "dc94852a274c62f5c33796152453c147de3d60fff14cd64f924fbc52e9c4fe91",
-  producer: "c06242067fd30b23262e7929e4c7a63d0fdae697",
+  sha256: "d20fb48ca76967fe3d91def1031f76b22084a9516f2c3439597e3500b619a8ac",
+  producer: "dd01005b4293eb6a1cd969cad08f6f0ff92c7c81",
 };
 
 const args = process.argv.slice(2);

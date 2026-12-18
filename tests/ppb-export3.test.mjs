@@ -101,7 +101,7 @@ test("every Section 23 result names its implementing office", async () => {
   const { budgetEntities } = await moduleAt("src/lib/programme-budget.ts");
   const names = new Set(budgetEntities.map((entity) => entity.name));
   const twentyThree = records.filter(({ unit }) => unit.section === "23");
-  assert.equal(twentyThree.length, 30);
+  assert.equal(twentyThree.length, 31);
   for (const { result } of twentyThree) {
     assert.ok(names.has(result.implementingEntity.name), result.title);
     assert.ok(result.implementingEntity.source, result.title);
@@ -117,7 +117,7 @@ test("result ids are stable; every old id opens its result (F7)", async () => {
       .flat()
       .map((entry) => entry.reference.id),
   );
-  assert.equal(ids.size, 951);
+  assert.equal(ids.size, 952);
   for (const { kind, result } of records)
     assert.ok(ids.has(budgetResultId(kind, result)), result.title);
   // The id names the result in the budget: kind, fascicle, label, title.
@@ -157,11 +157,11 @@ test("evaluations: the pinned file, every block placed, Section 35 skipped", asy
   const bytes = readFileSync("data/evaluations-2027.json");
   assert.equal(
     createHash("sha256").update(bytes).digest("hex"),
-    "dc94852a274c62f5c33796152453c147de3d60fff14cd64f924fbc52e9c4fe91",
+    "d20fb48ca76967fe3d91def1031f76b22084a9516f2c3439597e3500b619a8ac",
   );
   assert.match(
     readFileSync("scripts/import-ppb-2027.mjs", "utf8"),
-    /dc94852a274c62f5c33796152453c147de3d60fff14cd64f924fbc52e9c4fe91/,
+    /d20fb48ca76967fe3d91def1031f76b22084a9516f2c3439597e3500b619a8ac/,
   );
   const raw = JSON.parse(bytes.toString("utf8"));
   const E = await moduleAt("src/lib/evaluations.ts");

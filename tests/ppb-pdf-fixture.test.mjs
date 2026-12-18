@@ -167,7 +167,8 @@ test("status counts are pinned (R12, D1)", () => {
   // "Achieved in 2025": a 2025 actual chart point (figure), a 2025 actual
   // table row (measure), the format itself ("Programme performance in
   // 2025", with or without "and target for 2027": "narrative"), or none.
-  // 925 of 951 achieved. A change here changes what the
+  // 926 of 952 achieved (para. 23.127, a 2025 response printed as text
+  // only, is the "response_provided:narrative" entry). A change here changes what the
   // cards, the filter and the home page say: review it, then update.
   const counts = {};
   for (const { kind, result } of records) {
@@ -183,6 +184,7 @@ test("status counts are pinned (R12, D1)", () => {
     "performance:performance_and_target:figure": 1,
     "performance:response_provided:figure": 4,
     "performance:response_provided:measure": 7,
+    "performance:response_provided:narrative": 1,
     "planned:performance_and_target:figure": 200,
     "planned:performance_and_target:measure": 237,
     "planned:performance_and_target:narrative": 10,

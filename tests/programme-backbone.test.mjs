@@ -155,8 +155,8 @@ test("the programme page counts what the results page counts (D1, Section 23 und
   const sum = (key) => facets.reduce((total, facet) => total + facet[key], 0);
   assert.equal(sum("results"), shared.results);
   assert.equal(sum("achieved"), shared.achieved);
-  assert.equal(sum("results"), 951);
-  assert.equal(sum("achieved"), 925);
+  assert.equal(sum("results"), 952);
+  assert.equal(sum("achieved"), 926);
   // Per office.
   const byEntity = Map.groupBy(rows, (row) => row.reference.entity);
   for (const facet of facets) {

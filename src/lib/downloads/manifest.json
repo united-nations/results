@@ -2,9 +2,9 @@
   "sets": {
     "secretariat-results": {
       "main": "results",
-      "dataVersion": "A/81/6 · Programme Budget Data commit c062420",
+      "dataVersion": "A/81/6 · Programme Budget Data commit dd01005",
       "rows": {
-        "results": 951,
+        "results": 952,
         "measures": 2462,
         "figureData": 3475,
         "offices": 100,
@@ -37,7 +37,7 @@
           "description": "One row per subprogramme of an office."
         }
       ],
-      "source": "United Nations, proposed programme budget for 2027 (A/81/6), extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit c06242067fd30b23262e7929e4c7a63d0fdae697).",
+      "source": "United Nations, proposed programme budget for 2027 (A/81/6), extracted by Programme Budget Data (https://github.com/united-nations/programme-budget-data, commit dd01005b4293eb6a1cd969cad08f6f0ff92c7c81).",
       "licence": "The extracted data is offered by Programme Budget Data under the MIT licence (https://github.com/united-nations/programme-budget-data). It is an unofficial automatic extraction, not an official United Nations figure; the budget documents are the authority.",
       "notes": [
         "Result ID is the ID of the result on this website (the ?result= value of a result link).",
@@ -171,9 +171,9 @@
     }
   },
   "files": {
-    "un-secretariat-results-2027.xlsx": 876023,
-    "un-secretariat-results-2027.csv": 1491881,
-    "un-secretariat-results-2027.json": 5331501,
+    "un-secretariat-results-2027.xlsx": 876412,
+    "un-secretariat-results-2027.csv": 1494900,
+    "un-secretariat-results-2027.json": 5335035,
     "un-secretariat-deliverables-2027.xlsx": 556457,
     "un-secretariat-deliverables-2027.csv": 2196455,
     "un-secretariat-deliverables-2027.json": 5031184,

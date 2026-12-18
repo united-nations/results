@@ -410,11 +410,17 @@ Combined generic component headings retain their separately printed descriptive
 title; subprogramme headings recover the full printed programme name rather than
 displaying a component label or an invented shortened title.
 
-The current snapshot was imported from the PPB fidelity export
-`data/processed/ppb2027/results-export-ppb-fidelity-5` (manifest
-`schemaVersion` 2) of Programme Budget Data. Source revision:
-programme-budget-data `main` at `c062420` (the producer commit recorded in
-the export manifest).
+The current snapshot was imported from export 6
+(`data/processed/ppb2027/results-export-p127`, manifest `schemaVersion` 2)
+of Programme Budget Data. Source revision: programme-budget-data `main` at
+`dd01005` (the producer commit recorded in the export manifest), built with
+the financial input `financial/2027.json` of release `financial-data-v1.11`
+(sha256 `6dd2ab4d…`). Export 6 differs from export 5 (`c062420`) by one
+result: para. 23.127 of A/81/6 (Sect. 23), the ECA response on energy
+security, which the budget prints under its block heading with no title of
+its own and no cross-reference (a reviewed exception in
+`scripts/import-programme-budget.mjs`). The entity dimension hash changed
+with the financial input; no entity field changed.
 Export 2 (revision `6043959`, on GitHub) added a page and the printed text for
 every paragraph, table and figure of a result (`results_source_blocks`), the
 row of each cell of a two-row table, the printed unit lines, notes and series
@@ -453,8 +459,9 @@ The importer accepts only `schemaVersion` 2. The checked-in
 revision `27a9144`.
 
 The evaluation activities of the budget (`data/evaluations-2027.json`) come
-from `evaluations-2027.json` in the export directory (producer `c062420`).
-The import checks its sha256 (`dc94852a…`), producer revision and clean code
+from `evaluations-2027.json` in the export directory (producer `dd01005`;
+the same 61 blocks as `c062420`).
+The import checks its sha256 (`d20fb48c…`), producer revision and clean code
 state, and copies it unchanged. `--evaluations <file>` reads another file
 (it must have the pinned sha256 too).
 
@@ -463,10 +470,10 @@ Import with one command (from this directory; the export directory holds
 `chart-annotations-2027.json` and `evaluations-2027.json`):
 
 ```bash
-node scripts/import-ppb-2027.mjs ~/worktrees/pbd-ppb-fidelity/data/processed/ppb2027/results-export-ppb-fidelity-5
+node scripts/import-ppb-2027.mjs ../programme-budget-data/data/processed/ppb2027/results-export-p127
 # The export is git-ignored in Programme Budget Data. Build it from
-# programme-budget-data main c062420 with scripts/build_results_export.py
-# (below).
+# programme-budget-data main dd01005 with scripts/build_results_export.py
+# (below), --financial-input the financial/2027.json of financial-data-v1.11.
 ```
 
 Result ids (`?result=<id>`) are the sha256 of what names a result in the
