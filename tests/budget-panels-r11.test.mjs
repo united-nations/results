@@ -112,7 +112,10 @@ test("a subprogramme without its own mandate list shows its office's list", () =
   const empty = Object.entries(mandates.subprogrammes).filter(([, scopes]) =>
     scopes.every((scope) => scope.count === 0),
   );
-  assert.equal(empty.length, 37);
+  // 40 since the registry refresh of 18 Dec 2026: three subprogrammes that
+  // the budget prints under an earlier name (ODA 4, UN-Habitat 3 and 4)
+  // are now listed with no scope of their own.
+  assert.equal(empty.length, 40);
   for (const [key] of empty) {
     const office = key.split(":")[0];
     const offices = Object.entries(mandates.entities).filter(([scope]) =>
