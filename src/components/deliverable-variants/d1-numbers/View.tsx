@@ -219,17 +219,6 @@ export default function View({ context, sections }: DeliverableViewProps) {
         noun={["output", "outputs"]}
       />
 
-      {/* Owner, 16 Dec 2026: each office reports only the publications it
-          leads; other outputs can be reported by every office that works on
-          them. */}
-      <p className="mt-6 max-w-3xl text-sm text-muted-foreground">
-        Each office reports its own outputs. A publication is counted once: only
-        the office that leads it reports it. Other outputs, such as a meeting or
-        a training event, can be counted several times when several offices work
-        on them, for example for substantive support and for conference
-        services.
-      </p>
-
       <div className="mt-16 flex flex-col gap-16">
         {outputSections.map((section) => (
           <SectionBlock
