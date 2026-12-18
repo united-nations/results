@@ -12,8 +12,8 @@ export const areaPill =
 const idle = "bg-gray-100 text-gray-700 hover:bg-gray-200";
 
 /** The areas of work at a glance, between the page lead and the filter bar
- * (owner, 18 Dec 2026). The lead names them ("Explore them by area of
- * work below"), so the row has no label of its own. One pill per chapter
+ * (owner, 18 Dec 2026), with the label "Areas of work" in the row. One
+ * pill per chapter
  * in report order, each jumping to its chapter; then the budget browser.
  * A filter changes the counts and mutes the chapters without matches. */
 export function AreaStrip({
@@ -33,7 +33,15 @@ export function AreaStrip({
   after?: ReactNode;
 }) {
   return (
-    <ul aria-label="Areas of work" className="flex flex-wrap gap-1.5">
+    <ul
+      aria-label="Areas of work"
+      className="flex flex-wrap items-center gap-1.5"
+    >
+      {/* The label sits in the row, before the first pill (owner, 18 Dec
+          2026); the list carries the same name for screen readers. */}
+      <li aria-hidden className="me-1 text-xs font-semibold text-foreground">
+        Areas of work
+      </li>
       {stories.map((story) => {
         const dim = muted.has(story.id);
         const count = counts?.get(story.id) ?? 0;

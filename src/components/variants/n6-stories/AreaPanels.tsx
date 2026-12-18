@@ -148,7 +148,7 @@ function ProgrammeDrawer({
   query: string;
   onBudget: (level: BudgetLevel, opener: HTMLElement | null) => void;
 } & Shared) {
-  const { money, noMoney } = useAreaMoney(budget, story);
+  const { money } = useAreaMoney(budget, story);
   // The office panel and the budget path open the budget panel (the
   // area drawer closes first).
   const toBudget = (level: BudgetLevel) => {
@@ -167,8 +167,6 @@ function ProgrammeDrawer({
       query={query}
       peacekeeping={mentionsPeacekeeping(story)}
       unitMoney={money.units.get(panel.unit.key) ?? null}
-      office={money.offices.get(panel.unit.entity.id) ?? null}
-      noMoney={noMoney.get(panel.unit.key) ?? ""}
       onOpenOffice={office ? () => toBudget(office) : undefined}
       // This drawer has no key in the page URL: the link opens the
       // programme on the Results page.

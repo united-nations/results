@@ -6,7 +6,23 @@
      10 Dec 2026; owner, 18 Dec 2026: back to the boxes);
    - c: the sections are bordered cards (kit); rows inside them are a
      hairline list (no boxes in boxes).
-   One reading size (16/1.5) for the row name; meta 14 muted. */
+   Two sizes only, the panel's: body for the row name, meta (muted) for
+   the label line and the result count. */
+
+/* The body of the budget panels: the question sections of the programme
+   panel in its one rhythm (card.module.css `.resultSections`): no rule
+   between them, the panel gap above each. */
+.body .sections > * + * {
+  margin-top: var(--panel-gap, 1.5rem);
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The line above the results list of the programme panel: the list
+   follows it at the small gap, not at the gap under a heading. */
+.listNote + ul {
+  margin-top: 0.75rem;
+}
 
 .rows {
   display: grid;

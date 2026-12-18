@@ -1,141 +1,80 @@
 "use client";
 
-import {
-  MoneyFigure,
-  formatMoneyOn,
-  moneyWords,
-  type Money,
-} from "../shared/money";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProgrammeUnit } from "../shared/units";
-import {
-  isTechnicalCooperation,
-  technicalCooperationLabel,
-  unitDisplayName,
-  type OfficeRest,
-  type RestRow,
-} from "./model";
+import { entityLabel } from "../shared/units";
+import { unitDisplayName } from "./model";
 import styles from "./stories.module.css";
 
 export type TileUnit = {
   unit: ProgrammeUnit;
-  /** Results shown in this chapter (after the filters). */
+  /** Results shown in this chapter. */
   count: number;
-  /** 2025 expenditure of the programme (shared money rule); null when it
-   * is reported only for the office as a whole. */
-  money: Money | null;
-  /** Without its own figure: what is reported instead, in the shared
-   * words (whole office, whole budget section, or no reported spending). */
-  noMoney: string;
-  /** For an office's own tile beside its programmes: the part not split
-   * by programme (so the tiles add up; never the whole office again). */
-  rest?: OfficeRest | null;
 };
 
-function MoneyLine({
-  money,
-  note,
-  year,
-}: {
-  money: Money;
-  note?: string[];
-  year: number;
-}) {
-  return (
-    <span className="tabular-nums">
-      <MoneyFigure
-        money={money}
-        className="font-semibold text-foreground"
-        secondaryClassName="text-[0.85em]"
-      />{" "}
-      <span className="text-foreground/65">
-        {note?.length ? note.join(", ") : `in ${year}`}
-      </span>
-    </span>
-  );
-}
-
-/** Programme cards open the programme panel with its results and expenditure. */
+/** Programme cards open the programme panel with its results. No money:
+ * the page is about the programmes and their results (owner, 18 Dec
+ * 2026). A name that more than one office uses in the area (such as
+ * "Human resources management" in Geneva, Nairobi and Vienna) gets its
+ * office above it. */
 export function ProgrammeTiles({
   units,
-  year,
+  all = units,
   showCounts = true,
-  extra = [],
   onOpen,
 }: {
-  /** Office money not split by programme, one tile each (officeRests). */
-  extra?: RestRow[];
   units: TileUnit[];
+  /** All tiles of the area, also those not shown yet (for repeated
+   * names). */
+  all?: TileUnit[];
   /** False until the sentence filter is ready (no count flash). */
   showCounts?: boolean;
-  year: number;
   onOpen: (unit: ProgrammeUnit, opener: HTMLElement) => void;
 }) {
+  const names = Map.groupBy(all, ({ unit }) => unitDisplayName(unit));
   return (
     <ul
       data-programme-tiles
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
     >
-      {units.map(({ unit, count, money, noMoney, rest }) => (
-        <li key={unit.key}>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={(event) => onOpen(unit, event.currentTarget)}
-            aria-label={[
-              unitDisplayName(unit),
-              money
-                ? `${formatMoneyOn(money)} ${moneyWords("all", year)}${isTechnicalCooperation(unit) ? `, ${technicalCooperationLabel.short}` : ""}`
-                : rest
-                  ? `${formatMoneyOn(rest.money)}, ${rest.note.join(", ")}`
-                  : noMoney,
-              `${count} ${count === 1 ? "result" : "results"}`,
-            ].join(", ")}
-            className={cn(styles.lift, styles.programmeCard)}
-          >
-            <span title={unit.name}>{unitDisplayName(unit)}</span>
-            <span className={styles.programmeAction}>
-              Click to see{" "}
-              {showCounts && count > 1
-                ? `all ${count} results`
-                : count === 1
-                  ? "result"
-                  : "results"}
-              <ArrowRight aria-hidden size={18} />
-            </span>
-          </button>
-        </li>
-      ))}
-      {extra.map((row) => {
-        // The results of the programmes that share this money (S9).
-        const count = units
-          .filter((tile) => row.units.includes(tile.unit.key))
-          .reduce((sum, tile) => sum + tile.count, 0);
+      {units.map(({ unit, count }) => {
+        const name = unitDisplayName(unit);
+        const office =
+          (names.get(name)?.length ?? 0) > 1 ? entityLabel(unit.entity) : null;
         return (
-          <li key={row.key}>
-            <div
-              className={cn(
-                styles.programmeTile,
-                "flex size-full flex-col rounded-2xl px-5 pt-5 pb-4",
-              )}
+          <li key={unit.key}>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={(event) => onOpen(unit, event.currentTarget)}
+              aria-label={[
+                office,
+                name,
+                `${count} ${count === 1 ? "result" : "results"}`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              className={cn(styles.lift, styles.programmeCard)}
             >
-              <span className="text-base leading-snug font-semibold text-pretty text-foreground/80">
-                {row.label}
-              </span>
-              <span className="mt-auto flex items-baseline gap-x-3 gap-y-1 pt-3 text-sm">
-                <MoneyLine
-                  money={row.money}
-                  note={row.note.slice(1)}
-                  year={year}
-                />
-                {showCounts && count > 0 && (
-                  <span className="ms-auto text-xs whitespace-nowrap text-foreground/65 tabular-nums">
-                    {count} {count === 1 ? "result" : "results"}
+              <span title={unit.name}>
+                {office && (
+                  <span className="block text-sm font-normal text-white/80">
+                    {office}
                   </span>
                 )}
+                {name}
               </span>
-            </div>
+              <span className={styles.programmeAction}>
+                Click to see{" "}
+                {showCounts && count > 1
+                  ? `all ${count} results`
+                  : count === 1
+                    ? "result"
+                    : "results"}
+                <ArrowRight aria-hidden size={18} />
+              </span>
+            </button>
           </li>
         );
       })}

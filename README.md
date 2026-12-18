@@ -111,13 +111,14 @@ selections and the Secretariat total count it once.
 The script fails when an entity with results has no 2025 row, unless the budget
 prints a dash for it (a reviewed list in the script).
 
-Money on the Results page follows one rule (`src/components/variants/shared/money/`,
-see [the concepts](docs/secretariat-results-concepts.md)): each programme with
-results shows its own 2025 expenditure; an office's money not split by
-programme shows once, on its own row; each financial allocation counts once,
-whatever the number of result cards. Priority-area headings have no money
-total. The budget browser (`?budget=1`) and the section panels show the total of
-each budget part and section, as Open UN prints them. Every amount is in US
+The Results page is about programmes and their results, not money (owner,
+18 Dec 2026): the programme tiles, the budget browser (`?budget=1`) and the
+section panels show no amounts, and there is no row for office money not
+split by programme. Only the programme and office panels keep one fact,
+"Expenditure in 2025, all sources", with its link to Open UN. That figure
+follows one rule (`src/components/variants/shared/money/`, see
+[the concepts](docs/secretariat-results-concepts.md)): each financial
+allocation counts once. Every amount is in US
 dollars: ITC's Swiss francs appear as their US dollar equivalent, never as
 CHF. Filtering cards does not change expenditure. A zero or missing row is
 "No reported expenditure", never "$0".

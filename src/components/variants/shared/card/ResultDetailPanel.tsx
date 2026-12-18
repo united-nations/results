@@ -62,7 +62,7 @@ import { Highlight } from "./Highlight";
 import { useEntityFile } from "./entity-file";
 import panelStyles from "@/components/look/panel.module.css";
 import { SourceCitation } from "./SourceCitation";
-import { TargetBar } from "./TargetBar";
+import { VerdictLine } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
 import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
@@ -93,7 +93,7 @@ function LoadState({
   retry: () => void;
 }) {
   return (
-    <p role="status" className="text-sm text-muted-foreground">
+    <p role="status" className={styles.panelSmall}>
       {failed ? (
         <>
           The budget text could not be loaded.{" "}
@@ -181,7 +181,7 @@ function ProgrammeLink({
   const key = programmeUnitKey(result);
   const content = (
     <>
-      <span className={styles.programmeLinkLead}>Programme:</span>{" "}
+      <span className={styles.fieldLabel}>Programme</span>{" "}
       <span className={styles.programmeLinkName}>
         {name}
         {acronym && ` (${acronym})`}
@@ -486,11 +486,13 @@ function Statement({
   );
 }
 
-/** "Who benefits, and where?": the map for places, then "Where:" with the
- * place summary ("Global", "Chad and Gabon", "12 countries in Africa") and,
- * for more than two places, their names (the first four, then "See all"),
- * then "For:" with the groups. "Where", not "Countries": some places are
- * territories or areas. */
+/** "Who benefits, and where?": the map for places, then the field
+ * "Where" with the place summary ("Global", "Chad and Gabon", "12
+ * countries in Africa") and, for more than two places, their names (the
+ * first four, then "See all"), then the field "Who benefits" with the
+ * groups. "Where", not "Countries" (owner, 17 Dec 2026): some places are
+ * territories or areas. Each field is "Label value" on one line, no colon
+ * (design review, 18 Dec 2026). */
 function WhoAndWhere({
   result,
   where,
@@ -508,7 +510,7 @@ function WhoAndWhere({
       )}
       {where && (
         <p>
-          <strong>Where:</strong>
+          <span className={styles.fieldLabel}>Where</span>{" "}
           {where.kind === "global" ? "Global" : where.label}
           {names.length > 0 && (
             <> – {(all ? names : names.slice(0, 4)).join(", ")}</>
@@ -529,7 +531,7 @@ function WhoAndWhere({
       )}
       {result.beneficiaries.length > 0 && (
         <p>
-          <strong>For:</strong>
+          <span className={styles.fieldLabel}>Who benefits</span>{" "}
           {result.beneficiaries
             .map((group) => beneficiaryLabel(group))
             .join(", ")}
@@ -680,7 +682,13 @@ export function ResultDetailPanel({
       onCloseAutoFocus={onCloseAutoFocus}
       className={` ${panelStyles.resultShell} ${offset}`}
       overlayClassName={` ${panelStyles.resultOverlay} ${offset}`}
-      beforeTitle={trail && <div className={styles.panelTrail}>{trail}</div>}
+      beforeTitle={
+        trail && (
+          <div className={`${styles.panelTrail} ${styles.resultTrail}`}>
+            {trail}
+          </div>
+        )
+      }
       dot={false}
       color={areaColor(result.priority, context)}
       style={areaStyle(result.priority, context)}
@@ -701,7 +709,11 @@ export function ResultDetailPanel({
         )
       }
     >
-      <div ref={body} tabIndex={-1} className={styles.panel}>
+      <div
+        ref={body}
+        tabIndex={-1}
+        className={`${styles.panel} ${styles.resultScale}`}
+      >
         <PanelSections className={styles.resultSections}>
           {highlight && (
             <PanelSection
@@ -771,11 +783,10 @@ export function ResultDetailPanel({
                 {result.progress && (
                   // The budget's own verdict on the planned target (D4):
                   // label and printed figures, no quote (T2; the citation
-                  // above covers them), and the target bar where the guards
-                  // allow it (r10).
-                  <TargetBar
+                  // above covers them). No target bar: the verdict says it
+                  // (design review, 18 Dec 2026).
+                  <VerdictLine
                     progress={result.progress}
-                    labelled
                     valueShown={highlight.kind === "figure"}
                     shownYear={highlight.year}
                   />
@@ -802,8 +813,8 @@ export function ResultDetailPanel({
               <div className={styles.panelDetails}>
                 {!highlight && result.progress && (
                   // No key figure (Figure 17.II: chart and text disagree):
-                  // the budget's verdict and its bar from the text stay.
-                  <TargetBar progress={result.progress} labelled />
+                  // the budget's verdict from the text stays.
+                  <VerdictLine progress={result.progress} />
                 )}
                 <BudgetResultDetails
                   result={{ ...budget.record, narrative: "" }}
@@ -838,7 +849,7 @@ export function ResultDetailPanel({
             {titles.also.length > 0 && (
               // One budget record for several results (Section 23): the
               // text covers all of them.
-              <PanelMeta className="mb-3">
+              <PanelMeta className="mb-[var(--result-inside)]">
                 The budget reports this result in one text with:{" "}
                 {titles.also.map(formatBudgetHeading).join("; ")}.
               </PanelMeta>

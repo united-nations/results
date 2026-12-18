@@ -9,17 +9,19 @@ import cardStyles from "../shared/card/card.module.css";
 import { cn } from "@/lib/utils";
 import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 
-/** Side panel of the Stories view: the site's SidePanel (C5) with a photo
- * header or the plain one, an optional "Back" link, then free content.
- * Budget panels pass `level` (the budget level line, r11 M3: "Budget
- * section · Part II", "Office · Section 3", "Subprogramme 7 · Section 3")
- * instead of `eyebrow` (the priority area, with its dot). With a `trail`
- * the level line is left out (the path names the levels). */
 /** Where focus goes when a panel closes: the element that opened it, or a
  * function that finds a target then (a panel opened from the URL has no
  * opener). */
 export type ReturnFocus = HTMLElement | null | (() => HTMLElement | null);
 
+/** Side panel of the Stories view: the site's SidePanel (C5) with a photo
+ * header or the plain one, an optional "Back" link, then free content.
+ * `programme`: the look of the programme panel (98127ce): a solid header
+ * in `color` with "Back" and the budget path in it; the programme panel
+ * and the budget panels (budget, section, office) use it. Budget panels
+ * pass `level` (the budget level line) instead of `eyebrow` (the priority
+ * area). With a `trail` the level line is left out (the path names the
+ * levels). */
 export function Drawer({
   programme = false,
   open,
@@ -89,7 +91,11 @@ export function Drawer({
       // A budget path in the body already names the levels: no level
       // line above the title then (r11 V2 S7, one context line).
       eyebrow={
-        programme ? eyebrow : level && trail ? undefined : (level ?? eyebrow)
+        programme
+          ? (eyebrow ?? (trail ? undefined : level))
+          : level && trail
+            ? undefined
+            : (level ?? eyebrow)
       }
       dot={programme || level ? false : undefined}
       share={share}

@@ -258,7 +258,8 @@
   display: none;
 }
 .resultShell .eyebrow[data-tone="area"] {
-  font-size: 1.25rem;
+  /* The panel body is 14/12 (owner, 18 Dec 2026: fewer font sizes). */
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--panel-color);
   line-height: 1.15;
@@ -295,7 +296,6 @@
 .programmeShell .eyebrow[data-tone="area"] {
   margin-block: 1.5rem 0.75rem;
   font-size: 0.875rem;
-  letter-spacing: 0.04em;
   line-height: 1.3;
 }
 .programmeShell .meta {

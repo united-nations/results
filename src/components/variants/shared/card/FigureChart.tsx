@@ -26,9 +26,9 @@ type Figure = Extract<ResultHighlight, { kind: "figure" }>;
 /** How a figure is drawn:
  * - "progress": an actual value and a higher target → the chart of actual
  *   and planned values (panel; card version "chart"). The site sets no
- *   value against the 2027 target and prints no ratio (D4). The one bar
- *   is the target bar (TargetBar.tsx): the 2025 actual against the 2025
- *   planned target that the budget's own verdict names (r10);
+ *   value against the 2027 target and prints no ratio (D4). The budget's
+ *   own verdict on the 2025 target is a line of words (VerdictLine in
+ *   TargetBar.tsx), no bar;
  * - "neutral": an actual value and a target at or below it (lower may be
  *   better, or the basis changed) → both values in words, no graphic;
  * - "trend": two or more actual values that really change → line;
@@ -175,19 +175,25 @@ export function FigureCaption({
  * (touch has no hover) shows the year tapped; a tap elsewhere hides it.
  * Without `interactive` the chart is
  * hidden from assistive technology; `figureChartText` gives the same
- * words for an sr-only text. */
+ * words for an sr-only text.
+ *
+ * `valuesAbove` (panel, design review 17 Dec 2026): a lower plot; the
+ * value of each labelled year sits above its dot, the axis under the plot
+ * names the years only. */
 export function FigureChart({
   figure,
   edition,
   size = "md",
   planned: showPlanned = true,
   interactive = false,
+  valuesAbove = false,
 }: {
   figure: Figure;
   edition: number;
   size?: "md" | "lg";
   planned?: boolean;
   interactive?: boolean;
+  valuesAbove?: boolean;
 }) {
   // The year column the keyboard or a tap points at (null: none).
   const [active, setActive] = useState<number | null>(null);
@@ -244,6 +250,7 @@ export function FigureChart({
       className={styles.chart}
       data-size={size}
       data-interactive={interactive || undefined}
+      data-values={valuesAbove ? "above" : undefined}
       {...(interactive
         ? {
             role: "img",
@@ -284,6 +291,37 @@ export function FigureChart({
             </>
           )}
         </svg>
+        {valuesAbove &&
+          labels.items.map((label, index) => {
+            const point =
+              actual.find((entry) => entry.year === label.year) ??
+              planned.find((entry) => entry.year === label.year);
+            if (!label.value || !point) return null;
+            return (
+              <span
+                key={label.year}
+                aria-hidden
+                className={styles.valueLabel}
+                data-edge={
+                  index === 0
+                    ? "start"
+                    : index === labels.items.length - 1
+                      ? "end"
+                      : undefined
+                }
+                data-latest={label.latest || undefined}
+                data-planned={label.planned || undefined}
+                style={{
+                  top: `${y(point.value)}%`,
+                  ...(index === labels.items.length - 1
+                    ? { right: `${100 - x(label.year)}%` }
+                    : { left: `${x(label.year)}%` }),
+                }}
+              >
+                {label.value}
+              </span>
+            );
+          })}
         {columns.map((column, index) => {
           // Positions inside the column, in % of its width.
           const at = ((column.x - column.left) / column.width) * 100;
@@ -364,7 +402,7 @@ export function FigureChart({
             <span className={styles.tickYear}>
               {label.planned ? `Target ${label.period}` : label.period}
             </span>
-            {label.value && (
+            {label.value && !valuesAbove && (
               <span
                 className={styles.tickValue}
                 data-latest={label.latest || undefined}
@@ -604,9 +642,7 @@ export function FigureSummary({
   // "cumulative" / "per year" (§3.5): a small note after the number, not
   // part of the label.
   const qualifier = figure.qualifier ? (
-    <span className="text-[0.8125rem] leading-[1.125rem] text-muted-foreground">
-      {figure.qualifier}
-    </span>
+    <span className={styles.qualifier}>{figure.qualifier}</span>
   ) : null;
   const number = (
     <BigNumber
@@ -682,6 +718,7 @@ export function FigureSummary({
             edition={edition}
             size={graphicSize}
             interactive
+            valuesAbove
           />
           <FigureNote figure={figure} />
         </>
