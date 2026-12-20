@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useState } from "react";
 import { ArrowUpRight, ChevronRight, Download } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   PrototypeBar,
   useVariantSelection,
@@ -71,23 +71,21 @@ export function PeacekeepingPrototypeBar() {
   );
 }
 
-/** The mission in the URL (?mission=minusca), for links and the panel. */
+/** The mission in the URL (?mission=minusca), for links and the panel.
+ * Each open and close is a history entry (pushState, as the Results page
+ * does), so Back closes the panel. Next.js syncs useSearchParams with
+ * the native history calls. */
 function useMissionParam(missions: Mission[]) {
   const params = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const id = params.get("mission");
   const mission = missions.find((m) => m.id === id);
-  const set = useCallback(
-    (next: string | null) => {
-      const query = new URLSearchParams(window.location.search);
-      if (next) query.set("mission", next);
-      else query.delete("mission");
-      const qs = query.toString();
-      router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-    },
-    [pathname, router],
-  );
+  const set = useCallback((next: string | null) => {
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("mission", next);
+    else url.searchParams.delete("mission");
+    if (url.href !== window.location.href)
+      window.history.pushState(null, "", url);
+  }, []);
   return [mission, set] as const;
 }
 
@@ -271,12 +269,13 @@ function MissionPanel({
       onOpenChange={(next) => !next && onClose()}
       title={mission?.name ?? ""}
       eyebrow={mission ? `${mission.acronym} · ${mission.place}` : ""}
-      color="var(--color-un-blue)"
+      color="var(--data-navy)"
+      share={mission ? { label: "Copy link to this mission" } : undefined}
     >
       {mission && (
         <PanelSections>
           {mission.leads.length > 0 && (
-            <PanelSection question="Lead figures">
+            <PanelSection question="Which figures does the mission report first?">
               <ul className={styles.panelLeads}>
                 {mission.leads.map((lead) => (
                   <li key={lead.indicator.id} className={styles.panelLead}>
@@ -301,7 +300,9 @@ function MissionPanel({
               </ul>
             </PanelSection>
           )}
-          <PanelSection question={`All ${indicatorCount(mission)} indicators`}>
+          <PanelSection
+            question={`What else does it measure? All ${indicatorCount(mission)} indicators`}
+          >
             <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
             {mission.components.length === 0 && (
               <p className={styles.noSeries}>

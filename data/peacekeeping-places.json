@@ -1,0 +1,155 @@
+{
+ "meta": {
+  "source": "https://github.com/united-nations/transparency/blob/350964c2b62a04c66c3a87745bea50ada834d1ab/public/data/secretariat-entities.json",
+  "commit": "350964c2b62a04c66c3a87745bea50ada834d1ab",
+  "sha256": "c6b483d9686818e101db6bb0eeb61b32c8f8e5a4d4570572455bdb68dc89f2cb",
+  "placement": "Each dot marks the area a mission works on, not the address of its office. Several offices sit in another country than the one they work on — the envoy for Syria works from Geneva, the envoy for Yemen from Amman, and the envoys for the Great Lakes and the Horn of Africa from Nairobi. Missions that cover a region, or a part of a country, are put at a representative point of that area."
+ },
+ "places": {
+  "minusca": {
+   "code": "MINUSCA",
+   "kind": "pko",
+   "area": "Central African Republic",
+   "areaKind": "country",
+   "iso3": "CAF",
+   "lat": 6.578,
+   "long": 20.4841,
+   "certainty": "certain"
+  },
+  "monusco": {
+   "code": "MONUSCO",
+   "kind": "pko",
+   "area": "Eastern Democratic Republic of the Congo",
+   "areaKind": "subnational",
+   "iso3": "COD",
+   "lat": -1.6771,
+   "long": 29.2213,
+   "certainty": "approximate",
+   "note": "The mandate covers the whole country, but the recent resolutions focus the mission on North Kivu, South Kivu and Ituri, and nearly all troop deployments and related expenditure are concentrated there. The point is near Goma. The mission headquarters is in Kinshasa, about 1,600 km west.",
+   "displayArea": "Democratic Republic of the Congo"
+  },
+  "unmiss": {
+   "code": "UNMISS",
+   "kind": "pko",
+   "area": "South Sudan",
+   "areaKind": "country",
+   "iso3": "SSD",
+   "lat": 7.3033,
+   "long": 30.3187,
+   "certainty": "certain"
+  },
+  "unisfa": {
+   "code": "UNISFA",
+   "kind": "pko",
+   "area": "Abyei Area",
+   "areaKind": "territory",
+   "iso3": null,
+   "lat": 9.59,
+   "long": 28.44,
+   "certainty": "contested",
+   "note": "Abyei is claimed by both Sudan and South Sudan and has no country code of its own. Note that the world map file used by the chart has no Abyei shape and draws this ground as part of South Sudan, so the dot will sit inside South Sudan. Do not colour a country for this dot."
+  },
+  "unifil": {
+   "code": "UNIFIL",
+   "kind": "pko",
+   "area": "Southern Lebanon",
+   "areaKind": "subnational",
+   "iso3": "LBN",
+   "lat": 33.3,
+   "long": 35.4,
+   "certainty": "certain",
+   "note": "The area of operations is between the Litani river and the Blue Line, not the whole of Lebanon.",
+   "displayArea": "Lebanon"
+  },
+  "undof": {
+   "code": "UNDOF",
+   "kind": "pko",
+   "area": "Golan",
+   "areaKind": "territory",
+   "iso3": null,
+   "lat": 33.1,
+   "long": 35.85,
+   "certainty": "contested",
+   "note": "The area of separation on the Golan, which is Syrian territory occupied by Israel. The world map file draws this ground as Syria."
+  },
+  "unficyp": {
+   "code": "UNFICYP",
+   "kind": "pko",
+   "area": "Cyprus buffer zone",
+   "areaKind": "subnational",
+   "iso3": "CYP",
+   "lat": 35.1,
+   "long": 33.3,
+   "certainty": "approximate",
+   "note": "The buffer zone runs about 180 km across the island. The point is near its middle, at Nicosia.",
+   "displayArea": "Cyprus"
+  },
+  "minurso": {
+   "code": "MINURSO",
+   "kind": "pko",
+   "area": "Western Sahara",
+   "areaKind": "territory",
+   "iso3": "ESH",
+   "lat": 24.6631,
+   "long": -13.1351,
+   "certainty": "contested",
+   "note": "A non-self-governing territory. It has its own shape and its own code in the world map file used by the chart."
+  },
+  "unmik": {
+   "code": "UNMIK",
+   "kind": "pko",
+   "area": "Kosovo",
+   "areaKind": "territory",
+   "iso3": null,
+   "lat": 42.5799,
+   "long": 20.8831,
+   "certainty": "contested",
+   "note": "The world map file used by the chart has a shape for it, named 'Kosovo (as per UNSCR 1244)'. It has no official ISO 3166 code."
+  },
+  "unsos": {
+   "code": "UNSOS",
+   "kind": "support",
+   "area": "Somalia",
+   "areaKind": "country",
+   "iso3": "SOM",
+   "lat": 4.5,
+   "long": 45.5,
+   "certainty": "certain",
+   "note": "Delivers logistics to the African Union mission (ATMIS, succeeded by AUSSOM on 1 January 2025) and to UNSOM (succeeded by UNTMIS on 1 November 2024). A large part of the office and of the supply chain sits in Nairobi and Mombasa in Kenya."
+  },
+  "unsoh": {
+   "code": "UNSOH",
+   "kind": "support",
+   "area": "Haiti",
+   "areaKind": "country",
+   "iso3": "HTI",
+   "lat": 18.54,
+   "long": -72.34,
+   "certainty": "approximate"
+  },
+  "rsce": {
+   "code": "RSCE",
+   "kind": "support",
+   "area": "Entebbe",
+   "areaKind": "subnational",
+   "iso3": "UGA",
+   "lat": 0.05,
+   "long": 32.44,
+   "certainty": "approximate",
+   "note": "A facility, not a mandate area. It does back-office work for the missions in Africa.",
+   "displayArea": "Entebbe, Uganda"
+  },
+  "unlb": {
+   "code": "UNLB",
+   "kind": "support",
+   "area": "Brindisi",
+   "areaKind": "subnational",
+   "iso3": "ITA",
+   "lat": 40.658,
+   "long": 17.947,
+   "certainty": "approximate",
+   "note": "A facility, not a mandate area, so the point is the site itself. It serves every mission worldwide, and has a second site in Valencia in Spain. The budget files also call it UNGSC.",
+   "displayArea": "Brindisi, Italy; Valencia, Spain"
+  }
+ }
+}
