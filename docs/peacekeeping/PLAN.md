@@ -185,3 +185,38 @@ without a reviewed direction. Each figure links to its report.
 - A CSV of all indicators and years: /data/peacekeeping-indicators-2026-27.csv.
 
 **Not done**: the site's download catalogue and search index do not include peacekeeping yet; money (budget per mission) is not shown.
+
+## 7. Round 2 plan: learn from the Secretariat results and the Open UN map (20 Dec 2026)
+
+Owner request: copy the patterns of the Secretariat results pages and of the Open UN peacekeeping map; review and iterate.
+
+### 7.1 What the Secretariat results do that peacekeeping does not yet do
+
+| Pattern (Secretariat results) | Peacekeeping now | Change |
+|---|---|---|
+| Panel state in the URL with `pushState`; Back closes the panel; "Copy link" (`share`) | `router.replace`, no share | P1: push history, popstate, share link |
+| Panel section headings are questions; one source mark per section; `PanelSourceLink` "Budget document" in the footer | "Lead figures", "All N indicators"; source line under each figure | P2: question headings ("Which figures does the mission report first?", "What else does it measure?", "What happened in 2024/25?"), footer link "Budget report" |
+| UN blue only for links, selection, focus; data in `--data-ink*`, maps `--data-navy` | Panel header dot in UN blue | P3: use `--data-navy` |
+| Search: one record per result and per office, gated by profile | none | P4: one record per mission and per lead indicator, target `?mission=`; `SHOW_PREVIEW` only; search test resolver knows `?mission=` |
+| Downloads: catalogue set, xlsx/csv/json, manifest, test, prune rule per profile | a separate CSV route that returns 404 in public | P5: a `peacekeeping-indicators` set in the catalogue (Indicators, Values, Missions); prune from profiles without preview; remove the separate route |
+| Full records load lazily per office (`/data/results/<entity>/results.json`) | all 13 missions (~400 KB) in the page payload | P6: page gets summaries (leads, counts); full framework per mission from `/data/peacekeeping/<mission>.json` (force-static) |
+| Featured: stable key, `why`, `evidence.quote` + page, `chosenBy`, `date`; test that the quote is printed | short + reason, no quote | P7: add `quote` (exact words of the indicator), `chosenBy`, `date`; test the quote |
+| Verdict only when printed (D4) | aim from the report wording only; no verdict | keep |
+
+Not copied now (with reason): hashed indicator ids and an alias file. The URL uses only the mission key; indicator numbers are stable within one cycle. Revisit when a second cycle is added.
+
+### 7.2 A map, from Open UN and the Results country map
+
+Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble area = money) with `@undp/data-viz` and fetches the basemap from GitHub at run time. Results already has its own Equal Earth SVG map (`src/components/country-teams/geo.ts`, `CountryMap.tsx`), a bundled basemap (`public/data/world-map.geojson`, UNDP, MIT) and the UN boundary disclaimer popover. So:
+
+- M1 Reuse `geo.ts` and the bundled basemap; no new dependency, no run-time fetch.
+- M2 Mission points: the coordinates of Open UN (`public/data/secretariat-entities.json` `locations[]`, the same values) go into `data/peacekeeping-places.json` with the Open UN commit as the source and the Open UN note that a dot marks the area a mission works in, not an office. ISO3 for the country shape.
+- M3 One point per mission, equal size (no money on this site; the dot does not rank). Missions and support offices in two neutral marks (filled navy, ring). Country of a mission shaded lightly.
+- M4 View: the map frames Africa–Middle East–Europe (12 of 13); UNSOH (Haiti) is outside the frame, so the map shows a small labelled marker at the left edge, "UNSOH, Haiti ←", that opens the mission like a point. Labels with the acronym next to each dot; leader lines where dots crowd (UNIFIL/UNDOF, UNISFA/UNMISS, RSCE).
+- M5 Click or Enter on a point opens the mission panel (same panel and URL as the cards). Points are buttons in the SVG with `aria-label`; the cards below remain the full list alternative. Hover shows acronym, place and indicator count.
+- M6 Disclaimer popover (existing component) and the Open UN placement note under the map.
+- M7 Where: a new version "Map" in the prototype bar (map at the top, the mission cards below, no highlights), next to "Missions" and "Report view". If it works, it may later replace the highlights block in "Missions".
+- M8 Link to Open UN's mission budget is NOT added now (cross-site rule: links go via section/entity; ask the owner).
+
+### 7.3 Order of work
+1. P1–P3, P7 (small). 2. Map version M1–M7. 3. P6 lazy loading. 4. P4 search, P5 downloads. 5. Review screenshots, a code review, iterate.
