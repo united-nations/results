@@ -2,6 +2,7 @@
  * manifest script and the tests call it; pages read manifest.json. */
 import type { DownloadFormat, DownloadSetId } from "./catalogue";
 import { countryTeamsSet } from "./country-teams";
+import { peacekeepingSet } from "./peacekeeping";
 import { mainTable, toCsv, toJson } from "./formats";
 import {
   systemOrganizationResultsSet,
@@ -20,6 +21,7 @@ const builders: Record<DownloadSetId, () => DownloadSet> = {
   "system-organizations": systemOrganizationsSet,
   "system-organization-results": systemOrganizationResultsSet,
   "country-teams": countryTeamsSet,
+  peacekeeping: peacekeepingSet,
 };
 
 const sets = new Map<DownloadSetId, DownloadSet>();

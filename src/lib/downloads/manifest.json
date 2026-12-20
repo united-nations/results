@@ -168,6 +168,41 @@
         "Not in the file: PRK (Democratic People's Republic of Korea), ARE (United Arab Emirates), KWT (Kuwait), MMR (Myanmar), NIC (Nicaragua). UN INFO lists them, but the framework list of UN INFO has no plan for them.",
         "Latest framework: the latest plan of the country in UN INFO. Status: whether it was current on 2026-12-17 (retrieval date). 9 latest plans had ended (ARG 2025, BLR 2025, JOR 2022, LBR 2025, PRY 2024, SOM 2025, ZAF 2025, PSE 2025, TUR 2025); UN INFO publishes no later plan for them. UN INFO link: the country team's page in UN INFO."
       ]
+    },
+    "peacekeeping": {
+      "main": "values",
+      "dataVersion": "peacekeeping 2026/27",
+      "rows": {
+        "values": 1754,
+        "indicators": 371,
+        "missions": 13
+      },
+      "tables": [
+        {
+          "key": "values",
+          "sheet": "Values",
+          "description": "One indicator in one year, as printed."
+        },
+        {
+          "key": "indicators",
+          "sheet": "Indicators",
+          "description": "One indicator of a mission's framework."
+        },
+        {
+          "key": "missions",
+          "sheet": "Missions",
+          "description": "One mission or support office."
+        }
+      ],
+      "source": "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/567–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
+      "licence": "UN documents; the data may be reused with attribution.",
+      "notes": [
+        "The missions report these figures themselves; they are not audited.",
+        "Kind: actual for 2022/23 to 2024/25, planned for 2025/26 and 2026/27, unclear where a past year prints ≥ or ≤ or a calendar year falls in two cycles.",
+        "Printed is the text of the report; value is filled only where the printed text is one number.",
+        "Prior plan: the planning figure for 2024/25 in last year's report, for indicators with the same words. Where the 2024/25 figure is the same, it may be a plan, not a measured result.",
+        "Figures of different missions measure different things; do not add them."
+      ]
     }
   },
   "files": {
@@ -185,6 +220,9 @@
     "un-system-organization-results-2025.json": 457970,
     "un-country-teams-2025.xlsx": 47815,
     "un-country-teams-2025.csv": 35166,
-    "un-country-teams-2025.json": 105808
+    "un-country-teams-2025.json": 105808,
+    "un-peacekeeping-indicators-2026-27.xlsx": 158125,
+    "un-peacekeeping-indicators-2026-27.csv": 469363,
+    "un-peacekeeping-indicators-2026-27.json": 954929
   }
 }

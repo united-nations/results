@@ -4,7 +4,8 @@
 //
 // - placeholder: only the home page, the 404 page, the Next.js assets and
 //   the favicon stay.
-// - public: the organization results download goes, and the UN INFO files
+// - public: the peacekeeping page and download go (preview only), the
+//   organization results download goes, and the UN INFO files
 //   that no public page reads (year folders, evaluations, indicator
 //   exports); then a check that no 2025 organization result or 2024
 //   highlight, no Sources note and no prototype bar is in any file.
@@ -74,6 +75,25 @@ if (!profile.orgResults) {
       }
 }
 
+// Peacekeeping (preview only, branch peacekeeping/explore): the export
+// writes the page (notFound() renders a file) and the download files in
+// every profile; outside preview they go here, and the check below fails
+// if any indicator text is left.
+if (profile.portal && !profile.preview) {
+  const page = path.join(out, "secretariat/peacekeeping");
+  if (fs.existsSync(page)) {
+    fs.rmSync(page, { recursive: true, force: true });
+    console.log(`Removed /secretariat/peacekeeping/ (${variant}).`);
+  }
+  const downloads = path.join(out, "downloads");
+  if (fs.existsSync(downloads))
+    for (const name of fs.readdirSync(downloads))
+      if (name.startsWith("un-peacekeeping-")) {
+        fs.rmSync(path.join(downloads, name));
+        console.log(`Removed /downloads/${name} (${variant}).`);
+      }
+}
+
 // UN INFO files that no page of the profile reads (CT-06, 17 Dec 2026):
 // the year folders and their index (an older map, no page reads them),
 // the evaluation links (preview), the indicator exports (the Full detail
@@ -105,6 +125,33 @@ const files = walk(out).filter((file) =>
   /\.(html|txt|json|js|csv|xml)$/.test(file),
 );
 const read = (file) => fs.readFileSync(file, "utf8");
+
+if (!profile.preview) {
+  // A sample of texts that only the peacekeeping page has: the first
+  // indicator of each mission with a framework, and its highlights.
+  const samples = JSON.parse(read("data/peacekeeping-2026-27.json"))
+    .missions.flatMap(({ components }) =>
+      components.slice(0, 1).flatMap(({ accomplishments }) =>
+        accomplishments.slice(0, 1).flatMap(({ indicators }) =>
+          indicators.slice(0, 2).map(({ text }) => text),
+        ),
+      ),
+    )
+    .filter((text) => text.length > 40);
+  if (samples.length < 15)
+    throw new Error(`Only ${samples.length} peacekeeping texts to check.`);
+  for (const file of files) {
+    const text = read(file);
+    for (const sample of samples)
+      if (
+        text.includes(sample) ||
+        text.includes(JSON.stringify(sample).slice(1, -1))
+      )
+        throw new Error(
+          `${relative(file)} has a peacekeeping indicator (${variant}): "${sample.slice(0, 60)}…"`,
+        );
+  }
+}
 
 if (!profile.orgResults) {
   // A sample of texts that only the organization results have: the first

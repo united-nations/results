@@ -220,3 +220,12 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 
 ### 7.3 Order of work
 1. P1–P3, P7 (small). 2. Map version M1–M7. 3. P6 lazy loading. 4. P4 search, P5 downloads. 5. Review screenshots, a code review, iterate.
+
+### 7.4 Review of round 2 (20 Dec 2026): decisions
+- Public export: a 404 route and `notFound()` still write files under `output: export`. The prune script removes the page, the per-profile download files and fails if peacekeeping text is left in a public build. Static params are never empty.
+- History: close goes back when the panel was opened on this page (depth 1); otherwise replaceState. The Report-view picker uses replaceState. An unknown `?mission=` throws. Focus returns to the mission card on close.
+- P5 downloads through the catalogue; the separate CSV route goes.
+- Map: one frame from about 80° W to 55° E with Haiti in it (no edge marker); paths projected at build time and clipped to the frame (no 787 KB fetch); no country shading (Abyei, Golan, Kosovo, Western Sahara); labels are the targets, with hand-set offsets stored apart from the Open UN points; Levant labels stacked with leader lines; map hidden on phones; the SVG is an image with a label that points to the cards, which stay the keyboard list.
+- P4: one search record per mission, not per indicator.
+- P7: the featured file stores the first words of each indicator as a guard against renumbering, plus chosenBy and date; no copy-locking test.
+- P6 lazy loading: dropped (page is 88 KB gzipped).

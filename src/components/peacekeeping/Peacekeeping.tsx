@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useState } from "react";
-import { ArrowUpRight, ChevronRight, Download } from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import {
   PrototypeBar,
@@ -26,7 +26,6 @@ import { IndicatorSeries } from "./IndicatorSeries";
 import { FrameworkTable, hasActual } from "./FrameworkTable";
 import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
-import { withBasePath } from "@/lib/paths";
 import styles from "./peacekeeping.module.css";
 
 type View = "missions" | "report";
@@ -72,21 +71,48 @@ export function PeacekeepingPrototypeBar() {
 }
 
 /** The mission in the URL (?mission=minusca), for links and the panel.
- * Each open and close is a history entry (pushState, as the Results page
- * does), so Back closes the panel. Next.js syncs useSearchParams with
- * the native history calls. */
+ * `open` pushes a history entry (as the Results page does), so Back
+ * closes the panel; `close` goes back over that entry, or replaces the
+ * address when the panel came with the link. `select` (the Report-view
+ * picker) replaces the address: it chooses, it opens nothing. Next.js
+ * syncs useSearchParams with these native history calls. An unknown key
+ * throws (as the Results page does for ?result=). */
 function useMissionParam(missions: Mission[]) {
   const params = useSearchParams();
   const id = params.get("mission");
   const mission = missions.find((m) => m.id === id);
-  const set = useCallback((next: string | null) => {
+  if (id && !mission)
+    throw new Error(`No peacekeeping mission "${id}" (?mission=).`);
+  const go = useCallback((next: string | null, push: boolean) => {
     const url = new URL(window.location.href);
     if (next) url.searchParams.set("mission", next);
     else url.searchParams.delete("mission");
-    if (url.href !== window.location.href)
-      window.history.pushState(null, "", url);
+    if (url.href === window.location.href) return;
+    if (push) window.history.pushState({ pkPanel: 1 }, "", url);
+    else window.history.replaceState(window.history.state, "", url);
   }, []);
-  return [mission, set] as const;
+  const open = useCallback((next: string) => go(next, true), [go]);
+  const close = useCallback(() => {
+    if (window.history.state?.pkPanel === 1) window.history.back();
+    else go(null, false);
+  }, [go]);
+  const select = useCallback((next: string) => go(next, false), [go]);
+  return { mission, open, close, select };
+}
+
+/** Focus after the panel closes: the opener if it is still there (the
+ * SidePanel default), else the mission's card button (a panel opened by
+ * a link, the map or the search has no opener on the page). */
+function focusCard(id: string | undefined) {
+  return (event: Event) => {
+    const active = document.activeElement;
+    if (active && active !== document.body && active.isConnected) return;
+    const card = id && document.getElementById(`pk-open-${id}`);
+    if (card) {
+      event.preventDefault();
+      card.focus();
+    }
+  };
 }
 
 function LeadValue({ lead }: { lead: Lead }) {
@@ -203,6 +229,7 @@ function MissionCard({
           <button
             type="button"
             className={styles.stretched}
+            id={`pk-open-${mission.id}`}
             onClick={onOpen}
             aria-describedby={`pk-name-${mission.id}`}
           >
@@ -263,21 +290,26 @@ function MissionPanel({
   onClose: () => void;
 }) {
   const [showPlanned, setShowPlanned] = useState(false);
+  // The last mission stays in the panel while it closes (and names the
+  // card that gets the focus back).
+  const [shown, setShown] = useState(mission);
+  if (mission && mission !== shown) setShown(mission);
   return (
     <SidePanel
       open={!!mission}
       onOpenChange={(next) => !next && onClose()}
-      title={mission?.name ?? ""}
-      eyebrow={mission ? `${mission.acronym} · ${mission.place}` : ""}
+      onCloseAutoFocus={focusCard(shown?.id)}
+      title={shown?.name ?? ""}
+      eyebrow={shown ? `${shown.acronym} · ${shown.place}` : ""}
       color="var(--data-navy)"
-      share={mission ? { label: "Copy link to this mission" } : undefined}
+      share={shown ? { label: "Copy link to this mission" } : undefined}
     >
-      {mission && (
+      {shown && (
         <PanelSections>
-          {mission.leads.length > 0 && (
+          {shown.leads.length > 0 && (
             <PanelSection question="Which figures does the mission report first?">
               <ul className={styles.panelLeads}>
-                {mission.leads.map((lead) => (
+                {shown.leads.map((lead) => (
                   <li key={lead.indicator.id} className={styles.panelLead}>
                     <p className={styles.panelLeadLabel}>
                       {lead.short}
@@ -294,22 +326,22 @@ function MissionPanel({
                     <p className={styles.panelLeadFull}>
                       {lead.indicator.id} {lead.indicator.text}
                     </p>
-                    <SourceLine mission={mission} page={lead.indicator.page} />
+                    <SourceLine mission={shown} page={lead.indicator.page} />
                   </li>
                 ))}
               </ul>
             </PanelSection>
           )}
           <PanelSection
-            question={`What else does it measure? All ${indicatorCount(mission)} indicators`}
+            question={`What else does it measure? All ${indicatorCount(shown)} indicators`}
           >
             <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
-            {mission.components.length === 0 && (
+            {shown.components.length === 0 && (
               <p className={styles.noSeries}>
                 The report has no results framework for this cycle.
               </p>
             )}
-            {mission.components.map((c) => (
+            {shown.components.map((c) => (
               <details
                 key={`${c.number}-${c.name}`}
                 className={styles.disclosure}
@@ -324,24 +356,20 @@ function MissionPanel({
                     indicators
                   </span>
                 </summary>
-                <Framework
-                  mission={mission}
-                  only={c}
-                  showPlanned={showPlanned}
-                />
+                <Framework mission={shown} only={c} showPlanned={showPlanned} />
               </details>
             ))}
           </PanelSection>
-          {mission.implementation.length > 0 && (
+          {shown.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
-              <PanelReadMore length={mission.implementation.join(" ").length}>
-                {mission.implementation.slice(0, 3).map((p) => (
+              <PanelReadMore length={shown.implementation.join(" ").length}>
+                {shown.implementation.slice(0, 3).map((p) => (
                   <p key={p.slice(0, 40)} className={styles.panelPara}>
                     {p}
                   </p>
                 ))}
               </PanelReadMore>
-              <SourceLine mission={mission} />
+              <SourceLine mission={shown} />
             </PanelSection>
           )}
         </PanelSections>
@@ -357,7 +385,7 @@ function MissionsView({
   missions: Mission[];
   highlights: Highlight[];
 }) {
-  const [open, setOpen] = useMissionParam(missions);
+  const panel = useMissionParam(missions);
   const operations = missions.filter((m) => m.kind === "mission");
   const offices = missions.filter((m) => m.kind === "support");
   return (
@@ -377,7 +405,7 @@ function MissionsView({
             <HighlightCard
               key={`${h.mission.id}-${h.lead.indicator.id}`}
               highlight={h}
-              onOpen={() => setOpen(h.mission.id)}
+              onOpen={() => panel.open(h.mission.id)}
             />
           ))}
         </ul>
@@ -392,7 +420,11 @@ function MissionsView({
         </p>
         <ul className={styles.cards}>
           {operations.map((m) => (
-            <MissionCard key={m.id} mission={m} onOpen={() => setOpen(m.id)} />
+            <MissionCard
+              key={m.id}
+              mission={m}
+              onOpen={() => panel.open(m.id)}
+            />
           ))}
         </ul>
       </section>
@@ -411,7 +443,8 @@ function MissionsView({
                 <button
                   type="button"
                   className={styles.stretched}
-                  onClick={() => setOpen(m.id)}
+                  id={`pk-open-${m.id}`}
+                  onClick={() => panel.open(m.id)}
                   aria-describedby={`pk-name-${m.id}`}
                 >
                   {m.acronym}
@@ -429,13 +462,13 @@ function MissionsView({
           ))}
         </ul>
       </section>
-      <MissionPanel mission={open} onClose={() => setOpen(null)} />
+      <MissionPanel mission={panel.mission} onClose={panel.close} />
     </>
   );
 }
 
 function ReportView({ missions }: { missions: Mission[] }) {
-  const [selected, setSelected] = useMissionParam(missions);
+  const { mission: selected, select } = useMissionParam(missions);
   const mission = selected ?? missions[0];
   const [showPlanned, setShowPlanned] = useState(false);
   const [showEmpty, setShowEmpty] = useState(false);
@@ -454,7 +487,7 @@ function ReportView({ missions }: { missions: Mission[] }) {
               styles.pick,
               m.id === mission.id && styles.pickActive,
             )}
-            onClick={() => setSelected(m.id)}
+            onClick={() => select(m.id)}
           >
             {m.acronym}
           </button>
@@ -546,17 +579,6 @@ export function Peacekeeping(props: {
           year&apos;s report, where the indicator has the same words. Where both
           are the same, the 2024/25 figure may be a plan, not a measured result:
           the reports do not say.
-        </p>
-        <p>
-          <a
-            className={styles.download}
-            href={withBasePath("/data/peacekeeping-indicators-2026-27.csv")}
-            download
-          >
-            <Download aria-hidden />
-            All indicators as CSV
-          </a>{" "}
-          (one row per indicator and year, with the page in the report)
         </p>
       </aside>
     </div>

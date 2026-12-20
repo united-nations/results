@@ -30,6 +30,13 @@ export const downloadSets = {
     title: "UN country teams",
     rows: "countries",
   },
+  /** Preview profiles only (SHOW_PREVIEW): the build removes its files
+   * from the public profile (scripts/prune-site-variant.mjs). */
+  peacekeeping: {
+    stem: "un-peacekeeping-indicators-2026-27",
+    title: "UN peacekeeping mission indicators",
+    rows: "values",
+  },
 } as const;
 
 export type DownloadSetId = keyof typeof downloadSets;

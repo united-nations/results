@@ -45,6 +45,8 @@ const contents: Record<
     `${n(rows.organizations)} organizations with their annual reports, strategic plans and results frameworks.`,
   "system-organization-results": (rows) =>
     `${n(rows.organizations)} organizations with their annual reports, and ${n(rows.results)} results from their 2025 annual reports, with the figures of each result.`,
+  peacekeeping: (rows) =>
+    `${n(rows.indicators)} indicators of ${n(rows.missions)} peacekeeping missions and support offices, with ${n(rows.values)} figures for 2022/23 to 2026/27, each with its page in the budget report.`,
   "country-teams": (rows) =>
     // Evaluations: extended only (SHOW_PREVIEW), as on the page. The one
     // manifest is written in the extended profile.
