@@ -20,6 +20,9 @@ export const programmeBudgetUrl =
   "https://www.un.org/en/ga/fifth/81/ppb2027.shtml";
 const ceb = "https://unsceb.org/financial-statistics";
 const uninfo = "https://uninfo.org/";
+/** The Fifth Committee page of the session with the peacekeeping budget
+ * reports for 2026/27 (the same link as on Open UN). */
+const peacekeepingSession = "https://www.un.org/en/ga/fifth/80/main80.shtml";
 
 export const pageTitles: Readonly<Record<string, PageTitle>> = {
   "/secretariat/results/": {
@@ -47,6 +50,17 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
           proposed programme budget
         </SourceLink>
         .
+      </>
+    ),
+  },
+  "/secretariat/peacekeeping/": {
+    title: "What do UN peacekeeping missions report?",
+    lead: (
+      <>
+        Each mission sets out what it works for and how it measures it, with
+        figures for the last three years, in its{" "}
+        <SourceLink href={peacekeepingSession}>budget report</SourceLink>.
+        Here are those figures, mission by mission.
       </>
     ),
   },

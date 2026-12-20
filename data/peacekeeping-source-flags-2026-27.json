@@ -1,0 +1,9 @@
+{
+  "note": "Cells that look wrong in the printed report. Nothing here changes a value: the site shows the printed value with this note. A correction needs a citation to the same or a later official document (owner rule); none is made yet.",
+  "flags": [
+    { "mission": "unmiss", "indicator": "3.2.2", "periods": ["2024/25", "2026/27"], "printed": "999", "note": "999 looks like a placeholder, not a count." },
+    { "mission": "unmik", "indicator": "2.1.1", "periods": ["2025/26", "2026/27"], "printed": "≥ 44 / ≤ 41", "note": "Printed without 'per cent'; '≤ 41' for women staff is probably meant as '≥'." },
+    { "mission": "unficyp", "indicator": "1.1.2", "periods": ["2024/25"], "printed": "2,000", "note": "A round number equal to the planning figure; it may be a planning figure, not an actual." },
+    { "mission": "minusca", "indicator": "2.1.16", "periods": ["2024/25"], "printed": "4,037", "note": "Low for all refugees and internally displaced persons in the country; a unit (thousands?) may be missing." }
+  ]
+}

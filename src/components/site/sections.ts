@@ -3,9 +3,10 @@ import {
   Globe2,
   ListChecks,
   BadgeCheck,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
+import { SHOW_ORG_RESULTS, SHOW_PREVIEW } from "@/lib/site-variant";
 
 export type SubSection = {
   href: string;
@@ -47,6 +48,17 @@ export const siteSections: readonly SiteSection[] = [
         icon: ListChecks,
         carry: ["about"],
       },
+      // In review: extended profile only (branch peacekeeping/explore).
+      ...(SHOW_PREVIEW
+        ? [
+            {
+              href: "/secretariat/peacekeeping/",
+              label: "Peacekeeping",
+              description: "What the missions report",
+              icon: ShieldCheck,
+            },
+          ]
+        : []),
     ],
   },
   {

@@ -1,0 +1,477 @@
+/* Peacekeeping page: white cards on the warm page band, UN blue for
+   interaction, navy data ink (look/tokens.css). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sectionLead {
+  max-width: 48rem;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---- Highlights ------------------------------------------------------ */
+
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.highlight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1.125rem;
+  text-align: left;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-card);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+.highlight:hover,
+.cardButton:hover,
+.office:hover {
+  box-shadow: var(--shadow-lift);
+}
+.highlight:focus-visible,
+.cardButton:focus-visible,
+.office:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.highlightMission {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.highlightNumber {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--data-navy);
+  font-variant-numeric: tabular-nums;
+}
+.highlightLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.highlightFoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.trend {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+/* ---- Mission cards --------------------------------------------------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+}
+
+.cardButton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1.125rem 1.25rem 1rem;
+  text-align: left;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-card);
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.cardAcronym {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-un-blue-text);
+}
+.cardPlace {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+.cardName {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.leads {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.25rem;
+}
+.lead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.625rem;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.leadText {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.leadFigure {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: 0.625rem;
+}
+.leadValue {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--data-navy);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A printed text value ("1,917 air and 4,019 ground violations") wraps
+   under the label instead of being cut. */
+.leadValueText {
+  max-width: 10rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: right;
+}
+
+.contextChip {
+  display: inline-block;
+  margin-inline-start: 0.375rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  border-radius: var(--radius-chip);
+  vertical-align: 0.0625rem;
+}
+
+.cardMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--link);
+}
+.cardMore svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---- Support offices ------------------------------------------------- */
+
+.offices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+.office {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.875rem 1rem;
+  text-align: left;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-card);
+}
+.officeName {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* ---- Bars ------------------------------------------------------------ */
+
+.bars {
+  flex-shrink: 0;
+  margin: 0;
+}
+.bar {
+  fill: var(--data-navy-45);
+}
+.barLatest {
+  fill: var(--data-navy);
+}
+.barTick {
+  font-size: 10px;
+  fill: var(--muted-foreground);
+}
+
+/* ---- Framework ------------------------------------------------------- */
+
+.framework {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.component {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.componentTitle {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.accomplishment {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.accomplishmentText {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.number {
+  font-weight: 400;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.indicators {
+  display: flex;
+  flex-direction: column;
+}
+.indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.indicatorHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.indicatorText {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  max-width: 44rem;
+}
+
+.series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+}
+.seriesCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 5.5rem;
+  max-width: 16rem;
+}
+.seriesCell dt {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.seriesCell dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.seriesPlanned dd {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.seriesKind {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.noSeries {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.flagIcon {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-start: 0.25rem;
+  color: var(--color-un-red-text);
+  vertical-align: -0.0625rem;
+}
+.flagNote {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.pageLink,
+.reportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  width: fit-content;
+  font-size: 0.8125rem;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pageLink svg,
+.reportLink svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.reportLink {
+  font-size: 0.875rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-un-blue);
+}
+
+.panelPara + .panelPara {
+  margin-top: 0.75rem;
+}
+
+/* ---- Report view ----------------------------------------------------- */
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.pick {
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 999px;
+}
+.pick:hover {
+  border-color: var(--color-un-blue);
+}
+.pickActive {
+  color: white;
+  background: var(--color-un-blue-text);
+  border-color: var(--color-un-blue-text);
+}
+.reportHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  background: white;
+  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-card);
+}
+.supportTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.supportTable th,
+.supportTable td {
+  padding: 0.5rem 0.75rem;
+  text-align: right;
+  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.supportTable thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  vertical-align: bottom;
+  color: var(--muted-foreground);
+}
+.supportTable th:first-child {
+  text-align: left;
+}
+.supportTable tbody th {
+  font-weight: 600;
+}
+.muted {
+  color: var(--muted-foreground);
+}
+
+/* ---- About ----------------------------------------------------------- */
+
+.about {
+  max-width: 48rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  border-radius: var(--radius-card);
+}
+.aboutTitle {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+}

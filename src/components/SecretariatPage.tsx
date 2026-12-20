@@ -11,7 +11,7 @@ export function SecretariatPage({
   downloads,
 }: {
   children: ReactNode;
-  activeView?: "results" | "deliverables";
+  activeView?: "results" | "deliverables" | "peacekeeping";
   topBar?: ReactNode;
   /** The "Download data" pill (DataDownloads), above "Further resources". */
   downloads?: ReactNode;
