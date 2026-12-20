@@ -713,3 +713,17 @@
   width: 0.75rem;
   height: 0.75rem;
 }
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.download svg {
+  width: 1rem;
+  height: 1rem;
+}

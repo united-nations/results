@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useState } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Download } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   PrototypeBar,
@@ -26,6 +26,7 @@ import { IndicatorSeries } from "./IndicatorSeries";
 import { FrameworkTable, hasActual } from "./FrameworkTable";
 import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
+import { withBasePath } from "@/lib/paths";
 import styles from "./peacekeeping.module.css";
 
 type View = "missions" | "report";
@@ -538,6 +539,23 @@ export function Peacekeeping(props: {
           and 2026/27 are the assumptions of the budget, not goals: for
           violations or casualties they are estimates, not aims. Figures of
           different missions measure different things and do not add up.
+        </p>
+        <p>
+          Under each 2024/25 figure is the planning figure for 2024/25 from last
+          year&apos;s report, where the indicator has the same words. Where both
+          are the same, the 2024/25 figure may be a plan, not a measured result:
+          the reports do not say.
+        </p>
+        <p>
+          <a
+            className={styles.download}
+            href={withBasePath("/data/peacekeeping-indicators-2026-27.csv")}
+            download
+          >
+            <Download aria-hidden />
+            All indicators as CSV
+          </a>{" "}
+          (one row per indicator and year, with the page in the report)
         </p>
       </aside>
     </div>
