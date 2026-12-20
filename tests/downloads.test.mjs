@@ -184,6 +184,10 @@ test("keys are unique and every foreign key resolves", () => {
     resolves(id, main, "officeId", offices);
     resolves(id, main, "subprogrammeId", programmes);
   }
+  const missions = unique("peacekeeping", "missions", "mission");
+  const indicators = unique("peacekeeping", "indicators", "indicator");
+  resolves("peacekeeping", "indicators", "mission", missions);
+  resolves("peacekeeping", "values", "indicator", indicators);
   const results = unique("secretariat-results", "results", "resultId");
   resolves("secretariat-results", "measures", "resultId", results);
   resolves("secretariat-results", "figureData", "resultId", results);

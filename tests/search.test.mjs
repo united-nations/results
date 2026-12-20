@@ -398,11 +398,10 @@ test("the pages react to a key set on the same page (popstate)", () => {
     source("src/components/variants/shared/sentence/url-state.ts"),
     /addEventListener\("popstate"/,
   );
-  // ?mission= follows the URL (useSearchParams, which Next.js syncs with
-  // pushState and popstate).
+  // ?mission= follows the URL (useUrlSearch: popstate and url changes).
   assert.match(
     source("src/components/peacekeeping/Peacekeeping.tsx"),
-    /useSearchParams\(\)/,
+    /useUrlSearch\(\)/,
   );
 });
 

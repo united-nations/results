@@ -1,8 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import {
   PrototypeBar,
   useVariantSelection,
@@ -28,6 +27,11 @@ import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
 import { PeacekeepingMap } from "./PeacekeepingMap";
 import type { PeacekeepingMapData } from "@/lib/peacekeeping-map";
+import {
+  customHistoryState,
+  updateUrlParams,
+  useUrlSearch,
+} from "@/components/variants/shared/sentence/url-state";
 import styles from "./peacekeeping.module.css";
 
 type View = "missions" | "map" | "report";
@@ -79,49 +83,102 @@ export function PeacekeepingPrototypeBar() {
   );
 }
 
-/** The mission in the URL (?mission=minusca), for links and the panel.
- * `open` pushes a history entry (as the Results page does), so Back
- * closes the panel; `close` goes back over that entry, or replaces the
- * address when the panel came with the link. `select` (the Report-view
- * picker) replaces the address: it chooses, it opens nothing. Next.js
- * syncs useSearchParams with these native history calls. An unknown key
- * throws (as the Results page does for ?result=). */
+/** The mission in the URL (?mission=minusca), for links and the panel,
+ * with the URL helpers of the Results page (url-state.ts): `open` pushes
+ * a history entry, so Back closes the panel; `close` goes back over that
+ * entry (once: a second close before the popstate is ignored), or
+ * replaces the address when the panel came with a link or the search;
+ * `select` (the Report-view picker) replaces the address. The key is read
+ * from location.search (useUrlSearch), not from Next.js, whose fast path
+ * for replaceState does not update useSearchParams. A link to a mission
+ * that is not on the page clears the key and shows a notice (as the
+ * Results page does for an old ?result=). */
 function useMissionParam(missions: Mission[]) {
-  const params = useSearchParams();
-  const id = params.get("mission");
+  const search = useUrlSearch();
+  const id = new URLSearchParams(search).get("mission");
   const mission = missions.find((m) => m.id === id);
-  if (id && !mission)
-    throw new Error(`No peacekeeping mission "${id}" (?mission=).`);
-  const go = useCallback((next: string | null, push: boolean) => {
-    const url = new URL(window.location.href);
-    if (next) url.searchParams.set("mission", next);
-    else url.searchParams.delete("mission");
-    if (url.href === window.location.href) return;
-    if (push) window.history.pushState({ pkPanel: 1 }, "", url);
-    else window.history.replaceState(window.history.state, "", url);
+  const [unknown, setUnknown] = useState<string | null>(null);
+  const pending = useRef(0);
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (id && !mission) {
+      updateUrlParams({ mission: null });
+      // The notice names the key the link had (the URL no longer has it).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setUnknown(id);
+    }
+  }, [id, mission]);
+  useEffect(() => {
+    const done = () => {
+      pending.current = 0;
+    };
+    window.addEventListener("popstate", done);
+    return () => window.removeEventListener("popstate", done);
   }, []);
-  const open = useCallback((next: string) => go(next, true), [go]);
+  const open = useCallback((next: string) => {
+    const active = document.activeElement;
+    opener.current =
+      active instanceof HTMLElement && active !== document.body ? active : null;
+    setUnknown(null);
+    updateUrlParams({ mission: next }, { push: true, state: { pkPanel: 1 } });
+  }, []);
   const close = useCallback(() => {
-    if (window.history.state?.pkPanel === 1) window.history.back();
-    else go(null, false);
-  }, [go]);
-  const select = useCallback((next: string) => go(next, false), [go]);
-  return { mission, open, close, select };
+    if (pending.current && performance.now() - pending.current < 1000) return;
+    if (customHistoryState().pkPanel === 1) {
+      pending.current = performance.now();
+      window.history.back();
+    } else updateUrlParams({ mission: null });
+  }, []);
+  const select = useCallback((next: string) => {
+    setUnknown(null);
+    updateUrlParams({ mission: next });
+  }, []);
+  return {
+    mission,
+    unknown,
+    dismissUnknown: () => setUnknown(null),
+    open,
+    close,
+    select,
+    opener,
+  };
 }
 
-/** Focus after the panel closes: the opener if it is still there (the
- * SidePanel default), else the mission's card button (a panel opened by
- * a link, the map or the search has no opener on the page). */
-function focusCard(id: string | undefined) {
+/** Focus after the panel closes: the element that opened it, else the
+ * mission's card button (a panel opened by a link or the search has no
+ * opener on the page). Radix calls this after the panel is gone. */
+function returnFocus(
+  opener: { current: HTMLElement | null },
+  id: string | undefined,
+) {
   return (event: Event) => {
-    const active = document.activeElement;
-    if (active && active !== document.body && active.isConnected) return;
-    const card = id && document.getElementById(`pk-open-${id}`);
-    if (card) {
+    const target =
+      (opener.current?.isConnected && opener.current) ||
+      (id && document.getElementById(`pk-open-${id}`));
+    opener.current = null;
+    if (target) {
       event.preventDefault();
-      card.focus();
+      target.focus();
     }
   };
+}
+
+function UnknownMission({
+  id,
+  onDismiss,
+}: {
+  id: string;
+  onDismiss: () => void;
+}) {
+  return (
+    <p role="status" className={styles.unknown}>
+      The link named the mission “{id}”, which is not on this page. Choose a
+      mission below.{" "}
+      <button type="button" onClick={onDismiss}>
+        Close
+      </button>
+    </p>
+  );
 }
 
 function LeadValue({ lead }: { lead: Lead }) {
@@ -294,9 +351,11 @@ function PlannedToggle({
 function MissionPanel({
   mission,
   onClose,
+  opener,
 }: {
   mission: Mission | undefined;
   onClose: () => void;
+  opener: { current: HTMLElement | null };
 }) {
   const [showPlanned, setShowPlanned] = useState(false);
   // The last mission stays in the panel while it closes (and names the
@@ -307,7 +366,7 @@ function MissionPanel({
     <SidePanel
       open={!!mission}
       onOpenChange={(next) => !next && onClose()}
-      onCloseAutoFocus={focusCard(shown?.id)}
+      onCloseAutoFocus={returnFocus(opener, shown?.id)}
       title={shown?.name ?? ""}
       eyebrow={shown ? `${shown.acronym} · ${shown.place}` : ""}
       color="var(--data-navy)"
@@ -402,6 +461,9 @@ function MissionsView({
   const offices = missions.filter((m) => m.kind === "support");
   return (
     <>
+      {panel.unknown && (
+        <UnknownMission id={panel.unknown} onDismiss={panel.dismissUnknown} />
+      )}
       {map ? (
         <PeacekeepingMap
           map={map}
@@ -483,13 +545,22 @@ function MissionsView({
           ))}
         </ul>
       </section>
-      <MissionPanel mission={panel.mission} onClose={panel.close} />
+      <MissionPanel
+        mission={panel.mission}
+        onClose={panel.close}
+        opener={panel.opener}
+      />
     </>
   );
 }
 
 function ReportView({ missions }: { missions: Mission[] }) {
-  const { mission: selected, select } = useMissionParam(missions);
+  const {
+    mission: selected,
+    select,
+    unknown,
+    dismissUnknown,
+  } = useMissionParam(missions);
   const mission = selected ?? missions[0];
   const [showPlanned, setShowPlanned] = useState(false);
   const [showEmpty, setShowEmpty] = useState(false);
@@ -498,6 +569,7 @@ function ReportView({ missions }: { missions: Mission[] }) {
     .filter((i) => !hasActual(i)).length;
   return (
     <>
+      {unknown && <UnknownMission id={unknown} onDismiss={dismissUnknown} />}
       <nav className={styles.picker} aria-label="Mission">
         {missions.map((m) => (
           <button

@@ -20,13 +20,19 @@ export function peacekeepingSet(): DownloadSet {
   const missionRows: Row[] = [];
   const indicatorRows: Row[] = [];
   const valueRows: Row[] = [];
+  const seen = new Set<string>();
   for (const m of missions) {
     let count = 0;
     for (const c of m.components)
       for (const a of c.accomplishments)
         for (const i of a.indicators) {
           count++;
-          const key = `${m.acronym} ${i.id}`;
+          // One report prints a number twice (RSCE 11.1.2): the second
+          // gets "(2)" in the key, the number stays as printed.
+          let key = `${m.acronym} ${i.id}`;
+          for (let n = 2; seen.has(key); n++)
+            key = `${m.acronym} ${i.id} (${n})`;
+          seen.add(key);
           indicatorRows.push({
             indicator: key,
             mission: m.acronym,
@@ -100,7 +106,7 @@ export function peacekeepingSet(): DownloadSet {
             "indicator",
             "Indicator",
             "id",
-            "Mission acronym and indicator number",
+            "Mission acronym and indicator number; (2) where the report prints a number twice",
           ),
           column("mission", "Mission", "text", "Acronym"),
           column("number", "Number", "text", "Indicator number in the report"),
@@ -146,7 +152,7 @@ export function peacekeepingSet(): DownloadSet {
             "indicator",
             "Indicator",
             "id",
-            "Mission acronym and indicator number",
+            "Mission acronym and indicator number; (2) where the report prints a number twice",
           ),
           column("mission", "Mission", "text", "Acronym"),
           column("number", "Number", "text", "Indicator number in the report"),
@@ -188,7 +194,7 @@ export function peacekeepingSet(): DownloadSet {
             "sameAsPriorPlan",
             "2024/25 same as last year's plan",
             "text",
-            "true where the printed 2024/25 figure equals last year's planning figure",
+            "Yes where the printed 2024/25 figure equals last year's planning figure",
           ),
           column(
             "sourceFlag",

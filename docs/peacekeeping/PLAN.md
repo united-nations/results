@@ -225,7 +225,14 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 - Public export: a 404 route and `notFound()` still write files under `output: export`. The prune script removes the page, the per-profile download files and fails if peacekeeping text is left in a public build. Static params are never empty.
 - History: close goes back when the panel was opened on this page (depth 1); otherwise replaceState. The Report-view picker uses replaceState. An unknown `?mission=` throws. Focus returns to the mission card on close.
 - P5 downloads through the catalogue; the separate CSV route goes.
-- Map: one frame from about 80° W to 55° E with Haiti in it (no edge marker); paths projected at build time and clipped to the frame (no 787 KB fetch); no country shading (Abyei, Golan, Kosovo, Western Sahara); labels are the targets, with hand-set offsets stored apart from the Open UN points; Levant labels stacked with leader lines; map hidden on phones; the SVG is an image with a label that points to the cards, which stay the keyboard list.
+- Map: the review proposed one wide frame with Haiti in it; on screen that frame was more than half empty ocean, so the main frame is 18° W–56° E and Haiti (UNSOH) is a small labelled inset in the Atlantic (no edge marker); paths projected at build time and clipped to the frame (no 787 KB fetch); no country shading (Abyei, Golan, Kosovo, Western Sahara); labels are the targets, with hand-set offsets stored apart from the Open UN points; Levant labels stacked with leader lines; map hidden on phones; the SVG is an image with a label that points to the cards, which stay the keyboard list.
 - P4: one search record per mission, not per indicator.
 - P7: the featured file stores the first words of each indicator as a guard against renumbering, plus chosenBy and date; no copy-locking test.
 - P6 lazy loading: dropped (page is 88 KB gzipped).
+
+### 7.5 Code review of round 2 (20 Dec 2026): fixed
+- Next.js's fast path for replaceState does not update useSearchParams, so a panel opened by a link could not close. The page now reads `?mission=` with the Results page's URL helpers (useUrlSearch, updateUrlParams).
+- A second close before the popstate is ignored; focus returns to the opener, else to the card.
+- An unknown `?mission=` no longer breaks the page: the key is cleared and a notice names it (as the Results page does for an old `?result=`).
+- Map: separate hit areas for label and dot (UNDOF's box covered UNIFIL); the tooltip flips below near the top and stays inside the frame; clip id from the mission key.
+- Search opens the panel as a panel (focus); download keys are unique (RSCE prints 11.1.2 twice) and a test checks the keys.

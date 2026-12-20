@@ -37,8 +37,8 @@ export function PeacekeepingMap({
         >
           <path d={map.land} className={styles.mapLand} />
           {map.insets.map((inset) => (
-            <g key={inset.title}>
-              <clipPath id={`pk-inset-${inset.title}`}>
+            <g key={inset.id}>
+              <clipPath id={`pk-inset-${inset.id}`}>
                 <rect
                   x={inset.x}
                   y={inset.y}
@@ -55,7 +55,7 @@ export function PeacekeepingMap({
               />
               <path
                 d={inset.land}
-                clipPath={`url(#pk-inset-${inset.title})`}
+                clipPath={`url(#pk-inset-${inset.id})`}
                 className={styles.mapLand}
               />
               <text
@@ -107,6 +107,9 @@ export function PeacekeepingMap({
   );
 }
 
+/** About the width of an acronym label (13 px, semibold). */
+const labelWidth = (text: string) => text.length * 9;
+
 function MapMark({
   point: p,
   acronym,
@@ -154,14 +157,16 @@ function MapMark({
       >
         {acronym}
       </text>
-      {/* A larger invisible target over the label and the dot. */}
+      {/* Invisible targets: the label box and a small circle at the dot,
+          not one box over both (UNDOF's would cover UNIFIL). */}
       <rect
-        x={Math.min(p.x, p.label.anchor === "start" ? lx : lx - 52) - 8}
-        y={Math.min(p.y, ly) - 10}
-        width={Math.abs(lx - p.x) + 68}
-        height={Math.abs(ly - p.y) + 20}
+        x={p.label.anchor === "start" ? lx - 2 : lx - labelWidth(acronym) - 2}
+        y={ly - 10}
+        width={labelWidth(acronym) + 4}
+        height={20}
         className={styles.mapHit}
       />
+      <circle cx={p.x} cy={p.y} r={7} className={styles.mapHit} />
     </g>
   );
 }
@@ -184,8 +189,11 @@ function MapTip({
   return (
     <div
       className={styles.mapTip}
+      // Below the point near the top edge; kept inside the frame at the
+      // sides (the frame clips).
+      data-below={point.y < map.height * 0.2 || undefined}
       style={{
-        left: `${(point.x / map.width) * 100}%`,
+        left: `${Math.min(88, Math.max(12, (point.x / map.width) * 100))}%`,
         top: `${(point.y / map.height) * 100}%`,
       }}
       aria-hidden

@@ -29,6 +29,8 @@ export type MapPoint = {
 /** A small map for a mission outside the main frame (UNSOH in Haiti),
  * at its own scale, drawn in a box of the main map. */
 export type MapInset = {
+  /** The mission key (used in the SVG clip id). */
+  id: string;
   title: string;
   x: number;
   y: number;
@@ -151,7 +153,8 @@ export function peacekeepingMap(missionIds: string[]): PeacekeepingMapData {
     width: WIDTH,
     height,
     land: main.land,
-    insets: [...insets.values()].map(({ layout, frame }) => ({
+    insets: [...insets.entries()].map(([id, { layout, frame }]) => ({
+      id,
       title: layout.title,
       x: layout.x,
       y: layout.y,

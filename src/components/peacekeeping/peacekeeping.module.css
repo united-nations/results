@@ -841,3 +841,20 @@
   font-size: 12px;
   fill: var(--muted-foreground);
 }
+
+.unknown {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--muted, #f6f6f6);
+  font-size: 0.875rem;
+}
+.unknown button {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mapTip[data-below] {
+  transform: translate(-50%, 14px);
+}

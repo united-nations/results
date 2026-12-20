@@ -108,7 +108,9 @@ function keysToClear(path: string, key: string): readonly string[] {
  * the inline versions) open none: focus goes back to the search button. */
 function opensPanel(target: IndexTarget, samePage: boolean) {
   const key = target[1];
-  if (["result", "programme", "office", "section", "org"].includes(key))
+  if (
+    ["result", "programme", "office", "section", "org", "mission"].includes(key)
+  )
     return true;
   if (key !== "country") return false;
   // Country teams: the side panel is the default version (?view=).
