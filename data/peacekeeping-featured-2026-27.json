@@ -34,7 +34,7 @@
       { "indicator": "1.1.1", "role": "context", "short": "Air and ground violations across the Blue Line", "reason": "Two printed numbers per year; shown as text." }
     ],
     "undof": [
-      { "indicator": "1.1.1", "role": "result", "direction": "down", "short": "Maintenance of the separation of forces (count; the plan is 'no letters of protest')", "reason": "The only quantified political indicator of the Force." },
+      { "indicator": "1.1.1", "role": "result", "direction": "down", "short": "Letters of protest about the separation of forces", "reason": "The only counted political indicator of the Force. The report names no unit for 2022/23–2024/25; its planning figure is 'no letters of protest', so the counts are read as letters of protest." },
       { "indicator": "1.2.1", "role": "result", "direction": "down", "short": "UNDOF personnel injured or killed by mines", "reason": "Printed as words: 'no casualties'." }
     ],
     "unficyp": [

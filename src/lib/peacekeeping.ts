@@ -90,6 +90,7 @@ export function indicatorCount(mission: Mission, kind?: Component["kind"]) {
 export function printed(entry: Pick<SeriesEntry, "raw">) {
   return entry.raw
     .replace(/\s?per ?cent/gi, "%")
+    .replace(/\bm2\b/g, "m²")
     .replace(/^not applicable$/i, "Not applicable")
     .replace(/^n\/a$/i, "Not applicable")
     .replace(/^(data )?not available$/i, "Not available");

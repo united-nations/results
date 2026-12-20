@@ -5,21 +5,25 @@ import { IndicatorSeries } from "./IndicatorSeries";
 import { MiniBars } from "./MiniBars";
 import styles from "./peacekeeping.module.css";
 
+export function componentTitle(c: Mission["components"][number]) {
+  const name = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+  return c.number ? `Component ${c.number}: ${name}` : name;
+}
+
 /** A mission's results framework as the report prints it: component →
  * expected accomplishment → indicators, each with its figures and a link
  * to its page in the report. */
 export function Framework({
   mission,
   showPlanned,
-  includeSupport = true,
+  only,
 }: {
   mission: Mission;
   showPlanned: boolean;
-  includeSupport?: boolean;
+  /** One component only, without its heading (the panel's disclosures). */
+  only?: Mission["components"][number];
 }) {
-  const components = mission.components.filter(
-    (c) => includeSupport || c.kind !== "support",
-  );
+  const components = only ? [only] : mission.components;
   if (!components.length)
     return (
       <p className={styles.noSeries}>
@@ -30,10 +34,9 @@ export function Framework({
     <div className={styles.framework}>
       {components.map((c) => (
         <section key={`${c.number}-${c.name}`} className={styles.component}>
-          <h3 className={styles.componentTitle}>
-            {c.number ? `Component ${c.number}: ` : ""}
-            {c.name.charAt(0).toUpperCase() + c.name.slice(1)}
-          </h3>
+          {!only && (
+            <h3 className={styles.componentTitle}>{componentTitle(c)}</h3>
+          )}
           {c.accomplishments.map((a) => (
             <div key={a.id} className={styles.accomplishment}>
               <p className={styles.accomplishmentText}>

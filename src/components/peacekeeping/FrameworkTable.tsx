@@ -2,6 +2,7 @@ import { ArrowUpRight, TriangleAlert } from "lucide-react";
 import type { Indicator, Mission } from "@/lib/peacekeeping";
 import { printed, reportHref } from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
+import { componentTitle } from "./Framework";
 import { MiniBars } from "./MiniBars";
 import styles from "./peacekeeping.module.css";
 
@@ -49,6 +50,12 @@ export function FrameworkTable({
     );
   return (
     <div className={styles.framework}>
+      <p className={styles.key}>
+        – no figure in the report (“not applicable”) · * printed with ≥ or ≤ in
+        a past year, so it may be a target, not an actual figure ·{" "}
+        <TriangleAlert aria-hidden className={styles.flagIcon} /> see the note
+        under the indicator
+      </p>
       {mission.components.map((c) => {
         const accomplishments = c.accomplishments
           .map((a) => ({
@@ -66,12 +73,17 @@ export function FrameworkTable({
         );
         return (
           <section key={`${c.number}-${c.name}`} className={styles.component}>
-            <h3 className={styles.componentTitle}>
-              {c.number ? `Component ${c.number}: ` : ""}
-              {c.name.charAt(0).toUpperCase() + c.name.slice(1)}
-            </h3>
+            <h3 className={styles.componentTitle}>{componentTitle(c)}</h3>
             <div className={styles.tableWrap}>
               <table className={styles.frameworkTable}>
+                <caption className="sr-only">{componentTitle(c)}</caption>
+                <colgroup>
+                  <col className={styles.colIndicator} />
+                  {periods.map((p) => (
+                    <col key={p} className={styles.colYear} />
+                  ))}
+                  <col className={styles.colTrend} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th scope="col">Indicator</th>
@@ -140,7 +152,7 @@ export function FrameworkTable({
                                   className={styles.na}
                                   title="Not applicable"
                                 >
-                                  n/a
+                                  –
                                 </span>
                               ) : e ? (
                                 printed(e)

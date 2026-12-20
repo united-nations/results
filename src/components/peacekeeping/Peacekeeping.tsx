@@ -21,7 +21,8 @@ import {
   reportHref,
 } from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
-import { Framework } from "./Framework";
+import { Framework, componentTitle } from "./Framework";
+import { IndicatorSeries } from "./IndicatorSeries";
 import { FrameworkTable, hasActual } from "./FrameworkTable";
 import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
@@ -101,6 +102,17 @@ function LeadValue({ lead }: { lead: Lead }) {
   );
 }
 
+/** The aim as the report words it ("increase", "decrease", "zero"): a
+ * reading aid, not a verdict on the figure. */
+function Aim({ lead }: { lead: Lead }) {
+  if (!lead.direction) return null;
+  return (
+    <span className={styles.aim}>
+      Aim in the report: {lead.direction === "up" ? "higher" : "lower"}
+    </span>
+  );
+}
+
 function Trend({ lead }: { lead: Lead }) {
   const actual = lead.indicator.series.filter(
     (e) => e.kind === "actual" && typeof e.value === "number",
@@ -116,13 +128,22 @@ function Trend({ lead }: { lead: Lead }) {
 
 function RoleChip({ lead }: { lead: Lead }) {
   if (lead.role !== "context") return null;
+  return <span className={styles.contextChip}>Context</span>;
+}
+
+function SourceLine({ mission, page }: { mission: Mission; page?: number }) {
   return (
-    <span
-      className={styles.contextChip}
-      title="The situation in the country, which the mission does not control"
+    <a
+      className={styles.pageLink}
+      href={reportHref(mission, page)}
+      target="_blank"
+      rel="noreferrer"
     >
-      Context
-    </span>
+      {mission.symbol}
+      {page ? `, page ${page}` : ""}
+      <ArrowUpRight aria-hidden />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 
@@ -136,23 +157,30 @@ function HighlightCard({
   const { mission, lead } = highlight;
   const latest = latestActual(lead.indicator);
   return (
-    <li>
-      <button type="button" className={styles.highlight} onClick={onOpen}>
-        <span className={styles.highlightMission}>
-          {mission.acronym} · {mission.place}
+    <li className={styles.highlight}>
+      <span className={styles.highlightMission}>
+        {mission.acronym} · {mission.place}
+      </span>
+      <span className={styles.highlightNumber}>
+        {latest ? printed(latest) : "–"}
+      </span>
+      <h3 className={styles.highlightLabel}>
+        <button type="button" className={styles.stretched} onClick={onOpen}>
+          {lead.short}
+        </button>
+        <RoleChip lead={lead} />
+      </h3>
+      <Aim lead={lead} />
+      <span className={styles.highlightFoot}>
+        <span>
+          in {latest?.period}
+          <Trend lead={lead} />
         </span>
-        <span className={styles.highlightNumber}>
-          {latest ? printed(latest) : "–"}
-        </span>
-        <span className={styles.highlightLabel}>{lead.short}</span>
-        <span className={styles.highlightFoot}>
-          <span>
-            in {latest?.period}
-            <Trend lead={lead} />
-          </span>
-          <MiniBars indicator={lead.indicator} size="large" />
-        </span>
-      </button>
+        <MiniBars indicator={lead.indicator} size="large" />
+      </span>
+      <span className={styles.above}>
+        <SourceLine mission={mission} page={lead.indicator.page} />
+      </span>
     </li>
   );
 }
@@ -166,47 +194,42 @@ function MissionCard({
 }) {
   const total = indicatorCount(mission, "substantive");
   return (
-    <li className={styles.card}>
-      <button type="button" className={styles.cardButton} onClick={onOpen}>
-        <span className={styles.cardHead}>
-          <span className={styles.cardAcronym}>{mission.acronym}</span>
-          <span className={styles.cardPlace}>{mission.place}</span>
-        </span>
-        <span className={styles.cardName}>{mission.name}</span>
-        <span className={styles.leads}>
-          {mission.leads.map((lead) => (
-            <span key={lead.indicator.id} className={styles.lead}>
-              <span className={styles.leadText}>
-                {lead.short}
-                <RoleChip lead={lead} />
-              </span>
-              <span className={styles.leadFigure}>
-                <LeadValue lead={lead} />
-                <MiniBars indicator={lead.indicator} />
-              </span>
+    <li className={styles.cardButton}>
+      <span className={styles.cardHead}>
+        <h3 className={styles.cardAcronym}>
+          <button
+            type="button"
+            className={styles.stretched}
+            onClick={onOpen}
+            aria-describedby={`pk-name-${mission.id}`}
+          >
+            {mission.acronym}
+          </button>
+        </h3>
+        <span className={styles.cardPlace}>{mission.place}</span>
+      </span>
+      <span id={`pk-name-${mission.id}`} className={styles.cardName}>
+        {mission.name}
+      </span>
+      <span className={styles.leads}>
+        {mission.leads.map((lead) => (
+          <span key={lead.indicator.id} className={styles.lead}>
+            <span className={styles.leadText}>
+              {lead.short}
+              <RoleChip lead={lead} />
+              <Aim lead={lead} />
             </span>
-          ))}
-        </span>
-        <span className={styles.cardMore}>
-          All {total} indicators <ChevronRight aria-hidden />
-        </span>
-      </button>
+            <span className={styles.leadFigure}>
+              <LeadValue lead={lead} />
+              <MiniBars indicator={lead.indicator} />
+            </span>
+          </span>
+        ))}
+      </span>
+      <span className={styles.cardMore} aria-hidden>
+        All {total} indicators <ChevronRight />
+      </span>
     </li>
-  );
-}
-
-function ReportLink({ mission }: { mission: Mission }) {
-  return (
-    <a
-      className={styles.reportLink}
-      href={reportHref(mission)}
-      target="_blank"
-      rel="noreferrer"
-    >
-      Report {mission.symbol}
-      <ArrowUpRight aria-hidden />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
   );
 }
 
@@ -247,22 +270,74 @@ function MissionPanel({
     >
       {mission && (
         <PanelSections>
+          {mission.leads.length > 0 && (
+            <PanelSection question="Lead figures">
+              <ul className={styles.panelLeads}>
+                {mission.leads.map((lead) => (
+                  <li key={lead.indicator.id} className={styles.panelLead}>
+                    <p className={styles.panelLeadLabel}>
+                      {lead.short}
+                      <RoleChip lead={lead} />
+                    </p>
+                    <Aim lead={lead} />
+                    <div className={styles.panelLeadBody}>
+                      <IndicatorSeries
+                        indicator={lead.indicator}
+                        showPlanned={showPlanned}
+                      />
+                      <MiniBars indicator={lead.indicator} size="large" />
+                    </div>
+                    <p className={styles.panelLeadFull}>
+                      {lead.indicator.id} {lead.indicator.text}
+                    </p>
+                    <SourceLine mission={mission} page={lead.indicator.page} />
+                  </li>
+                ))}
+              </ul>
+            </PanelSection>
+          )}
+          <PanelSection question={`All ${indicatorCount(mission)} indicators`}>
+            <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
+            {mission.components.length === 0 && (
+              <p className={styles.noSeries}>
+                The report has no results framework for this cycle.
+              </p>
+            )}
+            {mission.components.map((c) => (
+              <details
+                key={`${c.number}-${c.name}`}
+                className={styles.disclosure}
+              >
+                <summary>
+                  {componentTitle(c)}
+                  <span className={styles.trend}>
+                    {c.accomplishments.reduce(
+                      (n, a) => n + a.indicators.length,
+                      0,
+                    )}{" "}
+                    indicators
+                  </span>
+                </summary>
+                <Framework
+                  mission={mission}
+                  only={c}
+                  showPlanned={showPlanned}
+                />
+              </details>
+            ))}
+          </PanelSection>
           {mission.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
-              <PanelReadMore length={mission.implementation[0].length}>
+              <PanelReadMore length={mission.implementation.join(" ").length}>
                 {mission.implementation.slice(0, 3).map((p) => (
                   <p key={p.slice(0, 40)} className={styles.panelPara}>
                     {p}
                   </p>
                 ))}
               </PanelReadMore>
-              <ReportLink mission={mission} />
+              <SourceLine mission={mission} />
             </PanelSection>
           )}
-          <PanelSection question="What does the mission measure?">
-            <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
-            <Framework mission={mission} showPlanned={showPlanned} />
-          </PanelSection>
         </PanelSections>
       )}
     </SidePanel>
@@ -283,8 +358,14 @@ function MissionsView({
     <>
       <section aria-labelledby="pk-highlights" className={styles.band}>
         <h2 id="pk-highlights" className={styles.sectionTitle}>
-          Selected figures for 2024/25
+          Six figures from the reports, 2024/25
         </h2>
+        <p className={styles.sectionLead}>
+          Chosen to show the range of the missions&apos; work; not a ranking.
+          <a href="#pk-missions" className={styles.jump}>
+            Go to all missions
+          </a>
+        </p>
         <ul className={styles.highlights}>
           {highlights.map((h) => (
             <HighlightCard
@@ -299,6 +380,10 @@ function MissionsView({
         <h2 id="pk-missions" className={styles.sectionTitle}>
           Peacekeeping missions
         </h2>
+        <p className={styles.sectionLead}>
+          Lead figures of each mission, actual 2022/23 to 2024/25. Context: the
+          situation in the country, which the mission does not control.
+        </p>
         <ul className={styles.cards}>
           {operations.map((m) => (
             <MissionCard key={m.id} mission={m} onOpen={() => setOpen(m.id)} />
@@ -311,24 +396,29 @@ function MissionsView({
         </h2>
         <p className={styles.sectionLead}>
           They serve the missions and other UN operations. Their indicators
-          measure services: delivery times, satisfaction, availability.
+          measure services only: delivery times, satisfaction, availability.
         </p>
         <ul className={styles.offices}>
           {offices.map((m) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                className={styles.office}
-                onClick={() => setOpen(m.id)}
-              >
-                <span className={styles.cardAcronym}>{m.acronym}</span>
-                <span className={styles.officeName}>{m.name}</span>
-                <span className={styles.trend}>
-                  {indicatorCount(m)
-                    ? `${indicatorCount(m)} indicators`
-                    : "No results framework yet"}
-                </span>
-              </button>
+            <li key={m.id} className={styles.office}>
+              <h3 className={styles.cardAcronym}>
+                <button
+                  type="button"
+                  className={styles.stretched}
+                  onClick={() => setOpen(m.id)}
+                  aria-describedby={`pk-name-${m.id}`}
+                >
+                  {m.acronym}
+                </button>
+              </h3>
+              <span id={`pk-name-${m.id}`} className={styles.officeName}>
+                {m.name}
+              </span>
+              <span className={styles.trend}>
+                {indicatorCount(m)
+                  ? `${indicatorCount(m)} indicators`
+                  : "No results framework in this report"}
+              </span>
             </li>
           ))}
         </ul>
@@ -348,13 +438,12 @@ function ReportView({ missions }: { missions: Mission[] }) {
     .filter((i) => !hasActual(i)).length;
   return (
     <>
-      <div className={styles.picker} role="tablist" aria-label="Mission">
+      <nav className={styles.picker} aria-label="Mission">
         {missions.map((m) => (
           <button
             key={m.id}
             type="button"
-            role="tab"
-            aria-selected={m.id === mission.id}
+            aria-pressed={m.id === mission.id}
             className={cn(
               styles.pick,
               m.id === mission.id && styles.pickActive,
@@ -364,14 +453,14 @@ function ReportView({ missions }: { missions: Mission[] }) {
             {m.acronym}
           </button>
         ))}
-      </div>
+      </nav>
       <section className={styles.reportHead} aria-labelledby="pk-report-title">
         <h2 id="pk-report-title" className={styles.sectionTitle}>
           {mission.name}
         </h2>
         <p className={styles.sectionLead}>
           {mission.place} · {indicatorCount(mission)} indicators ·{" "}
-          <ReportLink mission={mission} />
+          <SourceLine mission={mission} />
         </p>
         <div className={styles.toggles}>
           <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
@@ -427,6 +516,12 @@ export function Peacekeeping(props: {
 }) {
   return (
     <div className={styles.page}>
+      <p className={styles.note}>
+        The missions report these figures themselves; no one audits them.
+        Planning figures for 2025/26 and 2026/27 are what the budget assumes,
+        not goals. Figures from different missions measure different things: do
+        not add or compare them.
+      </p>
       <Suspense>
         <Content {...props} />
       </Suspense>

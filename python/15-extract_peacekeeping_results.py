@@ -79,7 +79,7 @@ def url(symbol, page=None):
 
 
 def parse_value(raw):
-    text = raw.strip().rstrip(".;,").strip()
+    text = raw.strip().rstrip(".;,:").strip()
     # A closing parenthesis ends the value only where none opened in it:
     # "100 per cent (acted upon within 10 working days)" keeps its own.
     while text.endswith(")") and text.count(")") > text.count("("):
@@ -149,9 +149,17 @@ def parse_series(body):
     return name, series
 
 
-def chart_value(text, fmt):
-    """A chart cache value as the report prints it: fractions in a '0.0%'
-    format become per cent with that number of decimals."""
+def chart_value(text, fmt, label=None):
+    """A chart value as the report prints it. A hand-typed data label is
+    what the reader sees (Brindisi 1.2.1 prints "94%" over a 0.91 bar), so
+    it wins. Otherwise fractions in a '0.0%' format become per cent with
+    that number of decimals, and a '0.0' format rounds."""
+    if label and "[" not in label:  # "[VALUE]" is a field, not typed text
+        return re.sub(r"\s*%$", " per cent", label.strip())
+    if fmt and re.fullmatch(r"0(\.0+)?", fmt):
+        decimals = len(fmt.split(".")[1]) if "." in fmt else 0
+        num = round(float(text), decimals)
+        return str(int(num)) if decimals == 0 else f"{num:.{decimals}f}"
     if fmt and "%" in fmt:
         decimals = len(fmt.split(".")[1].rstrip("%")) if "." in fmt else 0
         pct = round(float(text) * 100, decimals)
@@ -169,10 +177,12 @@ def chart_series(chart):
         kind = s["name"].strip().casefold()
         if kind not in ("planned", "actual"):
             raise ValueError(f"unknown chart series {s['name']!r} in {chart['part']}")
-        for cat, val in zip(s["cat"], s["val"]):
+        labels = {int(k): v for k, v in s.get("labels", {}).items()}
+        for idx, (cat, val) in enumerate(zip(s["cat"], s["val"])):
             if val in (None, ""):
                 continue
-            by.setdefault(cat, {})[kind] = chart_value(val, s.get("format"))
+            fmt = s.get("labelFormat") or s.get("format")
+            by.setdefault(cat, {})[kind] = chart_value(val, fmt, labels.get(idx))
     out = []
     for period, vals in by.items():
         kind = "actual" if "actual" in vals else "planned"

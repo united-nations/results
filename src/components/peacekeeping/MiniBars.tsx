@@ -1,11 +1,12 @@
 import type { Indicator } from "@/lib/peacekeeping";
-import { actualNumbers, printed } from "@/lib/peacekeeping";
+import { printed } from "@/lib/peacekeeping";
 import styles from "./peacekeeping.module.css";
 
-/** The actual years of an indicator as small bars, the latest year dark.
- * Only years with a printed number; text values get no bar. Planning
- * figures are never drawn here: they are assumptions, not goals (review
- * of 20 Dec 2026). */
+/** The actual years of an indicator as small bars on a baseline, the
+ * latest year dark. Every actual year keeps its slot: a year without a
+ * number (not applicable, text) stays empty, so two bars never look like
+ * a two-year trend. A zero is the baseline alone (large: with a "0").
+ * Planning figures are never drawn: they are assumptions, not goals. */
 export function MiniBars({
   indicator,
   size = "small",
@@ -13,51 +14,81 @@ export function MiniBars({
   indicator: Indicator;
   size?: "small" | "large";
 }) {
-  const bars = actualNumbers(indicator);
-  if (bars.length < 2) return null;
-  const max = Math.max(...bars.map((b) => b.value), 0);
-  // Large bars carry year ticks ("22/23"); small ones only a tooltip.
+  const years = indicator.series.filter((e) => e.kind === "actual");
+  const numbers = years.filter((e) => typeof e.value === "number");
+  if (numbers.length < 2) return null;
+  const max = Math.max(...numbers.map((e) => e.value as number), 0);
   const large = size === "large";
   const height = large ? 48 : 30;
   const width = large ? 30 : 12;
   const gap = large ? 6 : 4;
   const ticks = large ? 14 : 0;
-  const total = bars.length * width + (bars.length - 1) * gap;
+  const total = years.length * width + (years.length - 1) * gap;
   return (
     <figure className={styles.bars} aria-hidden>
       <svg
         width={total}
-        height={height + ticks}
-        viewBox={`0 0 ${total} ${height + ticks}`}
+        height={height + ticks + 1}
+        viewBox={`0 0 ${total} ${height + ticks + 1}`}
       >
-        {bars.map((b, i) => {
-          const h = max > 0 ? Math.max(2, (b.value / max) * height) : 2;
+        {years.map((e, i) => {
           const x = i * (width + gap);
-          const last = i === bars.length - 1;
+          const last = i === years.length - 1;
+          const value = typeof e.value === "number" ? e.value : null;
+          const h = value && max > 0 ? (value / max) * height : 0;
           return (
-            <g key={b.period}>
-              <title>{`${b.period}: ${printed(b)}`}</title>
-              <rect
-                x={x}
-                y={height - h}
-                width={width}
-                height={h}
-                rx={2}
-                className={last ? styles.barLatest : styles.bar}
-              />
-              {large && (
+            <g key={e.period}>
+              <title>{`${e.period}: ${printed(e)}`}</title>
+              {h > 0 && (
+                <rect
+                  x={x}
+                  y={height - h}
+                  width={width}
+                  height={h}
+                  rx={2}
+                  className={last ? styles.barLatest : styles.bar}
+                />
+              )}
+              {large && value === 0 && (
                 <text
                   x={x + width / 2}
-                  y={height + 11}
+                  y={height - 3}
                   textAnchor="middle"
                   className={styles.barTick}
                 >
-                  {b.period.slice(2)}
+                  0
+                </text>
+              )}
+              {large && value === null && (
+                <text
+                  x={x + width / 2}
+                  y={height - 3}
+                  textAnchor="middle"
+                  className={styles.barTick}
+                >
+                  –
+                </text>
+              )}
+              {large && (
+                <text
+                  x={x + width / 2}
+                  y={height + ticks}
+                  textAnchor="middle"
+                  className={styles.barTick}
+                >
+                  {e.period.slice(2)}
                 </text>
               )}
             </g>
           );
         })}
+        <line
+          x1={0}
+          x2={total}
+          y1={height + 0.5}
+          y2={height + 0.5}
+          className={styles.baseline}
+        />
       </svg>
     </figure>
   );

@@ -8745,7 +8745,9 @@
           {
            "period": "2023/24",
            "kind": "actual",
-           "raw": "100 percent:"
+           "raw": "100 percent",
+           "unit": "percent",
+           "value": 100
           },
           {
            "period": "2024/25",
@@ -14214,7 +14216,7 @@
           {
            "period": "2024/25",
            "kind": "actual",
-           "raw": "100 per cent per cent:"
+           "raw": "100 per cent per cent"
           },
           {
            "period": "2025/26",
@@ -14253,7 +14255,9 @@
           {
            "period": "2024/25",
            "kind": "actual",
-           "raw": "42 per cent:"
+           "raw": "42 per cent",
+           "unit": "percent",
+           "value": 42
           },
           {
            "period": "2025/26",
@@ -14788,7 +14792,7 @@
            "unit": "count",
            "value": 1921,
            "planned": {
-            "raw": "1800",
+            "raw": "1 800",
             "unit": "count",
             "value": 1800
            }
@@ -14800,7 +14804,7 @@
            "unit": "count",
            "value": 1938,
            "planned": {
-            "raw": "1800",
+            "raw": "1 800",
             "unit": "count",
             "value": 1800
            }
@@ -14812,7 +14816,7 @@
            "unit": "count",
            "value": 1925,
            "planned": {
-            "raw": "1800",
+            "raw": "1 800",
             "unit": "count",
             "value": 1800
            }
@@ -14820,14 +14824,14 @@
           {
            "period": "2025/26",
            "kind": "planned",
-           "raw": "1800",
+           "raw": "1 800",
            "unit": "count",
            "value": 1800
           },
           {
            "period": "2026/27",
            "kind": "planned",
-           "raw": "1800",
+           "raw": "1 800",
            "unit": "count",
            "value": 1800
           }
@@ -15740,9 +15744,9 @@
           {
            "period": "2022/23",
            "kind": "actual",
-           "raw": "91 per cent",
+           "raw": "94 per cent",
            "unit": "percent",
-           "value": 91,
+           "value": 94,
            "planned": {
             "raw": "100 per cent",
             "unit": "percent",
@@ -15965,9 +15969,9 @@
           {
            "period": "2023/24",
            "kind": "actual",
-           "raw": "39 per cent",
+           "raw": "40 per cent",
            "unit": "percent",
-           "value": 39,
+           "value": 40,
            "planned": {
             "raw": "41 per cent",
             "unit": "percent",

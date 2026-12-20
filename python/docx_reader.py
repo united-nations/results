@@ -24,7 +24,20 @@ class Doc:
                 n=max(out)+1 if out else 0
                 return [out.get(i) for i in range(n)]
             fc=ser.find(C+'val/'+C+'numRef/'+C+'numCache/'+C+'formatCode')
-            series.append(dict(name=name,cat=pts(C+'cat'),val=pts(C+'val'),format=fc.text if fc is not None else None))
+            # Data labels as printed: a hand-typed label wins over the bar
+            # value; a label number format wins over the cache format.
+            labels={}; lfmt=None
+            dl=ser.find(C+'dLbls')
+            if dl is not None:
+                nf=dl.find(C+'numFmt')
+                if nf is not None: lfmt=nf.get('formatCode')
+                A='{http://schemas.openxmlformats.org/drawingml/2006/main}'
+                for d in dl.findall(C+'dLbl'):
+                    tx=d.find(C+'tx')
+                    if tx is not None:
+                        t=''.join(e.text or '' for e in tx.iter(A+'t')).strip()
+                        if t: labels[int(d.find(C+'idx').get('val'))]=t
+            series.append(dict(name=name,cat=pts(C+'cat'),val=pts(C+'val'),format=fc.text if fc is not None else None,labelFormat=lfmt,labels=labels))
         return dict(part=t,series=series)
     def ptext(s,p):
         out=[]

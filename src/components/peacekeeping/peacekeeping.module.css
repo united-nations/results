@@ -53,11 +53,58 @@
 .office:hover {
   box-shadow: var(--shadow-lift);
 }
-.highlight:focus-visible,
-.cardButton:focus-visible,
-.office:focus-visible {
+
+/* The card's one button covers the whole card (stretched link): one short
+   accessible name, the figures stay plain text. */
+.highlight,
+.cardButton,
+.office {
+  position: relative;
+}
+.stretched {
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.stretched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+.stretched:focus-visible {
+  outline: none;
+}
+.stretched:focus-visible::after {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+/* Links inside a card sit above the stretched button. */
+.above {
+  position: relative;
+  z-index: 1;
+}
+
+.aim {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.jump {
+  margin-inline-start: 0.5rem;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.note {
+  max-width: 48rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
 }
 
 .highlightMission {
@@ -72,6 +119,7 @@
   font-variant-numeric: tabular-nums;
 }
 .highlightLabel {
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
@@ -125,6 +173,7 @@
   gap: 0.75rem;
 }
 .cardAcronym {
+  margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--color-un-blue-text);
@@ -246,6 +295,10 @@
 .barTick {
   font-size: 10px;
   fill: var(--muted-foreground);
+}
+.baseline {
+  stroke: var(--data-navy-45);
+  stroke-width: 1;
 }
 
 /* ---- Framework ------------------------------------------------------- */
@@ -481,6 +534,8 @@
 
 .frameworkTable {
   width: 100%;
+  min-width: 44rem;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -526,7 +581,6 @@
   background: color-mix(in oklab, var(--foreground) 3%, transparent);
 }
 .indicatorCell {
-  min-width: 18rem;
   font-weight: 400;
   line-height: 1.45;
   text-align: left !important;
@@ -549,4 +603,95 @@
   align-items: flex-end;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+/* ---- Panel ------------------------------------------------------------ */
+
+.panelLeads {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.panelLead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.panelLeadLabel {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.panelLeadBody {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.panelLeadFull {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.disclosure {
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.disclosure summary {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.disclosure[open] summary {
+  padding-bottom: 0.5rem;
+}
+
+/* ---- Phone ------------------------------------------------------------ */
+
+@media (max-width: 40rem) {
+  .highlights {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+  .highlight {
+    padding: 0.75rem;
+  }
+  .highlightNumber {
+    font-size: 1.5rem;
+  }
+  .highlightLabel {
+    font-size: 0.875rem;
+  }
+  .highlightFoot .bars,
+  .highlightFoot .trend {
+    display: none;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.colIndicator {
+  width: auto;
+}
+.colYear {
+  width: 7.5rem;
+}
+.colTrend {
+  width: 6.5rem;
+}
+.frameworkTable .textCell {
+  font-size: 0.8125rem;
+}
+.frameworkTable .pageLink {
+  color: var(--muted-foreground);
+}
+.key {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+.flagKey {
+  color: var(--color-un-red-text);
+  font-weight: 700;
 }
