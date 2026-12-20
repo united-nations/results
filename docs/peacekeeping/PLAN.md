@@ -168,3 +168,20 @@ without a reviewed direction. Each figure links to its report.
 2. Show the 2025/26 and 2026/27 targets, or only actuals?
 3. Show mission support indicators at all?
 4. Money (2026/27 proposed cost per mission) on the cards: yes or no.
+
+## 6. Decisions after review (20 Dec 2026)
+
+**Data review** (plan reviewer, then a check of all 371 indicators against the PDFs):
+- All values, pages and wordings match the PDFs. Indicator counts per report match the PDFs exactly (UNSOH has no framework).
+- Chart data in Brindisi (A/80/605): a hand-typed data label is what the PDF prints, so it wins over the bar value (1.2.1: 94 % not 91 %; 1.2.5: 40 % not 39 %).
+- Years 2025/26 and 2026/27 are called "planning figures" and are hidden by default. A past value printed with ≥ or ≤ is "unclear". UNSOS uses calendar years; 2025 is unclear.
+- Doubtful source values stay as printed and get a flag (data/peacekeeping-source-flags-2026-27.json); no value is changed.
+
+**Plan vs actual** (python/16-compare_prior_plans.py): the 2024/25 planning figure comes from the 2025/26 reports (A/79/7xx), matched by exact wording only (126 of 371 indicators; RSCE none). Where the 2024/25 "actual" is printed exactly as last year's plan (UNFICYP 9 of 12, MINUSCA 13 of 25, 38 in all), the page shows a neutral note: it may be a plan, not a measured result. UNFICYP left the highlights for this reason.
+
+**Display**: two versions on /secretariat/peacekeeping/ (preview profiles only):
+- Missions (default): six highlights ("chosen to show the range, not a ranking"), then one card per mission with 2–4 lead figures, each with the report's aim (higher/lower) or a "Context" tag. The side panel: lead figures, then all indicators per component, then the narrative for 2024/25.
+- Report view: mission picker, all indicators in tables per component, with page links and a key.
+- A CSV of all indicators and years: /data/peacekeeping-indicators-2026-27.csv.
+
+**Not done**: the site's download catalogue and search index do not include peacekeeping yet; money (budget per mission) is not shown.
