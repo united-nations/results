@@ -23,8 +23,7 @@ export function Framework({
   if (!components.length)
     return (
       <p className={styles.noSeries}>
-        The report of {mission.acronym} has no results framework for this
-        cycle.
+        The report of {mission.acronym} has no results framework for this cycle.
       </p>
     );
   return (

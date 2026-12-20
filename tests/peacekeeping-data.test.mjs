@@ -1,0 +1,146 @@
+// The peacekeeping results data (python/15-extract_peacekeeping_results.py):
+// pinned sources, consistent periods, values that match the printed text,
+// and curated files that point at real indicators.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const json = (file) =>
+  JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8"));
+const data = json("peacekeeping-2026-27.json");
+const featured = json("peacekeeping-featured-2026-27.json");
+const flags = json("peacekeeping-source-flags-2026-27.json");
+
+const indicators = (mission) =>
+  mission.components.flatMap((c) =>
+    c.accomplishments.flatMap((a) => a.indicators),
+  );
+const byId = new Map(data.missions.map((m) => [m.id, m]));
+
+// A new download of a report, or a new extraction, must be a deliberate
+// change: update these with the reviewed output.
+const PINNED = {
+  "A/80/596": 10,
+  "A/80/600": 12,
+  "A/80/605": 38,
+  "A/80/607": 16,
+  "A/80/611": 75,
+  "A/80/614": 14,
+  "A/80/615": 12,
+  "A/80/621": 41,
+  "A/80/623": 83,
+  "A/80/624": 37,
+  "A/80/628": 10,
+  "A/80/634": 23,
+  "A/80/567": 0,
+};
+
+test("each report is pinned by checksum and indicator count", () => {
+  for (const source of data.meta.sources) {
+    assert.match(source.sha256Docx, /^[0-9a-f]{64}$/, source.symbol);
+    assert.match(source.sha256Pdf, /^[0-9a-f]{64}$/, source.symbol);
+  }
+  const counts = Object.fromEntries(
+    data.missions.map((m) => [m.symbol, indicators(m).length]),
+  );
+  assert.deepEqual(counts, PINNED);
+});
+
+// Printed so in the report (A/80/611, accomplishment 11.2 lists "11.1.2").
+const NUMBERING_AS_PRINTED = new Set(["rsce 11.1.2"]);
+
+test("indicator ids are unique and belong to their accomplishment", () => {
+  for (const m of data.missions)
+    for (const c of m.components)
+      for (const a of c.accomplishments) {
+        assert.match(a.id, /^\d+\.\d+$/, `${m.id} ${a.id}`);
+        for (const i of a.indicators)
+          assert.ok(
+            i.id.startsWith(`${a.id}.`) ||
+              NUMBERING_AS_PRINTED.has(`${m.id} ${i.id}`),
+            `${m.id} ${i.id} under ${a.id}`,
+          );
+      }
+  for (const m of data.missions) {
+    const ids = indicators(m).map((i) => i.id);
+    assert.equal(new Set(ids).size, ids.length, `${m.id} has duplicate ids`);
+  }
+});
+
+test("past years are actual unless printed with a comparator; later years are planning figures", () => {
+  for (const m of data.missions)
+    for (const i of indicators(m))
+      for (const e of i.series) {
+        const start = Number(e.period.slice(0, 4));
+        const fiscal = e.period.includes("/");
+        // Calendar 2025 (UNSOS for UNTMIS) is "unclear": neither branch.
+        const past = fiscal ? start <= 2024 : start <= 2024;
+        const where = `${m.id} ${i.id} ${e.period}`;
+        if (e.kind === "actual") {
+          assert.ok(past, `${where}: actual in a future year`);
+          assert.equal(
+            e.comparator,
+            undefined,
+            `${where}: actual with ${e.comparator}`,
+          );
+        }
+        if (e.kind === "planned")
+          assert.ok(!past, `${where}: planned in a past year`);
+      }
+});
+
+test("a parsed value is the number printed in the raw text", () => {
+  for (const m of data.missions)
+    for (const i of indicators(m))
+      for (const e of i.series) {
+        if (e.value === undefined) continue;
+        const digits = e.raw
+          .match(/\d[\d ,.]*/)?.[0]
+          .replace(/[ ,]/g, "")
+          .replace(/\.$/, "");
+        const printed = Number(digits) * (/million/.test(e.raw) ? 1e6 : 1);
+        assert.ok(
+          Math.abs(printed - e.value) < 1e-6 * Math.max(1, printed),
+          `${m.id} ${i.id} ${e.period}: ${e.value} vs "${e.raw}"`,
+        );
+      }
+});
+
+test("curated leads and highlights point at real indicators", () => {
+  for (const [mission, leads] of Object.entries(featured.missions)) {
+    const m = byId.get(mission);
+    assert.ok(m, `no mission ${mission}`);
+    const ids = new Set(indicators(m).map((i) => i.id));
+    for (const lead of leads) {
+      assert.ok(ids.has(lead.indicator), `${mission} ${lead.indicator}`);
+      assert.ok(["result", "context"].includes(lead.role));
+      if (lead.role === "context")
+        assert.equal(
+          lead.direction,
+          undefined,
+          `${mission} ${lead.indicator}: context has no direction`,
+        );
+    }
+  }
+  for (const h of featured.highlights)
+    assert.ok(
+      featured.missions[h.mission]?.some((l) => l.indicator === h.indicator),
+      `highlight ${h.mission} ${h.indicator} is not a lead`,
+    );
+});
+
+test("each source flag names cells that print what the flag quotes", () => {
+  for (const flag of flags.flags) {
+    const m = byId.get(flag.mission);
+    const indicator = indicators(m).find((i) => i.id === flag.indicator);
+    assert.ok(indicator, `${flag.mission} ${flag.indicator}`);
+    for (const period of flag.periods) {
+      const entry = indicator.series.find((e) => e.period === period);
+      assert.ok(entry, `${flag.mission} ${flag.indicator} ${period}`);
+      assert.ok(
+        flag.printed.split(" / ").some((p) => entry.raw === p),
+        `${flag.mission} ${flag.indicator} ${period}: "${entry.raw}" not in "${flag.printed}"`,
+      );
+    }
+  }
+});

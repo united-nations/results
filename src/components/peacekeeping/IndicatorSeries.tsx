@@ -69,8 +69,8 @@ export function IndicatorSeries({
       </dl>
       {indicator.flag && (
         <p className={styles.flagNote}>
-          <TriangleAlert aria-hidden className={styles.flagIcon} /> Check in
-          the report: {indicator.flag.note}
+          <TriangleAlert aria-hidden className={styles.flagIcon} /> Check in the
+          report: {indicator.flag.note}
         </p>
       )}
     </>

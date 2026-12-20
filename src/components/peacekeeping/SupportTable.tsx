@@ -31,7 +31,9 @@ export function SupportTable({ missions }: { missions: Mission[] }) {
                 <td
                   key={supportMeasures[i].id}
                   title={cell?.indicator.text}
-                  className={cell?.latest?.kind !== "actual" ? styles.muted : undefined}
+                  className={
+                    cell?.latest?.kind !== "actual" ? styles.muted : undefined
+                  }
                 >
                   {cell?.latest ? printed(cell.latest) : "–"}
                 </td>

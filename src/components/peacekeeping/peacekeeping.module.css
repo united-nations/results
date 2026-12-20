@@ -439,7 +439,8 @@
 .supportTable td {
   padding: 0.5rem 0.75rem;
   text-align: right;
-  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 .supportTable thead th {
   font-size: 0.8125rem;
@@ -474,4 +475,78 @@
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--foreground);
+}
+
+/* ---- Framework table (report view) ----------------------------------- */
+
+.frameworkTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.frameworkTable th,
+.frameworkTable td {
+  padding: 0.5rem 0.75rem;
+  text-align: right;
+  vertical-align: top;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.frameworkTable thead th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.frameworkTable thead th:first-child {
+  text-align: left;
+}
+.frameworkTable td {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.frameworkTable .textCell {
+  min-width: 7rem;
+  max-width: 12rem;
+  font-weight: 400;
+  white-space: normal;
+  text-align: left;
+}
+.frameworkTable .plannedCol {
+  font-weight: 400;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--foreground) 2.5%, transparent);
+}
+.accomplishmentRow th {
+  padding-top: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+}
+.indicatorCell {
+  min-width: 18rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left !important;
+}
+.indicatorCell .flagNote {
+  display: block;
+  margin-top: 0.25rem;
+}
+.na {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.trendCell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }

@@ -79,7 +79,11 @@ def url(symbol, page=None):
 
 
 def parse_value(raw):
-    text = raw.strip().rstrip(").;,").strip()
+    text = raw.strip().rstrip(".;,").strip()
+    # A closing parenthesis ends the value only where none opened in it:
+    # "100 per cent (acted upon within 10 working days)" keeps its own.
+    while text.endswith(")") and text.count(")") > text.count("("):
+        text = text[:-1].rstrip(".;, ")
     out = {"raw": text}
     low = text.casefold()
     if low in STATES:
@@ -136,8 +140,7 @@ def parse_series(body):
         end = hits[i + 1].start() if i + 1 < len(hits) else len(body)
         chunk = body[hit.end() : end].strip()
         chunk = re.sub(r"[;,]\s*$", "", chunk).strip()
-        if i + 1 == len(hits):
-            chunk = re.sub(r"\)\s*$", "", chunk).strip()
+
         v = parse_value(chunk)
         period = label(hit)
         if period in {e["period"] for e in series}:

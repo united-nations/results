@@ -7,7 +7,12 @@ import {
   PrototypeBar,
   useVariantSelection,
 } from "@/components/prototype/PrototypeBar";
-import { PanelReadMore, PanelSection, PanelSections, SidePanel } from "@/components/look";
+import {
+  PanelReadMore,
+  PanelSection,
+  PanelSections,
+  SidePanel,
+} from "@/components/look";
 import type { Highlight, Lead, Mission } from "@/lib/peacekeeping";
 import {
   indicatorCount,
@@ -17,6 +22,7 @@ import {
 } from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
 import { Framework } from "./Framework";
+import { FrameworkTable, hasActual } from "./FrameworkTable";
 import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
 import styles from "./peacekeeping.module.css";
@@ -87,7 +93,9 @@ function LeadValue({ lead }: { lead: Lead }) {
   const latest = latestActual(lead.indicator);
   const text = latest ? printed(latest) : "–";
   return (
-    <span className={cn(styles.leadValue, text.length > 10 && styles.leadValueText)}>
+    <span
+      className={cn(styles.leadValue, text.length > 10 && styles.leadValueText)}
+    >
       {text}
     </span>
   );
@@ -333,7 +341,11 @@ function MissionsView({
 function ReportView({ missions }: { missions: Mission[] }) {
   const [selected, setSelected] = useMissionParam(missions);
   const mission = selected ?? missions[0];
-  const [showPlanned, setShowPlanned] = useState(true);
+  const [showPlanned, setShowPlanned] = useState(false);
+  const [showEmpty, setShowEmpty] = useState(false);
+  const empty = mission.components
+    .flatMap((c) => c.accomplishments.flatMap((a) => a.indicators))
+    .filter((i) => !hasActual(i)).length;
   return (
     <>
       <div className={styles.picker} role="tablist" aria-label="Mission">
@@ -343,7 +355,10 @@ function ReportView({ missions }: { missions: Mission[] }) {
             type="button"
             role="tab"
             aria-selected={m.id === mission.id}
-            className={cn(styles.pick, m.id === mission.id && styles.pickActive)}
+            className={cn(
+              styles.pick,
+              m.id === mission.id && styles.pickActive,
+            )}
             onClick={() => setSelected(m.id)}
           >
             {m.acronym}
@@ -358,16 +373,32 @@ function ReportView({ missions }: { missions: Mission[] }) {
           {mission.place} · {indicatorCount(mission)} indicators ·{" "}
           <ReportLink mission={mission} />
         </p>
-        <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
+        <div className={styles.toggles}>
+          <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
+          {empty > 0 && (
+            <label className={styles.toggle}>
+              <input
+                type="checkbox"
+                checked={showEmpty}
+                onChange={(e) => setShowEmpty(e.target.checked)}
+              />
+              Show {empty} indicators without figures for 2022/23–2024/25
+            </label>
+          )}
+        </div>
       </section>
-      <Framework mission={mission} showPlanned={showPlanned} />
+      <FrameworkTable
+        mission={mission}
+        showPlanned={showPlanned}
+        hideEmpty={!showEmpty}
+      />
       <section aria-labelledby="pk-support" className={styles.band}>
         <h2 id="pk-support" className={styles.sectionTitle}>
           How do the missions run? Support indicators, 2024/25
         </h2>
         <p className={styles.sectionLead}>
-          Every mission reports the same support indicators. They describe
-          the mission&apos;s administration, not its work in the country.
+          Every mission reports the same support indicators. They describe the
+          mission&apos;s administration, not its work in the country.
         </p>
         <SupportTable missions={missions} />
       </section>
@@ -402,13 +433,12 @@ export function Peacekeeping(props: {
       <aside className={styles.about}>
         <h2 className={styles.aboutTitle}>About these figures</h2>
         <p>
-          Each mission reports its indicators in its budget report for
-          2026/27, with actual figures for 2022/23 to 2024/25. The missions
-          report these figures themselves; they are not audited. Planning
-          figures for 2025/26 and 2026/27 are the assumptions of the budget,
-          not goals: for violations or casualties they are estimates, not
-          aims. Figures of different missions measure different things and
-          do not add up.
+          Each mission reports its indicators in its budget report for 2026/27,
+          with actual figures for 2022/23 to 2024/25. The missions report these
+          figures themselves; they are not audited. Planning figures for 2025/26
+          and 2026/27 are the assumptions of the budget, not goals: for
+          violations or casualties they are estimates, not aims. Figures of
+          different missions measure different things and do not add up.
         </p>
       </aside>
     </div>
