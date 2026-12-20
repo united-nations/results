@@ -116,7 +116,10 @@ export function peacekeepingMap(missionIds: string[]): PeacekeepingMapData {
     width: WIDTH,
     height,
   });
-  const insetLayouts = labelsFile.insets as unknown as Record<string, InsetLayout>;
+  const insetLayouts = labelsFile.insets as unknown as Record<
+    string,
+    InsetLayout
+  >;
   const insets = new Map(
     Object.entries(insetLayouts).map(([id, layout]) => [
       id,

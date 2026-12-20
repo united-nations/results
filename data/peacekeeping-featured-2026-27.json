@@ -1,53 +1,223 @@
 {
   "note": "Curated, not extracted: the lead indicators per mission (order = display order) and the page highlights. role: 'result' = a change the mission works for or something it does; 'context' = the situation in the country, which the mission does not control. direction: 'up' or 'down' = which way the report frames as progress (from its wording: 'increase', 'decrease', 'zero', 'free of'); omitted where the report does not say or where a rise can mean better monitoring. Draft by Claude, 20 Dec 2026, for the owner's review.",
   "highlights": [
-    { "mission": "minusca", "indicator": "2.1.15" },
-    { "mission": "minusca", "indicator": "1.1.2" },
-    { "mission": "unmiss", "indicator": "1.4.1" },
-    { "mission": "unifil", "indicator": "1.1.3" },
-    { "mission": "unisfa", "indicator": "1.1.3" },
-    { "mission": "monusco", "indicator": "1.2.2" }
+    {
+      "mission": "minusca",
+      "indicator": "2.1.15"
+    },
+    {
+      "mission": "minusca",
+      "indicator": "1.1.2"
+    },
+    {
+      "mission": "unmiss",
+      "indicator": "1.4.1"
+    },
+    {
+      "mission": "unifil",
+      "indicator": "1.1.3"
+    },
+    {
+      "mission": "unisfa",
+      "indicator": "1.1.3"
+    },
+    {
+      "mission": "monusco",
+      "indicator": "1.2.2"
+    }
   ],
   "missions": {
     "minusca": [
-      { "indicator": "2.1.15", "role": "result", "direction": "up", "short": "Children released by armed groups after dialogue", "reason": "People-level result, three actual years." },
-      { "indicator": "1.1.2", "role": "result", "direction": "up", "short": "Armed group members disarmed and demobilized", "reason": "Core of the peace process the mission supports." },
-      { "indicator": "2.1.4", "role": "result", "direction": "up", "short": "Identified explosive ordnance safely destroyed", "reason": "Clear percentage with a steady trend." },
-      { "indicator": "2.1.11", "role": "context", "short": "Documented grave violations against children", "reason": "Shows the situation; a rise can also mean better monitoring, so no direction." }
+      {
+        "indicator": "2.1.15",
+        "role": "result",
+        "direction": "up",
+        "short": "Children released by armed groups after dialogue",
+        "reason": "People-level result, three actual years.",
+        "startsWith": "Number of children released by parties"
+      },
+      {
+        "indicator": "1.1.2",
+        "role": "result",
+        "direction": "up",
+        "short": "Armed group members disarmed and demobilized",
+        "reason": "Core of the peace process the mission supports.",
+        "startsWith": "Number of armed group members disarmed"
+      },
+      {
+        "indicator": "2.1.4",
+        "role": "result",
+        "direction": "up",
+        "short": "Identified explosive ordnance safely destroyed",
+        "reason": "Clear percentage with a steady trend.",
+        "startsWith": "Percentage of the total number of"
+      },
+      {
+        "indicator": "2.1.11",
+        "role": "context",
+        "short": "Documented grave violations against children",
+        "reason": "Shows the situation; a rise can also mean better monitoring, so no direction.",
+        "startsWith": "Number of documented grave violations committed"
+      }
     ],
     "monusco": [
-      { "indicator": "1.2.2", "role": "result", "direction": "up", "short": "Convictions for grave human rights violations and war crimes", "reason": "Accountability result, three actual years." },
-      { "indicator": "1.1.5", "role": "result", "direction": "up", "short": "Security incidents responded to after community alerts", "reason": "Protection of civilians; sharp fall in 2024/25 worth seeing." },
-      { "indicator": "1.1.1", "role": "context", "short": "Internally displaced persons", "reason": "Scale of the crisis in the east of the country." }
+      {
+        "indicator": "1.2.2",
+        "role": "result",
+        "direction": "up",
+        "short": "Convictions for grave human rights violations and war crimes",
+        "reason": "Accountability result, three actual years.",
+        "startsWith": "Number of convictions of alleged perpetrators"
+      },
+      {
+        "indicator": "1.1.5",
+        "role": "result",
+        "direction": "up",
+        "short": "Security incidents responded to after community alerts",
+        "reason": "Protection of civilians; sharp fall in 2024/25 worth seeing.",
+        "startsWith": "Increased percentage of security incidents effectively"
+      },
+      {
+        "indicator": "1.1.1",
+        "role": "context",
+        "short": "Internally displaced persons",
+        "reason": "Scale of the crisis in the east of the country.",
+        "startsWith": "Number of internally displaced persons per"
+      }
     ],
     "unmiss": [
-      { "indicator": "1.4.1", "role": "result", "direction": "down", "short": "Reported intercommunal and intracommunal conflicts", "reason": "The report frames a decrease as the aim." },
-      { "indicator": "3.1.2", "role": "result", "direction": "up", "short": "Kilometres of road verified, cleared or escorted", "reason": "What the mission does for humanitarian access." },
-      { "indicator": "1.2.1", "role": "context", "short": "Civilian casualties in South Sudan", "reason": "Situation of civilians, which the mission does not control." }
+      {
+        "indicator": "1.4.1",
+        "role": "result",
+        "direction": "down",
+        "short": "Reported intercommunal and intracommunal conflicts",
+        "reason": "The report frames a decrease as the aim.",
+        "startsWith": "Decrease in the number of reported"
+      },
+      {
+        "indicator": "3.1.2",
+        "role": "result",
+        "direction": "up",
+        "short": "Kilometres of road verified, cleared or escorted",
+        "reason": "What the mission does for humanitarian access.",
+        "startsWith": "Kilometres of route verification, clearance operations"
+      },
+      {
+        "indicator": "1.2.1",
+        "role": "context",
+        "short": "Civilian casualties in South Sudan",
+        "reason": "Situation of civilians, which the mission does not control.",
+        "startsWith": "Number of civilian casualties in South"
+      }
     ],
     "unisfa": [
-      { "indicator": "1.1.3", "role": "result", "direction": "down", "short": "Occasions when armed personnel or weapons were recorded in Abyei", "reason": "The aim is an area free of weapons; counts fall each year." },
-      { "indicator": "1.1.5", "role": "result", "direction": "up", "short": "Free movement of humanitarian agents", "reason": "Protection of civilians and access." }
+      {
+        "indicator": "1.1.3",
+        "role": "result",
+        "direction": "down",
+        "short": "Occasions when armed personnel or weapons were recorded in Abyei",
+        "reason": "The aim is an area free of weapons; counts fall each year.",
+        "startsWith": "Abyei Area largely free of armed"
+      },
+      {
+        "indicator": "1.1.5",
+        "role": "result",
+        "direction": "up",
+        "short": "Free movement of humanitarian agents",
+        "reason": "Protection of civilians and access.",
+        "startsWith": "Free movement of humanitarian agents within"
+      }
     ],
     "unifil": [
-      { "indicator": "1.1.3", "role": "result", "direction": "down", "short": "Armed personnel, assets or weapons recorded between the Blue Line and the Litani", "reason": "The aim is an area free of weapons other than the State's." },
-      { "indicator": "1.1.1", "role": "context", "short": "Air and ground violations across the Blue Line", "reason": "Two printed numbers per year; shown as text." }
+      {
+        "indicator": "1.1.3",
+        "role": "result",
+        "direction": "down",
+        "short": "Armed personnel, assets or weapons recorded between the Blue Line and the Litani",
+        "reason": "The aim is an area free of weapons other than the State's.",
+        "startsWith": "Area between the Blue Line and"
+      },
+      {
+        "indicator": "1.1.1",
+        "role": "context",
+        "short": "Air and ground violations across the Blue Line",
+        "reason": "Two printed numbers per year; shown as text.",
+        "startsWith": "Absence of air, sea or ground"
+      }
     ],
     "undof": [
-      { "indicator": "1.1.1", "role": "result", "direction": "down", "short": "Letters of protest about the separation of forces", "reason": "The only counted political indicator of the Force. The report names no unit for 2022/23–2024/25; its planning figure is 'no letters of protest', so the counts are read as letters of protest." },
-      { "indicator": "1.2.1", "role": "result", "direction": "down", "short": "UNDOF personnel injured or killed by mines", "reason": "Printed as words: 'no casualties'." }
+      {
+        "indicator": "1.1.1",
+        "role": "result",
+        "direction": "down",
+        "short": "Letters of protest about the separation of forces",
+        "reason": "The only counted political indicator of the Force. The report names no unit for 2022/23–2024/25; its planning figure is 'no letters of protest', so the counts are read as letters of protest.",
+        "startsWith": "Maintenance of the separation of forces"
+      },
+      {
+        "indicator": "1.2.1",
+        "role": "result",
+        "direction": "down",
+        "short": "UNDOF personnel injured or killed by mines",
+        "reason": "Printed as words: 'no casualties'.",
+        "startsWith": "No UNDOF personnel injured or killed"
+      }
     ],
     "unficyp": [
-      { "indicator": "2.1.1", "role": "result", "direction": "down", "short": "Ceasefire violations", "reason": "The report frames 'minimum levels' as the aim." },
-      { "indicator": "1.3.1", "role": "result", "direction": "up", "short": "Intercommunal events and meetings facilitated by UNFICYP", "reason": "Trust-building between the communities." }
+      {
+        "indicator": "2.1.1",
+        "role": "result",
+        "direction": "down",
+        "short": "Ceasefire violations",
+        "reason": "The report frames 'minimum levels' as the aim.",
+        "startsWith": "Maintenance of the number of ceasefire"
+      },
+      {
+        "indicator": "1.3.1",
+        "role": "result",
+        "direction": "up",
+        "short": "Intercommunal events and meetings facilitated by UNFICYP",
+        "reason": "Trust-building between the communities.",
+        "startsWith": "Number of social and cultural events"
+      }
     ],
     "minurso": [
-      { "indicator": "2.1.2", "role": "result", "direction": "down", "short": "Serious violations of the ceasefire and military agreements", "reason": "Zero in each year." },
-      { "indicator": "1.3.2", "role": "result", "direction": "up", "short": "Area made free of known landmine threats", "reason": "Printed as text with square metres." }
+      {
+        "indicator": "2.1.2",
+        "role": "result",
+        "direction": "down",
+        "short": "Serious violations of the ceasefire and military agreements",
+        "reason": "Zero in each year.",
+        "startsWith": "No serious violations of ceasefire and"
+      },
+      {
+        "indicator": "1.3.2",
+        "role": "result",
+        "direction": "up",
+        "short": "Area made free of known landmine threats",
+        "reason": "Printed as text with square metres.",
+        "startsWith": "Additional square metres of surface and"
+      }
     ],
     "unmik": [
-      { "indicator": "1.3.2", "role": "result", "direction": "down", "short": "Backlog of cases in the Kosovo courts", "reason": "The report frames a decrease as the aim." },
-      { "indicator": "1.2.1", "role": "result", "direction": "up", "short": "Civil cases resolved in the Mitrovica Basic Court", "reason": "Rule of law; the report frames an increase as the aim." }
+      {
+        "indicator": "1.3.2",
+        "role": "result",
+        "direction": "down",
+        "short": "Backlog of cases in the Kosovo courts",
+        "reason": "The report frames a decrease as the aim.",
+        "startsWith": "Decrease in the overall backlog of"
+      },
+      {
+        "indicator": "1.2.1",
+        "role": "result",
+        "direction": "up",
+        "short": "Civil cases resolved in the Mitrovica Basic Court",
+        "reason": "Rule of law; the report frames an increase as the aim.",
+        "startsWith": "Increase in the number of civil"
+      }
     ]
-  }
+  },
+  "chosenBy": "Claude (agent), for review by the owner",
+  "date": "2026-12-20"
 }

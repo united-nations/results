@@ -322,6 +322,12 @@ function resolver() {
       },
     },
     "/system/organizations/": { org: (value) => orgs.has(value) },
+    "/secretariat/peacekeeping/": {
+      mission: (value) =>
+        read("data/peacekeeping-2026-27.json").missions.some(
+          (m) => m.id === value,
+        ),
+    },
     "/system/country-teams/": {
       country: (value) => Object.hasOwn(countries, value),
     },
@@ -391,6 +397,12 @@ test("the pages react to a key set on the same page (popstate)", () => {
   assert.match(
     source("src/components/variants/shared/sentence/url-state.ts"),
     /addEventListener\("popstate"/,
+  );
+  // ?mission= follows the URL (useSearchParams, which Next.js syncs with
+  // pushState and popstate).
+  assert.match(
+    source("src/components/peacekeeping/Peacekeeping.tsx"),
+    /useSearchParams\(\)/,
   );
 });
 

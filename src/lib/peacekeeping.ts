@@ -79,6 +79,8 @@ export type Highlight = { mission: Mission; lead: Lead };
 
 export type FeaturedEntry = {
   indicator: string;
+  /** The first words of the indicator text (a guard against renumbering). */
+  startsWith: string;
   role: "result" | "context";
   direction?: "up" | "down";
   short: string;

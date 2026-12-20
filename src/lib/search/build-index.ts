@@ -34,7 +34,8 @@ import {
   programmeUnitKey,
 } from "@/lib/secretariat-context";
 import { systemResults } from "@/lib/system-results-data";
-import { SHOW_ORG_RESULTS } from "@/lib/site-variant";
+import { SHOW_ORG_RESULTS, SHOW_PREVIEW } from "@/lib/site-variant";
+import { missions as peacekeepingMissions } from "@/lib/peacekeeping-data";
 import { m49CountryRegions } from "@/lib/m49-regions";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
 import { taggedEntities } from "@/lib/tagged-budget-results";
@@ -593,6 +594,21 @@ export function buildSearchIndex(): SearchIndex {
           context: `${org.code} · 2025 annual report`,
           targets: [[ORGANIZATIONS, "org", org.code, "Organizations"]],
         });
+
+  // ---- Peacekeeping missions (preview profiles only, as the page) -------
+  if (SHOW_PREVIEW)
+    for (const mission of peacekeepingMissions)
+      records.push({
+        id: `mission:${mission.id}`,
+        type: "mission",
+        label: mission.name,
+        code: mission.acronym,
+        aliases: [mission.place],
+        context: `${mission.acronym} · ${mission.place}`,
+        targets: [
+          ["/secretariat/peacekeeping/", "mission", mission.id, "Peacekeeping"],
+        ],
+      });
 
   // ---- Places: countries, regions, subregions ----------------------------
   records.push(...placeRecords(rows));

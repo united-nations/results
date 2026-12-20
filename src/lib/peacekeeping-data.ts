@@ -86,6 +86,12 @@ export const missions: Mission[] = (raw.missions as unknown as Mission[]).map(
         throw new Error(
           `peacekeeping-featured: ${m.id} has no indicator ${entry.indicator}`,
         );
+      // A guard against renumbering: the entry names the first words of
+      // the indicator it was chosen for.
+      if (!indicator.text.startsWith(entry.startsWith))
+        throw new Error(
+          `peacekeeping-featured: ${m.id} ${entry.indicator} now reads "${indicator.text.slice(0, 60)}", not "${entry.startsWith}…"`,
+        );
       return { ...entry, indicator };
     });
     return { ...m, components, leads };

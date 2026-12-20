@@ -24,6 +24,8 @@ export const SEARCH_TYPES = {
   country: "Countries and regions",
   area: "Areas of work",
   who: "Who benefits",
+  // After places: a search for "Kosovo" or "Golan" finds the place first.
+  mission: "Peacekeeping missions",
   page: "Pages",
 } as const;
 

@@ -14,6 +14,7 @@ import {
   Trophy,
   Users,
   type LucideIcon,
+  ShieldCheck,
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -69,6 +70,7 @@ const ICONS: Record<SearchType, LucideIcon> = {
   deliverable: ListChecks,
   organization: Building2,
   orgResult: Trophy,
+  mission: ShieldCheck,
   country: Globe2,
   area: Layers,
   who: Users,

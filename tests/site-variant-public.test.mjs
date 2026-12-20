@@ -32,6 +32,14 @@ test("public: the search index has no organizations and no results of them", () 
   assert.equal(records.filter(({ type }) => type === "orgResult").length, 0);
 });
 
+// Peacekeeping is a preview page (branch peacekeeping/explore): no
+// search record leads to it in public.
+test("public: the search index has no peacekeeping missions", () => {
+  assert.equal(variant.SHOW_PREVIEW, false);
+  const { records } = buildSearchIndex();
+  assert.equal(records.filter(({ type }) => type === "mission").length, 0);
+});
+
 test("public: the organizations download has no results", () => {
   const set = downloadSet("system-organizations");
   assert.equal(set.main, "organizations");

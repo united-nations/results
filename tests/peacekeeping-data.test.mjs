@@ -113,6 +113,11 @@ test("curated leads and highlights point at real indicators", () => {
     const ids = new Set(indicators(m).map((i) => i.id));
     for (const lead of leads) {
       assert.ok(ids.has(lead.indicator), `${mission} ${lead.indicator}`);
+      const text = indicators(m).find((i) => i.id === lead.indicator).text;
+      assert.ok(
+        text.startsWith(lead.startsWith),
+        `${mission} ${lead.indicator} was renumbered: "${text.slice(0, 50)}"`,
+      );
       assert.ok(["result", "context"].includes(lead.role));
       if (lead.role === "context")
         assert.equal(
