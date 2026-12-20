@@ -1,0 +1,94 @@
+{
+  "note": "Layout only: the frame of the main map (lon/lat box west, south, east, north), the insets for missions outside it, and where the acronym label of each point sits, in map units (the map is 1000 wide). The points themselves come from data/peacekeeping-places.json (Open UN). 'leader' draws a line from the point to the label (crowded areas).",
+  "frame": [
+    -18,
+    -9,
+    56,
+    46
+  ],
+  "labels": {
+    "minusca": {
+      "dx": -10,
+      "dy": 0,
+      "anchor": "end"
+    },
+    "monusco": {
+      "dx": -10,
+      "dy": 6,
+      "anchor": "end"
+    },
+    "unmiss": {
+      "dx": 10,
+      "dy": 4,
+      "anchor": "start"
+    },
+    "unisfa": {
+      "dx": -10,
+      "dy": -4,
+      "anchor": "end"
+    },
+    "rsce": {
+      "dx": 10,
+      "dy": 4,
+      "anchor": "start"
+    },
+    "unsos": {
+      "dx": 10,
+      "dy": 0,
+      "anchor": "start"
+    },
+    "unficyp": {
+      "dx": 45,
+      "dy": -14,
+      "anchor": "start",
+      "leader": true
+    },
+    "unifil": {
+      "dx": 34,
+      "dy": 3,
+      "anchor": "start",
+      "leader": true
+    },
+    "undof": {
+      "dx": 31,
+      "dy": 20,
+      "anchor": "start",
+      "leader": true
+    },
+    "unmik": {
+      "dx": 10,
+      "dy": -2,
+      "anchor": "start"
+    },
+    "unlb": {
+      "dx": -10,
+      "dy": 8,
+      "anchor": "end"
+    },
+    "minurso": {
+      "dx": -10,
+      "dy": 0,
+      "anchor": "end"
+    },
+    "unsoh": {
+      "dx": 10,
+      "dy": 0,
+      "anchor": "start"
+    }
+  },
+  "insets": {
+    "unsoh": {
+      "title": "Haiti",
+      "box": [
+        -75.5,
+        16.5,
+        -67.5,
+        21.5
+      ],
+      "x": 16,
+      "y": 316,
+      "width": 200,
+      "height": 120
+    }
+  }
+}

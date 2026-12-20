@@ -1,0 +1,201 @@
+"use client";
+
+import { useState } from "react";
+import { MapBoundaryDisclaimer } from "@/components/country-teams/MapBoundaryDisclaimer";
+import type { Mission } from "@/lib/peacekeeping";
+import type { MapPoint, PeacekeepingMapData } from "@/lib/peacekeeping-map";
+import styles from "./peacekeeping.module.css";
+
+/** One point per mission, equal size (the map ranks nothing): filled for
+ * a mission, a ring for a support office. The acronym label is the
+ * target (UNIFIL and UNDOF sit 3 units apart). The map is an image for
+ * screen readers and keyboards; the cards under it list every mission
+ * (the CountryMap convention). Hidden on phones, where the cards stand
+ * alone. */
+export function PeacekeepingMap({
+  map,
+  missions,
+  selected,
+  onOpen,
+}: {
+  map: PeacekeepingMapData;
+  missions: Mission[];
+  selected?: string;
+  onOpen: (id: string) => void;
+}) {
+  const [hover, setHover] = useState<string | null>(null);
+  const byId = new Map(missions.map((m) => [m.id, m]));
+  const hovered = hover ? map.points.find((p) => p.id === hover) : undefined;
+  return (
+    <figure className={styles.mapFigure}>
+      <div className={styles.mapFrame}>
+        <svg
+          viewBox={`0 0 ${map.width} ${map.height}`}
+          className={styles.map}
+          role="img"
+          aria-label={`Map of ${map.points.length} peacekeeping missions and support offices, one dot each. The cards below list all of them.`}
+        >
+          <path d={map.land} className={styles.mapLand} />
+          {map.insets.map((inset) => (
+            <g key={inset.title}>
+              <clipPath id={`pk-inset-${inset.title}`}>
+                <rect
+                  x={inset.x}
+                  y={inset.y}
+                  width={inset.width}
+                  height={inset.height}
+                />
+              </clipPath>
+              <rect
+                x={inset.x}
+                y={inset.y}
+                width={inset.width}
+                height={inset.height}
+                className={styles.mapInset}
+              />
+              <path
+                d={inset.land}
+                clipPath={`url(#pk-inset-${inset.title})`}
+                className={styles.mapLand}
+              />
+              <text
+                x={inset.x + 8}
+                y={inset.y + 16}
+                className={styles.mapInsetTitle}
+              >
+                {inset.title}
+              </text>
+            </g>
+          ))}
+          {map.points.map((p) => (
+            <MapMark
+              key={p.id}
+              point={p}
+              acronym={byId.get(p.id)?.acronym ?? p.id}
+              active={p.id === selected || p.id === hover}
+              onOpen={() => onOpen(p.id)}
+              onHover={(on) => setHover(on ? p.id : null)}
+            />
+          ))}
+        </svg>
+        <MapBoundaryDisclaimer />
+        {hovered && (
+          <MapTip point={hovered} mission={byId.get(hovered.id)} map={map} />
+        )}
+      </div>
+      <figcaption className={styles.mapCaption}>
+        <span className={styles.mapKey}>
+          <svg viewBox="0 0 12 12" aria-hidden>
+            <circle cx="6" cy="6" r="4.5" className={styles.mapDot} />
+          </svg>
+          Mission
+        </span>
+        <span className={styles.mapKey}>
+          <svg viewBox="0 0 12 12" aria-hidden>
+            <circle cx="6" cy="6" r="4" className={styles.mapRing} />
+          </svg>
+          Support office
+        </span>
+        <span>
+          {map.placement.split(". ")[0]}.{" "}
+          <a href={map.source} target="_blank" rel="noreferrer">
+            Places from Open UN
+          </a>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function MapMark({
+  point: p,
+  acronym,
+  active,
+  onOpen,
+  onHover,
+}: {
+  point: MapPoint;
+  acronym: string;
+  active: boolean;
+  onOpen: () => void;
+  onHover: (on: boolean) => void;
+}) {
+  const lx = p.x + p.label.dx;
+  const ly = p.y + p.label.dy;
+  return (
+    <g
+      className={styles.mapMark}
+      data-active={active || undefined}
+      onClick={onOpen}
+      onPointerEnter={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
+    >
+      {p.label.leader && (
+        <line
+          x1={p.x}
+          y1={p.y}
+          x2={lx + (p.label.anchor === "start" ? -3 : 3)}
+          y2={ly - 4}
+          className={styles.mapLeader}
+        />
+      )}
+      <circle
+        cx={p.x}
+        cy={p.y}
+        r={p.kind === "pko" ? 5 : 4.5}
+        className={p.kind === "pko" ? styles.mapDot : styles.mapRing}
+      />
+      <text
+        x={lx}
+        y={ly}
+        dy="0.35em"
+        textAnchor={p.label.anchor}
+        className={styles.mapLabel}
+      >
+        {acronym}
+      </text>
+      {/* A larger invisible target over the label and the dot. */}
+      <rect
+        x={Math.min(p.x, p.label.anchor === "start" ? lx : lx - 52) - 8}
+        y={Math.min(p.y, ly) - 10}
+        width={Math.abs(lx - p.x) + 68}
+        height={Math.abs(ly - p.y) + 20}
+        className={styles.mapHit}
+      />
+    </g>
+  );
+}
+
+function MapTip({
+  point,
+  mission,
+  map,
+}: {
+  point: MapPoint;
+  mission?: Mission;
+  map: PeacekeepingMapData;
+}) {
+  if (!mission) return null;
+  const count = mission.components.reduce(
+    (n, c) =>
+      n + c.accomplishments.reduce((k, a) => k + a.indicators.length, 0),
+    0,
+  );
+  return (
+    <div
+      className={styles.mapTip}
+      style={{
+        left: `${(point.x / map.width) * 100}%`,
+        top: `${(point.y / map.height) * 100}%`,
+      }}
+      aria-hidden
+    >
+      <strong>{mission.acronym}</strong> · {point.area}
+      <span>
+        {count
+          ? `${count} indicators · select to open`
+          : "No results framework · select to open"}
+      </span>
+    </div>
+  );
+}

@@ -26,9 +26,11 @@ import { IndicatorSeries } from "./IndicatorSeries";
 import { FrameworkTable, hasActual } from "./FrameworkTable";
 import { MiniBars } from "./MiniBars";
 import { SupportTable } from "./SupportTable";
+import { PeacekeepingMap } from "./PeacekeepingMap";
+import type { PeacekeepingMapData } from "@/lib/peacekeeping-map";
 import styles from "./peacekeeping.module.css";
 
-type View = "missions" | "report";
+type View = "missions" | "map" | "report";
 
 const views: {
   id: View;
@@ -42,6 +44,13 @@ const views: {
     label: "Missions",
     description:
       "Six highlights, then one card per mission with two to four lead indicators (actual years as small bars). A card opens the mission's full framework in the side panel.",
+  },
+  {
+    id: "map",
+    group: "other",
+    label: "Map",
+    description:
+      "A map of the missions and support offices at the top (one dot each, places from Open UN), then the mission cards. No highlights.",
   },
   {
     id: "report",
@@ -381,35 +390,47 @@ function MissionPanel({
 function MissionsView({
   missions,
   highlights,
+  map,
 }: {
   missions: Mission[];
   highlights: Highlight[];
+  /** Version "Map": the map replaces the highlights. */
+  map?: PeacekeepingMapData;
 }) {
   const panel = useMissionParam(missions);
   const operations = missions.filter((m) => m.kind === "mission");
   const offices = missions.filter((m) => m.kind === "support");
   return (
     <>
-      <section aria-labelledby="pk-highlights" className={styles.band}>
-        <h2 id="pk-highlights" className={styles.sectionTitle}>
-          Six figures from the reports, 2024/25
-        </h2>
-        <p className={styles.sectionLead}>
-          Chosen to show the range of the missions&apos; work; not a ranking.
-          <a href="#pk-missions" className={styles.jump}>
-            Go to all missions
-          </a>
-        </p>
-        <ul className={styles.highlights}>
-          {highlights.map((h) => (
-            <HighlightCard
-              key={`${h.mission.id}-${h.lead.indicator.id}`}
-              highlight={h}
-              onOpen={() => panel.open(h.mission.id)}
-            />
-          ))}
-        </ul>
-      </section>
+      {map ? (
+        <PeacekeepingMap
+          map={map}
+          missions={missions}
+          selected={panel.mission?.id}
+          onOpen={panel.open}
+        />
+      ) : (
+        <section aria-labelledby="pk-highlights" className={styles.band}>
+          <h2 id="pk-highlights" className={styles.sectionTitle}>
+            Six figures from the reports, 2024/25
+          </h2>
+          <p className={styles.sectionLead}>
+            Chosen to show the range of the missions&apos; work; not a ranking.
+            <a href="#pk-missions" className={styles.jump}>
+              Go to all missions
+            </a>
+          </p>
+          <ul className={styles.highlights}>
+            {highlights.map((h) => (
+              <HighlightCard
+                key={`${h.mission.id}-${h.lead.indicator.id}`}
+                highlight={h}
+                onOpen={() => panel.open(h.mission.id)}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
       <section aria-labelledby="pk-missions" className={styles.band}>
         <h2 id="pk-missions" className={styles.sectionTitle}>
           Peacekeeping missions
@@ -537,21 +558,27 @@ function ReportView({ missions }: { missions: Mission[] }) {
 function Content({
   missions,
   highlights,
+  map,
 }: {
   missions: Mission[];
   highlights: Highlight[];
+  map: PeacekeepingMapData;
 }) {
   const { active } = useVariantSelection(views, "missions", carry);
-  return active.id === "report" ? (
-    <ReportView missions={missions} />
-  ) : (
-    <MissionsView missions={missions} highlights={highlights} />
+  if (active.id === "report") return <ReportView missions={missions} />;
+  return (
+    <MissionsView
+      missions={missions}
+      highlights={highlights}
+      map={active.id === "map" ? map : undefined}
+    />
   );
 }
 
 export function Peacekeeping(props: {
   missions: Mission[];
   highlights: Highlight[];
+  map: PeacekeepingMapData;
 }) {
   return (
     <div className={styles.page}>

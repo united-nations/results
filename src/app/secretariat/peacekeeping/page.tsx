@@ -7,6 +7,7 @@ import {
   PeacekeepingPrototypeBar,
 } from "@/components/peacekeeping/Peacekeeping";
 import { highlights, missions } from "@/lib/peacekeeping-data";
+import { peacekeepingMap } from "@/lib/peacekeeping-map";
 import { SHOW_PREVIEW } from "@/lib/site-variant";
 
 export const metadata: Metadata = { title: "Peacekeeping results" };
@@ -23,7 +24,11 @@ export default function PeacekeepingResults() {
       topBar={<PeacekeepingPrototypeBar />}
       downloads={<DataDownloads set="peacekeeping" />}
     >
-      <Peacekeeping missions={missions} highlights={highlights} />
+      <Peacekeeping
+        missions={missions}
+        highlights={highlights}
+        map={peacekeepingMap(missions.map((m) => m.id))}
+      />
     </SecretariatPage>
   );
 }
