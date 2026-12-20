@@ -3,7 +3,9 @@
 import raw from "../../data/peacekeeping-2026-27.json";
 import featured from "../../data/peacekeeping-featured-2026-27.json";
 import flagFile from "../../data/peacekeeping-source-flags-2026-27.json";
+import priorFile from "../../data/peacekeeping-prior-plans-2024-25.json";
 import type {
+  PriorPlan,
   Component,
   FeaturedEntry,
   Highlight,
@@ -16,6 +18,38 @@ const flags = new Map(
     { periods: f.periods, printed: f.printed, note: f.note },
   ]),
 );
+
+type PriorMission = {
+  symbol: string;
+  url: string;
+  indicators: Record<
+    string,
+    { priorId: string; page?: number | null; plan: { raw: string } }
+  >;
+};
+const prior = priorFile.missions as unknown as Record<string, PriorMission>;
+const clean = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+
+function priorPlanOf(
+  mission: string,
+  indicator: {
+    id: string;
+    series: { period: string; raw: string; state?: string }[];
+  },
+): PriorPlan | undefined {
+  const p = prior[mission];
+  const match = p?.indicators[indicator.id];
+  if (!p || !match) return undefined;
+  const actual = indicator.series.find((e) => e.period === "2024/25");
+  return {
+    raw: match.plan.raw,
+    symbol: p.symbol,
+    url: p.url,
+    ...(match.page ? { page: match.page } : {}),
+    same:
+      !!actual && !actual.state && clean(actual.raw) === clean(match.plan.raw),
+  };
+}
 
 function indicatorsOf(mission: { components: Component[] }) {
   return mission.components.flatMap((c) =>
@@ -34,7 +68,12 @@ export const missions: Mission[] = (raw.missions as unknown as Mission[]).map(
         ...a,
         indicators: a.indicators.map((i) => {
           const flag = flags.get(`${m.id} ${i.id}`);
-          return flag ? { ...i, flag } : i;
+          const priorPlan = priorPlanOf(m.id, i);
+          return {
+            ...i,
+            ...(flag ? { flag } : {}),
+            ...(priorPlan ? { priorPlan } : {}),
+          };
         }),
       })),
     }));
@@ -69,4 +108,3 @@ export const highlights: Highlight[] = featured.highlights.map((h) => {
     );
   return { mission, lead };
 });
-

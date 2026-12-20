@@ -4,6 +4,7 @@ import { printed, reportHref } from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
 import { componentTitle } from "./Framework";
 import { MiniBars } from "./MiniBars";
+import { PriorPlanValue, SamePlanNote } from "./PriorPlan";
 import styles from "./peacekeeping.module.css";
 
 /** True when an actual year has a figure (not "not applicable"). */
@@ -119,6 +120,7 @@ export function FrameworkTable({
                       <tr key={i.id}>
                         <th scope="row" className={styles.indicatorCell}>
                           <span className={styles.number}>{i.id}</span> {i.text}
+                          <SamePlanNote indicator={i} />
                           {i.flag && (
                             <span className={styles.flagNote}>
                               <TriangleAlert
@@ -165,6 +167,9 @@ export function FrameworkTable({
                                   className={styles.flagIcon}
                                   aria-label="See the note"
                                 />
+                              )}
+                              {p === "2024/25" && (
+                                <PriorPlanValue indicator={i} />
                               )}
                               {e?.planned && (
                                 <span className={styles.seriesKind}>

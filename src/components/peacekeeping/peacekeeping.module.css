@@ -695,3 +695,21 @@
   color: var(--color-un-red-text);
   font-weight: 700;
 }
+
+.sameNote {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.sameNote a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sameNote svg {
+  display: inline;
+  width: 0.75rem;
+  height: 0.75rem;
+}

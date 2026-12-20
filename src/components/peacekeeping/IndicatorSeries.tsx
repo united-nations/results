@@ -2,6 +2,7 @@ import { TriangleAlert } from "lucide-react";
 import type { Indicator } from "@/lib/peacekeeping";
 import { printed } from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
+import { PriorPlanValue, SamePlanNote } from "./PriorPlan";
 import styles from "./peacekeeping.module.css";
 
 const kindLabel = {
@@ -57,6 +58,9 @@ export function IndicatorSeries({
                     aria-label="See the note below"
                   />
                 )}
+                {e.period === "2024/25" && (
+                  <PriorPlanValue indicator={indicator} />
+                )}
                 {e.planned && (
                   <span className={styles.seriesKind}>
                     planned {printed(e.planned)}
@@ -67,6 +71,7 @@ export function IndicatorSeries({
           );
         })}
       </dl>
+      <SamePlanNote indicator={indicator} />
       {indicator.flag && (
         <p className={styles.flagNote}>
           <TriangleAlert aria-hidden className={styles.flagIcon} /> Check in the

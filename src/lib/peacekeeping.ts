@@ -3,7 +3,6 @@
  * the curated lead indicators and the source flags. Types and helpers,
  * client safe; the data loads in peacekeeping-data.ts (server only). */
 
-
 export type PeriodKind = "actual" | "planned" | "unclear";
 
 export type SeriesEntry = {
@@ -22,6 +21,16 @@ export type SeriesEntry = {
 
 export type SourceFlag = { periods: string[]; printed: string; note: string };
 
+/** The planning figure for 2024/25 in last year's report (same wording). */
+export type PriorPlan = {
+  raw: string;
+  symbol: string;
+  url: string;
+  page?: number;
+  /** The 2024/25 "actual" prints exactly this planning figure. */
+  same: boolean;
+};
+
 export type Indicator = {
   id: string;
   text: string;
@@ -29,6 +38,7 @@ export type Indicator = {
   chart: boolean;
   series: SeriesEntry[];
   flag?: SourceFlag;
+  priorPlan?: PriorPlan;
 };
 
 export type Accomplishment = {
@@ -163,7 +173,9 @@ export function supportMatrix(missions: Mission[]) {
         .flatMap((c) => c.accomplishments.flatMap((a) => a.indicators));
       const cells = supportMeasures.map((measure) => {
         const indicator = support.find((i) => measure.match.test(i.text));
-        return indicator ? { indicator, latest: latestActual(indicator) } : null;
+        return indicator
+          ? { indicator, latest: latestActual(indicator) }
+          : null;
       });
       return { mission: m, cells };
     });

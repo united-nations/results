@@ -105,10 +105,14 @@ function LeadValue({ lead }: { lead: Lead }) {
 /** The aim as the report words it ("increase", "decrease", "zero"): a
  * reading aid, not a verdict on the figure. */
 function Aim({ lead }: { lead: Lead }) {
-  if (!lead.direction) return null;
+  const same = lead.indicator.priorPlan?.same;
+  if (!lead.direction && !same) return null;
   return (
     <span className={styles.aim}>
-      Aim in the report: {lead.direction === "up" ? "higher" : "lower"}
+      {lead.direction &&
+        `Aim in the report: ${lead.direction === "up" ? "higher" : "lower"}`}
+      {lead.direction && same && " · "}
+      {same && "2024/25 equals last year's plan"}
     </span>
   );
 }
@@ -192,7 +196,7 @@ function MissionCard({
   mission: Mission;
   onOpen: () => void;
 }) {
-  const total = indicatorCount(mission, "substantive");
+  const total = indicatorCount(mission);
   return (
     <li className={styles.cardButton}>
       <span className={styles.cardHead}>

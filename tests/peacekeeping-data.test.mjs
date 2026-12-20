@@ -144,3 +144,17 @@ test("each source flag names cells that print what the flag quotes", () => {
     }
   }
 });
+
+test("prior plans match indicators of the same wording in the same mission", () => {
+  const prior = json("peacekeeping-prior-plans-2024-25.json");
+  for (const [mission, entry] of Object.entries(prior.missions)) {
+    const m = byId.get(mission);
+    assert.ok(m, `no mission ${mission}`);
+    const ids = new Set(indicators(m).map((i) => i.id));
+    assert.match(entry.symbol, /^A\/79\/\d+$/);
+    for (const [id, match] of Object.entries(entry.indicators)) {
+      assert.ok(ids.has(id), `${mission} ${id}`);
+      assert.equal(typeof match.plan.raw, "string", `${mission} ${id}`);
+    }
+  }
+});
