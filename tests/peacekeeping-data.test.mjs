@@ -106,7 +106,7 @@ test("a parsed value is the number printed in the raw text", () => {
       }
 });
 
-test("curated leads and highlights point at real indicators", () => {
+test("curated leads point at real indicators and agree with the wording", () => {
   for (const [mission, leads] of Object.entries(featured.missions)) {
     const m = byId.get(mission);
     assert.ok(m, `no mission ${mission}`);
@@ -119,6 +119,14 @@ test("curated leads and highlights point at real indicators", () => {
         `${mission} ${lead.indicator} was renumbered: "${text.slice(0, 50)}"`,
       );
       assert.ok(["result", "context"].includes(lead.role));
+      // A curated aim never contradicts the report's own first word.
+      const worded = /^(increase[ds]?|increased)\b/i.test(text)
+        ? "up"
+        : /^(decrease[ds]?|reduction|reduced)\b/i.test(text)
+          ? "down"
+          : undefined;
+      if (worded && lead.direction)
+        assert.equal(lead.direction, worded, `${mission} ${lead.indicator}`);
       if (lead.role === "context")
         assert.equal(
           lead.direction,
@@ -127,11 +135,7 @@ test("curated leads and highlights point at real indicators", () => {
         );
     }
   }
-  for (const h of featured.highlights)
-    assert.ok(
-      featured.missions[h.mission]?.some((l) => l.indicator === h.indicator),
-      `highlight ${h.mission} ${h.indicator} is not a lead`,
-    );
+  assert.equal(featured.highlights, undefined, "highlights were dropped");
 });
 
 test("each source flag names cells that print what the flag quotes", () => {
@@ -162,4 +166,22 @@ test("prior plans match indicators of the same wording in the same mission", () 
       assert.equal(typeof match.plan.raw, "string", `${mission} ${id}`);
     }
   }
+});
+
+test("mission kinds are Open UN's: mission, support office, service centre", () => {
+  const places = JSON.parse(
+    readFileSync(new URL("../data/peacekeeping-places.json", import.meta.url)),
+  ).places;
+  const openKind = (p) =>
+    p.kind === "pko"
+      ? "mission"
+      : p.budgetCategory === "support_office"
+        ? "support-office"
+        : "service-centre";
+  for (const m of data.missions)
+    assert.equal(m.kind, openKind(places[m.id]), `${m.id}`);
+  assert.deepEqual(
+    data.missions.filter((m) => m.kind === "support-office").map((m) => m.id),
+    ["unsos", "unsoh"],
+  );
 });

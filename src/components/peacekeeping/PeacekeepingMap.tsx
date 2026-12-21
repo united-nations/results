@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { MapBoundaryDisclaimer } from "@/components/country-teams/MapBoundaryDisclaimer";
-import type { Mission } from "@/lib/peacekeeping";
+import type { Mission, MissionKind } from "@/lib/peacekeeping";
+import { missionKinds } from "@/lib/peacekeeping";
 import type { MapPoint, PeacekeepingMapData } from "@/lib/peacekeeping-map";
 import styles from "./peacekeeping.module.css";
 
-/** One point per mission, equal size (the map ranks nothing): filled for
- * a mission, a ring for a support office. The acronym label is the
+/** One point per mission, equal size (the map ranks nothing), the shape
+ * by Open UN's kind: a dot for a mission, a square for a support office,
+ * a ring for a service centre. The acronym label is the
  * target (UNIFIL and UNDOF sit 3 units apart). The map is an image for
  * screen readers and keyboards; the cards under it list every mission
  * (the CountryMap convention). Hidden on phones, where the cards stand
@@ -33,7 +35,7 @@ export function PeacekeepingMap({
           viewBox={`0 0 ${map.width} ${map.height}`}
           className={styles.map}
           role="img"
-          aria-label={`Map of ${map.points.length} peacekeeping missions and support offices, one dot each. The cards below list all of them.`}
+          aria-label={`Map of ${map.points.length} peacekeeping missions, support offices and service centres, one mark each. The card view lists all of them.`}
         >
           <path d={map.land} className={styles.mapLand} />
           {map.insets.map((inset) => (
@@ -84,18 +86,14 @@ export function PeacekeepingMap({
         )}
       </div>
       <figcaption className={styles.mapCaption}>
-        <span className={styles.mapKey}>
-          <svg viewBox="0 0 12 12" aria-hidden>
-            <circle cx="6" cy="6" r="4.5" className={styles.mapDot} />
-          </svg>
-          Mission
-        </span>
-        <span className={styles.mapKey}>
-          <svg viewBox="0 0 12 12" aria-hidden>
-            <circle cx="6" cy="6" r="4" className={styles.mapRing} />
-          </svg>
-          Support office
-        </span>
+        {missionKinds.map((k) => (
+          <span key={k.kind} className={styles.mapKey}>
+            <svg viewBox="0 0 12 12" aria-hidden>
+              <KindMark kind={k.kind} x={6} y={6} small />
+            </svg>
+            {k.single}
+          </span>
+        ))}
         <span>
           {map.placement.split(". ")[0]}.{" "}
           <a href={map.source} target="_blank" rel="noreferrer">
@@ -142,12 +140,7 @@ function MapMark({
           className={styles.mapLeader}
         />
       )}
-      <circle
-        cx={p.x}
-        cy={p.y}
-        r={p.kind === "pko" ? 5 : 4.5}
-        className={p.kind === "pko" ? styles.mapDot : styles.mapRing}
-      />
+      <KindMark kind={p.kind} x={p.x} y={p.y} />
       <text
         x={lx}
         y={ly}
@@ -206,4 +199,32 @@ function MapTip({
       </span>
     </div>
   );
+}
+
+/** Dot (mission), square (support office) or ring (service centre). */
+function KindMark({
+  kind,
+  x,
+  y,
+  small,
+}: {
+  kind: MissionKind;
+  x: number;
+  y: number;
+  small?: boolean;
+}) {
+  const r = small ? 4.25 : 5;
+  if (kind === "mission")
+    return <circle cx={x} cy={y} r={r} className={styles.mapDot} />;
+  if (kind === "support-office")
+    return (
+      <rect
+        x={x - r * 0.85}
+        y={y - r * 0.85}
+        width={r * 1.7}
+        height={r * 1.7}
+        className={styles.mapDot}
+      />
+    );
+  return <circle cx={x} cy={y} r={r - 0.5} className={styles.mapRing} />;
 }

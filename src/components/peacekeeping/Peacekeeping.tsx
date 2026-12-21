@@ -1,30 +1,23 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
 import {
-  PrototypeBar,
-  useVariantSelection,
-} from "@/components/prototype/PrototypeBar";
+  ArrowUpRight,
+  ChevronRight,
+  LayoutGrid,
+  Map as MapIcon,
+} from "lucide-react";
 import {
   PanelReadMore,
   PanelSection,
   PanelSections,
+  PillToggle,
   SidePanel,
 } from "@/components/look";
-import type { Highlight, Lead, Mission } from "@/lib/peacekeeping";
-import {
-  indicatorCount,
-  latestActual,
-  printed,
-  reportHref,
-} from "@/lib/peacekeeping";
-import { cn } from "@/lib/utils";
-import { Framework, componentTitle } from "./Framework";
-import { IndicatorSeries } from "./IndicatorSeries";
-import { FrameworkTable, hasActual } from "./FrameworkTable";
-import { MiniBars } from "./MiniBars";
-import { SupportTable } from "./SupportTable";
+import type { Lead, Mission } from "@/lib/peacekeeping";
+import { indicatorCount, missionKinds, reportHref } from "@/lib/peacekeeping";
+import { componentTitle } from "./Framework";
+import { AimKey, Figure, ReportRow } from "./Figure";
 import { PeacekeepingMap } from "./PeacekeepingMap";
 import type { PeacekeepingMapData } from "@/lib/peacekeeping-map";
 import {
@@ -32,56 +25,8 @@ import {
   updateUrlParams,
   useUrlSearch,
 } from "@/components/variants/shared/sentence/url-state";
+import { cn } from "@/lib/utils";
 import styles from "./peacekeeping.module.css";
-
-type View = "missions" | "map" | "report";
-
-const views: {
-  id: View;
-  group: "default" | "other";
-  label: string;
-  description: string;
-}[] = [
-  {
-    id: "missions",
-    group: "default",
-    label: "Missions",
-    description:
-      "Six highlights, then one card per mission with two to four lead indicators (actual years as small bars). A card opens the mission's full framework in the side panel.",
-  },
-  {
-    id: "map",
-    group: "other",
-    label: "Map",
-    description:
-      "A map of the missions and support offices at the top (one dot each, places from Open UN), then the mission cards. No highlights.",
-  },
-  {
-    id: "report",
-    group: "other",
-    label: "Report view",
-    description:
-      "One mission at a time, its full framework as the report prints it (component, expected accomplishment, indicators with all years), then the mission support indicators of all missions in one table.",
-  },
-];
-
-const groups = [
-  { id: "default", label: "Default" },
-  { id: "other", label: "Other versions" },
-] as const;
-
-const carry = ["mission"] as const;
-
-export function PeacekeepingPrototypeBar() {
-  return (
-    <PrototypeBar
-      options={views}
-      groups={groups}
-      defaultId="missions"
-      carry={carry}
-    />
-  );
-}
 
 /** The mission in the URL (?mission=minusca), for links and the panel,
  * with the URL helpers of the Results page (url-state.ts): `open` pushes
@@ -181,104 +126,23 @@ function UnknownMission({
   );
 }
 
-function LeadValue({ lead }: { lead: Lead }) {
-  const latest = latestActual(lead.indicator);
-  const text = latest ? printed(latest) : "–";
-  return (
-    <span
-      className={cn(styles.leadValue, text.length > 10 && styles.leadValueText)}
-    >
-      {text}
-    </span>
-  );
-}
-
-/** The aim as the report words it ("increase", "decrease", "zero"): a
- * reading aid, not a verdict on the figure. */
-function Aim({ lead }: { lead: Lead }) {
-  const same = lead.indicator.priorPlan?.same;
-  if (!lead.direction && !same) return null;
-  return (
-    <span className={styles.aim}>
-      {lead.direction &&
-        `Aim in the report: ${lead.direction === "up" ? "higher" : "lower"}`}
-      {lead.direction && same && " · "}
-      {same && "2024/25 equals last year's plan"}
-    </span>
-  );
-}
-
-function Trend({ lead }: { lead: Lead }) {
-  const actual = lead.indicator.series.filter(
-    (e) => e.kind === "actual" && typeof e.value === "number",
-  );
-  if (actual.length < 2) return null;
-  const first = actual[0];
-  return (
-    <span className={styles.trend}>
-      {first.period}: {printed(first)}
-    </span>
-  );
-}
-
-function RoleChip({ lead }: { lead: Lead }) {
-  if (lead.role !== "context") return null;
-  return <span className={styles.contextChip}>Context</span>;
-}
-
-function SourceLine({ mission, page }: { mission: Mission; page?: number }) {
+function SourceLink({ mission }: { mission: Mission }) {
   return (
     <a
       className={styles.pageLink}
-      href={reportHref(mission, page)}
+      href={reportHref(mission)}
       target="_blank"
       rel="noreferrer"
     >
-      {mission.symbol}
-      {page ? `, page ${page}` : ""}
+      Budget report {mission.symbol}
       <ArrowUpRight aria-hidden />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
 
-function HighlightCard({
-  highlight,
-  onOpen,
-}: {
-  highlight: Highlight;
-  onOpen: () => void;
-}) {
-  const { mission, lead } = highlight;
-  const latest = latestActual(lead.indicator);
-  return (
-    <li className={styles.highlight}>
-      <span className={styles.highlightMission}>
-        {mission.acronym} · {mission.place}
-      </span>
-      <span className={styles.highlightNumber}>
-        {latest ? printed(latest) : "–"}
-      </span>
-      <h3 className={styles.highlightLabel}>
-        <button type="button" className={styles.stretched} onClick={onOpen}>
-          {lead.short}
-        </button>
-        <RoleChip lead={lead} />
-      </h3>
-      <Aim lead={lead} />
-      <span className={styles.highlightFoot}>
-        <span>
-          in {latest?.period}
-          <Trend lead={lead} />
-        </span>
-        <MiniBars indicator={lead.indicator} size="large" />
-      </span>
-      <span className={styles.above}>
-        <SourceLine mission={mission} page={lead.indicator.page} />
-      </span>
-    </li>
-  );
-}
+/** At most three figures on a card: what fits at a glance. */
+const CARD_LEADS = 3;
 
 function MissionCard({
   mission,
@@ -307,44 +171,26 @@ function MissionCard({
       <span id={`pk-name-${mission.id}`} className={styles.cardName}>
         {mission.name}
       </span>
-      <span className={styles.leads}>
-        {mission.leads.map((lead) => (
-          <span key={lead.indicator.id} className={styles.lead}>
-            <span className={styles.leadText}>
-              {lead.short}
-              <RoleChip lead={lead} />
-              <Aim lead={lead} />
-            </span>
-            <span className={styles.leadFigure}>
-              <LeadValue lead={lead} />
-              <MiniBars indicator={lead.indicator} />
-            </span>
-          </span>
-        ))}
-      </span>
-      <span className={styles.cardMore} aria-hidden>
-        All {total} indicators <ChevronRight />
-      </span>
+      {mission.leads.length > 0 ? (
+        <ul className={styles.leads}>
+          {mission.leads.slice(0, CARD_LEADS).map((lead: Lead) => (
+            <li key={lead.indicator.id} className={styles.lead}>
+              <Figure indicator={lead.indicator} lead={lead} />
+              <span className={styles.leadText}>{lead.short}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.noSeries}>
+          No results framework in the report used here.
+        </p>
+      )}
+      {total > 0 && (
+        <span className={styles.cardMore} aria-hidden>
+          All {total} indicators <ChevronRight />
+        </span>
+      )}
     </li>
-  );
-}
-
-function PlannedToggle({
-  value,
-  onChange,
-}: {
-  value: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <label className={styles.toggle}>
-      <input
-        type="checkbox"
-        checked={value}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      Show the planning figures for 2025/26 and 2026/27
-    </label>
   );
 }
 
@@ -357,11 +203,13 @@ function MissionPanel({
   onClose: () => void;
   opener: { current: HTMLElement | null };
 }) {
-  const [showPlanned, setShowPlanned] = useState(false);
   // The last mission stays in the panel while it closes (and names the
   // card that gets the focus back).
   const [shown, setShown] = useState(mission);
   if (mission && mission !== shown) setShown(mission);
+  const leads = new Map((shown?.leads ?? []).map((l) => [l.indicator.id, l]));
+  const substantive = shown?.components.filter((c) => c.kind !== "support");
+  const support = shown?.components.filter((c) => c.kind === "support");
   return (
     <SidePanel
       open={!!mission}
@@ -374,60 +222,22 @@ function MissionPanel({
     >
       {shown && (
         <PanelSections>
-          {shown.leads.length > 0 && (
-            <PanelSection question="Which figures does the mission report first?">
-              <ul className={styles.panelLeads}>
-                {shown.leads.map((lead) => (
-                  <li key={lead.indicator.id} className={styles.panelLead}>
-                    <p className={styles.panelLeadLabel}>
-                      {lead.short}
-                      <RoleChip lead={lead} />
-                    </p>
-                    <Aim lead={lead} />
-                    <div className={styles.panelLeadBody}>
-                      <IndicatorSeries
-                        indicator={lead.indicator}
-                        showPlanned={showPlanned}
-                      />
-                      <MiniBars indicator={lead.indicator} size="large" />
-                    </div>
-                    <p className={styles.panelLeadFull}>
-                      {lead.indicator.id} {lead.indicator.text}
-                    </p>
-                    <SourceLine mission={shown} page={lead.indicator.page} />
-                  </li>
-                ))}
-              </ul>
-            </PanelSection>
+          <div className={styles.panelSource}>
+            <p>
+              The mission&apos;s results framework, as its report prints it.
+              Each row: the actual figure for 2024/25 and the bars for 2022/23
+              to 2024/25.
+            </p>
+            <AimKey />
+            <p>
+              Source: <SourceLink mission={shown} />
+            </p>
+          </div>
+          {shown.components.length === 0 && (
+            <p className={styles.noSeries}>
+              The report used here ({shown.symbol}) has no results framework.
+            </p>
           )}
-          <PanelSection
-            question={`What else does it measure? All ${indicatorCount(shown)} indicators`}
-          >
-            <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
-            {shown.components.length === 0 && (
-              <p className={styles.noSeries}>
-                The report has no results framework for this cycle.
-              </p>
-            )}
-            {shown.components.map((c) => (
-              <details
-                key={`${c.number}-${c.name}`}
-                className={styles.disclosure}
-              >
-                <summary>
-                  {componentTitle(c)}
-                  <span className={styles.trend}>
-                    {c.accomplishments.reduce(
-                      (n, a) => n + a.indicators.length,
-                      0,
-                    )}{" "}
-                    indicators
-                  </span>
-                </summary>
-                <Framework mission={shown} only={c} showPlanned={showPlanned} />
-              </details>
-            ))}
-          </PanelSection>
           {shown.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
               <PanelReadMore length={shown.implementation.join(" ").length}>
@@ -437,7 +247,46 @@ function MissionPanel({
                   </p>
                 ))}
               </PanelReadMore>
-              <SourceLine mission={shown} />
+            </PanelSection>
+          )}
+          {substantive?.map((c) => (
+            <PanelSection
+              key={`${c.number}-${c.name}`}
+              question={componentTitle(c)}
+            >
+              <ComponentRows component={c} leads={leads} />
+            </PanelSection>
+          ))}
+          {support && support.length > 0 && (
+            <PanelSection
+              question={
+                support.length === 1 && substantive?.length
+                  ? "Mission support"
+                  : "Support"
+              }
+            >
+              <details className={styles.disclosure}>
+                <summary>
+                  Show{" "}
+                  {support.reduce(
+                    (n, c) =>
+                      n +
+                      c.accomplishments.reduce(
+                        (k, a) => k + a.indicators.length,
+                        0,
+                      ),
+                    0,
+                  )}{" "}
+                  indicators on the mission&apos;s administration
+                </summary>
+                {support.map((c) => (
+                  <ComponentRows
+                    key={`${c.number}-${c.name}`}
+                    component={c}
+                    leads={leads}
+                  />
+                ))}
+              </details>
             </PanelSection>
           )}
         </PanelSections>
@@ -446,105 +295,136 @@ function MissionPanel({
   );
 }
 
-function MissionsView({
+function ComponentRows({
+  component,
+  leads,
+}: {
+  component: Mission["components"][number];
+  leads: Map<string, Lead>;
+}) {
+  return (
+    <div className={styles.reportComponent}>
+      {component.accomplishments.map((a) => (
+        <div key={a.id} className={styles.accomplishment}>
+          <p className={styles.accomplishmentText}>{a.text}</p>
+          <ul className={styles.reportRows}>
+            {a.indicators.map((i) => (
+              <ReportRow key={i.id} indicator={i} lead={leads.get(i.id)} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type Layout = "cards" | "map";
+
+function useLayout(): [Layout, (next: Layout) => void] {
+  const search = useUrlSearch();
+  const layout: Layout =
+    new URLSearchParams(search).get("view") === "map" ? "map" : "cards";
+  const set = useCallback((next: Layout) => {
+    updateUrlParams({ view: next === "map" ? "map" : null });
+  }, []);
+  return [layout, set];
+}
+
+function MissionCards({
   missions,
-  highlights,
+  onOpen,
+}: {
+  missions: Mission[];
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <>
+      {missionKinds.map((k) => {
+        const group = missions.filter((m) => m.kind === k.kind);
+        if (!group.length) return null;
+        return (
+          <section
+            key={k.kind}
+            aria-labelledby={`pk-${k.kind}`}
+            className={styles.band}
+          >
+            <h2 id={`pk-${k.kind}`} className={styles.sectionTitle}>
+              {k.title}
+            </h2>
+            <p className={styles.sectionLead}>{k.lead}</p>
+            <ul className={styles.cards}>
+              {group.map((m) => (
+                <MissionCard
+                  key={m.id}
+                  mission={m}
+                  onOpen={() => onOpen(m.id)}
+                />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+function Content({
+  missions,
   map,
 }: {
   missions: Mission[];
-  highlights: Highlight[];
-  /** Version "Map": the map replaces the highlights. */
-  map?: PeacekeepingMapData;
+  map: PeacekeepingMapData;
 }) {
   const panel = useMissionParam(missions);
-  const operations = missions.filter((m) => m.kind === "mission");
-  const offices = missions.filter((m) => m.kind === "support");
+  const [layout, setLayout] = useLayout();
   return (
     <>
       {panel.unknown && (
         <UnknownMission id={panel.unknown} onDismiss={panel.dismissUnknown} />
       )}
-      {map ? (
-        <PeacekeepingMap
-          map={map}
-          missions={missions}
-          selected={panel.mission?.id}
-          onOpen={panel.open}
-        />
-      ) : (
-        <section aria-labelledby="pk-highlights" className={styles.band}>
-          <h2 id="pk-highlights" className={styles.sectionTitle}>
-            Six figures from the reports, 2024/25
-          </h2>
-          <p className={styles.sectionLead}>
-            Chosen to show the range of the missions&apos; work; not a ranking.
-            <a href="#pk-missions" className={styles.jump}>
-              Go to all missions
-            </a>
+      <div className={styles.viewBar}>
+        <div
+          className={cn(styles.viewKey, layout === "map" && styles.cardsOnly)}
+        >
+          <p>
+            Big figure: the actual figure for 2024/25 (July 2024 to June 2025).
+            Bars: 2022/23 to 2024/25.
           </p>
-          <ul className={styles.highlights}>
-            {highlights.map((h) => (
-              <HighlightCard
-                key={`${h.mission.id}-${h.lead.indicator.id}`}
-                highlight={h}
-                onOpen={() => panel.open(h.mission.id)}
-              />
-            ))}
-          </ul>
-        </section>
+          <AimKey />
+        </div>
+        {layout === "map" && (
+          <p className={cn(styles.viewKey, styles.mapOnly)}>
+            One mark per mission. Select a mark to open the mission&apos;s
+            results.
+          </p>
+        )}
+        <PillToggle
+          className={styles.viewToggle}
+          label="Show the missions as"
+          value={layout}
+          onChange={setLayout}
+          options={[
+            { value: "cards", label: "Cards", icon: LayoutGrid },
+            { value: "map", label: "Map", icon: MapIcon },
+          ]}
+        />
+      </div>
+      {layout === "map" ? (
+        <>
+          <PeacekeepingMap
+            map={map}
+            missions={missions}
+            selected={panel.mission?.id}
+            onOpen={panel.open}
+          />
+          {/* Phones have no map: the cards stand in for it. */}
+          <div className={styles.mapFallback}>
+            <MissionCards missions={missions} onOpen={panel.open} />
+          </div>
+        </>
+      ) : (
+        <MissionCards missions={missions} onOpen={panel.open} />
       )}
-      <section aria-labelledby="pk-missions" className={styles.band}>
-        <h2 id="pk-missions" className={styles.sectionTitle}>
-          Peacekeeping missions
-        </h2>
-        <p className={styles.sectionLead}>
-          Lead figures of each mission, actual 2022/23 to 2024/25. Context: the
-          situation in the country, which the mission does not control.
-        </p>
-        <ul className={styles.cards}>
-          {operations.map((m) => (
-            <MissionCard
-              key={m.id}
-              mission={m}
-              onOpen={() => panel.open(m.id)}
-            />
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="pk-offices" className={styles.band}>
-        <h2 id="pk-offices" className={styles.sectionTitle}>
-          Support offices
-        </h2>
-        <p className={styles.sectionLead}>
-          They serve the missions and other UN operations. Their indicators
-          measure services only: delivery times, satisfaction, availability.
-        </p>
-        <ul className={styles.offices}>
-          {offices.map((m) => (
-            <li key={m.id} className={styles.office}>
-              <h3 className={styles.cardAcronym}>
-                <button
-                  type="button"
-                  className={styles.stretched}
-                  id={`pk-open-${m.id}`}
-                  onClick={() => panel.open(m.id)}
-                  aria-describedby={`pk-name-${m.id}`}
-                >
-                  {m.acronym}
-                </button>
-              </h3>
-              <span id={`pk-name-${m.id}`} className={styles.officeName}>
-                {m.name}
-              </span>
-              <span className={styles.trend}>
-                {indicatorCount(m)
-                  ? `${indicatorCount(m)} indicators`
-                  : "No results framework in this report"}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
       <MissionPanel
         mission={panel.mission}
         onClose={panel.close}
@@ -554,112 +434,12 @@ function MissionsView({
   );
 }
 
-function ReportView({ missions }: { missions: Mission[] }) {
-  const {
-    mission: selected,
-    select,
-    unknown,
-    dismissUnknown,
-  } = useMissionParam(missions);
-  const mission = selected ?? missions[0];
-  const [showPlanned, setShowPlanned] = useState(false);
-  const [showEmpty, setShowEmpty] = useState(false);
-  const empty = mission.components
-    .flatMap((c) => c.accomplishments.flatMap((a) => a.indicators))
-    .filter((i) => !hasActual(i)).length;
-  return (
-    <>
-      {unknown && <UnknownMission id={unknown} onDismiss={dismissUnknown} />}
-      <nav className={styles.picker} aria-label="Mission">
-        {missions.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={m.id === mission.id}
-            className={cn(
-              styles.pick,
-              m.id === mission.id && styles.pickActive,
-            )}
-            onClick={() => select(m.id)}
-          >
-            {m.acronym}
-          </button>
-        ))}
-      </nav>
-      <section className={styles.reportHead} aria-labelledby="pk-report-title">
-        <h2 id="pk-report-title" className={styles.sectionTitle}>
-          {mission.name}
-        </h2>
-        <p className={styles.sectionLead}>
-          {mission.place} · {indicatorCount(mission)} indicators ·{" "}
-          <SourceLine mission={mission} />
-        </p>
-        <div className={styles.toggles}>
-          <PlannedToggle value={showPlanned} onChange={setShowPlanned} />
-          {empty > 0 && (
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={showEmpty}
-                onChange={(e) => setShowEmpty(e.target.checked)}
-              />
-              Show {empty} indicators without figures for 2022/23–2024/25
-            </label>
-          )}
-        </div>
-      </section>
-      <FrameworkTable
-        mission={mission}
-        showPlanned={showPlanned}
-        hideEmpty={!showEmpty}
-      />
-      <section aria-labelledby="pk-support" className={styles.band}>
-        <h2 id="pk-support" className={styles.sectionTitle}>
-          How do the missions run? Support indicators, 2024/25
-        </h2>
-        <p className={styles.sectionLead}>
-          Every mission reports the same support indicators. They describe the
-          mission&apos;s administration, not its work in the country.
-        </p>
-        <SupportTable missions={missions} />
-      </section>
-    </>
-  );
-}
-
-function Content({
-  missions,
-  highlights,
-  map,
-}: {
-  missions: Mission[];
-  highlights: Highlight[];
-  map: PeacekeepingMapData;
-}) {
-  const { active } = useVariantSelection(views, "missions", carry);
-  if (active.id === "report") return <ReportView missions={missions} />;
-  return (
-    <MissionsView
-      missions={missions}
-      highlights={highlights}
-      map={active.id === "map" ? map : undefined}
-    />
-  );
-}
-
 export function Peacekeeping(props: {
   missions: Mission[];
-  highlights: Highlight[];
   map: PeacekeepingMapData;
 }) {
   return (
     <div className={styles.page}>
-      <p className={styles.note}>
-        The missions report these figures themselves; no one audits them.
-        Planning figures for 2025/26 and 2026/27 are what the budget assumes,
-        not goals. Figures from different missions measure different things: do
-        not add or compare them.
-      </p>
       <Suspense>
         <Content {...props} />
       </Suspense>
@@ -668,16 +448,23 @@ export function Peacekeeping(props: {
         <p>
           Each mission reports its indicators in its budget report for 2026/27,
           with actual figures for 2022/23 to 2024/25. The missions report these
-          figures themselves; they are not audited. Planning figures for 2025/26
-          and 2026/27 are the assumptions of the budget, not goals: for
-          violations or casualties they are estimates, not aims. Figures of
-          different missions measure different things and do not add up.
+          figures themselves; they are not audited. Figures of different
+          missions measure different things and do not add up. The reports also
+          give planning figures for 2025/26 and 2026/27: they are budget
+          assumptions, not goals, and are in the downloads only.
         </p>
         <p>
-          Under each 2024/25 figure is the planning figure for 2024/25 from last
-          year&apos;s report, where the indicator has the same words. Where both
-          are the same, the 2024/25 figure may be a plan, not a measured result:
-          the reports do not say.
+          The arrows show the aim as the report words it
+          (&ldquo;increase&rdquo;, &ldquo;decrease&rdquo;). They are not a
+          verdict on the figure. Where the report sets no aim, or a rise can
+          also mean better monitoring (for example, documented violations),
+          there is no arrow.
+        </p>
+        <p>
+          &ldquo;Same as last year&apos;s plan&rdquo; marks a 2024/25 figure
+          that prints exactly the planning figure for 2024/25 of last
+          year&apos;s report. It may be a plan, not a measured result: the
+          reports do not say.
         </p>
       </aside>
     </div>

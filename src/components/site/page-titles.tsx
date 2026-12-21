@@ -60,7 +60,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
         Each mission&apos;s{" "}
         <SourceLink href={peacekeepingSession}>budget report</SourceLink> for
         2026/27 lists what it works towards and how it measures it, with figures
-        for 2022/23 to 2024/25. Each figure links to its page.
+        for 2022/23 to 2024/25. Select a mission to see its full list.
       </>
     ),
   },

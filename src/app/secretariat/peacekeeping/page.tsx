@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SecretariatPage } from "@/components/SecretariatPage";
 import { DataDownloads } from "@/components/site/DataDownloads";
-import {
-  Peacekeeping,
-  PeacekeepingPrototypeBar,
-} from "@/components/peacekeeping/Peacekeeping";
-import { highlights, missions } from "@/lib/peacekeeping-data";
+import { Peacekeeping } from "@/components/peacekeeping/Peacekeeping";
+import { missions } from "@/lib/peacekeeping-data";
 import { peacekeepingMap } from "@/lib/peacekeeping-map";
 import { SHOW_PREVIEW } from "@/lib/site-variant";
 
@@ -21,12 +18,10 @@ export default function PeacekeepingResults() {
   return (
     <SecretariatPage
       activeView="peacekeeping"
-      topBar={<PeacekeepingPrototypeBar />}
       downloads={<DataDownloads set="peacekeeping" />}
     >
       <Peacekeeping
         missions={missions}
-        highlights={highlights}
         map={peacekeepingMap(missions.map((m) => m.id))}
       />
     </SecretariatPage>

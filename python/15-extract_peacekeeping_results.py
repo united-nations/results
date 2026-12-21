@@ -34,8 +34,11 @@ CYCLE = "2026/27"
 ACTUAL_PERIODS = ("2021/22", "2022/23", "2023/24", "2024/25")
 PLANNED_PERIODS = ("2025/26", "2026/27")
 
-# The reports of the cycle (Secretary-General, not ACABQ). Places are for
-# the reader; the site shows them as text, not on a map.
+# The reports of the cycle (Secretary-General, not ACABQ), except UNSOH:
+# A/80/567 is the ACABQ report on its financing arrangements, which has no
+# results framework (the Secretary-General's UNSOH budget reports, A/80/630
+# and A/80/860, are not in the downloads). Kinds as in Open UN: peacekeeping
+# mission, support office (UNSOS, UNSOH) or service centre (RSCE, UNGSC).
 MISSIONS = [
     ("A/80/623", "minusca", "MINUSCA", "United Nations Multidimensional Integrated Stabilization Mission in the Central African Republic", "Central African Republic", "mission"),
     ("A/80/624", "monusco", "MONUSCO", "United Nations Organization Stabilization Mission in the Democratic Republic of the Congo", "Democratic Republic of the Congo", "mission"),
@@ -46,10 +49,10 @@ MISSIONS = [
     ("A/80/607", "unficyp", "UNFICYP", "United Nations Peacekeeping Force in Cyprus", "Cyprus", "mission"),
     ("A/80/600", "minurso", "MINURSO", "United Nations Mission for the Referendum in Western Sahara", "Western Sahara", "mission"),
     ("A/80/615", "unmik", "UNMIK", "United Nations Interim Administration Mission in Kosovo", "Kosovo", "mission"),
-    ("A/80/628", "unsos", "UNSOS", "United Nations Support Office in Somalia", "Somalia", "support"),
-    ("A/80/567", "unsoh", "UNSOH", "United Nations Support Office in Haiti", "Haiti", "support"),
-    ("A/80/611", "rsce", "RSCE", "Regional Service Centre in Entebbe", "Entebbe, Uganda", "support"),
-    ("A/80/605", "unlb", "UNGSC", "United Nations Global Service Centre (Brindisi and Valencia)", "Brindisi, Italy", "support"),
+    ("A/80/628", "unsos", "UNSOS", "United Nations Support Office in Somalia", "Somalia", "support-office"),
+    ("A/80/567", "unsoh", "UNSOH", "United Nations Support Office in Haiti", "Haiti", "support-office"),
+    ("A/80/611", "rsce", "RSCE", "Regional Service Centre in Entebbe", "Entebbe, Uganda", "service-centre"),
+    ("A/80/605", "unlb", "UNGSC", "United Nations Global Service Centre (Brindisi and Valencia)", "Brindisi, Italy", "service-centre"),
 ]
 
 # A period label: "2024/25", "2026/2027" or a calendar year "2024" (UNSOS

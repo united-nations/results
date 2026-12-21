@@ -1,5 +1,5 @@
 /* The peacekeeping download set: the results-based budgeting frameworks
- * of the 2026/27 budget reports of the peacekeeping missions and support
+ * of the 2026/27 budget reports of the peacekeeping missions, support offices,
  * offices (data/peacekeeping-2026-27.json, python/15-…). Preview profiles
  * only: scripts/prune-site-variant.mjs removes the files elsewhere. */
 import { missions } from "@/lib/peacekeeping-data";
@@ -81,7 +81,7 @@ export function peacekeepingSet(): DownloadSet {
       title:
         "UN peacekeeping missions: indicators of the 2026/27 budget reports",
       summary:
-        "The indicators of the results-based budgeting frameworks of the peacekeeping missions and support offices, with the figures for 2022/23 to 2024/25 and the planning figures for 2025/26 and 2026/27, as printed in each budget report.",
+        "The indicators of the results-based budgeting frameworks of the peacekeeping missions, support offices and service centres, with the figures for 2022/23 to 2024/25 and the planning figures for 2025/26 and 2026/27, as printed in each budget report.",
       source:
         "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/567–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
       licence: "UN documents; the data may be reused with attribution.",
@@ -208,12 +208,17 @@ export function peacekeepingSet(): DownloadSet {
       {
         key: "missions",
         sheet: "Missions",
-        description: "One mission or support office.",
+        description: "One mission, support office or service centre.",
         columns: [
           column("mission", "Mission", "id", "Acronym"),
           column("name", "Name", "text", "Full name"),
           column("place", "Place", "text", "Country or area"),
-          column("kind", "Kind", "text", "mission or support"),
+          column(
+            "kind",
+            "Kind",
+            "text",
+            "mission, support-office or service-centre (as Open UN groups them)",
+          ),
           column(
             "report",
             "Report",

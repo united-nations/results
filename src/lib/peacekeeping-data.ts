@@ -8,7 +8,6 @@ import type {
   PriorPlan,
   Component,
   FeaturedEntry,
-  Highlight,
   Mission,
 } from "./peacekeeping";
 
@@ -104,13 +103,3 @@ for (const key of flags.keys()) {
   if (!m || !indicatorsOf(m).some((i) => i.id === indicator))
     throw new Error(`peacekeeping-source-flags: no indicator ${key}`);
 }
-
-export const highlights: Highlight[] = featured.highlights.map((h) => {
-  const mission = missions.find((m) => m.id === h.mission);
-  const lead = mission?.leads.find((l) => l.indicator.id === h.indicator);
-  if (!mission || !lead)
-    throw new Error(
-      `peacekeeping-featured: highlight ${h.mission} ${h.indicator} is not a lead`,
-    );
-  return { mission, lead };
-});

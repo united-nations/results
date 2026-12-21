@@ -236,3 +236,42 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 - An unknown `?mission=` no longer breaks the page: the key is cleared and a notice names it (as the Results page does for an old `?result=`).
 - Map: separate hit areas for label and dot (UNDOF's box covered UNIFIL); the tooltip flips below near the top and stays inside the frame; clip id from the mission key.
 - Search opens the panel as a panel (focus); download keys are unique (RSCE prints 11.1.2 twice) and a test checks the keys.
+
+## 8. Round 3 (21 Dec 2026): one view, cards and map
+
+Owner's request: keep the Missions version, drop the highlights, one card
+per mission with a few good results, a panel that reads like the report
+(all components) with fewer numbers, the aim as a mark not a sentence, a
+toggle between the cards and the map, and the kinds of Open UN.
+
+- **Kinds.** Open UN groups the 13 accounts in three kinds
+  (`peacekeepingAccountKind`, budgetCategory): 9 peacekeeping missions,
+  2 support offices (UNSOS, UNSOH: they supply a force that is not a UN
+  mission) and 2 service centres (RSCE, UNGSC). The extractor writes the
+  same kinds; a test compares them with `data/peacekeeping-places.json`.
+  Map: dot, square, ring.
+- **Haiti.** A/80/567 is the ACABQ report on UNSOH's financing
+  arrangements (1 Oct 2025 – 30 Jun 2026), not a budget report: it has no
+  results framework. ACABQ's report on the UNSOH budgets (A/80/604/Add.8)
+  cites the Secretary-General's reports A/80/630 and A/80/860, which are
+  not in the downloads. Open: the owner decides whether to add them.
+- **One view.** The Report view and the highlights are gone; the version
+  bar too. A PillToggle "Cards / Map" (`?view=map`) switches the layout;
+  phones get the cards in both.
+- **Cards.** At most 3 leads: the big figure is the latest actual
+  (2024/25), the bars 2022/23–2024/25, an arrow for the aim. MINUSCA's
+  context lead (grave violations against children) left the card. New
+  leads for UNSOS, RSCE and UNGSC (curated, for review).
+- **Aim.** An arrow (up, down) by the bars; the key once per view. A lead's
+  curated direction wins; other rows take the report's first word
+  ("Increase…", "Decrease…", "Reduction…"). No arrow where the report sets
+  no aim. Never colour for good or bad. A test checks that no curated aim
+  contradicts the wording.
+- **Panel.** The report order: a source link once, the narrative for
+  2024/25, then each component with its expected accomplishments and one
+  row per indicator (figure, the report's words, bars, aim). The support
+  component is one closed disclosure at the end. No planning figures and
+  no page links per row; "Same as last year's plan" and the source flags
+  stay as small notes. The planning figures stay in the downloads.
+- **Removed:** FrameworkTable, IndicatorSeries, PriorPlan, SupportTable,
+  the highlights in the featured file.

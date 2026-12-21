@@ -67,7 +67,7 @@ export type Mission = {
   acronym: string;
   name: string;
   place: string;
-  kind: "mission" | "support";
+  kind: MissionKind;
   symbol: string;
   url: string;
   implementation: string[];
@@ -75,7 +75,51 @@ export type Mission = {
   leads: Lead[];
 };
 
-export type Highlight = { mission: Mission; lead: Lead };
+/** The kinds of Open UN (peacekeepingAccountKind): a peacekeeping
+ * mission, a support office (UNSOS, UNSOH: logistics for a force in one
+ * country) or a service centre (RSCE, UNGSC: back office for many). */
+export type MissionKind = "mission" | "support-office" | "service-centre";
+
+export const missionKinds: {
+  kind: MissionKind;
+  title: string;
+  /** In the map key. */
+  single: string;
+  lead: string;
+}[] = [
+  {
+    kind: "mission",
+    title: "Peacekeeping missions",
+    single: "Mission",
+    lead: "Operations that the Security Council mandates in a country or area.",
+  },
+  {
+    kind: "support-office",
+    title: "Support offices",
+    single: "Support office",
+    lead: "They supply a force in one country that is not a UN mission: the African Union mission in Somalia and the Gang Suppression Force in Haiti.",
+  },
+  {
+    kind: "service-centre",
+    title: "Service centres",
+    single: "Service centre",
+    lead: "Back offices for many missions: human resources, finance, logistics and technology.",
+  },
+];
+
+/** The aim as the report words it. A lead's curated direction wins;
+ * else the indicator's first word ("Increase…", "Decrease…"). No aim
+ * where the report does not say: a rise can also mean better monitoring. */
+export function aimOf(indicator: Indicator, lead?: Pick<Lead, "direction">) {
+  if (lead?.direction) return lead.direction;
+  return aimFromWording(indicator.text);
+}
+
+export function aimFromWording(text: string): "up" | "down" | undefined {
+  if (/^(increase[ds]?|increased)\b/i.test(text)) return "up";
+  if (/^(decrease[ds]?|reduction|reduced)\b/i.test(text)) return "down";
+  return undefined;
+}
 
 export type FeaturedEntry = {
   indicator: string;
@@ -123,63 +167,4 @@ export function latestActual(indicator: Indicator) {
 /** The report link with the indicator's page. */
 export function reportHref(mission: Mission, page?: number) {
   return page ? `${mission.url}#page=${page}` : mission.url;
-}
-
-/** The standard mission support indicators, matched by their printed
- * wording; each mission words them a little differently. */
-export const supportMeasures = [
-  {
-    id: "women",
-    label: "Women among international civilian staff",
-    unit: "%",
-    match: /percentage of (women|female) international civilian staff/i,
-  },
-  {
-    id: "roster",
-    label: "Days to select a candidate from a roster",
-    unit: "days",
-    match: /number of (calendar )?days for roster recruitments?/i,
-  },
-  {
-    id: "post",
-    label: "Days to select a candidate for a specific post",
-    unit: "days",
-    match: /number of (calendar )?days for post-specific recruitments?/i,
-  },
-  {
-    id: "property",
-    label: "Property management index (of 2,000)",
-    unit: "",
-    match: /property management index/i,
-  },
-  {
-    id: "accommodation",
-    label: "Contingent personnel in standard accommodation",
-    unit: "%",
-    match: /contingent personnel in standards?-compliant/i,
-  },
-  {
-    id: "rations",
-    label: "Vendors' compliance with rations standards",
-    unit: "%",
-    match: /rations standards/i,
-  },
-] as const;
-
-export function supportMatrix(missions: Mission[]) {
-  const rows = missions
-    .filter((m) => m.components.some((c) => c.kind === "support"))
-    .map((m) => {
-      const support = m.components
-        .filter((c) => c.kind === "support")
-        .flatMap((c) => c.accomplishments.flatMap((a) => a.indicators));
-      const cells = supportMeasures.map((measure) => {
-        const indicator = support.find((i) => measure.match.test(i.text));
-        return indicator
-          ? { indicator, latest: latestActual(indicator) }
-          : null;
-      });
-      return { mission: m, cells };
-    });
-  return rows;
 }

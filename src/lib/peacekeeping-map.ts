@@ -13,14 +13,30 @@ import {
   projectWorld,
   type WorldMap,
 } from "@/components/country-teams/geo";
+import type { MissionKind } from "./peacekeeping";
 import placesFile from "../../data/peacekeeping-places.json";
 import labelsFile from "../../data/peacekeeping-map-labels.json";
+
+/** Open UN's kind of a place, as its peacekeepingAccountKind reads it:
+ * "pko" is a mission; "support" is a support office where the budget
+ * category says so, else a service centre. */
+export function kindOf(place: {
+  kind: string;
+  budgetCategory?: string;
+}): MissionKind {
+  if (place.kind === "pko") return "mission";
+  if (place.kind !== "support")
+    throw new Error(`Open UN place kind "${place.kind}" is not peacekeeping.`);
+  return place.budgetCategory === "support_office"
+    ? "support-office"
+    : "service-centre";
+}
 
 export type MapPoint = {
   id: string;
   x: number;
   y: number;
-  kind: "pko" | "support";
+  kind: MissionKind;
   area: string;
   note?: string;
   label: { dx: number; dy: number; anchor: "start" | "end"; leader?: boolean };
@@ -54,6 +70,7 @@ const RATIO = 2;
 
 type Place = {
   kind: string;
+  budgetCategory?: string;
   area: string;
   displayArea?: string;
   note?: string;
@@ -143,7 +160,7 @@ export function peacekeepingMap(missionIds: string[]): PeacekeepingMapData {
       id,
       x: Math.round(x * 10) / 10,
       y: Math.round(y * 10) / 10,
-      kind: place.kind === "pko" ? ("pko" as const) : ("support" as const),
+      kind: kindOf(place),
       area: place.displayArea ?? place.area,
       ...(place.note ? { note: place.note } : {}),
       label,

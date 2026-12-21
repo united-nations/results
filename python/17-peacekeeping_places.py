@@ -26,7 +26,7 @@ CODES = {
     "unficyp": "UNFICYP", "minurso": "MINURSO", "unmik": "UNMIK",
     "unsos": "UNSOS", "unsoh": "UNSOH", "rsce": "RSCE", "unlb": "UNLB",
 }
-KEEP = ("area", "areaKind", "iso3", "lat", "long", "certainty", "note", "displayArea")
+KEEP = ("budgetCategory", "area", "areaKind", "iso3", "lat", "long", "certainty", "note", "displayArea")
 
 
 def main():

@@ -1,31 +1,5 @@
 {
-  "note": "Curated, not extracted: the lead indicators per mission (order = display order) and the page highlights. role: 'result' = a change the mission works for or something it does; 'context' = the situation in the country, which the mission does not control. direction: 'up' or 'down' = which way the report frames as progress (from its wording: 'increase', 'decrease', 'zero', 'free of'); omitted where the report does not say or where a rise can mean better monitoring. Draft by Claude, 20 Dec 2026, for the owner's review.",
-  "highlights": [
-    {
-      "mission": "minusca",
-      "indicator": "2.1.15"
-    },
-    {
-      "mission": "minusca",
-      "indicator": "1.1.2"
-    },
-    {
-      "mission": "unmiss",
-      "indicator": "1.4.1"
-    },
-    {
-      "mission": "unifil",
-      "indicator": "1.1.3"
-    },
-    {
-      "mission": "unisfa",
-      "indicator": "1.1.3"
-    },
-    {
-      "mission": "monusco",
-      "indicator": "1.2.2"
-    }
-  ],
+  "note": "Curated, not extracted: the lead indicators per mission (order = display order). role: 'result' = a change the mission works for or something it does; 'context' = the situation in the country, which the mission does not control. direction: 'up' or 'down' = which way the report frames as progress (from its wording: 'increase', 'decrease', 'zero', 'free of'); omitted where the report does not say or where a rise can mean better monitoring. Draft by Claude, 20 Dec 2026, for the owner's review.",
   "missions": {
     "minusca": [
       {
@@ -51,13 +25,6 @@
         "short": "Identified explosive ordnance safely destroyed",
         "reason": "Clear percentage with a steady trend.",
         "startsWith": "Percentage of the total number of"
-      },
-      {
-        "indicator": "2.1.11",
-        "role": "context",
-        "short": "Documented grave violations against children",
-        "reason": "Shows the situation; a rise can also mean better monitoring, so no direction.",
-        "startsWith": "Number of documented grave violations committed"
       }
     ],
     "monusco": [
@@ -216,8 +183,56 @@
         "reason": "Rule of law; the report frames an increase as the aim.",
         "startsWith": "Increase in the number of civil"
       }
+    ],
+    "unsos": [
+      {
+        "indicator": "1.1.6",
+        "role": "result",
+        "short": "Vendors meeting UN rations standards",
+        "reason": "Food supply for the troops the office supports; the framework holds only support indicators. Added 21 Dec 2026.",
+        "startsWith": "Compliance of vendors with United Nations"
+      },
+      {
+        "indicator": "1.1.5",
+        "role": "result",
+        "short": "Contingent personnel in UN-standard accommodation",
+        "reason": "Living conditions of the troops the office supports. Added 21 Dec 2026.",
+        "startsWith": "Percentage of contingent personnel in standard-compliant"
+      }
+    ],
+    "rsce": [
+      {
+        "indicator": "9.1.2",
+        "role": "result",
+        "short": "Client satisfaction with all services (annual survey)",
+        "reason": "One figure for the whole centre. Added 21 Dec 2026.",
+        "startsWith": "Customer satisfaction level for all services"
+      },
+      {
+        "indicator": "8.1.1",
+        "role": "result",
+        "short": "Education grant requests processed within 4 weeks",
+        "reason": "Shows a clear change over three years. Added 21 Dec 2026.",
+        "startsWith": "Education grant requests (claims and advances)"
+      }
+    ],
+    "unlb": [
+      {
+        "indicator": "1.3.1",
+        "role": "result",
+        "short": "Days to process a deployment request of the Standing Police Capacity",
+        "reason": "A service to the missions, not to the centre itself; the report gives the number of days. Added 21 Dec 2026.",
+        "startsWith": "Prompt processing of requests for deployment"
+      },
+      {
+        "indicator": "1.2.1",
+        "role": "result",
+        "short": "Score on the environment management scorecard",
+        "reason": "Environmental performance of the field missions the centre supports. Added 21 Dec 2026.",
+        "startsWith": "Overall score on the Department of"
+      }
     ]
   },
   "chosenBy": "Claude (agent), for review by the owner",
-  "date": "2026-12-20"
+  "date": "2026-12-21"
 }

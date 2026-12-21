@@ -109,6 +109,7 @@
   "unsos": {
    "code": "UNSOS",
    "kind": "support",
+   "budgetCategory": "support_office",
    "area": "Somalia",
    "areaKind": "country",
    "iso3": "SOM",
@@ -120,6 +121,7 @@
   "unsoh": {
    "code": "UNSOH",
    "kind": "support",
+   "budgetCategory": "support_office",
    "area": "Haiti",
    "areaKind": "country",
    "iso3": "HTI",
