@@ -15,7 +15,7 @@ import {
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { DetailPanelControls } from "@un-eosg/ui/components/detail-panel-controls";
-import { Check, Share2, X } from "lucide-react";
+import { Check, ArrowLeft, Share2, X } from "lucide-react";
 import { withoutVersionParams } from "@/components/site/header-version";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -71,6 +71,9 @@ export type PanelHeaderProps = {
   photo?: PanelPhoto | null;
   closeLabel?: string;
   share?: PanelShare;
+  /** "Back" to the panel before, a round button beside share and close
+   * (owner, 21 Dec 2026: not in the path row, where it moved the path). */
+  back?: { label: string; onClick: () => void };
 };
 
 const copiedFor = 2000;
@@ -170,6 +173,7 @@ export function PanelHeader({
   photo,
   closeLabel = "Close",
   share,
+  back,
   onClose,
   titleRef,
   bar = false,
@@ -189,7 +193,12 @@ export function PanelHeader({
       {/* First in the DOM (as a close button often is) and sticky with no
           height, so the buttons stay at the top right over the header and
           the body while the panel scrolls. */}
-      <div className={styles.controls} data-photo={photo ? "" : undefined}>
+      <div
+        className={styles.controls}
+        data-photo={photo ? "" : undefined}
+        data-back={back ? "" : undefined}
+        data-bar-shown={bar && barShown ? "" : undefined}
+      >
         {bar && (
           // Visual only: the title is the dialog's heading below, and
           // share and close are the one set of buttons (no duplicates).
@@ -204,32 +213,49 @@ export function PanelHeader({
             <span className={styles.barTitle}>{title}</span>
           </div>
         )}
-        <DetailPanelControls
-          share={
-            share
-              ? {
-                  label: state === "copied" ? "Link copied" : share.label,
-                  icon:
-                    state === "copied" ? (
-                      <Check aria-hidden className="size-4" />
-                    ) : (
-                      <Share2 aria-hidden className="size-4" />
-                    ),
-                  onClick: copy,
-                }
-              : undefined
-          }
-          close={{
-            label: closeLabel,
-            icon: <X aria-hidden className="size-4" />,
-            onClick: onClose,
-          }}
-        />
+        {back && (
+          // Back to the panel before, as on Open UN (SidebarControls): a
+          // link at the start of the control row, named by its target.
+          <button
+            type="button"
+            onClick={back.onClick}
+            aria-label={back.label ? `Back to ${back.label}` : "Back"}
+            title={back.label ? `Back to ${back.label}` : "Back"}
+            className={styles.back}
+          >
+            <ArrowLeft aria-hidden className="size-4 shrink-0" />
+            <span className={styles.backLabel}>{back.label || "Back"}</span>
+          </button>
+        )}
+        <div className={styles.controlSet}>
+          <DetailPanelControls
+            share={
+              share
+                ? {
+                    label: state === "copied" ? "Link copied" : share.label,
+                    icon:
+                      state === "copied" ? (
+                        <Check aria-hidden className="size-4" />
+                      ) : (
+                        <Share2 aria-hidden className="size-4" />
+                      ),
+                    onClick: copy,
+                  }
+                : undefined
+            }
+            close={{
+              label: closeLabel,
+              icon: <X aria-hidden className="size-4" />,
+              onClick: onClose,
+            }}
+          />
+        </div>
       </div>
       <header
         className={styles.header}
         data-photo={photo ? "" : undefined}
         data-share={share ? "" : undefined}
+        data-back={back ? "" : undefined}
         style={
           color ? ({ "--panel-color": color } as CSSProperties) : undefined
         }
@@ -282,7 +308,7 @@ export function PanelHeader({
  * it (it calls `event.preventDefault()`). On close, focus returns to the
  * element that had it when the panel opened, unless `onCloseAutoFocus`
  * is given. `style` is set on the panel (e.g. an `areaStyle()` for the
- * content). The body style follows `?panel=` (`html[data-panel]`).
+ * content).
  * `docked` and `handover`: see PanelShell; a prop wins over the page's
  * PanelShellProvider. */
 export function SidePanel({
@@ -319,7 +345,11 @@ export function SidePanel({
     if (open && document.activeElement instanceof HTMLElement)
       opener.current = document.activeElement;
   }, [open]);
-  const { shellRef, barShown } = useTitleBar(docked && open, title);
+  const { shellRef, barShown } = useTitleBar(
+    docked && open,
+    title,
+    Boolean(header.back),
+  );
   const shellClass = cn(docked && styles.docked, handover && styles.handover);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -365,10 +395,13 @@ export function SidePanel({
 /** The title bar of a docked panel: shown while the panel's title is out
  * of view (an IntersectionObserver on the title, the panel as root, the
  * bar's height cut off at the top). Nothing changes the layout or the
- * scroll position, so nothing jumps. */
+ * scroll position, so nothing jumps. With Back (`early`), as soon as the
+ * panel scrolls: the Back link has no background, and the path and title
+ * under it would run through its text. */
 function useTitleBar(
   active: boolean,
   title: RefObject<HTMLHeadingElement | null>,
+  early: boolean,
 ) {
   // A callback ref with state: Radix mounts the content after the first
   // commit, and the observer must start then.
@@ -390,5 +423,19 @@ function useTitleBar(
       setHidden(null);
     };
   }, [active, shell, title]);
-  return { shellRef, barShown: active && hidden !== null };
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!active || !early || !shell) return;
+    const update = () => setScrolled(shell.scrollTop > 0);
+    update();
+    shell.addEventListener("scroll", update, { passive: true });
+    return () => {
+      shell.removeEventListener("scroll", update);
+      setScrolled(false);
+    };
+  }, [active, early, shell]);
+  return {
+    shellRef,
+    barShown: active && (hidden !== null || (early && scrolled)),
+  };
 }

@@ -1,10 +1,5 @@
 import type { ExplorerResult } from "@/lib/result-explorer";
 
-/** Results tagged with at most this many countries are "for" a place
- * (user feedback, 11 Dec 2026: a place filter mixed results for one
- * country with results for 100 countries). */
-export const placeSpecificMax = 5;
-
 /** The number of countries a result is tagged with (null: global or no
  * tags). */
 export function countryCount(result: Pick<ExplorerResult, "locations">) {

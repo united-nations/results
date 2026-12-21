@@ -262,12 +262,10 @@ test("printed unit lines and legend names (A5, A13)", () => {
     return H.resultHighlight(result, kind, edition);
   };
   // Sect. 15 p. 15 prints "(Millions)" over two value axes (Land tenure
-  // 364–460 on the left, Basic services 2.2–3.46 on the right), and 15.42
-  // states neither series ("2.8 billion" is the world figure, R4). The
-  // card shows no figure from it: "444 million" or "2.76 million" would
-  // be guesses.
+  // 364–460 on the left, Basic services 2.2–3.46 on the right): taken as
+  // printed, for both (owner, 21 Dec 2026).
   for (const label of ["Figure 15.IV", "Figure 23.IV"])
-    assert.notEqual(card(label)?.kind, "figure", label);
+    assert.equal(H.figureValueText(card(label), 444), "444 million", label);
   assert.equal(H.printedUnit("(Millions)", [2.76]).scale, "million");
   // Fig. 28.VIII: the data holds whole numbers under "(Millions)".
   const news = card("Figure 28.VIII");

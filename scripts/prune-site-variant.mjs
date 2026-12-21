@@ -4,7 +4,7 @@
 //
 // - placeholder: only the home page, the 404 page, the Next.js assets and
 //   the favicon stay.
-// - public: the peacekeeping page and download go (preview only), the
+// - public: the peacekeeping page and download go (extended only), the
 //   organization results download goes, and the UN INFO files
 //   that no public page reads (year folders, evaluations, indicator
 //   exports); then a check that no 2025 organization result or 2024
@@ -75,11 +75,11 @@ if (!profile.orgResults) {
       }
 }
 
-// Peacekeeping (preview only, branch peacekeeping/explore): the export
+// Peacekeeping (feature "peacekeeping", extended only): the export
 // writes the page (notFound() renders a file) and the download files in
-// every profile; outside preview they go here, and the check below fails
+// every profile; without the feature they go here, and the check below fails
 // if any indicator text is left.
-if (profile.portal && !profile.preview) {
+if (profile.portal && !profile.peacekeeping) {
   const page = path.join(out, "secretariat/peacekeeping");
   if (fs.existsSync(page)) {
     fs.rmSync(page, { recursive: true, force: true });
@@ -126,16 +126,20 @@ const files = walk(out).filter((file) =>
 );
 const read = (file) => fs.readFileSync(file, "utf8");
 
-if (!profile.preview) {
-  // A sample of texts that only the peacekeeping preview has: the first
+if (!profile.peacekeeping) {
+  // A sample of texts that only the peacekeeping pages have: the first
   // indicators of each mission with a framework, and the result titles.
   const samples = JSON.parse(read("data/peacekeeping-2026-27.json"))
     .missions.flatMap(({ components }) =>
-      components.slice(0, 1).flatMap(({ accomplishments }) =>
-        accomplishments.slice(0, 1).flatMap(({ indicators }) =>
-          indicators.slice(0, 2).map(({ text }) => text),
+      components
+        .slice(0, 1)
+        .flatMap(({ accomplishments }) =>
+          accomplishments
+            .slice(0, 1)
+            .flatMap(({ indicators }) =>
+              indicators.slice(0, 2).map(({ text }) => text),
+            ),
         ),
-      ),
     )
     // The titles of the peacekeeping results of the Results page
     // (version "With peacekeeping"): every expected accomplishment.

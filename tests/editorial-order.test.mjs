@@ -160,8 +160,8 @@ test("the site calls the shared rules", () => {
   const list = read("src/components/variants/n6-stories/MatchList.tsx");
   assert.match(story, /leadResults\(results, featuredCount, year\)/);
   // The list orders by programme (ResultGrid: lead programmes first,
-  // ranked results first in each); the place lists keep leadResults.
-  assert.match(list, /units=\{placeOrder \? undefined : units\}/);
+  // ranked results first in each); the list by reach keeps leadResults.
+  assert.match(list, /units=\{units\}/);
   assert.match(
     list,
     /leadResults\(results, results\.length, edition - 2, query\)/,

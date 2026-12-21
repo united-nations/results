@@ -200,7 +200,7 @@ function ColumnPicker({
           className="z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-un-black/5 bg-white p-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-6px_rgb(0_0_0/0.14),0_24px_56px_-12px_rgb(0_0_0/0.16)]"
         >
           <p className={`${typography.caption} px-2 pb-2`}>
-            Columns · offices that report each type
+            Columns · entities that report each type
           </p>
           <ul className="max-h-80 overflow-y-auto">
             {types.map((type) => {
@@ -440,15 +440,15 @@ export default function View({ budget, context }: DeliverableViewProps) {
           data-page-title="own"
         >
           {" "}
-          in 2025: offices against the types of output they count
+          in 2025: entities against the types of output they count
         </DisplayTitle>
       </header>
       <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-3">
         <SearchPill
           value={query}
           onChange={setQuery}
-          placeholder="Find an office"
-          label="Search offices"
+          placeholder="Find an entity"
+          label="Search entities"
           className="sm:w-[16rem]"
         />
         <PillToggle
@@ -462,7 +462,7 @@ export default function View({ budget, context }: DeliverableViewProps) {
         />
         <SortMenu
           className="max-sm:hidden"
-          label="Grouping of the offices"
+          label="Grouping of the entities"
           lead="Grouped by"
           value={grouping}
           onChange={setGrouping}
@@ -497,8 +497,8 @@ export default function View({ budget, context }: DeliverableViewProps) {
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p className={typography.caption} role="status">
               {filtered
-                ? `${officeCount} of ${officeTotal} offices${unitCount ? ` and ${unitCount} other budget lines` : ""}`
-                : `${officeTotal} offices and ${unitTotal} other budget lines`}
+                ? `${officeCount} of ${officeTotal} entities${unitCount ? ` and ${unitCount} other budget lines` : ""}`
+                : `${officeTotal} entities and ${unitTotal} other budget lines`}
               {` · ${columns.length} of ${matrix.types.length} output types shown`}
               {mode === "volume"
                 ? " · darker = more of that output type in 2025"

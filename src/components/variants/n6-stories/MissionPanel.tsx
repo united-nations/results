@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { resultCountText } from "@/lib/result-counts";
 import type { ExplorerResult } from "@/lib/result-explorer";
+import { entityNoun } from "@/lib/entity-noun";
 import { withBasePath } from "@/lib/paths";
 import type { PanelShare } from "@/components/look/SidePanel";
 import {
@@ -12,10 +13,11 @@ import {
   PanelSections,
   PanelText,
 } from "@/components/look/PanelKit";
-import { areaColor, areaStyle } from "@/components/look/area";
+import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
 import type { VariantProps } from "../types";
 import type { ProgrammeUnit } from "../shared/units";
 import { ResultLink } from "../shared/card/ResultLink";
+import { DocumentSource } from "../shared/card/BudgetSource";
 import styles from "../shared/card/card.module.css";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import { useOpenResult } from "./ResultNav";
@@ -32,6 +34,7 @@ export function MissionPanel({
   trail,
   share,
   onBack,
+  backLabel,
   returnFocus,
   onClose,
   context,
@@ -44,12 +47,14 @@ export function MissionPanel({
   trail: ReactNode;
   share: PanelShare;
   onBack?: () => void;
+  backLabel?: string;
   returnFocus: ReturnFocus;
   onClose: () => void;
   context: VariantProps["context"];
   query?: string | null;
 }) {
   const openResult = useOpenResult();
+  const noun = entityNoun(unit.entity);
   const mission = unit.headline.peacekeeping!.mission;
   const results = matched ?? unit.results;
   return (
@@ -58,7 +63,9 @@ export function MissionPanel({
       open
       onClose={onClose}
       onBack={onBack}
-      backLabel="Back"
+      backLabel={backLabel}
+      // The area of work, as on every programme panel.
+      eyebrow={areaShortName(story.name, context)}
       trail={trail}
       returnFocus={returnFocus}
       share={share}
@@ -70,7 +77,7 @@ export function MissionPanel({
         <PanelSections className={styles.resultSections}>
           <PanelSection
             id="mission-results"
-            question="Its results"
+            question="Selected results"
             hint={
               results.length === unit.results.length
                 ? resultCountText(results.length)
@@ -93,9 +100,9 @@ export function MissionPanel({
           <PanelSection question="Where is the full report?">
             <PanelText>
               <p>
-                The mission&apos;s budget report ({mission.symbol}) gives
-                these results with all their indicators, and the work of
-                mission support.
+                The {noun}&apos;s budget report ({mission.symbol}) gives these
+                results with all their indicators, and the work of mission
+                support.
               </p>
             </PanelText>
             <PanelLinks>
@@ -106,12 +113,14 @@ export function MissionPanel({
               >
                 {mission.acronym} on the Peacekeeping page
               </PanelLink>
-              <PanelLink href={mission.url} external>
-                Budget report
-              </PanelLink>
             </PanelLinks>
           </PanelSection>
         </PanelSections>
+        <DocumentSource
+          href={mission.url}
+          label={`Read the original in the ${noun}’s budget report`}
+          place={mission.symbol}
+        />
       </div>
     </Drawer>
   );

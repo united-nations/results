@@ -15,20 +15,20 @@ reports that Open UN already links for peacekeeping money.
 12 reports, all in `../programme-budget-data/data/downloads/pko2026/`
 (Word and PDF, as downloaded from ODS):
 
-| Symbol | Mission | Kind |
-|---|---|---|
-| A/80/596 | UNDOF | mission |
-| A/80/600 | MINURSO | mission |
-| A/80/607 | UNFICYP | mission |
-| A/80/614 | UNISFA | mission |
-| A/80/615 | UNMIK | mission |
-| A/80/621 | UNMISS | mission |
-| A/80/623 | MINUSCA | mission |
-| A/80/624 | MONUSCO | mission |
-| A/80/628 | UNSOS (Somalia support office) | support |
-| A/80/634 | UNIFIL (drawdown) | mission |
+| Symbol   | Mission                                     | Kind    |
+| -------- | ------------------------------------------- | ------- |
+| A/80/596 | UNDOF                                       | mission |
+| A/80/600 | MINURSO                                     | mission |
+| A/80/607 | UNFICYP                                     | mission |
+| A/80/614 | UNISFA                                      | mission |
+| A/80/615 | UNMIK                                       | mission |
+| A/80/621 | UNMISS                                      | mission |
+| A/80/623 | MINUSCA                                     | mission |
+| A/80/624 | MONUSCO                                     | mission |
+| A/80/628 | UNSOS (Somalia support office)              | support |
+| A/80/634 | UNIFIL (drawdown)                           | mission |
 | A/80/605 | UN Global Service Centre / Base at Brindisi | support |
-| A/80/611 | Regional Service Centre in Entebbe | support |
+| A/80/611 | Regional Service Centre in Entebbe          | support |
 
 A/80/567 (UN Support Office in Haiti, new) has no results framework: it is
 listed with a note, no indicators. UNTSO and UNMOGIP are in the regular
@@ -172,6 +172,7 @@ without a reviewed direction. Each figure links to its report.
 ## 6. Decisions after review (20 Dec 2026)
 
 **Data review** (plan reviewer, then a check of all 371 indicators against the PDFs):
+
 - All values, pages and wordings match the PDFs. Indicator counts per report match the PDFs exactly (UNSOH has no framework).
 - Chart data in Brindisi (A/80/605): a hand-typed data label is what the PDF prints, so it wins over the bar value (1.2.1: 94 % not 91 %; 1.2.5: 40 % not 39 %).
 - Years 2025/26 and 2026/27 are called "planning figures" and are hidden by default. A past value printed with ≥ or ≤ is "unclear". UNSOS uses calendar years; 2025 is unclear.
@@ -180,6 +181,7 @@ without a reviewed direction. Each figure links to its report.
 **Plan vs actual** (python/16-compare_prior_plans.py): the 2024/25 planning figure comes from the 2025/26 reports (A/79/7xx), matched by exact wording only (126 of 371 indicators; RSCE none). Where the 2024/25 "actual" is printed exactly as last year's plan (UNFICYP 9 of 12, MINUSCA 13 of 25, 38 in all), the page shows a neutral note: it may be a plan, not a measured result. UNFICYP left the highlights for this reason.
 
 **Display**: two versions on /secretariat/peacekeeping/ (preview profiles only):
+
 - (Superseded by section 8.) Missions (default): six highlights ("chosen to show the range, not a ranking"), then one card per mission with 2–4 lead figures, each with the report's aim (higher/lower) or a "Context" tag. The side panel: lead figures, then all indicators per component, then the narrative for 2024/25.
 - (Superseded by section 8.) Report view: mission picker, all indicators in tables per component, with page links and a key.
 - A CSV of all indicators and years: /data/peacekeeping-indicators-2026-27.csv.
@@ -192,16 +194,16 @@ Owner request: copy the patterns of the Secretariat results pages and of the Ope
 
 ### 7.1 What the Secretariat results do that peacekeeping does not yet do
 
-| Pattern (Secretariat results) | Peacekeeping now | Change |
-|---|---|---|
-| Panel state in the URL with `pushState`; Back closes the panel; "Copy link" (`share`) | `router.replace`, no share | P1: push history, popstate, share link |
+| Pattern (Secretariat results)                                                                                        | Peacekeeping now                                                  | Change                                                                                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel state in the URL with `pushState`; Back closes the panel; "Copy link" (`share`)                                | `router.replace`, no share                                        | P1: push history, popstate, share link                                                                                                                         |
 | Panel section headings are questions; one source mark per section; `PanelSourceLink` "Budget document" in the footer | "Lead figures", "All N indicators"; source line under each figure | P2: question headings ("Which figures does the mission report first?", "What else does it measure?", "What happened in 2024/25?"), footer link "Budget report" |
-| UN blue only for links, selection, focus; data in `--data-ink*`, maps `--data-navy` | Panel header dot in UN blue | P3: use `--data-navy` |
-| Search: one record per result and per office, gated by profile | none | P4: one record per mission and per lead indicator, target `?mission=`; `SHOW_PREVIEW` only; search test resolver knows `?mission=` |
-| Downloads: catalogue set, xlsx/csv/json, manifest, test, prune rule per profile | a separate CSV route that returns 404 in public | P5: a `peacekeeping-indicators` set in the catalogue (Indicators, Values, Missions); prune from profiles without preview; remove the separate route |
-| Full records load lazily per office (`/data/results/<entity>/results.json`) | all 13 missions (~400 KB) in the page payload | P6: page gets summaries (leads, counts); full framework per mission from `/data/peacekeeping/<mission>.json` (force-static) |
-| Featured: stable key, `why`, `evidence.quote` + page, `chosenBy`, `date`; test that the quote is printed | short + reason, no quote | P7: add `quote` (exact words of the indicator), `chosenBy`, `date`; test the quote |
-| Verdict only when printed (D4) | aim from the report wording only; no verdict | keep |
+| UN blue only for links, selection, focus; data in `--data-ink*`, maps `--data-navy`                                  | Panel header dot in UN blue                                       | P3: use `--data-navy`                                                                                                                                          |
+| Search: one record per result and per office, gated by profile                                                       | none                                                              | P4: one record per mission and per lead indicator, target `?mission=`; `SHOW_PREVIEW` only; search test resolver knows `?mission=`                             |
+| Downloads: catalogue set, xlsx/csv/json, manifest, test, prune rule per profile                                      | a separate CSV route that returns 404 in public                   | P5: a `peacekeeping-indicators` set in the catalogue (Indicators, Values, Missions); prune from profiles without preview; remove the separate route            |
+| Full records load lazily per office (`/data/results/<entity>/results.json`)                                          | all 13 missions (~400 KB) in the page payload                     | P6: page gets summaries (leads, counts); full framework per mission from `/data/peacekeeping/<mission>.json` (force-static)                                    |
+| Featured: stable key, `why`, `evidence.quote` + page, `chosenBy`, `date`; test that the quote is printed             | short + reason, no quote                                          | P7: add `quote` (exact words of the indicator), `chosenBy`, `date`; test the quote                                                                             |
+| Verdict only when printed (D4)                                                                                       | aim from the report wording only; no verdict                      | keep                                                                                                                                                           |
 
 Not copied now (with reason): hashed indicator ids and an alias file. The URL uses only the mission key; indicator numbers are stable within one cycle. Revisit when a second cycle is added.
 
@@ -219,9 +221,11 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 - M8 Link to Open UN's mission budget is NOT added now (cross-site rule: links go via section/entity; ask the owner).
 
 ### 7.3 Order of work
+
 1. P1–P3, P7 (small). 2. Map version M1–M7. 3. P6 lazy loading. 4. P4 search, P5 downloads. 5. Review screenshots, a code review, iterate.
 
 ### 7.4 Review of round 2 (20 Dec 2026): decisions
+
 - Public export: a 404 route and `notFound()` still write files under `output: export`. The prune script removes the page, the per-profile download files and fails if peacekeeping text is left in a public build. Static params are never empty.
 - History: close goes back when the panel was opened on this page (depth 1); otherwise replaceState. The Report-view picker uses replaceState. An unknown `?mission=` throws. Focus returns to the mission card on close.
 - P5 downloads through the catalogue; the separate CSV route goes.
@@ -231,6 +235,7 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 - P6 lazy loading: dropped (page is 88 KB gzipped).
 
 ### 7.5 Code review of round 2 (20 Dec 2026): fixed
+
 - Next.js's fast path for replaceState does not update useSearchParams, so a panel opened by a link could not close. The page now reads `?mission=` with the Results page's URL helpers (useUrlSearch, updateUrlParams).
 - A second close before the popstate is ignored; focus returns to the opener, else to the card.
 - An unknown `?mission=` no longer breaks the page: the key is cleared and a notice names it (as the Results page does for an old `?result=`).

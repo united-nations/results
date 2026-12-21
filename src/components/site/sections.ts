@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { SHOW_ORG_RESULTS, SHOW_PREVIEW } from "@/lib/site-variant";
+import { SHOW_ORG_RESULTS, SHOW_PEACEKEEPING } from "@/lib/site-variant";
 
 export type SubSection = {
   href: string;
@@ -48,8 +48,8 @@ export const siteSections: readonly SiteSection[] = [
         icon: ListChecks,
         carry: ["about"],
       },
-      // In review: extended profile only (branch peacekeeping/explore).
-      ...(SHOW_PREVIEW
+      // In review: extended profile only.
+      ...(SHOW_PEACEKEEPING
         ? [
             {
               href: "/secretariat/peacekeeping/",

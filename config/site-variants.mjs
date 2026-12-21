@@ -37,6 +37,10 @@ export const PROFILES = {
     /** Features in review, not for the public site yet: grouping the
      * goals by the five Ps, country-team evaluations (owner, 15 Dec 2026). */
     preview: false,
+    /** Peacekeeping (owner, 21 Dec 2026: extended only): the Peacekeeping
+     * page, its tab, search entries and download; with `versions`, also
+     * the switch "With peacekeeping" of the Results page. */
+    peacekeeping: false,
   },
   public: {
     portal: true,
@@ -44,6 +48,7 @@ export const PROFILES = {
     sources: false,
     orgResults: false,
     preview: false,
+    peacekeeping: false,
   },
   extended: {
     portal: true,
@@ -51,6 +56,7 @@ export const PROFILES = {
     sources: true,
     orgResults: true,
     preview: true,
+    peacekeeping: true,
   },
 };
 

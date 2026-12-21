@@ -12,7 +12,6 @@ import { Chip, textStyles } from "@/components/look";
 import { CountryMap, MapLegend } from "@/components/country-teams/CountryMap";
 import { MapBoundaryDisclaimer } from "@/components/country-teams/MapBoundaryDisclaimer";
 import { CountryDossier } from "@/components/country-teams/CountryDossier";
-import { CountryGateway } from "@/components/country-teams/CountryGateway";
 import { CountryPanel } from "@/components/country-teams/CountryPanel";
 import { CountrySearch } from "@/components/country-teams/CountrySearch";
 import {
@@ -52,12 +51,12 @@ function scrollTo(element: HTMLElement | null) {
   });
 }
 
-/** The views of the page: "full" shows each plan with its priorities and
- * indicators (extended only, a prototype); "entry" shows the overview, a
- * preview of the plan (the framework chart) and links out to where the
- * teams report; "panel" shows the same country information in the side
- * panel, not below. No money in any view (owner, 15 Dec 2026). */
-export type CountryTeamsDetail = "full" | "entry" | "panel";
+/** The views of the page: "panel" (the default) opens a country in the
+ * side panel; "full" shows each plan with its priorities and indicators
+ * below the map (extended only, a prototype). No money in any view (owner,
+ * 15 Dec 2026). The framework chart under the map ("entry") was removed
+ * (owner, 21 Dec 2026). */
+export type CountryTeamsDetail = "full" | "panel";
 
 export function CountryResultsFrameworks({
   manifest: rawManifest,
@@ -66,7 +65,6 @@ export function CountryResultsFrameworks({
   manifest: UninfoManifest;
   detail?: CountryTeamsDetail;
 }) {
-  const entry = detail !== "full";
   const inPanel = detail === "panel";
   const manifest = useMemo(() => withUnNames(rawManifest), [rawManifest]);
   const { data: resultsManifest, failed: resultsFailed } =
@@ -187,7 +185,7 @@ export function CountryResultsFrameworks({
   const options = entries.map(([code, country]) => ({
     code,
     name: country.name,
-    indicators: entry ? undefined : withResults.has(code),
+    indicators: inPanel ? undefined : withResults.has(code),
   }));
   const notes = Object.values(manifest.covered ?? {}).map((place) => ({
     name: unName(place.name),
@@ -216,7 +214,7 @@ export function CountryResultsFrameworks({
             </dt>
             <dd className={textStyles.figure}>{entries.length}</dd>
           </div>
-          {entry && (
+          {inPanel && (
             <div className="flex flex-col-reverse">
               <dt className="mt-1 text-sm text-muted-foreground">
                 latest plans;
@@ -278,7 +276,7 @@ export function CountryResultsFrameworks({
         >
           <CountryMap
             manifest={manifest}
-            withResults={entry ? undefined : withResults}
+            withResults={inPanel ? undefined : withResults}
             selected={selected}
             region={region}
             aspect={phone ? 4 / 3 : 2.06}
@@ -286,14 +284,14 @@ export function CountryResultsFrameworks({
           />
           <MapBoundaryDisclaimer />
           <div className="mt-4 px-2 sm:px-0">
-            <MapLegend indicators={!entry} />
+            <MapLegend indicators={!inPanel} />
           </div>
         </div>
       </section>
 
-      {/* The views that show the plan on the page keep a placeholder where
-          it will appear; with the side panel, the prompt above the map is
-          enough (owner, 18 Dec 2026). */}
+      {/* The full view keeps a placeholder where the plan will appear;
+          with the side panel, the prompt above the map is enough (owner,
+          18 Dec 2026). */}
       {!selected && !inPanel && (
         <p
           id="country-dossier"
@@ -327,15 +325,7 @@ export function CountryResultsFrameworks({
           }}
         />
       )}
-      {selected && results && entry && !inPanel && (
-        <CountryGateway
-          key={selected}
-          code={selected}
-          manifest={manifest}
-          onChangeCountry={() => scrollTo(explorer.current)}
-        />
-      )}
-      {selected && results && !entry && (
+      {selected && results && !inPanel && (
         <CountryDossier
           key={selected}
           code={selected}

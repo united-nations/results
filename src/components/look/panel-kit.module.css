@@ -1,7 +1,7 @@
 /* Panel kit (r10, r11): the body parts of every side panel. Tokens:
    tokens.css (--panel-*). No uppercase. UN blue only for links and focus
-   (C2). Body style versions (?panel=, html[data-panel]): B (no attribute
-   or "b") is the default below; C is the :global(...) rules. */
+   (C2). One body style: plain white, questions divided by hairlines
+   (style B; owner, 21 Dec 2026: C, bordered boxes, removed). */
 
 .sections {
   display: flex;
@@ -12,20 +12,6 @@
   padding-top: var(--panel-gap);
   border-top: 1px solid var(--panel-rule);
 }
-/* C: each question in a bordered box (radius 12, no shadow, no coloured
-   edge); no hairlines between the boxes. */
-:global(html[data-panel="c"]) .sections {
-  gap: 1rem;
-}
-:global(html[data-panel="c"]) .sections > * {
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-tile, 12px);
-}
-:global(html[data-panel="c"]) .sections > * + * {
-  margin-top: 0;
-}
-/* A: the warm body; the sections stay divided by hairlines. */
 
 .section {
   min-width: 0;

@@ -210,7 +210,7 @@ export function ResultCard({
 
         {featured ? (
           <span id={`${id}-meta`} className={styles.featuredAction}>
-            Click to see more <ArrowRight aria-hidden size={16} />
+            Read more <ArrowRight aria-hidden size={16} />
           </span>
         ) : (
           <span id={`${id}-meta`} className={styles.footer}>

@@ -1,101 +1,27 @@
-// Pre-paint versions (site/header-version.ts): ids, defaults, and the
-// inline script that sets an attribute on <html> before the first paint.
-// Owner, 10 Dec 2026: header B is the only header (no ?header=), each
-// area keeps its own colour (no ?areas=). Owner, 15 Dec 2026: the Results
-// page is always white (no ?bg=), and panel style A is gone (?panel=b|c).
+// The removed site-wide versions (site/header-version.ts). Owner, 10 Dec
+// 2026: no ?header=, ?areas=, ?home=. Owner, 15 Dec 2026: no ?bg=, no
+// panel style A. Owner, 21 Dec 2026: no ?panel= (style B only).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import vm from "node:vm";
-import {
-  panelStyleScript,
-  panelStyleSwitch,
-  retiredSwitchParams,
-  siteSwitches,
-  versionParams,
-  withoutVersionParams,
-} from "../src/components/site/header-version.ts";
+import { withoutVersionParams } from "../src/components/site/header-version.ts";
 
-/** Runs a script with a fake page; returns the attributes and the errors. */
-function run(script, search, storage = {}, { storageThrows = false } = {}) {
-  const attributes = {};
-  const errors = [];
-  const localStorage = {
-    getItem: (key) => {
-      if (storageThrows) throw new Error("denied");
-      return key in storage ? storage[key] : null;
-    },
-    setItem: (key, value) => {
-      if (storageThrows) throw new Error("denied");
-      storage[key] = value;
-    },
-  };
-  vm.runInNewContext(script, {
-    URLSearchParams,
-    location: { search },
-    localStorage,
-    console: { error: (...args) => errors.push(args.join(" ")) },
-    document: {
-      documentElement: {
-        setAttribute: (name, value) => (attributes[name] = value),
-      },
-    },
-  });
-  return { attributes, errors, storage };
-}
-
-test("the switches: panels only; header, areas, home and bg are gone", () => {
-  assert.deepEqual(
-    siteSwitches.map((choice) => choice.param),
-    ["panel"],
-  );
-  assert.deepEqual(retiredSwitchParams, ["header", "areas", "home", "bg"]);
-  const source = readFileSync("src/components/site/header-version.ts", "utf8");
-  assert.doesNotMatch(
-    source,
-    /headerSwitch|areaColourSwitch|homeSwitch|backgroundSwitch|data-areas|data-home|persist/,
-  );
-  const version = readFileSync("src/components/site/HeaderVersion.tsx", "utf8");
-  assert.doesNotMatch(
-    version,
-    /headerScript|areaColourScript|homeScript|backgroundScript/,
+test("a copied link drops the old version parameters", () => {
+  assert.equal(
+    withoutVersionParams(
+      "https://x.org/secretariat/results/?q=water&bg=white&result=r1&panel=c&header=a&areas=blue&home=sister&sources=1",
+    ),
+    "https://x.org/secretariat/results/?q=water&result=r1",
   );
 });
 
-test("?panel= sets the attribute and keeps the choice", () => {
-  const result = run(panelStyleScript, "?panel=c");
-  assert.equal(result.attributes["data-panel"], "c");
-  assert.deepEqual(result.errors, []);
-  assert.equal(result.storage["results-panel"], "c");
-});
-
-test("the stored choice applies when the URL has none", () => {
-  const result = run(panelStyleScript, "", { "results-panel": "c" });
-  assert.equal(result.attributes["data-panel"], "c");
-  assert.deepEqual(result.errors, []);
-});
-
-test("nothing chosen: no attribute, so the CSS default (B) shows", () => {
-  const result = run(panelStyleScript, "?view=n5-finder&header=a&bg=tint");
-  assert.deepEqual(result.attributes, {});
-  assert.deepEqual(result.errors, []);
-});
-
-test("an unknown value is reported, not applied (also the retired A)", () => {
-  const result = run(panelStyleScript, "?panel=a", { "results-panel": "c" });
-  assert.equal(result.attributes["data-panel"], "c");
-  assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /Panels version: unknown \?panel="a"/);
-  const stored = run(panelStyleScript, "", { "results-panel": "a" });
-  assert.equal(stored.attributes["data-panel"], undefined);
-  assert.match(stored.errors[0], /unknown stored value "a"/);
-});
-
-test("a storage that throws is reported; the URL value still applies", () => {
-  const result = run(panelStyleScript, "?panel=c", {}, { storageThrows: true });
-  assert.equal(result.attributes["data-panel"], "c");
-  assert.equal(result.errors.length, 1);
-  assert.match(result.errors[0], /cannot be stored/);
+test("one panel body style: no html[data-panel] rules", () => {
+  for (const file of [
+    "src/components/look/panel-kit.module.css",
+    "src/components/look/panel.module.css",
+    "src/components/variants/n6-stories/budget.module.css",
+  ])
+    assert.doesNotMatch(readFileSync(file, "utf8"), /data-panel=/, file);
 });
 
 test("CSS: the Results page is white, with no background versions", () => {
@@ -133,42 +59,4 @@ test("CSS: the Results page is white, with no background versions", () => {
     "src/components/home/home.module.css",
   ])
     assert.doesNotMatch(readFileSync(file, "utf8"), /data-header|data-areas/);
-});
-
-test("the template layout lets the script change <html>", () => {
-  assert.match(
-    readFileSync("src/app/layout.tsx", "utf8"),
-    /<html[^>]*suppressHydrationWarning/,
-  );
-});
-
-test("?panel=b|c is a pre-paint switch; copied links drop the versions", () => {
-  assert.deepEqual(
-    panelStyleSwitch.versions.map((version) => version.id),
-    ["b", "c"],
-  );
-  assert.equal(panelStyleSwitch.defaultId, "b");
-  assert.equal(panelStyleSwitch.attribute, "data-panel");
-  const version = readFileSync("src/components/site/HeaderVersion.tsx", "utf8");
-  assert.match(version, /<InlineScript html=\{panelStyleScript\} \/>/);
-  assert.match(panelStyleScript, /"panel"/);
-  // Old links may still carry the retired keys: a copied link drops them.
-  for (const key of ["header", "areas", "bg"])
-    assert.ok(versionParams.includes(key), key);
-  assert.equal(
-    withoutVersionParams(
-      "https://x.org/secretariat/results/?q=water&bg=white&result=r1&panel=c&header=a&areas=blue&home=sister&sources=1",
-    ),
-    "https://x.org/secretariat/results/?q=water&result=r1",
-  );
-  for (const file of [
-    "src/components/look/panel-kit.module.css",
-    "src/components/look/panel.module.css",
-    "src/components/variants/n6-stories/budget.module.css",
-  ]) {
-    const css = readFileSync(file, "utf8");
-    assert.doesNotMatch(css, /data-panel="a"/, file);
-  }
-  const kit = readFileSync("src/components/look/panel-kit.module.css", "utf8");
-  assert.match(kit, /:global\(html\[data-panel="c"\]\) \.sections > \*/);
 });

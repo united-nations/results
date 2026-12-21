@@ -89,9 +89,9 @@ function MoneyLine({
         </span>
       </p>
       <p className="text-sm text-muted-foreground">
-        Whole office: all its budget lines and funding sources.
+        Whole entity: all its budget lines and funding sources.
         {split && ` ${split}.`} The Results views count only the programmes with
-        results, so they can show less for the same office.
+        results, so they can show less for the same entity.
       </p>
     </PanelBlock>
   );
@@ -175,7 +175,7 @@ export function OfficeBody({
                 type="button"
                 className="inline-flex items-center gap-1 font-medium text-un-blue-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-un-blue"
               >
-                About this office
+                About this entity
                 <ArrowRight aria-hidden className="size-4" />
               </button>
             }

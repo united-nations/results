@@ -174,11 +174,6 @@ test("one card version: no ?card= switch, the card shows the verdict line", () =
   assert.throws(() =>
     readFileSync("src/components/variants/shared/card/card-version.tsx"),
   );
-  const bar = readFileSync(
-    "src/components/variants/ResultsPrototypeBar.tsx",
-    "utf8",
-  );
-  assert.doesNotMatch(bar, /CardVersion|cardParam/);
   const card = readFileSync(
     "src/components/variants/shared/card/ResultCard.tsx",
     "utf8",

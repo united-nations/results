@@ -315,7 +315,7 @@ type BlankSpec = {
 };
 
 /** The blanks of the sentence and the chooser of each: "About
- * [any area] for [anyone] [anywhere] by [any office] under [any section]"
+ * [any area] for [anyone] [anywhere] by [any entity] under [any section]"
  * (and "Show [all results]" first where the view offers the status). */
 function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
   const { state, set, display, options } = filter;
@@ -428,7 +428,7 @@ function blankSpecs(filter: Filter, source: CommitSource): BlankSpec[] {
     },
     {
       id: "office",
-      name: "Office",
+      name: "Entity",
       word: "By",
       joiner: "by",
       text: display.office,

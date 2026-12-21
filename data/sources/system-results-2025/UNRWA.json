@@ -467,8 +467,8 @@
       "page": 19,
       "section": "para. 39 (Objective 7)",
       "quote": "A total of 29 of the 50 recommendations set out in the Colonna Report had been implemented by the end of 2025, and the remainder were well on track.",
-      "statement": "UNRWA had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
-      "headline": "Had implemented 29 of the 50 Colonna Report recommendations by the end of 2025.",
+      "statement": "UNRWA had implemented 29 of the 50 Colonna Report recommendations by the end of 2025, and the remainder were well on track.",
+      "headline": "Had implemented 29 of the 50 Colonna Report recommendations by the end of 2025, and the remainder were well on track.",
       "headlineBy": "scripts/check-headlines.mjs --write-tier1 (Tier 1: words removed)",
       "headlineCheckedBy": "not yet checked by a person",
       "level": "outcome",
@@ -490,7 +490,7 @@
       "beneficiaries": [],
       "confidence": "high",
       "flags": ["sdg_inferred"],
-      "note": "Internal/operational result. Later figures differ: 'more than 80 per cent' (transmittal letter, p. 5) and '40 out of 50 as at June 2026' (Advisory Commission, p. 7).",
+      "note": "Statement extended by hand to the full source sentence (owner, 21 Dec 2026); the review score below is of the earlier, cut statement. Internal/operational result. Later figures differ: 'more than 80 per cent' (transmittal letter, p. 5) and '40 out of 50 as at June 2026' (Advisory Commission, p. 7).",
       "review": {
         "score": 7,
         "changes": "none"

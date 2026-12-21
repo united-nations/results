@@ -33,3 +33,7 @@ export const SHOW_ORG_RESULTS = FEATURES.orgResults;
 /** Features in review: the five Ps, country-team evaluations (extended
  * only). */
 export const SHOW_PREVIEW = FEATURES.preview;
+/** Everything about peacekeeping missions: the page, its tab, search
+ * entries and download, and the results on the Results page (extended
+ * only). */
+export const SHOW_PEACEKEEPING = FEATURES.peacekeeping;

@@ -19,9 +19,8 @@
  * Long text: `PanelReadMore` – one rule for every long text of every
  * panel (over about 400 characters: clipped to 4 lines + "Read more").
  *
- * Body style: `?panel=b|c` (html[data-panel], site/header-version.ts):
- * B plain white with dividers (default; the only style of the public
- * profile), C white with bordered boxes. CSS only (panel-kit.module.css).
+ * Body style: plain white with dividers (style B, the only one since
+ * 21 Dec 2026; panel-kit.module.css).
  *
  * Link glyph rule: a link inside the site has a chevron (ChevronRight);
  * a link that leaves the site (reports, PDFs, Open UN, Mandates, System

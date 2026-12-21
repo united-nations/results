@@ -1,11 +1,11 @@
-import { formatBudget } from "@un-eosg/ui/format-budget";
+import { formatBudget, formatCurrency } from "@un-eosg/ui/format-budget";
 import { chfBudgetRate } from "./chf-rate";
 import { chfOf, moneyValue, type Money, type MoneyBasis } from "./money";
 
 /** "$12.3M". Money is in US dollars (ITC's francs are converted at the rate of the budget document); a CHF part shows only if a caller passes francs. */
 export function formatMoney(usd: number, chf = 0) {
   if (chf <= 0) return formatBudget(usd);
-  const francs = `CHF ${formatBudget(chf).replace("$", "")}`;
+  const francs = formatCurrency(chf, "CHF");
   return usd > 0 ? `${formatBudget(usd)} + ${francs}` : francs;
 }
 
@@ -26,7 +26,7 @@ export function moneyParts(
   const usd = moneyValue(money, basis);
   const chf = chfOf(money, basis);
   if (usd <= 0 && chf <= 0) return null;
-  const francs = chf > 0 ? `CHF ${formatBudget(chf).replace("$", "")}` : null;
+  const francs = chf > 0 ? formatCurrency(chf, "CHF") : null;
   if (usd <= 0) return { main: francs!, secondary: null };
   return {
     main: formatBudget(usd),
@@ -55,7 +55,7 @@ export function moneySplit(money: Money) {
 }
 
 /** Name of the money that no programme with results covers. */
-export const officeRestLabel = "Reported for the office as a whole";
+export const officeRestLabel = "Reported for the entity as a whole";
 
 /** Say this wherever peacekeeping is mentioned next to money. */
 export const peacekeepingNote =
@@ -63,7 +63,7 @@ export const peacekeepingNote =
 
 /** Say this where a filtered selection shows money. */
 export const filteredMoneyNote =
-  "Money of the programmes with matching results; where expenditure is reported only for a whole office, the whole office counts.";
+  "Money of the programmes with matching results; where expenditure is reported only for a whole entity, the whole entity counts.";
 
 const rate = chfBudgetRate();
 

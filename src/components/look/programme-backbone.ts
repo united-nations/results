@@ -251,16 +251,6 @@ export const programmePhotos: Readonly<Record<string, ProgrammePhoto>> = {
   },
 };
 
-/** "$8.2 million", "$1.25 billion", "$640,100". */
-export function formatUsd(value: number) {
-  const abs = Math.abs(value);
-  const short = (n: number, digits: number) =>
-    n.toLocaleString("en-US", { maximumFractionDigits: digits });
-  if (abs >= 1e9) return `$${short(value / 1e9, 2)} billion`;
-  if (abs >= 1e6) return `$${short(value / 1e6, 1)} million`;
-  return `$${short(value, 0)}`;
-}
-
 /** Priority-area colours (the vivid data colours of look/area.ts). */
 export const programmeAreaColors: Readonly<Record<string, string>> = {
   "Promotion of sustained economic growth and sustainable development":

@@ -104,7 +104,7 @@ export type SentenceFilter = {
   set: (patch: Partial<SentenceState>, options?: ChangeOptions) => void;
   /** Adds or removes one office (`entity:<id>`); null clears all. */
   toggleOffice: (key: string | null, options?: ChangeOptions) => void;
-  /** Adds or removes one budget key (part, section, subprogramme); null
+  /** Adds or removes one budget key (part, section, entity, subprogramme); null
    * clears all. */
   toggleBudget: (key: string | null, options?: ChangeOptions) => void;
   reset: (options?: ChangeOptions) => void;
@@ -128,7 +128,7 @@ export type SentenceFilter = {
   /** The description to use inside a sentence: "all results about Peace
    * and Security by DPPA" (do not lower-case `description`: names). */
   phrase: string;
-  /** True when anything differs from "all results … any office". */
+  /** True when anything differs from "all results … any entity". */
   isSet: boolean;
   /** The text of each blank. */
   display: {
@@ -261,7 +261,8 @@ export function useSentenceFilter({
       who,
       where,
       offices: new Set(keys.filter(isOfficeKey)),
-      budget: new Set(keys.filter((key) => !isOfficeKey(key))),
+      // Every node: an entity can be chosen in the budget slot too.
+      budget: new Set(keys),
     };
   }, [filterOptions, context.countryRegions, budgetTree]);
 

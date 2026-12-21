@@ -296,14 +296,14 @@ test("readable blank text of budget choices", () => {
     "DPPA · Electoral assistance",
   );
   assert.equal(budgetKeyLabel(tree, "entity:dppa"), "DPPA");
-  assert.equal(officeDisplay(tree, []), "any office");
+  assert.equal(officeDisplay(tree, []), "any entity");
   assert.equal(
     officeDisplay(tree, ["part:II", "entity:dppa"]),
     "Part II, DPPA",
   );
   assert.equal(
     officeDisplay(tree, ["part:II", "part:IV", "section:3", "entity:dppa"]),
-    "4 offices",
+    "4 entities",
   );
 });
 
@@ -415,6 +415,14 @@ test("URL: the sentence round-trips through query parameters", () => {
   );
   assert.deepEqual(old.offices, ["entity:dppa"]);
   assert.deepEqual(old.budget, ["section:3", "part:II"]);
+  // An entity chosen in the budget tree stays in `under` (owner, 21 Dec
+  // 2026: entities are a level of the section filter too).
+  const underEntity = paramsToSentence(
+    new URLSearchParams("under=entity:ohchr&by=entity:dppa"),
+    () => undefined,
+  );
+  assert.deepEqual(underEntity.offices, ["entity:dppa"]);
+  assert.deepEqual(underEntity.budget, ["entity:ohchr"]);
   const moved = sentenceToParams(old, () => "");
   assert.deepEqual(moved.getAll("by"), ["entity:dppa"]);
   assert.deepEqual(moved.getAll("under"), ["section:3", "part:II"]);

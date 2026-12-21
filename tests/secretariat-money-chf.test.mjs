@@ -31,10 +31,11 @@ test("ITC: one US dollar amount, the francs converted once", () => {
   );
   assert.equal(money.chf, 0);
   assert.equal(F.formatMoneyOn(money), "$154M");
-  // Open UN style: the US dollar part and the printed francs.
+  // Open UN style: the US dollar part and the printed francs. The shared
+  // formatter keeps three significant digits (ui 4f7b654), so 109.4M -> 109M.
   assert.match(
     S.formatExpenditure(itc.amount, itc.chf),
-    /^\$22\.5M \+ CHF 109\.4M$/,
+    /^\$22\.5M \+ CHF 109M$/,
   );
   // Section 13 has the same amount.
   assert.equal(

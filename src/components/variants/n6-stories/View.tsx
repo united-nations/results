@@ -22,8 +22,8 @@ import {
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
 import { ActionPill } from "@/components/look";
-import { buildProgrammeUnits } from "../shared/units";
-import { BudgetLine, BudgetPanel, Trail } from "./BudgetPanel";
+import { buildProgrammeUnits, type ProgrammeUnit } from "../shared/units";
+import { BudgetPanel, Trail } from "./BudgetPanel";
 import { PanelNav } from "./Drawer";
 import { PanelShellProvider } from "@/components/look/SidePanel";
 import {
@@ -35,8 +35,10 @@ import {
   type OpenResult,
 } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
+import { resultTitles } from "../shared/card/describe";
+import { formatBudgetHeading } from "@/lib/budget-text";
 import { ReachPlaceProvider } from "../shared/card/reach-place";
-import { peacekeepingFrom, placeVersionFrom } from "../ResultsPrototypeBar";
+import { peacekeepingFrom } from "../PeacekeepingBar";
 import {
   mergePeacekeepingOptions,
   programmeBudgetRoot,
@@ -44,7 +46,13 @@ import {
 import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
-import { areaPath, officeLevelFor } from "./office-level";
+import {
+  budgetPath,
+  canonicalLevel,
+  missionPath,
+  resultStep,
+  unitDisplayName,
+} from "./office-level";
 import { chapterAbout } from "./landing";
 import { areaTopic, oldAreaAbout, type AreaRef } from "./area-filter";
 import { setPageCarry } from "@/components/site/page-carry";
@@ -232,6 +240,24 @@ export default function View(props: VariantProps) {
       ),
     [allUnits, budget],
   );
+  // A one-office section is its office (canonicalLevel): the path, Back
+  // and the URL hold that level, never the section (review, 21 Dec 2026).
+  const sectionMap = useMemo(
+    () => new Map(tree.flatMap((part) => part.sections).map((s) => [s.id, s])),
+    [tree],
+  );
+  const canon = useCallback(
+    (level: BudgetLevel) => canonicalLevel(level, sectionMap),
+    [sectionMap],
+  );
+  const sectionOf = (unit: ProgrammeUnit) => {
+    const section = tree
+      .flatMap((part) => part.sections)
+      .find((entry) => entry.id === unit.section?.id);
+    if (!section)
+      throw new Error(`No budget section for programme unit ${unit.key}`);
+    return section;
+  };
   // Units and results of both lists always, so a shared link to a
   // peacekeeping result opens in either version.
   const unitByKey = useMemo(
@@ -281,13 +307,16 @@ export default function View(props: VariantProps) {
   // Show the stack `stack` (null: no panel), writing the history step.
   const navigate = useCallback(
     (
-      stack: NavEntry[] | null,
+      asked: NavEntry[] | null,
       options: {
         opener?: HTMLElement | null;
         leave?: () => void;
         then?: () => void;
       } = {},
     ) => {
+      const stack =
+        asked?.map((entry) => ({ ...entry, level: canon(entry.level) })) ??
+        null;
       // A step back is under way (a second click on close or "Back"
       // before the popstate): going back again would overshoot, maybe
       // off the page. A popstate that never came stops blocking after 1 s.
@@ -336,11 +365,12 @@ export default function View(props: VariantProps) {
       );
       options.then?.();
     },
-    [setNav],
+    [setNav, canon],
   );
   // Forward to a level, or back to it when it is already on the path.
   const go = useCallback(
-    (level: BudgetLevel) => {
+    (asked: BudgetLevel) => {
+      const level = canon(asked);
       const from = rowKey();
       navRef.current?.leave?.();
       const value = navRef.current;
@@ -360,12 +390,42 @@ export default function View(props: VariantProps) {
       );
       navigate([...stack, { level }]);
     },
-    [navigate],
+    [navigate, canon],
   );
   const back = useCallback(() => {
     const value = navRef.current;
     if (value && value.stack.length > 1) navigate(value.stack.slice(0, -1));
   }, [navigate]);
+  // Back names the panel it goes to (as on Open UN): its title.
+  const levelTitle = (level: BudgetLevel) => {
+    switch (level.kind) {
+      case "budget":
+        return "Browse by budget section";
+      case "section": {
+        const section = sectionMap.get(level.id);
+        if (!section) throw new Error(`No budget section ${level.id}`);
+        return section.name;
+      }
+      case "office": {
+        const unit = allUnits.find((entry) => entry.entity.id === level.entity);
+        if (!unit) throw new Error(`No office ${level.entity}`);
+        return unit.entity.name;
+      }
+      case "unit": {
+        const unit = unitByKey.get(level.key);
+        if (!unit) throw new Error(`No programme unit ${level.key}`);
+        return unitDisplayName(unit);
+      }
+      case "result": {
+        const result = resultById.get(level.id);
+        if (!result) throw new Error(`No result ${level.id}`);
+        // As the result panel prints its title.
+        return formatBudgetHeading(resultTitles(result).title);
+      }
+    }
+  };
+  const before = nav?.stack.at(-2);
+  const backTitle = before ? levelTitle(before.level) : undefined;
   // × and Escape: back to the page as it was before the panel.
   const close = useCallback(
     (then?: () => void) => navigate(null, { then }),
@@ -417,6 +477,9 @@ export default function View(props: VariantProps) {
     window.addEventListener(openBudgetEvent, onOpen);
     return () => window.removeEventListener(openBudgetEvent, onOpen);
   }, [openBudget]);
+  // The panel on top is in the URL (?result=<id>, ?programme=<unitKey>,
+  // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
+  // unknown programme fails below, as any unknown one does.
   // A `?result=` id this data does not have: a link from an earlier
   // import (F7). It opens through the alias table, or the page says that
   // the link is out of date (never a silent empty page).
@@ -427,7 +490,8 @@ export default function View(props: VariantProps) {
   // the page and the panel above it, so Back and close stay on the page.
   useEffect(() => {
     const here = window.location.search;
-    const level = panelFromSearch(here);
+    const named = panelFromSearch(here);
+    const level = named && named.kind !== "result" ? canon(named) : named;
     const known = panelDepth(window.history.state, here);
     if (level?.kind === "result" && !resultById.has(level.id)) {
       updateUrlParams(panelPatch(undefined), {
@@ -454,9 +518,12 @@ export default function View(props: VariantProps) {
       depth.current = 0;
       return;
     }
-    if (typeof customHistoryState()[panelDepthKey] === "number")
+    if (typeof customHistoryState()[panelDepthKey] === "number") {
       depth.current = known;
-    else {
+      // An old link (?section= of a one-office section): the address of
+      // the panel that shows.
+      updateUrlParams(panelPatch(level));
+    } else {
       updateUrlParams(panelPatch(undefined), {
         state: { [panelDepthKey]: 0 },
       });
@@ -491,7 +558,8 @@ export default function View(props: VariantProps) {
       const asked = pending.current;
       pending.current = null;
       const current = navRef.current;
-      const level = panelFromSearch(here);
+      const named = panelFromSearch(here);
+      const level = named && named.kind !== "result" ? canon(named) : named;
       if (level?.kind === "result" && !resultById.has(level.id)) {
         setNav(null);
         setOldLink(level.id);
@@ -520,6 +588,16 @@ export default function View(props: VariantProps) {
         from,
         to,
       );
+      // A one-office section (the site search links ?section=): the
+      // office level on the stack, and its address in the URL.
+      const synced =
+        "level" in sync && sync.level.kind !== "result"
+          ? canon(sync.level)
+          : "level" in sync
+            ? sync.level
+            : null;
+      if (synced && "level" in sync && synced !== sync.level)
+        updateUrlParams(panelPatch(synced));
       if (sync.action === "close") setNav(null);
       else if (sync.action === "keep") {
         if (current && sync.length !== current.stack.length)
@@ -531,12 +609,12 @@ export default function View(props: VariantProps) {
       } else if (sync.action === "push" && current)
         setNav({
           ...current,
-          stack: [...current.stack, { level: sync.level, depth: to }],
+          stack: [...current.stack, { level: synced!, depth: to }],
           handover: true,
         });
       else
         setNav({
-          stack: [{ level: sync.level, depth: to }],
+          stack: [{ level: synced!, depth: to }],
           opener: current?.opener ?? null,
           handover: current !== null,
         });
@@ -544,7 +622,7 @@ export default function View(props: VariantProps) {
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [resultById, setNav]);
+  }, [resultById, setNav, canon]);
   const top = nav?.stack.at(-1);
   // Without an opener (opened from the URL), focus goes to the chapter
   // heading of the panel's priority area on close, else the main content.
@@ -683,15 +761,10 @@ export default function View(props: VariantProps) {
     (sum, group) => sum + group.results.length,
     0,
   );
-  // One country in the list by reach (country filter V1; the extended
-  // profile also has the layout before, ?view=areas): two sections
+  // One country in the list by reach (country filter V1): two sections
   // instead of the area groups, so the strip, the dots and the "other
   // areas" line have nothing to point to.
-  const reachList =
-    listMode &&
-    !topicStory &&
-    listPlace !== null &&
-    placeVersionFrom(search) === "reach";
+  const reachList = listMode && !topicStory && listPlace !== null;
   // The global results under the list by reach show on request, for one
   // country: another country starts without them.
   const [globalFor, setGlobalFor] = useState<string | null>(null);
@@ -1005,16 +1078,6 @@ export default function View(props: VariantProps) {
       });
   }, [listKey]);
 
-  // The area step of a panel path: close the panel, then go to the area
-  // (its chapter or group on the page, else its results by the filter).
-  const toArea = (storyId: string) =>
-    close(() =>
-      requestAnimationFrame(() => {
-        if (document.getElementById(storyId)) jump(storyId);
-        else showArea(storyId);
-      }),
-    );
-
   return (
     <ResultNavProvider open={openResult}>
       <PanelNavProvider openUnit={openUnit} showArea={showArea}>
@@ -1125,7 +1188,6 @@ export default function View(props: VariantProps) {
                 <MatchList
                   groups={groups}
                   place={listPlace}
-                  layout={placeVersionFrom(search)}
                   globals={filter.globalMatches}
                   showGlobal={showGlobal}
                   onShowGlobal={() => setGlobalFor(listPlace?.code ?? null)}
@@ -1211,6 +1273,8 @@ export default function View(props: VariantProps) {
                           onOpenResult={(next) => openResult(next, null)}
                           onOpenResultId={openResultId}
                           onOpenProgramme={go}
+                          onBack={nav.stack.length > 1 ? back : undefined}
+                          backLabel={backTitle}
                           open
                           onOpenChange={(next) => !next && close()}
                           onCloseAutoFocus={(event) => {
@@ -1218,30 +1282,27 @@ export default function View(props: VariantProps) {
                             if (nav.opener?.isConnected) nav.opener.focus();
                             else fallbackFocus(top.level)?.focus();
                           }}
-                          // Area › Office › Programme (C1), and its place in
-                          // the budget under it (C2).
+                          // The budget path: Part › Section › Office ›
+                          // Subprogramme (owner, 21 Dec 2026); the area is
+                          // the line above the title.
                           trail={
                             <PanelNav
-                              onBack={nav.stack.length > 1 ? back : undefined}
                               trail={
                                 <Trail
-                                  steps={areaPath(
-                                    unit,
-                                    officeLevelFor(unit, allUnits),
-                                    {
-                                      id: story.id,
-                                      label: areaShortName(story.name, context),
-                                      title: story.name,
-                                    },
-                                    "result",
-                                  )}
+                                  steps={
+                                    result.peacekeeping
+                                      ? missionPath(unit, {
+                                          result: `Expected accomplishment ${result.peacekeeping.accomplishment.id}`,
+                                        })
+                                      : budgetPath(unit, sectionOf(unit), {
+                                          result: resultStep(result, edition),
+                                        })
+                                  }
                                   onStep={go}
-                                  onArea={toArea}
                                 />
                               }
                             />
                           }
-                          budgetLine={<BudgetLine unit={unit} onStep={go} />}
                           docked
                           handover={nav.handover}
                         />
@@ -1262,8 +1323,8 @@ export default function View(props: VariantProps) {
                       }
                       onOpen={go}
                       onBack={back}
+                      backLabel={backTitle}
                       onClose={() => close()}
-                      onArea={toArea}
                       edition={edition}
                       budget={budget}
                       mandates={mandates}

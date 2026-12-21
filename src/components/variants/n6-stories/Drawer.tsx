@@ -1,7 +1,6 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { ChevronLeft } from "lucide-react";
 import { SidePanel } from "@/components/look";
 import { usePanelShell, type PanelShare } from "@/components/look/SidePanel";
 import panelStyles from "@/components/look/panel.module.css";
@@ -15,9 +14,9 @@ import type { PriorityAreaPhoto } from "@/lib/priority-area-context";
 export type ReturnFocus = HTMLElement | null | (() => HTMLElement | null);
 
 /** Side panel of the Stories view: the site's SidePanel (C5) with a photo
- * header or the plain one, an optional "Back" link, then free content.
- * `programme`: the look of the programme panel (98127ce): a solid header
- * in `color` with "Back" and the budget path in it; the programme panel
+ * header or the plain one, an optional "Back" button (beside share and
+ * close), then free content. `programme`: the look of the programme
+ * panel (98127ce): a solid header in `color` with the budget path in it; the programme panel
  * and the budget panels (budget, section, office) use it. Budget panels
  * pass `level` (the budget level line) instead of `eyebrow` (the priority
  * area). With a `trail` the level line is left out (the path names the
@@ -54,7 +53,7 @@ export function Drawer({
   photo?: PriorityAreaPhoto | null;
   /** The button that opened the panel; focus goes back to it. */
   returnFocus?: ReturnFocus;
-  /** A "Back" link above the content, e.g. to the list of results. */
+  /** Back to the panel before: a link at the start of the control row. */
   onBack?: () => void;
   backLabel?: string;
   /** A path of links above the content (budget levels). */
@@ -63,8 +62,6 @@ export function Drawer({
 }) {
   const nav = (
     <PanelNav
-      onBack={onBack}
-      backLabel={backLabel}
       trail={trail}
       className={programme ? cardStyles.panelTrail : "-mt-2 mb-6"}
     />
@@ -81,6 +78,7 @@ export function Drawer({
       )}
       overlayClassName={cn(programme && panelStyles.resultOverlay, offset)}
       beforeTitle={programme && nav}
+      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
       open={open}
       onOpenChange={(next) => !next && onClose()}
       onCloseAutoFocus={(event) => {
@@ -126,21 +124,17 @@ export function Drawer({
   );
 }
 
-/** "‹ Back" and the budget path on one line, a thin rule between them;
- * the path wraps under "Back" only on narrow panels. Nothing without
- * either. */
+/** The budget path above the title (nothing without one). "Back" is a
+ * button beside share and close (SidePanel `back`), never in this row,
+ * so the path does not move when it shows (owner, 21 Dec 2026). */
 export function PanelNav({
-  onBack,
-  backLabel,
   trail,
   className,
 }: {
-  onBack?: () => void;
-  backLabel?: string;
   trail?: ReactNode;
   className?: string;
 }) {
-  if (!onBack && !trail) return null;
+  if (!trail) return null;
   return (
     <div
       className={cn(
@@ -148,31 +142,7 @@ export function PanelNav({
         className,
       )}
     >
-      {onBack && <BackLink onBack={onBack} label={backLabel} />}
-      {onBack && trail && (
-        <span aria-hidden="true" className="h-4 w-px bg-foreground/20" />
-      )}
       {trail}
     </div>
-  );
-}
-
-/** "‹ Back" to the level before (budget path, result list). */
-export function BackLink({
-  onBack,
-  label = "Back",
-}: {
-  onBack: () => void;
-  label?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onBack}
-      className="inline-flex items-center gap-1 rounded-full text-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <ChevronLeft aria-hidden="true" className="size-4" />
-      {label}
-    </button>
   );
 }

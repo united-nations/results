@@ -25,13 +25,6 @@ const views: {
       "Map of the Cooperation Frameworks; a country opens in the side panel: first where the team reports its results (large link cards), then a small preview of its plan as a chart and a link to the plan on UN INFO, then its evaluations.",
   },
   {
-    id: "entry",
-    group: "other",
-    label: "Framework chart",
-    description:
-      "Map above; a country opens in a box below the map: where the team reports its results and a preview of its plan as a chart: priorities, outcomes and outputs in rows.",
-  },
-  {
     id: "full",
     group: "other",
     label: "Full detail",
@@ -49,8 +42,8 @@ const groups = [
 /** A switch keeps the chosen country. */
 const carry = ["country"] as const;
 
-/** The side panel is the default (owner, 10 Dec 2026); the in-page
- * framework chart stays as `?view=entry`. */
+/** The side panel is the default (owner, 10 Dec 2026); the framework
+ * chart under the map (`?view=entry`) was removed (owner, 21 Dec 2026). */
 export const defaultCountryTeamsView: CountryTeamsDetail = "panel";
 
 export function CountryTeamsPrototypeBar() {
@@ -60,7 +53,6 @@ export function CountryTeamsPrototypeBar() {
       groups={groups}
       defaultId={defaultCountryTeamsView}
       carry={carry}
-      switches={["panel"]}
     />
   );
 }

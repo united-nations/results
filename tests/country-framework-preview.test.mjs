@@ -199,7 +199,7 @@ test("side panel: the default view; report cards first, then the plan preview an
     "utf8",
   );
   assert.match(views, /defaultCountryTeamsView: CountryTeamsDetail = "panel"/);
-  assert.match(views, /id: "entry"/);
+  assert.doesNotMatch(views, /id: "entry"/);
   const panel = readFileSync(
     "src/components/country-teams/CountryPanel.tsx",
     "utf8",
@@ -279,13 +279,12 @@ test("map: shared plans come from the plan list and its reviewed scope; 155 plac
 });
 
 // Owner, 15 Dec 2026: "drop any notion of expenditure on this page", in
-// every version (Side panel, Framework chart, Full detail).
+// every version (Side panel, Full detail).
 test("country teams: no money in any version of the page", () => {
   for (const file of [
     "src/app/system/country-teams/page.tsx",
     "src/components/CountryResultsFrameworks.tsx",
     "src/components/country-teams/CountryDossier.tsx",
-    "src/components/country-teams/CountryGateway.tsx",
     "src/components/country-teams/CountryIntro.tsx",
     "src/components/country-teams/CountryMap.tsx",
     "src/components/country-teams/CountryPanel.tsx",

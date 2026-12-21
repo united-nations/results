@@ -1,5 +1,8 @@
 import type {
-  ExplorerOption, ExplorerOptions, ExplorerResult } from "@/lib/result-explorer";
+  ExplorerOption,
+  ExplorerOptions,
+  ExplorerResult,
+} from "@/lib/result-explorer";
 import type { SecretariatBudget } from "@/lib/secretariat-budget";
 import type { SecretariatMandates } from "@/lib/secretariat-mandates";
 import type { SecretariatContext } from "@/lib/secretariat-context";

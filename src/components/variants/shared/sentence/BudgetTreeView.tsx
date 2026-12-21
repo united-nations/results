@@ -17,17 +17,15 @@ type Row = { node: BudgetNode; expanded: boolean; match: boolean };
 // A stable default, so the rows are not built again on every render.
 const noKinds: readonly BudgetNodeKind[] = [];
 
-/** Part → Section → Entity → Subprogramme with counts. Every node is
- * selectable, except nodes of `pathKinds`: these are only steps on the
- * way (no count, no mark; a click opens or closes them). Keyboard: arrows
- * move and open/close, Enter or Space selects. */
+/** Part → Section → Entity → Subprogramme with counts, the hierarchy of
+ * the budget side panels. Every node is selectable. Keyboard: arrows move
+ * and open/close, Enter or Space selects. */
 export function BudgetTreeView({
   tree,
   counts,
   selected,
   onToggle,
   term,
-  pathKinds = noKinds,
   openKinds = noKinds,
   label = "Budget structure",
 }: {
@@ -36,9 +34,6 @@ export function BudgetTreeView({
   selected: string[];
   onToggle: (key: string) => void;
   term: string;
-  /** Node kinds that cannot be chosen, e.g. offices in the budget slot.
-   * Give a module-level constant: a new array each render rebuilds the rows. */
-  pathKinds?: readonly BudgetNodeKind[];
   /** Node kinds open at first, e.g. parts, so the sections show. Give a
    * module-level constant: a new array each render rebuilds the rows. */
   openKinds?: readonly BudgetNodeKind[];
@@ -54,7 +49,6 @@ export function BudgetTreeView({
           .map((node) => node.key),
       ]),
   );
-  const isPath = (node: BudgetNode) => pathKinds.includes(node.kind);
   // Nodes the reader opened or closed, relative to the base set; reset
   // whenever the search changes (see the key on this component).
   const [toggled, setToggled] = useState<Set<string>>(() => new Set());
@@ -70,17 +64,16 @@ export function BudgetTreeView({
       for (const key of keys) {
         if (search && !search.visible.has(key)) continue;
         const node = tree.nodes.get(key)!;
-        // A path step with nothing below it offers nothing to choose.
-        if (pathKinds.includes(node.kind) && !node.children.length) continue;
+        const children = node.children;
         const expanded =
-          node.children.length > 0 && base.has(key) !== toggled.has(key);
+          children.length > 0 && base.has(key) !== toggled.has(key);
         list.push({ node, expanded, match: search?.matches.has(key) ?? false });
-        if (expanded) walk(node.children);
+        if (expanded) walk(children);
       }
     };
     walk(tree.roots);
     return list;
-  }, [tree, search, initial, toggled, pathKinds]);
+  }, [tree, search, initial, toggled]);
 
   const toggleOpen = (key: string) =>
     setToggled((current) => {
@@ -90,11 +83,7 @@ export function BudgetTreeView({
       return next;
     });
 
-  // A path step opens or closes; any other node is chosen.
-  const activate = (node: BudgetNode) => {
-    if (!isPath(node)) onToggle(node.key);
-    else if (node.children.length) toggleOpen(node.key);
-  };
+  const activate = (node: BudgetNode) => onToggle(node.key);
 
   const tabKey = rows.some((row) => row.node.key === focusKey)
     ? focusKey
@@ -156,13 +145,14 @@ export function BudgetTreeView({
       aria-label={label}
       aria-multiselectable
       onKeyDown={onKeyDown}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
+      // The gutter: with a fixed scrollbar, the marks stay in line with
+      // the "Any section" row above the tree (it keeps the same gutter).
+      className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain px-2 pb-2"
     >
       {rows.map(({ node, expanded, match }) => {
-        const path = isPath(node);
-        const isSelected = !path && selected.includes(node.key);
+        const isSelected = selected.includes(node.key);
         const count = counts.get(node.key) ?? 0;
-        const empty = !path && count === 0 && !isSelected;
+        const empty = count === 0 && !isSelected;
         return (
           <div
             key={node.key}
@@ -170,7 +160,7 @@ export function BudgetTreeView({
             data-tree-key={node.key}
             aria-level={node.depth + 1}
             aria-expanded={node.children.length ? expanded : undefined}
-            aria-selected={path ? undefined : isSelected}
+            aria-selected={isSelected}
             tabIndex={node.key === tabKey ? 0 : -1}
             onFocus={() => setFocusKey(node.key)}
             onClick={() => activate(node)}
@@ -207,22 +197,16 @@ export function BudgetTreeView({
               empty={empty}
               match={match}
             />
-            {!path && (
-              <>
-                <span
-                  className={cn(
-                    "shrink-0 text-sm tabular-nums",
-                    empty
-                      ? "text-muted-foreground/50"
-                      : "text-muted-foreground",
-                    isSelected && "text-un-blue-shade",
-                  )}
-                >
-                  {count.toLocaleString("en")}
-                </span>
-                <SelectionMark selected={isSelected} multiple />
-              </>
-            )}
+            <span
+              className={cn(
+                "shrink-0 text-sm tabular-nums",
+                empty ? "text-muted-foreground/50" : "text-muted-foreground",
+                isSelected && "text-un-blue-shade",
+              )}
+            >
+              {count.toLocaleString("en")}
+            </span>
+            <SelectionMark selected={isSelected} multiple />
           </div>
         );
       })}

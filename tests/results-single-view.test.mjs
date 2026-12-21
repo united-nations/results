@@ -2,7 +2,7 @@
 // (n6-stories). The earlier versions (v1–v3, "All sections open") and the
 // other current views (Results finder, Zoom map) are gone; an old
 // ?view= value shows the Priority areas. The extended profile has one
-// version choice for the list of one country (?view=areas).
+// switch, "With peacekeeping" (?pk=with; PeacekeepingBar).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -19,13 +19,8 @@ test("the Results page renders the Priority areas view directly", () => {
   assert.doesNotMatch(overview, /<VariantSwitcher\b|loadVariantData/);
 });
 
-test("one version choice: the list for one country, extended only (15 Dec 2026)", () => {
-  const bar = read("src/components/variants/ResultsPrototypeBar.tsx");
-  assert.doesNotMatch(bar, /registry/);
-  // ?view= picks only the place layout, and only with the versions on.
-  assert.match(bar, /if \(!SHOW_VERSIONS\) return defaultPlaceVersion;/);
-  assert.match(bar, /id: "reach"/);
-  assert.match(bar, /id: "areas"/);
+test("no version choice: one country is always the list by reach (21 Dec 2026)", () => {
+  assert.throws(() => read("src/components/variants/ResultsPrototypeBar.tsx"));
   assert.doesNotMatch(
     read("src/components/variants/n6-stories/View.tsx"),
     /get\("view"\)/,

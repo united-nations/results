@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SecretariatPage } from "@/components/SecretariatPage";
-import { ResultsPrototypeBar } from "@/components/variants/ResultsPrototypeBar";
+import { PeacekeepingBar } from "@/components/variants/PeacekeepingBar";
 import PriorityAreasView from "@/components/variants/n6-stories/View";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { m49CountryRegions } from "@/lib/m49-regions";
@@ -21,7 +21,7 @@ import {
 } from "@/lib/result-explorer";
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import { taggedEntities } from "@/lib/tagged-budget-results";
-import { SHOW_PREVIEW } from "@/lib/site-variant";
+import { SHOW_PEACEKEEPING } from "@/lib/site-variant";
 import { peacekeepingResultData } from "@/lib/peacekeeping-results";
 import { editorialRankOf } from "@/lib/editorial-ranking";
 import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
@@ -273,7 +273,7 @@ export function SecretariatOverview({
   };
 
   return (
-    <SecretariatPage topBar={<ResultsPrototypeBar />} downloads={downloads}>
+    <SecretariatPage topBar={<PeacekeepingBar />} downloads={downloads}>
       <PriorityAreasView
         results={results}
         filterOptions={options}
@@ -281,15 +281,15 @@ export function SecretariatOverview({
         budget={secretariatBudget}
         mandates={secretariatMandates}
         context={buildSecretariatContext(m49CountryRegions())}
-        // Preview only: the version "With peacekeeping" (?pk=with) adds
+        // Extended profile only: the version "With peacekeeping" (?pk=with) adds
         // these; never sent to the public profile.
-        peacekeeping={SHOW_PREVIEW ? peacekeepingProps() : undefined}
+        peacekeeping={SHOW_PEACEKEEPING ? peacekeepingProps() : undefined}
       />
     </SecretariatPage>
   );
 }
 
-/** The peacekeeping results and their filter options (preview only:
+/** The peacekeeping results and their filter options (extended only:
  * the version "With peacekeeping" of the Results page). */
 function peacekeepingProps() {
   const { results, options } = peacekeepingResultData();

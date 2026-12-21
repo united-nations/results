@@ -294,6 +294,11 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+/* Series of one printed figure, one under the other in the result
+   panel: clear space between one chart and the next number. */
+.figure + .figure {
+  margin-top: 1.25rem;
+}
 .figureHead {
   display: flex;
   flex-direction: column;
@@ -677,12 +682,45 @@
   stroke-opacity: 0.55;
 }
 
-.panelHeaderMeta {
+/* Related results by component: the result's own component first. */
+.relatedGroups {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.relatedGroups .related {
+  margin-top: 0;
+}
+.relatedGroupHead {
+  margin-bottom: 0.5rem;
   font-size: var(--panel-meta);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--foreground);
+}
+/* The one source of the result panel: the link, then the symbol and
+   page, after a hairline. */
+.resultSource {
+  padding-top: 1rem;
+  border-top: 1px solid var(--panel-rule, rgb(0 0 0 / 0.1));
+  font-size: var(--panel-meta);
+  line-height: 1.4;
+}
+/* The long link text wraps on a narrow panel; inline, so the arrow
+   follows its last word. */
+.resultSource > a {
+  display: inline;
+  white-space: normal;
+  font-size: var(--panel-body);
+}
+.resultSource > a > svg {
+  display: inline;
+  vertical-align: -0.125em;
+}
+.resultSource > p {
+  margin-top: 0.25rem;
+  font-size: var(--panel-meta);
+  color: color-mix(in oklab, var(--foreground) 65%, transparent);
 }
 .panelTrail {
   margin-bottom: 0.8rem;
@@ -691,12 +729,9 @@
 }
 .panelTrail nav,
 .panelTrail nav :is(button, a, li, svg) {
-  font-size: var(--panel-meta);
+  font-size: var(--panel-body);
   color: var(--area);
   font-weight: 300;
-}
-.panelTrail > button {
-  color: var(--area);
 }
 .panel .programmeFacts {
   flex-direction: column;
@@ -809,7 +844,7 @@
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading);
 }
-.panel .figure[data-size="lg"] .figureLabel {
+.panel .figure[data-size] .figureLabel {
   font-size: var(--panel-body);
   line-height: var(--panel-body-leading);
 }
@@ -847,9 +882,23 @@
 .panelProse {
   font-weight: 300;
 }
-.panelStatement,
-.panelProse {
+.panelStatement {
   gap: 0;
+}
+/* The budget's own text: a space between paragraphs, and a subheading
+   ("Lessons learned and planned change") set off from the paragraph
+   before it, close to the one it heads. */
+.panelProse {
+  gap: var(--result-inside, 0.75rem);
+}
+.proseHeading:first-child {
+  margin-top: 0;
+}
+.proseHeading {
+  margin-top: 0.5rem;
+  margin-bottom: -0.375rem;
+  font-weight: 600;
+  color: var(--foreground);
 }
 .panelDetails {
   display: flex;
@@ -918,7 +967,7 @@
   border-radius: 12px;
   min-height: 5rem;
   gap: 1.25rem;
-  font-size: var(--panel-meta);
+  font-size: var(--panel-body);
   line-height: 1.2;
   text-align: start;
 }
@@ -1008,18 +1057,15 @@
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading);
 }
-/* The programme link and the budget document link: body size. */
-.resultScale .panelHeaderMeta {
-  --panel-meta: var(--panel-body);
+/* The source link: body size; the symbol and page under it stay
+   small. */
+.resultScale .resultSource,
+.resultScale .resultSource > a {
   font-size: var(--panel-body);
 }
-/* The budget trail above the title (outside the body): body size. */
-.resultTrail {
-  --panel-meta: 0.875rem;
-}
 /* The lines under the result title, on the solid area-colour header
-   (programme, "In the budget", status): white like the title, body
-   size, one line each. */
+   (the programme line where there is no path, the status): white like
+   the title, body size, one line each. */
 .panelMetaLines {
   display: flex;
   flex-direction: column;
@@ -1041,7 +1087,7 @@
 }
 .figureBlockHead {
   /* A caption under its section heading: the body size, never larger
-     than the heading; the source mark stays on the line. */
+     than the heading. */
   font-size: var(--panel-body, 0.875rem);
   line-height: 1.4;
   font-weight: 500;
@@ -1058,23 +1104,11 @@
   line-height: var(--panel-meta-leading, 1.35);
   color: var(--muted-foreground);
 }
-.seriesFigure {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
 .seriesName {
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading, 1.35);
   font-weight: 600;
   color: var(--foreground);
-}
-.seriesUnnamed {
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-.seriesWords {
-  font-variant-numeric: tabular-nums;
 }
 .seriesTableGroup {
   display: flex;
@@ -1158,7 +1192,7 @@
   flex-direction: column;
   gap: 0.5rem;
   max-width: 65ch;
-  font-size: 0.9375rem;
+  font-size: var(--side-body, 0.9375rem);
   line-height: 1.6;
   color: color-mix(in oklab, var(--foreground) 85%, white);
 }
@@ -1213,7 +1247,7 @@
   margin-top: 0.375rem;
 }
 .sourceMarker {
-  font-size: 0.875em;
+  font-size: var(--side-meta, 0.875em);
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
@@ -1307,7 +1341,7 @@
   gap: 0.5rem;
   max-width: 65ch;
   margin-block: 0.5rem 0.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--side-meta, 0.8125rem);
   font-weight: 400;
   line-height: 1.25rem;
   text-align: start;
@@ -1317,7 +1351,7 @@
 }
 .citeLine {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--side-meta, 0.8125rem);
   font-weight: 400;
   line-height: 1.25rem;
   color: var(--muted-foreground);
@@ -1385,10 +1419,13 @@
 }
 /* The tag note behind the icon of a fact label: plain case. */
 
-/* Featured cards share the title and action rows across each chapter. */
+/* Featured cards (option A, owner, 21 Dec 2026): the 2025 fact leads.
+   The result's name is a small line above it (for most planned results
+   it is the aim for 2027, not what happened); the fact is the large,
+   readable text. The parts of the cards in one row line up (rowCell). */
 .rowCell > .featured {
-  min-height: 26rem;
-  padding: 36px 28px 31px;
+  min-height: 22rem;
+  padding: 28px 26px 24px;
   /* A hairline: the Results page and the home page are white. */
   border: 1px solid
     var(--card-edge, color-mix(in oklab, var(--foreground) 16%, transparent));
@@ -1403,60 +1440,80 @@
 .featured:hover {
   box-shadow: var(--shadow-lift);
 }
+/* The name: in full (no cut names), small, in the area ink. */
 .featured .title {
-  font-size: 1.375rem;
-  line-height: 1.18;
-  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 500;
   letter-spacing: normal;
-  color: var(--foreground);
+  color: var(--area-ink);
 }
-.featured .fact {
-  border-top: 2px solid var(--area);
-  padding-top: 1rem;
+.rowCell > .featured > .title {
+  margin-bottom: 1.125rem;
 }
 .featured .figureHead [data-weight] {
-  color: var(--area);
+  color: var(--area-ink);
   font-weight: 700;
-  font-size: 2.5rem;
-  line-height: 1.1;
+  font-size: 2.75rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
-.featured .statement,
 .featured .figure[data-size] .figureLabel {
   display: block;
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.2;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.featured .statement {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.42;
   color: var(--foreground);
 }
 .featured .verdictFigures {
   display: none;
 }
 .featured .verdictLabel {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--muted-foreground);
 }
+/* "Read more": a pill, as the site's other actions ("See all
+   results"); tinted at rest, filled in the area colour when the card is
+   hovered or focused. The whole card is the button; this shows it. */
 .featuredAction {
   grid-row: 4;
   place-self: end start;
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
-  padding: 5px 11px;
-  border: 1px solid var(--area);
-  border-radius: 5px;
-  min-height: 31px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  min-height: 2.25rem;
+  padding: 0 0.875rem 0 1rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--area) 12%, white);
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--area-ink);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
-.featured:hover .featuredAction {
+.featuredAction > svg {
+  transition: transform 150ms ease-out;
+}
+:is(.featured:hover, .featured:focus-visible) .featuredAction {
   background: var(--area-strong);
   color: white;
 }
-
-.featured .statement {
-  display: -webkit-box;
-  -webkit-line-clamp: 6;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+:is(.featured:hover, .featured:focus-visible) .featuredAction > svg {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .featuredAction > svg {
+    transition: none;
+  }
 }

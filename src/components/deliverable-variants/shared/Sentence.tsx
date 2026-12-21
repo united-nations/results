@@ -11,6 +11,7 @@ import { ChevronDown, RotateCcw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   AnimatedNumber,
+  BudgetChooser,
   OfficeChooser,
   QuerySearch,
   type ChoiceOption,
@@ -24,19 +25,21 @@ import {
 import type { DeliverableFilter, FilterState } from "./filter";
 import styles from "./kit.module.css";
 
-export type BlankId = "kind" | "type" | "office" | "area";
+export type BlankId = "kind" | "type" | "office" | "budget" | "area";
 
 const blankWords: Record<BlankId, string> = {
   kind: "Show",
   type: "of",
   office: "by",
+  budget: "under",
   area: "about",
 };
 
 const blankNames: Record<BlankId, string> = {
   kind: "What",
   type: "Type of deliverable",
-  office: "Office",
+  office: "Entity",
+  budget: "Budget section",
   area: "Topic",
 };
 
@@ -87,7 +90,7 @@ function SentenceBlank({
   id,
   filter,
 }: {
-  id: Exclude<BlankId, "office">;
+  id: Exclude<BlankId, "office" | "budget">;
   filter: DeliverableFilter;
 }) {
   const [open, setOpen] = useState(false);
@@ -130,7 +133,7 @@ function SentenceBlank({
   );
 }
 
-/** The office blank: several offices or budget parts at once. */
+/** The entity blank: several entities at once (a flat list). */
 function OfficeBlank({ filter }: { filter: DeliverableFilter }) {
   const [open, setOpen] = useState(false);
   const { offices } = filter.state;
@@ -173,10 +176,42 @@ function OfficeBlank({ filter }: { filter: DeliverableFilter }) {
       <OfficeChooser
         selected={offices}
         offices={officeChoices}
-        total={filter.options.budgetCounts.total}
-        budgetTree={filter.budgetTree}
-        budgetCounts={filter.options.budgetCounts.map}
+        total={filter.options.office[0].count}
         onToggle={filter.toggleOffice}
+        matches={filter.matches.length}
+        noun={["deliverable", "deliverables"]}
+        onDone={() => setOpen(false)}
+      />
+    </SentencePopover>
+  );
+}
+
+/** The budget section blank (owner, 21 Dec 2026): Part › Section ›
+ * Entity › Subprogramme, as on the Results page; several at once. */
+function BudgetBlank({ filter }: { filter: DeliverableFilter }) {
+  const [open, setOpen] = useState(false);
+  const { budget } = filter.state;
+  return (
+    <SentencePopover
+      open={open}
+      onOpenChange={setOpen}
+      label={blankNames.budget}
+      width="30rem"
+      focusSelector="[data-popover-search]"
+      trigger={
+        <Blank
+          text={filter.labels.budget}
+          set={budget.length > 0}
+          aria-label={`${blankNames.budget}: ${filter.labels.budget}`}
+        />
+      }
+    >
+      <BudgetChooser
+        selected={budget}
+        tree={filter.budgetTree}
+        counts={filter.options.budgetCounts.map}
+        total={filter.options.budgetCounts.total}
+        onToggle={filter.toggleBudget}
         matches={filter.matches.length}
         noun={["deliverable", "deliverables"]}
         onDone={() => setOpen(false)}
@@ -251,7 +286,7 @@ const stickyBand: CSSProperties = {
  */
 export function DeliverableSentence({
   filter,
-  blanks = ["kind", "type", "office", "area"],
+  blanks = ["kind", "type", "office", "budget", "area"],
   lead,
   count,
   noun,
@@ -290,6 +325,8 @@ export function DeliverableSentence({
             </span>
             {id === "office" ? (
               <OfficeBlank filter={filter} />
+            ) : id === "budget" ? (
+              <BudgetBlank filter={filter} />
             ) : (
               <SentenceBlank id={id} filter={filter} />
             )}

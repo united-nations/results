@@ -18,7 +18,7 @@ const H = await moduleAt("src/lib/result-highlight.ts");
 const T = await moduleAt("src/lib/budget-time-series.ts");
 const { resultVerdict } = await moduleAt("src/lib/result-verdict.ts");
 const D = await moduleAt("src/components/variants/shared/card/describe.ts");
-const { SeriesFigure } = await moduleAt(
+const { FigureSummary } = await moduleAt(
   "src/components/variants/shared/card/FigureChart.tsx",
 );
 const { FigureTable, MeasureTable } = await moduleAt(
@@ -238,7 +238,7 @@ test("figure series: each group's values are printed values of its figure", () =
   assert.ok(groups > 400, `${groups} groups`);
 });
 
-test("coverage: every series and every table cell shows exactly once", () => {
+test("coverage: every series once, every table cell at least once", () => {
   for (const { record, highlight } of records) {
     const where = `${record.symbol}: ${record.title}`;
     const blocks = H.resultDetailBlocks(record, highlight, reported);
@@ -272,8 +272,8 @@ test("coverage: every series and every table cell shows exactly once", () => {
       assert.equal(below.length + keys.length, view.entries.length, where);
       for (const entry of below) assert.equal(entry.key, false, where);
     }
-    // Tables: each cell with a value in the key statement or below, never
-    // both; a table left with only empty cells ("–") is not drawn.
+    // Tables: each cell with a value in the key statement or below; a
+    // table below is whole and says more than the key.
     const above = H.highlightCells(highlight, record.measures);
     const belowCells = blocks.tables.flatMap((entry) => entry.cells);
     const empty = (cell) => /^[\s–—-]*$/.test(cell.value);
@@ -286,7 +286,16 @@ test("coverage: every series and every table cell shows exactly once", () => {
         entry.cells.some((cell) => !empty(cell)),
         `${where}: blank`,
       );
-    for (const cell of belowCells) assert.ok(!above.has(cell), where);
+    for (const entry of blocks.tables) {
+      const own = record.measures.filter(
+        (cell) => cell.table === entry.table.label,
+      );
+      assert.deepEqual(entry.cells, own, `${where}: whole table`);
+      assert.ok(
+        entry.cells.some((cell) => !above.has(cell) && !empty(cell)),
+        `${where}: only the key`,
+      );
+    }
     for (const entry of blocks.tables)
       assert.ok(record.tables.includes(entry.table), where);
     if (highlight?.kind === "statement") {
@@ -321,10 +330,10 @@ test("series charts: every value of every series below the key value is on the p
       if (view.kind !== "series") continue;
       for (const entry of entries) {
         const html = renderToStaticMarkup(
-          h(SeriesFigure, {
+          h(FigureSummary, {
             figure: entry.highlight,
             edition,
-            name: view.entries.length > 1 ? entry.name : null,
+            detail: true,
             domain: view.domain,
           }),
         );

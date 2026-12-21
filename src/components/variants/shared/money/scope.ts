@@ -21,7 +21,7 @@ export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
   all: "All UN Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the rate of the budget document)",
   /** S-results: selectionMoney over all results (results views). */
-  results: "Expenditure of the offices with results in 2025",
+  results: "Expenditure of the entities with results in 2025",
   /** A filtered selection in the results views. */
   matching: "Expenditure of the programmes with matching results in 2025",
   /** UN System figures (organizations page, home UN System card). */
@@ -30,16 +30,12 @@ export const moneyScope = {
 
 /** Under an S-results total: what it leaves out. `all` is allSecretariatMoney. */
 export function resultsScopeNote(all: Money) {
-  return `Offices with no results in this budget are not included (all UN Secretariat expenditure: ${formatMoneyOn(all)}).`;
+  return `Entities with no results in this budget are not included (all UN Secretariat expenditure: ${formatMoneyOn(all)}).`;
 }
 
 /** On the UN Secretariat card of the UN System pages. */
 export const cebSecretariatNote =
   "CEB scope differs from the programme budget.";
-
-/** Where UNHCR or UNRWA money appears next to UN System data. */
-export const separateOrganizationsNote =
-  "UNHCR and UNRWA are sections of the UN Secretariat budget and also separate organizations in CEB data.";
 
 /** A region figure from the annual report: quote it as the report's own
  * figure, never next to programme totals as if comparable. */
@@ -47,20 +43,29 @@ export function annualReportQuote(text: string) {
   return `Annual report: ${text}, including peacekeeping`;
 }
 
+/** "expenditure reported only for the whole department" (the entity's
+ * own noun, entityNoun). */
+export function officeOnlyPhrase(noun: string) {
+  return `expenditure reported only for the whole ${noun}`;
+}
+
 /** One phrase each, in every view, for a programme without a figure. */
 export const noMoneyPhrase = {
-  /** The office reports spending only as a whole. */
-  officeOnly: "expenditure reported only for the whole office",
   /** Only the whole budget section reports spending (Section 23). */
   sectionOnly: "expenditure reported only for the whole budget section",
   /** Nothing above zero is reported. */
   none: "no reported expenditure",
 } as const;
 
-/** E5: "Spending reported only for the whole office (OHCHR: $454.5M)".
- * `total` must be officeTotal (the whole office), never the rest. */
-export function officeOnlyText(officeLabel: string, total: Money) {
-  return `Expenditure reported only for the whole office (${officeLabel}: ${formatMoneyOn(total)})`;
+/** E5: "Expenditure reported only for the whole office (OHCHR:
+ * $454.5M)", with the entity's own noun ("department", "mission").
+ * `total` must be officeTotal (the whole entity), never the rest. */
+export function officeOnlyText(
+  officeLabel: string,
+  noun: string,
+  total: Money,
+) {
+  return `Expenditure reported only for the whole ${noun} (${officeLabel}: ${formatMoneyOn(total)})`;
 }
 
 /** "Spending reported only for the whole budget section (Section 23,

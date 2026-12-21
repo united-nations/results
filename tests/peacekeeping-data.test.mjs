@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { moduleAt } from "./moduleAt.mjs";
 
 const json = (file) =>
   JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8"));
@@ -244,6 +245,23 @@ test("result tags cover every accomplishment in scope", () => {
         const tag = tags.find(
           (t) => t.mission === mission && t.accomplishment === ea,
         );
-        if (tag) assert.ok(tag.context.includes(lead.indicator), lead.indicator);
+        if (tag)
+          assert.ok(tag.context.includes(lead.indicator), lead.indicator);
       }
+});
+
+test("every mission on the Results page has a noun for its sentences", async () => {
+  const { peacekeepingResultData } = await moduleAt(
+    "src/lib/peacekeeping-results.ts",
+  );
+  const { entityNoun } = await moduleAt("src/lib/entity-noun.ts");
+  const nouns = Object.fromEntries(
+    peacekeepingResultData().results.map(({ reference }) => [
+      reference.context.entity.code,
+      entityNoun(reference.context.entity),
+    ]),
+  );
+  assert.equal(nouns.UNSOS, "office");
+  assert.equal(nouns.UNFICYP, "force");
+  assert.equal(nouns.MINUSCA, "mission");
 });

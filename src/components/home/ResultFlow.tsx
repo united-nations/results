@@ -30,8 +30,8 @@ type Picked = {
   y: number;
 };
 
-/** The preview card of mode "expand" in units of --u, 1/74 of the side of
- * the square (home.module.css, `.graphic[data-mode="expand"]` rules; keep
+/** The preview card in units of --u, 1/74 of the side of
+ * the square (home.module.css, `.graphic` preview rules; keep
  * the two in step). The card scales as one, so these hold at each width. */
 const previewBox = {
   // 74 less the side padding (2 × 4.25) and the borders.
@@ -165,12 +165,12 @@ function useSideBySide() {
 }
 
 export function ResultFlow({ areas }: { areas: Area[] }) {
-  const { shape, mode } = useContext(ChartOptions);
+  const { shape } = useContext(ChartOptions);
   if (!useSideBySide()) return null;
-  return <Chart key={shape + mode} areas={areas} />;
+  return <Chart key={shape} areas={areas} />;
 }
 function Chart({ areas }: { areas: Area[] }) {
-  const { shape, mode } = useContext(ChartOptions);
+  const { shape } = useContext(ChartOptions);
   const circle = shape === "circle";
   const dismiss = useRef(() => {});
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -182,8 +182,7 @@ function Chart({ areas }: { areas: Area[] }) {
   const text = preview ? texts?.[preview.slug]?.[preview.slot] : undefined;
   if (texts && preview && !text)
     throw new Error(`No preview text for ${preview.slug} #${preview.slot}`);
-  // Mode "expand" only: the other modes set their own clamps.
-  const lines = text && mode === "expand" ? previewLines(text) : undefined;
+  const lines = text ? previewLines(text) : undefined;
   useEffect(() => {
     const surface = canvas.current;
     const origin = host.current;
@@ -301,12 +300,12 @@ function Chart({ areas }: { areas: Area[] }) {
       window.clearTimeout(timer);
       pointer = { x: event.clientX, y: event.clientY };
       focusIndex = null;
-      if (mode === "expand" && !pinned) {
+      if (!pinned) {
         timer = window.setTimeout(() => {
           expanded = true;
           requestDraw();
         }, 145);
-      } else expanded = mode === "expand";
+      } else expanded = true;
       requestDraw();
     }
     function leave(event: PointerEvent) {
@@ -392,7 +391,7 @@ function Chart({ areas }: { areas: Area[] }) {
         clock.current += Math.min(50, now - last) * 0.001;
       last = now;
       const time = clock.current;
-      const plotHeight = box.height * (mode === "caption" ? 0.69 : 1);
+      const plotHeight = box.height;
       const radius = Math.min(plotHeight, box.width) * (circle ? 0.423 : 0.46);
       const cx = box.left + box.width * 0.5,
         cy = box.top + plotHeight * 0.5;
@@ -443,23 +442,9 @@ function Chart({ areas }: { areas: Area[] }) {
               : u * warp + ripple * 0.45;
             oy = circle ? v * breathing + ripple : v * warp + ripple;
           }
-          // Reserve the centre window for the third hover treatment.
-          const distanceFromCenter = circle
-            ? Math.hypot(ox, oy)
-            : (ox ** 8 + oy ** 8) ** 0.125;
-          const spread =
-            mode === "center"
-              ? (0.7 + 0.3 * Math.min(1, distanceFromCenter)) /
-                Math.max(distanceFromCenter, 0.0001)
-              : 1;
-          const extent =
-            mode === "caption"
-              ? box.width * (circle ? 0.45 : 0.476)
-              : shape === "freeform"
-                ? box.width * 0.445
-                : radius;
-          const x0 = cx + extent * ox * spread;
-          const y0 = cy + radius * oy * spread;
+          const extent = shape === "freeform" ? box.width * 0.445 : radius;
+          const x0 = cx + extent * ox;
+          const y0 = cy + radius * oy;
           const x1 = rect.left + tile.gridX * rect.width;
           const y1 = rect.top + tile.gridY * rect.height;
           // Each result travels directly to its cell beside the area total.
@@ -549,8 +534,7 @@ function Chart({ areas }: { areas: Area[] }) {
           else drawing.roundRect(px - 10, py - 12, 20, 24, 4);
           drawing.fill();
           drawing.stroke();
-          if (mode !== "expand" || expanded || focusIndex !== null)
-            setPreview(nearest);
+          if (expanded || focusIndex !== null) setPreview(nearest);
         }
       }
       if (!still && (!inspecting || flying)) requestDraw();
@@ -583,13 +567,12 @@ function Chart({ areas }: { areas: Area[] }) {
       window.removeEventListener("resize", requestDraw);
       motion.removeEventListener("change", requestDraw);
     };
-  }, [areas, total, circle, mode, shape]);
+  }, [areas, total, circle, shape]);
   return (
     <div
       ref={host}
       className={styles.graphic}
       data-shape={shape}
-      data-mode={mode}
       tabIndex={0}
       role="group"
       aria-label="Explore result headlines with the left and right arrow keys. Click a result to keep its preview open. Escape closes it."
@@ -603,7 +586,7 @@ function Chart({ areas }: { areas: Area[] }) {
       <div aria-live="polite" className={styles.preview}>
         {preview ? (
           <div
-            key={mode === "expand" ? `${preview.slug}-${preview.slot}` : mode}
+            key={`${preview.slug}-${preview.slot}`}
             className={styles.previewCard}
             style={
               {
@@ -626,7 +609,7 @@ function Chart({ areas }: { areas: Area[] }) {
                 <span className={`${card.title} ${styles.previewTitle}`}>
                   {text.headline}
                 </span>
-                {mode !== "caption" && (text.value || text.detail) && (
+                {(text.value || text.detail) && (
                   <span className={`${card.fact} ${styles.previewFact}`}>
                     {text.period && <small>{text.period}</small>}
                     {text.value && (
@@ -646,7 +629,7 @@ function Chart({ areas }: { areas: Area[] }) {
                 <span
                   className={`${card.featuredAction} ${styles.previewAction}`}
                 >
-                  See result <ArrowRight size={14} aria-hidden />
+                  Read more <ArrowRight size={14} aria-hidden />
                 </span>
               </a>
             ) : (
@@ -659,24 +642,16 @@ function Chart({ areas }: { areas: Area[] }) {
                 </span>
               </span>
             )}
-            {mode === "expand" && (
-              <button
-                type="button"
-                className={styles.closePreview}
-                aria-label="Close result preview"
-                onClick={() => dismiss.current()}
-              >
-                <X size={15} />
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.closePreview}
+              aria-label="Close result preview"
+              onClick={() => dismiss.current()}
+            >
+              <X size={15} />
+            </button>
           </div>
-        ) : (
-          mode !== "expand" && (
-            <span className={styles.hint}>
-              Hover or tap a {circle ? "circle" : "tile"} to explore a result
-            </span>
-          )
-        )}
+        ) : null}
       </div>
     </div>
   );

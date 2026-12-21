@@ -1,5 +1,5 @@
 {
-  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026). Headlines never change these.",
+  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026; UNRWA-2025-12 statement extended to the full source sentence 21 Dec 2026, owner). Headlines never change these.",
   "results": {
     "CTBTO-2025-01": "1a42b3cd7204c885b71ed38044ad628a9222ba16ec4679aeac7e6b104440e8c9",
     "CTBTO-2025-02": "d2d3fdc5a98396799a8a54331e7f5792cb55a26250944b9a801a5515e62c39bf",
@@ -328,7 +328,7 @@
     "UNRWA-2025-09": "34d9b77d73f1eafe91693c3133967ef7c15e104cb6a945f19ecd232b6c236292",
     "UNRWA-2025-10": "04a94d05eeedd60e95fe4d53c29705ca474ed90d4318c7867fe12dc1ffebe1d7",
     "UNRWA-2025-11": "7256dadc305038fb25ae0121a1e2cf7178c269c9dd0bd7f00c424dce3e7adbbd",
-    "UNRWA-2025-12": "9732289c88e95c6c65dc752b5f8067fd96baf86487f8b1465560377e96429ffa",
+    "UNRWA-2025-12": "3a29d830d0da099ce3ef46f00bec17f6704cc2738a46d5fb3aa765c792fb353c",
     "UNSSC-2025-01": "b873c76278ba3252258a10569504959199de10ef70d743bea527b9d108c9d016",
     "UNSSC-2025-02": "8ea7747366fb4e5b8444f55d1a7a9aa928748d67f3babf163241654c8d5d3690",
     "UNSSC-2025-03": "f2138d2cd71eba84ded4a4132b04bf7757ae78b0a1b0908a8fecaf4c774fd53a",

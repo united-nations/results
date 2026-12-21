@@ -16,8 +16,9 @@ const view = (
 ) => dynamic(load, { loading });
 
 /** The versions of the Deliverables page. In Numbers is the public
- * version; Output matrix and Delivery check stay for the extended
- * profile. Removed (owner, 15 Dec 2026): Categories, Office profiles. */
+ * version; Output matrix stays for the extended profile. Removed:
+ * Categories, Office profiles (owner, 15 Dec 2026), Delivery check
+ * (owner, 21 Dec 2026). */
 export const deliverableVariants: DeliverableVariant[] = [
   {
     id: "d1-numbers",
@@ -34,14 +35,6 @@ export const deliverableVariants: DeliverableVariant[] = [
     description:
       "Offices against output types as a heat map: delivered, or share of plan. On phones, one type at a time.",
     Component: view(() => import("./d2-matrix/View")),
-  },
-  {
-    id: "d4-delivery",
-    group: "versions",
-    label: "Delivery check",
-    description:
-      "How many outputs met their 2025 plan, then the largest shortfalls or excesses as cards.",
-    Component: view(() => import("./d4-delivery/View")),
   },
 ];
 

@@ -101,7 +101,7 @@ export function Ranking({
       <p className="text-[13px] text-muted-foreground">
         {mode === "rate"
           ? "Share of the 2025 plan delivered, over outputs that report both. The tick marks 100 %."
-          : `${type.unit} delivered in 2025, by office.`}
+          : `${type.unit} delivered in 2025, by entity.`}
       </p>
       <ul className="flex flex-col">
         {rows.map(({ office, cell, value }) => {

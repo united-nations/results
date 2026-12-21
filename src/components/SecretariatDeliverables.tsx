@@ -187,7 +187,8 @@ function GroupBlock({
             {group.name}
           </h3>
           <p className="mt-1.5 text-[15px] text-muted-foreground">
-            {plural(group.rows.length, "output")} · {plural(offices, "office")}
+            {plural(group.rows.length, "output")} ·{" "}
+            {plural(offices, "entity", "entities")}
             {top &&
               areas.size > 1 &&
               ` · mostly ${areaShortName(top[0], context)}`}
@@ -317,7 +318,7 @@ export function SecretariatDeliverables({
       })}
       {!matches.length && (
         <p className="py-16 text-2xl font-light text-muted-foreground">
-          No outputs match. Try another office or topic.
+          No outputs match. Try another entity or topic.
         </p>
       )}
       <LinePanel item={open} context={context} onClose={() => setOpen(null)} />

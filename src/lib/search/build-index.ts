@@ -34,7 +34,7 @@ import {
   programmeUnitKey,
 } from "@/lib/secretariat-context";
 import { systemResults } from "@/lib/system-results-data";
-import { SHOW_ORG_RESULTS, SHOW_PREVIEW } from "@/lib/site-variant";
+import { SHOW_ORG_RESULTS, SHOW_PEACEKEEPING } from "@/lib/site-variant";
 import { missions as peacekeepingMissions } from "@/lib/peacekeeping-data";
 import { m49CountryRegions } from "@/lib/m49-regions";
 import { displayLocationCodes } from "@/lib/result-location-coverage";
@@ -595,8 +595,8 @@ export function buildSearchIndex(): SearchIndex {
           targets: [[ORGANIZATIONS, "org", org.code, "Organizations"]],
         });
 
-  // ---- Peacekeeping missions (preview profiles only, as the page) -------
-  if (SHOW_PREVIEW)
+  // ---- Peacekeeping missions (extended profile only, as the page) -------
+  if (SHOW_PEACEKEEPING)
     for (const mission of peacekeepingMissions)
       records.push({
         id: `mission:${mission.id}`,

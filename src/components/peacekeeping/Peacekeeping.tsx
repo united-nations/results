@@ -6,7 +6,6 @@ import {
   PanelReadMore,
   PanelSection,
   PanelSections,
-  PanelSourceLink,
   PillToggle,
   SidePanel,
 } from "@/components/look";
@@ -21,6 +20,9 @@ import {
   updateUrlParams,
   useUrlSearch,
 } from "@/components/variants/shared/sentence/url-state";
+import { DocumentSource } from "@/components/variants/shared/card/BudgetSource";
+import panelStyles from "@/components/look/panel.module.css";
+import cardStyles from "@/components/variants/shared/card/card.module.css";
 import styles from "./peacekeeping.module.css";
 
 /** The mission in the URL (?mission=minusca), for links and the panel,
@@ -223,56 +225,59 @@ function MissionPanel({
       eyebrow={shown ? `${shown.acronym} · ${shown.place}` : ""}
       color="var(--data-navy)"
       share={shown ? { label: "Copy link to this mission" } : undefined}
+      // The look of the panels on the Results page: solid header, one
+      // type scale, directly under the site header.
+      dot={false}
+      docked
+      className={`${panelStyles.resultShell} ${panelStyles.programmeShell}`}
+      overlayClassName={panelStyles.resultOverlay}
     >
       {shown && (
-        <PanelSections>
-          {!hasReportedYear(shown) && (
-            <p className={styles.panelSource}>
-              {shown.acronym} started in 2025. Its first budget report gives
-              planned figures for 2025/26 and 2026/27 only, so this list has no
-              results yet.
-            </p>
-          )}
-          {shown.implementation.length > 0 && (
-            <PanelSection question="What happened in 2024/25?">
-              <PanelReadMore length={shown.implementation.join(" ").length}>
-                {shown.implementation.map((p) => (
-                  <p key={p.slice(0, 40)} className={styles.panelPara}>
-                    {p}
-                  </p>
-                ))}
-              </PanelReadMore>
-            </PanelSection>
-          )}
-          {substantive?.map((c) => (
-            <PanelSection
-              key={`${c.number}-${c.name}`}
-              question={componentTitle(c)}
-            >
-              <ComponentRows component={c} leads={leads} />
-            </PanelSection>
-          ))}
-          {support?.map((c) => (
-            <PanelSection
-              key={`${c.number}-${c.name}`}
-              question={
-                substantive?.length
-                  ? "Mission support: staff, supplies and services"
-                  : componentTitle(c)
-              }
-            >
-              <ComponentRows component={c} leads={leads} />
-            </PanelSection>
-          ))}
-        </PanelSections>
-      )}
-      {shown && (
-        // The report, once, at the end (as the result panels of the site).
-        <div className={styles.panelFoot}>
-          <PanelSourceLink
+        <div className={`${cardStyles.panel} ${cardStyles.resultScale}`}>
+          <PanelSections className={cardStyles.resultSections}>
+            {!hasReportedYear(shown) && (
+              <p className={styles.panelSource}>
+                {shown.acronym} started in 2025. Its first budget report gives
+                planned figures for 2025/26 and 2026/27 only, so this list has
+                no results yet.
+              </p>
+            )}
+            {shown.implementation.length > 0 && (
+              <PanelSection question="What happened in 2024/25?">
+                <PanelReadMore length={shown.implementation.join(" ").length}>
+                  {shown.implementation.map((p) => (
+                    <p key={p.slice(0, 40)} className={styles.panelPara}>
+                      {p}
+                    </p>
+                  ))}
+                </PanelReadMore>
+              </PanelSection>
+            )}
+            {substantive?.map((c) => (
+              <PanelSection
+                key={`${c.number}-${c.name}`}
+                question={componentTitle(c)}
+              >
+                <ComponentRows component={c} leads={leads} />
+              </PanelSection>
+            ))}
+            {support?.map((c) => (
+              <PanelSection
+                key={`${c.number}-${c.name}`}
+                question={
+                  substantive?.length
+                    ? "Mission support: staff, supplies and services"
+                    : componentTitle(c)
+                }
+              >
+                <ComponentRows component={c} leads={leads} />
+              </PanelSection>
+            ))}
+          </PanelSections>
+          <DocumentSource
             href={reportHref(shown)}
-            label={`Budget report ${shown.symbol}`}
-            srName={`Budget report of ${shown.acronym}, ${shown.symbol}`}
+            label={`Read the original in the budget report of ${shown.acronym}`}
+            place={shown.symbol}
           />
         </div>
       )}

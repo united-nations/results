@@ -5,16 +5,16 @@ import { DataDownloads } from "@/components/site/DataDownloads";
 import { Peacekeeping } from "@/components/peacekeeping/Peacekeeping";
 import { missions } from "@/lib/peacekeeping-data";
 import { peacekeepingMap } from "@/lib/peacekeeping-map";
-import { SHOW_PREVIEW } from "@/lib/site-variant";
+import { SHOW_PEACEKEEPING } from "@/lib/site-variant";
 
 export const metadata: Metadata = { title: "Peacekeeping results" };
 
 /** Peacekeeping missions and their results frameworks (cycle 2026/27).
- * In review: preview profiles only (branch peacekeeping/explore). The
+ * Extended profile only (the feature "peacekeeping"). The
  * export still writes this page in other profiles (notFound() renders a
  * file); scripts/prune-site-variant.mjs removes it there. */
 export default function PeacekeepingResults() {
-  if (!SHOW_PREVIEW) notFound();
+  if (!SHOW_PEACEKEEPING) notFound();
   return (
     <SecretariatPage
       activeView="peacekeeping"
