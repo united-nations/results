@@ -37,6 +37,7 @@ export {
   cebSecretariatNote,
   moneyScope,
   noMoneyPhrase,
+  officeOnlyPhrase,
   officeOnlyText,
   sectionOnlyText,
   resultsMoney,

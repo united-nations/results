@@ -180,13 +180,6 @@ test("every text at its level: office texts and evaluations on the office panel"
   const office = budget.slice(budget.indexOf("function OfficeLevelBody"));
   assert.match(office, /<OfficeBackground/);
   assert.match(office, /<OfficeEvaluations/);
-  const evaluations = read(
-    "src/components/variants/n6-stories/Evaluations.tsx",
-  );
-  assert.match(
-    evaluations,
-    /`The budget reports evaluations for \$\{office\} as a whole, not for each programme\.`/,
-  );
 });
 
 test("section panel: its own text first, then its programmes (review M2)", () => {
@@ -225,9 +218,7 @@ test("a panel finds the office level among all units of the view (review S9)", a
     section: "section:24",
     entity: "ohchr",
   });
-  // The view's panels (result and programme) look among all units.
-  const view = read("src/components/variants/n6-stories/View.tsx");
-  assert.match(view, /officeLevelFor\(unit, allUnits\)/);
+  // The programme panel ("Who runs it?") looks among all units.
   const budget = read("src/components/variants/n6-stories/BudgetPanel.tsx");
   assert.match(budget, /officeLevelFor\(unit, units\)/);
 });

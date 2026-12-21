@@ -1,7 +1,7 @@
-// Panel paths of the Results page (owner, 18 Dec 2026): Area › Office ›
-// Programme above a programme or a result, the place in the budget under
-// it (Open UN knows only budget sections), and the subprogrammes of the
-// 2025 structure that the 2025 annexes report next to the 2027 ones.
+// Panel paths of the Results page (owner, 21 Dec 2026): one budget path,
+// Part › Section › Office › Subprogramme, a one-office section as one
+// step and as one panel; and the subprogrammes of the 2025 structure that
+// the 2025 annexes report next to the 2027 ones.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,12 +9,13 @@ import { moduleAt } from "./moduleAt.mjs";
 
 const ppb = JSON.parse(readFileSync("data/ppb-2027.json", "utf8"));
 const {
-  areaPath,
-  budgetLine,
+  budgetPath,
+  canonicalLevel,
   compareUnits,
+  resultStep,
   earlierStructure,
-  officeAreaPath,
   officeOpenedFrom,
+  sectionPath,
   subprogrammeLabel,
 } = await moduleAt("src/components/variants/n6-stories/office-level.ts");
 
@@ -70,79 +71,148 @@ test("the 2025 structure sorts after the 2027 subprogrammes", () => {
   );
 });
 
-const area = { id: "story-peace", label: "Peace and security" };
-const dppa = {
-  id: "dppa",
-  code: "DPPA",
-  name: "Department of Political Affairs",
-};
-const section = (number) => ({
+const entity = (id, code) => ({ id, code, name: `${code} full name` });
+const habitat = entity("un-habitat", "UN-Habitat");
+const dpo = entity("dpo", "DPO");
+const icj = entity("icj", "ICJ");
+const part = (number) => ({ number, title: `Part ${number} title`, order: 1 });
+const unit = (office, sectionNumber, partNumber, sp) => ({
+  key: `${office.id}:${sp ? `${sectionNumber}-sp-${sp}` : "entity"}`,
+  entity: office,
+  subprogrammeId: sp ? `${sectionNumber}-sp-${sp}` : undefined,
+  number: sp,
+  name: sp ? `Subprogramme ${sp} name` : office.name,
+  section: { id: `section:${sectionNumber}`, number: sectionNumber },
+  part: part(partNumber),
+});
+const node = (number, partNumber, offices) => ({
   id: `section:${number}`,
   number,
   name: `Section ${number} name`,
+  part: part(partNumber),
+  offices: offices.map((units) => ({ entity: units[0].entity, units })),
 });
-const programme = {
-  key: "dppa:3-sp-2",
-  subprogrammeId: "3-sp-2",
-  number: 2,
-  name: "Electoral assistance",
-  entity: dppa,
-  section: section("3"),
-  part: { number: "II", title: "Political affairs", order: 2 },
-};
-const officeLevel = { kind: "office", section: "section:3", entity: "dppa" };
+const levels = (steps) => steps.map((step) => [step.label, step.level]);
 
-test("path of a result or programme: area and office, each a link", () => {
-  for (const current of ["result", "programme"]) {
-    const steps = areaPath(programme, officeLevel, area, current);
-    assert.deepEqual(
-      steps.map((step) => [step.area ?? null, step.level]),
-      [
-        ["story-peace", null],
-        [null, officeLevel],
-      ],
-    );
-  }
-});
+const habitat15 = unit(habitat, "15", "IV", 1);
+const section15 = node("15", "IV", [[habitat15, unit(habitat, "15", "IV", 2)]]);
+const habitat23 = unit(habitat, "23", "V");
+const section23 = node("23", "V", [[habitat23], [unit(dpo, "23", "V")]]);
+const dpo5 = unit(dpo, "5", "II", 2);
+const section5 = node("5", "II", [[dpo5], [unit(icj, "5", "II")]]);
+const icj7 = unit(icj, "7", "III");
+const section7 = node("7", "III", [[icj7]]);
+const partIV = { kind: "budget", part: "IV" };
 
-test("path of an office without subprogrammes: area and office", () => {
+test("one-office section: one step, which opens the office", () => {
   const office = {
-    key: "osaa:entity",
-    name: "Office of the Special Adviser on Africa",
-    entity: {
-      id: "osaa",
-      code: "OSAA",
-      name: "Office of the Special Adviser on Africa",
-    },
-    section: section("11"),
+    kind: "office",
+    section: "section:15",
+    entity: "un-habitat",
   };
-  const steps = areaPath(office, null, area, "result");
   assert.deepEqual(
-    steps.map((step) => step.level),
-    [null, { kind: "unit", key: "osaa:entity" }],
-  );
-  assert.equal(areaPath(office, null, area, "programme").at(-1).level, null);
-});
-
-test("the place in the budget: part and section open the browser", () => {
-  const steps = budgetLine(programme);
-  assert.deepEqual(
-    steps.map((step) => step.level),
+    levels(budgetPath(habitat15, section15, { result: "Result 2" })),
     [
-      { kind: "budget", part: "II" },
-      { kind: "section", id: "section:3" },
-      null,
+      ["Part IV", partIV],
+      ["Section 15 · UN-Habitat", office],
+      ["Subprogramme 1 name", { kind: "unit", key: habitat15.key }],
+      ["Result 2", null],
     ],
   );
-  // An office without subprogrammes ends at its section.
+  // The subprogramme step is written out; its number is its title.
+  const step = budgetPath(habitat15, section15, { result: "Result 2" }).at(-2);
+  assert.equal(step.full, true);
+  assert.equal(step.title, "Subprogramme 1");
+  // A subprogramme panel: the path ends at itself, by number, plain.
+  assert.deepEqual(levels(budgetPath(habitat15, section15, "programme")), [
+    ["Part IV", partIV],
+    ["Section 15 · UN-Habitat", office],
+    ["Subprogramme 1", null],
+  ]);
+});
+
+test("several offices: Section › Office › Subprogramme", () => {
+  assert.deepEqual(levels(budgetPath(dpo5, section5, { result: "Result 2" })), [
+    ["Part II", { kind: "budget", part: "II" }],
+    ["Section 5", { kind: "section", id: "section:5" }],
+    ["DPO", { kind: "office", section: "section:5", entity: "dpo" }],
+    ["Subprogramme 2 name", { kind: "unit", key: dpo5.key }],
+    ["Result 2", null],
+  ]);
+});
+
+test("Section 23: the path stays in Section 23, the office is the unit", () => {
+  assert.deepEqual(
+    levels(budgetPath(habitat23, section23, { result: "Result 2" })),
+    [
+      ["Part V", { kind: "budget", part: "V" }],
+      ["Section 23", { kind: "section", id: "section:23" }],
+      ["UN-Habitat", { kind: "unit", key: habitat23.key }],
+      ["Result 2", null],
+    ],
+  );
   assert.equal(
-    budgetLine({ ...programme, subprogrammeId: undefined, number: undefined })
-      .length,
-    2,
+    budgetPath(habitat23, section23, "programme").at(-1).level,
+    null,
   );
   assert.throws(
-    () => budgetLine({ ...programme, section: undefined }),
-    /no budget section/,
+    () => budgetPath(habitat23, section15, { result: "Result 2" }),
+    /not in/,
+  );
+});
+
+test("an office without subprogrammes alone in its section", () => {
+  assert.deepEqual(levels(budgetPath(icj7, section7, { result: "Result 2" })), [
+    ["Part III", { kind: "budget", part: "III" }],
+    ["Section 7 · ICJ", { kind: "unit", key: icj7.key }],
+    ["Result 2", null],
+  ]);
+  assert.deepEqual(levels(budgetPath(icj7, section7, "programme")), [
+    ["Part III", { kind: "budget", part: "III" }],
+    ["Section 7 · ICJ", null],
+  ]);
+});
+
+test("office and section panels: the section a link only where it has a panel", () => {
+  assert.deepEqual(levels(sectionPath(section5, "office")), [
+    ["Part II", { kind: "budget", part: "II" }],
+    ["Section 5", { kind: "section", id: "section:5" }],
+  ]);
+  assert.deepEqual(levels(sectionPath(section15, "office")), [
+    ["Part IV", partIV],
+    ["Section 15 · UN-Habitat", null],
+  ]);
+  assert.equal(sectionPath(section5, "section").at(-1).level, null);
+});
+
+test("a one-office section opens as its office; other levels as they are", () => {
+  const sections = new Map(
+    [section15, section23, section5, section7].map((entry) => [
+      entry.id,
+      entry,
+    ]),
+  );
+  assert.deepEqual(
+    canonicalLevel({ kind: "section", id: "section:15" }, sections),
+    {
+      kind: "office",
+      section: "section:15",
+      entity: "un-habitat",
+    },
+  );
+  assert.deepEqual(
+    canonicalLevel({ kind: "section", id: "section:7" }, sections),
+    {
+      kind: "unit",
+      key: icj7.key,
+    },
+  );
+  const several = { kind: "section", id: "section:5" };
+  assert.equal(canonicalLevel(several, sections), several);
+  assert.equal(canonicalLevel(partIV, sections), partIV);
+  assert.throws(
+    () => canonicalLevel({ kind: "section", id: "section:99" }, sections),
+    /Unknown budget section/,
   );
 });
 
@@ -168,13 +238,19 @@ test("an office panel opened from an area path knows its programme", () => {
   );
 });
 
-test("area path of an office: the area a link, the office current", () => {
-  const steps = officeAreaPath(dppa, area);
-  assert.deepEqual(
-    steps.map((step) => [step.area ?? null, step.level]),
-    [
-      ["story-peace", null],
-      [null, null],
-    ],
+test("the result step: its printed number, else what it is", () => {
+  const result = (label, kind) => ({ reference: { label }, kind });
+  assert.equal(resultStep(result("Result 3", "planned"), 2027), "Result 3");
+  assert.equal(
+    resultStep(result("Result 1", "performance"), 2027),
+    "Result 1 (2025)",
+  );
+  assert.equal(
+    resultStep(result(undefined, "performance"), 2027),
+    "Performance in 2025",
+  );
+  assert.equal(
+    resultStep(result(undefined, "planned"), 2027),
+    "Planned result",
   );
 });

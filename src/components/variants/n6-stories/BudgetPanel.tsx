@@ -6,6 +6,7 @@ import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
 import { officeMandates, sectionMandates } from "@/lib/secretariat-mandates";
 import { cn } from "@/lib/utils";
+import { entityNoun } from "@/lib/entity-noun";
 import {
   PanelFact,
   PanelFacts,
@@ -19,11 +20,11 @@ import { MoneyFigure, officeTotal, sectionMoney } from "../shared/money";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
 import {
-  areaPath,
-  budgetLine,
-  officeAreaPath,
+  budgetPath,
+  canonicalLevel,
   officeLevelFor,
   officeOpenedFrom,
+  sectionPath,
   subprogrammeLabel,
   type TrailStep,
 } from "./office-level";
@@ -58,8 +59,10 @@ type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
  * programme look darkens it (panel.module.css `programmeShell`). */
 const budgetInk = "#57534e";
 
+/** The focus ring of the path: in the text colour, so it shows on the
+ * coloured panel headers (white) as on white (ink). */
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
 
 /** "Copy link" of a budget panel: the Results page writes the panel key
  * (?budget=1, ?section=, ?office=, ?programme=) into its URL, so the current address
@@ -68,19 +71,16 @@ const copyLink = (label: string) => ({ label });
 
 export type { TrailStep };
 
-/** A path of short labels above a panel: Area › Office › Programme
- * (areaPath), or the budget levels Budget › Part › Section › Office. Each
- * step but the current one opens its level; an area step calls `onArea`
- * (plain text without it). */
+/** The budget path above a panel (budgetPath, sectionPath): Part ›
+ * Section › Office › Subprogramme. Each step but the current one opens
+ * its level. */
 export function Trail({
   steps,
   onStep,
-  onArea,
   label = "Path",
 }: {
   steps: TrailStep[];
   onStep: (level: BudgetLevel) => void;
-  onArea?: (storyId: string) => void;
   /** The accessible name of the path. */
   label?: string;
 }) {
@@ -91,16 +91,16 @@ export function Trail({
           const named = step.title && step.title !== step.label;
           const text = (
             <>
-              <span className="block max-w-[14rem] truncate">{step.label}</span>
+              <span
+                className={step.full ? "block" : "block max-w-[14rem] truncate"}
+              >
+                {step.label}
+              </span>
               {named && <span className="sr-only">: {step.title}</span>}
             </>
           );
-          const area = step.area;
-          const open = step.level
-            ? () => onStep(step.level!)
-            : area && onArea
-              ? () => onArea(area)
-              : null;
+          const level = step.level;
+          const open = level ? () => onStep(level) : null;
           return (
             <li key={index} className="inline-flex max-w-full items-center">
               {open ? (
@@ -117,7 +117,7 @@ export function Trail({
                 </button>
               ) : (
                 <span
-                  aria-current={area ? undefined : "page"}
+                  aria-current="page"
                   title={named ? step.title : undefined}
                   className="font-medium text-foreground"
                 >
@@ -136,123 +136,6 @@ export function Trail({
       </ol>
     </nav>
   );
-}
-
-/** "In the budget: Part IV · Section 15 · Subprogramme 3" under the path
- * of a programme or a result (budgetLine): the budget structure, and the
- * way to its money by budget section (Open UN knows only sections). Part
- * and section open the budget browser. */
-export function BudgetLine({
-  unit,
-  steps: given,
-  onStep,
-}: (
-  | { unit: ProgrammeUnit; steps?: never }
-  | { unit?: never; /** Part › Section of an office. */ steps: TrailStep[] }
-) & {
-  onStep: (level: BudgetLevel) => void;
-}) {
-  const steps = given ?? budgetLine(unit);
-  return (
-    <nav aria-label="In the budget" data-budget-line="" className="basis-full">
-      <p className="text-sm leading-snug">
-        In the budget:{" "}
-        {steps.map((step, index) => {
-          const level = step.level;
-          return (
-            <span key={index}>
-              {index > 0 && " · "}
-              {level ? (
-                <button
-                  type="button"
-                  title={step.title}
-                  onClick={() => onStep(level)}
-                  className={cn(
-                    "rounded-sm font-medium text-un-blue-text hover:underline hover:underline-offset-4",
-                    focusRing,
-                  )}
-                >
-                  {step.label}
-                </button>
-              ) : (
-                <span title={step.title}>{step.label}</span>
-              )}
-            </span>
-          );
-        })}
-      </p>
-    </nav>
-  );
-}
-
-/** The path of a programme panel or a result panel and, under it, its
- * place in the budget (one block for the panel header). */
-export function ProgrammePath({
-  unit,
-  office,
-  story,
-  context,
-  current,
-  onStep,
-  onArea,
-}: {
-  unit: ProgrammeUnit;
-  office: Extract<BudgetLevel, { kind: "office" }> | null;
-  story: Pick<Story, "id" | "name">;
-  context: Shared["context"];
-  current: "programme" | "result";
-  onStep: (level: BudgetLevel) => void;
-  onArea?: (storyId: string) => void;
-}) {
-  return (
-    <>
-      <Trail
-        steps={areaPath(
-          unit,
-          office,
-          {
-            id: story.id,
-            label: areaShortName(story.name, context),
-            title: story.name,
-          },
-          current,
-        )}
-        onStep={onStep}
-        onArea={onArea}
-      />
-      <BudgetLine unit={unit} onStep={onStep} />
-    </>
-  );
-}
-
-function sectionTrail(section: BudgetSectionNode, current = true): TrailStep[] {
-  return [
-    { label: "Budget", level: { kind: "budget" } },
-    {
-      label: `Part ${section.part.number}`,
-      title: section.part.title,
-      level: { kind: "budget", part: section.part.number },
-    },
-    {
-      label: `Section ${section.number}`,
-      title: section.name,
-      level: current ? null : { kind: "section", id: section.id },
-    },
-  ];
-}
-
-function officeTrail(
-  section: BudgetSectionNode,
-  office: BudgetOffice,
-): TrailStep[] {
-  return [
-    ...sectionTrail(section, false),
-    {
-      label: entityLabel(office.entity),
-      title: office.entity.name,
-      level: null,
-    },
-  ];
 }
 
 function count(results: number) {
@@ -481,7 +364,7 @@ function SectionLevelBody({
       <PanelSection
         question={
           programmes
-            ? "Which programmes does it cover?"
+            ? "Which offices and subprogrammes does it cover?"
             : "Which offices does it cover?"
         }
       >
@@ -611,7 +494,7 @@ function OfficeLevelBody({
           query={query}
         />
       )}
-      <PanelSection question={`Which programmes does ${name} run?`}>
+      <PanelSection question={`Which subprogrammes does ${name} run?`}>
         <RowList>
           <UnitRows units={office.units} office={false} onOpen={onOpen} />
         </RowList>
@@ -626,6 +509,7 @@ function OfficeLevelBody({
       <OfficeEvaluations
         key={`evaluations-${office.entity.id}`}
         entityId={office.entity.id}
+        noun={entityNoun(office.entity)}
       />
     </BudgetBody>
   );
@@ -650,7 +534,6 @@ export function BudgetPanel({
   mandates,
   context,
   query,
-  onArea,
 }: {
   /** The levels so far; the last one shows (never a result). */
   stack: BudgetLevel[];
@@ -666,16 +549,16 @@ export function BudgetPanel({
   onClose: () => void;
   /** The free-text search: its words are marked on the result cards. */
   query?: string | null;
-  /** The area step of a programme's path: close and go to the area. */
-  onArea?: (storyId: string) => void;
 } & Shared) {
-  const level = stack.at(-1)!;
   const year = edition - 2;
   const back = stack.length > 1 ? onBack : undefined;
   const sections = useMemo(
     () => new Map(tree.flatMap((part) => part.sections).map((s) => [s.id, s])),
     [tree],
   );
+  // A section with one office shows as that office (owner, 21 Dec 2026:
+  // section and office are one level then); old ?section= links too.
+  const level = canonicalLevel(stack.at(-1)!, sections);
 
   if (level.kind === "result")
     throw new Error("BudgetPanel cannot show a result level");
@@ -703,18 +586,18 @@ export function BudgetPanel({
         onOpenOffice={office ? () => onOpen(office) : undefined}
         share={copyLink(
           unit.subprogrammeId
-            ? "Copy link to this programme"
-            : "Copy link to this office",
+            ? "Copy link to this subprogramme"
+            : `Copy link to this ${entityNoun(unit.entity)}`,
         )}
         trail={
-          <ProgrammePath
-            unit={unit}
-            office={office}
-            story={story}
-            context={context}
-            current="programme"
+          <Trail
+            label="Budget path"
+            steps={budgetPath(
+              unit,
+              sections.get(unit.section.id)!,
+              "programme",
+            )}
             onStep={onOpen}
-            onArea={onArea}
           />
         }
         onBack={back}
@@ -742,10 +625,9 @@ export function BudgetPanel({
       );
     const programmes = office.units.filter((unit) => unit.subprogrammeId);
     const name = entityLabel(office.entity);
-    // Opened from the office step of a programme's or a result's area
-    // path: the same model as there (Area › Office, in the area colour,
-    // and its place in the budget). From the budget browser: the budget
-    // path, in the budget grey.
+    // Opened from a programme or a result of the office: in its area
+    // colour, the area above the title. From the budget browser: in the
+    // budget grey. The same budget path in both.
     const from = officeOpenedFrom(stack.at(-2), office.units);
     const story = from
       ? stories.find((entry) => entry.name === from.priority)
@@ -771,42 +653,39 @@ export function BudgetPanel({
         onBack={back}
         backLabel="Back"
         trail={
-          story ? (
-            <>
-              <Trail
-                steps={officeAreaPath(office.entity, {
-                  id: story.id,
-                  label: areaShortName(story.name, context),
-                  title: story.name,
-                })}
-                onStep={onOpen}
-                onArea={onArea}
-              />
-              <BudgetLine
-                steps={sectionTrail(section, false).slice(1)}
-                onStep={onOpen}
-              />
-            </>
-          ) : (
-            <Trail
-              label="Budget path"
-              steps={officeTrail(section, office)}
-              onStep={onOpen}
-            />
-          )
+          <Trail
+            label="Budget path"
+            steps={[
+              ...sectionPath(section, "office"),
+              // Several offices: the office is a step of its own (the
+              // current one); with one, the section step names it.
+              ...(section.offices.length > 1
+                ? [
+                    {
+                      label: name,
+                      title: office.entity.name,
+                      level: null,
+                    },
+                  ]
+                : []),
+            ]}
+            onStep={onOpen}
+          />
         }
         returnFocus={returnFocus}
+        eyebrow={story ? areaShortName(story.name, context) : undefined}
         level={`Office · Section ${section.number}`}
-        share={copyLink("Copy link to this office")}
+        share={copyLink(`Copy link to this ${entityNoun(office.entity)}`)}
         title={office.entity.name}
         color={story ? areaColor(story.name, context) : budgetInk}
         subtitle={
           <p>
             {name !== office.entity.name && `${name} · `}
+            {section.offices.length === 1 && `${section.name} · `}
             {programmes.length.toLocaleString("en")}{" "}
             {programmes.length === 1
-              ? "programme with results"
-              : "programmes with results"}
+              ? "subprogramme with results"
+              : "subprogrammes with results"}
           </p>
         }
       >
@@ -832,7 +711,7 @@ export function BudgetPanel({
         trail={
           <Trail
             label="Budget path"
-            steps={sectionTrail(section)}
+            steps={sectionPath(section, "section")}
             onStep={onOpen}
           />
         }

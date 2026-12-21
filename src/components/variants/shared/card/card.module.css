@@ -294,6 +294,11 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+/* Series of one printed figure, one under the other in the result
+   panel: clear space between one chart and the next number. */
+.figure + .figure {
+  margin-top: 1.25rem;
+}
 .figureHead {
   display: flex;
   flex-direction: column;
@@ -677,12 +682,34 @@
   stroke-opacity: 0.55;
 }
 
-.panelHeaderMeta {
+/* Related results by component: the result's own component first. */
+.relatedGroups {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.relatedGroups .related {
+  margin-top: 0;
+}
+.relatedGroupHead {
+  margin-bottom: 0.5rem;
   font-size: var(--panel-meta);
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--foreground);
+}
+/* The one source of the result panel: the link, then the symbol and
+   page, after a hairline. */
+.resultSource {
+  padding-top: 1rem;
+  border-top: 1px solid var(--panel-rule, rgb(0 0 0 / 0.1));
+  font-size: var(--panel-meta);
+  line-height: 1.4;
+}
+.resultSource > p {
+  margin-top: 0.25rem;
+  font-size: var(--panel-meta);
+  color: color-mix(in oklab, var(--foreground) 65%, transparent);
 }
 .panelTrail {
   margin-bottom: 0.8rem;
@@ -694,9 +721,6 @@
   font-size: var(--panel-meta);
   color: var(--area);
   font-weight: 300;
-}
-.panelTrail > button {
-  color: var(--area);
 }
 .panel .programmeFacts {
   flex-direction: column;
@@ -1008,9 +1032,10 @@
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading);
 }
-/* The programme link and the budget document link: body size. */
-.resultScale .panelHeaderMeta {
-  --panel-meta: var(--panel-body);
+/* The source link: body size; the symbol and page under it stay
+   small. */
+.resultScale .resultSource,
+.resultScale .resultSource > a {
   font-size: var(--panel-body);
 }
 /* The budget trail above the title (outside the body): body size. */
@@ -1018,8 +1043,8 @@
   --panel-meta: 0.875rem;
 }
 /* The lines under the result title, on the solid area-colour header
-   (programme, "In the budget", status): white like the title, body
-   size, one line each. */
+   (the programme line where there is no path, the status): white like
+   the title, body size, one line each. */
 .panelMetaLines {
   display: flex;
   flex-direction: column;
@@ -1041,7 +1066,7 @@
 }
 .figureBlockHead {
   /* A caption under its section heading: the body size, never larger
-     than the heading; the source mark stays on the line. */
+     than the heading. */
   font-size: var(--panel-body, 0.875rem);
   line-height: 1.4;
   font-weight: 500;
@@ -1058,23 +1083,11 @@
   line-height: var(--panel-meta-leading, 1.35);
   color: var(--muted-foreground);
 }
-.seriesFigure {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
 .seriesName {
   font-size: var(--panel-meta);
   line-height: var(--panel-meta-leading, 1.35);
   font-weight: 600;
   color: var(--foreground);
-}
-.seriesUnnamed {
-  font-weight: 400;
-  color: var(--muted-foreground);
-}
-.seriesWords {
-  font-variant-numeric: tabular-nums;
 }
 .seriesTableGroup {
   display: flex;

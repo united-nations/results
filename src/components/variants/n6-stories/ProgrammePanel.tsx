@@ -21,7 +21,7 @@ import {
 import {
   moneySplit,
   MoneyFigure,
-  noMoneyPhrase,
+  officeOnlyPhrase,
   officeTotal,
   peacekeepingNote,
   type Money as MoneyData,
@@ -34,6 +34,7 @@ import {
 import type { VariantProps } from "../types";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
 import { Drawer, type ReturnFocus } from "./Drawer";
+import { entityNoun } from "@/lib/entity-noun";
 import { useOpenResult } from "./ResultNav";
 import {
   isTechnicalCooperation,
@@ -181,7 +182,7 @@ function Facts({
           <PanelFact
             label={
               forOffice
-                ? `Expenditure in ${year}, all sources, ${noMoneyPhrase.officeOnly} (${acronym})`
+                ? `Expenditure in ${year}, all sources, ${officeOnlyPhrase(entityNoun(unit.entity))} (${acronym})`
                 : cooperation
                   ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
                   : `Expenditure in ${year}, all sources`
@@ -435,7 +436,7 @@ function ProgrammePanelBody({
   matched,
   onClose,
   onBack,
-  backLabel = "All results",
+  backLabel = "Back",
   trail,
   returnFocus,
   unitMoney,
@@ -464,8 +465,9 @@ function ProgrammePanelBody({
   return (
     <Drawer
       programme
-      // The path names the area when there is one (no repeat).
-      eyebrow={trail ? undefined : areaShortName(story.name, context)}
+      // The area of work: context above the title; the path is the
+      // budget's (owner, 21 Dec 2026).
+      eyebrow={areaShortName(story.name, context)}
       open
       onClose={onClose}
       onBack={onBack}
@@ -509,7 +511,9 @@ function ProgrammePanelBody({
             {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
               about 4 results per programme, not all its work. */}
             <p className={`${styles.panelSmall} ${budgetStyles.listNote}`}>
-              The programme budget reports a few results for each programme.
+              {unit.subprogrammeId
+                ? "The programme budget reports a few results for each subprogramme."
+                : `The programme budget reports a few results for each ${entityNoun(unit.entity)}.`}
             </p>
             <ul className={styles.related}>
               {results.map((result) => (
@@ -557,6 +561,7 @@ function ProgrammePanelBody({
             <OfficeEvaluations
               key={`evaluations-${unit.entity.id}`}
               entityId={unit.entity.id}
+              noun={entityNoun(unit.entity)}
             />
           )}
         </PanelSections>

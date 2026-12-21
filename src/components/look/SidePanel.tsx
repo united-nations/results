@@ -15,7 +15,7 @@ import {
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { DetailPanelControls } from "@un-eosg/ui/components/detail-panel-controls";
-import { Check, Share2, X } from "lucide-react";
+import { Check, ChevronLeft, Share2, X } from "lucide-react";
 import { withoutVersionParams } from "@/components/site/header-version";
 import { withBasePath } from "@/lib/paths";
 import { cn } from "@/lib/utils";
@@ -71,6 +71,9 @@ export type PanelHeaderProps = {
   photo?: PanelPhoto | null;
   closeLabel?: string;
   share?: PanelShare;
+  /** "Back" to the panel before, a round button beside share and close
+   * (owner, 21 Dec 2026: not in the path row, where it moved the path). */
+  back?: { label: string; onClick: () => void };
 };
 
 const copiedFor = 2000;
@@ -170,6 +173,7 @@ export function PanelHeader({
   photo,
   closeLabel = "Close",
   share,
+  back,
   onClose,
   titleRef,
   bar = false,
@@ -189,7 +193,11 @@ export function PanelHeader({
       {/* First in the DOM (as a close button often is) and sticky with no
           height, so the buttons stay at the top right over the header and
           the body while the panel scrolls. */}
-      <div className={styles.controls} data-photo={photo ? "" : undefined}>
+      <div
+        className={styles.controls}
+        data-photo={photo ? "" : undefined}
+        data-back={back ? "" : undefined}
+      >
         {bar && (
           // Visual only: the title is the dialog's heading below, and
           // share and close are the one set of buttons (no duplicates).
@@ -204,32 +212,47 @@ export function PanelHeader({
             <span className={styles.barTitle}>{title}</span>
           </div>
         )}
-        <DetailPanelControls
-          share={
-            share
-              ? {
-                  label: state === "copied" ? "Link copied" : share.label,
-                  icon:
-                    state === "copied" ? (
-                      <Check aria-hidden className="size-4" />
-                    ) : (
-                      <Share2 aria-hidden className="size-4" />
-                    ),
-                  onClick: copy,
-                }
-              : undefined
-          }
-          close={{
-            label: closeLabel,
-            icon: <X aria-hidden className="size-4" />,
-            onClick: onClose,
-          }}
-        />
+        <div className={styles.controlSet}>
+          {back && (
+            <button
+              type="button"
+              aria-label={back.label}
+              title={back.label}
+              onClick={back.onClick}
+              // The look of the DetailPanelControls buttons.
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-un-blue/50 focus-visible:outline-none"
+            >
+              <ChevronLeft aria-hidden className="size-4" />
+            </button>
+          )}
+          <DetailPanelControls
+            share={
+              share
+                ? {
+                    label: state === "copied" ? "Link copied" : share.label,
+                    icon:
+                      state === "copied" ? (
+                        <Check aria-hidden className="size-4" />
+                      ) : (
+                        <Share2 aria-hidden className="size-4" />
+                      ),
+                    onClick: copy,
+                  }
+                : undefined
+            }
+            close={{
+              label: closeLabel,
+              icon: <X aria-hidden className="size-4" />,
+              onClick: onClose,
+            }}
+          />
+        </div>
       </div>
       <header
         className={styles.header}
         data-photo={photo ? "" : undefined}
         data-share={share ? "" : undefined}
+        data-back={back ? "" : undefined}
         style={
           color ? ({ "--panel-color": color } as CSSProperties) : undefined
         }

@@ -12,6 +12,9 @@ export type BudgetResultReference = {
   id: string;
   entity: string;
   title: string;
+  /** The printed number of the result ("Result 2"); absent where the
+   * budget prints none (most results of programme performance in 2025). */
+  label?: string;
   source: string;
   context: BudgetResultContext;
 };
@@ -66,6 +69,7 @@ export const indexedBudgetResults = new Map(
                 id: budgetResultId(kind, result),
                 entity,
                 title: result.title || "Performance measures",
+                ...(result.label ? { label: result.label } : {}),
                 // The page of the result's own text (C1); the unit's
                 // start page only when the extractor could not place it.
                 source: result.source ?? section.source,

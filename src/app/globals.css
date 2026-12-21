@@ -63,6 +63,13 @@
   body {
     @apply bg-background font-sans text-foreground;
   }
+  /* Tailwind 4 gives buttons the default cursor; every button of this
+     site is a control (owner, 21 Dec 2026: the programme cards showed
+     no pointer). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 html {
   scrollbar-gutter: stable;

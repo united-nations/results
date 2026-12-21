@@ -60,6 +60,12 @@
   top: 0.75rem;
   inset-inline-end: 0.5rem;
 }
+/* Back (when there is a panel before), share and close in one row. */
+.controlSet {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 
 .header {
   position: relative;
@@ -79,8 +85,12 @@
   width: 2.75rem;
   height: 2rem;
 }
-.header[data-share]::before {
+.header[data-share]::before,
+.header[data-back]::before {
   width: 5.25rem;
+}
+.header[data-share][data-back]::before {
+  width: 7.75rem;
 }
 /* The header stays in view where there is room; on a phone (or at 200%
    zoom) it scrolls away with the body and only the buttons stay. */
@@ -321,6 +331,10 @@
 /* The title bar: behind share and close (z-index -1 in the controls'
    stacking context), in the header colour, the title on one line. Visual
    only (aria-hidden): the dialog's title stays the heading. */
+/* Room in the title bar for back as well as share and close. */
+.controls[data-back] > .bar {
+  padding-right: 8.5rem;
+}
 .bar {
   position: absolute;
   inset-inline: 0;

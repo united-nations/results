@@ -255,6 +255,20 @@ test("Fig. 15.IV and 23.IV: no main number on the card; the chart has both serie
       label,
     );
     assert.ok(T.twoAxes(series), label);
+    // The panel: two charts, each as printed and with no unit (the one
+    // unit line fits either axis), on its own scale, and a note.
+    const view = H.figureSeriesHighlights(result, figure, ppb.edition - 2);
+    assert.equal(view.kind, "series", label);
+    assert.equal(view.entries.length, 2, label);
+    assert.equal(view.domain, undefined, label);
+    assert.match(view.unitNote, /\(Millions\)/, label);
+    for (const entry of view.entries)
+      assert.equal(entry.highlight.scale, undefined, `${label} ${entry.name}`);
+    assert.deepEqual(
+      view.entries.map((entry) => entry.highlight.actual.at(-1).value),
+      [444, 2.76],
+      label,
+    );
   }
 });
 

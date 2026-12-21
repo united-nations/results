@@ -210,6 +210,10 @@ const numberWords: Record<string, number> = {
 
 const unitLineAxisUnclear = new Set(["Figure 15.IV", "Figure 23.IV"]);
 
+/** The largest ratio between the highest values of two series that the
+ * result panel still draws on one scale (figureSeriesHighlights). */
+const maxScaleRatio = 10;
+
 type StatedNumber = { value: number; scale?: FigureScale };
 
 /** The numbers a narrative states, in digits or words ("eight
@@ -541,12 +545,16 @@ function groupHighlight(
   const seriesLabel = seriesWords(group.name);
   const label = !named
     ? titleLabel
-    : group.name.split(" ").length <= 3 && fullLabel
-      ? // "Views: number of views" → "Views", not "Views: views".
-        seriesLabel.toLowerCase() === titleLabel.toLowerCase()
-        ? titleLabel
-        : `${titleLabel}: ${seriesLabel}`
-      : figureLabel(group.name);
+    : !group.name
+      ? // A series the legend does not name (Fig. 8.I.IV): say so, not
+        // "Judges attending …: " with nothing after the colon.
+        `${titleLabel} (a series without a name in the budget)`
+      : group.name.split(" ").length <= 3 && fullLabel
+        ? // "Views: number of views" → "Views", not "Views: views".
+          seriesLabel.toLowerCase() === titleLabel.toLowerCase()
+          ? titleLabel
+          : `${titleLabel}: ${seriesLabel}`
+        : figureLabel(group.name);
   const values = [...actual, ...planned].map((point) => point.value);
   const measured = figureMeasure(
     // "Cumulative impressions generated …" → "Impressions generated …"
@@ -640,9 +648,11 @@ function figureHighlight(
     // say which axis it belongs to (R4, reviewed by eye). Fig. 15.IV and
     // 23.IV print "(Millions)" over "Land tenure" (left axis, 364–460) and
     // "Basic services" (right axis, 2.2–3.46), and the narrative states
-    // neither series. No card fact from these figures: "444 million" and
-    // "2.76 million" would both be guesses. The panel still shows the
-    // chart with its printed unit line.
+    // neither series (nor the chart in the Word file, whose two axes have
+    // no unit; checked 21 Dec 2026). No card fact from these figures:
+    // "444 million" and "2.76 million" would both be guesses. The panel
+    // draws each series without a unit, with a note on the unit line
+    // (figureSeriesHighlights).
     if (unitLineAxisUnclear.has(figure.label)) continue;
     const series = figureTimeSeries(figure, reportedThrough, 1);
     if (!series) continue;
@@ -1188,11 +1198,12 @@ export function resultHighlight(
 
 /** Why a printed figure shows as a table in the result panel, not as
  * charts: its categories are not years ("categories"), the printed unit
- * line could belong to either axis ("unclear unit"), a series gives one
+ * line could belong to either axis (no table: see `unitNote`), a series
+ * gives one
  * year twice ("repeated year"), or a point says neither actual nor planned
  * ("unlabelled points"). The table holds every printed value. */
 export type FigureTableReason =
-  "categories" | "unclear unit" | "repeated year" | "unlabelled points";
+  "categories" | "repeated year" | "unlabelled points";
 
 /** One series group of a printed figure, ready for the panel's chart
  * (FigureChart) or, with one point, for a line of words. `name`: the
@@ -1216,6 +1227,9 @@ export type FigureSeriesView =
       /** The top of a shared value scale, when all groups have one unit
        * and one value axis (else each chart has its own scale). */
       domain?: number;
+      /** The printed unit line fits either value axis (Fig. 15.IV, 23.IV):
+       * each series is drawn without a unit, and this note says so. */
+      unitNote?: string;
     }
   | { kind: "table"; reason: FigureTableReason };
 
@@ -1241,7 +1255,13 @@ export function figureSeriesHighlights(
       );
     return { kind: "table", reason };
   };
-  if (unitLineAxisUnclear.has(figure.label)) return table("unclear unit");
+  // One unit line for two value axes: no unit on either series (a guess
+  // either way), and a note that quotes the line.
+  const unclear = unitLineAxisUnclear.has(figure.label);
+  const drawn = unclear ? { ...figure, unit: undefined } : figure;
+  const unitNote = unclear
+    ? `The budget prints one unit line, ${figure.unit}, over a chart that draws these series on two axes, and does not say which series it applies to. The values are shown as printed, without a unit.`
+    : undefined;
   const series = figureTimeSeries(figure, reportedThrough, 1);
   if (!series) return table("categories");
   if (
@@ -1274,7 +1294,7 @@ export function figureSeriesHighlights(
             actual: unique(group.actual) ?? [],
             planned: unique(group.planned) ?? [],
           };
-    const made = groupHighlight(result, figure, series, groups, group, points);
+    const made = groupHighlight(result, drawn, series, groups, group, points);
     if (!made)
       throw new Error(`${figure.label}: a series group without a point`);
     const highlight = largerScale(made);
@@ -1296,20 +1316,31 @@ export function figureSeriesHighlights(
       entry.highlight.currency,
       entry.highlight.measure,
     ].join("|");
+  const top = (entry: FigureSeriesEntry) =>
+    Math.max(
+      ...[...entry.highlight.actual, ...entry.highlight.planned].map(
+        (point) => point.value,
+      ),
+    );
+  const tops = entries.map(top);
+  // One scale compares like with like: shares of one whole (percentages),
+  // or counts of a similar size. Not 17 fellows beside 370 news stories
+  // (Fig. 28.IX): the smaller series would lie flat on the axis.
+  const comparable =
+    entries.every((entry) => entry.highlight.percent) ||
+    Math.max(...tops) <= maxScaleRatio * Math.max(Math.min(...tops), 0);
   const shared =
     entries.length > 1 &&
     !twoAxes(series) &&
-    new Set(entries.map(unitOf)).size === 1;
-  const domain = shared
-    ? Math.max(
-        ...entries.flatMap((entry) =>
-          [...entry.highlight.actual, ...entry.highlight.planned].map(
-            (point) => point.value,
-          ),
-        ),
-      )
-    : undefined;
-  return { kind: "series", entries, ...(domain ? { domain } : {}) };
+    new Set(entries.map(unitOf)).size === 1 &&
+    comparable;
+  const domain = shared ? Math.max(...tops) : undefined;
+  return {
+    kind: "series",
+    entries,
+    ...(domain ? { domain } : {}),
+    ...(unitNote ? { unitNote } : {}),
+  };
 }
 
 /** The same figure values: label and every point. */
@@ -1321,8 +1352,7 @@ function sameFigure(a: FigureHighlight, b: FigureHighlight) {
 
 /** The cells of a printed table that a key statement shows: the chosen
  * cell, the cells of the same year in the other rows, and the target
- * cell. The panel shows the rest of the table under "over the years", so
- * each cell shows once. Empty for a figure or no highlight. */
+ * cell. Empty for a figure or no highlight. */
 export function highlightCells(
   highlight: ResultHighlight | undefined,
   measures: BudgetResult["measures"],
@@ -1356,9 +1386,10 @@ type Measure = BudgetResult["measures"][number];
 /** What the result panel shows under "over the years" (E1, E2): each
  * printed figure with the series groups the key figure does not show
  * (a figure whose only group is the key figure is left out), or as a
- * table; then each printed table with the cells the key statement does
- * not show. Every series and every cell of the record shows once: here or
- * in the key figure or statement (tests/result-panel-formats.test.mjs).
+ * table; then each printed table, whole, that has a value the key
+ * statement does not show. Every series shows once; every cell with a
+ * value shows below or in the key, the key cells of a table shown below
+ * in both (tests/result-panel-formats.test.mjs).
  * Throws when a measure names a table the record does not list. */
 export function resultDetailBlocks(
   record: BudgetResult,
@@ -1384,8 +1415,8 @@ export function resultDetailBlocks(
     return entries.length ? [{ figure, view, entries }] : [];
   });
   const shown = highlightCells(highlight, record.measures);
-  const rest = record.measures.filter((measure) => !shown.has(measure));
-  const tables = [...Map.groupBy(rest, (measure) => measure.table)]
+  const blank = (cell: Measure) => /^[\s–—-]*$/.test(cell.value);
+  const tables = [...Map.groupBy(record.measures, (measure) => measure.table)]
     .map(([label, cells]: [string, Measure[]]) => {
       const table = record.tables.find((entry) => entry.label === label);
       if (!table)
@@ -1394,10 +1425,12 @@ export function resultDetailBlocks(
         );
       return { table, cells };
     })
-    // A table left with only empty cells ("–") once the key value took
-    // its cell says nothing: no section of blanks (review, 18 Dec 2026).
+    // A table shows with every printed year, the key year too (owner,
+    // 21 Dec 2026: "over the years" without 2025 was a gap), when it says
+    // more than the key value: a cell with a value that the key does not
+    // show. Else it would only repeat the key, or show blanks ("–").
     .filter(({ cells }) =>
-      cells.some((cell) => !/^[\s–—-]*$/.test(cell.value)),
+      cells.some((cell) => !shown.has(cell) && !blank(cell)),
     );
   return { figures, tables };
 }

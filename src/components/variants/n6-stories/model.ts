@@ -2,6 +2,7 @@
 // view stays unchanged) and extended with what the photo chapters need.
 import leadProgrammes from "../../../../data/lead-programmes-2027.json";
 import { unclassified, type ExplorerResult } from "@/lib/result-explorer";
+import { entityNoun } from "@/lib/entity-noun";
 import {
   programmeUnitKey,
   type PriorityContext,
@@ -363,7 +364,11 @@ export function noOwnMoneyTexts(
       section
         ? sectionOnlyText(section)
         : office
-          ? officeOnlyText(entityLabel(unit.entity), office)
+          ? officeOnlyText(
+              entityLabel(unit.entity),
+              entityNoun(unit.entity),
+              office,
+            )
           : noMoneyPhrase.none.replace(/^./, (first) => first.toUpperCase()),
     );
   }

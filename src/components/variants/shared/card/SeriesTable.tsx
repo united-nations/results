@@ -9,7 +9,7 @@ const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 21 });
 const missing = /^[\s–—-]*$/;
 
 /** The values of a printed figure that the panel cannot draw as charts
- * (categories that are not years, a unit line of unclear axis; see
+ * (categories that are not years; see
  * figureSeriesHighlights): every printed point as a row, in the plain
  * table style of the result panel. A point without a value shows what
  * the budget prints ("–"). The series column shows only for a figure

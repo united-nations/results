@@ -464,8 +464,6 @@ test("round 2: eyebrows and method notes that repeat the page stay out", () => {
     "src/components/variants/shared/card/ResultDetailPanel.tsx",
   );
   assert.match(panel, /The budget reports this result in one text with/);
-  // r11: the budget page link is in the header meta ("Budget document").
-  assert.match(panel, /label="Budget document"/);
   assert.match(panel, /\{target\.resultTitle\}/);
   // r11 (owner): no tags note. (The text heading by format is tested in
   // result-panel-formats.test.mjs.)

@@ -620,9 +620,13 @@ export function FigureSummary({
   detail = false,
   query,
   source,
+  domain,
 }: {
   figure: Figure;
   edition: number;
+  /** The top of a shared value scale (the series of one printed figure
+   * in the result panel; see FigureChart). */
+  domain?: number;
   /** "sm" (compact card): the number and its label only, no graphic or
    * caption. */
   size?: "sm" | "md" | "lg";
@@ -739,6 +743,7 @@ export function FigureSummary({
             size={graphicSize}
             interactive
             valuesAbove
+            domain={domain}
           />
           <FigureNote figure={figure} />
         </>
@@ -763,51 +768,5 @@ export function FigureSummary({
         <FigureCaption figure={figure} detail />
       ) : null}
     </span>
-  );
-}
-
-/** One series group of a printed figure in the result panel (E1): its
- * printed name (`name`; none for the only series of a figure), then the
- * chart in the panel design (interactive, values above the dots, on the
- * figure's shared scale `domain`), or, for one point or one year, every
- * value in words (E3). The label and qualifier of the series show only
- * where the figure has one series: its caption above names it. */
-export function SeriesFigure({
-  figure,
-  edition,
-  name,
-  domain,
-}: {
-  figure: Figure;
-  edition: number;
-  /** The printed legend name; null for the only series of a figure, ""
-   * for a series the legend does not name. */
-  name: string | null;
-  domain?: number;
-}) {
-  const drawn = chartDrawn(figure, edition, true);
-  return (
-    <div className={styles.seriesFigure}>
-      {name !== null && (
-        <p className={styles.seriesName}>
-          {name || (
-            <span className={styles.seriesUnnamed}>
-              Series without a name in the budget
-            </span>
-          )}
-        </p>
-      )}
-      {drawn ? (
-        <FigureChart
-          figure={figure}
-          edition={edition}
-          interactive
-          valuesAbove
-          domain={domain}
-        />
-      ) : (
-        <p className={styles.seriesWords}>{figurePointsText(figure)}</p>
-      )}
-    </div>
   );
 }

@@ -2,14 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, CircleDashed } from "lucide-react";
-import { PrintedValues } from "@/components/BudgetResultDetails";
 import { overviewResultEntries } from "@/lib/budget-overview";
-import {
-  budgetDocumentHref,
-  instrumentSource,
-  narrativeSource,
-  type BudgetCitation,
-} from "@/lib/budget-citation";
+import { budgetDocumentHref } from "@/lib/budget-citation";
 import {
   resultDetailBlocks,
   type ResultHighlight,
@@ -22,6 +16,7 @@ import {
   type SecretariatContext,
 } from "@/lib/secretariat-context";
 import { withBasePath } from "@/lib/paths";
+import { entityNoun } from "@/lib/entity-noun";
 import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
 import { beneficiaryLabel } from "@/components/look/beneficiary";
 import {
@@ -38,6 +33,8 @@ import { Pill } from "@/components/look/primitives";
 import { SidePanel } from "@/components/look/SidePanel";
 import {
   achievementOrder,
+  figureMeasure,
+  sharedSeriesLabel,
   keyHeading,
   narrativeHeading,
   resultProgramme,
@@ -48,13 +45,12 @@ import {
   technicalCooperation,
   verdictRepeated,
 } from "./describe";
-import { FigureSummary, SeriesFigure } from "./FigureChart";
+import { FigureSummary } from "./FigureChart";
 import { FigureTable, MeasureTable } from "./SeriesTable";
 import { ResultLink } from "./ResultLink";
 import { Highlight } from "./Highlight";
 import { useEntityFile } from "./entity-file";
 import panelStyles from "@/components/look/panel.module.css";
-import { SourceCitation } from "./SourceCitation";
 import { VerdictLine } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
 import { WorldDots } from "./WorldDots";
@@ -211,60 +207,26 @@ function ProgrammeLink({
 }
 
 /** Section 23: "What does it contribute to?", as the budget prints it in
- * the result heading, with a link to each result it names (on this site;
- * no inline citation) and the printed heading in "Show original" (the
- * mark beside the question). Each result opens in this panel
+ * the result heading, with a link to each result it names (on this site).
+ * Each result opens in this panel
  * (`onOpenResultId`, the Results page); without it, a plain `?result=`
  * link. Nothing for other results. */
 function Contribution({
   id,
   result,
-  record,
   onOpenResultId,
 }: {
   id: string;
   result: ExplorerResult;
-  record?: BudgetResult;
   onOpenResultId?: (id: string) => void;
 }) {
   const cooperation = technicalCooperation(result);
   if (!cooperation) return null;
-  const heading = record?.blocks.filter(
-    (block) => block.role === "result_heading",
-  );
-  const pages = [
-    ...new Set(
-      (heading ?? [])
-        .map((block) => block.page)
-        .filter((page): page is number => page !== null),
-    ),
-  ];
-  const citation: BudgetCitation | null = record
-    ? {
-        symbol: record.symbol,
-        locator: "result heading",
-        pages,
-        ...(pages.length ? {} : { missReason: "not found" }),
-      }
-    : null;
   return (
     <PanelSection
       id={id}
       question="What does it contribute to?"
       hint={cooperation.lead}
-      source={
-        citation && heading ? (
-          <SourceCitation
-            citation={citation}
-            original={heading.map((block) => ({
-              role: block.role,
-              raw: block.raw,
-            }))}
-            variant="mark"
-            label="Source of the result heading"
-          />
-        ) : null
-      }
     >
       <PanelLinks label="Results it contributes to">
         {cooperation.targets.map((target) =>
@@ -341,31 +303,6 @@ function highlightInstrument(highlight: ResultHighlight, record: BudgetResult) {
   return instrument;
 }
 
-/** The source mark of the key figure or statement, beside the section
- * heading: the printed figure or table, with "Show original" (for a
- * figure, also the values as printed). */
-function HighlightSource({
-  highlight,
-  record,
-}: {
-  highlight: ResultHighlight;
-  record: BudgetResult;
-}) {
-  const instrument = highlightInstrument(highlight, record);
-  return (
-    <SourceCitation
-      {...instrumentSource(record, instrument)}
-      variant="mark"
-      label={`Source of the key ${highlight.kind === "figure" ? "figure" : "statement"}`}
-      extra={
-        "series" in instrument ? (
-          <PrintedValues figure={instrument} />
-        ) : undefined
-      }
-    />
-  );
-}
-
 /** The printed notes of the figure or table of the key value: they show
  * with it, and not again with the rest of that figure or table below. */
 function HighlightNotes({
@@ -386,30 +323,65 @@ function HighlightNotes({
   );
 }
 
-/** All other results of the same subprogramme, each a link by its title
- * that opens that result in this panel (owner, 17 Dec 2026: the whole
- * list, not the first few). */
+/** All other results of the same subprogramme (or office without
+ * subprogrammes), each a link by its title that opens that result in this
+ * panel (owner, 17 Dec 2026: the whole list, not the first few). A
+ * subprogramme printed in components (ECA's subregional offices) lists
+ * the result's own component first, then the others (owner, 21 Dec 2026:
+ * twenty results of five offices read as one list). */
 function RelatedResults({
+  result,
   results,
   query,
   onOpen,
 }: {
+  result: ExplorerResult;
   results: ExplorerResult[];
   query?: string | null;
   onOpen: (result: ExplorerResult) => void;
 }) {
+  const subprogramme = !programmeUnitKey(result).endsWith(":entity");
+  const list = (entries: ExplorerResult[]) => (
+    <ul className={styles.related}>
+      {entries.map((entry) => (
+        <li key={entry.id} data-nav-key={`result:${entry.id}`}>
+          <ResultLink result={entry} query={query} onOpen={onOpen} />
+        </li>
+      ))}
+    </ul>
+  );
+  // One list per component, the result's own first (then budget order).
+  const groups = [
+    ...Map.groupBy(results, (entry) => entry.component ?? null),
+  ].sort(
+    ([a], [b]) =>
+      Number(b === (result.component ?? null)) -
+      Number(a === (result.component ?? null)),
+  );
+  const grouped =
+    new Set([result, ...results].map((entry) => entry.component ?? null)).size >
+    1;
   return (
     <PanelSection
-      question="What else does this programme achieve?"
+      question={`What else does this ${subprogramme ? "subprogramme" : entityNoun(result.reference.context.entity)} achieve?`}
       hint={`${results.length} more ${results.length === 1 ? "result" : "results"}`}
     >
-      <ul className={styles.related}>
-        {results.map((result) => (
-          <li key={result.id} data-nav-key={`result:${result.id}`}>
-            <ResultLink result={result} query={query} onOpen={onOpen} />
-          </li>
-        ))}
-      </ul>
+      {grouped ? (
+        <div className={styles.relatedGroups}>
+          {groups.map(([component, entries]) => (
+            <div key={component ?? ""}>
+              <h4 className={styles.relatedGroupHead}>
+                {component === (result.component ?? null)
+                  ? `Also in ${component ?? "the subprogramme"}`
+                  : (component ?? "Other results of the subprogramme")}
+              </h4>
+              {list(entries)}
+            </div>
+          ))}
+        </div>
+      ) : (
+        list(results)
+      )}
     </PanelSection>
   );
 }
@@ -525,14 +497,6 @@ function yearSpan({ figures, tables }: DetailBlocks) {
   return first === last ? null : `${first}–${last}`;
 }
 
-/** A figure's caption as printed ("Figure 9.I – Performance measure: …")
- * with its unit line ("(Millions)"), once. */
-function figureCaption(figure: BudgetResult["figures"][number]) {
-  if (figure.unit && figure.caption.includes(figure.unit))
-    return figure.caption;
-  return [figure.caption, figure.unit].filter(Boolean).join(" ");
-}
-
 /** Printed notes, one paragraph each (" | " joins them in the data). */
 function Notes({ notes }: { notes?: string }) {
   if (!notes) return null;
@@ -545,76 +509,127 @@ function Notes({ notes }: { notes?: string }) {
   );
 }
 
+/** The series groups of one printed figure, each in the design of the
+ * key figure (number, label, chart; owner, 21 Dec 2026: no second chart
+ * in another look, no printed figure caption), on one scale when they
+ * share a unit. */
+function SeriesFigures({
+  entries,
+  domain,
+  edition,
+  query,
+  lead,
+}: {
+  entries: DetailBlocks["figures"][number]["entries"];
+  domain?: number;
+  edition: number;
+  query?: string | null;
+  /** The label of the key figure above them (the same printed figure). */
+  lead?: string;
+}) {
+  // What the series share is said once (above them, or in the key
+  // figure's label); each chart names its own series (owner, 21 Dec
+  // 2026: no long title repeated five times).
+  const labels = sharedSeriesLabel(
+    entries.map((entry) => entry.highlight.label),
+    lead,
+  );
+  return (
+    <>
+      {labels && !lead && (
+        <h4 className={styles.figureBlockHead}>{labels.shared}</h4>
+      )}
+      {entries.map((entry, index) => (
+        <FigureSummary
+          key={`${entry.name}-${index}`}
+          figure={
+            labels
+              ? { ...entry.highlight, label: labels.own[index] }
+              : entry.highlight
+          }
+          edition={edition}
+          detail
+          domain={domain}
+          query={query}
+        />
+      ))}
+    </>
+  );
+}
+
 /** "Over the years" (E1, E2): every printed figure and table of the
- * result that the key value does not show, in one design with the key
- * figure. A figure: its caption and unit line with the source mark (and
- * the values as printed), each series group as a chart (one scale for
- * groups of one unit) or, with one point, in words; a figure whose
- * categories are not years, or whose unit line fits either axis, as a
- * plain table. A table: its rows year by year. The printed notes under
- * each, unless they show with the key value. */
+ * result that the key value does not show. A figure: each series group
+ * in the design of the key figure (SeriesFigures); a figure whose
+ * categories are not years as a plain table under what it measures (a
+ * unit line that fits either axis: charts with `unitNote`). A table: its rows year by year,
+ * every year. The printed notes under each, unless they show with the
+ * key value. */
 function Details({
-  record,
   blocks,
   edition,
   keySource,
+  query,
 }: {
-  record: BudgetResult;
   blocks: DetailBlocks;
   edition: number;
   keySource?: string;
+  query?: string | null;
 }) {
+  const unnamed = blocks.tables
+    .filter(({ cells }) => /^Table\s/i.test(cells[0].label))
+    .map(({ table }) => table);
   return (
     <>
       {blocks.figures.map(({ figure, view, entries }) => (
         <section key={figure.label} className={styles.figureBlock}>
-          <h4 className={styles.figureBlockHead}>
-            {figureCaption(figure)}
-            <SourceCitation
-              {...instrumentSource(record, figure)}
-              extra={<PrintedValues figure={figure} />}
-              variant="mark"
-              label={`Source of ${figure.label}`}
-            />
-          </h4>
           {view.kind === "table" ? (
-            <FigureTable
-              figure={figure}
-              reportedThrough={edition - 2}
-              label={figureCaption(figure)}
-            />
-          ) : (
-            entries.map((entry, index) => (
-              <SeriesFigure
-                key={`${entry.name}-${index}`}
-                figure={entry.highlight}
-                edition={edition}
-                name={view.entries.length > 1 ? entry.name : null}
-                domain={view.domain}
+            <>
+              <h4 className={styles.figureBlockHead}>
+                {figureMeasure(figure)}
+              </h4>
+              <FigureTable
+                figure={figure}
+                reportedThrough={edition - 2}
+                label={figureMeasure(figure)}
               />
-            ))
+            </>
+          ) : (
+            <>
+              <SeriesFigures
+                entries={entries}
+                domain={view.domain}
+                edition={edition}
+                query={query}
+              />
+              {view.unitNote && (
+                <div role="note" className={styles.figureNotes}>
+                  <p>{view.unitNote}</p>
+                </div>
+              )}
+            </>
           )}
           {figure.label !== keySource && <Notes notes={figure.notes} />}
         </section>
       ))}
       {blocks.tables.map(({ table, cells }) => {
         const label = cells[0].label;
-        const heading = /^Table\s/i.test(label)
-          ? null
-          : formatBudgetHeading(label);
+        // Several tables without a name of their own: numbered, so two
+        // never look the same (Section 23).
+        const at = unnamed.indexOf(table);
+        const heading = !/^Table\s/i.test(label)
+          ? formatBudgetHeading(label)
+          : unnamed.length > 1
+            ? `Performance measure ${at + 1} of ${unnamed.length}`
+            : null;
         return (
           <section key={table.label} className={styles.figureBlock}>
-            <h4 className={styles.figureBlockHead}>
-              {heading ?? table.label}
-              <SourceCitation
-                {...instrumentSource(record, table)}
-                variant="mark"
-                label={`Source of ${table.label}`}
-              />
-            </h4>
+            {/* No printed number ("Table 9.2") as a heading (owner, 21
+                Dec 2026); a row label that says what the table measures
+                stays. */}
+            {heading && <h4 className={styles.figureBlockHead}>{heading}</h4>}
             <MeasureTable
               measures={cells}
-              label={heading ?? table.label}
+              label={heading ?? "Year by year"}
               highlightYear={edition - 2}
             />
             {table.label !== keySource && <Notes notes={table.notes} />}
@@ -625,21 +640,18 @@ function Details({
   );
 }
 
-/** The result text with its loading state, the note on joined Section 23
- * titles, and (`source`) the citation mark after it where no section
- * heading carries it. */
+/** The result text with its loading state and the note on joined Section
+ * 23 titles. */
 function ResultText({
   result,
   budget,
   query,
   also,
-  source,
 }: {
   result: ExplorerResult;
   budget: ReturnType<typeof useBudgetRecord>;
   query?: string | null;
   also: string[];
-  source?: ReactNode;
 }) {
   return (
     <>
@@ -653,15 +665,11 @@ function ResultText({
       )}
       {budget.record ? (
         budget.record.narrative ? (
-          <>
-            <Narrative
-              key={result.id}
-              text={budget.record.narrative}
-              query={query}
-            />
-            {/* The text's source mark closes the text, no label. */}
-            {source && <div className="flex justify-end">{source}</div>}
-          </>
+          <Narrative
+            key={result.id}
+            text={budget.record.narrative}
+            query={query}
+          />
         ) : (
           <PanelMeta>
             No narrative text was extracted for this result; see the budget
@@ -675,15 +683,49 @@ function ResultText({
   );
 }
 
+/** The one source of the result panel (owner, 21 Dec 2026: no source
+ * mark per section): a link to the page of the budget document that
+ * holds the result, and under it the document symbol and the page. The
+ * symbol and the page come from the link (documents.un.org `s=` and
+ * `#page=`); a link without them throws. */
+function ResultSource({
+  result,
+  edition,
+}: {
+  result: ExplorerResult;
+  edition: number;
+}) {
+  const href = result.reference.source;
+  const url = new URL(href);
+  const symbol = url.searchParams.get("s");
+  const page = /^#page=(\d+)$/.exec(url.hash)?.[1];
+  if (!symbol || !page)
+    throw new Error(
+      `No symbol and page in the source of ${result.id}: ${href}`,
+    );
+  return (
+    <div className={styles.resultSource}>
+      <PanelSourceLink
+        href={href}
+        label={`Read the original in the proposed programme budget for ${edition}`}
+        srName={`Read the original in the proposed programme budget for ${edition}, ${symbol}, page ${page}`}
+      />
+      <p>
+        {symbol}, page {page}
+      </p>
+    </div>
+  );
+}
+
 /** The result in the side panel. Header (solid area colour, as the
- * programme panel): the path (`trail`), the area, the title, then the
- * programme (C3), the budget line (`budgetLine`, C2) and the status.
+ * programme panel): the budget path (`trail`), the area, the title, then
+ * the programme line where there is no path (C3) and the status.
  * Body, in this order (D4): the key value under a heading by format and
  * value (D1), with the budget's verdict for "performance and target"
  * results (D2) and, for those, the result text (D3); "over the years"
  * (every other figure and table, E); the result text under a heading by
  * format (D3); who benefits and where; what it contributes to (Section
- * 23); the other results of the programme; the budget document link.
+ * 23); the other results of the subprogramme; the source.
  * `docked`, `handover`: passed to the SidePanel (one top for the panels
  * of the Results page; no slide-in between panels). */
 export function ResultDetailPanel({
@@ -694,7 +736,6 @@ export function ResultDetailPanel({
   onOpenChange,
   onCloseAutoFocus,
   trail,
-  budgetLine,
   docked,
   handover,
   query,
@@ -702,6 +743,7 @@ export function ResultDetailPanel({
   onOpenResult,
   onOpenResultId,
   onOpenProgramme,
+  onBack,
 }: {
   result: ExplorerResult;
   context: SecretariatContext;
@@ -709,11 +751,9 @@ export function ResultDetailPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
-  /** The path above the area name (Area › Office › Programme). */
+  /** The budget path above the area name (Part › Section › Office ›
+   * Subprogramme). */
   trail?: ReactNode;
-  /** "In the budget: Part IV · Section 15", a small line under the
-   * title (C2). */
-  budgetLine?: ReactNode;
   /** The panel sits directly under the site header (SidePanel). */
   docked?: boolean;
   /** The panel replaces another panel: no slide-in (SidePanel). */
@@ -730,6 +770,8 @@ export function ResultDetailPanel({
   /** Opens the programme of the result in the side panel: called with
    * its programme unit (the key of programmeUnitKey). */
   onOpenProgramme?: (level: { kind: "unit"; key: string }) => void;
+  /** Back to the panel before (a round button beside share and close). */
+  onBack?: () => void;
 }) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
@@ -747,9 +789,26 @@ export function ResultDetailPanel({
   // achievement names; null before the record loads for a result without
   // one (a plan format).
   const format = record?.part?.kind ?? result.achievement?.format ?? null;
-  const blocks = record
+  const allBlocks = record
     ? resultDetailBlocks(record, highlight, edition - 2)
     : null;
+  // The other series of the key figure show with it, under the key value
+  // (owner, 21 Dec 2026: countries at the top and cities far below read
+  // as two things); "over the years" has the rest.
+  const keyFigure =
+    highlight?.kind === "figure"
+      ? allBlocks?.figures.find(
+          (block) =>
+            block.figure.label === highlight.source &&
+            block.view.kind === "series",
+        )
+      : undefined;
+  const keyDomain =
+    keyFigure?.view.kind === "series" ? keyFigure.view.domain : undefined;
+  const blocks = allBlocks && {
+    ...allBlocks,
+    figures: allBlocks.figures.filter((block) => block !== keyFigure),
+  };
   const hasDetails =
     !!blocks && blocks.figures.length + blocks.tables.length > 0;
   // "Performance and target": the text says what happened against the
@@ -764,13 +823,6 @@ export function ResultDetailPanel({
       record &&
       verdictRepeated(verdict, record.narrative, readMoreAt)
     );
-  const textSource = record?.narrative ? (
-    <SourceCitation
-      {...narrativeSource(record)}
-      variant="mark"
-      label="Source of the result text"
-    />
-  ) : null;
 
   // The panel stays mounted when it moves to another result: start the
   // new one at the top, with focus in the panel (not on a removed row).
@@ -805,24 +857,29 @@ export function ResultDetailPanel({
       dot={false}
       color={areaColor(result.priority, context)}
       style={areaStyle(result.priority, context)}
-      // The path names the area when there is one (no repeat).
-      eyebrow={trail ? undefined : areaShortName(result.priority, context)}
+      // The area of work: context above the title, not a path step
+      // (owner, 21 Dec 2026).
+      eyebrow={areaShortName(result.priority, context)}
       title={
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />
       }
       closeLabel="Close result"
+      back={onBack ? { label: "Back", onClick: onBack } : undefined}
       share={{
         label: "Copy link to this result",
         url: () => resultShareUrl(result.id, window.location),
       }}
       meta={
         <div className={styles.panelMetaLines}>
-          <ProgrammeLink
-            result={result}
-            programme={programme}
-            onOpen={onOpenProgramme}
-          />
-          {budgetLine}
+          {/* The path names the subprogramme; without one (a result
+              panel outside the Results page) this line leads to it. */}
+          {!trail && (
+            <ProgrammeLink
+              result={result}
+              programme={programme}
+              onOpen={onOpenProgramme}
+            />
+          )}
           {status.note && (
             <Pill tone="outline" icon={CircleDashed}>
               {status.note}
@@ -841,11 +898,6 @@ export function ResultDetailPanel({
             <PanelSection
               id={`${baseId}-key`}
               question={keyHeading(format, highlight)}
-              source={
-                record ? (
-                  <HighlightSource highlight={highlight} record={record} />
-                ) : null
-              }
             >
               <div className={styles.panelLead}>
                 {highlight.kind === "figure" && (
@@ -855,6 +907,18 @@ export function ResultDetailPanel({
                     size="lg"
                     detail
                     query={query}
+                    domain={keyDomain}
+                  />
+                )}
+                {keyFigure && (
+                  <SeriesFigures
+                    entries={keyFigure.entries}
+                    domain={keyDomain}
+                    edition={edition}
+                    query={query}
+                    lead={
+                      highlight.kind === "figure" ? highlight.label : undefined
+                    }
                   />
                 )}
                 {highlight.kind === "statement" && (
@@ -875,17 +939,9 @@ export function ResultDetailPanel({
                         label={`Row ${other.row} of ${highlight.source}`}
                       />
                     ))}
-                    {highlight.target && (
-                      <Statement
-                        lead={statementLead({
-                          ...highlight.target,
-                          type: "planned",
-                        })}
-                        text={highlight.target.text}
-                        query={query}
-                        planned
-                      />
-                    )}
+                    {/* No "Target 2027" line under a 2025 statement
+                        (owner, 21 Dec 2026): the table below shows every
+                        year, 2027 too. */}
                   </>
                 )}
                 {showVerdict && verdict && (
@@ -908,7 +964,6 @@ export function ResultDetailPanel({
                     budget={budget}
                     query={query}
                     also={titles.also}
-                    source={textSource}
                   />
                 )}
               </div>
@@ -925,10 +980,10 @@ export function ResultDetailPanel({
             >
               <div className={styles.panelDetails}>
                 <Details
-                  record={record}
                   blocks={blocks}
                   edition={edition}
                   keySource={highlight?.source}
+                  query={query}
                 />
               </div>
             </PanelSection>
@@ -937,8 +992,13 @@ export function ResultDetailPanel({
           {!textWithKey && (
             <PanelSection
               id={`${baseId}-text`}
-              question={narrativeHeading(format, edition)}
-              source={textSource}
+              question={narrativeHeading(
+                format,
+                edition,
+                programmeUnitKey(result).endsWith(":entity")
+                  ? entityNoun(result.reference.context.entity)
+                  : "subprogramme",
+              )}
             >
               {!highlight && showVerdict && verdict && (
                 // No key value (Figure 17.II: chart and text disagree):
@@ -975,28 +1035,20 @@ export function ResultDetailPanel({
           <Contribution
             id={`${baseId}-contributes`}
             result={result}
-            record={record}
             onOpenResultId={onOpenResultId}
           />
 
           {others.length > 0 && onOpenResult && (
             <RelatedResults
               key={result.id}
+              result={result}
               results={others}
               query={query}
               onOpen={onOpenResult}
             />
           )}
         </PanelSections>
-        <div className={styles.panelHeaderMeta}>
-          {/* The page that holds the result's own text (C1), as
-              mandates.un.org "View PDF". */}
-          <PanelSourceLink
-            href={result.reference.source}
-            label="Budget document"
-            srName="Budget document of this result"
-          />
-        </div>
+        <ResultSource result={result} edition={edition} />
       </div>
     </SidePanel>
   );

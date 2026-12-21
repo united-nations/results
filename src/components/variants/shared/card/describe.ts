@@ -280,12 +280,19 @@ export function keyHeading(kind: string | null, highlight: ResultHighlight) {
 }
 
 /** The heading of the result text (D3), by format: a report format tells
- * what the programme did in the reported year; a plan format, what it
- * plans for the budget year. */
-export function narrativeHeading(kind: string | null, edition: number) {
+ * what the subprogramme (or the entity without subprogrammes, `unit`:
+ * "department", "mission")
+ * did in the reported year; a plan format, what it plans for the budget
+ * year. */
+export function narrativeHeading(
+  kind: string | null,
+  edition: number,
+  /** "subprogramme", or the entity's own noun (entityNoun). */
+  unit = "subprogramme",
+) {
   return reportFormats.has(knownFormat(kind))
-    ? `What the programme did in ${edition - 2}`
-    : `What the programme plans for ${edition}`;
+    ? `What the ${unit} did in ${edition - 2}`
+    : `What the ${unit} plans for ${edition}`;
 }
 
 /** The budget's verdict on the planned target shows only for results of
@@ -312,4 +319,46 @@ export function verdictRepeated(
       (part) => !part || text.includes(part.replace(/\s+/g, " ")),
     )
   );
+}
+
+/** What a figure shown as a table measures, without its printed number
+ * ("Figure 9.I – Performance measure: number of …" → "Number of …"),
+ * with its unit line ("(Millions)") once. */
+export function figureMeasure(figure: {
+  caption: string;
+  unit?: string | null;
+}) {
+  const title = figure.caption
+    .replace(/^Figure\s+[\w.]+\s*[–—-]\s*/i, "")
+    .replace(/^Performance measure:\s*/i, "");
+  const text = title.charAt(0).toUpperCase() + title.slice(1);
+  if (!figure.unit || text.includes(figure.unit)) return text;
+  return `${text} ${figure.unit}`;
+}
+
+/** The labels of the series of one printed figure, shorter: where they
+ * all are "<what is measured>: <series>" with one <what is measured>
+ * ("Conferences held …: New York", "…: Geneva"), that part once
+ * (`shared`) and each series by its own words, starting upper case
+ * ("New York", "Cities"). `lead`: the label of a series already shown in
+ * full (the key figure) that must share the part too. Null when the
+ * labels do not share one. */
+export function sharedSeriesLabel(labels: string[], lead?: string) {
+  const split = (label: string) => {
+    const at = label.lastIndexOf(": ");
+    return at > 0
+      ? { shared: label.slice(0, at), own: label.slice(at + 2) }
+      : null;
+  };
+  const all = [...(lead ? [lead] : []), ...labels].map(split);
+  if (all.length < 2 || all.some((entry) => !entry)) return null;
+  const shared = all[0]!.shared;
+  if (all.some((entry) => entry!.shared !== shared)) return null;
+  return {
+    shared,
+    own: labels.map((label) => {
+      const own = split(label)!.own;
+      return own.charAt(0).toUpperCase() + own.slice(1);
+    }),
+  };
 }

@@ -1,6 +1,8 @@
 /* Rows of the budget panels (budget browser, section, office): one row
-   per section, office or programme: each row a white rounded box with a
-   soft shadow, a small gap between them (owner, 18 Dec 2026).
+   per section, office or programme, in the style of the related results
+   of the result panel (card.module.css `.relatedLink`; owner, 21 Dec
+   2026: one row style in every panel): a hairline in the panel colour, a
+   faint tint, a deeper tint on hover; no shadow.
    Two sizes only, the panel's: body for the row name, meta (muted) for
    the label line and the result count. */
 
@@ -34,31 +36,24 @@
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  /* The panel is white: a hairline as well as the shadow. */
-  border: 1px solid
-    var(--card-edge, color-mix(in oklab, var(--foreground) 12%, transparent));
-  border-radius: 0.75rem;
+  border: 1px solid var(--area, var(--foreground));
+  border-radius: 12px;
   text-align: start;
   font-size: var(--panel-body, 1rem);
   line-height: var(--panel-body-leading, 1.5);
   color: var(--foreground);
-  background: white;
-  box-shadow:
-    0 1px 3px 0 rgb(0 0 0 / 0.1),
-    0 1px 2px -1px rgb(0 0 0 / 0.1);
-  transition: box-shadow 150ms ease-out;
+  background: color-mix(in srgb, var(--area, var(--foreground)) 3%, white);
+  transition: background-color 150ms ease-out;
 }
 .row[data-plain] {
+  border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
   background: color-mix(in oklab, var(--foreground) 2%, white);
-  box-shadow: none;
 }
 button.row {
   cursor: pointer;
 }
 button.row:hover {
-  box-shadow:
-    0 4px 6px -1px rgb(0 0 0 / 0.1),
-    0 2px 4px -2px rgb(0 0 0 / 0.1);
+  background: color-mix(in srgb, var(--area, var(--foreground)) 10%, white);
 }
 button.row:focus-visible {
   outline: 2px solid var(--ring);
@@ -93,7 +88,7 @@ button.row:focus-visible {
   width: 1.25rem;
   height: 1.25rem;
   flex: none;
-  color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  color: var(--area, var(--foreground));
 }
 
 /* An office inside "Which programmes does it cover?": its name as a row

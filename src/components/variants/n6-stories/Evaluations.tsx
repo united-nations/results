@@ -159,10 +159,13 @@ export function evaluationsHint(blocks: readonly EvaluationBlock[]) {
  * none. */
 export function OfficeEvaluations({
   entityId,
+  noun,
   shared = true,
   question = "Has it been evaluated?",
 }: {
   entityId: string;
+  /** What the entity is ("department", "mission"; entityNoun). */
+  noun: string;
   shared?: boolean;
   question?: string;
 }) {
@@ -190,7 +193,7 @@ export function OfficeEvaluations({
           <Block
             key={block.id}
             block={block}
-            note={`Printed for the whole of ${block.symbol}, not for this office alone.`}
+            note={`Printed for the whole of ${block.symbol}, not for this ${noun} alone.`}
           />
         ))}
       </div>
@@ -224,8 +227,8 @@ export function OfficeEvaluationsPointer({
       <PanelText>
         <p>
           {own.length
-            ? `The budget reports evaluations for ${office} as a whole, not for each programme.`
-            : `The budget reports evaluations for the budget document of ${office}, not for each programme.`}
+            ? `The budget reports evaluations for ${office} as a whole, not for each subprogramme.`
+            : `The budget reports evaluations for the budget document of ${office}, not for each subprogramme.`}
         </p>
       </PanelText>
       <PanelLinks>

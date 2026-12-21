@@ -47,20 +47,29 @@ export function annualReportQuote(text: string) {
   return `Annual report: ${text}, including peacekeeping`;
 }
 
+/** "expenditure reported only for the whole department" (the entity's
+ * own noun, entityNoun). */
+export function officeOnlyPhrase(noun: string) {
+  return `expenditure reported only for the whole ${noun}`;
+}
+
 /** One phrase each, in every view, for a programme without a figure. */
 export const noMoneyPhrase = {
-  /** The office reports spending only as a whole. */
-  officeOnly: "expenditure reported only for the whole office",
   /** Only the whole budget section reports spending (Section 23). */
   sectionOnly: "expenditure reported only for the whole budget section",
   /** Nothing above zero is reported. */
   none: "no reported expenditure",
 } as const;
 
-/** E5: "Spending reported only for the whole office (OHCHR: $454.5M)".
- * `total` must be officeTotal (the whole office), never the rest. */
-export function officeOnlyText(officeLabel: string, total: Money) {
-  return `Expenditure reported only for the whole office (${officeLabel}: ${formatMoneyOn(total)})`;
+/** E5: "Expenditure reported only for the whole office (OHCHR:
+ * $454.5M)", with the entity's own noun ("department", "mission").
+ * `total` must be officeTotal (the whole entity), never the rest. */
+export function officeOnlyText(
+  officeLabel: string,
+  noun: string,
+  total: Money,
+) {
+  return `Expenditure reported only for the whole ${noun} (${officeLabel}: ${formatMoneyOn(total)})`;
 }
 
 /** "Spending reported only for the whole budget section (Section 23,
