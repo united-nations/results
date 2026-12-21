@@ -171,3 +171,29 @@ export function latestActual(indicator: Indicator) {
 export function reportHref(mission: Mission, page?: number) {
   return page ? `${mission.url}#page=${page}` : mission.url;
 }
+
+/** A peacekeeping result on the Secretariat results page: one expected
+ * accomplishment of a mission, with its indicators (the version "With
+ * peacekeeping", src/lib/peacekeeping-results.ts). Client safe. */
+export type PeacekeepingResultInfo = {
+  mission: {
+    id: string;
+    acronym: string;
+    name: string;
+    kind: MissionKind;
+    place: string;
+    symbol: string;
+    url: string;
+  };
+  /** "Component 1: Protection of civilians". */
+  component: string;
+  accomplishment: { id: string; text: string };
+  indicators: Indicator[];
+  /** Ids of the indicators that describe the situation, not the mission's
+   * work (reviewed, data/peacekeeping-result-tags-2026-27.json). */
+  context: string[];
+  /** The indicator of the card figure. */
+  headline?: string;
+  /** Curated aims of lead indicators (id → direction). */
+  aims: Record<string, "up" | "down">;
+};

@@ -196,3 +196,47 @@ test("mission kinds are Open UN's: mission, support office, service centre", () 
     ["unsos", "unsoh"],
   );
 });
+
+// The tags of the peacekeeping results on the Results page (version "With
+// peacekeeping"): every expected accomplishment of a mission's substantive
+// components (all components of a support office) has one reviewed row,
+// and the rows name real indicators. src/lib/peacekeeping-results.ts
+// checks the same at build time; this test says it without a build.
+test("result tags cover every accomplishment in scope", () => {
+  const tags = json("peacekeeping-result-tags-2026-27.json").accomplishments;
+  const places = json("peacekeeping-result-places.json").places;
+  const locations = json("result-locations.json");
+  const keys = new Set();
+  for (const mission of data.missions) {
+    if (mission.kind === "service-centre") continue;
+    for (const component of mission.components) {
+      if (component.kind !== "substantive" && mission.kind !== "support-office")
+        continue;
+      for (const accomplishment of component.accomplishments) {
+        const key = `${mission.id} ${accomplishment.id}`;
+        keys.add(key);
+        const tag = tags.find(
+          (t) => `${t.mission} ${t.accomplishment}` === key,
+        );
+        assert.ok(tag, `no tag row for ${key}`);
+        assert.ok(accomplishment.text.startsWith(tag.startsWith), key);
+        const ids = new Set(accomplishment.indicators.map((i) => i.id));
+        for (const id of tag.context) assert.ok(ids.has(id), `${key} ${id}`);
+      }
+    }
+    if (keys.size && mission.components.length)
+      for (const code of places[mission.id]?.locations ?? [])
+        assert.ok(code in locations, `${mission.id}: ${code}`);
+  }
+  assert.equal(tags.length, keys.size, "a tag row for an EA out of scope");
+  // A curated "context" lead is context in the tags too.
+  for (const [mission, leads] of Object.entries(featured.missions))
+    for (const lead of leads)
+      if (lead.role === "context") {
+        const ea = lead.indicator.split(".").slice(0, 2).join(".");
+        const tag = tags.find(
+          (t) => t.mission === mission && t.accomplishment === ea,
+        );
+        if (tag) assert.ok(tag.context.includes(lead.indicator), lead.indicator);
+      }
+});

@@ -36,7 +36,11 @@ import {
 } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
 import { ReachPlaceProvider } from "../shared/card/reach-place";
-import { placeVersionFrom } from "../ResultsPrototypeBar";
+import { peacekeepingFrom, placeVersionFrom } from "../ResultsPrototypeBar";
+import {
+  mergePeacekeepingOptions,
+  programmeBudgetRoot,
+} from "@/lib/peacekeeping-options";
 import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
@@ -180,27 +184,75 @@ function useBleedWidth(ref: React.RefObject<HTMLElement | null>) {
 }
 
 export default function View(props: VariantProps) {
-  const { results, context, edition, budget, mandates } = props;
+  const { context, edition, budget, mandates, peacekeeping } = props;
+  // The panel on top is in the URL (?result=<id>, ?programme=<unitKey>,
+  // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
+  // unknown programme fails below, as any unknown one does.
+  const search = useUrlSearch();
+  // Version "With peacekeeping" (?pk=with, preview only): the mission
+  // results join the page, the budget filter gets two first levels.
+  const withPk = !!peacekeeping && peacekeepingFrom(search);
+  const results = useMemo(
+    () =>
+      withPk && peacekeeping
+        ? [
+            ...props.results.map((result) => ({
+              ...result,
+              budgetKeys: [programmeBudgetRoot, ...result.budgetKeys],
+            })),
+            ...peacekeeping.results,
+          ]
+        : props.results,
+    [withPk, peacekeeping, props.results],
+  );
+  const filterOptions = useMemo(
+    () =>
+      withPk && peacekeeping
+        ? mergePeacekeepingOptions(props.filterOptions, peacekeeping)
+        : props.filterOptions,
+    [withPk, peacekeeping, props.filterOptions],
+  );
   const stories = useMemo(
     () => buildStories(results, context),
     [results, context],
   );
 
-  const { filterOptions } = props;
-
-  // The budget browser (D4): every programme unit with results.
+  // The budget browser (D4): every programme unit with results. The
+  // budget panels show the programme budget only (missions have no
+  // section or money there).
   const allUnits = useMemo(
     () => buildProgrammeUnits(results, context),
     [results, context],
   );
-  const tree = useMemo(() => budgetTree(allUnits, budget), [allUnits, budget]);
+  const tree = useMemo(
+    () =>
+      budgetTree(
+        allUnits.filter((unit) => !unit.headline.peacekeeping),
+        budget,
+      ),
+    [allUnits, budget],
+  );
+  // Units and results of both lists always, so a shared link to a
+  // peacekeeping result opens in either version.
   const unitByKey = useMemo(
-    () => new Map(allUnits.map((unit) => [unit.key, unit])),
-    [allUnits],
+    () =>
+      new Map(
+        (peacekeeping && !withPk
+          ? [...allUnits, ...buildProgrammeUnits(peacekeeping.results, context)]
+          : allUnits
+        ).map((unit) => [unit.key, unit]),
+      ),
+    [allUnits, peacekeeping, withPk, context],
   );
   const resultById = useMemo(
-    () => new Map(results.map((result) => [result.id, result])),
-    [results],
+    () =>
+      new Map(
+        [...props.results, ...(peacekeeping?.results ?? [])].map((result) => [
+          result.id,
+          result,
+        ]),
+      ),
+    [props.results, peacekeeping],
   );
   // One path of panels for the whole view (F6): budget levels and results.
   // Each entry keeps the row it was left from, so Back puts focus there.
@@ -364,10 +416,6 @@ export default function View(props: VariantProps) {
     window.addEventListener(openBudgetEvent, onOpen);
     return () => window.removeEventListener(openBudgetEvent, onOpen);
   }, [openBudget]);
-  // The panel on top is in the URL (?result=<id>, ?programme=<unitKey>,
-  // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
-  // unknown programme fails below, as any unknown one does.
-  const search = useUrlSearch();
   // A `?result=` id this data does not have: a link from an earlier
   // import (F7). It opens through the alias table, or the page says that
   // the link is out of date (never a silent empty page).

@@ -1,0 +1,16 @@
+{
+  "about": "Place tags (ISO2 codes of data/result-locations.json) of the peacekeeping results on the Secretariat results page, one row per mission. Rule 2 of docs/result-location-tags.md: a country mission's results happen in its country or area. Drafted by Claude Code agent, 21 Dec 2026, for the owner's review. Service centres (RSCE, UNGSC) are not in v1; by rule 5 (back office) they would have no place.",
+  "places": {
+    "minusca": { "locations": ["CF"], "reason": "Mandate area: the Central African Republic." },
+    "monusco": { "locations": ["CD"], "reason": "Mandate area: the Democratic Republic of the Congo (work focused in the east)." },
+    "unmiss": { "locations": ["SS"], "reason": "Mandate area: South Sudan." },
+    "unisfa": { "locations": ["SD", "SS"], "reason": "Abyei has no country code; it is claimed by the Sudan and South Sudan. As the reviewed UNISFA override in data/result-tag-overrides.json." },
+    "unifil": { "locations": ["LB"], "reason": "Mandate area: southern Lebanon." },
+    "undof": { "locations": ["SY"], "reason": "The area of separation is in the Golan, on the Syrian side of the line. Open question for the owner: add IL?" },
+    "unficyp": { "locations": ["CY"], "reason": "Mandate area: Cyprus (buffer zone)." },
+    "minurso": { "locations": ["EH"], "reason": "Mandate area: Western Sahara (EH in result-locations.json)." },
+    "unmik": { "locations": ["XK"], "reason": "Mandate area: Kosovo (as per UNSCR 1244), XK in result-locations.json." },
+    "unsos": { "locations": ["SO"], "reason": "Support office for the operations in Somalia." },
+    "unsoh": { "locations": ["HT"], "reason": "Support office for the operations in Haiti." }
+  }
+}

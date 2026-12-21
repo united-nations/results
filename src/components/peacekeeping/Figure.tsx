@@ -84,7 +84,7 @@ export function ReportRow({
   lead,
 }: {
   indicator: Indicator;
-  lead?: Lead;
+  lead?: Pick<Lead, "direction">;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();

@@ -86,7 +86,11 @@ export function resultTitles(
   return { title: parts[0], also: parts.slice(1) };
 }
 
-type Ranked = Pick<ExplorerResult, "kind" | "achievement">;
+type Ranked = Pick<ExplorerResult, "kind" | "achievement"> & {
+  /** A peacekeeping result (2024/25 actuals; version "With
+   * peacekeeping"): its own status, never "Achieved in 2025". */
+  peacekeeping?: unknown;
+};
 
 /** One rule for all results (D1): the budget prints a 2025 actual for the
  * result (a chart point, a table row, or the "Programme performance in
@@ -101,6 +105,7 @@ export function has2025Achievement(result: Ranked) {
 export type AchievementTier = 0 | 1 | 2;
 
 export function achievementTier(result: Ranked): AchievementTier {
+  if (result.peacekeeping) return 1;
   if (!isAchieved(result)) return 2;
   return result.achievement?.format === "performance" ? 0 : 1;
 }
@@ -157,6 +162,14 @@ export function achievementLabel(result: Pick<ExplorerResult, "achievement">) {
  * `tone` is kept for older callers. */
 export function resultStatus(result: Ranked, edition: number) {
   const tier = achievementTier(result);
+  if (result.peacekeeping)
+    return {
+      tier,
+      achieved: true,
+      tone: "tint" as const,
+      label: "2024/25 result",
+      note: null,
+    };
   const year = result.achievement?.year ?? edition - 2;
   return tier < 2
     ? {

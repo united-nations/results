@@ -57,6 +57,8 @@ import panelStyles from "@/components/look/panel.module.css";
 import { SourceCitation } from "./SourceCitation";
 import { VerdictLine } from "./TargetBar";
 import { highlightParts, relatedResults } from "./text";
+import { ReportRow } from "@/components/peacekeeping/Figure";
+import pkStyles from "@/components/peacekeeping/peacekeeping.module.css";
 import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
 import { resultShareUrl } from "./share";
@@ -686,23 +688,7 @@ function ResultText({
  * 23); the other results of the programme; the budget document link.
  * `docked`, `handover`: passed to the SidePanel (one top for the panels
  * of the Results page; no slide-in between panels). */
-export function ResultDetailPanel({
-  result,
-  context,
-  edition,
-  open,
-  onOpenChange,
-  onCloseAutoFocus,
-  trail,
-  budgetLine,
-  docked,
-  handover,
-  query,
-  related,
-  onOpenResult,
-  onOpenResultId,
-  onOpenProgramme,
-}: {
+type ResultDetailPanelProps = {
   result: ExplorerResult;
   context: SecretariatContext;
   edition: number;
@@ -730,7 +716,36 @@ export function ResultDetailPanel({
   /** Opens the programme of the result in the side panel: called with
    * its programme unit (the key of programmeUnitKey). */
   onOpenProgramme?: (level: { kind: "unit"; key: string }) => void;
-}) {
+};
+
+/** The side panel of a result: a programme budget record, or a
+ * peacekeeping result (version "With peacekeeping"). Two components, so a
+ * switch between the kinds remounts the panel (their hooks differ). */
+export function ResultDetailPanel(props: ResultDetailPanelProps) {
+  return props.result.peacekeeping ? (
+    <PeacekeepingResultDetail {...props} />
+  ) : (
+    <BudgetResultDetailPanel {...props} />
+  );
+}
+
+function BudgetResultDetailPanel({
+  result,
+  context,
+  edition,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+  trail,
+  budgetLine,
+  docked,
+  handover,
+  query,
+  related,
+  onOpenResult,
+  onOpenResultId,
+  onOpenProgramme,
+}: ResultDetailPanelProps) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
   const where = resultWhere(result.locations, context);
@@ -995,6 +1010,164 @@ export function ResultDetailPanel({
             href={result.reference.source}
             label="Budget document"
             srName="Budget document of this result"
+          />
+        </div>
+      </div>
+    </SidePanel>
+  );
+}
+
+/** A peacekeeping result: an expected accomplishment of a mission's
+ * budget report. The key figure (2024/25), every indicator of the
+ * accomplishment (years on click), who and where, the mission's other
+ * results; the report linked once. No budget record, no money. */
+function PeacekeepingResultDetail({
+  result,
+  context,
+  edition,
+  open,
+  onOpenChange,
+  onCloseAutoFocus,
+  trail,
+  budgetLine,
+  docked,
+  handover,
+  query,
+  related,
+  onOpenResult,
+}: ResultDetailPanelProps) {
+  const info = result.peacekeeping!;
+  const where = resultWhere(result.locations, context);
+  const highlight = result.highlight;
+  const others =
+    related && onOpenResult
+      ? related.filter((entry) => entry.id !== result.id)
+      : [];
+  const baseId = `result-${useId().replace(/:/g, "")}`;
+  const leads = new Map(
+    Object.entries(info.aims).map(([id, direction]) => [id, { direction }]),
+  );
+  const shown = info.indicators.filter((i) => !info.context.includes(i.id));
+  const situation = info.indicators.filter((i) => info.context.includes(i.id));
+  const offset = trail && !docked ? panelStyles.belowFilters : "";
+  return (
+    <SidePanel
+      open={open}
+      onOpenChange={onOpenChange}
+      onCloseAutoFocus={onCloseAutoFocus}
+      docked={docked}
+      handover={handover}
+      className={`${panelStyles.resultShell} ${panelStyles.programmeShell} ${offset}`}
+      overlayClassName={`${panelStyles.resultOverlay} ${offset}`}
+      beforeTitle={
+        trail && (
+          <div className={`${styles.panelTrail} ${styles.resultTrail}`}>
+            {trail}
+          </div>
+        )
+      }
+      dot={false}
+      color={areaColor(result.priority, context)}
+      style={areaStyle(result.priority, context)}
+      eyebrow={trail ? undefined : areaShortName(result.priority, context)}
+      title={<Highlight text={result.title} query={query} />}
+      closeLabel="Close result"
+      share={{
+        label: "Copy link to this result",
+        url: () => resultShareUrl(result.id, window.location),
+      }}
+      meta={
+        <div className={styles.panelMetaLines}>
+          <a
+            className={styles.programmeLink}
+            href={withBasePath(
+              `/secretariat/peacekeeping/?mission=${info.mission.id}`,
+            )}
+          >
+            <span className={styles.fieldLabel}>Mission</span>{" "}
+            <span className={styles.programmeLinkName}>
+              {info.mission.acronym} · {info.mission.place}
+            </span>
+            <ChevronRight aria-hidden className={styles.programmeLinkIcon} />
+          </a>
+          {budgetLine}
+        </div>
+      }
+    >
+      <div className={`${styles.panel} ${styles.resultScale}`}>
+        <PanelSections className={styles.resultSections}>
+          {highlight?.kind === "figure" && (
+            <PanelSection
+              id={`${baseId}-key`}
+              question="What was achieved in 2024/25?"
+            >
+              <div className={styles.panelLead}>
+                <FigureSummary
+                  figure={highlight}
+                  edition={edition}
+                  size="lg"
+                  detail
+                  query={query}
+                />
+              </div>
+            </PanelSection>
+          )}
+          <PanelSection
+            id={`${baseId}-measures`}
+            question="How does the mission measure it?"
+            hint={`${info.component}`}
+          >
+            <ul className={pkStyles.reportRows}>
+              {shown.map((indicator) => (
+                <ReportRow
+                  key={indicator.id}
+                  indicator={indicator}
+                  lead={leads.get(indicator.id)}
+                />
+              ))}
+            </ul>
+          </PanelSection>
+          {situation.length > 0 && (
+            <PanelSection
+              id={`${baseId}-situation`}
+              question="What is the situation?"
+              hint="Figures the mission does not control"
+            >
+              <ul className={pkStyles.reportRows}>
+                {situation.map((indicator) => (
+                  <ReportRow key={indicator.id} indicator={indicator} />
+                ))}
+              </ul>
+            </PanelSection>
+          )}
+          {(result.beneficiaries.length > 0 || where) && (
+            <PanelSection
+              id={`${baseId}-who`}
+              question={
+                result.beneficiaries.length > 0 && where
+                  ? "Who benefits, and where?"
+                  : where
+                    ? "Where?"
+                    : "Who benefits?"
+              }
+            >
+              <WhoAndWhere key={result.id} result={result} where={where} />
+            </PanelSection>
+          )}
+          {others.length > 0 && onOpenResult && (
+            <RelatedResults
+              key={result.id}
+              results={others}
+              query={query}
+              onOpen={onOpenResult}
+            />
+          )}
+        </PanelSections>
+        <div className={styles.panelHeaderMeta}>
+          <PanelSourceLink
+            href={result.reference.source}
+            label="Budget report"
+            srName={`Budget report of ${info.mission.acronym}, ${info.mission.symbol}`}
           />
         </div>
       </div>

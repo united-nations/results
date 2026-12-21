@@ -208,6 +208,9 @@ export function Story({
   const tiles = useMemo(
     () =>
       units
+        // Missions are not tiles of the area (version "With
+        // peacekeeping"): their results show as cards.
+        .filter((unit) => !unit.headline.peacekeeping)
         .map((unit): TileUnit => ({ unit, count: unit.results.length }))
         .sort(
           (a, b) =>

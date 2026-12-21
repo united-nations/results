@@ -367,3 +367,57 @@ leave out context; decide later. The separate page stays.
 2. Service centres: under "Effective functioning", or left out?
 3. UNDOF: SY only, or SY and IL?
 4. Status: "Achieved in 2025" also counts 2024/25 results; a separate label?
+
+### 9.3 Review of the plan, and the changes (21 Dec 2026)
+
+- **Years.** The code stores a July–June year as `start + 0.5` with
+  `period: "2024/25"` (src/lib/budget-time-series.ts). Peacekeeping
+  figures use 2024.5 and the actual years only; no new `period` field.
+  Planning figures and "unclear" (≥, ≤) actuals stay out of cards.
+- **Status.** No `achievement` on peacekeeping results (else they count
+  as "Achieved in 2025"). Own branch in the status: "2024/25 result".
+- **Switch.** The page gets the peacekeeping results and their filter
+  options as separate props (preview only) and merges them only with
+  `?pk=with`; `resultById` always has them, so a shared `?result=` link
+  opens. The "Peacekeeping:" choice sits in the bar's `children` with its
+  own `useVariantSelection(…, "pk")`; "pk" joins `carry`. No change to
+  `PrototypeBar`.
+- **Budget tree.** The owner's two first levels with the existing node
+  kind: `part:pb` "Programme budget" (parent of every part) and `part:pk`
+  "Peacekeeping budget" (missions as entities, components as
+  `programme:pk-<m>:<n>`). The View adds them only with the switch on;
+  then each programme budget result gets `part:pb` in its keys.
+- **v1 scope.** Missions and support offices (UNSOS; UNSOH when its
+  framework is in). Service centres later (RSCE has 20 back-office EAs,
+  some with the same title). The mission unit panel is a short summary
+  with a link to the peacekeeping page. Peacekeeping units are not story
+  tiles. Context: every indicator gets a reviewed class (result /
+  context) before the beneficiary tags.
+
+### 9.4 Built (v1, 21 Dec 2026)
+
+- `?pk=with` ("Peacekeeping: With peacekeeping" in the prototype bar;
+  preview of the extended profile only) adds 50 results: one per expected
+  accomplishment of the substantive components of 9 missions and UNSOS's
+  framework (51 EAs; UNMISS 2.1 has only context indicators and is left
+  out). Area: Peace and Security. Status "2024/25 result" (not counted as
+  achieved in 2025). Card figure: the curated lead, else the first result
+  indicator with a numeric 2024/25 actual.
+- Filters: the missions under "Peacekeeping" in the office list; the
+  budget filter's first level is "Programme budget" / "Peacekeeping
+  budget" (missions, then components); the mission countries join the
+  place list.
+- Panels: a result panel (key figure, all indicators with years on click,
+  context indicators apart, who and where, the mission's other results,
+  the report link); a mission panel (its results, links to the
+  Peacekeeping page and the report). No money for missions.
+- Reviewed files, drafted by agents: `data/peacekeeping-result-places.json`
+  (one row per mission) and `data/peacekeeping-result-tags-2026-27.json`
+  (groups and context indicators per EA). The build fails when a row is
+  missing, out of date or names an unknown indicator, group or place.
+- Not in v1: service centres, site-search records per result (the
+  missions are in the search), mission tiles in the areas.
+
+Open for the owner: the tags and context classes; UNDOF (SY, or also IL);
+Kosovo and Western Sahara under "Member States"; the related-results
+heading says "programme" for a mission.

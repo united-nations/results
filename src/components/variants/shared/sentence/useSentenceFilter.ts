@@ -81,6 +81,8 @@ export type OfficeEntry = {
   count: number;
   /** A budget line listed like an office ("Sectoral advisory services"). */
   budgetLine: boolean;
+  /** A heading before this entry ("Peacekeeping"). */
+  group?: string;
 };
 
 /** Where a completed change came from: the hero sentence, the compact
@@ -588,18 +590,29 @@ export function useSentenceFilter({
     ];
   }, [counts, regionTree, filterOptions]);
 
-  const offices: OfficeEntry[] = useMemo(
-    () =>
-      [...entityNames]
-        .map(([id, names]) => ({
-          value: `entity:${id}`,
-          ...names,
-          count: counts.offices.map.get(`entity:${id}`) ?? 0,
-          budgetLine: isBudgetLine(names),
-        }))
-        .sort((a, b) => a.code.localeCompare(b.code)),
-    [entityNames, counts],
-  );
+  // Peacekeeping missions (version "With peacekeeping", entity ids
+  // "pk-<mission>") come after the Secretariat offices, under their own
+  // heading.
+  const offices: OfficeEntry[] = useMemo(() => {
+    const isMission = (id: string) => id.startsWith("pk-");
+    const entries = [...entityNames]
+      .map(([id, names]) => ({
+        value: `entity:${id}`,
+        ...names,
+        count: counts.offices.map.get(`entity:${id}`) ?? 0,
+        budgetLine: isBudgetLine(names),
+        mission: isMission(id),
+      }))
+      .sort(
+        (a, b) =>
+          Number(a.mission) - Number(b.mission) || a.code.localeCompare(b.code),
+      );
+    return entries.map(({ mission, ...entry }, index) =>
+      mission && !entries[index - 1]?.mission
+        ? { ...entry, group: "Peacekeeping" }
+        : entry,
+    );
+  }, [entityNames, counts]);
 
   // ---- Blanks and description -------------------------------------------------
   const labelOf = (options: ChoiceOption[], value: string | null) =>

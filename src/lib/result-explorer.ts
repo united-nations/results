@@ -3,6 +3,7 @@ import type { ResultAchievement, ResultHighlight } from "./result-highlight";
 import type { ResultThumbnailData } from "./result-thumbnail";
 import type { ResolvedContribution } from "./result-contributions";
 import type { TargetProgress } from "./target-progress";
+import type { PeacekeepingResultInfo } from "./peacekeeping";
 
 export type ExplorerResult = {
   id: string;
@@ -51,6 +52,10 @@ export type ExplorerResult = {
    * where nothing else does (src/lib/editorial-order.ts). */
   editorialRank?: number;
   locations: string[] | "global" | null;
+  /** A peacekeeping result (version "With peacekeeping", preview only):
+   * an expected accomplishment of a mission's budget report, not a
+   * programme budget record. */
+  peacekeeping?: PeacekeepingResultInfo;
   budgetKeys: string[];
   searchText: string;
 };

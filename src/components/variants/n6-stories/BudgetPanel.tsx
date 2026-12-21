@@ -27,6 +27,7 @@ import {
   subprogrammeLabel,
   type TrailStep,
 } from "./office-level";
+import { MissionPanel } from "./MissionPanel";
 import { Drawer, type ReturnFocus } from "./Drawer";
 import {
   hasOfficeLevel,
@@ -152,7 +153,17 @@ export function BudgetLine({
 ) & {
   onStep: (level: BudgetLevel) => void;
 }) {
-  const steps = given ?? budgetLine(unit);
+  // A mission (version "With peacekeeping"): its own budget, not a
+  // section of the programme budget.
+  const mission = unit?.headline.peacekeeping?.mission;
+  const steps: TrailStep[] =
+    given ??
+    (mission
+      ? [
+          { label: "Peacekeeping budget", level: null },
+          { label: `${mission.acronym} (${mission.symbol})`, level: null },
+        ]
+      : budgetLine(unit!));
   return (
     <nav aria-label="In the budget" data-budget-line="" className="basis-full">
       <p className="text-sm leading-snug">
@@ -686,6 +697,35 @@ export function BudgetPanel({
     if (!unit) throw new Error(`Unknown programme unit ${level.key}`);
     const story = stories.find((entry) => entry.name === unit.priority);
     if (!story) throw new Error(`No chapter for priority ${unit.priority}`);
+    if (unit.headline.peacekeeping)
+      return (
+        <MissionPanel
+          story={story}
+          unit={unit}
+          matched={
+            matches
+              ? unit.results.filter((result) => matches.has(result.id))
+              : null
+          }
+          trail={
+            <ProgrammePath
+              unit={unit}
+              office={null}
+              story={story}
+              context={context}
+              current="programme"
+              onStep={onOpen}
+              onArea={onArea}
+            />
+          }
+          share={copyLink("Copy link to this mission")}
+          onBack={back}
+          returnFocus={returnFocus}
+          onClose={onClose}
+          context={context}
+          query={query}
+        />
+      );
     if (!unit.section)
       throw new Error(`Programme unit ${unit.key} has no budget section`);
     if (!sections.has(unit.section.id))

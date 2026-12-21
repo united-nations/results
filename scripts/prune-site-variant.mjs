@@ -127,14 +127,24 @@ const files = walk(out).filter((file) =>
 const read = (file) => fs.readFileSync(file, "utf8");
 
 if (!profile.preview) {
-  // A sample of texts that only the peacekeeping page has: the first
-  // indicator of each mission with a framework, and its highlights.
+  // A sample of texts that only the peacekeeping preview has: the first
+  // indicators of each mission with a framework, and the result titles.
   const samples = JSON.parse(read("data/peacekeeping-2026-27.json"))
     .missions.flatMap(({ components }) =>
       components.slice(0, 1).flatMap(({ accomplishments }) =>
         accomplishments.slice(0, 1).flatMap(({ indicators }) =>
           indicators.slice(0, 2).map(({ text }) => text),
         ),
+      ),
+    )
+    // The titles of the peacekeeping results of the Results page
+    // (version "With peacekeeping"): every expected accomplishment.
+    .concat(
+      JSON.parse(read("data/peacekeeping-2026-27.json")).missions.flatMap(
+        ({ components }) =>
+          components.flatMap(({ accomplishments }) =>
+            accomplishments.map(({ text }) => text),
+          ),
       ),
     )
     .filter((text) => text.length > 40);
