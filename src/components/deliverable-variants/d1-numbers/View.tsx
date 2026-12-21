@@ -214,7 +214,7 @@ export default function View({ context, sections }: DeliverableViewProps) {
         variant="compact"
         sticky
         filter={filter}
-        blanks={["area", "office"]}
+        blanks={["area", "office", "budget"]}
         lead="Deliverables about"
         count={filter.matches.length}
         noun={["deliverable", "deliverables"]}

@@ -24,8 +24,9 @@ export type SentenceState = {
   /** Offices (`entity:<id>` keys), combined with OR; empty: any office.
    * URL `by`. */
   offices: string[];
-  /** Budget structure (`part:II`, `section:3`, `programme:<entity>:<id>`),
-   * combined with OR; empty: any section. URL `under`. */
+  /** Budget structure (`part:II`, `section:3`, `entity:<id>`,
+   * `programme:<entity>:<id>`), combined with OR; empty: any section. URL
+   * `under`. */
   budget: string[];
   /** Free text. Entity acronyms, "section 3" and "part II" in it count as
    * offices and budget structure (see parseQuery). */
@@ -44,8 +45,8 @@ export const emptySentence: SentenceState = {
   query: "",
 };
 
-/** True for an office key (`entity:<id>`); other budget keys belong to the
- * budget structure slot. */
+/** True for an office key (`entity:<id>`): the keys of the entity slot. The
+ * budget structure slot takes every budget key, entities included. */
 export const isOfficeKey = (key: string) => key.startsWith("entity:");
 
 /** The one Member States group. The four regional tags ("Member States in
@@ -490,13 +491,13 @@ export function budgetKeyShortLabel(tree: BudgetTree, key: string) {
 }
 
 /** The text of the office blank: "any entity", one readable label,
- * up to three short labels, or "5 offices". */
+ * up to three short labels, or "5 entities". */
 export function officeDisplay(tree: BudgetTree, offices: string[]) {
   if (!offices.length) return "any entity";
   if (offices.length === 1) return budgetKeyLabel(tree, offices[0]);
   if (offices.length <= 3)
     return offices.map((key) => budgetKeyShortLabel(tree, key)).join(", ");
-  return `${offices.length} offices`;
+  return `${offices.length} entities`;
 }
 
 /** The text of the budget blank: "any section", one readable label, up to
@@ -573,9 +574,9 @@ export function sentenceKeys({ topic = true }: { topic?: boolean } = {}) {
 
 /** Reads the sentence from query parameters. Unknown values are ignored
  * (`topicFromSlug` returns undefined for an unknown topic). With
- * `topic: false`, `about` is ignored. Budget keys go to their slot by
- * kind, whichever parameter holds them: older links put sections, parts
- * and subprogrammes in `by`, and they open under `under`. */
+ * `topic: false`, `about` is ignored. `by` holds entities, `under` the
+ * budget structure (entities in it included); older links put sections,
+ * parts and subprogrammes in `by`, and they open under `under`. */
 export function paramsToSentence(
   params: URLSearchParams,
   topicFromSlug: (slug: string) => string | undefined,
@@ -585,9 +586,10 @@ export function paramsToSentence(
   const who = params.get("for");
   const where = params.get("in");
   const about = params.get("about");
-  const keys = [
-    ...new Set([...params.getAll("by"), ...params.getAll("under")]),
-  ].filter(Boolean);
+  // `by`: entities; `under`: the budget structure, entities in it
+  // included. A budget key in `by` (an older link) reads as `under`.
+  const by = params.getAll("by").filter(Boolean);
+  const under = params.getAll("under").filter(Boolean);
   return {
     kind:
       show === "achieved"
@@ -604,8 +606,8 @@ export function paramsToSentence(
         : where === "none"
           ? unclassified
           : where,
-    offices: keys.filter(isOfficeKey),
-    budget: keys.filter((key) => !isOfficeKey(key)),
+    offices: [...new Set(by.filter(isOfficeKey))],
+    budget: [...new Set([...by.filter((key) => !isOfficeKey(key)), ...under])],
     query: params.get("q") ?? "",
   };
 }

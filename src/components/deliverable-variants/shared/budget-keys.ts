@@ -24,9 +24,10 @@ export function budgetKeys(
   ];
 }
 
-/** The office choice in the URL: `by`, repeated, a budget key each. An
- * old link with one bare office id (`by=dppa`) reads as `entity:dppa`;
- * office ids are lower case. */
+/** The entity choice in the URL: `by`, repeated, `entity:<id>` each (an
+ * older link may hold other budget keys here; the filter moves them to
+ * `under`). An old link with one bare office id (`by=dppa`) reads as
+ * `entity:dppa`; entity ids are lower case. */
 export function readOffices(params: URLSearchParams) {
   return [
     ...new Set(

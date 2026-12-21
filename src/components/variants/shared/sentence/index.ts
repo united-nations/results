@@ -27,5 +27,4 @@ export {
   ChooserFooter,
   OfficeChooser,
   type OfficeChoice,
-  type OfficeMode,
 } from "./OfficeChooser";
