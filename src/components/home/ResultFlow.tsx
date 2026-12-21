@@ -629,7 +629,7 @@ function Chart({ areas }: { areas: Area[] }) {
                 <span
                   className={`${card.featuredAction} ${styles.previewAction}`}
                 >
-                  See result <ArrowRight size={14} aria-hidden />
+                  Read more <ArrowRight size={14} aria-hidden />
                 </span>
               </a>
             ) : (

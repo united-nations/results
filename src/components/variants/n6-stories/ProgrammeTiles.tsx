@@ -72,7 +72,7 @@ export function ProgrammeTiles({
                   : showCounts
                     ? `See ${count.toLocaleString("en")} results`
                     : "See results"}
-                <ArrowRight aria-hidden size={18} />
+                <ArrowRight aria-hidden size={16} />
               </span>
             </button>
           </li>
