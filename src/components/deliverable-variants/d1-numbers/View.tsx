@@ -72,7 +72,8 @@ function NumericTile({
       <PlanMeter agg={agg} short />
       <span className="mt-auto flex flex-col gap-1.5 pt-1">
         <span className="text-[13px] text-muted-foreground">
-          {plural(reporters(type), "office")} · mostly {mostly(type, context)}
+          {plural(reporters(type), "entity", "entities")} · mostly{" "}
+          {mostly(type, context)}
         </span>
       </span>
     </button>
@@ -100,7 +101,7 @@ function TypeRow({ type, onOpen }: { type: OutputType; onOpen: () => void }) {
       <span className="text-end font-light whitespace-nowrap text-muted-foreground tabular-nums">
         {type.kind === "numeric" && type.agg.actualLines
           ? formatDisplay(type.agg.actual)
-          : plural(reporters(type), "office")}
+          : plural(reporters(type), "entity", "entities")}
       </span>
     </button>
   );
@@ -165,7 +166,7 @@ function SectionBlock({
         {(small.length > 0 || section.unsummed.length > 0) && (
           <div>
             <h3 className="mb-3 text-[15px] font-semibold">
-              Counted by one or two offices
+              Counted by one or two entities
             </h3>
             <ul className="grid gap-x-8 md:grid-cols-2">
               {small.map((type) => (
@@ -232,7 +233,7 @@ export default function View({ context, sections }: DeliverableViewProps) {
       {!outputSections.length && (
         <div className="flex flex-col items-start gap-4 py-16">
           <p className="text-2xl font-light text-muted-foreground">
-            Nothing matches. Try another office or topic.
+            Nothing matches. Try another entity or topic.
           </p>
           <SearchEverywhereButton query={filter.state.query} />
         </div>

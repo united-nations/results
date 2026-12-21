@@ -34,11 +34,18 @@ import {
   type OpenResult,
 } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
+import { resultTitles } from "../shared/card/describe";
+import { formatBudgetHeading } from "@/lib/budget-text";
 import { ReachPlaceProvider } from "../shared/card/reach-place";
 import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
-import { budgetPath, canonicalLevel, resultStep } from "./office-level";
+import {
+  budgetPath,
+  canonicalLevel,
+  resultStep,
+  unitDisplayName,
+} from "./office-level";
 import { chapterAbout } from "./landing";
 import { areaTopic, oldAreaAbout, type AreaRef } from "./area-filter";
 import { setPageCarry } from "@/components/site/page-carry";
@@ -333,6 +340,36 @@ export default function View(props: VariantProps) {
     const value = navRef.current;
     if (value && value.stack.length > 1) navigate(value.stack.slice(0, -1));
   }, [navigate]);
+  // Back names the panel it goes to (as on Open UN): its title.
+  const levelTitle = (level: BudgetLevel) => {
+    switch (level.kind) {
+      case "budget":
+        return "Browse by budget section";
+      case "section": {
+        const section = sectionMap.get(level.id);
+        if (!section) throw new Error(`No budget section ${level.id}`);
+        return section.name;
+      }
+      case "office": {
+        const unit = allUnits.find((entry) => entry.entity.id === level.entity);
+        if (!unit) throw new Error(`No office ${level.entity}`);
+        return unit.entity.name;
+      }
+      case "unit": {
+        const unit = unitByKey.get(level.key);
+        if (!unit) throw new Error(`No programme unit ${level.key}`);
+        return unitDisplayName(unit);
+      }
+      case "result": {
+        const result = resultById.get(level.id);
+        if (!result) throw new Error(`No result ${level.id}`);
+        // As the result panel prints its title.
+        return formatBudgetHeading(resultTitles(result).title);
+      }
+    }
+  };
+  const before = nav?.stack.at(-2);
+  const backTitle = before ? levelTitle(before.level) : undefined;
   // × and Escape: back to the page as it was before the panel.
   const close = useCallback(
     (then?: () => void) => navigate(null, { then }),
@@ -1181,6 +1218,7 @@ export default function View(props: VariantProps) {
                           onOpenResultId={openResultId}
                           onOpenProgramme={go}
                           onBack={nav.stack.length > 1 ? back : undefined}
+                          backLabel={backTitle}
                           open
                           onOpenChange={(next) => !next && close()}
                           onCloseAutoFocus={(event) => {
@@ -1221,6 +1259,7 @@ export default function View(props: VariantProps) {
                       }
                       onOpen={go}
                       onBack={back}
+                      backLabel={backTitle}
                       onClose={() => close()}
                       edition={edition}
                       budget={budget}

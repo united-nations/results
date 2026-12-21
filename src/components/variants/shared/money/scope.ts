@@ -21,7 +21,7 @@ export const moneyScope = {
   /** S-all: the sum of all budget sections (Home). */
   all: "All UN Secretariat expenditure in 2025 (programme budget, all funding sources; peacekeeping not included; ITC's Swiss francs converted at the rate of the budget document)",
   /** S-results: selectionMoney over all results (results views). */
-  results: "Expenditure of the offices with results in 2025",
+  results: "Expenditure of the entities with results in 2025",
   /** A filtered selection in the results views. */
   matching: "Expenditure of the programmes with matching results in 2025",
   /** UN System figures (organizations page, home UN System card). */
@@ -30,7 +30,7 @@ export const moneyScope = {
 
 /** Under an S-results total: what it leaves out. `all` is allSecretariatMoney. */
 export function resultsScopeNote(all: Money) {
-  return `Offices with no results in this budget are not included (all UN Secretariat expenditure: ${formatMoneyOn(all)}).`;
+  return `Entities with no results in this budget are not included (all UN Secretariat expenditure: ${formatMoneyOn(all)}).`;
 }
 
 /** On the UN Secretariat card of the UN System pages. */

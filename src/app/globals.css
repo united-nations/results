@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* The class names of the shared components (as on Open UN): node_modules
+   is not scanned by default, so a class that only they use (the 32 px
+   panel buttons, sm:size-8) was never built. */
+@source "../../node_modules/@un-eosg/ui/components";
 /* Do not scan the data folders for class names: they hold about 800 MB of
    JSON, which made one CSS pass use 1.45 GB and the build run out of memory. */
 @source not "../../data";

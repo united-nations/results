@@ -55,7 +55,7 @@ export function moneySplit(money: Money) {
 }
 
 /** Name of the money that no programme with results covers. */
-export const officeRestLabel = "Reported for the office as a whole";
+export const officeRestLabel = "Reported for the entity as a whole";
 
 /** Say this wherever peacekeeping is mentioned next to money. */
 export const peacekeepingNote =
@@ -63,7 +63,7 @@ export const peacekeepingNote =
 
 /** Say this where a filtered selection shows money. */
 export const filteredMoneyNote =
-  "Money of the programmes with matching results; where expenditure is reported only for a whole office, the whole office counts.";
+  "Money of the programmes with matching results; where expenditure is reported only for a whole entity, the whole entity counts.";
 
 const rate = chfBudgetRate();
 

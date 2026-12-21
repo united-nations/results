@@ -596,7 +596,7 @@ export function OfficeBars({
         shown={shown}
         total={units.length}
         page={pageSize}
-        noun="offices"
+        noun="entities"
         onMore={() => setShown(shown + pageSize * 2)}
         className="self-start"
       />
@@ -703,7 +703,7 @@ export function NarrativeRows({
         shown={shown}
         total={groups.length}
         page={pageSize}
-        noun="offices"
+        noun="entities"
         onMore={() => setShown(shown + pageSize * 2)}
         className="self-start"
       />

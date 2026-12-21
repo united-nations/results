@@ -1,6 +1,6 @@
 /**
  * Pure logic of the sentence filter ("Results about any area for anyone
- * anywhere by any office under any section"). No React here, so tests can run it with
+ * anywhere by any entity under any section"). No React here, so tests can run it with
  * `node --test` (see tests/sentence-filter.test.mjs).
  */
 import type { ExplorerOption, ExplorerResult } from "@/lib/result-explorer";
@@ -489,10 +489,10 @@ export function budgetKeyShortLabel(tree: BudgetTree, key: string) {
   return node.number;
 }
 
-/** The text of the office blank: "any office", one readable label,
+/** The text of the office blank: "any entity", one readable label,
  * up to three short labels, or "5 offices". */
 export function officeDisplay(tree: BudgetTree, offices: string[]) {
-  if (!offices.length) return "any office";
+  if (!offices.length) return "any entity";
   if (offices.length === 1) return budgetKeyLabel(tree, offices[0]);
   if (offices.length <= 3)
     return offices.map((key) => budgetKeyShortLabel(tree, key)).join(", ");

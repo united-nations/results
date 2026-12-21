@@ -7,8 +7,9 @@ import {
   PanelText,
 } from "@/components/look/PanelKit";
 import type { BudgetSectionText } from "@/lib/programme-budget";
-import { SourceCitation } from "../shared/card/SourceCitation";
-import { SourceText, sourceTextMark } from "../shared/card/SourceText";
+import { budgetDocumentHref } from "@/lib/budget-citation";
+import { BudgetSource } from "../shared/card/BudgetSource";
+import { SourceText } from "../shared/card/SourceText";
 
 /** The pointer the site shows for each kind of section-only source note:
  * a plain pointer to the printed paragraph (the citation and "Show
@@ -19,35 +20,34 @@ const noteLines: Record<string, (paragraph: string) => string> = {
   objective_printed_elsewhere: (paragraph) => `See para. ${paragraph}.`,
 };
 
-type SectionNote = BudgetSectionText["notes"][number];
-
-/** The citation of a section note: inline, or the mark beside the
- * heading when it is the only one. */
-function NoteCitation({
-  symbol,
-  note,
-  variant = "inline",
+/** The source link at the bottom of a section panel (owner, 21 Dec
+ * 2026: no info marks): the page of the section's first printed text
+ * (its objective note, else its strategy). Nothing for a section without
+ * texts of its own. */
+export function SectionSource({
+  section,
+  edition,
 }: {
-  symbol: string;
-  note: SectionNote;
-  variant?: "inline" | "mark";
+  section: string;
+  edition: number;
 }) {
-  return (
-    <SourceCitation
-      citation={{
-        symbol,
-        locator: `para. ${note.paragraph}`,
-        pages: [note.paragraphPage],
-      }}
-      original={[{ role: "paragraph", raw: note.raw }]}
-      variant={variant}
-      label={variant === "mark" ? "Source of the objective note" : "Source"}
-    />
+  // The same file as SectionTexts (the browser cache serves it again);
+  // its load state shows there.
+  const file = usePublicJson<Record<string, BudgetSectionText>>(
+    "/data/section-texts.json",
   );
+  const text = file.data?.[section];
+  if (!text) return null;
+  const href = text.notes[0]
+    ? budgetDocumentHref(text.symbol, text.notes[0].paragraphPage)
+    : text.strategy[0]?.source;
+  return href ? (
+    <BudgetSource href={href} edition={edition} of={`Section ${section}`} />
+  ) : null;
 }
 
 /** Objective note and strategy of a budget section that no office owns,
- * as the budget prints them (with citation and "Show original"), each an
+ * as the budget prints them (the one source link is SectionSource), each an
  * open panel section; a long text clips with "Read more" (r11). Nothing
  * for other sections. */
 export function SectionTexts({
@@ -95,40 +95,19 @@ export function SectionTexts({
   return (
     <>
       {text.notes.length > 0 && (
-        <PanelSection
-          question="What does it aim to achieve?"
-          source={
-            text.notes.length === 1 ? (
-              <NoteCitation
-                symbol={text.symbol}
-                note={text.notes[0]}
-                variant="mark"
-              />
-            ) : undefined
-          }
-        >
+        <PanelSection question="What does it aim to achieve?">
           <PanelText>
             {text.notes.map((note) => {
               const line = noteLines[note.kind];
               if (!line)
                 throw new Error(`Unknown section note kind ${note.kind}`);
-              return (
-                <p key={note.kind}>
-                  {line(note.paragraph)}
-                  {text.notes.length > 1 && (
-                    <NoteCitation symbol={text.symbol} note={note} />
-                  )}
-                </p>
-              );
+              return <p key={note.kind}>{line(note.paragraph)}</p>;
             })}
           </PanelText>
         </PanelSection>
       )}
       {text.strategy.length > 0 && (
-        <PanelSection
-          question="How does it work?"
-          source={sourceTextMark(strategyGroups, "Source of the strategy")}
-        >
+        <PanelSection question="How does it work?">
           <PanelReadMore
             length={strategyText.length}
             reveal={words.some((word) => strategyText.includes(word))}
@@ -139,7 +118,7 @@ export function SectionTexts({
                 query={query}
                 collapsible={false}
                 groups={strategyGroups}
-                cite={strategyGroups.length === 1 ? "none" : "inline"}
+                cite="none"
               />
             </PanelText>
           </PanelReadMore>

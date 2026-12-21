@@ -20,6 +20,10 @@ import { SourceCitation } from "../shared/card/SourceCitation";
 
 const path = "/data/evaluations.json";
 
+/** The evaluation sections of the side panels are hidden for now (owner,
+ * 21 Dec 2026: "too much; we have not really looked into that"). */
+export const evaluationsShown = false;
+
 function Item({ item }: { item: EvaluationItem }) {
   return (
     <li className="space-y-1">
@@ -250,7 +254,7 @@ export function SectionEvaluations({ section }: { section: string }) {
   if (!shared.length) return null;
   return (
     <PanelDisclosure
-      question="Which evaluations does the budget print for groups of offices?"
+      question="Which evaluations does the budget print for groups of entities?"
       hint={evaluationsHint(shared) || undefined}
     >
       <div className="space-y-6">
@@ -258,7 +262,7 @@ export function SectionEvaluations({ section }: { section: string }) {
           <Block
             key={block.id}
             block={block}
-            note={`Printed in ${block.symbol} for the offices of that budget document, not for one office.`}
+            note={`Printed in ${block.symbol} for the entities of that budget document, not for one entity.`}
           />
         ))}
       </div>

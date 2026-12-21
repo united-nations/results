@@ -502,7 +502,7 @@ export function OmniSearch() {
                 setExpanded(null);
                 setAllGroups(new Set());
               }}
-              placeholder="Search results, offices, deliverables, organizations…"
+              placeholder="Search results, entities, deliverables, organizations…"
               aria-label="Search"
               ref={input}
               className="text-base"
@@ -525,7 +525,7 @@ export function OmniSearch() {
             {core.status === "ready" && !query.trim() && (
               <div className="px-4 py-5 text-sm text-muted-foreground">
                 <p>
-                  Find a UN Secretariat result, an office or programme, a
+                  Find a UN Secretariat result, an entity or programme, a
                   deliverable, an organization, a country or region, or a
                   beneficiary group. From three characters, the search also
                   looks in the programme texts.

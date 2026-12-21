@@ -126,7 +126,7 @@ export type SentenceFilter = {
   /** The description to use inside a sentence: "all results about Peace
    * and Security by DPPA" (do not lower-case `description`: names). */
   phrase: string;
-  /** True when anything differs from "all results … any office". */
+  /** True when anything differs from "all results … any entity". */
   isSet: boolean;
   /** The text of each blank. */
   display: {

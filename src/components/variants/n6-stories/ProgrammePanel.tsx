@@ -16,14 +16,11 @@ import {
   PanelSection,
   PanelSections,
   PanelText,
-  SourceMark,
 } from "@/components/look/PanelKit";
 import {
-  moneySplit,
   MoneyFigure,
   officeOnlyPhrase,
   officeTotal,
-  peacekeepingNote,
   type Money as MoneyData,
 } from "../shared/money";
 import {
@@ -51,8 +48,13 @@ import { areaShortName, areaStyle, areaColor } from "@/components/look/area";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
 import { useEntityFile, unitContents } from "../shared/card/entity-file";
-import { SourceText, sourceTextMark } from "../shared/card/SourceText";
-import { OfficeEvaluations, OfficeEvaluationsPointer } from "./Evaluations";
+import { SourceText } from "../shared/card/SourceText";
+import { BudgetSource } from "../shared/card/BudgetSource";
+import {
+  OfficeEvaluations,
+  OfficeEvaluationsPointer,
+  evaluationsShown,
+} from "./Evaluations";
 import { programmeExpenditure } from "./programme-expenditure";
 import { sourceGroups, type SourceGroup } from "../shared/card/text";
 
@@ -129,12 +131,9 @@ function Facts({
   budget,
   mandates,
   unitMoney,
-  peacekeeping,
 }: {
   unit: ProgrammeUnit;
   unitMoney: MoneyData | null;
-  /** The chapter's headline names peacekeeping (not in this money). */
-  peacekeeping: boolean;
 } & Shared) {
   const funding = useFunding(unit, budget, mandates);
   const year = edition - 2;
@@ -168,13 +167,6 @@ function Facts({
   // A count of 0 is not shown: not all entities list their mandates in the
   // programme budget, so 0 does not mean "no mandates" (owner, 18 Dec 2026).
   const listed = funding.scopes.filter((scope) => scope.count > 0);
-  // The notes of the figure, behind one mark beside its label (V1 #15).
-  const notes = [
-    cooperation &&
-      `${acronym}'s component of budget section 23, Regular programme of technical cooperation (regular budget). It is not included in ${acronym}'s own expenditure below.`,
-    shown && `${moneySplit(shown)}.`,
-    peacekeeping && peacekeepingNote,
-  ].filter((note): note is string => Boolean(note));
   return (
     <div>
       <PanelFacts className={styles.programmeFacts}>
@@ -182,32 +174,22 @@ function Facts({
           <PanelFact
             label={
               forOffice
-                ? `Expenditure in ${year}, all sources, ${officeOnlyPhrase(entityNoun(unit.entity))} (${acronym})`
+                ? `Expenditure in ${year}, ${officeOnlyPhrase(entityNoun(unit.entity))} (${acronym})`
                 : cooperation
                   ? `Expenditure in ${year}, ${technicalCooperationLabel.long}`
-                  : `Expenditure in ${year}, all sources`
+                  : `Expenditure in ${year}`
             }
             value={<MoneyFigure money={shown} />}
-            source={
-              notes.length > 0 ? (
-                <SourceMark label="About this figure">
-                  {notes.map((note) => (
-                    <span key={note} className="block">
-                      {note}
-                    </span>
-                  ))}
-                </SourceMark>
-              ) : undefined
-            }
-            // The expenditure view of Open UN shows the same "2025
-            // expenditure" figures (C5).
+            // No breakdown here: the figure links to Open UN, which shows
+            // it by funding source (owner, 21 Dec 2026). The expenditure
+            // view of Open UN shows the same "2025 expenditure" (C5).
             href={funding.link.href}
             site={openSiteName}
           />
         )}
         {cooperation && whole && (
           <PanelFact
-            label={`Expenditure in ${year}, all sources, ${acronym} without its budget section 23 component`}
+            label={`Expenditure in ${year}, ${acronym} without its budget section 23 component`}
             value={<MoneyFigure money={whole} />}
           />
         )}
@@ -308,11 +290,51 @@ function LongText({
           groups={groups}
           query={query}
           collapsible={false}
-          cite={groups.length === 1 ? "none" : "inline"}
+          cite="none"
         />
       </PanelText>
     </PanelReadMore>
   );
+}
+
+/** The office's "Mandates and background" as printed, one group per
+ * part. */
+function backgroundGroups(entity: BudgetEntity): SourceGroup[] {
+  return (entity.mandatesAndBackground ?? []).map((part) => ({
+    title: null,
+    paragraphs: [part.text],
+    source: part.source,
+    symbol: part.symbol,
+    origin: part.blocks,
+  }));
+}
+
+/** The objective and the strategy of a unit (or of an office), in the
+ * order the panel shows them. */
+function aimsGroups(contents: ReturnType<typeof unitContents>) {
+  return [
+    ...sourceGroups(contents, "objectives"),
+    ...sourceGroups(contents, "strategy"),
+  ];
+}
+
+/** The source link at the bottom of an office panel: the page where its
+ * first shown budget text starts ("Mandates and background", else its
+ * objective). Nothing when the panel shows no budget text. */
+export function OfficeSource({
+  entity,
+  edition,
+}: {
+  entity: BudgetEntity;
+  edition: number;
+}) {
+  const first = [
+    ...backgroundGroups(entity),
+    ...aimsGroups(unitContents(entity)),
+  ][0];
+  return first ? (
+    <BudgetSource href={first.source} edition={edition} of={entity.id} />
+  ) : null;
 }
 
 /** "What does it do?": the office's "Mandates and background" as printed
@@ -326,21 +348,10 @@ export function OfficeBackground({
   entity: BudgetEntity;
   query?: string | null;
 }) {
-  const groups: SourceGroup[] = (entity.mandatesAndBackground ?? []).map(
-    (part) => ({
-      title: null,
-      paragraphs: [part.text],
-      source: part.source,
-      symbol: part.symbol,
-      origin: part.blocks,
-    }),
-  );
+  const groups = backgroundGroups(entity);
   if (!groups.length) return null;
   return (
-    <PanelSection
-      question="What does it do?"
-      source={sourceTextMark(groups, "Source of the mandates and background")}
-    >
+    <PanelSection question="What does it do?">
       <LongText groups={groups} query={query} />
     </PanelSection>
   );
@@ -358,16 +369,10 @@ function Aims({
   query?: string | null;
   question?: string;
 }) {
-  const groups = [
-    ...sourceGroups(contents, "objectives"),
-    ...sourceGroups(contents, "strategy"),
-  ];
+  const groups = aimsGroups(contents);
   if (!groups.length) return null;
   return (
-    <PanelSection
-      question={question}
-      source={sourceTextMark(groups, "Source of the objective and strategy")}
-    >
+    <PanelSection question={question}>
       <LongText groups={groups} query={query} />
     </PanelSection>
   );
@@ -405,8 +410,6 @@ type ProgrammePanelProps = {
   trail?: ReactNode;
   returnFocus?: ReturnFocus;
   unitMoney: MoneyData | null;
-  /** The chapter's headline names peacekeeping (said beside the money). */
-  peacekeeping?: boolean;
   /** Opens the office panel of this unit's office ("Who runs it?"). Absent
    * when the unit is the office itself (an office without subprogrammes):
    * its panel then holds the office texts and evaluations. */
@@ -436,11 +439,10 @@ function ProgrammePanelBody({
   matched,
   onClose,
   onBack,
-  backLabel = "Back",
+  backLabel,
   trail,
   returnFocus,
   unitMoney,
-  peacekeeping = false,
   onOpenOffice,
   share,
   edition,
@@ -462,6 +464,12 @@ function ProgrammePanelBody({
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
   const isOffice = !onOpenOffice;
+  // The one source link (owner, 21 Dec 2026): the page where the first
+  // budget text of the panel starts.
+  const sourceGroup = [
+    ...(isOffice && file.entity ? backgroundGroups(file.entity) : []),
+    ...aimsGroups(contents),
+  ][0];
   return (
     <Drawer
       programme
@@ -493,7 +501,6 @@ function ProgrammePanelBody({
           {!file.entity && <TextState {...file} />}
           <Facts
             unitMoney={unitMoney}
-            peacekeeping={peacekeeping}
             unit={unit}
             edition={edition}
             budget={budget}
@@ -550,7 +557,7 @@ function ProgrammePanelBody({
               </PanelLinks>
             </PanelSection>
           )}
-          {onOpenOffice ? (
+          {!evaluationsShown ? null : onOpenOffice ? (
             <OfficeEvaluationsPointer
               key={`evaluations-${unit.entity.id}`}
               entityId={unit.entity.id}
@@ -565,6 +572,13 @@ function ProgrammePanelBody({
             />
           )}
         </PanelSections>
+        {sourceGroup && (
+          <BudgetSource
+            href={sourceGroup.source}
+            edition={edition}
+            of={unit.key}
+          />
+        )}
       </div>
     </Drawer>
   );

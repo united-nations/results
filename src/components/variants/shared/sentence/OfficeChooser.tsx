@@ -27,7 +27,7 @@ export type OfficeChoice = {
   group?: string;
 };
 
-/** Body of the "by any office" popover of a filter: the list of offices,
+/** Body of the "by any entity" popover of a filter: the list of offices,
  * with a search, several choices. With `budgetTree` (deliverables), a pill
  * toggle switches to the budget structure, one search for both. Without it
  * (results, which have their own "under any section" slot), offices only. */
@@ -45,7 +45,7 @@ export function OfficeChooser({
   /** Chosen keys ("entity:<id>"; with `budgetTree` also "section:3", …). */
   selected: string[];
   offices: OfficeChoice[];
-  /** Count of "Any office". */
+  /** Count of "Any entity". */
   total: number;
   /** The budget structure as a second mode; leave out for offices only. */
   budgetTree?: BudgetTree;
@@ -101,7 +101,7 @@ export function OfficeChooser({
             >
               {(
                 [
-                  ["offices", "Offices", Building2],
+                  ["offices", "Entities", Building2],
                   ["budget", "Budget structure", ListTree],
                 ] as const
               ).map(([value, label, Icon]) => (
@@ -134,7 +134,7 @@ export function OfficeChooser({
         value={term}
         onChange={setTerm}
         label={
-          mode === "offices" ? "Search offices" : "Search the budget structure"
+          mode === "offices" ? "Search entities" : "Search the budget structure"
         }
         onEnter={() => {
           // Enter chooses the only (or first) match.
@@ -148,13 +148,13 @@ export function OfficeChooser({
         placeholder={
           mode === "offices"
             ? "Search an acronym or a name"
-            : "Search a part, section, office or programme"
+            : "Search a part, section, entity or programme"
         }
       />
       {mode === "offices" ? (
         <div
           role="listbox"
-          aria-label="Offices"
+          aria-label="Entities"
           aria-multiselectable
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
           onKeyDown={(event) => moveFocus(event)}
@@ -164,7 +164,7 @@ export function OfficeChooser({
               selected={chosen === 0}
               count={total}
               onSelect={() => onToggle(null)}
-              label="Any office"
+              label="Any entity"
             />
           )}
           {visible.map((office, index) => (

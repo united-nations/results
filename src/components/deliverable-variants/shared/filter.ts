@@ -406,7 +406,7 @@ export function useDeliverableFilter(
         officeLabel(a).localeCompare(officeLabel(b)),
     );
     const office: ChoiceOption[] = [
-      { value: null, label: "any office", count: byOffice.length },
+      { value: null, label: "any entity", count: byOffice.length },
     ];
     let lastArea = "";
     for (const item of officeList) {

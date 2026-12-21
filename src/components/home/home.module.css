@@ -800,9 +800,10 @@
   .graphic {
     display: none;
   }
+  /* At the start of the page column, as the sections under it (not
+     centred in it: owner, 21 Dec 2026). */
   .introduction {
     max-width: 38rem;
-    margin: auto;
     width: 100%;
   }
   .flow .heroMosaic {

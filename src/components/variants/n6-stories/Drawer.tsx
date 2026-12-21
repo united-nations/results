@@ -53,7 +53,7 @@ export function Drawer({
   photo?: PriorityAreaPhoto | null;
   /** The button that opened the panel; focus goes back to it. */
   returnFocus?: ReturnFocus;
-  /** "Back" to the panel before: a round button beside share and close. */
+  /** Back to the panel before: a link at the start of the control row. */
   onBack?: () => void;
   backLabel?: string;
   /** A path of links above the content (budget levels). */
@@ -78,9 +78,7 @@ export function Drawer({
       )}
       overlayClassName={cn(programme && panelStyles.resultOverlay, offset)}
       beforeTitle={programme && nav}
-      back={
-        onBack ? { label: backLabel ?? "Back", onClick: onBack } : undefined
-      }
+      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
       open={open}
       onOpenChange={(next) => !next && onClose()}
       onCloseAutoFocus={(event) => {

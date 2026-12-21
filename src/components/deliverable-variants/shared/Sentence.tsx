@@ -36,7 +36,7 @@ const blankWords: Record<BlankId, string> = {
 const blankNames: Record<BlankId, string> = {
   kind: "What",
   type: "Type of deliverable",
-  office: "Office",
+  office: "Entity",
   area: "Topic",
 };
 

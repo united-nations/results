@@ -621,9 +621,14 @@ export function FigureSummary({
   query,
   source,
   domain,
+  numbered = true,
 }: {
   figure: Figure;
   edition: number;
+  /** False: the label and the chart only, no display number (the other
+   * series of a figure in the result panel: one display number per
+   * panel; the chart names each value, 2025 too). */
+  numbered?: boolean;
   /** The top of a shared value scale (the series of one printed figure
    * in the result panel; see FigureChart). */
   domain?: number;
@@ -695,7 +700,7 @@ export function FigureSummary({
         className={styles.figureHead}
         data-target-only={figure.valueType === "planned" || undefined}
       >
-        {figure.valueType === "planned" ? (
+        {!numbered ? null : figure.valueType === "planned" ? (
           // Only a target exists: say so before the number and set the
           // number lighter, so it never reads as an achieved value.
           <span className={styles.targetLine}>

@@ -208,8 +208,6 @@ const numberWords: Record<string, number> = {
   twelve: 12,
 };
 
-const unitLineAxisUnclear = new Set(["Figure 15.IV", "Figure 23.IV"]);
-
 /** The largest ratio between the highest values of two series that the
  * result panel still draws on one scale (figureSeriesHighlights). */
 const maxScaleRatio = 10;
@@ -644,16 +642,6 @@ function figureHighlight(
 ): ResultHighlight | undefined {
   const stated = statedNumbers(result.narrative);
   for (const figure of result.figures) {
-    // One unit line over a chart with two value axes: the page does not
-    // say which axis it belongs to (R4, reviewed by eye). Fig. 15.IV and
-    // 23.IV print "(Millions)" over "Land tenure" (left axis, 364–460) and
-    // "Basic services" (right axis, 2.2–3.46), and the narrative states
-    // neither series (nor the chart in the Word file, whose two axes have
-    // no unit; checked 21 Dec 2026). No card fact from these figures:
-    // "444 million" and "2.76 million" would both be guesses. The panel
-    // draws each series without a unit, with a note on the unit line
-    // (figureSeriesHighlights).
-    if (unitLineAxisUnclear.has(figure.label)) continue;
     const series = figureTimeSeries(figure, reportedThrough, 1);
     if (!series) continue;
     const title = [figure.title, figure.subtitle].join(" ");
@@ -1197,11 +1185,9 @@ export function resultHighlight(
 }
 
 /** Why a printed figure shows as a table in the result panel, not as
- * charts: its categories are not years ("categories"), the printed unit
- * line could belong to either axis (no table: see `unitNote`), a series
- * gives one
- * year twice ("repeated year"), or a point says neither actual nor planned
- * ("unlabelled points"). The table holds every printed value. */
+ * charts: its categories are not years ("categories"), a series gives
+ * one year twice ("repeated year"), or a point says neither actual nor
+ * planned ("unlabelled points"). The table holds every printed value. */
 export type FigureTableReason =
   "categories" | "repeated year" | "unlabelled points";
 
@@ -1227,9 +1213,6 @@ export type FigureSeriesView =
       /** The top of a shared value scale, when all groups have one unit
        * and one value axis (else each chart has its own scale). */
       domain?: number;
-      /** The printed unit line fits either value axis (Fig. 15.IV, 23.IV):
-       * each series is drawn without a unit, and this note says so. */
-      unitNote?: string;
     }
   | { kind: "table"; reason: FigureTableReason };
 
@@ -1255,13 +1238,6 @@ export function figureSeriesHighlights(
       );
     return { kind: "table", reason };
   };
-  // One unit line for two value axes: no unit on either series (a guess
-  // either way), and a note that quotes the line.
-  const unclear = unitLineAxisUnclear.has(figure.label);
-  const drawn = unclear ? { ...figure, unit: undefined } : figure;
-  const unitNote = unclear
-    ? `The budget prints one unit line, ${figure.unit}, over a chart that draws these series on two axes, and does not say which series it applies to. The values are shown as printed, without a unit.`
-    : undefined;
   const series = figureTimeSeries(figure, reportedThrough, 1);
   if (!series) return table("categories");
   if (
@@ -1294,7 +1270,7 @@ export function figureSeriesHighlights(
             actual: unique(group.actual) ?? [],
             planned: unique(group.planned) ?? [],
           };
-    const made = groupHighlight(result, drawn, series, groups, group, points);
+    const made = groupHighlight(result, figure, series, groups, group, points);
     if (!made)
       throw new Error(`${figure.label}: a series group without a point`);
     const highlight = largerScale(made);
@@ -1339,7 +1315,6 @@ export function figureSeriesHighlights(
     kind: "series",
     entries,
     ...(domain ? { domain } : {}),
-    ...(unitNote ? { unitNote } : {}),
   };
 }
 

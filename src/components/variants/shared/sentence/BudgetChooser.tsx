@@ -21,7 +21,7 @@ const openKinds: readonly BudgetNodeKind[] = ["part"];
 /** Body of the "under any section" popover of the results filter: the
  * budget structure open at Part › Section, subprogrammes below their
  * office. Offices are only steps on the way here (they have their own
- * "by any office" slot). One search, several choices. */
+ * "by any entity" slot). One search, several choices. */
 export function BudgetChooser({
   selected,
   tree,

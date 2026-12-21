@@ -39,12 +39,17 @@ import {
   type BudgetSectionNode,
   type Story,
 } from "./model";
-import { OfficeEvaluations, SectionEvaluations } from "./Evaluations";
-import { SectionTexts } from "./SectionTexts";
+import {
+  OfficeEvaluations,
+  SectionEvaluations,
+  evaluationsShown,
+} from "./Evaluations";
+import { SectionSource, SectionTexts } from "./SectionTexts";
 import {
   MandatesFact,
   OfficeAims,
   OfficeBackground,
+  OfficeSource,
   ProgrammePanel,
   TextState,
   mandateCount,
@@ -92,17 +97,31 @@ export function Trail({
           const text = (
             <>
               <span
-                className={step.full ? "block" : "block max-w-[14rem] truncate"}
+                className={
+                  step.full
+                    ? undefined
+                    : "inline-block max-w-[14rem] truncate align-bottom"
+                }
               >
                 {step.label}
               </span>
               {named && <span className="sr-only">: {step.title}</span>}
+              {/* Inside the step (owner, 21 Dec 2026): a button lays out
+                  as a box, so a chevron after it would stand beside the
+                  middle of a step that wraps; here it follows the last
+                  word. */}
+              {index < steps.length - 1 && (
+                <ChevronRight
+                  aria-hidden="true"
+                  className="ms-1.5 inline size-3.5 align-[-0.125em] text-foreground/40"
+                />
+              )}
             </>
           );
           const level = step.level;
           const open = level ? () => onStep(level) : null;
           return (
-            <li key={index} className="inline-flex max-w-full items-center">
+            <li key={index} className="max-w-full">
               {open ? (
                 <button
                   type="button"
@@ -123,12 +142,6 @@ export function Trail({
                 >
                   {text}
                 </span>
-              )}
-              {index < steps.length - 1 && (
-                <ChevronRight
-                  aria-hidden="true"
-                  className="ms-1.5 size-3.5 shrink-0 text-foreground/40"
-                />
               )}
             </li>
           );
@@ -203,10 +216,18 @@ function RowList({ children }: { children: ReactNode }) {
 
 /** The body of a budget panel: the question sections of the programme
  * panel, in its one vertical rhythm (no rules between them). */
-function BudgetBody({ children }: { children: ReactNode }) {
+function BudgetBody({
+  children,
+  source,
+}: {
+  children: ReactNode;
+  /** The one source link of the panel, under the sections. */
+  source?: ReactNode;
+}) {
   return (
     <div className={styles.body}>
       <PanelSections className={styles.sections}>{children}</PanelSections>
+      {source && <div className={styles.source}>{source}</div>}
     </div>
   );
 }
@@ -316,6 +337,7 @@ function SectionLevelBody({
   budget,
   mandates,
   year,
+  edition,
   query,
   onOpen,
 }: {
@@ -323,6 +345,8 @@ function SectionLevelBody({
   budget: Shared["budget"];
   mandates: Shared["mandates"];
   year: number;
+  /** The budget edition (the source link). */
+  edition: number;
   /** The free-text search: its words are marked in the budget texts. */
   query?: string | null;
   onOpen: (level: BudgetLevel) => void;
@@ -344,12 +368,14 @@ function SectionLevelBody({
   // A count of 0 is not shown (see ProgrammePanel Facts).
   const listed = scopes.filter((scope) => scope.count > 0);
   return (
-    <BudgetBody>
+    <BudgetBody
+      source={<SectionSource section={section.number} edition={edition} />}
+    >
       {(money || single) && (
         <PanelFacts>
           {money && (
             <PanelFact
-              label={`Expenditure in ${year}, all sources`}
+              label={`Expenditure in ${year}`}
               value={<MoneyFigure money={money} />}
               href={link.href}
               site={openSiteName}
@@ -364,8 +390,8 @@ function SectionLevelBody({
       <PanelSection
         question={
           programmes
-            ? "Which offices and subprogrammes does it cover?"
-            : "Which offices does it cover?"
+            ? "Which entities and subprogrammes does it cover?"
+            : "Which entities does it cover?"
         }
       >
         {section.offices.map((office) => {
@@ -427,7 +453,7 @@ function SectionLevelBody({
           </PanelLinks>
         </PanelSection>
       )}
-      <SectionEvaluations section={section.number} />
+      {evaluationsShown && <SectionEvaluations section={section.number} />}
     </BudgetBody>
   );
 }
@@ -442,6 +468,7 @@ function OfficeLevelBody({
   budget,
   mandates,
   year,
+  edition,
   query,
   onOpen,
 }: {
@@ -450,6 +477,8 @@ function OfficeLevelBody({
   budget: Shared["budget"];
   mandates: Shared["mandates"];
   year: number;
+  /** The budget edition (the source link). */
+  edition: number;
   query?: string | null;
   onOpen: (level: BudgetLevel) => void;
 }) {
@@ -472,13 +501,17 @@ function OfficeLevelBody({
   );
   const name = entityLabel(office.entity);
   return (
-    <BudgetBody>
+    <BudgetBody
+      source={
+        file.entity && <OfficeSource entity={file.entity} edition={edition} />
+      }
+    >
       {!file.entity && <TextState {...file} />}
       {(money || scope) && (
         <PanelFacts>
           {money && (
             <PanelFact
-              label={`Expenditure in ${year}, all sources`}
+              label={`Expenditure in ${year}`}
               value={<MoneyFigure money={money} />}
               href={link.href}
               site={openSiteName}
@@ -506,11 +539,13 @@ function OfficeLevelBody({
           query={query}
         />
       )}
-      <OfficeEvaluations
-        key={`evaluations-${office.entity.id}`}
-        entityId={office.entity.id}
-        noun={entityNoun(office.entity)}
-      />
+      {evaluationsShown && (
+        <OfficeEvaluations
+          key={`evaluations-${office.entity.id}`}
+          entityId={office.entity.id}
+          noun={entityNoun(office.entity)}
+        />
+      )}
     </BudgetBody>
   );
 }
@@ -528,6 +563,7 @@ export function BudgetPanel({
   returnFocus,
   onOpen,
   onBack,
+  backLabel,
   onClose,
   edition,
   budget,
@@ -546,6 +582,8 @@ export function BudgetPanel({
   returnFocus: ReturnFocus;
   onOpen: (level: BudgetLevel) => void;
   onBack: () => void;
+  /** The title of the panel Back goes to. */
+  backLabel?: string;
   onClose: () => void;
   /** The free-text search: its words are marked on the result cards. */
   query?: string | null;
@@ -601,7 +639,7 @@ export function BudgetPanel({
           />
         }
         onBack={back}
-        backLabel="Back"
+        backLabel={backLabel}
         returnFocus={returnFocus}
         onClose={onClose}
         edition={edition}
@@ -642,6 +680,7 @@ export function BudgetPanel({
         mandates={mandates}
         query={query}
         year={year}
+        edition={edition}
         onOpen={onOpen}
       />
     );
@@ -651,7 +690,7 @@ export function BudgetPanel({
         open
         onClose={onClose}
         onBack={back}
-        backLabel="Back"
+        backLabel={backLabel}
         trail={
           <Trail
             label="Budget path"
@@ -707,7 +746,7 @@ export function BudgetPanel({
         open
         onClose={onClose}
         onBack={back}
-        backLabel="Back"
+        backLabel={backLabel}
         trail={
           <Trail
             label="Budget path"
@@ -729,6 +768,7 @@ export function BudgetPanel({
           budget={budget}
           mandates={mandates}
           year={year}
+          edition={edition}
           query={query}
           onOpen={onOpen}
         />
@@ -745,7 +785,7 @@ export function BudgetPanel({
       open
       onClose={onClose}
       onBack={back}
-      backLabel="Back"
+      backLabel={backLabel}
       returnFocus={returnFocus}
       level="Programme budget"
       share={copyLink("Copy link to the budget sections")}

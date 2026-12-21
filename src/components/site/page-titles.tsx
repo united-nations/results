@@ -26,7 +26,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the UN Secretariat achieve, and for whom?",
     lead: (
       <>
-        Results are changes that UN Secretariat offices help bring about, as
+        Results are changes that UN Secretariat entities help bring about, as
         reported in the{" "}
         <SourceLink href={programmeBudgetUrl}>
           proposed programme budget
@@ -40,7 +40,7 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What does the UN Secretariat produce?",
     lead: (
       <>
-        Results are the changes that offices help bring about. Deliverables are
+        Results are the changes that entities help bring about. Deliverables are
         the work that helps get there: meetings, reports, training and advice,
         from the{" "}
         <SourceLink href={programmeBudgetUrl}>

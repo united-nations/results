@@ -231,21 +231,18 @@ test("evaluations: the pinned file, every block placed, Section 35 skipped", asy
   assert.equal(E.withoutHeadingNumber("IV.\tEthics Office"), "Ethics Office");
 });
 
-test("Fig. 15.IV and 23.IV: no main number on the card; the chart has both series", async () => {
+test("Fig. 15.IV and 23.IV: the unit line as printed, for both series", async () => {
   const H = await moduleAt("src/lib/result-highlight.ts");
   const T = await moduleAt("src/lib/budget-time-series.ts");
   for (const label of ["Figure 15.IV", "Figure 23.IV"]) {
     const { kind, result } = records.find(({ result }) =>
       result.figures.some((figure) => figure.label === label),
     );
-    assert.notEqual(
-      H.resultHighlight(result, kind, ppb.edition)?.kind,
-      "figure",
-      label,
-    );
+    const card = H.resultHighlight(result, kind, ppb.edition);
+    assert.equal(card.kind, "figure", label);
+    assert.equal(card.scale, "million", label);
     const figure = result.figures.find((entry) => entry.label === label);
     const series = T.figureTimeSeries(figure, ppb.edition - 2);
-    // The panel draws one chart with both series, a scale per printed axis.
     assert.deepEqual(
       series.map((entry) => [entry.name, entry.axis]),
       [
@@ -255,18 +252,24 @@ test("Fig. 15.IV and 23.IV: no main number on the card; the chart has both serie
       label,
     );
     assert.ok(T.twoAxes(series), label);
-    // The panel: two charts, each as printed and with no unit (the one
-    // unit line fits either axis), on its own scale, and a note.
-    const view = H.figureSeriesHighlights(result, figure, ppb.edition - 2);
+    // The panel: a chart each, on its own scale (two axes), in millions.
+    const view = H.figureSeriesHighlights(
+      result,
+      figure,
+      ppb.edition - 2,
+      card,
+    );
     assert.equal(view.kind, "series", label);
-    assert.equal(view.entries.length, 2, label);
     assert.equal(view.domain, undefined, label);
-    assert.match(view.unitNote, /\(Millions\)/, label);
-    for (const entry of view.entries)
-      assert.equal(entry.highlight.scale, undefined, `${label} ${entry.name}`);
     assert.deepEqual(
-      view.entries.map((entry) => entry.highlight.actual.at(-1).value),
-      [444, 2.76],
+      view.entries.map((entry) => [
+        entry.highlight.scale,
+        entry.highlight.actual.at(-1).value,
+      ]),
+      [
+        ["million", 444],
+        ["million", 2.76],
+      ],
       label,
     );
   }

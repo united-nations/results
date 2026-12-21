@@ -56,6 +56,7 @@ import { highlightParts, relatedResults } from "./text";
 import { WorldDots } from "./WorldDots";
 import { resultWhere } from "./world";
 import { resultShareUrl } from "./share";
+import { BudgetSource } from "./BudgetSource";
 import styles from "./card.module.css";
 
 /** The budget record of the result (narrative, measures, figures), loaded
@@ -137,7 +138,7 @@ function Narrative({ text, query }: { text: string; query?: string | null }) {
               ))}
             </ul>
           ) : block.kind === "heading" ? (
-            <p key={index} className="font-semibold text-foreground">
+            <p key={index} className={styles.proseHeading}>
               <Highlight text={formatBudgetHeading(block.text)} query={query} />
             </p>
           ) : (
@@ -317,9 +318,22 @@ function HighlightNotes({
   return (
     <div className={styles.panelSmall}>
       {notes.split(" | ").map((note) => (
-        <p key={note}>{note}</p>
+        <NoteText key={note} note={note} />
       ))}
     </div>
+  );
+}
+
+/** One printed note. A footnote ("a The methodology …", its letter
+ * marks a word of the figure's title) reads as one: "Footnote a" before
+ * its text (owner, 21 Dec 2026). */
+function NoteText({ note }: { note: string }) {
+  const footnote = /^([a-z])\s+([\s\S]+)$/.exec(note);
+  if (!footnote) return <p>{note}</p>;
+  return (
+    <p>
+      <span className="font-medium">Footnote {footnote[1]}:</span> {footnote[2]}
+    </p>
   );
 }
 
@@ -503,7 +517,7 @@ function Notes({ notes }: { notes?: string }) {
   return (
     <div className={styles.figureNotes}>
       {notes.split(" | ").map((note) => (
-        <p key={note}>{note}</p>
+        <NoteText key={note} note={note} />
       ))}
     </div>
   );
@@ -549,6 +563,7 @@ function SeriesFigures({
           }
           edition={edition}
           detail
+          numbered={false}
           domain={domain}
           query={query}
         />
@@ -560,8 +575,7 @@ function SeriesFigures({
 /** "Over the years" (E1, E2): every printed figure and table of the
  * result that the key value does not show. A figure: each series group
  * in the design of the key figure (SeriesFigures); a figure whose
- * categories are not years as a plain table under what it measures (a
- * unit line that fits either axis: charts with `unitNote`). A table: its rows year by year,
+ * categories are not years as a plain table under what it measures. A table: its rows year by year,
  * every year. The printed notes under each, unless they show with the
  * key value. */
 function Details({
@@ -594,19 +608,12 @@ function Details({
               />
             </>
           ) : (
-            <>
-              <SeriesFigures
-                entries={entries}
-                domain={view.domain}
-                edition={edition}
-                query={query}
-              />
-              {view.unitNote && (
-                <div role="note" className={styles.figureNotes}>
-                  <p>{view.unitNote}</p>
-                </div>
-              )}
-            </>
+            <SeriesFigures
+              entries={entries}
+              domain={view.domain}
+              edition={edition}
+              query={query}
+            />
           )}
           {figure.label !== keySource && <Notes notes={figure.notes} />}
         </section>
@@ -683,40 +690,6 @@ function ResultText({
   );
 }
 
-/** The one source of the result panel (owner, 21 Dec 2026: no source
- * mark per section): a link to the page of the budget document that
- * holds the result, and under it the document symbol and the page. The
- * symbol and the page come from the link (documents.un.org `s=` and
- * `#page=`); a link without them throws. */
-function ResultSource({
-  result,
-  edition,
-}: {
-  result: ExplorerResult;
-  edition: number;
-}) {
-  const href = result.reference.source;
-  const url = new URL(href);
-  const symbol = url.searchParams.get("s");
-  const page = /^#page=(\d+)$/.exec(url.hash)?.[1];
-  if (!symbol || !page)
-    throw new Error(
-      `No symbol and page in the source of ${result.id}: ${href}`,
-    );
-  return (
-    <div className={styles.resultSource}>
-      <PanelSourceLink
-        href={href}
-        label={`Read the original in the proposed programme budget for ${edition}`}
-        srName={`Read the original in the proposed programme budget for ${edition}, ${symbol}, page ${page}`}
-      />
-      <p>
-        {symbol}, page {page}
-      </p>
-    </div>
-  );
-}
-
 /** The result in the side panel. Header (solid area colour, as the
  * programme panel): the budget path (`trail`), the area, the title, then
  * the programme line where there is no path (C3) and the status.
@@ -744,6 +717,7 @@ export function ResultDetailPanel({
   onOpenResultId,
   onOpenProgramme,
   onBack,
+  backLabel,
 }: {
   result: ExplorerResult;
   context: SecretariatContext;
@@ -770,8 +744,10 @@ export function ResultDetailPanel({
   /** Opens the programme of the result in the side panel: called with
    * its programme unit (the key of programmeUnitKey). */
   onOpenProgramme?: (level: { kind: "unit"; key: string }) => void;
-  /** Back to the panel before (a round button beside share and close). */
+  /** Back to the panel before: a link at the start of the control row. */
   onBack?: () => void;
+  /** The title of the panel Back goes to. */
+  backLabel?: string;
 }) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
@@ -847,13 +823,7 @@ export function ResultDetailPanel({
       handover={handover}
       className={`${panelStyles.resultShell} ${panelStyles.programmeShell} ${offset}`}
       overlayClassName={`${panelStyles.resultOverlay} ${offset}`}
-      beforeTitle={
-        trail && (
-          <div className={`${styles.panelTrail} ${styles.resultTrail}`}>
-            {trail}
-          </div>
-        )
-      }
+      beforeTitle={trail && <div className={styles.panelTrail}>{trail}</div>}
       dot={false}
       color={areaColor(result.priority, context)}
       style={areaStyle(result.priority, context)}
@@ -864,7 +834,7 @@ export function ResultDetailPanel({
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />
       }
       closeLabel="Close result"
-      back={onBack ? { label: "Back", onClick: onBack } : undefined}
+      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
       share={{
         label: "Copy link to this result",
         url: () => resultShareUrl(result.id, window.location),
@@ -1048,7 +1018,11 @@ export function ResultDetailPanel({
             />
           )}
         </PanelSections>
-        <ResultSource result={result} edition={edition} />
+        <BudgetSource
+          href={result.reference.source}
+          edition={edition}
+          of={result.id}
+        />
       </div>
     </SidePanel>
   );

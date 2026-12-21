@@ -69,7 +69,7 @@ export function HomeHero({ data }: { data: HomeData }) {
             >
               {heading}
               <p>
-                Explore what UN Secretariat offices achieved in{" "}
+                Explore what UN Secretariat entities achieved in{" "}
                 {data.reportedYear}, and what they produced to get there.
               </p>
               <ul className={styles.actions}>
@@ -77,12 +77,12 @@ export function HomeHero({ data }: { data: HomeData }) {
                   primary
                   href={priorityAreas}
                   title="Explore all results"
-                  text="The changes that offices help bring about"
+                  text="The changes that entities help bring about"
                 />
                 <HomeEntry
                   href="/secretariat/deliverables/"
                   title="Explore deliverables"
-                  text="What offices produce: meetings, reports, training and advice"
+                  text="What entities produce: meetings, reports, training and advice"
                 />
               </ul>
               {/* The Annual Report: an entry of its own, outlined and with
@@ -154,7 +154,7 @@ export function HomeHero({ data }: { data: HomeData }) {
               <HomeEntry
                 href="/secretariat/deliverables/"
                 title="Explore the deliverables"
-                text="What each office produces, year by year"
+                text="What each entity produces, year by year"
               />
             </ul>
           </div>

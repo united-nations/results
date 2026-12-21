@@ -9,6 +9,10 @@
 /* The body of the budget panels: the question sections of the programme
    panel in its one rhythm (card.module.css `.resultSections`): no rule
    between them, the panel gap above each. */
+/* The one source link under the sections (BudgetSource). */
+.body .source:not(:empty) {
+  margin-top: var(--panel-gap, 1.5rem);
+}
 .body .sections > * + * {
   margin-top: var(--panel-gap, 1.5rem);
   padding-top: 0;

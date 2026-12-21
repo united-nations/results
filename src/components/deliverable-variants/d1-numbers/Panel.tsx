@@ -29,8 +29,8 @@ function CountingNote({ type }: { type: NumericType }) {
   return (
     <SourceMark label="About this sum">
       {/^publications\b/i.test(type.official)
-        ? "Each publication is counted once: only the office that leads it reports it."
-        : "Each office reports the deliverables that it works on. When several offices work on the same deliverable, for example the same meeting, each of them can report it. Thus this sum can count one deliverable more than once."}
+        ? "Each publication is counted once: only the entity that leads it reports it."
+        : "Each entity reports the deliverables that it works on. When several entities work on the same deliverable, for example the same meeting, each of them can report it. Thus this sum can count one deliverable more than once."}
     </SourceMark>
   );
 }
@@ -65,8 +65,8 @@ function NumericBody({
         <YearBars rows={type.rows} />
       </PanelBlock>
       <PanelBlock
-        heading="Which offices deliver it?"
-        aside={plural(type.offices + type.units, "office")}
+        heading="Which entities deliver it?"
+        aside={plural(type.offices + type.units, "entity", "entities")}
       >
         <OfficeBars rows={type.rows} context={context} />
       </PanelBlock>
@@ -117,8 +117,8 @@ export function OutputPanel({
       )}
       {type?.kind === "narrative" && (
         <PanelBlock
-          heading="What do offices list?"
-          aside={plural(type.offices + type.units, "office")}
+          heading="What do entities list?"
+          aside={plural(type.offices + type.units, "entity", "entities")}
         >
           <NarrativeRows rows={type.rows} context={context} />
         </PanelBlock>

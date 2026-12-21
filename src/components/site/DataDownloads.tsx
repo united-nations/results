@@ -38,9 +38,9 @@ const contents: Record<
   (rows: Record<string, number>) => string
 > = {
   "secretariat-results": (rows) =>
-    `All ${n(rows.results)} results of the proposed programme budget for 2027, with their performance measures, the data of their figures, and the offices and subprogrammes.`,
+    `All ${n(rows.results)} results of the proposed programme budget for 2027, with their performance measures, the data of their figures, and the entities and subprogrammes.`,
   "secretariat-deliverables": (rows) =>
-    `All ${n(rows.deliverables)} deliverables of the proposed programme budget for 2027 (planned and actual 2025, planned 2026 and 2027), with the offices and subprogrammes.`,
+    `All ${n(rows.deliverables)} deliverables of the proposed programme budget for 2027 (planned and actual 2025, planned 2026 and 2027), with the entities and subprogrammes.`,
   "system-organizations": (rows) =>
     `${n(rows.organizations)} organizations with their annual reports, strategic plans and results frameworks.`,
   "system-organization-results": (rows) =>

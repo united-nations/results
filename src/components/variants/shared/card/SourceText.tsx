@@ -96,21 +96,6 @@ function GroupCitation({ group }: { group: SourceGroup }) {
   return <SourceCitation {...outlineSource(group.symbol, group.origin)} />;
 }
 
-/** The source of a text with one part as the `i` mark beside its section
- * heading (r10 kit): pass it as the section's `source` and render the
- * text with `cite="none"`. Null for several parts (each keeps its icon
- * at its end). */
-export function sourceTextMark(groups: readonly SourceGroup[], label: string) {
-  if (groups.length !== 1) return null;
-  return (
-    <SourceCitation
-      {...outlineSource(groups[0].symbol, groups[0].origin)}
-      variant="mark"
-      label={label}
-    />
-  );
-}
-
 /** A text of the budget document (objective, strategy, overview) as it is
  * there, without the paragraph numbers ("9.87"): every list item with its
  * marker, nothing else shortened or reworded (objectives come without
@@ -134,7 +119,8 @@ export function SourceText({
   query?: string | null;
   lead?: boolean;
   collapsible?: boolean;
-  /** "none": the source is the mark beside the heading (sourceTextMark). */
+  /** "none": no citation in the text (the side panels: one source link
+   * at the bottom, BudgetSource). */
   cite?: "inline" | "none";
   className?: string;
 }) {

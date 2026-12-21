@@ -296,7 +296,7 @@ test("readable blank text of budget choices", () => {
     "DPPA · Electoral assistance",
   );
   assert.equal(budgetKeyLabel(tree, "entity:dppa"), "DPPA");
-  assert.equal(officeDisplay(tree, []), "any office");
+  assert.equal(officeDisplay(tree, []), "any entity");
   assert.equal(
     officeDisplay(tree, ["part:II", "entity:dppa"]),
     "Part II, DPPA",
