@@ -37,10 +37,6 @@ export function resultsScopeNote(all: Money) {
 export const cebSecretariatNote =
   "CEB scope differs from the programme budget.";
 
-/** Where UNHCR or UNRWA money appears next to UN System data. */
-export const separateOrganizationsNote =
-  "UNHCR and UNRWA are sections of the UN Secretariat budget and also separate organizations in CEB data.";
-
 /** A region figure from the annual report: quote it as the report's own
  * figure, never next to programme totals as if comparable. */
 export function annualReportQuote(text: string) {

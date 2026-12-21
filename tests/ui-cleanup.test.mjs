@@ -4,7 +4,7 @@
 // (react-dom/server); for the others, the texts that went are checked in
 // their source files (the built pages are checked by grep after a build).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
@@ -359,6 +359,23 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
     read("src/components/variants/n6-stories/Story.tsx"),
     /Read more about this area of work in the/,
   );
+});
+
+// UNHCR and UNRWA are subsidiary organs of the General Assembly, not
+// part of the UN Secretariat; each only has a section in the UN programme
+// budget. The note that called them "sections of the UN Secretariat
+// budget" went on 21 Dec 2026 (owner) and must not come back.
+test("no claim that UNHCR or UNRWA belong to the UN Secretariat budget", () => {
+  const files = readdirSync("src", { recursive: true })
+    .filter((name) => /\.(ts|tsx|mjs|js)$/.test(name))
+    .map((name) => `src/${name}`);
+  assert.ok(files.length > 50, `only ${files.length} source files found`);
+  for (const file of files)
+    assert.doesNotMatch(
+      read(file),
+      /separateOrganizationsNote|sections? of the UN Secretariat budget/i,
+      file,
+    );
 });
 
 test("the budget path uses short labels; full names only as tooltip", async () => {

@@ -44,7 +44,6 @@ export {
   resultsScopeNote,
   secretariatSplit,
   separatelyGovernedEntities,
-  separateOrganizationsNote,
   splitLabels,
   type SecretariatSplit,
 } from "./scope";
