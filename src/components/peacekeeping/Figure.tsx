@@ -1,6 +1,14 @@
+"use client";
+
+import { useId, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import type { Indicator, Lead } from "@/lib/peacekeeping";
-import { aimOf, latestActual, printed } from "@/lib/peacekeeping";
+import {
+  actualNumbers,
+  aimOf,
+  latestActual,
+  printed,
+} from "@/lib/peacekeeping";
 import { cn } from "@/lib/utils";
 import { MiniBars } from "./MiniBars";
 import styles from "./peacekeeping.module.css";
@@ -32,21 +40,6 @@ export function AimMark({ aim }: { aim?: Aim }) {
   );
 }
 
-/** The key of the aim tags, once per view. */
-export function AimKey() {
-  return (
-    <p className={styles.aimKey}>
-      <span>
-        <AimMark aim="up" /> The report aims for a higher figure
-      </span>
-      <span>
-        <AimMark aim="down" /> for a lower figure
-      </span>
-      <span>No tag: no aim in the report</span>
-    </p>
-  );
-}
-
 /** The latest actual figure as printed (2024/25; UNSOS: 2024). A printed
  * text ("1,917 air and 4,019 ground violations") is smaller and wraps. */
 function Value({ indicator }: { indicator: Indicator }) {
@@ -71,28 +64,21 @@ function Value({ indicator }: { indicator: Indicator }) {
   );
 }
 
-/** A card figure: the big number, then the bars with the aim. */
-export function Figure({
-  indicator,
-  lead,
-}: {
-  indicator: Indicator;
-  lead?: Lead;
-}) {
+/** A card figure: the big number and the bars. The aim is a detail of
+ * the panel. */
+export function Figure({ indicator }: { indicator: Indicator }) {
   return (
     <span className={styles.figure}>
-      <span className={styles.figureHead}>
-        <Value indicator={indicator} />
-        <AimMark aim={aimOf(indicator, lead)} />
-      </span>
+      <Value indicator={indicator} />
       <MiniBars indicator={indicator} />
     </span>
   );
 }
 
-/** One indicator in the panel: the figure, the report's words, the bars.
- * No planning figures and no page link per row: the panel links the
- * report once. */
+/** One indicator in the panel: the figure with its aim, the report's
+ * words, the bars. The bars (or "Years") are a button: it shows every
+ * year as printed, the planning figures included, under the row. The
+ * panel links the report once, not per row. */
 export function ReportRow({
   indicator,
   lead,
@@ -100,6 +86,9 @@ export function ReportRow({
   indicator: Indicator;
   lead?: Lead;
 }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const hasBars = actualNumbers(indicator).length >= 2;
   return (
     <li className={styles.reportRow}>
       <span className={styles.reportFigure}>
@@ -118,7 +107,41 @@ export function ReportRow({
           </span>
         )}
       </span>
-      <MiniBars indicator={indicator} />
+      <button
+        type="button"
+        className={styles.yearsButton}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      >
+        {hasBars ? <MiniBars indicator={indicator} /> : "Years"}
+        <span className="sr-only">
+          {open ? "Hide" : "Show"} the figures by year
+        </span>
+      </button>
+      {open && (
+        <dl id={id} className={styles.years}>
+          {indicator.series.map((e) => (
+            <div key={e.period} data-kind={e.kind}>
+              <dt>
+                {e.period}
+                {e.kind !== "actual" && (
+                  <span>{e.kind === "planned" ? " plan" : " unclear"}</span>
+                )}
+              </dt>
+              <dd>{printed(e)}</dd>
+            </div>
+          ))}
+          {indicator.priorPlan && (
+            <div data-kind="planned">
+              <dt>
+                2024/25<span> plan a year earlier</span>
+              </dt>
+              <dd>{printed({ raw: indicator.priorPlan.raw })}</dd>
+            </div>
+          )}
+        </dl>
+      )}
     </li>
   );
 }

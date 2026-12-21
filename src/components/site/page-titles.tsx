@@ -57,10 +57,10 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     title: "What do UN peacekeeping missions report?",
     lead: (
       <>
-        Each mission&apos;s{" "}
-        <SourceLink href={peacekeepingSession}>budget report</SourceLink> for
-        2026/27 lists what it works towards and how it measures it, with figures
-        for 2022/23 to 2024/25. Select a mission to see its full list.
+        What the missions achieved from July 2024 to June 2025, as each
+        mission&apos;s{" "}
+        <SourceLink href={peacekeepingSession}>budget report</SourceLink>{" "}
+        reports it. The small bars compare the two years before.
       </>
     ),
   },

@@ -147,13 +147,6 @@
   font-weight: 400;
   color: var(--muted-foreground);
 }
-.figureHead {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  min-width: 0;
-}
 /* The aim: a small neutral tag, "aim" and an arrow. */
 .aimMark {
   display: inline-flex;
@@ -174,19 +167,6 @@
   height: 0.6875rem;
   fill: currentColor;
 }
-.aimKey {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1rem;
-  font-size: 0.8125rem;
-  color: var(--muted-foreground);
-}
-.aimKey > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-}
 
 /* ---- View bar: the key and the Cards / Map toggle --------------------- */
 
@@ -197,27 +177,12 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.viewKey {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-  color: var(--muted-foreground);
-}
 /* Phones have no map: no toggle, the cards (and their key) show in both
    views. */
 .mapFallback {
   display: none;
 }
-@media (min-width: 40.0625rem) {
-  .cardsOnly {
-    display: none;
-  }
-}
 @media (max-width: 40rem) {
-  .mapOnly {
-    display: none;
-  }
   .viewToggle {
     display: none;
   }
@@ -226,39 +191,15 @@
   }
 }
 
-/* The list of missions under the map (keyboard and screen readers). */
-.missionList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-}
-.missionListKind {
-  color: var(--muted-foreground);
-}
-.missionListButton {
-  margin-inline-end: 0.75rem;
-  font-weight: 600;
-  color: var(--link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-@media (max-width: 40rem) {
-  .missionList {
-    display: none;
-  }
-}
-
 /* ---- Panel: the framework in report order ----------------------------- */
 
 .panelSource {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--muted-foreground);
+}
+.panelSource p + p {
+  margin-top: 0.375rem;
 }
 .reportComponent {
   display: flex;
@@ -276,6 +217,55 @@
   gap: 0.875rem;
   padding-block: 0.625rem;
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.yearsButton {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-self: end;
+  min-height: 1.5rem;
+  padding: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+.yearsButton:hover {
+  background: color-mix(in oklab, var(--data-navy) 6%, white);
+}
+.yearsButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Every year as printed, under the row. */
+.years {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
+  border-radius: 0.5rem;
+}
+.years dt {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.years dt span {
+  font-style: italic;
+}
+.years dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.years [data-kind="planned"] dd,
+.years [data-kind="unclear"] dd {
+  font-weight: 400;
+  color: var(--muted-foreground);
 }
 .reportFigure {
   display: flex;
@@ -307,8 +297,9 @@
   .reportRow {
     grid-template-columns: 4.5rem minmax(0, 1fr);
   }
-  .reportRow .bars {
+  .reportRow .yearsButton {
     grid-column: 2;
+    justify-self: start;
   }
 }
 
@@ -396,41 +387,6 @@
   margin-top: 0.75rem;
 }
 
-/* ---- About ----------------------------------------------------------- */
-
-.about {
-  max-width: 48rem;
-  padding: 1rem 1.25rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-  background: color-mix(in oklab, var(--foreground) 3%, transparent);
-  border-radius: var(--radius-card);
-}
-.about p + p {
-  margin-top: 0.5rem;
-}
-.aboutTitle {
-  margin-bottom: 0.25rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--foreground);
-}
-.disclosure {
-  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-}
-.disclosure summary {
-  display: flex;
-  flex-direction: column;
-  padding-block: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-}
-.disclosure[open] summary {
-  padding-bottom: 0.5rem;
-}
-
 /* ---- Phone ------------------------------------------------------------ */
 
 @media (max-width: 40rem) {
@@ -468,15 +424,34 @@
 .mapMark {
   cursor: pointer;
 }
+/* Kinds as on Open UN: missions (navy here: UN blue marks selection),
+   support offices purple, service centres brown. */
 .mapDot {
   fill: var(--data-navy);
   stroke: #fff;
   stroke-width: 1.5;
 }
-.mapRing {
-  fill: #fff;
-  stroke: var(--data-navy);
-  stroke-width: 2;
+.mapDot[data-kind="support-office"] {
+  fill: var(--color-un-purple);
+}
+.mapDot[data-kind="service-centre"] {
+  fill: #a0665c;
+}
+.mapMark[data-kind="support-office"] .mapLabel {
+  fill: color-mix(in oklab, var(--color-un-purple) 80%, black);
+}
+.mapMark[data-kind="service-centre"] .mapLabel {
+  fill: color-mix(in oklab, #a0665c 80%, black);
+}
+.mapMark:focus {
+  outline: none;
+}
+.mapMark:focus-visible .mapLabel {
+  text-decoration: underline;
+}
+.mapMark:focus-visible .mapDot {
+  stroke: var(--focus);
+  stroke-width: 3;
 }
 .mapLeader {
   stroke: var(--data-navy-45);
@@ -494,11 +469,8 @@
 .mapHit {
   fill: transparent;
 }
-.mapMark[data-active] .mapDot {
+.mapMark[data-active] .mapDot[data-kind] {
   fill: var(--color-un-blue);
-}
-.mapMark[data-active] .mapRing {
-  stroke: var(--color-un-blue);
 }
 .mapMark[data-active] .mapLabel {
   fill: var(--color-un-blue);

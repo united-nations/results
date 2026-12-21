@@ -150,9 +150,9 @@ export function printed(entry: Pick<SeriesEntry, "raw">) {
   return entry.raw
     .replace(/\s?per ?cent/gi, "%")
     .replace(/\bm2\b/g, "m²")
-    .replace(/^not applicable$/i, "Not applicable")
-    .replace(/^n\/a$/i, "Not applicable")
-    .replace(/^(data )?not available$/i, "Not available");
+    .replace(/^not applicable$/i, "N/A")
+    .replace(/^n\/a$/i, "N/A")
+    .replace(/^(data )?not available$/i, "No data");
 }
 
 /** Actual years with a number: what the small charts draw. */

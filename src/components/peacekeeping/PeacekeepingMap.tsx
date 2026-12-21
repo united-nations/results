@@ -8,11 +8,9 @@ import type { MapPoint, PeacekeepingMapData } from "@/lib/peacekeeping-map";
 import styles from "./peacekeeping.module.css";
 
 /** One point per mission, equal size (the map ranks nothing), the shape
- * by Open UN's kind: a dot for a mission, a square for a support office,
- * a ring for a service centre. The acronym label is the
- * target (UNIFIL and UNDOF sit 3 units apart). The map is an image for
- * screen readers and keyboards; the list of buttons under it names every
- * mission. Hidden on phones, where the cards stand alone. */
+ * the colour by Open UN's kind (mission, support office, service centre). The acronym label is the
+ * target (UNIFIL and UNDOF sit 3 units apart). Each mark is a button
+ * (Tab, Enter). Hidden on phones, where the cards stand alone. */
 export function PeacekeepingMap({
   map,
   missions,
@@ -33,8 +31,8 @@ export function PeacekeepingMap({
         <svg
           viewBox={`0 0 ${map.width} ${map.height}`}
           className={styles.map}
-          role="img"
-          aria-label={`Map of ${map.points.length} peacekeeping missions, support offices and service centres, one mark each. The list under the map names all of them.`}
+          role="group"
+          aria-label={`Map of ${map.points.length} peacekeeping missions, support offices and service centres. Each mark opens its results.`}
         >
           <path d={map.land} className={styles.mapLand} />
           {map.insets.map((inset) => (
@@ -73,6 +71,7 @@ export function PeacekeepingMap({
               key={p.id}
               point={p}
               acronym={byId.get(p.id)?.acronym ?? p.id}
+              name={byId.get(p.id)?.name ?? p.id}
               active={p.id === selected || p.id === hover}
               onOpen={() => onOpen(p.id)}
               onHover={(on) => setHover(on ? p.id : null)}
@@ -93,12 +92,7 @@ export function PeacekeepingMap({
             {k.single}
           </span>
         ))}
-        <span>
-          {map.placement.split(". ")[0]}.{" "}
-          <a href={map.source} target="_blank" rel="noreferrer">
-            Places from Open UN
-          </a>
-        </span>
+        <span>{map.placement.split(". ")[0]}.</span>
       </figcaption>
     </figure>
   );
@@ -110,12 +104,14 @@ const labelWidth = (text: string) => text.length * 9;
 function MapMark({
   point: p,
   acronym,
+  name,
   active,
   onOpen,
   onHover,
 }: {
   point: MapPoint;
   acronym: string;
+  name: string;
   active: boolean;
   onOpen: () => void;
   onHover: (on: boolean) => void;
@@ -123,12 +119,27 @@ function MapMark({
   const lx = p.x + p.label.dx;
   const ly = p.y + p.label.dy;
   return (
+    // A button in the SVG: Tab reaches it, Enter and Space open the
+    // mission; focus shows the tip as hover does.
     <g
+      id={`pk-mark-${p.id}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`${acronym}: ${name}, ${p.area}`}
       className={styles.mapMark}
+      data-kind={p.kind}
       data-active={active || undefined}
       onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
+      onFocus={() => onHover(true)}
+      onBlur={() => onHover(false)}
     >
       {p.label.leader && (
         <line
@@ -200,7 +211,8 @@ function MapTip({
   );
 }
 
-/** Dot (mission), square (support office) or ring (service centre). */
+/** One dot; its colour by kind, as on Open UN (missions in navy here:
+ * UN blue marks selection on this site). */
 function KindMark({
   kind,
   x,
@@ -213,17 +225,7 @@ function KindMark({
   small?: boolean;
 }) {
   const r = small ? 4.25 : 5;
-  if (kind === "mission")
-    return <circle cx={x} cy={y} r={r} className={styles.mapDot} />;
-  if (kind === "support-office")
-    return (
-      <rect
-        x={x - r * 0.85}
-        y={y - r * 0.85}
-        width={r * 1.7}
-        height={r * 1.7}
-        className={styles.mapDot}
-      />
-    );
-  return <circle cx={x} cy={y} r={r - 0.5} className={styles.mapRing} />;
+  return (
+    <circle cx={x} cy={y} r={r} className={styles.mapDot} data-kind={kind} />
+  );
 }
