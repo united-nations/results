@@ -28,7 +28,6 @@ export function DeliverablesPrototypeBar() {
       groups={groups}
       defaultId={defaultDeliverableVariant}
       carry={filterParamKeys}
-      switches={["panel"]}
     />
   );
 }

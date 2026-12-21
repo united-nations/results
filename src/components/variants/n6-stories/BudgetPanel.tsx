@@ -262,8 +262,7 @@ function count(results: number) {
 /** One row of the budget browser: label line, name, then the result
  * count (no money: the Results page is about programmes and their
  * results; owner, 18 Dec 2026). Without `onOpen` it is plain (no results
- * here). Its look follows ?panel= (budget.module.css). Put rows in a
- * RowList. */
+ * here). Its look: budget.module.css. Put rows in a RowList. */
 function Row({
   navKey,
   detail,

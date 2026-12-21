@@ -61,7 +61,6 @@ export function OrganizationsPrototypeBar() {
       defaultId={defaultCardVersion}
       carry={carry}
       param={cardParam}
-      switches={["panel"]}
     />
   );
 }

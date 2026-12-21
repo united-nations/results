@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { Masthead } from "./site/Masthead";
-import { HeaderVersionScript } from "./site/HeaderVersion";
 import { PrototypeBar } from "./prototype/PrototypeBar";
 import { SourceOverlayLoader } from "./sources/SourceOverlayLoader";
 import { pageContainer } from "@/lib/site-config";
@@ -35,8 +34,6 @@ export function SiteShell({
       >
         Skip to main content
       </a>
-      {/* Sets the pre-paint versions on <html> before the first paint. */}
-      <HeaderVersionScript />
       {/* A section page always gets a bar, so the Sources toggle is there
           (a bare bar when the page has no versions). */}
       {topBar ??

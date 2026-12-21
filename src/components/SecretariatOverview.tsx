@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { SecretariatPage } from "@/components/SecretariatPage";
-import { ResultsPrototypeBar } from "@/components/variants/ResultsPrototypeBar";
 import PriorityAreasView from "@/components/variants/n6-stories/View";
 import { buildSecretariatContext } from "@/lib/secretariat-context";
 import { m49CountryRegions } from "@/lib/m49-regions";
@@ -271,7 +270,7 @@ export function SecretariatOverview({
   };
 
   return (
-    <SecretariatPage topBar={<ResultsPrototypeBar />} downloads={downloads}>
+    <SecretariatPage downloads={downloads}>
       <PriorityAreasView
         results={results}
         filterOptions={options}

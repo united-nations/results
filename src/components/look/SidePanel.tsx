@@ -282,7 +282,7 @@ export function PanelHeader({
  * it (it calls `event.preventDefault()`). On close, focus returns to the
  * element that had it when the panel opened, unless `onCloseAutoFocus`
  * is given. `style` is set on the panel (e.g. an `areaStyle()` for the
- * content). The body style follows `?panel=` (`html[data-panel]`).
+ * content).
  * `docked` and `handover`: see PanelShell; a prop wins over the page's
  * PanelShellProvider. */
 export function SidePanel({

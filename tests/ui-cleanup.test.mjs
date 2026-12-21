@@ -589,15 +589,12 @@ test("round 2: the official name only when it says more (N1)", () => {
 // no SDG breakdown (UN INFO owns that content); the page says
 // "expenditure", never "spending" or "spent", in what readers see.
 test("r10: the country box shows no money; the country page says expenditure", () => {
-  const gateway = read("src/components/country-teams/CountryGateway.tsx");
   for (const file of [
-    "src/components/country-teams/CountryGateway.tsx",
     "src/components/country-teams/CountryPanel.tsx",
     "src/components/country-teams/useCountryPlan.ts",
   ])
     for (const pattern of [/FundingBar/, /money\(/, /SdgMix/, /CountryMoney/])
       assert.doesNotMatch(read(file), pattern, file);
-  assert.match(gateway, /links\.uninfoOverview/);
   // The words readers see: JSX text and string or template literals (not
   // code names such as `spendingOf` or `resources.spent`).
   const userText = (file) => {
@@ -629,7 +626,6 @@ test("r10: the country box shows no money; the country page says expenditure", (
     "src/components/country-teams/CountryMap.tsx",
     "src/components/country-teams/CountryIntro.tsx",
     "src/components/country-teams/CountryDossier.tsx",
-    "src/components/country-teams/CountryGateway.tsx",
     "src/components/country-teams/CountryPanel.tsx",
     "src/app/system/country-teams/page.tsx",
   ])
@@ -1127,14 +1123,9 @@ test("Further resources is a sentence-case section title, as on mandates.un.org"
 });
 
 test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= switch", async () => {
-  const { siteSwitches, retiredSwitchParams } =
+  const { retiredSwitchParams } =
     await import("../src/components/site/header-version.ts");
-  assert.ok(!siteSwitches.some((choice) => choice.param === "home"));
   assert.ok(retiredSwitchParams.includes("home"));
-  assert.doesNotMatch(
-    read("src/components/site/HeaderVersion.tsx"),
-    /homeScript|homeSwitch/,
-  );
   // The home bar has the hero versions (?view=) and no switches.
   const page = read("src/app/page.tsx");
   assert.doesNotMatch(page, /switches=/);
@@ -1144,14 +1135,6 @@ test("home header: the sister-site title only (owner, 10 Dec 2026); no ?home= sw
     /switches=|param=/,
   );
   assert.match(page, /<div className=\{styles\.homePage\}>/);
-  assert.match(
-    read("src/components/variants/ResultsPrototypeBar.tsx"),
-    /const switches = \["panel"\] as const;/,
-  );
-  assert.match(
-    read("src/components/prototype/PrototypeBar.tsx"),
-    /const noSwitches: readonly SiteSwitchParam\[\] = \[\];/,
-  );
   // One h1 (the pageTitle tier of @un-eosg/ui: 36/40, 700, tight; 30/36
   // on phones) and the intro once, under the title.
   const hero = read("src/components/home/HomeHero.tsx");

@@ -113,7 +113,7 @@ function opensPanel(target: IndexTarget, samePage: boolean) {
   const view = samePage
     ? new URLSearchParams(window.location.search).get("view")
     : null;
-  return view !== "full" && view !== "entry";
+  return view !== "full";
 }
 
 interface HitTarget {

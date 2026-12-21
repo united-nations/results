@@ -18,7 +18,6 @@ import { isSentenceSet, slugify } from "../shared/sentence/sentence-filter";
 import {
   customHistoryState,
   updateUrlParams,
-  useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
 import { ActionPill } from "@/components/look";
@@ -36,7 +35,6 @@ import {
 } from "./ResultNav";
 import { ResultDetailPanel } from "../shared/card";
 import { ReachPlaceProvider } from "../shared/card/reach-place";
-import { placeVersionFrom } from "../ResultsPrototypeBar";
 import { openBudgetEvent } from "@/components/site/BudgetBrowserLink";
 import { programmeUnitKey } from "@/lib/secretariat-context";
 import { budgetTree, buildStories, type BudgetLevel } from "./model";
@@ -367,7 +365,6 @@ export default function View(props: VariantProps) {
   // The panel on top is in the URL (?result=<id>, ?programme=<unitKey>,
   // ?office=, ?section=, ?budget=1). A link with it opens the panel; an
   // unknown programme fails below, as any unknown one does.
-  const search = useUrlSearch();
   // A `?result=` id this data does not have: a link from an earlier
   // import (F7). It opens through the alias table, or the page says that
   // the link is out of date (never a silent empty page).
@@ -634,15 +631,10 @@ export default function View(props: VariantProps) {
     (sum, group) => sum + group.results.length,
     0,
   );
-  // One country in the list by reach (country filter V1; the extended
-  // profile also has the layout before, ?view=areas): two sections
+  // One country in the list by reach (country filter V1): two sections
   // instead of the area groups, so the strip, the dots and the "other
   // areas" line have nothing to point to.
-  const reachList =
-    listMode &&
-    !topicStory &&
-    listPlace !== null &&
-    placeVersionFrom(search) === "reach";
+  const reachList = listMode && !topicStory && listPlace !== null;
   // The global results under the list by reach show on request, for one
   // country: another country starts without them.
   const [globalFor, setGlobalFor] = useState<string | null>(null);
@@ -1076,7 +1068,6 @@ export default function View(props: VariantProps) {
                 <MatchList
                   groups={groups}
                   place={listPlace}
-                  layout={placeVersionFrom(search)}
                   globals={filter.globalMatches}
                   showGlobal={showGlobal}
                   onShowGlobal={() => setGlobalFor(listPlace?.code ?? null)}

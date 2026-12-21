@@ -8,15 +8,8 @@ import { areaStyle } from "@/components/look";
 import type { ProgrammeUnit } from "../shared/units";
 import type { VariantProps } from "../types";
 import { leadResults, type Story } from "./model";
-import {
-  byFewerCountries,
-  countryCount,
-  globalLineText,
-  placeSpecificMax,
-  reachSections,
-} from "./place-order";
+import { globalLineText, reachSections } from "./place-order";
 import { ResultGrid } from "./ResultGrid";
-import type { PlaceVersion } from "../ResultsPrototypeBar";
 
 type Shared = Pick<VariantProps, "edition" | "context">;
 
@@ -56,7 +49,6 @@ export function MatchList({
   groups,
   query,
   place,
-  layout,
   globals,
   showGlobal,
   onShowGlobal,
@@ -69,9 +61,6 @@ export function MatchList({
   /** The place filter when it is one country; null: no place, a region,
    * global or untagged. */
   place: { code: string; name: string } | null;
-  /** With one country: "reach" (default) or "areas" (the layout before,
-   * extended profile only; ResultsPrototypeBar). */
-  layout: PlaceVersion;
   /** The global results that fit the other choices (offered under the
    * list by reach). */
   globals: ExplorerResult[];
@@ -80,7 +69,7 @@ export function MatchList({
   showGlobal: boolean;
   onShowGlobal: () => void;
 } & Shared) {
-  if (place && layout === "reach")
+  if (place)
     return (
       <ReachList
         place={place}
@@ -94,15 +83,11 @@ export function MatchList({
     );
   return (
     <div className="space-y-12 sm:space-y-14">
-      {place && (
-        <PlaceSection place={place} groups={groups} query={query} {...shared} />
-      )}
       {groups.map((group) => (
         <MatchGroup
           key={group.story.id}
           group={group}
           query={query}
-          place={place}
           {...shared}
         />
       ))}
@@ -110,114 +95,17 @@ export function MatchList({
   );
 }
 
-/** The results of a list that are "for" the place: tagged with at most
- * placeSpecificMax countries, in the order of the cards. */
-function placeSpecific(
-  results: ExplorerResult[],
-  edition: number,
-  query: string,
-) {
-  return byFewerCountries(
-    leadResults(results, results.length, edition - 2, query),
-  ).filter((result) => (countryCount(result) ?? Infinity) <= placeSpecificMax);
-}
-
-/** With one country as the place: first the results for that country
- * (tagged with at most placeSpecificMax countries), across the areas; the
- * area groups below hold every match, the others first (fewer countries
- * first), so the first cards of a group are not the ones above. No
- * section when every match is for the place: the area groups then say it
- * all. Without such results, one line says so, so that the reader knows
- * why the list starts with results for large groups of countries. */
-function PlaceSection({
-  place,
-  groups,
-  query,
-  edition,
-  context,
-}: {
-  place: { code: string; name: string };
-  groups: AreaMatch[];
-  query: string;
-} & Shared) {
-  const specific = useMemo(
-    () =>
-      placeSpecific(
-        groups.flatMap((group) => group.results),
-        edition,
-        query,
-      ),
-    [groups, edition, query],
-  );
-  const total = groups.reduce((sum, group) => sum + group.results.length, 0);
-  if (specific.length === total) return null;
-  const few = `alone or with up to ${placeSpecificMax - 1} other countries`;
-  return (
-    <section aria-labelledby="place-heading">
-      <div className="border-t border-foreground/15 pt-5">
-        <h2
-          id="place-heading"
-          tabIndex={-1}
-          className="rounded-sm text-xl font-bold tracking-tight text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:text-2xl"
-        >
-          For {place.name}
-        </h2>
-        <p className="mt-1 max-w-3xl text-sm text-foreground/70">
-          {specific.length > 0
-            ? `${resultCountText(specific.length)} for ${place.name} ${few}. Below: all ${resultCountText(total)} by area of work.`
-            : `No result is for ${place.name} ${few}. ${total === 1 ? "The result below covers" : `The ${resultCountText(total)} below cover`} ${place.name} as part of a larger group of countries.`}
-        </p>
-      </div>
-      {specific.length > 0 && (
-        <div className="mt-5">
-          <ResultGrid
-            results={specific}
-            query={query}
-            edition={edition}
-            context={context}
-          />
-        </div>
-      )}
-    </section>
-  );
-}
-
-/** An area group under a place section: the results that are not in the
- * section first (fewer countries first), then those that are. */
-function placeGroupOrder(
-  results: ExplorerResult[],
-  edition: number,
-  query: string,
-) {
-  const order = byFewerCountries(
-    leadResults(results, results.length, edition - 2, query),
-  );
-  const specific = new Set(placeSpecific(results, edition, query));
-  // Every match for the place: no section above, keep the order.
-  if (specific.size === results.length) return order;
-  return [
-    ...order.filter((result) => !specific.has(result)),
-    ...order.filter((result) => specific.has(result)),
-  ];
-}
-
 /** The matches of one area: a calm head (title, counts) and the cards by
- * programme (ResultGrid); under a place section, in the place order. */
+ * programme (ResultGrid). */
 function MatchGroup({
   group: { story, results, units },
   query,
-  place,
   edition,
   context,
 }: {
   group: AreaMatch;
   query: string;
-  place: { code: string; name: string } | null;
 } & Shared) {
-  const placeOrder = useMemo(
-    () => (place ? placeGroupOrder(results, edition, query) : null),
-    [results, edition, query, place],
-  );
   if (results.length === 0)
     throw new Error(`The list has an empty group: ${story.id}`);
   const headingId = `${story.id}-heading`;
@@ -251,8 +139,8 @@ function MatchGroup({
       </div>
       <div className="mt-5">
         <ResultGrid
-          results={placeOrder ?? results}
-          units={placeOrder ? undefined : units}
+          results={results}
+          units={units}
           query={query}
           edition={edition}
           context={context}

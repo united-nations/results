@@ -22,7 +22,6 @@ import {
   periods,
   sumPeriod,
   type Deliverable,
-  delivery2025,
 } from "./data";
 import { officeLabel, officeLongName } from "./filter";
 import styles from "./kit.module.css";
@@ -710,12 +709,4 @@ export function NarrativeRows({
       />
     </>
   );
-}
-
-/** How the output totals relate, the same line in d1 and d4: "3,019 have a
- * number; 2,405 report both plan and result". */
-export function countsLine(rows: Deliverable[]) {
-  const numeric = rows.filter((row) => row.kind === "numeric");
-  const both = delivery2025(numeric).lines;
-  return `${formatCount(numeric.length)} ${numeric.length === 1 ? "has" : "have"} a number; ${formatCount(both)} ${both === 1 ? "reports" : "report"} both plan and result`;
 }
