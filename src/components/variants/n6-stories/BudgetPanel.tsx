@@ -140,7 +140,13 @@ export function Trail({
                 <span
                   aria-current={index === steps.length - 1 ? "page" : undefined}
                   title={named ? step.title : undefined}
-                  className="font-medium text-foreground"
+                  // A plain step that is not the panel itself
+                  // ("Peacekeeping budget") takes the colour of the path.
+                  className={
+                    index === steps.length - 1
+                      ? "font-medium text-foreground"
+                      : undefined
+                  }
                 >
                   {text}
                 </span>

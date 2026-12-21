@@ -297,10 +297,6 @@
   .reportRow {
     grid-template-columns: 4.5rem minmax(0, 1fr);
   }
-  .reportRow .yearsButton {
-    grid-column: 2;
-    justify-self: start;
-  }
 }
 
 .cardMore {
@@ -383,6 +379,10 @@
   height: 0.875rem;
 }
 
+.panelPara {
+  font-size: var(--panel-body);
+  line-height: var(--panel-body-leading);
+}
 .panelPara + .panelPara {
   margin-top: 0.75rem;
 }
@@ -548,4 +548,12 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 0.25rem;
+}
+/* Phones: under the indicator's text, aim and bars side by side. */
+@media (max-width: 40rem) {
+  .reportTrend {
+    grid-column: 2;
+    flex-direction: row;
+    justify-self: start;
+  }
 }

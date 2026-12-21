@@ -1108,7 +1108,9 @@ function PeacekeepingResultDetail({
               `/secretariat/peacekeeping/?mission=${info.mission.id}`,
             )}
           >
-            <span className={styles.fieldLabel}>Mission</span>{" "}
+            <span className={styles.fieldLabel}>
+              {info.mission.kind === "support-office" ? "Office" : "Mission"}
+            </span>{" "}
             <span className={styles.programmeLinkName}>
               {info.mission.acronym} · {info.mission.place}
             </span>
