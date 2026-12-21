@@ -362,7 +362,7 @@ test("removed eyebrows, headers and notes stay out of the source", () => {
 });
 
 // UNHCR and UNRWA are subsidiary organs of the General Assembly, not
-// part of the UN Secretariat; each only has a section in the UN programme
+// part of the UN Secretariat; each has its own section in the UN programme
 // budget. The note that called them "sections of the UN Secretariat
 // budget" went on 21 Dec 2026 (owner) and must not come back.
 test("no claim that UNHCR or UNRWA belong to the UN Secretariat budget", () => {
@@ -373,7 +373,7 @@ test("no claim that UNHCR or UNRWA belong to the UN Secretariat budget", () => {
   for (const file of files)
     assert.doesNotMatch(
       read(file),
-      /separateOrganizationsNote|sections? of the UN Secretariat budget/i,
+      /separateOrganizationsNote|alsoSecretariatSection|sections? of the (UN )?Secretariat budget/i,
       file,
     );
 });

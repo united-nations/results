@@ -1,5 +1,5 @@
 {
-  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026). Headlines never change these.",
+  "note": "sha256 of JSON.stringify([statement, quote]) of every result in data/sources/system-results-2025 (8 Dec 2026; UNRWA-2025-12 statement extended to the full source sentence 21 Dec 2026, owner). Headlines never change these.",
   "results": {
     "CTBTO-2025-01": "1a42b3cd7204c885b71ed38044ad628a9222ba16ec4679aeac7e6b104440e8c9",
     "CTBTO-2025-02": "d2d3fdc5a98396799a8a54331e7f5792cb55a26250944b9a801a5515e62c39bf",

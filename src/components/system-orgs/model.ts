@@ -466,9 +466,6 @@ export const secretariatLinks: Record<
 export const secretariatScopeNote = (programmeBudget: string) =>
   `The UN Secretariat pages show ${programmeBudget} for ${year}: the programme budget, which also counts UNHCR, UNRWA, UNEP, UN Women and UN-Habitat (own cards here) and leaves out the separate peacekeeping budget. The CEB figure here includes peacekeeping operations and UNODC.`;
 
-/** Organizations that are also sections of the Secretariat budget. */
-export const alsoSecretariatSection = new Set(["UNHCR", "UNRWA"]);
-
 /** The one phrase for 2024 highlights that stand in for the 2025 results
  * (card label and panel note). */
 export const placeholderText = (count = 1) =>
