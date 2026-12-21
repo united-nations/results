@@ -73,9 +73,6 @@ export type Mission = {
   implementation: string[];
   components: Component[];
   leads: Lead[];
-  /** Where the extracted document is not the Secretary-General's budget
-   * report (UNSOH: the ACABQ report on its financing arrangements). */
-  document?: { kind: "acabq"; title: string; missing: string[]; note: string };
 };
 
 /** The kinds of Open UN (peacekeepingAccountKind): a peacekeeping

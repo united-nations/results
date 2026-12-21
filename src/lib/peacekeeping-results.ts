@@ -156,6 +156,12 @@ function build() {
       (c) => c.kind === "substantive" || mission.kind === "support-office",
     );
     if (!components.length) continue;
+    const reported = components.some((c) =>
+      c.accomplishments.some((a) =>
+        a.indicators.some((i) => i.series.some((e) => e.kind === "actual")),
+      ),
+    );
+    if (!reported) continue;
     const entityKey = `entity:pk-${mission.id}`;
     options.push({
       value: entityKey,
@@ -175,6 +181,14 @@ function build() {
         treeLabel: title.replace(/^Component (\d+): /, "Component $1 · "),
       });
       for (const accomplishment of component.accomplishments) {
+        // No reported year yet (a new office, e.g. UNSOH): plans only, no
+        // result. The Peacekeeping page shows its framework.
+        if (
+          !accomplishment.indicators.some((i) =>
+            i.series.some((e) => e.kind === "actual"),
+          )
+        )
+          continue;
         const key = `${mission.id} ${accomplishment.id}`;
         const tag = tags.get(key);
         if (!tag) throw new Error(`peacekeeping tags: no entry for ${key}`);

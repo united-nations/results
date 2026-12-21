@@ -397,10 +397,11 @@ leave out context; decide later. The separate page stays.
 ### 9.4 Built (v1, 21 Dec 2026)
 
 - `?pk=with` ("Peacekeeping: With peacekeeping" in the prototype bar;
-  preview of the extended profile only) adds 50 results: one per expected
+  preview of the extended profile only) adds 48 results: one per expected
   accomplishment of the substantive components of 9 missions and UNSOS's
-  framework (51 EAs; UNMISS 2.1 has only context indicators and is left
-  out). Area: Peace and Security. Status "2024/25 result" (not counted as
+  framework (51 EAs; left out: UNMISS 2.1, only context indicators, and
+  UNDOF 1.4 and UNIFIL 1.3, plans only). UNSOH (A/80/630, now extracted)
+  has plans only, so it is on the Peacekeeping page, not here. Area: Peace and Security. Status "2024/25 result" (not counted as
   achieved in 2025). Card figure: the curated lead, else the first result
   indicator with a numeric 2024/25 actual.
 - Filters: the missions under "Peacekeeping" in the office list; the

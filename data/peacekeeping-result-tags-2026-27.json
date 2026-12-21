@@ -1,5 +1,5 @@
 {
-  "about": "Draft beneficiary groups and context indicators for the peacekeeping results on the Secretariat results page: one entry per expected accomplishment of the substantive components of the nine peacekeeping missions and of UNSOS (its one framework component; UNSOH has no framework yet; RSCE and UNGSC are not in scope), from data/peacekeeping-2026-27.json. Groups follow the beneficiary rules of round r13 in docs/result-location-tags.md (rules 1–7: dashboard groups only, at most two; evidence from the accomplishment or its indicators; office constituency; country work of a mission → Member States; Security Council → International community; mission capabilities → International community, as in the r13 DPO corrections; support offices → Enabling). 'context' lists the indicators that measure the situation in the country (casualties, documented violations, displaced persons, incidents, ceasefire violations), which the mission does not control; all other indicators are results. Each entry gives a reason and an exact quote from the accomplishment or its indicators (passages joined with ' … '). Drafted by a Claude Code agent on 21 Dec 2026; it needs the owner's review before use.",
+  "about": "Draft beneficiary groups and context indicators for the peacekeeping results on the Secretariat results page: one entry per expected accomplishment of the substantive components of the nine peacekeeping missions and of UNSOS (its one framework component; UNSOH has no framework yet; RSCE and UNGSC are not in scope), from data/peacekeeping-2026-27.json. Groups follow the beneficiary rules of round r13 in docs/result-location-tags.md (rules 1–7: dashboard groups only, at most two; evidence from the accomplishment or its indicators; office constituency; country work of a mission → Member States; Security Council → International community; mission capabilities → International community, as in the r13 DPO corrections; support offices → Enabling). 'context' lists the indicators that measure the situation in the country (casualties, documented violations, displaced persons, incidents, ceasefire violations), which the mission does not control; all other indicators are results. Each entry gives a reason and an exact quote from the accomplishment or its indicators (passages joined with ' … '). Drafted by a Claude Code agent on 21 Dec 2026; it needs the owner's review before use. Expected accomplishments with plans only (no reported year: UNDOF 1.4, UNIFIL 1.3, UNSOH) are no results and have no row.",
   "reviewedBy": "Claude Code agent (peacekeeping tag draft, 21 Dec 2026)",
   "date": "2026-12-21",
   "accomplishments": [
@@ -403,17 +403,6 @@
       "context": []
     },
     {
-      "mission": "unifil",
-      "accomplishment": "1.3",
-      "startsWith": "Safe and orderly drawdown and withdrawal",
-      "beneficiaries": [
-        "International community"
-      ],
-      "reason": "Drawdown and withdrawal of the mission itself, as for the DPO withdrawal result (r13 corrections).",
-      "quote": "Safe and orderly drawdown and withdrawal of UNIFIL troops and personnel",
-      "context": []
-    },
-    {
       "mission": "undof",
       "accomplishment": "1.1",
       "startsWith": "The parties act in accordance with",
@@ -444,17 +433,6 @@
       ],
       "reason": "Awareness of the civilian population in the area of separation; 'civilian population' does not name a vulnerable group, so the mission default applies (rule 4).",
       "quote": "Increased awareness of UNDOF mandate among the civilian population",
-      "context": []
-    },
-    {
-      "mission": "undof",
-      "accomplishment": "1.4",
-      "startsWith": "Maintain the operational capability and readiness",
-      "beneficiaries": [
-        "International community"
-      ],
-      "reason": "Operational capability of the mission itself (as for DPO results in r13).",
-      "quote": "Maintain the operational capability and readiness to enable the full implementation of the mandate",
       "context": []
     },
     {

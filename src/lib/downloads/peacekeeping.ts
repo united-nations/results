@@ -83,7 +83,7 @@ export function peacekeepingSet(): DownloadSet {
       summary:
         "The indicators of the results-based budgeting frameworks of the peacekeeping missions, support offices and service centres, with the figures for 2022/23 to 2024/25 and the planning figures for 2025/26 and 2026/27, as printed in each budget report.",
       source:
-        "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/567–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
+        "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/596–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
       licence: "UN documents; the data may be reused with attribution.",
       dataVersion: `peacekeeping ${raw.meta.cycle}`,
       generated: "2026-12-20",

@@ -32,7 +32,7 @@ const PINNED = {
   "A/80/624": 37,
   "A/80/628": 10,
   "A/80/634": 23,
-  "A/80/567": 0,
+  "A/80/630": 10,
 };
 
 test("each report is pinned by checksum and indicator count", () => {
@@ -213,6 +213,13 @@ test("result tags cover every accomplishment in scope", () => {
       if (component.kind !== "substantive" && mission.kind !== "support-office")
         continue;
       for (const accomplishment of component.accomplishments) {
+        // Plans only (no reported year): not a result.
+        if (
+          !accomplishment.indicators.some((i) =>
+            i.series.some((e) => e.kind === "actual"),
+          )
+        )
+          continue;
         const key = `${mission.id} ${accomplishment.id}`;
         keys.add(key);
         const tag = tags.find(

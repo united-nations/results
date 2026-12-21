@@ -73,10 +73,10 @@
     "sha256Pdf": "2b7551b6d05d15e2596b73194cedfaf28f6b702cc4a2ef60caee1beb1a634170"
    },
    {
-    "symbol": "A/80/567",
-    "url": "https://documents.un.org/api/symbol/access?s=A/80/567&l=en&t=pdf",
-    "sha256Docx": "8535ed40c05dff60d034614080b95b2a444fe1fc50c7bd91dad69b4c6393556f",
-    "sha256Pdf": "c36cd8083cfdaa6d068ac018a30ded66c6a3c200a1602b08de974c98e8f0cab3"
+    "symbol": "A/80/630",
+    "url": "https://documents.un.org/api/symbol/access?s=A/80/630&l=en&t=pdf",
+    "sha256Docx": "660402dde740b697999662da061605bb0b151dfc187edd2ecfecf122dfe76984",
+    "sha256Pdf": "ffdd714084fbd417df2a47f9ab39c03b7b6c70b82bf1b914b0085c7a59d67696"
    },
    {
     "symbol": "A/80/611",
@@ -11204,19 +11204,247 @@
    "name": "United Nations Support Office in Haiti",
    "place": "Haiti",
    "kind": "support-office",
-   "symbol": "A/80/567",
-   "url": "https://documents.un.org/api/symbol/access?s=A/80/567&l=en&t=pdf",
+   "symbol": "A/80/630",
+   "url": "https://documents.un.org/api/symbol/access?s=A/80/630&l=en&t=pdf",
    "implementation": [],
-   "components": [],
-   "document": {
-    "kind": "acabq",
-    "title": "ACABQ report on the financing arrangements of UNSOH, 1 October 2025 to 30 June 2026",
-    "missing": [
-     "A/80/630",
-     "A/80/860"
-    ],
-    "note": "The Secretary-General's budget reports for UNSOH (A/80/630, A/80/860), which ACABQ reviews in A/80/604/Add.8, are not in the downloads."
-   }
+   "components": [
+    {
+     "title": "Component: provision of logistical support",
+     "accomplishments": [
+      {
+       "id": "1.1",
+       "text": "Rapid, effective, efficient and responsible delivery of the United Nations logistics support package to the Gang Suppression Force",
+       "indicators": [
+        {
+         "id": "1.1.1",
+         "text": "Average annual percentage of women international civilian staff",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "50.0 per cent",
+           "unit": "percent",
+           "value": 50
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "50.0 per cent",
+           "unit": "percent",
+           "value": 50
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.2",
+         "text": "Average number of days for roster recruitments, from posting of the job opening to candidate selection, for international candidates",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "not applicable",
+           "state": "not-applicable"
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "not applicable",
+           "state": "not-applicable"
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.3",
+         "text": "Average number of days for post-specific recruitments, from posting of the job opening to candidate selection, for international candidates",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "60",
+           "unit": "count",
+           "value": 60
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "70",
+           "unit": "count",
+           "value": 70
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.4",
+         "text": "Overall score on the property management index based on 20 underlying key performance indicators",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "not applicable",
+           "state": "not-applicable"
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "1,800",
+           "unit": "count",
+           "value": 1800
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.5",
+         "text": "Percentage of contingent personnel in standard-compliant United Nations accommodations at 30 June, in accordance with memorandums of understanding",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "0.0 per cent",
+           "unit": "percent",
+           "value": 0
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "20.0 per cent",
+           "unit": "percent",
+           "value": 20
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.6",
+         "text": "Compliance of vendors with United Nations rations standards for delivery, quality and stock management",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "95.0 per cent",
+           "unit": "percent",
+           "value": 95
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "95.0 per cent",
+           "unit": "percent",
+           "value": 95
+          }
+         ],
+         "page": 24
+        },
+        {
+         "id": "1.1.7",
+         "text": "Compliance with UNSOH compact commitments towards the Gang Suppression Force",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "100 per cent",
+           "unit": "percent",
+           "value": 100
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "100 per cent",
+           "unit": "percent",
+           "value": 100
+          }
+         ],
+         "page": 24
+        }
+       ]
+      },
+      {
+       "id": "1.2",
+       "text": "Rapid, effective, efficient and responsible administrative, technical and logistical support services to BINUH",
+       "indicators": [
+        {
+         "id": "1.2.1",
+         "text": "Average number of days for post-specific recruitments, from posting of the job opening to candidate selection, for international candidates",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "60",
+           "unit": "count",
+           "value": 60
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "90",
+           "unit": "count",
+           "value": 90
+          }
+         ],
+         "page": 25
+        },
+        {
+         "id": "1.2.2",
+         "text": "Overall score on the property management index based on 20 underlying key performance indicators",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "not applicable",
+           "state": "not-applicable"
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "1,800",
+           "unit": "count",
+           "value": 1800
+          }
+         ],
+         "page": 25
+        },
+        {
+         "id": "1.2.3",
+         "text": "Compliance with UNSOH compact commitments towards BINUH",
+         "chart": false,
+         "series": [
+          {
+           "period": "2025/26",
+           "kind": "planned",
+           "raw": "100 per cent",
+           "unit": "percent",
+           "value": 100
+          },
+          {
+           "period": "2026/27",
+           "kind": "planned",
+           "raw": "100 per cent",
+           "unit": "percent",
+           "value": 100
+          }
+         ],
+         "page": 25
+        }
+       ]
+      }
+     ],
+     "number": null,
+     "name": "provision of logistical support",
+     "kind": "substantive"
+    }
+   ]
   },
   {
    "id": "rsce",

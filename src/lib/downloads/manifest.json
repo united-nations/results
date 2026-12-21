@@ -173,8 +173,8 @@
       "main": "values",
       "dataVersion": "peacekeeping 2026/27",
       "rows": {
-        "values": 1754,
-        "indicators": 371,
+        "values": 1774,
+        "indicators": 381,
         "missions": 13
       },
       "tables": [
@@ -194,7 +194,7 @@
           "description": "One mission, support office or service centre."
         }
       ],
-      "source": "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/567–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
+      "source": "Reports of the Secretary-General on the budget of each peacekeeping operation for 1 July 2026 to 30 June 2027 (A/80/596–634), section I.G; the planning figures for 2024/25 from the reports for 2025/26 (A/79/7xx).",
       "licence": "UN documents; the data may be reused with attribution.",
       "notes": [
         "The missions report these figures themselves; they are not audited.",
@@ -221,8 +221,8 @@
     "un-country-teams-2025.xlsx": 47815,
     "un-country-teams-2025.csv": 35166,
     "un-country-teams-2025.json": 105808,
-    "un-peacekeeping-indicators-2026-27.xlsx": 158196,
-    "un-peacekeeping-indicators-2026-27.csv": 469363,
-    "un-peacekeeping-indicators-2026-27.json": 955125
+    "un-peacekeeping-indicators-2026-27.xlsx": 159913,
+    "un-peacekeeping-indicators-2026-27.csv": 474329,
+    "un-peacekeeping-indicators-2026-27.json": 968948
   }
 }

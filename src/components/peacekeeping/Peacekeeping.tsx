@@ -192,8 +192,8 @@ function MissionCard({
         </ul>
       ) : (
         <p className={styles.noSeries}>
-          {mission.document
-            ? "No results framework yet: the extracted document is ACABQ's report on the financing arrangements."
+          {total > 0 && !hasReportedYear(mission)
+            ? "New office: its first budget report gives plans only, no results for 2024/25 yet."
             : "No results framework in the report used here."}
         </p>
       )}
@@ -203,6 +203,15 @@ function MissionCard({
         </span>
       )}
     </li>
+  );
+}
+
+/** The report gives at least one reported (actual) year. */
+function hasReportedYear(mission: Mission) {
+  return mission.components.some((c) =>
+    c.accomplishments.some((a) =>
+      a.indicators.some((i) => i.series.some((e) => e.kind === "actual")),
+    ),
   );
 }
 
@@ -234,22 +243,18 @@ function MissionPanel({
     >
       {shown && (
         <PanelSections>
-          {shown.document ? (
-            <div className={styles.panelSource}>
-              <p>
-                The document used here, {shown.symbol}, is the{" "}
-                {shown.document.title}. It has no results framework.
-              </p>
-              <p>{shown.document.note}</p>
-              <p>
-                Source: <SourceLink mission={shown} label="ACABQ report" />
-              </p>
-            </div>
-          ) : (
+          <>
             <p className={styles.panelSource}>
               Source: <SourceLink mission={shown} />
             </p>
-          )}
+            {!hasReportedYear(shown) && (
+              <p className={styles.panelSource}>
+                {shown.acronym} started in 2025. Its first budget report gives
+                planned figures for 2025/26 and 2026/27 only, so this list has
+                no results yet.
+              </p>
+            )}
+          </>
           {shown.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
               <PanelReadMore length={shown.implementation.join(" ").length}>

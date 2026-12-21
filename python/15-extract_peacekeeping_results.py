@@ -32,22 +32,12 @@ OUT = ROOT / "data/peacekeeping-2026-27.json"
 
 CYCLE = "2026/27"
 
-# Where the extracted document is not the Secretary-General's budget report.
-DOCUMENTS = {
-    "unsoh": {
-        "kind": "acabq",
-        "title": "ACABQ report on the financing arrangements of UNSOH, 1 October 2025 to 30 June 2026",
-        "missing": ["A/80/630", "A/80/860"],
-        "note": "The Secretary-General's budget reports for UNSOH (A/80/630, A/80/860), which ACABQ reviews in A/80/604/Add.8, are not in the downloads.",
-    },
-}
 ACTUAL_PERIODS = ("2021/22", "2022/23", "2023/24", "2024/25")
 PLANNED_PERIODS = ("2025/26", "2026/27")
 
-# The reports of the cycle (Secretary-General, not ACABQ), except UNSOH:
-# A/80/567 is the ACABQ report on its financing arrangements, which has no
-# results framework (the Secretary-General's UNSOH budget reports, A/80/630
-# and A/80/860, are not in the downloads). Kinds as in Open UN: peacekeeping
+# The reports of the cycle (Secretary-General, not ACABQ). UNSOH: A/80/630,
+# its budget for 1 July 2026 to 30 June 2027 (A/80/567 is ACABQ's report on
+# its financing arrangements, without a results framework). Kinds as in Open UN: peacekeeping
 # mission, support office (UNSOS, UNSOH) or service centre (RSCE, UNGSC).
 MISSIONS = [
     ("A/80/623", "minusca", "MINUSCA", "United Nations Multidimensional Integrated Stabilization Mission in the Central African Republic", "Central African Republic", "mission"),
@@ -60,7 +50,7 @@ MISSIONS = [
     ("A/80/600", "minurso", "MINURSO", "United Nations Mission for the Referendum in Western Sahara", "Western Sahara", "mission"),
     ("A/80/615", "unmik", "UNMIK", "United Nations Interim Administration Mission in Kosovo", "Kosovo", "mission"),
     ("A/80/628", "unsos", "UNSOS", "United Nations Support Office in Somalia", "Somalia", "support-office"),
-    ("A/80/567", "unsoh", "UNSOH", "United Nations Support Office in Haiti", "Haiti", "support-office"),
+    ("A/80/630", "unsoh", "UNSOH", "United Nations Support Office in Haiti", "Haiti", "support-office"),
     ("A/80/611", "rsce", "RSCE", "Regional Service Centre in Entebbe", "Entebbe, Uganda", "service-centre"),
     ("A/80/605", "unlb", "UNGSC", "United Nations Global Service Centre (Brindisi and Valencia)", "Brindisi, Italy", "service-centre"),
 ]
@@ -342,7 +332,6 @@ def main():
             "symbol": symbol, "url": url(symbol),
             "implementation": implementation(items),
             "components": comps,
-            **({"document": DOCUMENTS[mid]} if mid in DOCUMENTS else {}),
         })
         print(f"{acronym:8} {symbol:9} {len(comps)} components, {n} indicators, {len(pages)} with page", file=sys.stderr)
     out = {
