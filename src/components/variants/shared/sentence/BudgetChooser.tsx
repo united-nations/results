@@ -69,7 +69,13 @@ export function BudgetChooser({
         placeholder="Search a part, section or programme"
       />
       {!terms && (
-        <div role="listbox" aria-label="Any section" className="shrink-0 px-2">
+        // The same scrollbar gutter as the tree below, so the marks line
+        // up (an empty gutter where the browser shows fixed scrollbars).
+        <div
+          role="listbox"
+          aria-label="Any section"
+          className="shrink-0 [scrollbar-gutter:stable] overflow-y-hidden px-2"
+        >
           <OptionRow
             selected={selected.length === 0}
             count={total}

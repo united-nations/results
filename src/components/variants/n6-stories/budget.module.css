@@ -19,12 +19,6 @@
   border-top: 0;
 }
 
-/* The line above the results list of the programme panel: the list
-   follows it at the small gap, not at the gap under a heading. */
-.listNote + ul {
-  margin-top: 0.75rem;
-}
-
 .rows {
   display: grid;
   gap: 0.5rem;

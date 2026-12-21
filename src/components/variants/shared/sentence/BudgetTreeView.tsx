@@ -62,6 +62,21 @@ export function BudgetTreeView({
     () => selected[0] ?? null,
   );
   const search = useMemo(() => searchBudgetTree(tree, term), [tree, term]);
+  // The children a node shows: a path step with nothing to choose below
+  // it is left out, so a node whose children are all such steps (Sect. 1:
+  // offices without subprogrammes) is a leaf, with no chevron.
+  const shownChildren = useMemo(() => {
+    const shown = new Map<string, string[]>();
+    const visit = (key: string): boolean => {
+      const node = tree.nodes.get(key)!;
+      const kids = node.children.filter(visit);
+      shown.set(key, kids);
+      return !pathKinds.includes(node.kind) || kids.length > 0;
+    };
+    tree.roots.forEach(visit);
+    return shown;
+  }, [tree, pathKinds]);
+  const childrenOf = (node: BudgetNode) => shownChildren.get(node.key) ?? [];
 
   const rows = useMemo(() => {
     const base = search?.expand ?? initial;
@@ -70,17 +85,18 @@ export function BudgetTreeView({
       for (const key of keys) {
         if (search && !search.visible.has(key)) continue;
         const node = tree.nodes.get(key)!;
+        const children = shownChildren.get(key) ?? [];
         // A path step with nothing below it offers nothing to choose.
-        if (pathKinds.includes(node.kind) && !node.children.length) continue;
+        if (pathKinds.includes(node.kind) && !children.length) continue;
         const expanded =
-          node.children.length > 0 && base.has(key) !== toggled.has(key);
+          children.length > 0 && base.has(key) !== toggled.has(key);
         list.push({ node, expanded, match: search?.matches.has(key) ?? false });
-        if (expanded) walk(node.children);
+        if (expanded) walk(children);
       }
     };
     walk(tree.roots);
     return list;
-  }, [tree, search, initial, toggled, pathKinds]);
+  }, [tree, search, initial, toggled, shownChildren, pathKinds]);
 
   const toggleOpen = (key: string) =>
     setToggled((current) => {
@@ -93,7 +109,7 @@ export function BudgetTreeView({
   // A path step opens or closes; any other node is chosen.
   const activate = (node: BudgetNode) => {
     if (!isPath(node)) onToggle(node.key);
-    else if (node.children.length) toggleOpen(node.key);
+    else if (childrenOf(node).length) toggleOpen(node.key);
   };
 
   const tabKey = rows.some((row) => row.node.key === focusKey)
@@ -132,7 +148,7 @@ export function BudgetTreeView({
         go(rows.length - 1);
         break;
       case "ArrowRight":
-        if (!row.node.children.length) return;
+        if (!childrenOf(row.node).length) return;
         if (!row.expanded) toggleOpen(row.node.key);
         else go(position + 1);
         break;
@@ -156,7 +172,9 @@ export function BudgetTreeView({
       aria-label={label}
       aria-multiselectable
       onKeyDown={onKeyDown}
-      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2"
+      // The gutter: with a fixed scrollbar, the marks stay in line with
+      // the "Any section" row above the tree (it keeps the same gutter).
+      className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto overscroll-contain px-2 pb-2"
     >
       {rows.map(({ node, expanded, match }) => {
         const path = isPath(node);
@@ -169,7 +187,7 @@ export function BudgetTreeView({
             role="treeitem"
             data-tree-key={node.key}
             aria-level={node.depth + 1}
-            aria-expanded={node.children.length ? expanded : undefined}
+            aria-expanded={childrenOf(node).length ? expanded : undefined}
             aria-selected={path ? undefined : isSelected}
             tabIndex={node.key === tabKey ? 0 : -1}
             onFocus={() => setFocusKey(node.key)}
@@ -182,7 +200,7 @@ export function BudgetTreeView({
             )}
             style={{ paddingInlineStart: `${0.25 + node.depth * 1.125}rem` }}
           >
-            {node.children.length ? (
+            {childrenOf(node).length ? (
               <span
                 aria-hidden
                 onClick={(event) => {

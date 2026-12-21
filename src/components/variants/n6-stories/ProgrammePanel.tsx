@@ -43,7 +43,6 @@ import {
 import { achievedCount, achievementOrder } from "../shared/card";
 import { ResultLink } from "../shared/card/ResultLink";
 import styles from "../shared/card/card.module.css";
-import budgetStyles from "./budget.module.css";
 import { areaShortName, areaStyle, areaColor } from "@/components/look/area";
 import { rankedFirst, rankingApplies } from "@/lib/editorial-order";
 import type { BudgetEntity } from "@/lib/programme-budget";
@@ -516,12 +515,8 @@ function ProgrammePanelBody({
             }
           >
             {/* "Selected" (plan of 15 Dec 2026, §3.3): the budget reports
-              about 4 results per programme, not all its work. */}
-            <p className={`${styles.panelSmall} ${budgetStyles.listNote}`}>
-              {unit.subprogrammeId
-                ? "The programme budget reports a few results for each subprogramme."
-                : `The programme budget reports a few results for each ${entityNoun(unit.entity)}.`}
-            </p>
+                about 4 results per programme, not all its work. No line
+                that says so (owner, 21 Dec 2026): the heading does. */}
             <ul className={styles.related}>
               {results.map((result) => (
                 <li key={result.id} data-nav-key={`result:${result.id}`}>
