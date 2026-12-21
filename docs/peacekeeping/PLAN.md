@@ -441,3 +441,17 @@ For the owner: the context classes are not consistent in places (MINUSCA
 2.1.3 result vs 2.1.9 context; UNISFA 1.1; UNMISS 1.3.2 returnees as a
 result). Known and older: a hydration warning in dev on any first load
 with `?programme=`.
+
+### 9.6 Merge with main (21 Dec 2026)
+
+The panels follow the panel design of main: the path "Peacekeeping budget ›
+MINUSCA › Expected accomplishment 1.1", the area above the title, Back with
+its target, one source line at the bottom, one type scale, and the noun of
+each body (mission, force, office). The version bar of the Results page is
+gone on main; `PeacekeepingBar` has only the switch.
+
+Profiles: the feature `peacekeeping` (`SHOW_PEACEKEEPING`) is on in
+`extended` only: page, tab, search entries, download. The results on the
+Results page also need `versions` and the switch (`?pk=with`).
+`scripts/prune-site-variant.mjs` fails the build when another profile has a
+peacekeeping text.

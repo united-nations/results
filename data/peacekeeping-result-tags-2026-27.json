@@ -7,41 +7,25 @@
       "mission": "minusca",
       "accomplishment": "1.1",
       "startsWith": "Operationalization of all components of the",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "A country peace process (r13 rule 4) whose measures are national security sector reform and oversight bodies of the defence and security forces (rule 2).",
       "quote": "joint road map in harmony with the Political Agreement … Progress in the implementation of key strategies and policies on security sector reform",
-      "context": [
-        "1.1.8",
-        "1.1.12",
-        "1.1.14"
-      ]
+      "context": ["1.1.8", "1.1.12", "1.1.14"]
     },
     {
       "mission": "minusca",
       "accomplishment": "1.2",
       "startsWith": "Decentralized peace process through targeted MINUSCA",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "A country peace process (rule 4) carried to the local level through prefectural committees and local governance (rule 2).",
       "quote": "Decentralized peace process … the prefectural committees for the implementation of the Political Agreement",
-      "context": [
-        "1.2.3",
-        "1.2.10"
-      ]
+      "context": ["1.2.3", "1.2.10"]
     },
     {
       "mission": "minusca",
       "accomplishment": "1.3",
       "startsWith": "Inclusive and credible elections",
-      "beneficiaries": [
-        "Public administration",
-        "Women and girls"
-      ],
+      "beneficiaries": ["Public administration", "Women and girls"],
       "reason": "Elections run by the National Electoral Authority (rule 2), with two measures on women candidates and women elected (rule 2).",
       "quote": "mapping conducted by the National Electoral Authority … Percentage of women elected in municipal and regional councils",
       "context": []
@@ -50,10 +34,7 @@
       "mission": "minusca",
       "accomplishment": "1.4",
       "startsWith": "Strengthened democratic institutions, trust and political",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "Political dialogue in the country (rule 4) and support to national human rights institutions and Parliament (rule 2).",
       "quote": "Strengthened democratic institutions, trust and political dialogue … national human rights institutions",
       "context": []
@@ -92,9 +73,7 @@
       "mission": "minusca",
       "accomplishment": "3.1",
       "startsWith": "Enhanced State authority through the provision",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "State authority, courts, prisons and internal security forces (rule 2).",
       "quote": "Enhanced State authority through the provision of support in the areas of security, rule of law",
       "context": []
@@ -108,10 +87,7 @@
       ],
       "reason": "Security for civilians under threat from armed groups (rule 2).",
       "quote": "Improved security for civilians under physical threat from armed groups",
-      "context": [
-        "1.1.1",
-        "1.1.6"
-      ]
+      "context": ["1.1.1", "1.1.6"]
     },
     {
       "mission": "monusco",
@@ -123,9 +99,7 @@
       ],
       "reason": "Protection of the population and accountability for grave violations (rule 2), through State security forces and courts (rule 2).",
       "quote": "confidence in the capacity of the State security forces to protect the population",
-      "context": [
-        "1.2.3"
-      ]
+      "context": ["1.2.3"]
     },
     {
       "mission": "monusco",
@@ -143,23 +117,16 @@
       "mission": "monusco",
       "accomplishment": "2.2",
       "startsWith": "Improved access to an inclusive democratic",
-      "beneficiaries": [
-        "Women and girls",
-        "Youth"
-      ],
+      "beneficiaries": ["Women and girls", "Youth"],
       "reason": "The accomplishment names women and young people as the segments of society whose political engagement it seeks (rule 2).",
       "quote": "political engagement of key segments of society, including women and young people",
-      "context": [
-        "2.2.2"
-      ]
+      "context": ["2.2.2"]
     },
     {
       "mission": "monusco",
       "accomplishment": "2.3",
       "startsWith": "Strengthened capacity and capability of State",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "Capacity of State rule of law and security institutions, police, prisons and courts (rule 2).",
       "quote": "Strengthened capacity and capability of State institutions to establish and maintain the rule of law and security",
       "context": []
@@ -168,9 +135,7 @@
       "mission": "monusco",
       "accomplishment": "2.4",
       "startsWith": "Nationally owned, accountable and effective security",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "National security sector reform, laws and institutions (rule 2).",
       "quote": "Nationally owned, accountable and effective security sector reform process",
       "context": []
@@ -197,9 +162,7 @@
       ],
       "reason": "Protection of civilians, with specific protection for women and children and survivors of sexual violence (rule 2).",
       "quote": "Improved protection for civilians under threat of physical violence … with specific protection for women and children",
-      "context": [
-        "1.2.1"
-      ]
+      "context": ["1.2.1"]
     },
     {
       "mission": "unmiss",
@@ -210,17 +173,13 @@
       ],
       "reason": "Return and reintegration of internally displaced persons and refugees (rule 2).",
       "quote": "safe and voluntary return and reintegration of internally displaced persons and refugees",
-      "context": [
-        "1.3.1"
-      ]
+      "context": ["1.3.1"]
     },
     {
       "mission": "unmiss",
       "accomplishment": "1.4",
       "startsWith": "Enhancement of peaceful coexistence, reconciliation and",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Peaceful coexistence in the country; the text names no specific group, so the mission default applies (rule 4).",
       "quote": "Enhancement of peaceful coexistence, reconciliation and social cohesion at the community level",
       "context": []
@@ -234,9 +193,7 @@
       ],
       "reason": "Combating impunity for abuses and violations of human rights serves the victims (rule 2); the only indicator counts confirmed abuses, which is context.",
       "quote": "Conducive environment created for combating impunity for abuses and violations of human rights",
-      "context": [
-        "2.1.1"
-      ]
+      "context": ["2.1.1"]
     },
     {
       "mission": "unmiss",
@@ -248,9 +205,7 @@
       ],
       "reason": "Monitoring of violations against women, including conflict-related sexual violence, and its victims (rule 2).",
       "quote": "abuses and violations committed against women, including conflict-related sexual violence",
-      "context": [
-        "2.2.1"
-      ]
+      "context": ["2.2.1"]
     },
     {
       "mission": "unmiss",
@@ -261,9 +216,7 @@
       ],
       "reason": "Protection of children affected by armed conflict, violence, abuse and exploitation (rule 2).",
       "quote": "creation of a protective environment by key actors for children affected by armed conflict",
-      "context": [
-        "2.3.1"
-      ]
+      "context": ["2.3.1"]
     },
     {
       "mission": "unmiss",
@@ -274,32 +227,22 @@
       ],
       "reason": "Humanitarian access serves people in need of assistance; the text names humanitarian actors, not a group, so this is a judgement (rule 2).",
       "quote": "A safe and secure environment to facilitate humanitarian access",
-      "context": [
-        "3.1.1"
-      ]
+      "context": ["3.1.1"]
     },
     {
       "mission": "unmiss",
       "accomplishment": "3.2",
       "startsWith": "Improved security and freedom of movement",
-      "beneficiaries": [
-        "International community"
-      ],
+      "beneficiaries": ["International community"],
       "reason": "Security of United Nations personnel and installations, as for DPO results on mission capabilities (r13 corrections).",
       "quote": "Improved security and freedom of movement for United Nations and designated personnel",
-      "context": [
-        "3.2.1",
-        "3.2.2"
-      ]
+      "context": ["3.2.1", "3.2.2"]
     },
     {
       "mission": "unmiss",
       "accomplishment": "4.1",
       "startsWith": "Progress towards the implementation of the",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "The country peace process (rule 4) and its transitional institutions (rule 2).",
       "quote": "Progress towards the implementation of the peace agreement … transitional institutions identified in the Revitalized Agreement reconstituted, restructured and operational",
       "context": []
@@ -308,10 +251,7 @@
       "mission": "unmiss",
       "accomplishment": "4.2",
       "startsWith": "Institutions established by the peace agreement",
-      "beneficiaries": [
-        "Member States",
-        "Women and girls"
-      ],
+      "beneficiaries": ["Member States", "Women and girls"],
       "reason": "Peace agreement institutions of the parties (rule 4), with participation and representation of women (rule 2).",
       "quote": "effectively functioning with adequate participation and representation of women",
       "context": []
@@ -320,10 +260,7 @@
       "mission": "unmiss",
       "accomplishment": "4.3",
       "startsWith": "Provisions of the peace agreement, including",
-      "beneficiaries": [
-        "Women and girls",
-        "Public administration"
-      ],
+      "beneficiaries": ["Women and girls", "Public administration"],
       "reason": "Gender provisions and the quota for women in the constitution (rule 2), through the constitutional review bodies (rule 2).",
       "quote": "including gender provisions and the quota for women, are institutionalized in the transitional and permanent constitution",
       "context": []
@@ -332,9 +269,7 @@
       "mission": "unmiss",
       "accomplishment": "4.4",
       "startsWith": "Electoral preparations and operations are held",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "Electoral laws and electoral institutions (rule 2).",
       "quote": "Number of institutions with increased capacities for professional, transparent and accountable election management",
       "context": []
@@ -343,10 +278,7 @@
       "mission": "unmiss",
       "accomplishment": "4.5",
       "startsWith": "A safe and secure environment for",
-      "beneficiaries": [
-        "Public administration",
-        "Women and girls"
-      ],
+      "beneficiaries": ["Public administration", "Women and girls"],
       "reason": "Justice and security sector reform by the Government (rule 2), for all including women and girls (rule 2).",
       "quote": "A safe and secure environment for all, including women and girls, through comprehensively addressing justice and security sector reform",
       "context": []
@@ -361,18 +293,13 @@
       ],
       "reason": "Protection of civilians and humanitarian aid (rule 2), and capability of the Abyei Police Service (rule 2).",
       "quote": "enables the delivery of humanitarian aid; and strengthened capability of the Abyei Police Service",
-      "context": [
-        "1.1.1",
-        "1.1.2"
-      ]
+      "context": ["1.1.1", "1.1.2"]
     },
     {
       "mission": "unisfa",
       "accomplishment": "1.2",
       "startsWith": "Effective functioning of the Joint Border",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "A border mechanism of the Sudan and South Sudan (rule 4).",
       "quote": "Full deployment of all national monitors from the Sudan and South Sudan",
       "context": []
@@ -381,23 +308,16 @@
       "mission": "unifil",
       "accomplishment": "1.1",
       "startsWith": "Stable and secure environment in southern",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "Security in southern Lebanon (rule 4) and deployment and capacity of the Lebanese Armed Forces (rule 2).",
       "quote": "Stable and secure environment in southern Lebanon … Lebanese Armed Forces are increasingly able to take over maritime interdiction operations",
-      "context": [
-        "1.1.1"
-      ]
+      "context": ["1.1.1"]
     },
     {
       "mission": "unifil",
       "accomplishment": "1.2",
       "startsWith": "Extension of the authority of the",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "Extension of Government authority, municipalities and the Lebanese Armed Forces (rule 2).",
       "quote": "Extension of the authority of the Government of Lebanon in southern Lebanon",
       "context": []
@@ -406,9 +326,7 @@
       "mission": "undof",
       "accomplishment": "1.1",
       "startsWith": "The parties act in accordance with",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Compliance of two States with their disengagement agreement (rule 4).",
       "quote": "Agreement on Disengagement between Israeli and Syrian Forces of 1974",
       "context": []
@@ -417,9 +335,7 @@
       "mission": "undof",
       "accomplishment": "1.2",
       "startsWith": "Reduced threat of mines and improvised",
-      "beneficiaries": [
-        "International community"
-      ],
+      "beneficiaries": ["International community"],
       "reason": "The only measure is the safety of UNDOF personnel, a mission capability (as for DPO results in r13).",
       "quote": "No UNDOF personnel injured or killed by mines or unexploded ordnance",
       "context": []
@@ -428,9 +344,7 @@
       "mission": "undof",
       "accomplishment": "1.3",
       "startsWith": "Increased awareness of UNDOF mandate among",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Awareness of the civilian population in the area of separation; 'civilian population' does not name a vulnerable group, so the mission default applies (rule 4).",
       "quote": "Increased awareness of UNDOF mandate among the civilian population",
       "context": []
@@ -439,9 +353,7 @@
       "mission": "unficyp",
       "accomplishment": "1.1",
       "startsWith": "Tensions in the buffer zone between",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Tensions between the two communities and the peace process in Cyprus (rule 4).",
       "quote": "Tensions in the buffer zone between Greek Cypriot and Turkish Cypriot communities are contained",
       "context": []
@@ -462,10 +374,7 @@
       "mission": "unficyp",
       "accomplishment": "1.3",
       "startsWith": "Opportunities created for increased and enhanced",
-      "beneficiaries": [
-        "Member States",
-        "Women and girls"
-      ],
+      "beneficiaries": ["Member States", "Women and girls"],
       "reason": "Intercommunal contact for the peace process (rule 4), with involvement of women in the peace process (rule 2).",
       "quote": "integrate a gender dimension and promote the involvement of women in the peace process",
       "context": []
@@ -474,9 +383,7 @@
       "mission": "unficyp",
       "accomplishment": "1.4",
       "startsWith": "Increased situational awareness of factors affecting",
-      "beneficiaries": [
-        "International community"
-      ],
+      "beneficiaries": ["International community"],
       "reason": "An analysis centre for the mission's own decision-making, a mission capability (as for DPO results in r13).",
       "quote": "Increased situational awareness of factors affecting the implementation of the Force’s mandate",
       "context": []
@@ -485,9 +392,7 @@
       "mission": "unficyp",
       "accomplishment": "2.1",
       "startsWith": "Maintenance of the ceasefire and the",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "The ceasefire between the sides (rule 4); the only indicator counts ceasefire violations, which is context.",
       "quote": "Maintenance of the ceasefire and the integrity of the United Nations buffer zone",
       "context": []
@@ -496,9 +401,7 @@
       "mission": "unficyp",
       "accomplishment": "3.1",
       "startsWith": "Enhanced law enforcement in the United",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Law enforcement in the buffer zone (rule 4); the police services are partners, not the group the change serves.",
       "quote": "Enhanced law enforcement in the United Nations buffer zone",
       "context": []
@@ -507,9 +410,7 @@
       "mission": "minurso",
       "accomplishment": "1.1",
       "startsWith": "Create a conducive environment to achieving",
-      "beneficiaries": [
-        "International community"
-      ],
+      "beneficiaries": ["International community"],
       "reason": "The measure is briefings to the Security Council (rule 2 example: Security Council → International community).",
       "quote": "provide briefings to the Security Council",
       "context": []
@@ -529,9 +430,7 @@
       "mission": "minurso",
       "accomplishment": "1.3",
       "startsWith": "Reduced threat posed by landmines and",
-      "beneficiaries": [
-        "International community"
-      ],
+      "beneficiaries": ["International community"],
       "reason": "The measures are safe patrols and safe passage for United Nations personnel and ceasefire monitoring, a mission capability (as for DPO results in r13).",
       "quote": "to facilitate the monitoring of the ceasefire and to ensure safe passage for United Nations personnel",
       "context": []
@@ -540,9 +439,7 @@
       "mission": "minurso",
       "accomplishment": "2.1",
       "startsWith": "Cessation of hostilities",
-      "beneficiaries": [
-        "Member States"
-      ],
+      "beneficiaries": ["Member States"],
       "reason": "Cessation of hostilities between the parties (rule 4).",
       "quote": "Agreement and compliance of the parties with a cessation of hostilities",
       "context": []
@@ -551,10 +448,7 @@
       "mission": "unmik",
       "accomplishment": "1.1",
       "startsWith": "Progress towards reconciliation and integration of",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "Reconciliation in Kosovo (rule 4), through municipal institutions (rule 2).",
       "quote": "activities initiated and/or undertaken by municipal institutions",
       "context": []
@@ -563,10 +457,7 @@
       "mission": "unmik",
       "accomplishment": "1.2",
       "startsWith": "Progress with respect to Pristina’s cooperation",
-      "beneficiaries": [
-        "Member States",
-        "Public administration"
-      ],
+      "beneficiaries": ["Member States", "Public administration"],
       "reason": "Dialogue between Pristina and Belgrade (rule 4) and integration of the judiciary (rule 2).",
       "quote": "Progress with respect to Pristina’s cooperation and dialogue with Belgrade … civil cases resolved in the Mitrovica Basic Court",
       "context": []
@@ -575,9 +466,7 @@
       "mission": "unmik",
       "accomplishment": "1.3",
       "startsWith": "Progress with regard to the rule",
-      "beneficiaries": [
-        "Public administration"
-      ],
+      "beneficiaries": ["Public administration"],
       "reason": "Courts, the Ombudsperson Institution and Kosovo authorities (rule 2).",
       "quote": "Kosovo authorities demonstrate accountability for human rights",
       "context": []
@@ -586,10 +475,7 @@
       "mission": "unsos",
       "accomplishment": "1.1",
       "startsWith": "Rapid, effective, efficient and responsible delivery",
-      "beneficiaries": [
-        "Enabling",
-        "Public administration"
-      ],
+      "beneficiaries": ["Enabling", "Public administration"],
       "reason": "A support office's work (rule 3: support offices have Enabling), here for AUSSOM and the Somali security forces (rule 2).",
       "quote": "delivery of the United Nations logistics support package to AUSSOM and the Somali security forces",
       "context": []
@@ -598,9 +484,7 @@
       "mission": "unsos",
       "accomplishment": "1.2",
       "startsWith": "Provision of rapid, effective, efficient and",
-      "beneficiaries": [
-        "Enabling"
-      ],
+      "beneficiaries": ["Enabling"],
       "reason": "Administrative and logistical support for another United Nations mission (rule 3: Enabling).",
       "quote": "administrative, technical and logistical support services for UNSOM/UNTMIS",
       "context": []

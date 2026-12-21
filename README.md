@@ -29,6 +29,7 @@ Each subtab has its own URL:
 
 - `/secretariat/results/` — programme-budget results; `/secretariat/` opens this view.
 - `/secretariat/deliverables/` — numerical and narrative deliverables.
+- `/secretariat/peacekeeping/` — on the `extended` profile only: the results of the peacekeeping missions, support offices and service centres, from their 2026/27 budget reports (cards or map). The same profile has a switch in the prototype bar of the Results page that adds these results there (`?pk=with`). Feature flag `peacekeeping` in `config/site-variants.mjs`; see `docs/peacekeeping/PLAN.md`.
 - `/system/organizations/` — on the `extended` profile, organizations with their reports, plans and results; elsewhere only the title and a "coming soon" box. `/system/` and the legacy `/un-system/` open this view.
 - `/system/country-teams/` — country-team plans on UN INFO (map and side panel); reported indicators on the `extended` profile.
 

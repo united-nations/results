@@ -1,11 +1,6 @@
 {
   "note": "Layout only: the frame of the main map (lon/lat box west, south, east, north), the insets for missions outside it, and where the acronym label of each point sits, in map units (the map is 1000 wide). The points themselves come from data/peacekeeping-places.json (Open UN). 'leader' draws a line from the point to the label (crowded areas).",
-  "frame": [
-    -18,
-    -9,
-    56,
-    46
-  ],
+  "frame": [-18, -9, 56, 46],
   "labels": {
     "minusca": {
       "dx": -10,
@@ -79,12 +74,7 @@
   "insets": {
     "unsoh": {
       "title": "Haiti",
-      "box": [
-        -75.5,
-        16.5,
-        -67.5,
-        21.5
-      ],
+      "box": [-75.5, 16.5, -67.5, 21.5],
       "x": 16,
       "y": 316,
       "width": 200,
