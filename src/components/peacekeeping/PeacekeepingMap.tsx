@@ -11,9 +11,8 @@ import styles from "./peacekeeping.module.css";
  * by Open UN's kind: a dot for a mission, a square for a support office,
  * a ring for a service centre. The acronym label is the
  * target (UNIFIL and UNDOF sit 3 units apart). The map is an image for
- * screen readers and keyboards; the cards under it list every mission
- * (the CountryMap convention). Hidden on phones, where the cards stand
- * alone. */
+ * screen readers and keyboards; the list of buttons under it names every
+ * mission. Hidden on phones, where the cards stand alone. */
 export function PeacekeepingMap({
   map,
   missions,
@@ -35,7 +34,7 @@ export function PeacekeepingMap({
           viewBox={`0 0 ${map.width} ${map.height}`}
           className={styles.map}
           role="img"
-          aria-label={`Map of ${map.points.length} peacekeeping missions, support offices and service centres, one mark each. The card view lists all of them.`}
+          aria-label={`Map of ${map.points.length} peacekeeping missions, support offices and service centres, one mark each. The list under the map names all of them.`}
         >
           <path d={map.land} className={styles.mapLand} />
           {map.insets.map((inset) => (

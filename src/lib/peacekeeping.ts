@@ -73,6 +73,9 @@ export type Mission = {
   implementation: string[];
   components: Component[];
   leads: Lead[];
+  /** Where the extracted document is not the Secretary-General's budget
+   * report (UNSOH: the ACABQ report on its financing arrangements). */
+  document?: { kind: "acabq"; title: string; missing: string[]; note: string };
 };
 
 /** The kinds of Open UN (peacekeepingAccountKind): a peacekeeping
@@ -97,7 +100,7 @@ export const missionKinds: {
     kind: "support-office",
     title: "Support offices",
     single: "Support office",
-    lead: "They supply a force in one country that is not a UN mission: the African Union mission in Somalia and the Gang Suppression Force in Haiti.",
+    lead: "They supply the operations in one country, mainly a force that is not a UN mission: the African Union mission in Somalia and the Gang Suppression Force in Haiti.",
   },
   {
     kind: "service-centre",

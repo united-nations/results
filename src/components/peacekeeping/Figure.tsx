@@ -12,12 +12,14 @@ const aimText: Record<Aim, string> = {
   down: "The report aims for a lower figure.",
 };
 
-/** The aim as a small arrow beside the bars: a reading aid, not a verdict
- * (no colour for good or bad). Screen readers get the sentence. */
+/** The aim as a small "aim ↑" tag beside the big figure, not beside the
+ * bars (there it reads as the trend): a reading aid, not a verdict (no
+ * colour for good or bad). Screen readers get the sentence. */
 export function AimMark({ aim }: { aim?: Aim }) {
   if (!aim) return null;
   return (
     <span className={styles.aimMark} title={aimText[aim]}>
+      <span aria-hidden>aim</span>
       <svg viewBox="0 0 10 12" aria-hidden>
         {aim === "up" ? (
           <path d="M5 1 L9 6 H6.25 V11 H3.75 V6 H1 Z" />
@@ -30,7 +32,7 @@ export function AimMark({ aim }: { aim?: Aim }) {
   );
 }
 
-/** The key of the arrows, once per view. */
+/** The key of the aim tags, once per view. */
 export function AimKey() {
   return (
     <p className={styles.aimKey}>
@@ -40,7 +42,7 @@ export function AimKey() {
       <span>
         <AimMark aim="down" /> for a lower figure
       </span>
-      <span>No arrow: no aim in the report</span>
+      <span>No tag: no aim in the report</span>
     </p>
   );
 }
@@ -49,11 +51,11 @@ export function AimKey() {
  * text ("1,917 air and 4,019 ground violations") is smaller and wraps. */
 function Value({ indicator }: { indicator: Indicator }) {
   const latest = latestActual(indicator);
-  // Two reports print a bare number for a "Percentage of …" indicator
-  // (UNMISS 1.2.2, UNISFA 2.1.5): the site adds the sign, the data keeps
+  // Some reports print a bare number for a "(Average annual) percentage
+  // of …" indicator (UNMISS 1.2.2, UNISFA 2.1.1, 2.1.5): the site adds the sign, the data keeps
   // the printed text.
   const bare = latest && /^[\d.,]+$/.test(latest.raw.trim());
-  const percent = /^(increased? )?percentage\b/i.test(indicator.text);
+  const percent = /^(?:\S+\s+){0,3}percentage\b/i.test(indicator.text);
   const text = latest ? `${printed(latest)}${bare && percent ? "%" : ""}` : "–";
   const numeric = typeof latest?.value === "number";
   return (
@@ -79,11 +81,11 @@ export function Figure({
 }) {
   return (
     <span className={styles.figure}>
-      <Value indicator={indicator} />
-      <span className={styles.figureTrend}>
-        <MiniBars indicator={indicator} />
+      <span className={styles.figureHead}>
+        <Value indicator={indicator} />
         <AimMark aim={aimOf(indicator, lead)} />
       </span>
+      <MiniBars indicator={indicator} />
     </span>
   );
 }
@@ -100,7 +102,10 @@ export function ReportRow({
 }) {
   return (
     <li className={styles.reportRow}>
-      <Value indicator={indicator} />
+      <span className={styles.reportFigure}>
+        <Value indicator={indicator} />
+        <AimMark aim={aimOf(indicator, lead)} />
+      </span>
       <span className={styles.reportText}>
         {indicator.text}
         {indicator.priorPlan?.same && (
@@ -113,10 +118,7 @@ export function ReportRow({
           </span>
         )}
       </span>
-      <span className={styles.figureTrend}>
-        <MiniBars indicator={indicator} />
-        <AimMark aim={aimOf(indicator, lead)} />
-      </span>
+      <MiniBars indicator={indicator} />
     </li>
   );
 }

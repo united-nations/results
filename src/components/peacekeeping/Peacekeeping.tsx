@@ -32,8 +32,8 @@ import styles from "./peacekeeping.module.css";
  * with the URL helpers of the Results page (url-state.ts): `open` pushes
  * a history entry, so Back closes the panel; `close` goes back over that
  * entry (once: a second close before the popstate is ignored), or
- * replaces the address when the panel came with a link or the search;
- * `select` (the Report-view picker) replaces the address. The key is read
+ * replaces the address when the panel came with a link or the search.
+ * The key is read
  * from location.search (useUrlSearch), not from Next.js, whose fast path
  * for replaceState does not update useSearchParams. A link to a mission
  * that is not on the page clears the key and shows a notice (as the
@@ -74,32 +74,33 @@ function useMissionParam(missions: Mission[]) {
       window.history.back();
     } else updateUrlParams({ mission: null });
   }, []);
-  const select = useCallback((next: string) => {
-    setUnknown(null);
-    updateUrlParams({ mission: next });
-  }, []);
   return {
     mission,
     unknown,
     dismissUnknown: () => setUnknown(null),
     open,
     close,
-    select,
     opener,
   };
 }
 
 /** Focus after the panel closes: the element that opened it, else the
- * mission's card button (a panel opened by a link or the search has no
- * opener on the page). Radix calls this after the panel is gone. */
+ * mission's button in the view (the card, or the list under the map: a
+ * click on a map mark and a panel opened by a link or the search have no
+ * opener). Only a visible element takes the focus; else Radix keeps its
+ * default. Radix calls this after the panel is gone. */
 function returnFocus(
   opener: { current: HTMLElement | null },
   id: string | undefined,
 ) {
   return (event: Event) => {
+    const visible = (el: HTMLElement | null | undefined) =>
+      el?.isConnected && el.getClientRects().length > 0 ? el : null;
     const target =
-      (opener.current?.isConnected && opener.current) ||
-      (id && document.getElementById(`pk-open-${id}`));
+      visible(opener.current) ||
+      (id &&
+        (visible(document.getElementById(`pk-open-${id}`)) ||
+          visible(document.getElementById(`pk-list-${id}`))));
     opener.current = null;
     if (target) {
       event.preventDefault();
@@ -126,7 +127,13 @@ function UnknownMission({
   );
 }
 
-function SourceLink({ mission }: { mission: Mission }) {
+function SourceLink({
+  mission,
+  label = "Budget report",
+}: {
+  mission: Mission;
+  label?: string;
+}) {
   return (
     <a
       className={styles.pageLink}
@@ -134,7 +141,7 @@ function SourceLink({ mission }: { mission: Mission }) {
       target="_blank"
       rel="noreferrer"
     >
-      Budget report {mission.symbol}
+      {label} {mission.symbol}
       <ArrowUpRight aria-hidden />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
@@ -182,7 +189,9 @@ function MissionCard({
         </ul>
       ) : (
         <p className={styles.noSeries}>
-          No results framework in the report used here.
+          {mission.document
+            ? "No results framework yet: the extracted document is ACABQ's report on the financing arrangements."
+            : "No results framework in the report used here."}
         </p>
       )}
       {total > 0 && (
@@ -222,26 +231,33 @@ function MissionPanel({
     >
       {shown && (
         <PanelSections>
-          <div className={styles.panelSource}>
-            <p>
-              The mission&apos;s results framework, as its report prints it.
-              Each row: the actual figure for 2024/25 and the bars for 2022/23
-              to 2024/25.
-            </p>
-            <AimKey />
-            <p>
-              Source: <SourceLink mission={shown} />
-            </p>
-          </div>
-          {shown.components.length === 0 && (
-            <p className={styles.noSeries}>
-              The report used here ({shown.symbol}) has no results framework.
-            </p>
+          {shown.document ? (
+            <div className={styles.panelSource}>
+              <p>
+                The document used here, {shown.symbol}, is the{" "}
+                {shown.document.title}. It has no results framework.
+              </p>
+              <p>{shown.document.note}</p>
+              <p>
+                Source: <SourceLink mission={shown} label="ACABQ report" />
+              </p>
+            </div>
+          ) : (
+            <div className={styles.panelSource}>
+              <p>
+                The results framework, as the report prints it. Each row: the
+                actual figure for 2024/25 and the bars for 2022/23 to 2024/25.
+              </p>
+              <AimKey />
+              <p>
+                Source: <SourceLink mission={shown} />
+              </p>
+            </div>
           )}
           {shown.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
               <PanelReadMore length={shown.implementation.join(" ").length}>
-                {shown.implementation.slice(0, 3).map((p) => (
+                {shown.implementation.map((p) => (
                   <p key={p.slice(0, 40)} className={styles.panelPara}>
                     {p}
                   </p>
@@ -257,38 +273,45 @@ function MissionPanel({
               <ComponentRows component={c} leads={leads} />
             </PanelSection>
           ))}
-          {support && support.length > 0 && (
-            <PanelSection
-              question={
-                support.length === 1 && substantive?.length
-                  ? "Mission support"
-                  : "Support"
-              }
-            >
-              <details className={styles.disclosure}>
-                <summary>
-                  Show{" "}
-                  {support.reduce(
-                    (n, c) =>
-                      n +
-                      c.accomplishments.reduce(
-                        (k, a) => k + a.indicators.length,
+          {/* A service centre's framework is all "support": that is its
+              work, so it shows open. Next to a mission's own components,
+              the standard support indicators stay closed. */}
+          {support && support.length > 0 && !substantive?.length
+            ? support.map((c) => (
+                <PanelSection
+                  key={`${c.number}-${c.name}`}
+                  question={componentTitle(c)}
+                >
+                  <ComponentRows component={c} leads={leads} />
+                </PanelSection>
+              ))
+            : support &&
+              support.length > 0 && (
+                <PanelSection question="Mission support">
+                  <details className={styles.disclosure}>
+                    <summary>
+                      Show{" "}
+                      {support.reduce(
+                        (n, c) =>
+                          n +
+                          c.accomplishments.reduce(
+                            (k, a) => k + a.indicators.length,
+                            0,
+                          ),
                         0,
-                      ),
-                    0,
-                  )}{" "}
-                  indicators on the mission&apos;s administration
-                </summary>
-                {support.map((c) => (
-                  <ComponentRows
-                    key={`${c.number}-${c.name}`}
-                    component={c}
-                    leads={leads}
-                  />
-                ))}
-              </details>
-            </PanelSection>
-          )}
+                      )}{" "}
+                      indicators on the mission&apos;s administration
+                    </summary>
+                    {support.map((c) => (
+                      <ComponentRows
+                        key={`${c.number}-${c.name}`}
+                        component={c}
+                        leads={leads}
+                      />
+                    ))}
+                  </details>
+                </PanelSection>
+              )}
         </PanelSections>
       )}
     </SidePanel>
@@ -315,6 +338,40 @@ function ComponentRows({
         </div>
       ))}
     </div>
+  );
+}
+
+/** Under the map: every mission as a button, by kind, for keyboards and
+ * screen readers (the map is an image) and as the focus target after a
+ * panel opened from the map closes. Hidden on phones (the cards show). */
+function MissionList({
+  missions,
+  onOpen,
+}: {
+  missions: Mission[];
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <nav aria-label="Missions on the map" className={styles.missionList}>
+      {missionKinds.map((k) => (
+        <p key={k.kind}>
+          <span className={styles.missionListKind}>{k.title}:</span>{" "}
+          {missions
+            .filter((m) => m.kind === k.kind)
+            .map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                id={`pk-list-${m.id}`}
+                className={styles.missionListButton}
+                onClick={() => onOpen(m.id)}
+              >
+                {m.acronym}
+              </button>
+            ))}
+        </p>
+      ))}
+    </nav>
   );
 }
 
@@ -417,6 +474,7 @@ function Content({
             selected={panel.mission?.id}
             onOpen={panel.open}
           />
+          <MissionList missions={missions} onOpen={panel.open} />
           {/* Phones have no map: the cards stand in for it. */}
           <div className={styles.mapFallback}>
             <MissionCards missions={missions} onOpen={panel.open} />
@@ -454,11 +512,11 @@ export function Peacekeeping(props: {
           assumptions, not goals, and are in the downloads only.
         </p>
         <p>
-          The arrows show the aim as the report words it
+          The &ldquo;aim&rdquo; tags show the aim as the report words it
           (&ldquo;increase&rdquo;, &ldquo;decrease&rdquo;). They are not a
           verdict on the figure. Where the report sets no aim, or a rise can
           also mean better monitoring (for example, documented violations),
-          there is no arrow.
+          there is no tag.
         </p>
         <p>
           &ldquo;Same as last year&apos;s plan&rdquo; marks a 2024/25 figure

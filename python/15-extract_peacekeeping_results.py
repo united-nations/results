@@ -31,6 +31,16 @@ DEFAULT_SOURCE = ROOT.parent / "programme-budget-data/data/downloads/pko2026"
 OUT = ROOT / "data/peacekeeping-2026-27.json"
 
 CYCLE = "2026/27"
+
+# Where the extracted document is not the Secretary-General's budget report.
+DOCUMENTS = {
+    "unsoh": {
+        "kind": "acabq",
+        "title": "ACABQ report on the financing arrangements of UNSOH, 1 October 2025 to 30 June 2026",
+        "missing": ["A/80/630", "A/80/860"],
+        "note": "The Secretary-General's budget reports for UNSOH (A/80/630, A/80/860), which ACABQ reviews in A/80/604/Add.8, are not in the downloads.",
+    },
+}
 ACTUAL_PERIODS = ("2021/22", "2022/23", "2023/24", "2024/25")
 PLANNED_PERIODS = ("2025/26", "2026/27")
 
@@ -332,6 +342,7 @@ def main():
             "symbol": symbol, "url": url(symbol),
             "implementation": implementation(items),
             "components": comps,
+            **({"document": DOCUMENTS[mid]} if mid in DOCUMENTS else {}),
         })
         print(f"{acronym:8} {symbol:9} {len(comps)} components, {n} indicators, {len(pages)} with page", file=sys.stderr)
     out = {

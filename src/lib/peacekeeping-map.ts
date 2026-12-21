@@ -17,19 +17,20 @@ import type { MissionKind } from "./peacekeeping";
 import placesFile from "../../data/peacekeeping-places.json";
 import labelsFile from "../../data/peacekeeping-map-labels.json";
 
-/** Open UN's kind of a place, as its peacekeepingAccountKind reads it:
- * "pko" is a mission; "support" is a support office where the budget
- * category says so, else a service centre. */
-export function kindOf(place: {
-  kind: string;
-  budgetCategory?: string;
-}): MissionKind {
-  if (place.kind === "pko") return "mission";
-  if (place.kind !== "support")
-    throw new Error(`Open UN place kind "${place.kind}" is not peacekeeping.`);
-  return place.budgetCategory === "support_office"
-    ? "support-office"
-    : "service-centre";
+/** Open UN's kind of a place, in the order of its
+ * peacekeepingAccountKind (src/lib/peacekeepingBudgetRows.ts): the budget
+ * category first, then UNSOS by code, then the map kind. */
+export function kindOf(
+  code: string,
+  place: { kind: string; budgetCategory?: string },
+): MissionKind {
+  if (place.budgetCategory === "field_mission") return "mission";
+  if (place.budgetCategory === "support_center") return "service-centre";
+  if (place.budgetCategory === "support_office" || code === "UNSOS")
+    return "support-office";
+  if (place.kind === "support") return "service-centre";
+  if (["RSCE", "UNGSC", "UNLB"].includes(code)) return "service-centre";
+  return "mission";
 }
 
 export type MapPoint = {
@@ -69,6 +70,7 @@ const WIDTH = 1000;
 const RATIO = 2;
 
 type Place = {
+  code: string;
   kind: string;
   budgetCategory?: string;
   area: string;
@@ -160,7 +162,7 @@ export function peacekeepingMap(missionIds: string[]): PeacekeepingMapData {
       id,
       x: Math.round(x * 10) / 10,
       y: Math.round(y * 10) / 10,
-      kind: kindOf(place),
+      kind: kindOf(place.code, place),
       area: place.displayArea ?? place.area,
       ...(place.note ? { note: place.note } : {}),
       label,

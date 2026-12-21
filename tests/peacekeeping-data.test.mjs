@@ -172,14 +172,25 @@ test("mission kinds are Open UN's: mission, support office, service centre", () 
   const places = JSON.parse(
     readFileSync(new URL("../data/peacekeeping-places.json", import.meta.url)),
   ).places;
-  const openKind = (p) =>
-    p.kind === "pko"
+  // Open UN's peacekeepingAccountKind, in its order (the same as kindOf in
+  // src/lib/peacekeeping-map.ts).
+  const openKind = (code, p) =>
+    p.budgetCategory === "field_mission"
       ? "mission"
-      : p.budgetCategory === "support_office"
-        ? "support-office"
-        : "service-centre";
+      : p.budgetCategory === "support_center"
+        ? "service-centre"
+        : p.budgetCategory === "support_office" || code === "UNSOS"
+          ? "support-office"
+          : p.kind === "support" || ["RSCE", "UNGSC", "UNLB"].includes(code)
+            ? "service-centre"
+            : "mission";
   for (const m of data.missions)
-    assert.equal(m.kind, openKind(places[m.id]), `${m.id}`);
+    assert.equal(m.kind, openKind(places[m.id].code, places[m.id]), m.id);
+  const kindOf = readFileSync(
+    new URL("../src/lib/peacekeeping-map.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(kindOf, /budgetCategory === "field_mission"/);
   assert.deepEqual(
     data.missions.filter((m) => m.kind === "support-office").map((m) => m.id),
     ["unsos", "unsoh"],

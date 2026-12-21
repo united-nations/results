@@ -139,7 +139,7 @@ Versions:
 - **B. Topics**: the same lead indicators grouped by theme across missions
   (e.g. "Children": released children in MINUSCA, grave violations in
   MONUSCO and UNMISS). Good for readers who look for a subject.
-- **C. Report view**: one mission at a time (tabs or a select), the full
+- (Superseded by section 8.) **C. Report view**: one mission at a time (tabs or a select), the full
   framework as in the report: component → accomplishment → indicator rows
   with the five-year series in a compact table and a sparkline.
 - Optional **D. Mission support compared**: the standard support indicators
@@ -180,8 +180,8 @@ without a reviewed direction. Each figure links to its report.
 **Plan vs actual** (python/16-compare_prior_plans.py): the 2024/25 planning figure comes from the 2025/26 reports (A/79/7xx), matched by exact wording only (126 of 371 indicators; RSCE none). Where the 2024/25 "actual" is printed exactly as last year's plan (UNFICYP 9 of 12, MINUSCA 13 of 25, 38 in all), the page shows a neutral note: it may be a plan, not a measured result. UNFICYP left the highlights for this reason.
 
 **Display**: two versions on /secretariat/peacekeeping/ (preview profiles only):
-- Missions (default): six highlights ("chosen to show the range, not a ranking"), then one card per mission with 2–4 lead figures, each with the report's aim (higher/lower) or a "Context" tag. The side panel: lead figures, then all indicators per component, then the narrative for 2024/25.
-- Report view: mission picker, all indicators in tables per component, with page links and a key.
+- (Superseded by section 8.) Missions (default): six highlights ("chosen to show the range, not a ranking"), then one card per mission with 2–4 lead figures, each with the report's aim (higher/lower) or a "Context" tag. The side panel: lead figures, then all indicators per component, then the narrative for 2024/25.
+- (Superseded by section 8.) Report view: mission picker, all indicators in tables per component, with page links and a key.
 - A CSV of all indicators and years: /data/peacekeeping-indicators-2026-27.csv.
 
 **Not done**: the site's download catalogue and search index do not include peacekeeping yet; money (budget per mission) is not shown.
@@ -215,7 +215,7 @@ Open UN (`/secretariat/peacekeeping-budget`) draws missions as points (bubble ar
 - M4 View: the map frames Africa–Middle East–Europe (12 of 13); UNSOH (Haiti) is outside the frame, so the map shows a small labelled marker at the left edge, "UNSOH, Haiti ←", that opens the mission like a point. Labels with the acronym next to each dot; leader lines where dots crowd (UNIFIL/UNDOF, UNISFA/UNMISS, RSCE).
 - M5 Click or Enter on a point opens the mission panel (same panel and URL as the cards). Points are buttons in the SVG with `aria-label`; the cards below remain the full list alternative. Hover shows acronym, place and indicator count.
 - M6 Disclaimer popover (existing component) and the Open UN placement note under the map.
-- M7 Where: a new version "Map" in the prototype bar (map at the top, the mission cards below, no highlights), next to "Missions" and "Report view". If it works, it may later replace the highlights block in "Missions".
+- (Superseded by section 8.) M7 Where: a new version "Map" in the prototype bar (map at the top, the mission cards below, no highlights), next to "Missions" and "Report view". If it works, it may later replace the highlights block in "Missions".
 - M8 Link to Open UN's mission budget is NOT added now (cross-site rule: links go via section/entity; ask the owner).
 
 ### 7.3 Order of work
@@ -275,3 +275,23 @@ toggle between the cards and the map, and the kinds of Open UN.
   stay as small notes. The planning figures stay in the downloads.
 - **Removed:** FrameworkTable, IndicatorSeries, PriorPlan, SupportTable,
   the highlights in the featured file.
+
+### 8.1 Review of round 3, and fixes
+
+- The map is an image: a list of mission buttons under it (by kind) gives
+  keyboards and screen readers a way in, and is the focus target after a
+  panel from the map closes. Focus goes only to a visible element.
+- UNGSC's framework is one "support" component: with no substantive
+  component, support shows open under its own title.
+- The panel gives all the paragraphs of the 2024/25 narrative behind
+  "Read more" (it gave 3).
+- UNSOH: the data names the document (`document`: ACABQ report, the
+  missing reports A/80/630 and A/80/860); the panel and card say so.
+- The aim reads as a trend when it sits after the bars: it is now an
+  "aim ↑" tag beside the big figure.
+- UNGSC 1.3.1 ("Prompt processing … (number of days)") gets the aim
+  "lower". "%" is added for a bare number where the text has "percentage"
+  in its first four words (also UNISFA 2.1.1).
+- `kindOf` follows Open UN's order (budget category, UNSOS by code, map
+  kind). The support-office lead now says "mainly" a force that is not a UN
+  mission (UNSOS also supports UNTMIS).

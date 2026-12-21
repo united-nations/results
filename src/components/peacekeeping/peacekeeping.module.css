@@ -147,20 +147,32 @@
   font-weight: 400;
   color: var(--muted-foreground);
 }
-.figureTrend {
+.figureHead {
   display: inline-flex;
-  flex-shrink: 0;
-  align-items: flex-end;
-  gap: 0.375rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
 }
+/* The aim: a small neutral tag, "aim" and an arrow. */
 .aimMark {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
+  gap: 0.1875rem;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--data-navy);
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--data-navy) 8%, white);
+  border-radius: 999px;
 }
 .aimMark svg {
-  width: 0.625rem;
-  height: 0.75rem;
-  fill: var(--data-navy);
+  width: 0.5625rem;
+  height: 0.6875rem;
+  fill: currentColor;
 }
 .aimKey {
   display: flex;
@@ -214,6 +226,30 @@
   }
 }
 
+/* The list of missions under the map (keyboard and screen readers). */
+.missionList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.missionListKind {
+  color: var(--muted-foreground);
+}
+.missionListButton {
+  margin-inline-end: 0.75rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+@media (max-width: 40rem) {
+  .missionList {
+    display: none;
+  }
+}
+
 /* ---- Panel: the framework in report order ----------------------------- */
 
 .panelSource {
@@ -241,6 +277,13 @@
   padding-block: 0.625rem;
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
+.reportFigure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
 .reportRow .figureValue {
   font-size: 1.125rem;
   overflow-wrap: anywhere;
@@ -264,7 +307,7 @@
   .reportRow {
     grid-template-columns: 4.5rem minmax(0, 1fr);
   }
-  .reportRow .figureTrend {
+  .reportRow .bars {
     grid-column: 2;
   }
 }
