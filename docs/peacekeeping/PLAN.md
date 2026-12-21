@@ -295,3 +295,75 @@ toggle between the cards and the map, and the kinds of Open UN.
 - `kindOf` follows Open UN's order (budget category, UNSOS by code, map
   kind). The support-office lead now says "mainly" a force that is not a UN
   mission (UNSOS also supports UNTMIS).
+
+## 9. Plan: peacekeeping in the Secretariat results (version "With peacekeeping")
+
+Owner, 21 Dec 2026: integrate the peacekeeping results into the Results
+page as a new version, under peace and security, with country and
+beneficiary tags, the missions in the list of offices, and the
+peacekeeping budget next to the programme budget in the budget filter;
+leave out context; decide later. The separate page stays.
+
+### 9.1 Decisions
+
+- **Version.** `PrototypeBar` gets a query key per group. A new group
+  "Peacekeeping:" with "Programme budget only" (default) and "With
+  peacekeeping" (`?pk=with`). `?view=reach|areas` is unchanged. Only where
+  `SHOW_VERSIONS && SHOW_PREVIEW` (extended); public and placeholder get no
+  peacekeeping data (the server adds it only under `SHOW_PREVIEW`), and
+  the prune check also looks for accomplishment texts.
+- **Unit.** One card = one expected accomplishment (EA) of a substantive
+  component: a statement with measures, as a programme budget result. The
+  indicators are its measures (panel). 70 EAs; an indicator per card would
+  add about 290 cards. Service centres: all components count (UNGSC has
+  only "support"). The standard mission support component is left out.
+- **Context.** A reviewed per-indicator flag `context` (start: the leads
+  with role "context"). A context indicator is never the card figure; an
+  EA with only context indicators is left out.
+- **Card figure.** The curated result lead of the EA, else the first
+  indicator with a numeric 2024/25 actual, else the first printed 2024/25
+  actual as a statement, else none. Period label "2024/25" (an optional
+  `period` on the achievement and the highlight); `lowerIsBetter` from
+  `aimOf`.
+- **Area.** Missions and support offices: "Maintenance of international
+  peace and security". Service centres: "Effective functioning of the
+  organization" (as DOS). Peacekeeping cards sort after ranked cards.
+- **Ids.** `sha256(["pko-result", cycle, symbol, ea.id, ea.text])`; throw
+  on duplicates and on overlap with programme budget ids. A shared
+  `?result=` link opens also with the switch off.
+- **Places (ISO2).** MINUSCA CF, MONUSCO CD, UNMISS SS, UNISFA SD+SS (Abyei
+  has no code; as the reviewed UNISFA override), UNIFIL LB, UNDOF SY,
+  UNFICYP CY, MINURSO EH, UNMIK XK, UNSOS SO, UNSOH HT; RSCE and UNGSC no
+  location (back office, rule 5 of docs/result-location-tags.md). A table
+  with a reason per row; every code must exist in result-locations.json.
+- **Beneficiaries.** A reviewed file `data/peacekeeping-result-tags-2026-27.json`,
+  one entry per EA (1–2 groups from `beneficiaryColors`, reason, quote,
+  startsWith guard, reviewedBy, date). Drafted by the agent with the r13
+  rules, then checked by a second agent. The loader throws on a missing,
+  unknown or stale entry or an unknown group.
+- **Offices.** The missions join the office list (it is built from the
+  results) in a group "Peacekeeping", in Open UN order. The unit panel of
+  a mission is the mission report (`MissionReport`, taken out of the
+  peacekeeping page), not the programme panel: no money, no mandates.
+- **Budget tree.** New roots `budget:programme` (parent of every part) and
+  `budget:peacekeeping` (missions, then their components as
+  `programme:pk-<m>:<slug>`). Existing keys stay; with the switch off the
+  `budget:*` roots and peacekeeping options are removed, so the parts are
+  roots again. "In the budget" line: "Peacekeeping 2024/25 · MINUSCA
+  (A/80/623)".
+- **Result panel.** Its own panel: the key figure (2024/25, aim), all
+  indicators of the EA as rows with years on click, who and where, the
+  other EAs of the mission, the source link once, links to the mission
+  panel and the peacekeeping page.
+- **Search, downloads.** Search records for the results in preview only
+  (target `?pk=with&result=`). Downloads stay separate sets.
+- **Not in this step.** Money for missions; the home page counts stay
+  programme budget only.
+
+### 9.2 Open questions for the owner
+
+1. Card unit: expected accomplishment (70 cards) or each indicator (about
+   290)?
+2. Service centres: under "Effective functioning", or left out?
+3. UNDOF: SY only, or SY and IL?
+4. Status: "Achieved in 2025" also counts 2024/25 results; a separate label?
