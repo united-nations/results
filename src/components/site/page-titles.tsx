@@ -54,13 +54,13 @@ export const pageTitles: Readonly<Record<string, PageTitle>> = {
     ),
   },
   "/secretariat/peacekeeping/": {
-    title: "What do UN peacekeeping missions report?",
+    title: "What do UN peacekeeping operations achieve?",
     lead: (
       <>
-        What the missions achieved from July 2024 to June 2025, as each
-        mission&apos;s{" "}
-        <SourceLink href={peacekeepingSession}>budget report</SourceLink>{" "}
-        reports it. The small bars compare the two years before.
+        Results from July 2024 to June 2025, as each operation gives them in its{" "}
+        <SourceLink href={peacekeepingSession}>budget report</SourceLink>. The
+        missions work in a country; the support offices and service centres
+        supply and serve them. The small bars show the two years before.
       </>
     ),
   },

@@ -93,7 +93,6 @@ export function ReportRow({
     <li className={styles.reportRow}>
       <span className={styles.reportFigure}>
         <Value indicator={indicator} />
-        <AimMark aim={aimOf(indicator, lead)} />
       </span>
       <span className={styles.reportText}>
         {indicator.text}
@@ -107,19 +106,23 @@ export function ReportRow({
           </span>
         )}
       </span>
-      <button
-        type="button"
-        className={styles.yearsButton}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-      >
-        {hasBars ? <MiniBars indicator={indicator} /> : "Years"}
-        <span className="sr-only">
-          {open ? "Hide" : "Show"} the figures by year: indicator{" "}
-          {indicator.id}
-        </span>
-      </button>
+      {/* The aim sits with the trend: it says which way is better. */}
+      <span className={styles.reportTrend}>
+        <AimMark aim={aimOf(indicator, lead)} />
+        <button
+          type="button"
+          className={styles.yearsButton}
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => setOpen(!open)}
+        >
+          {hasBars ? <MiniBars indicator={indicator} /> : "Years"}
+          <span className="sr-only">
+            {open ? "Hide" : "Show"} the figures by year: indicator{" "}
+            {indicator.id}
+          </span>
+        </button>
+      </span>
       {open && (
         <dl id={id} className={styles.years}>
           {indicator.series.map((e) => (

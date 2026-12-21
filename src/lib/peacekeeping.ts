@@ -91,19 +91,19 @@ export const missionKinds: {
     kind: "mission",
     title: "Peacekeeping missions",
     single: "Mission",
-    lead: "Operations that the Security Council mandates in a country or area.",
+    lead: "Troops, police and civilians that the Security Council sends to a country or area, for example to protect civilians and support a peace process.",
   },
   {
     kind: "support-office",
     title: "Support offices",
     single: "Support office",
-    lead: "They supply the operations in one country, mainly a force that is not a UN mission: the African Union mission in Somalia and the Gang Suppression Force in Haiti.",
+    lead: "They run no mission of their own. They supply forces that are not UN missions, and the UN offices in the same country: in Somalia, the African Union mission (AUSSOM) and the Somali security forces; in Haiti, the Gang Suppression Force.",
   },
   {
     kind: "service-centre",
     title: "Service centres",
     single: "Service centre",
-    lead: "Back offices for many missions: human resources, finance, logistics and technology.",
+    lead: "They do no field work. From one place, they serve many missions: recruitment, pay, travel, supplies and IT. Their results show how fast and how well they serve.",
   },
 ];
 

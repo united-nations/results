@@ -541,3 +541,20 @@
 .mapTip[data-below] {
   transform: translate(-50%, 14px);
 }
+
+/* The aim tag and the years button, at the right of a report row. */
+.reportTrend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+/* The report link, once, at the end of the mission panel. */
+.panelFoot {
+  display: flex;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  font-size: 0.875rem;
+}

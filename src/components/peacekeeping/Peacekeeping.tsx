@@ -1,16 +1,12 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  LayoutGrid,
-  Map as MapIcon,
-} from "lucide-react";
+import { ChevronRight, LayoutGrid, Map as MapIcon } from "lucide-react";
 import {
   PanelReadMore,
   PanelSection,
   PanelSections,
+  PanelSourceLink,
   PillToggle,
   SidePanel,
 } from "@/components/look";
@@ -130,29 +126,16 @@ function UnknownMission({
   );
 }
 
-function SourceLink({
-  mission,
-  label = "Budget report",
-}: {
-  mission: Mission;
-  label?: string;
-}) {
-  return (
-    <a
-      className={styles.pageLink}
-      href={reportHref(mission)}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {label} {mission.symbol}
-      <ArrowUpRight aria-hidden />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
-  );
-}
-
 /** At most three figures on a card: what fits at a glance. */
 const CARD_LEADS = 3;
+
+/** The leads a card shows: results only, never a context figure (the
+ * situation in the country, which the mission does not control). */
+function cardLeads(mission: Mission) {
+  return mission.leads
+    .filter((lead) => lead.role !== "context")
+    .slice(0, CARD_LEADS);
+}
 
 function MissionCard({
   mission,
@@ -181,9 +164,9 @@ function MissionCard({
       <span id={`pk-name-${mission.id}`} className={styles.cardName}>
         {mission.name}
       </span>
-      {mission.leads.length > 0 ? (
+      {cardLeads(mission).length > 0 ? (
         <ul className={styles.leads}>
-          {mission.leads.slice(0, CARD_LEADS).map((lead: Lead) => (
+          {cardLeads(mission).map((lead: Lead) => (
             <li key={lead.indicator.id} className={styles.lead}>
               <Figure indicator={lead.indicator} />
               <span className={styles.leadText}>{lead.short}</span>
@@ -243,18 +226,13 @@ function MissionPanel({
     >
       {shown && (
         <PanelSections>
-          <>
+          {!hasReportedYear(shown) && (
             <p className={styles.panelSource}>
-              Source: <SourceLink mission={shown} />
+              {shown.acronym} started in 2025. Its first budget report gives
+              planned figures for 2025/26 and 2026/27 only, so this list has no
+              results yet.
             </p>
-            {!hasReportedYear(shown) && (
-              <p className={styles.panelSource}>
-                {shown.acronym} started in 2025. Its first budget report gives
-                planned figures for 2025/26 and 2026/27 only, so this list has
-                no results yet.
-              </p>
-            )}
-          </>
+          )}
           {shown.implementation.length > 0 && (
             <PanelSection question="What happened in 2024/25?">
               <PanelReadMore length={shown.implementation.join(" ").length}>
@@ -278,13 +256,25 @@ function MissionPanel({
             <PanelSection
               key={`${c.number}-${c.name}`}
               question={
-                substantive?.length ? "Mission support" : componentTitle(c)
+                substantive?.length
+                  ? "Mission support: staff, supplies and services"
+                  : componentTitle(c)
               }
             >
               <ComponentRows component={c} leads={leads} />
             </PanelSection>
           ))}
         </PanelSections>
+      )}
+      {shown && (
+        // The report, once, at the end (as the result panels of the site).
+        <div className={styles.panelFoot}>
+          <PanelSourceLink
+            href={reportHref(shown)}
+            label={`Budget report ${shown.symbol}`}
+            srName={`Budget report of ${shown.acronym}, ${shown.symbol}`}
+          />
+        </div>
       )}
     </SidePanel>
   );
