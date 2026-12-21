@@ -244,6 +244,7 @@ export default function View(props: VariantProps) {
       ),
     [allUnits, peacekeeping, withPk, context],
   );
+  const panelUnits = useMemo(() => [...unitByKey.values()], [unitByKey]);
   const resultById = useMemo(
     () =>
       new Map(
@@ -1250,7 +1251,9 @@ export default function View(props: VariantProps) {
                     <BudgetPanel
                       stack={nav.stack.map((entry) => entry.level)}
                       tree={tree}
-                      units={allUnits}
+                      // Mission units too, so a shared link to a mission
+                      // or its result opens with the switch off.
+                      units={panelUnits}
                       stories={stories}
                       matches={matchIds}
                       query={filter.state.query}

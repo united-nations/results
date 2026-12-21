@@ -116,7 +116,8 @@ export function ReportRow({
       >
         {hasBars ? <MiniBars indicator={indicator} /> : "Years"}
         <span className="sr-only">
-          {open ? "Hide" : "Show"} the figures by year
+          {open ? "Hide" : "Show"} the figures by year: indicator{" "}
+          {indicator.id}
         </span>
       </button>
       {open && (

@@ -22,10 +22,7 @@ import {
 import { beneficiaryColors } from "@/lib/beneficiary-colors";
 import { taggedEntities } from "@/lib/tagged-budget-results";
 import { SHOW_PREVIEW } from "@/lib/site-variant";
-import {
-  peacekeepingBudgetOptions,
-  peacekeepingResults,
-} from "@/lib/peacekeeping-results";
+import { peacekeepingResultData } from "@/lib/peacekeeping-results";
 import { editorialRankOf } from "@/lib/editorial-ranking";
 import secretariatBudget from "../../data/secretariat-expenditure-2025.json";
 import secretariatMandates from "../../data/secretariat-mandates-2027.json";
@@ -286,27 +283,29 @@ export function SecretariatOverview({
         context={buildSecretariatContext(m49CountryRegions())}
         // Preview only: the version "With peacekeeping" (?pk=with) adds
         // these; never sent to the public profile.
-        peacekeeping={
-          SHOW_PREVIEW
-            ? {
-                results: peacekeepingResults,
-                budget: peacekeepingBudgetOptions,
-                locations: [
-                  ...new Set(
-                    peacekeepingResults.flatMap((result) =>
-                      Array.isArray(result.locations) ? result.locations : [],
-                    ),
-                  ),
-                ].map((value) => ({
-                  value,
-                  label:
-                    (locations as Record<string, { name: string }>)[value]
-                      ?.name ?? value,
-                })),
-              }
-            : undefined
-        }
+        peacekeeping={SHOW_PREVIEW ? peacekeepingProps() : undefined}
       />
     </SecretariatPage>
   );
+}
+
+/** The peacekeeping results and their filter options (preview only:
+ * the version "With peacekeeping" of the Results page). */
+function peacekeepingProps() {
+  const { results, options } = peacekeepingResultData();
+  return {
+    results,
+    budget: options,
+    locations: [
+      ...new Set(
+        results.flatMap((result) =>
+          Array.isArray(result.locations) ? result.locations : [],
+        ),
+      ),
+    ].map((value) => ({
+      value,
+      label:
+        (locations as Record<string, { name: string }>)[value]?.name ?? value,
+    })),
+  };
 }

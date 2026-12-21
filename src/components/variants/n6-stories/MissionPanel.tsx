@@ -70,7 +70,7 @@ export function MissionPanel({
         <PanelSections className={styles.resultSections}>
           <PanelSection
             id="mission-results"
-            question="Results in 2024/25"
+            question="Its results"
             hint={
               results.length === unit.results.length
                 ? resultCountText(results.length)

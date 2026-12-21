@@ -422,3 +422,17 @@ leave out context; decide later. The separate page stays.
 Open for the owner: the tags and context classes; UNDOF (SY, or also IL);
 Kosovo and Western Sahara under "Member States"; the related-results
 heading says "programme" for a mission.
+
+### 9.5 Review of v1 and fixes (21 Dec 2026)
+
+Fixed: a mission link with the switch off crashed (the budget panel now
+gets the mission units too); a zero is no card figure unless lower is
+better; "average number of days" gets "days" and lower-is-better; the
+panel headings name the figure's own year (UNSOS reports calendar
+years); the peacekeeping results are built only in the preview build, so
+a tag problem cannot stop the public build; area headings count
+"programmes and missions"; the years buttons name their indicator.
+For the owner: the context classes are not consistent in places (MINUSCA
+2.1.3 result vs 2.1.9 context; UNISFA 1.1; UNMISS 1.3.2 returnees as a
+result). Known and older: a hydration warning in dev on any first load
+with `?programme=`.

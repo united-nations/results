@@ -42,11 +42,14 @@ export function AreaResults({
   edition,
   context,
 }: AreaResultsProps) {
-  const programmes = useMemo(() => {
+  const { programmes, missions } = useMemo(() => {
     const ids = new Set(results.map((result) => result.id));
-    return story.units.filter((unit) =>
+    const shown = story.units.filter((unit) =>
       unit.results.some((result) => ids.has(result.id)),
-    ).length;
+    );
+    // Peacekeeping missions (version "With peacekeeping") are counted apart.
+    const missions = shown.filter((unit) => unit.headline.peacekeeping).length;
+    return { programmes: shown.length - missions, missions };
   }, [story.units, results]);
   const headingId = `${story.id}-heading`;
   const style = {
@@ -73,8 +76,11 @@ export function AreaResults({
           </h2>
           <p className="mt-1 text-sm text-foreground/70 tabular-nums">
             {resultCountText(results.length)} from{" "}
-            {programmes.toLocaleString("en")}{" "}
-            {programmes === 1 ? "programme" : "programmes"}
+            {programmes > 0 &&
+              `${programmes.toLocaleString("en")} ${programmes === 1 ? "programme" : "programmes"}`}
+            {programmes > 0 && missions > 0 && " and "}
+            {missions > 0 &&
+              `${missions.toLocaleString("en")} ${missions === 1 ? "mission" : "missions"}`}
           </p>
         </div>
         <ActionPill onClick={onClear}>All areas of work</ActionPill>

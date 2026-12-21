@@ -33,6 +33,18 @@ function programmeCountText(programmes: number) {
   return `${programmes.toLocaleString("en")} ${programmes === 1 ? "programme" : "programmes"}`;
 }
 
+/** "4 programmes", "4 programmes and 2 missions" or "2 missions" for
+ * units of which some are peacekeeping missions (version "With
+ * peacekeeping"). */
+function unitCountText(units: readonly ProgrammeUnit[]) {
+  const missions = units.filter((unit) => unit.headline.peacekeeping).length;
+  const programmes = units.length - missions;
+  const missionText = `${missions.toLocaleString("en")} ${missions === 1 ? "mission" : "missions"}`;
+  if (!missions) return programmeCountText(programmes);
+  if (!programmes) return missionText;
+  return `${programmeCountText(programmes)} and ${missionText}`;
+}
+
 /** The count line at the start of the list: "214 results in 7 areas of
  * work", or "42 results for Argentina" in the list by reach. Null without
  * matches (the page then says that no area has matching results). */
@@ -246,7 +258,7 @@ function MatchGroup({
         </h2>
         <p className="mt-1 text-sm text-foreground/70 tabular-nums">
           {resultCountText(results.length)} from{" "}
-          {programmeCountText(units.length)}
+          {unitCountText(units)}
         </p>
       </div>
       <div className="mt-5">

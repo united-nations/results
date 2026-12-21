@@ -1099,7 +1099,7 @@ function PeacekeepingResultDetail({
           {highlight?.kind === "figure" && (
             <PanelSection
               id={`${baseId}-key`}
-              question="What was achieved in 2024/25?"
+              question={`What was achieved in ${highlight.actual.at(-1)?.period ?? "2024/25"}?`}
             >
               <div className={styles.panelLead}>
                 <FigureSummary

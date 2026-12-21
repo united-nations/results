@@ -23,8 +23,8 @@ import resultLocations from "../../data/result-locations.json";
 import { beneficiaryColors } from "./beneficiary-colors";
 
 /** The priority area of missions and support offices. */
-export const peacekeepingArea = "Maintenance of international peace and security";
-
+export const peacekeepingArea =
+  "Maintenance of international peace and security";
 
 /** The result id: the sha256 of what names the EA in its report, as
  * budgetResultId does for the programme budget ("pko-result" keeps the
@@ -80,7 +80,12 @@ export function indicatorHighlight(
     latest.unit === "percent" ||
     /^(?:\S+\s+){0,3}percentage\b/i.test(indicator.text);
   const measure =
-    latest.unit === "days" ? "days" : latest.unit === "hours" ? "hours" : undefined;
+    latest.unit === "days" ||
+    /\bnumber of (?:calendar |working )?days\b/i.test(indicator.text)
+      ? "days"
+      : latest.unit === "hours"
+        ? "hours"
+        : undefined;
   const points = numbers.map((e) => ({
     year: fiscalYear(e.period),
     period: e.period,
@@ -105,6 +110,15 @@ export function indicatorHighlight(
     planned: [],
     source: `${symbol}, indicator ${indicator.id}`,
   };
+}
+
+/** An average time ("average number of days for …"): shorter is better. */
+function durationAim(indicator: Indicator): "down" | undefined {
+  return /^average number of (?:calendar |working )?days\b/i.test(
+    indicator.text,
+  )
+    ? "down"
+    : undefined;
 }
 
 type TagEntry = {
@@ -146,10 +160,13 @@ function build() {
   ];
   for (const mission of missions.filter(inScope)) {
     const place = places[mission.id];
-    if (!place) throw new Error(`peacekeeping places: no row for ${mission.id}`);
+    if (!place)
+      throw new Error(`peacekeeping places: no row for ${mission.id}`);
     for (const code of place.locations)
       if (!(code in resultLocations))
-        throw new Error(`peacekeeping places: ${mission.id} has unknown code ${code}`);
+        throw new Error(
+          `peacekeeping places: ${mission.id} has unknown code ${code}`,
+        );
     // A support office's framework is its work; a mission's support
     // component is the standard administration (left out).
     const components = mission.components.filter(
@@ -201,7 +218,9 @@ function build() {
           throw new Error(`peacekeeping tags: ${key} needs 1 or 2 groups`);
         for (const group of tag.beneficiaries)
           if (!(group in beneficiaryColors) || group === "Unclassified")
-            throw new Error(`peacekeeping tags: ${key} has unknown group "${group}"`);
+            throw new Error(
+              `peacekeeping tags: ${key} has unknown group "${group}"`,
+            );
         const ids = new Set(accomplishment.indicators.map((i) => i.id));
         for (const id of tag.context)
           if (!ids.has(id))
@@ -223,10 +242,19 @@ function build() {
         let headline: string | undefined;
         for (const indicator of candidates) {
           const curated = lead?.indicator === indicator ? lead : undefined;
+          const aim = aimOf(indicator, curated) ?? durationAim(indicator);
           highlight = indicatorHighlight(indicator, mission.symbol, {
             label: curated?.short ?? indicator.text,
-            aim: aimOf(indicator, curated),
+            aim,
           });
+          // A zero is no headline (no bill adopted, no site certified),
+          // unless lower is better.
+          if (
+            highlight?.kind === "figure" &&
+            highlight.value === 0 &&
+            aim !== "down"
+          )
+            highlight = null;
           if (highlight) {
             headline = indicator.id;
             break;
@@ -257,7 +285,9 @@ function build() {
             id,
             entity: `pk-${mission.id}`,
             title: accomplishment.text,
-            source: firstPage ? `${mission.url}#page=${firstPage}` : mission.url,
+            source: firstPage
+              ? `${mission.url}#page=${firstPage}`
+              : mission.url,
             context: {
               entity: {
                 id: `pk-${mission.id}`,
@@ -299,6 +329,11 @@ function build() {
   return { results, options };
 }
 
-const built = build();
-export const peacekeepingResults = built.results;
-export const peacekeepingBudgetOptions = built.options;
+let built: ReturnType<typeof build> | undefined;
+
+/** The results and budget options; built on first use, so only the
+ * preview build (which calls it) runs the checks above. */
+export function peacekeepingResultData() {
+  built ??= build();
+  return built;
+}
