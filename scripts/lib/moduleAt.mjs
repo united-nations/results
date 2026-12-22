@@ -42,6 +42,8 @@ function moduleUrl(filename) {
             removeComments: true,
           },
         }).outputText;
+  // A stylesheet imported for its effect has none in node.
+  source = source.replace(/import ["'][^"']+\.css["'];?/g, "");
   source = source.replace(/from ["']([^"']+)["']/g, (match, specifier) => {
     if (specifier.startsWith("node:")) return match;
     // React and its packages load as they are (not transpiled): one copy

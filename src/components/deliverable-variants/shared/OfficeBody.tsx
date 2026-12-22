@@ -133,6 +133,40 @@ function TypeTile({
   );
 }
 
+/** Deliverables described in words, one block per type. Each text under
+ * the name of its subprogramme, when there are more than one. */
+export function WordsBlocks({ rows }: { rows: Deliverable[] }) {
+  const several = new Set(rows.map((row) => row.subprogramme?.id)).size > 1;
+  return [
+    ...Map.groupBy(
+      rows,
+      (row) => `${row.categoryCode}|${row.standardizedSubcategory ?? ""}`,
+    ),
+  ].map(([key, items]) => (
+    <PanelBlock
+      key={key}
+      heading={
+        items[0].standardizedSubcategory
+          ? subcategoryName(items[0].standardizedSubcategory)
+          : "Other"
+      }
+    >
+      <ul className="flex flex-col gap-3 text-[15px] leading-relaxed font-light">
+        {items.map((item) => (
+          <li key={item.id}>
+            {several && (
+              <span className="block text-[13px] leading-snug font-normal text-muted-foreground">
+                {item.subprogramme?.name ?? "The whole entity"}
+              </span>
+            )}
+            {capitalize(narrativeBody(item))}
+          </li>
+        ))}
+      </ul>
+    </PanelBlock>
+  ));
+}
+
 /** What one office (or budget unit) delivered: money, counted outputs as
  * tiles, its lines, and its services in words. */
 export function OfficeBody({
@@ -237,21 +271,7 @@ export function OfficeBody({
           </PanelBlock>
         </>
       )}
-      {tab === "words" &&
-        [...Map.groupBy(words, (row) => row.standardizedSubcategory ?? "")].map(
-          ([subcategory, items]) => (
-            <PanelBlock
-              key={subcategory}
-              heading={subcategory ? subcategoryName(subcategory) : "Other"}
-            >
-              <ul className="flex flex-col gap-2 text-[15px] leading-relaxed font-light">
-                {items.map((item) => (
-                  <li key={item.id}>{capitalize(narrativeBody(item))}</li>
-                ))}
-              </ul>
-            </PanelBlock>
-          ),
-        )}
+      {tab === "words" && <WordsBlocks rows={words} />}
       <p className={`${kit.meterText}`}>
         Shares of plan compare only deliverables that report both the 2025 plan
         and the result.

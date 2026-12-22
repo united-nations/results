@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { areaColor } from "@/components/look";
 import { ChoiceList } from "@/components/variants/shared/sentence/ChoiceList";
@@ -9,35 +9,69 @@ import {
   SentencePopover,
 } from "@/components/variants/shared/sentence/SentencePopover";
 import type { SecretariatContext } from "@/lib/secretariat-context";
-import { formatDisplay } from "../shared/kit";
-import type { Office, OutputType } from "./model";
+import { capitalize, formatDisplay, plural } from "../shared/kit";
+import { narrativeBody } from "../shared/data";
+import {
+  wordsColumn,
+  type Category,
+  type Office,
+  type OutputType,
+  type WordsType,
+} from "./model";
 import type { Selection } from "./Panels";
 
 const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
-/** The matrix on narrow screens: one output type at a time, offices ranked
- * by it, each bar in the office's area colour (share of plan: status
- * colours, with a tick at 100 %). */
+/** A type with quantities (not one in words). */
+const isCounted = (type: OutputType | WordsType): type is OutputType =>
+  "total" in type;
+
+/** The matrix on narrow screens: one type at a time. A counted type: the
+ * entities ranked by it, each bar in the entity's area colour (share of
+ * plan: status colours, with a tick at 100 %). A type in words: the
+ * entities by name, each with the start of its text. */
 export function Ranking({
-  types,
+  categories,
+  focus,
   offices,
+  query,
+  clearSearch,
   mode,
+  modeToggle,
   context,
   onSelect,
+  onFocus,
 }: {
-  types: OutputType[];
+  categories: Category[];
+  /** The category of the page address: its first type shows first. The
+   * choice of a type sets it (`onFocus`). */
+  focus: Category | null;
   offices: Office[];
+  /** The entity search, and the button that clears it. */
+  query: string;
+  clearSearch: ReactNode;
   mode: "volume" | "rate";
+  /** "Delivered" or "Share of plan": shown for a counted type. */
+  modeToggle: ReactNode;
   context: SecretariatContext;
   onSelect: (selection: Selection) => void;
+  onFocus: (category: Category) => void;
 }) {
-  const [key, setKey] = useState(types[0]?.key ?? "");
+  const types: (OutputType | WordsType)[] = categories.flatMap((category) => [
+    ...category.counted,
+    ...category.words,
+  ]);
+  const [key, setKey] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const type = types.find((entry) => entry.key === key) ?? types[0];
-  if (!type) return null;
+  const chosen = types.find((entry) => entry.key === key);
+  const current =
+    chosen && (!focus || chosen.category === focus.code)
+      ? chosen
+      : (focus?.counted[0] ?? focus?.words[0] ?? types[0]);
+  const type = isCounted(current) ? current : null;
   const rows = offices
     .flatMap((office) => {
-      const cell = office.cells.get(type.key);
+      const cell = type && office.cells.get(type.key);
       return cell ? [{ office, cell }] : [];
     })
     .map((row) => ({
@@ -57,7 +91,7 @@ export function Ranking({
       <SentencePopover
         open={open}
         onOpenChange={setOpen}
-        label="Output type"
+        label="Type of deliverable"
         trigger={
           <button
             type="button"
@@ -65,11 +99,11 @@ export function Ranking({
           >
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-muted-foreground">
-                Output type
+                Type of deliverable
               </span>
               <span className="block text-[17px] leading-snug font-semibold">
-                {type.name}
-                {type.showUnit && (
+                {current.name}
+                {type?.showUnit && (
                   <span className="font-normal text-muted-foreground">
                     {" "}
                     · {type.unit}
@@ -81,28 +115,59 @@ export function Ranking({
           </button>
         }
       >
-        <PopoverHeading>Output type</PopoverHeading>
+        <PopoverHeading>Type of deliverable</PopoverHeading>
         <ChoiceList
-          name="Output type"
+          name="Type of deliverable"
           searchable
-          selected={type.key}
-          options={types.map((entry) => ({
-            value: entry.key,
-            label: entry.name,
-            secondary: entry.showUnit ? entry.unit : undefined,
-            count: entry.offices,
-          }))}
+          selected={current.key}
+          options={categories.flatMap((category) =>
+            [...category.counted, ...category.words].map((entry, index) => ({
+              value: entry.key,
+              label: entry.name,
+              secondary: isCounted(entry)
+                ? entry.showUnit
+                  ? entry.unit
+                  : undefined
+                : "in words",
+              section: index ? undefined : category.title,
+              count: entry.offices,
+            })),
+          )}
           onSelect={(value) => {
-            if (value) setKey(value);
+            const next = types.find((entry) => entry.key === value);
+            if (next) {
+              setKey(next.key);
+              onFocus(
+                categories.find((entry) => entry.code === next.category)!,
+              );
+            }
             setOpen(false);
           }}
         />
       </SentencePopover>
       <p className="text-[13px] text-muted-foreground">
-        {mode === "rate"
-          ? "Share of the 2025 plan delivered, over outputs that report both. The tick marks 100 %."
-          : `${type.unit} delivered in 2025, by entity.`}
+        {!type
+          ? "The work of 2025–2027 as the budget describes it, by entity."
+          : mode === "rate"
+            ? "Share of the 2025 plan delivered, over deliverables that report both. The tick marks 100 %."
+            : `${type.unit} delivered in 2025, by entity.`}
       </p>
+      {type && <div className="self-start">{modeToggle}</div>}
+      {!offices.some((office) =>
+        type ? office.cells.has(type.key) : office.words.has(current.key),
+      ) && (
+        <p className="border-y border-border py-6 text-[15px]">
+          No entity matches “{query}” for {current.name}. {clearSearch}
+        </p>
+      )}
+      {!type && (
+        <WordsList
+          type={current as WordsType}
+          offices={offices}
+          context={context}
+          onSelect={onSelect}
+        />
+      )}
       <ul className="flex flex-col">
         {rows.map(({ office, cell, value }) => {
           const color =
@@ -116,7 +181,11 @@ export function Ranking({
               <button
                 type="button"
                 onClick={() =>
-                  onSelect({ kind: "cell", office: office.id, type: type.key })
+                  onSelect({
+                    kind: "cell",
+                    office: office.id,
+                    type: current.key,
+                  })
                 }
                 className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 border-t border-un-black/8 py-3 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
               >
@@ -145,7 +214,7 @@ export function Ranking({
                     cell.agg.rate !== null &&
                     cell.agg.coverage < 0.5 && (
                       <span className="block text-[11px] font-normal text-muted-foreground">
-                        few outputs compared
+                        few deliverables compared
                       </span>
                     )}
                 </span>
@@ -175,5 +244,58 @@ export function Ranking({
         })}
       </ul>
     </div>
+  );
+}
+
+/** The entities that list a type in words, by name. */
+function WordsList({
+  type,
+  offices,
+  context,
+  onSelect,
+}: {
+  type: WordsType;
+  offices: Office[];
+  context: SecretariatContext;
+  onSelect: (selection: Selection) => void;
+}) {
+  const column = wordsColumn(offices, type.category, type.name, [type]);
+  const rows = offices
+    .filter((office) => office.words.has(type.key))
+    .toSorted((a, b) => a.label.localeCompare(b.label));
+  return (
+    <ul className="flex flex-col">
+      {rows.map((office) => {
+        const texts = office.words.get(type.key)!;
+        return (
+          <li key={office.id}>
+            <button
+              type="button"
+              onClick={() =>
+                onSelect({ kind: "words", office: office.id, column })
+              }
+              className="block w-full border-t border-un-black/8 py-3 text-start text-[15px] leading-snug focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-un-blue"
+            >
+              <b
+                className="font-semibold"
+                style={{
+                  color: `color-mix(in oklab, ${areaColor(office.priority, context)} 78%, black)`,
+                }}
+              >
+                {office.label}
+              </b>
+              <span className="mt-0.5 line-clamp-3">
+                {capitalize(narrativeBody(texts[0]))}
+              </span>
+              {texts.length > 1 && (
+                <span className="text-[13px] text-muted-foreground">
+                  +{plural(texts.length - 1, "more text")}
+                </span>
+              )}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -33,7 +33,7 @@ export const deliverableVariants: DeliverableVariant[] = [
     group: "versions",
     label: "Output matrix",
     description:
-      "Offices against output types as a heat map: delivered, or share of plan. On phones, one type at a time.",
+      "Entities against types of deliverables in five categories; a click on a category zooms in. On phones, one type at a time.",
     Component: view(() => import("./d2-matrix/View")),
   },
 ];
