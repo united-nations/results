@@ -73,8 +73,20 @@ export type PanelHeaderProps = {
   share?: PanelShare;
   /** "Back" to the panel before, a round button beside share and close
    * (owner, 21 Dec 2026: not in the path row, where it moved the path). */
-  back?: { label: string; onClick: () => void };
+  back?: Partial<PanelBackTarget> & { onClick: () => void };
 };
+
+/** The panel that Back goes to: `label`, short, on the button ("DPPA",
+ * "Section 3"), and `title`, its full name, in the tooltip and read after
+ * the label. */
+export type PanelBackTarget = { label: string; title?: string };
+
+function backName({ label, title }: Partial<PanelBackTarget>) {
+  if (!label) return "Back";
+  return title && title !== label
+    ? `Back to ${label}: ${title}`
+    : `Back to ${label}`;
+}
 
 const copiedFor = 2000;
 
@@ -219,8 +231,8 @@ export function PanelHeader({
           <button
             type="button"
             onClick={back.onClick}
-            aria-label={back.label ? `Back to ${back.label}` : "Back"}
-            title={back.label ? `Back to ${back.label}` : "Back"}
+            aria-label={backName(back)}
+            title={backName(back)}
             className={styles.back}
           >
             <ArrowLeft aria-hidden className="size-4 shrink-0" />

@@ -21,8 +21,14 @@ import {
   useUrlSearch,
 } from "../shared/sentence/url-state";
 import { areaShortName } from "@/components/look/area";
+import type { PanelBackTarget } from "@/components/look/SidePanel";
 import { ActionPill } from "@/components/look";
-import { buildProgrammeUnits, type ProgrammeUnit } from "../shared/units";
+import {
+  buildProgrammeUnits,
+  entityLabel,
+  shortEntityName,
+  type ProgrammeUnit,
+} from "../shared/units";
 import { BudgetPanel, Trail } from "./BudgetPanel";
 import { PanelNav } from "./Drawer";
 import { PanelShellProvider } from "@/components/look/SidePanel";
@@ -51,7 +57,7 @@ import {
   canonicalLevel,
   missionPath,
   resultStep,
-  unitDisplayName,
+  subprogrammeLabel,
 } from "./office-level";
 import { chapterAbout } from "./landing";
 import { areaTopic, oldAreaAbout, type AreaRef } from "./area-filter";
@@ -190,6 +196,12 @@ function useBleedWidth(ref: React.RefObject<HTMLElement | null>) {
     return () => observer.disconnect();
   }, [ref]);
 }
+
+/** An entity by its acronym (a short name when it has none). */
+const entityTarget = (entity: ProgrammeUnit["entity"]): PanelBackTarget => ({
+  label: shortEntityName(entityLabel(entity)),
+  title: entity.name,
+});
 
 export default function View(props: VariantProps) {
   const { context, edition, budget, mandates, peacekeeping } = props;
@@ -396,36 +408,49 @@ export default function View(props: VariantProps) {
     const value = navRef.current;
     if (value && value.stack.length > 1) navigate(value.stack.slice(0, -1));
   }, [navigate]);
-  // Back names the panel it goes to (as on Open UN): its title.
-  const levelTitle = (level: BudgetLevel) => {
+  // Back names the panel it goes to (as on Open UN), by the short name of
+  // the budget path ("Section 3", "DPPA", "Subprogramme 2", "Result 1");
+  // the full title is in the tooltip (owner, 22 Dec 2026).
+  const backTarget = (level: BudgetLevel): PanelBackTarget => {
     switch (level.kind) {
       case "budget":
-        return "Browse by budget section";
+        return { label: "Budget sections", title: "Browse by budget section" };
       case "section": {
         const section = sectionMap.get(level.id);
         if (!section) throw new Error(`No budget section ${level.id}`);
-        return section.name;
+        return { label: `Section ${section.number}`, title: section.name };
       }
       case "office": {
         const unit = allUnits.find((entry) => entry.entity.id === level.entity);
         if (!unit) throw new Error(`No office ${level.entity}`);
-        return unit.entity.name;
+        return entityTarget(unit.entity);
       }
       case "unit": {
         const unit = unitByKey.get(level.key);
         if (!unit) throw new Error(`No programme unit ${level.key}`);
-        return unitDisplayName(unit);
+        const number = subprogrammeLabel(unit);
+        return number
+          ? { label: number, title: unit.name }
+          : entityTarget(unit.entity);
       }
       case "result": {
         const result = resultById.get(level.id);
         if (!result) throw new Error(`No result ${level.id}`);
-        // As the result panel prints its title.
-        return formatBudgetHeading(resultTitles(result).title);
+        return {
+          label: resultLabel(result),
+          // As the result panel prints its title.
+          title: formatBudgetHeading(resultTitles(result).title),
+        };
       }
     }
   };
+  /** The result as the last step of its path names it. */
+  const resultLabel = (result: ProgrammeUnit["results"][number]) =>
+    result.peacekeeping
+      ? `Expected accomplishment ${result.peacekeeping.accomplishment.id}`
+      : resultStep(result, edition);
   const before = nav?.stack.at(-2);
-  const backTitle = before ? levelTitle(before.level) : undefined;
+  const backTo = before ? backTarget(before.level) : undefined;
   // × and Escape: back to the page as it was before the panel.
   const close = useCallback(
     (then?: () => void) => navigate(null, { then }),
@@ -1274,7 +1299,7 @@ export default function View(props: VariantProps) {
                           onOpenResultId={openResultId}
                           onOpenProgramme={go}
                           onBack={nav.stack.length > 1 ? back : undefined}
-                          backLabel={backTitle}
+                          backTo={backTo}
                           open
                           onOpenChange={(next) => !next && close()}
                           onCloseAutoFocus={(event) => {
@@ -1292,10 +1317,10 @@ export default function View(props: VariantProps) {
                                   steps={
                                     result.peacekeeping
                                       ? missionPath(unit, {
-                                          result: `Expected accomplishment ${result.peacekeeping.accomplishment.id}`,
+                                          result: resultLabel(result),
                                         })
                                       : budgetPath(unit, sectionOf(unit), {
-                                          result: resultStep(result, edition),
+                                          result: resultLabel(result),
                                         })
                                   }
                                   onStep={go}
@@ -1323,7 +1348,7 @@ export default function View(props: VariantProps) {
                       }
                       onOpen={go}
                       onBack={back}
-                      backLabel={backTitle}
+                      backTo={backTo}
                       onClose={() => close()}
                       edition={edition}
                       budget={budget}

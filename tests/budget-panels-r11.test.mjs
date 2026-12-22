@@ -153,9 +153,9 @@ test("every text at its level: office texts and evaluations on the office panel"
   assert.doesNotMatch(panel, /About \$\{acronym\}`\}/);
   const order = [
     "<Facts",
-    'question="Selected results"',
     "<OfficeBackground",
     "<Aims",
+    'question="Selected results"',
     'question="Who runs it?"',
     "<OfficeEvaluationsPointer",
   ].map((part) =>

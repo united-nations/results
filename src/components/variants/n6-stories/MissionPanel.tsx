@@ -5,7 +5,7 @@ import { resultCountText } from "@/lib/result-counts";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { entityNoun } from "@/lib/entity-noun";
 import { withBasePath } from "@/lib/paths";
-import type { PanelShare } from "@/components/look/SidePanel";
+import type { PanelBackTarget, PanelShare } from "@/components/look/SidePanel";
 import {
   PanelLink,
   PanelLinks,
@@ -34,7 +34,7 @@ export function MissionPanel({
   trail,
   share,
   onBack,
-  backLabel,
+  backTo,
   returnFocus,
   onClose,
   context,
@@ -47,7 +47,7 @@ export function MissionPanel({
   trail: ReactNode;
   share: PanelShare;
   onBack?: () => void;
-  backLabel?: string;
+  backTo?: PanelBackTarget;
   returnFocus: ReturnFocus;
   onClose: () => void;
   context: VariantProps["context"];
@@ -63,7 +63,7 @@ export function MissionPanel({
       open
       onClose={onClose}
       onBack={onBack}
-      backLabel={backLabel}
+      backTo={backTo}
       // The area of work, as on every programme panel.
       eyebrow={areaShortName(story.name, context)}
       trail={trail}

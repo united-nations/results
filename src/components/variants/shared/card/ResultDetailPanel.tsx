@@ -30,7 +30,7 @@ import {
   readMoreAt,
 } from "@/components/look/PanelKit";
 import { Pill } from "@/components/look/primitives";
-import { SidePanel } from "@/components/look/SidePanel";
+import { SidePanel, type PanelBackTarget } from "@/components/look/SidePanel";
 import {
   achievementOrder,
   figureMeasure,
@@ -731,8 +731,8 @@ type ResultDetailPanelProps = {
   onOpenProgramme?: (level: { kind: "unit"; key: string }) => void;
   /** Back to the panel before: a link at the start of the control row. */
   onBack?: () => void;
-  /** The title of the panel Back goes to. */
-  backLabel?: string;
+  /** The panel Back goes to. */
+  backTo?: PanelBackTarget;
 };
 
 /** The side panel of a result: a programme budget record, or a
@@ -762,7 +762,7 @@ function BudgetResultDetailPanel({
   onOpenResultId,
   onOpenProgramme,
   onBack,
-  backLabel,
+  backTo,
 }: ResultDetailPanelProps) {
   const status = resultStatus(result, edition);
   const programme = resultProgramme(result, context);
@@ -849,7 +849,7 @@ function BudgetResultDetailPanel({
         <Highlight text={formatBudgetHeading(titles.title)} query={query} />
       }
       closeLabel="Close result"
-      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
+      back={onBack ? { ...backTo, onClick: onBack } : undefined}
       share={{
         label: "Copy link to this result",
         url: () => resultShareUrl(result.id, window.location),
@@ -1061,7 +1061,7 @@ function PeacekeepingResultDetail({
   related,
   onOpenResult,
   onBack,
-  backLabel,
+  backTo,
 }: ResultDetailPanelProps) {
   const info = result.peacekeeping!;
   const noun = entityNoun(result.reference.context.entity);
@@ -1095,7 +1095,7 @@ function PeacekeepingResultDetail({
       eyebrow={areaShortName(result.priority, context)}
       title={<Highlight text={result.title} query={query} />}
       closeLabel="Close result"
-      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
+      back={onBack ? { ...backTo, onClick: onBack } : undefined}
       share={{
         label: "Copy link to this result",
         url: () => resultShareUrl(result.id, window.location),

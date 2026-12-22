@@ -68,3 +68,33 @@ export function sectionMandates(
 ): MandateScope[] {
   return data.sections[section] ?? [];
 }
+
+/** The mandate list on mandates.un.org for a budget text: that of the
+ * subprogramme, else of its entity, else of its budget section (the first
+ * with mandates in it: a list of 0 would open an empty page), else every
+ * document the budget cites. */
+export function mandateListHref(
+  data: SecretariatMandates,
+  {
+    section,
+    entity,
+    subprogramme,
+  }: { section: string; entity?: string; subprogramme?: string },
+) {
+  const scopes = [
+    ...(entity && subprogramme
+      ? (data.subprogrammes[`${entity}:${subprogramme}`] ?? [])
+      : []),
+    ...(entity ? officeMandates(data, section, entity) : []),
+    ...sectionMandates(data, section),
+  ];
+  const scope = scopes.find((entry) => entry.count > 0);
+  if (scope) return scope.href;
+  const params = new URLSearchParams({
+    ppb_version: data.budgetVersion,
+    budget_document: "ppb",
+    cited: "1",
+    group: "0",
+  });
+  return `https://mandates.un.org/secretariat?${params}`;
+}

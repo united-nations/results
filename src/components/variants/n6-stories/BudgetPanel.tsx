@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
-import { officeMandates, sectionMandates } from "@/lib/secretariat-mandates";
+import {
+  mandateListHref,
+  officeMandates,
+  sectionMandates,
+} from "@/lib/secretariat-mandates";
 import { cn } from "@/lib/utils";
 import { entityNoun } from "@/lib/entity-noun";
 import {
@@ -15,6 +19,7 @@ import {
   PanelSection,
   PanelSections,
 } from "@/components/look/PanelKit";
+import type { PanelBackTarget } from "@/components/look/SidePanel";
 import { areaColor, areaShortName, areaStyle } from "@/components/look/area";
 import { MoneyFigure, officeTotal, sectionMoney } from "../shared/money";
 import { entityLabel, unitFunding, type ProgrammeUnit } from "../shared/units";
@@ -48,8 +53,8 @@ import {
 } from "./Evaluations";
 import { SectionSource, SectionTexts } from "./SectionTexts";
 import {
+  Aims,
   MandatesFact,
-  OfficeAims,
   OfficeBackground,
   OfficeSource,
   ProgrammePanel,
@@ -57,7 +62,7 @@ import {
   mandateCount,
   openSiteName,
 } from "./ProgrammePanel";
-import { useEntityFile } from "../shared/card/entity-file";
+import { unitContents, useEntityFile } from "../shared/card/entity-file";
 import styles from "./budget.module.css";
 
 type Shared = Pick<VariantProps, "edition" | "budget" | "mandates" | "context">;
@@ -394,7 +399,11 @@ function SectionLevelBody({
       )}
       {/* The section's own text first (only where the budget prints one,
           Sect. 23), then its programmes (owner, 10 Dec 2026). */}
-      <SectionTexts section={section.number} query={query} />
+      <SectionTexts
+        section={section.number}
+        query={query}
+        registry={mandateListHref(mandates, { section: section.number })}
+      />
       <PanelSection
         question={
           programmes
@@ -467,8 +476,8 @@ function SectionLevelBody({
 }
 
 /** The office panel (r11, an office with subprogrammes): its money and
- * mandates, what it does ("Mandates and background"), the subprogrammes
- * it runs in this section, how it works (its own strategy) and its
+ * mandates, what it does ("Mandates and background"), its strategy (the
+ * 2027 budget prints no objective for these offices), the subprogrammes it runs in this section and its
  * evaluations, each text once, at the office level. */
 function OfficeLevelBody({
   section,
@@ -508,6 +517,10 @@ function OfficeLevelBody({
     (entry) => entry.count > 0,
   );
   const name = entityLabel(office.entity);
+  const registry = mandateListHref(mandates, {
+    section: section.number,
+    entity: office.entity.id,
+  });
   return (
     <BudgetBody
       source={
@@ -533,6 +546,15 @@ function OfficeLevelBody({
           key={`background-${office.entity.id}`}
           entity={file.entity}
           query={query}
+          registry={registry}
+        />
+      )}
+      {file.entity && (
+        <Aims
+          key={`aims-${office.entity.id}`}
+          contents={unitContents(file.entity)}
+          query={query}
+          registry={registry}
         />
       )}
       <PanelSection question={`Which subprogrammes does ${name} run?`}>
@@ -540,13 +562,6 @@ function OfficeLevelBody({
           <UnitRows units={office.units} office={false} onOpen={onOpen} />
         </RowList>
       </PanelSection>
-      {file.entity && (
-        <OfficeAims
-          key={`aims-${office.entity.id}`}
-          entity={file.entity}
-          query={query}
-        />
-      )}
       {evaluationsShown && (
         <OfficeEvaluations
           key={`evaluations-${office.entity.id}`}
@@ -571,7 +586,7 @@ export function BudgetPanel({
   returnFocus,
   onOpen,
   onBack,
-  backLabel,
+  backTo,
   onClose,
   edition,
   budget,
@@ -590,8 +605,8 @@ export function BudgetPanel({
   returnFocus: ReturnFocus;
   onOpen: (level: BudgetLevel) => void;
   onBack: () => void;
-  /** The title of the panel Back goes to. */
-  backLabel?: string;
+  /** The panel Back goes to. */
+  backTo?: PanelBackTarget;
   onClose: () => void;
   /** The free-text search: its words are marked on the result cards. */
   query?: string | null;
@@ -633,7 +648,7 @@ export function BudgetPanel({
           }
           share={copyLink(`Copy link to this ${entityNoun(unit.entity)}`)}
           onBack={back}
-          backLabel={backLabel}
+          backTo={backTo}
           returnFocus={returnFocus}
           onClose={onClose}
           context={context}
@@ -673,7 +688,7 @@ export function BudgetPanel({
           />
         }
         onBack={back}
-        backLabel={backLabel}
+        backTo={backTo}
         returnFocus={returnFocus}
         onClose={onClose}
         edition={edition}
@@ -724,7 +739,7 @@ export function BudgetPanel({
         open
         onClose={onClose}
         onBack={back}
-        backLabel={backLabel}
+        backTo={backTo}
         trail={
           <Trail
             label="Budget path"
@@ -780,7 +795,7 @@ export function BudgetPanel({
         open
         onClose={onClose}
         onBack={back}
-        backLabel={backLabel}
+        backTo={backTo}
         trail={
           <Trail
             label="Budget path"
@@ -819,7 +834,7 @@ export function BudgetPanel({
       open
       onClose={onClose}
       onBack={back}
-      backLabel={backLabel}
+      backTo={backTo}
       returnFocus={returnFocus}
       level="Programme budget"
       share={copyLink("Copy link to the budget sections")}

@@ -53,9 +53,12 @@ export function SectionSource({
 export function SectionTexts({
   section,
   query,
+  registry,
 }: {
   section: string;
   query?: string | null;
+  /** The mandates.un.org list of the section (SourceText). */
+  registry: string;
 }) {
   const file = usePublicJson<Record<string, BudgetSectionText>>(
     "/data/section-texts.json",
@@ -95,7 +98,7 @@ export function SectionTexts({
   return (
     <>
       {text.notes.length > 0 && (
-        <PanelSection question="What does it aim to achieve?">
+        <PanelSection question="What is its objective?">
           <PanelText>
             {text.notes.map((note) => {
               const line = noteLines[note.kind];
@@ -107,7 +110,7 @@ export function SectionTexts({
         </PanelSection>
       )}
       {text.strategy.length > 0 && (
-        <PanelSection question="How does it work?">
+        <PanelSection question="What is its strategy?">
           <PanelReadMore
             length={strategyText.length}
             reveal={words.some((word) => strategyText.includes(word))}
@@ -116,6 +119,7 @@ export function SectionTexts({
             <PanelText>
               <SourceText
                 query={query}
+                registry={registry}
                 collapsible={false}
                 groups={strategyGroups}
                 cite="none"

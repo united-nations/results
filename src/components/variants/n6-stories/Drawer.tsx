@@ -2,7 +2,11 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { SidePanel } from "@/components/look";
-import { usePanelShell, type PanelShare } from "@/components/look/SidePanel";
+import {
+  usePanelShell,
+  type PanelBackTarget,
+  type PanelShare,
+} from "@/components/look/SidePanel";
 import panelStyles from "@/components/look/panel.module.css";
 import cardStyles from "../shared/card/card.module.css";
 import { cn } from "@/lib/utils";
@@ -34,7 +38,7 @@ export function Drawer({
   photo,
   returnFocus,
   onBack,
-  backLabel,
+  backTo,
   trail,
   children,
 }: {
@@ -55,7 +59,7 @@ export function Drawer({
   returnFocus?: ReturnFocus;
   /** Back to the panel before: a link at the start of the control row. */
   onBack?: () => void;
-  backLabel?: string;
+  backTo?: PanelBackTarget;
   /** A path of links above the content (budget levels). */
   trail?: ReactNode;
   children: ReactNode;
@@ -78,7 +82,7 @@ export function Drawer({
       )}
       overlayClassName={cn(programme && panelStyles.resultOverlay, offset)}
       beforeTitle={programme && nav}
-      back={onBack ? { label: backLabel ?? "", onClick: onBack } : undefined}
+      back={onBack ? { ...backTo, onClick: onBack } : undefined}
       open={open}
       onOpenChange={(next) => !next && onClose()}
       onCloseAutoFocus={(event) => {

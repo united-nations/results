@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ChevronDown } from "lucide-react";
 import { outlineSource } from "@/lib/budget-citation";
+import { documentLink, documentParts } from "@/lib/document-links";
 import { cn } from "@/lib/utils";
 import { Highlight } from "./Highlight";
 import { SourceCitation } from "./SourceCitation";
@@ -16,15 +24,49 @@ import {
 } from "./text";
 import styles from "./card.module.css";
 
+/** A run of budget text: the search words marked, and each document it
+ * names linked: a resolution to the UN Mandate Registry, over the list
+ * `registry`; another document to documents.un.org (documentLink). */
+function Words({
+  text,
+  query,
+  registry,
+}: {
+  text: string;
+  query?: string | null;
+  registry: string;
+}) {
+  return documentParts(text).map((part, index) => {
+    const words = <Highlight text={part.text} query={query} />;
+    if (!part.symbol) return <Fragment key={index}>{words}</Fragment>;
+    const { href, site } = documentLink(part.symbol, registry);
+    return (
+      <a
+        key={index}
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        title={`${part.symbol} on ${site}`}
+        className={styles.documentLink}
+      >
+        {words}
+        <span className="sr-only"> (on {site}, opens in a new tab)</span>
+      </a>
+    );
+  });
+}
+
 /** `trailing` (the source icon) goes after the last words of the item:
  * its tail, else its last child, else its text. */
 function Item({
   item,
   query,
+  registry,
   trailing,
 }: {
   item: SourceItem;
   query?: string | null;
+  registry: string;
   trailing?: ReactNode;
 }) {
   const last = item.children.length - 1;
@@ -32,7 +74,7 @@ function Item({
     <li>
       <span className={styles.sourceMarker}>{item.marker}</span>
       <span>
-        <Highlight text={item.text} query={query} />
+        <Words text={item.text} query={query} registry={registry} />
         {!item.tail && last < 0 && trailing}
         {item.children.length > 0 && (
           <ol className={styles.sourceList}>
@@ -41,6 +83,7 @@ function Item({
                 key={index}
                 item={child}
                 query={query}
+                registry={registry}
                 trailing={!item.tail && index === last ? trailing : undefined}
               />
             ))}
@@ -48,7 +91,7 @@ function Item({
         )}
         {item.tail && (
           <span className={styles.sourceTail}>
-            <Highlight text={item.tail} query={query} />
+            <Words text={item.tail} query={query} registry={registry} />
             {trailing}
           </span>
         )}
@@ -62,10 +105,12 @@ function Item({
 function Block({
   block,
   query,
+  registry,
   trailing,
 }: {
   block: SourceBlock;
   query?: string | null;
+  registry: string;
   trailing?: ReactNode;
 }) {
   if (block.kind === "list")
@@ -76,6 +121,7 @@ function Block({
             key={index}
             item={item}
             query={query}
+            registry={registry}
             trailing={index === block.items.length - 1 ? trailing : undefined}
           />
         ))}
@@ -83,7 +129,7 @@ function Block({
     );
   return (
     <p>
-      <Highlight text={block.text} query={query} />
+      <Words text={block.text} query={query} registry={registry} />
       {trailing}
     </p>
   );
@@ -110,6 +156,7 @@ function GroupCitation({ group }: { group: SourceGroup }) {
 export function SourceText({
   groups,
   query,
+  registry,
   lead = false,
   collapsible = true,
   cite = "inline",
@@ -117,6 +164,9 @@ export function SourceText({
 }: {
   groups: readonly SourceGroup[];
   query?: string | null;
+  /** The mandates.un.org list behind a linked resolution: that of the
+   * entity or subprogramme of the text (mandateListHref). */
+  registry: string;
   lead?: boolean;
   collapsible?: boolean;
   /** "none": no citation in the text (the side panels: one source link
@@ -197,6 +247,7 @@ export function SourceText({
             <Block
               block={parts[0].blocks[0]}
               query={query}
+              registry={registry}
               trailing={toggle ? undefined : citeOf(parts[0])}
             />
           </div>
@@ -209,6 +260,7 @@ export function SourceText({
                   key={at}
                   block={block}
                   query={query}
+                  registry={registry}
                   trailing={
                     at === part.blocks.length - 1 ? citeOf(part) : undefined
                   }

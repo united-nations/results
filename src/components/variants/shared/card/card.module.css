@@ -1185,6 +1185,23 @@
   }
 }
 
+/* A document named in a budget text: a link in the running text. */
+.documentLink {
+  border-radius: 2px;
+  color: var(--link);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+.documentLink:hover {
+  text-decoration-color: currentColor;
+}
+.documentLink:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 /* A text of the budget document as it is there (SourceText): paragraph
    numbers and list markers in a quiet tone, lists with hanging markers. */
 .source {

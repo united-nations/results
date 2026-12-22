@@ -313,7 +313,7 @@ test("Section 23: strategy and objective note of the whole section (export 5)", 
   assert.doesNotMatch(panel, /implementing entity's fascicle/);
   assert.match(
     readFileSync("src/components/variants/n6-stories/BudgetPanel.tsx", "utf8"),
-    /<SectionTexts section=\{section\.number\}/,
+    /<SectionTexts\s+section=\{section\.number\}/,
   );
   // Not in what the deliverables mapping reads.
   assert.ok(!("sectionTexts" in ppb.entities[0]));

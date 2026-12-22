@@ -25,6 +25,8 @@
  * Link glyph rule: a link inside the site has a chevron (ChevronRight);
  * a link that leaves the site (reports, PDFs, Open UN, Mandates, System
  * Chart) has ArrowUpRight, opens in a new tab and says so in its name.
+ * Exception: a document named in a running budget text (SourceText) is
+ * underlined, without the glyph.
  *
  * Heading marks: one `i` mark beside a heading (`SourceMark`), opened by
  * click or Enter only, never by hover (its content can hold links).

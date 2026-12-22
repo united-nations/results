@@ -5,7 +5,7 @@ import { resultCountText } from "@/lib/result-counts";
 import type { ExplorerResult } from "@/lib/result-explorer";
 import { openBudgetLink } from "@/lib/secretariat-budget";
 import { sisterSites } from "@/components/look/sites";
-import type { PanelShare } from "@/components/look/SidePanel";
+import type { PanelBackTarget, PanelShare } from "@/components/look/SidePanel";
 import {
   PanelFact,
   PanelFacts,
@@ -24,6 +24,7 @@ import {
   type Money as MoneyData,
 } from "../shared/money";
 import {
+  mandateListHref,
   officeMandates,
   sectionMandatesHref,
   type MandateScope,
@@ -268,9 +269,12 @@ export function TextState({
 function LongText({
   groups,
   query,
+  registry,
 }: {
   groups: SourceGroup[];
   query?: string | null;
+  /** The mandates.un.org list of the text (SourceText). */
+  registry: string;
 }) {
   const text = groups.flatMap((group) => group.paragraphs).join(" ");
   const words = (query ?? "")
@@ -288,6 +292,7 @@ function LongText({
         <SourceText
           groups={groups}
           query={query}
+          registry={registry}
           collapsible={false}
           cite="none"
         />
@@ -319,7 +324,7 @@ function aimsGroups(contents: ReturnType<typeof unitContents>) {
 
 /** The source link at the bottom of an office panel: the page where its
  * first shown budget text starts ("Mandates and background", else its
- * objective). Nothing when the panel shows no budget text. */
+ * objective or strategy). Nothing when the panel shows no budget text. */
 export function OfficeSource({
   entity,
   edition,
@@ -343,56 +348,52 @@ export function OfficeSource({
 export function OfficeBackground({
   entity,
   query,
+  registry,
 }: {
   entity: BudgetEntity;
   query?: string | null;
+  /** The mandates.un.org list of the text (SourceText). */
+  registry: string;
 }) {
   const groups = backgroundGroups(entity);
   if (!groups.length) return null;
   return (
     <PanelSection question="What does it do?">
-      <LongText groups={groups} query={query} />
+      <LongText groups={groups} query={query} registry={registry} />
     </PanelSection>
   );
 }
 
-/** "What does it aim for, and how?": the objective and the strategy of a
- * programme unit together (the strategy is the "how" of the objective),
- * at the body size, after the results. Long texts start clipped. */
-function Aims({
+/** "What is its objective?" and "What is its strategy?": the two texts of
+ * a programme unit, or of an office (its "Overall orientation", after
+ * "Mandates and background"), each a section of its own before the
+ * results (owner, 22 Dec 2026). Long texts start clipped. A text the
+ * budget does not print has no section. */
+export function Aims({
   contents,
   query,
-  question = "What does it aim for, and how?",
+  registry,
 }: {
   contents: ReturnType<typeof unitContents>;
   query?: string | null;
-  question?: string;
+  /** The mandates.un.org list of the text (SourceText). */
+  registry: string;
 }) {
-  const groups = aimsGroups(contents);
-  if (!groups.length) return null;
+  const objective = sourceGroups(contents, "objectives");
+  const strategy = sourceGroups(contents, "strategy");
   return (
-    <PanelSection question={question}>
-      <LongText groups={groups} query={query} />
-    </PanelSection>
-  );
-}
-
-/** "How does it work?" on the office panel: the office's own objective
- * and strategy (its "Overall orientation" after "Mandates and
- * background"; DPPA paras 3.I.3–3.I.10). */
-export function OfficeAims({
-  entity,
-  query,
-}: {
-  entity: BudgetEntity;
-  query?: string | null;
-}) {
-  return (
-    <Aims
-      contents={unitContents(entity)}
-      query={query}
-      question="How does it work?"
-    />
+    <>
+      {objective.length > 0 && (
+        <PanelSection question="What is its objective?">
+          <LongText groups={objective} query={query} registry={registry} />
+        </PanelSection>
+      )}
+      {strategy.length > 0 && (
+        <PanelSection question="What is its strategy?">
+          <LongText groups={strategy} query={query} registry={registry} />
+        </PanelSection>
+      )}
+    </>
   );
 }
 
@@ -404,7 +405,7 @@ type ProgrammePanelProps = {
   onClose: () => void;
   /** Back to the list the panel was opened from. */
   onBack?: () => void;
-  backLabel?: string;
+  backTo?: PanelBackTarget;
   /** The budget path above this programme (D4). */
   trail?: ReactNode;
   returnFocus?: ReturnFocus;
@@ -421,11 +422,11 @@ type ProgrammePanelProps = {
 } & Shared &
   WithContext;
 
-/** Everything about one programme unit (r11 order): money and mandates,
- * what it achieved, what it aims for and how (objective and strategy, the
- * budget's own texts), who runs it and its evaluations. Office texts stand
- * only on the office panel (a subprogramme links to it), except for an
- * office without subprogrammes, whose panel this is. */
+/** Everything about one programme unit: money and mandates, its objective
+ * and its strategy (the budget's own texts), what it achieved, who runs it
+ * and its evaluations. Office texts ("What does it do?", before the
+ * objective) stand only on the office panel (a subprogramme links to it),
+ * except for an office without subprogrammes, whose panel this is. */
 export function ProgrammePanel(props: ProgrammePanelProps) {
   return props.unit ? (
     <ProgrammePanelBody {...props} unit={props.unit} />
@@ -438,7 +439,7 @@ function ProgrammePanelBody({
   matched,
   onClose,
   onBack,
-  backLabel,
+  backTo,
   trail,
   returnFocus,
   unitMoney,
@@ -463,6 +464,13 @@ function ProgrammePanelBody({
     ? unitContents(file.entity, unit.subprogrammeId)
     : [];
   const isOffice = !onOpenOffice;
+  if (!unit.section)
+    throw new Error(`Programme unit ${unit.key} has no budget section`);
+  const registry = mandateListHref(mandates, {
+    section: unit.section.number,
+    entity: unit.entity.id,
+    subprogramme: unit.subprogrammeId,
+  });
   // The one source link (owner, 21 Dec 2026): the page where the first
   // budget text of the panel starts.
   const sourceGroup = [
@@ -478,7 +486,7 @@ function ProgrammePanelBody({
       open
       onClose={onClose}
       onBack={onBack}
-      backLabel={backLabel}
+      backTo={backTo}
       trail={trail}
       returnFocus={returnFocus}
       share={share}
@@ -497,13 +505,29 @@ function ProgrammePanelBody({
     >
       <div className={styles.panel} style={areaStyle(story.name, context)}>
         <PanelSections className={styles.resultSections}>
-          {!file.entity && <TextState {...file} />}
           <Facts
             unitMoney={unitMoney}
             unit={unit}
             edition={edition}
             budget={budget}
             mandates={mandates}
+          />
+          {/* The budget's own texts, then the results (owner, 22 Dec 2026):
+              what it does, its objective, its strategy. */}
+          {!file.entity && <TextState {...file} />}
+          {isOffice && file.entity && (
+            <OfficeBackground
+              key={`background-${unit.key}`}
+              entity={file.entity}
+              query={query}
+              registry={registry}
+            />
+          )}
+          <Aims
+            key={`aims-${unit.key}`}
+            contents={contents}
+            query={query}
+            registry={registry}
           />
           <PanelSection
             id="programme-results"
@@ -530,14 +554,6 @@ function ProgrammePanelBody({
               ))}
             </ul>
           </PanelSection>
-          {isOffice && file.entity && (
-            <OfficeBackground
-              key={`background-${unit.key}`}
-              entity={file.entity}
-              query={query}
-            />
-          )}
-          <Aims key={`aims-${unit.key}`} contents={contents} query={query} />
           {onOpenOffice && (
             <PanelSection question="Who runs it?">
               <PanelText>

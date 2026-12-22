@@ -37,20 +37,21 @@ const previewBox = {
   // 74 less the side padding (2 × 4.25) and the borders.
   width: 74 - 2 * 4.25 - 0.5,
   // 74 less the padding (4.25 + 4), the area name (2.6 × 1.2), three gaps
-  // (3 × 1.5), the rule and padding above the fact (1.75), the "See
-  // result" button (6.5) and 1.2 for the borders (4px).
-  height: 74 - 4.25 - 4 - 2.6 * 1.2 - 3 * 1.5 - 1.75 - 6.5 - 1.2,
-  title: { size: 3.8, line: 3.8 * 1.18 },
-  text: { size: 3.1, line: 3.1 * 1.22 },
-  // The figure and its gap; the period line ("Target 2026") and its gap.
-  value: 5.5 * 1.08 + 0.5,
-  period: 2.6 * 1.2 + 0.5,
+  // (3 × 1.5), the space above the fact (1), the "Read more" pill (7) and
+  // 1.2 for the borders (4px).
+  height: 74 - 4.25 - 4 - 2.6 * 1.2 - 3 * 1.5 - 1 - 7 - 1.2,
+  title: { size: 3, line: 3 * 1.35 },
+  text: { size: 3.7, line: 3.7 * 1.36 },
+  valueSize: 8,
+  // One line of the figure and its gap; the period line ("Target 2026") and its gap.
+  value: 8 * 1.05 + 0.75,
+  period: 2.6 * 1.2 + 0.75,
 };
 
-/** Lines of a text, wrapped word by word, at 0.5em a character (Roboto
+/** Lines of a text, wrapped word by word, at 0.52em a character (Roboto
  * runs at about 0.47em, so this errs to more lines). */
 function lineCount(text: string, size: number) {
-  const perLine = Math.floor(previewBox.width / (0.5 * size));
+  const perLine = Math.floor(previewBox.width / (0.52 * size));
   let lines = 1;
   let used = 0;
   for (const word of text.split(/\s+/)) {
@@ -68,15 +69,24 @@ function lineCount(text: string, size: number) {
   return lines;
 }
 
-/** The line clamps of the title and the statement of a preview: the two
- * share the height of the square, so a short title leaves room for a long
- * statement and the reverse. In turns: the title up to 3 lines, the
- * statement up to 3, the title up to 4, the statement up to 6, the title
- * up to 5, then each in full; room that is left goes to the title, then
- * to the statement, in case a text wraps to more lines than estimated. */
+/** The line clamps of the title and the fact of a preview: the two share
+ * the height of the square. The fact leads, as on the featured cards
+ * (option A), but the name shows in full where it can: the fact up to 3
+ * lines, the title in full, then the fact. Room that is left goes to the
+ * fact, in case it wraps to more lines than estimated. */
 function previewLines(text: HomePreviews[string][number]) {
-  const { height, title, text: statement, value, period } = previewBox;
-  const room = height - (text.value ? value : 0) - (text.period ? period : 0);
+  const {
+    height,
+    title,
+    text: statement,
+    value,
+    valueSize,
+    period,
+  } = previewBox;
+  const room =
+    height -
+    (text.value ? value * lineCount(text.value, valueSize) : 0) -
+    (text.period ? period : 0);
   const need = {
     title: lineCount(text.headline, title.size),
     text: text.detail ? lineCount(text.detail, statement.size) : 0,
@@ -88,15 +98,10 @@ function previewLines(text: HomePreviews[string][number]) {
     while (lines[part] < Math.min(need[part], upTo) && used() + step <= room)
       lines[part]++;
   };
-  grow("title", 3);
   grow("text", 3);
-  grow("title", 4);
-  grow("text", 6);
-  grow("title", 5);
-  grow("text", Infinity);
   grow("title", Infinity);
-  if (used() + title.line <= room) lines.title++;
-  if (used() + statement.line <= room) lines.text++;
+  grow("text", Infinity);
+  while (used() + statement.line <= room) lines.text++;
   return { title: Math.max(lines.title, 1), text: Math.max(lines.text, 1) };
 }
 
