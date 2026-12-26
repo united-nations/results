@@ -259,7 +259,7 @@ underlines with explanatory tooltips, distinct from direct country links.
 
 The export index is `public/data/uninfo/results/manifest.json`. Refresh all
 indicator definitions, reporting cells and periods for a selected plan with
-`uv run --no-project --python 3.13 --with-requirements python/uninfo-requirements.txt python python/13-fetch_uninfo_results.py --plan-id 1488`.
+`uv run python python/13-fetch_uninfo_results.py --plan-id 1488`.
 The included plan IDs are 1488, 1539, 2694, 1945, 2093 and 1517. Each successful
 export updates the index; request hashes and retrieval dates are retained in
 `data/uninfo/results/<plan-id>-sources.json`. Add `--metadata-only` to update SDG
